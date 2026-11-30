@@ -1,4 +1,5 @@
 import { Check } from 'lucide-react';
+import ExerciseLoop from '../../shared/ExerciseLoop';
 import { HEAD, BODY, MUTED, GOLD, VIOLET_TEXT, CARD, CARD_BORDER } from '../../shared/FitSetupKit';
 import { tickProgress, roundComplete, roundTotals, doseWord, holdWord, mmss } from '../../data/challengeTotals';
 
@@ -40,7 +41,18 @@ function TickBox({ on, next }) {
   );
 }
 
-function TickRow({ move, index, on, next, onTick }) {
+// The move's looping demo, 40px, in place of the row's number (a dim tile when it has no loop yet, so the rows keep their
+// columns). The move in hand has a gold border and glow, like its row.
+function MoveTile({ move, next }) {
+  return (
+    <span aria-hidden="true" style={{ display: 'block', flexShrink: 0 }}>
+      <ExerciseLoop exercise={move} size={40} radius={9}
+        style={next ? { border: '2px solid #fde047', boxShadow: '0 0 12px rgba(253,224,71,0.45)' } : undefined}/>
+    </span>
+  );
+}
+
+function TickRow({ move, on, next, onTick }) {
   return (
     <li style={{ listStyle: 'none' }}>
       <button type="button" role="checkbox" aria-checked={on ? 'true' : 'false'} aria-label={`${move.name}, ${doseWord(move)}`} data-now={next ? 'true' : undefined} onClick={onTick} style={{
@@ -49,7 +61,7 @@ function TickRow({ move, index, on, next, onTick }) {
         background: next ? 'linear-gradient(90deg, rgba(242,190,69,0.26) 0%, rgba(242,190,69,0.08) 100%)' : 'transparent', boxShadow: next ? `inset 4px 0 0 ${GOLD}, 0 0 16px rgba(242,190,69,0.28)` : 'none', opacity: on ? 0.55 : 1,
       }}>
         <TickBox on={on} next={next}/>
-        <span style={{ width: 18, flexShrink: 0, font: `700 11px ${HEAD}`, color: on ? MUTED : GOLD }}>{String(index + 1).padStart(2, '0')}</span>
+        <MoveTile move={move} next={next}/>
         {/* A done move is dimmed, not struck through: the gold check says done,
             and a strike made the name hard to read. */}
         {/* Readable from a couple of feet (owner, 2026-11-24): the name 20 px bold, the dose 20 px gold. */}
@@ -119,7 +131,7 @@ export default function CheckOffTracker({ moves, ticks, roundTimes = [], onTick 
               </div>
               <ul aria-label={`Round ${i + 1}`} style={{ margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 2 }}>
                 {moves.map((m, k) => (
-                  <TickRow key={k} move={m} index={k} on={!!r[k]} next={k === nextIdx} onTick={() => onTick?.(i, k)}/>
+                  <TickRow key={k} move={m} on={!!r[k]} next={k === nextIdx} onTick={() => onTick?.(i, k)}/>
                 ))}
               </ul>
               <div style={{ padding: '6px 6px 0', font: `500 11px ${BODY}`, color: MUTED, lineHeight: 1.35 }}>

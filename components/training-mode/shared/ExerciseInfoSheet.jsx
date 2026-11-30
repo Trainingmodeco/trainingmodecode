@@ -1,10 +1,12 @@
-import { useState, useMemo } from 'react';
+import { useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { C, NAV_H } from '../Styles';
 import { FLOAT_BACKDROP, floatPanel } from './BottomSheet';
 import { exerciseInfo, difficultyPips } from '../data/exerciseInfo';
 import { equipmentLabel } from '../fit-mode/gearNote';
+import { hasLoop } from '../data/exerciseLoops';
+import ExerciseLoop from './ExerciseLoop';
 
 // Spec 13 (WB-G) — the EXERCISE INFO sheet: "what IS this exercise?", the #1
 // beginner drop-off point. Display-only. Opened from the exercise NAME on a
@@ -13,13 +15,14 @@ import { equipmentLabel } from '../fit-mode/gearNote';
 //
 // Everything fits at once by design — no internal scrolling in any state, so
 // it stays readable one-handed mid-set. That's why the demo panel is 16:9
-// rather than square: it leaves room for cues + mistakes + swaps below.
+// rather than square: it leaves room for cues + mistakes + swaps below. A move
+// with a loop shows it as a square tile of that same panel's height (centred),
+// so nothing below it moves.
 const GOLD = C.gold;
 const VIOLET = '#a855f7';
 const RED = '#ef4444';
 
 const CSS = `
-@keyframes xi-shimmer { 0% { background-position: -260px 0; } 100% { background-position: 260px 0; } }
 @keyframes xi-up { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
 `;
 
@@ -35,37 +38,41 @@ function Chip({ children, tone = 'violet' }) {
   );
 }
 
-// The hero panel: real loop when the art exists, designed waiting-room when
-// it doesn't. Art lands progressively, so "not yet" must look deliberate.
-function DemoPanel({ src, name }) {
-  const [state, setState] = useState(src ? 'loading' : 'none');
+// The hero panel: the move's looping demo (a square tile as tall as the panel)
+// when there is one, the designed waiting-room when there isn't. Loops land
+// weekly, so "not yet" must look deliberate. Both are the same 16:9 box, so the
+// cues and mistakes below sit in the same place either way.
+function DemoPanel({ exercise }) {
+  const loop = hasLoop(exercise);
+  const boxRef = useRef(null);
+  const [side, setSide] = useState(0);
+
+  // The tile is as tall as the panel (the panel is 16:9 up to 200 px): read it, and follow it when the phone turns.
+  useLayoutEffect(() => {
+    const el = boxRef.current;
+    if (!loop || !el) return undefined;
+    const read = () => setSide(Math.round(el.clientHeight));
+    read();
+    if (typeof ResizeObserver === 'undefined') return undefined;
+    const ro = new ResizeObserver(read);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [loop]);
+
   return (
-    <div style={{
+    <div ref={boxRef} data-xi-demo={loop ? 'loop' : 'none'} style={{
       position: 'relative', width: '100%', aspectRatio: '16 / 9', maxHeight: 200,
-      borderRadius: 14, border: `1.5px solid ${VIOLET}66`, overflow: 'hidden',
-      background: state === 'none'
-        ? 'radial-gradient(ellipse at 50% 45%, rgba(168,85,247,0.22) 0%, rgba(8,2,18,0.9) 70%)'
-        : 'rgba(8,2,18,0.9)',
-      display: 'flex', alignItems: 'center', justifyContent: 'center',
+      ...(loop
+        ? { display: 'flex', alignItems: 'center', justifyContent: 'center' }
+        : {
+            borderRadius: 14, border: `1.5px solid ${VIOLET}66`, overflow: 'hidden',
+            background: 'radial-gradient(ellipse at 50% 45%, rgba(168,85,247,0.22) 0%, rgba(8,2,18,0.9) 70%)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center',
+          }),
     }}>
-      {src && state !== 'none' && (
-        <img
-          src={src} alt={name}
-          onLoad={() => setState('ready')}
-          onError={() => setState('none')}
-          style={{ width: '100%', height: '100%', objectFit: 'cover', display: state === 'ready' ? 'block' : 'none' }}
-        />
-      )}
-
-      {state === 'loading' && (
-        <div style={{
-          position: 'absolute', inset: 0,
-          background: 'linear-gradient(100deg, transparent 30%, rgba(168,85,247,0.22) 50%, transparent 70%)',
-          backgroundSize: '260px 100%', animation: 'xi-shimmer 1.4s linear infinite',
-        }}/>
-      )}
-
-      {state === 'none' && (
+      {loop ? (
+        side > 0 && <ExerciseLoop exercise={exercise} size={side} radius={14} glow whenMissing="hide"/>
+      ) : (
         <div style={{ textAlign: 'center', padding: '0 16px' }}>
           <div style={{
             width: 42, height: 42, borderRadius: '50%', margin: '0 auto 8px',
@@ -75,14 +82,6 @@ function DemoPanel({ src, name }) {
           <div style={{ font: "800 9px 'Orbitron',sans-serif", color: '#c9a6ff', letterSpacing: '0.16em' }}>DEMO ON THE WAY</div>
           <div style={{ font: "600 10px 'Rajdhani',sans-serif", color: '#9a90b8', marginTop: 3 }}>the cues below have you covered</div>
         </div>
-      )}
-
-      {state === 'ready' && (
-        <span style={{
-          position: 'absolute', top: 8, right: 8,
-          font: "700 6.5px 'Orbitron',sans-serif", letterSpacing: '0.1em', color: '#c9a6ff',
-          background: 'rgba(8,2,18,0.8)', border: `1px solid ${VIOLET}55`, borderRadius: 5, padding: '3px 6px',
-        }}>▶ LOOP · MUTED</span>
       )}
     </div>
   );
@@ -148,7 +147,7 @@ export default function ExerciseInfoSheet({ exercise, fromSwap = false, onUse, o
 
         {/* Everything below fits without scrolling, by design. */}
         <div style={{ flexShrink: 1, minHeight: 0, overflow: 'hidden', padding: '10px 16px calc(14px + env(safe-area-inset-bottom, 0px))' }}>
-          <DemoPanel src={info.demoSrc} name={exercise?.name}/>
+          <DemoPanel exercise={exercise}/>
 
           {/* HOW TO */}
           <div style={{ font: "800 7.5px 'Orbitron',sans-serif", color: '#c4a4d8', letterSpacing: '0.18em', margin: '12px 0 6px' }}>HOW TO</div>

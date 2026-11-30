@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import { useState, useEffect, useRef, useCallback, useMemo, Fragment } from 'react';
 import PhoneFrame from './PhoneFrame';
 import CornerHUD from './CornerHUD';
 import VoiceMixer from './shared/VoiceMixer';
@@ -27,6 +27,8 @@ import MaxRepsSheet from './shared/MaxRepsSheet';
 // One look with AT YOUR PACE (owner, 2026-11-25, docs/quick-mission/UNIFIED-LOOK.md):
 // the same ring (with its very dim bolt), the Training Mode T behind, raised buttons.
 import RunRing from './shared/RunRing';
+import ExerciseLoop from './shared/ExerciseLoop';
+import { hasLoop } from './data/exerciseLoops';
 import { RunWatermark } from './shared/RunBar';
 import { QmStyle, QmTicks, qmRaised } from './shared/QmButtons';
 // The runner's timing numbers and which moves it counts live in one pure module,
@@ -52,6 +54,9 @@ const GOLD = C.yellow;
 const GUIDED_CSS = `
 .qma-name { font-size: clamp(22px, 7vw, 28px); }
 .qma-nextname { font-size: 20px; }
+/* The move's looping demo on the card: 76px in the move in hand, 104px on the UP NEXT card of a rest. */
+.qma-card { --qma-loop: 76px; }
+.qma-card[data-rest] { --qma-loop: 104px; }
 /* Short phones (360x640, 320x568): a smaller ring and a tighter card, so the
    controls stay above the tab bar's shelf with no scroll. */
 @media (max-height: 700px) {
@@ -59,7 +64,8 @@ const GUIDED_CSS = `
   .qma-topbar { margin-bottom: 6px !important; }
   .qma-status { margin-bottom: 8px !important; }
   .qma-ringbox { width: min(38vw, 132px) !important; margin-bottom: 8px !important; --qma-time: 32px; }
-  .qma-card { padding: 8px 12px !important; margin-bottom: 8px !important; }
+  .qma-card { padding: 8px 12px !important; margin-bottom: 8px !important; --qma-loop: 56px; }
+  .qma-card[data-rest] { --qma-loop: 76px; }
   .qma-upnext { margin-bottom: 8px !important; }
 }
 @media (max-height: 600px) {
@@ -1543,6 +1549,12 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
   const ringColor = phase === 'rest' ? '#4f8cff' : GOLD;
 
   const upNextExercise = phase === 'rest' ? allExercises[exIdx] : null;
+  // The card's move has a looping demo: it sits on the card's left and the text moves into a column beside it. A move with no
+  // loop (most of them today) and a block of several moves (a list slot) keep the card exactly as it was.
+  const cardMove = phase === 'rest' && upNextExercise ? upNextExercise : currentEx;
+  const cardLoop = phase !== 'intro' && !!cardMove && !Array.isArray(cardMove.list) && hasLoop({ id: cardMove.moveId, name: cardMove.name });
+  const CardCol = cardLoop ? 'div' : Fragment;
+  const cardRest = phase === 'rest' && !!upNextExercise;
   const showDoneButton = phase === 'work' && currentEx.mode === 'reps' && !cadenceActive && !currentCadenceEligible;
   const showManualDone = phase === 'work' && currentEx.mode === 'reps' && !cadenceActive && currentCadenceEligible && cadenceRep === 0 && !paused;
   // v2: a manual move always shows DONE; a minute window keeps it through the
@@ -1698,12 +1710,18 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
 
         {/* Current exercise / Up Next card */}
         {phase !== 'intro' && (
-          <div data-guide="qma-exercisecard" className={maxReps ? 'qma-card qma-mx-card' : 'qma-card'} style={{
+          <div data-guide="qma-exercisecard" data-rest={cardLoop && cardRest ? 'true' : undefined} className={maxReps ? 'qma-card qma-mx-card' : 'qma-card'} style={{
             width: '100%', maxWidth: 380, padding: '14px 16px', borderRadius: 14, boxSizing: 'border-box',
             background: 'linear-gradient(180deg, rgba(24,10,44,0.86) 0%, rgba(10,2,22,0.86) 100%)', border: `1px solid ${ringColor}66`,
             boxShadow: `0 0 18px ${ringColor}22, inset 0 1px 0 rgba(255,255,255,0.06)`,
             textAlign: 'center', marginBottom: 14,
+            ...(cardLoop ? { display: 'flex', alignItems: 'center', gap: cardRest ? 14 : 12, padding: cardRest ? 12 : '8px 12px 8px 8px' } : null),
           }}>
+            {cardLoop && (
+              <ExerciseLoop exercise={{ id: cardMove.moveId, name: cardMove.name }} size={cardRest ? 104 : 76} radius={cardRest ? 16 : 14} glow whenMissing="hide"
+                style={{ width: 'var(--qma-loop)', height: 'var(--qma-loop)' }}/>
+            )}
+            <CardCol {...(cardLoop ? { style: { flex: 1, minWidth: 0 } } : null)}>
             {phase === 'rest' && upNextExercise ? (
               <>
                 <div style={{ font: `700 13px ${HEAD}`, color: '#9CC0FF', letterSpacing: '0.16em', marginBottom: 4 }}>
@@ -1796,6 +1814,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
                 )}
               </>
             )}
+            </CardCol>
           </div>
         )}
 

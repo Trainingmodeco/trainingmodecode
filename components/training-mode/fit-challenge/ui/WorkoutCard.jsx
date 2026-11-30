@@ -1,5 +1,6 @@
 import { Shuffle, Folder, ChevronDown, ChevronUp, ChevronLeft } from 'lucide-react';
 import SafeImage from '../../SafeImage';
+import ExerciseLoop from '../../shared/ExerciseLoop';
 import { MoveRow } from '../../shared/MoveSwapSheet';
 import { GoldButton, Tag, HEAD, BODY, MUTED, GOLD, VIOLET, VIOLET_TEXT, CARD, CARD_BORDER, chf } from '../../shared/FitSetupKit';
 import { QmGold, QmStyle, qmRaised, qmSeg, qmStrip } from '../../shared/QmButtons';
@@ -101,10 +102,13 @@ function DealRow({ onShuffle, onChoose, shuffleLabel = 'SHUFFLE', raised }) {
 // A closed card's quiet move row (QuickMissionSetup's PlainMove): number,
 // name, dose; no swap (SEE ALL has them). A long name (a program day's
 // library names run to forty letters) wraps instead of being cut.
-function PlainMove({ index, row }) {
+// With `tile` (px, a program day) the move's looping demo sits between the number and the name,
+// and the row grows to `rowMin` (a move with no loop yet keeps a dim ghost tile, so the columns line up).
+function PlainMove({ index, row, tile = 0, rowMin = 22 }) {
   return (
-    <li style={{ display: 'flex', alignItems: 'baseline', gap: 10, minHeight: 22, font: `500 14px ${BODY}`, lineHeight: 1.25, color: '#fff' }}>
+    <li style={{ display: 'flex', alignItems: tile ? 'center' : 'baseline', gap: 10, minHeight: rowMin, font: `500 14px ${BODY}`, lineHeight: 1.25, color: '#fff' }}>
       <span style={{ width: 18, flexShrink: 0, font: `700 11px ${HEAD}`, color: GOLD }}>{String(index + 1).padStart(2, '0')}</span>
+      {tile > 0 && <ExerciseLoop name={row.name} size={tile} radius={9} whenMissing="ghost"/>}
       <span style={{ flex: 1, minWidth: 0, fontWeight: 600, overflowWrap: 'anywhere' }}>{row.name}</span>
       {row.dose && <span style={{ flexShrink: 0, font: `600 12px ${HEAD}`, color: '#CFC9E4', whiteSpace: 'nowrap' }}>{row.dose}</span>}
     </li>
@@ -123,10 +127,15 @@ export default function WorkoutCard({
   // raised: Quick Mission's raised buttons (shared/QmButtons). Only the Quick
   // Mission Fit card (FitCardSetup) turns it on; a program day keeps the flat kit.
   raised = false,
+  // moveTiles: the quiet move rows (no swaps) carry each move's looping demo (a program day).
+  // Closed rows: a 40px tile in a 48px row, 8px apart; the open list: 38px in 44px, 6px apart.
+  moveTiles = false,
 }) {
   const collapsible = typeof onToggle === 'function';
   const showAll = !collapsible || open;
   const hidden = rows.length > closedCount;
+  const tileSize = moveTiles ? (showAll ? 38 : 40) : 0;
+  const tileRow = moveTiles ? (showAll ? 44 : 48) : 22;
   return (
     <section ref={cardRef} data-guide={guide} aria-label={title} className="fc-card" style={{
       position: 'relative', borderRadius: 16, overflow: 'hidden', flexShrink: 0,
@@ -180,15 +189,15 @@ export default function WorkoutCard({
           {showAll && !onSwap ? (
             // No swaps (a program day, a classic): the quiet rows, every one.
             <ol id="fc-moves" aria-label="Moves" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {rows.map((row, i) => <PlainMove key={row.swapKey} row={row} index={i}/>)}
+              {rows.map((row, i) => <PlainMove key={row.swapKey} row={row} index={i} tile={tileSize} rowMin={tileRow}/>)}
             </ol>
           ) : showAll ? (
             <ol id="fc-moves" aria-label="Moves" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column' }}>
               {rows.map((row, i) => <MoveRow key={row.swapKey} row={row} index={i} onSwap={onSwap} onUndo={onUndo} noSwap={!onSwap}/>)}
             </ol>
           ) : (
-            <ol id="fc-moves" aria-label="Moves" className="fc-moves-closed" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
-              {rows.slice(0, closedCount).map((row, i) => <PlainMove key={row.swapKey} row={row} index={i}/>)}
+            <ol id="fc-moves" aria-label="Moves" className="fc-moves-closed" style={{ listStyle: 'none', margin: 0, padding: 0, display: 'flex', flexDirection: 'column', gap: moveTiles ? 8 : 3 }}>
+              {rows.slice(0, closedCount).map((row, i) => <PlainMove key={row.swapKey} row={row} index={i} tile={tileSize} rowMin={tileRow}/>)}
             </ol>
           )}
           {showAll && balance && (

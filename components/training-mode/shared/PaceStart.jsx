@@ -7,6 +7,7 @@ import { fitKitCSS, Modal, HEAD, BODY, GOLD, MUTED, VIOLET_TEXT } from './FitSet
 import { formatLabelOf } from '../data/loadoutMissions';
 import { paceTargets, isUntilDown, isMaxReps, missionClockSec, soloTimeline } from '../data/missionSolo';
 import { mmss } from '../data/missionMoves';
+import ExerciseLoop from './ExerciseLoop';
 
 // The pieces of AT YOUR PACE's start that more than one runner uses (owner,
 // 2026-11-26: the Fit card's CHECK-OFF run starts the way QuickMissionSolo
@@ -20,7 +21,23 @@ import { mmss } from '../data/missionMoves';
 // accent bar), the ones done this round ticked and dimmed, the rest plain.
 // The swap arrows stay, quiet. A move's how-to note shows on the lit row (or
 // on every row of a circuit, where no single row is lit).
-// loudSwap (WORKOUTS, before the run): SWAP is a labelled button, not the quiet arrows.
+// loudSwap (WORKOUTS, before the run): SWAP is a labelled button, not the quiet arrows, and the move's looping demo
+// takes the place of the number circle (a dim tile when the move has no loop yet, so the rows keep their columns).
+// The number stays, as a small badge in the tile's corner.
+function WorkoutTile({ row, index }) {
+  return (
+    <span style={{ position: 'relative', display: 'block', width: 56, height: 56, flexShrink: 0, borderRadius: 12, overflow: 'hidden' }}>
+      <span aria-hidden="true" style={{ display: 'block' }}>
+        <ExerciseLoop exercise={{ id: row.moveId, name: row.name }} size={56} radius={12}/>
+      </span>
+      <span style={{
+        position: 'absolute', left: 1.5, top: 1.5, padding: '1px 5px', borderRadius: '10px 0 8px 0',
+        background: 'rgba(7,2,15,0.85)', color: '#C9A6FF', font: `800 9px ${HEAD}`, lineHeight: 1.3,
+      }}>{index + 1}</span>
+    </span>
+  );
+}
+
 export function RunMoveRow({ row, index, lit, done, showNote, noSwap, onSwap, onUndo, loudSwap = false }) {
   const showUndo = !!(row.undoable && onUndo);
   return (
@@ -32,11 +49,13 @@ export function RunMoveRow({ row, index, lit, done, showNote, noSwap, onSwap, on
     }}>
       {lit && <span aria-hidden="true" style={{ position: 'absolute', left: 4, top: 8, bottom: 8, width: 4, borderRadius: 2, background: GOLD, boxShadow: `0 0 8px ${GOLD}` }}/>}
       <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 44 }}>
-        <span aria-label={done ? 'Done' : undefined} style={{
-          width: 26, height: 26, flexShrink: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
-          background: done ? GOLD : lit ? 'rgba(242,190,69,0.2)' : 'rgba(255,255,255,0.06)', border: done ? 'none' : `1.5px solid ${lit ? GOLD : 'rgba(255,255,255,0.25)'}`,
-          font: `700 12px ${HEAD}`, color: GOLD, boxSizing: 'border-box',
-        }}>{done ? <Check size={16} strokeWidth={3} color="#1A1204"/> : index + 1}</span>
+        {loudSwap ? <WorkoutTile row={row} index={index}/> : (
+          <span aria-label={done ? 'Done' : undefined} style={{
+            width: 26, height: 26, flexShrink: 0, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center',
+            background: done ? GOLD : lit ? 'rgba(242,190,69,0.2)' : 'rgba(255,255,255,0.06)', border: done ? 'none' : `1.5px solid ${lit ? GOLD : 'rgba(255,255,255,0.25)'}`,
+            font: `700 12px ${HEAD}`, color: GOLD, boxSizing: 'border-box',
+          }}>{done ? <Check size={16} strokeWidth={3} color="#1A1204"/> : index + 1}</span>
+        )}
         <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
           {row.prefix && <span style={{ font: `700 12px ${HEAD}`, letterSpacing: '0.1em', color: VIOLET_TEXT, whiteSpace: 'nowrap' }}>{row.prefix}</span>}
           <span style={{ font: `700 20px ${HEAD}`, lineHeight: 1.15, color: '#fff', overflowWrap: 'break-word', wordBreak: 'normal', hyphens: 'manual' }}>{row.name}</span>
