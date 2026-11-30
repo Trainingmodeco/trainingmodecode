@@ -52,6 +52,7 @@ export default function ExerciseLoop({
 }) {
   const ex = exercise || { id, name };
   const loop = loopFor({ id: id ?? ex.id, name: name ?? ex.name });
+  const slug = loop ? loop.slug : null;
   const ref = useRef(null);
   const vref = useRef(null);
   const { near, inView } = useNear(ref);
@@ -72,10 +73,10 @@ export default function ExerciseLoop({
     const v = vref.current;
     if (!v) return;
     if (wantPlay) { const p = v.play(); if (p && p.catch) p.catch(() => {}); } else v.pause();
-  }, [wantPlay, loop && loop.slug]);
+  }, [wantPlay, slug]);
 
   // a different exercise in the same tile (the next move): start again from the new file
-  useEffect(() => { setReady(false); setFailed(false); }, [loop && loop.slug]);
+  useEffect(() => { setReady(false); setFailed(false); }, [slug]);
 
   if (!loop && whenMissing === 'hide') return null;
 
