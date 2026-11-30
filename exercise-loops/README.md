@@ -1,6 +1,6 @@
-# Exercise loops (staged, not shipped)
+# Exercise loops
 
-Violet outline avatar demo loops for exercises, made 2026-11-14 to 2026-11-17. They are **not** part of the app yet. This folder is outside `public/`, so the Expo build and Netlify do not ship it. The owner's rule: push to the app once most of the workouts are animated, not all of them.
+Violet outline avatar demo loops for exercises, made 2026-11-14 onward. **This folder is the staged masters** (640x640): it is outside `public/`, so the Expo build and Netlify do not ship it. What the app serves is a tight-cropped 480 px copy of every approved loop in `public/static/exercise-loops/`, built by `scripts/build-exercise-loops.mjs` (see "How the loops reach the app" below). First push: 2026-11-30, the owner said "push all the current approved loops".
 
 ## What is here
 
@@ -34,12 +34,18 @@ Three of them (zercher-squats, reverse-lunge-knee-drives, front-barbell-squats) 
 - `wide-grip-pull-ups`: two versions exist. This is the newest (from the owner's 2026-11-16 clip). The older one was 1.9 s with a closer frame.
 - Squat loops: the owner is naming them on the board. `squats` is a bodyweight squat at about shoulder width. No loop shows a clearly wide stance.
 
-## To push these into the app (not started)
+## How the loops reach the app (pushed 2026-11-30)
 
-1. Add the approved new exercises to the library data (`components/training-mode/fit-mode/fitModeExerciseDataCore.js`), from the draft file.
-2. Record every new exercise name in both coach voices. See `CLAUDE.md` ("The coach's voice"). `npm run voice:coverage` and `npm run -s test:spoken` fail until the names have clips.
-3. Copy the loops to `public/static/exercise-demos/<exercise id>.mp4` and add a video branch to the info sheet demo panel (`data/exerciseInfo.js`, `shared/ExerciseInfoSheet.jsx`). Show the loop in the guided player, Quick Mission and the at-your-pace list where there is room (concept page: "Timer Screen Concepts").
-4. Run `npm run check:all`.
+Approved loops go from the board to the app in four steps. Nothing is downloaded by the app until a screen that shows a loop is open.
+
+1. **Save the approved loops here.** Export the board's `items` and `segs` (ArtifactData with `out_dir`), run `node factory/tools/approved.mjs <dbExportDir> --list list.json`, download each loop asset the list names that is not in `factory-loops/` yet (Artifact `read`, one asset per call, `path` = the asset id), then `node factory/tools/save-approved.mjs list.json <dlDir>`. This adds `factory-loops/<slug>.mp4` + poster and `factory-loops/index.json`.
+2. **Build what the app serves:** `npm run build:loops` (from the repo root; about 15 minutes for 466 loops on 4 cores, `--only slug,slug` for a few). It crops every loop to the avatar (the box of everything bright over seven moments of the loop, squared, +22 %: a floor move fills a third of the square, so a 76 px tile was a speck), scales to 480 px, encodes h264 with no sound and writes `public/static/exercise-loops/<slug>.mp4` and `components/training-mode/data/exerciseLoops.manifest.json` (`loops` with a content hash and length, `byId`, `byName`).
+3. **Which loop shows which move** is the manifest: `byId` holds the ids of the app's exercises that the board matched to a loop (direct matches only, never a "close" variation) and `byName` the loop's own name and the names of the entries it serves, through `loopKey` (lower case, no brackets, trailing s dropped). `data/exerciseLoops.js` `loopFor(ex)` tries the id, then the name, so Quick Mission pools, missions and Combat Conditioning drills (which have no ids) find theirs by name. A move with no loop gets null and each screen has a look for that.
+4. **Test and ship:** `npm run test:loops` (part of `check:all` and CI), then a PR into `app`.
+
+Hosting: the files sit in `public/static/exercise-loops/` on the same Netlify site, one file per request, cached for a year (the URL carries `?h=<hash>`, so a changed loop is a new URL; see `netlify.toml`). The service worker ignores video requests, so nothing is precached. To move them to a storage bucket or CDN (for a store build, say), upload the folder and set `EXPO_PUBLIC_LOOPS_URL` to its URL: no code change.
+
+Screens that show a loop (component `shared/ExerciseLoop.jsx`): the Fit Mode guided player (above the move name), the Fit builder workout list, the exercise info sheet (a square panel), the swap sheet, Quick Mission (guided card, the rest card, the AT YOUR PACE check-off list, the WORKOUTS list), Programs (day card and opened list) and Combat Conditioning (the drill card). New moves with a loop but no library entry yet (about 68 of them: TRX, machines, medicine ball, battle rope, shadowbox drills) are in the folder and the manifest by name, and show as soon as the library has an entry with that name.
 
 ## The Loop Factory (raw footage to loops)
 

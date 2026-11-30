@@ -43,3 +43,12 @@
   for = "/_expo/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# Exercise loops (public/static/exercise-loops/<slug>.mp4): the app asks for the
+# file with ?h=<content hash> (data/exerciseLoops.js), so a changed loop is a new
+# URL and an old one can be cached for good. Each file is fetched only when a
+# screen that shows it opens; the service worker never touches video requests.
+[[headers]]
+  for = "/static/exercise-loops/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
