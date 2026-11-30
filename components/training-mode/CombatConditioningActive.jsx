@@ -26,10 +26,10 @@ const COMBAT_RED = '#ef4444';
 
 // The top of the drill card: the drill's looping demo on the left (a dim ghost tile while the drill has no loop yet,
 // so the card looks the same from drill to drill) with its label and name beside it, left-aligned. The description
-// and the warning stay below at the card's full width. A long name wraps inside its column and never runs under the tile.
-function DrillHead({ drillName, children }) {
+// and the warning stay below at the card's full width (`last`: nothing follows, as on the UP NEXT card, whose reps or seconds sit by the name). A long name wraps inside its column and never runs under the tile.
+function DrillHead({ drillName, children, last = false }) {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', marginBottom: 6 }}>
+    <div style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', marginBottom: last ? 0 : 6 }}>
       <ExerciseLoop name={drillName} size={92} radius={14} glow whenMissing="ghost"/>
       <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
     </div>
@@ -759,25 +759,25 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
           }}>
             {phase === 'resting' && upNextDrill ? (
               <>
-                <DrillHead drillName={upNextDrill.name}>
+                <DrillHead drillName={upNextDrill.name} last>
                   <div style={{ fontFamily: "'Press Start 2P',monospace", fontSize: 7, color: '#4f8cff', letterSpacing: '0.15em', marginBottom: 6 }}>
                     UP NEXT
                   </div>
                   <div style={{
                     fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 20,
-                    color: '#fff', letterSpacing: '0.06em', overflowWrap: 'anywhere',
+                    color: '#fff', letterSpacing: '0.06em', overflowWrap: 'anywhere', textWrap: 'balance',
                   }}>
                     {upNextDrill.name}
                   </div>
+                  <div style={{
+                    fontFamily: "'Rajdhani',sans-serif", fontSize: 13, fontWeight: 500,
+                    color: C.muted, marginTop: 8,
+                  }}>
+                    {upNextDrill.workType === 'timed'
+                      ? `${upNextDrill.workSeconds}s`
+                      : `${upNextDrill.reps} reps`}
+                  </div>
                 </DrillHead>
-                <div style={{
-                  fontFamily: "'Rajdhani',sans-serif", fontSize: 13, fontWeight: 500,
-                  color: C.muted, marginTop: 8,
-                }}>
-                  {upNextDrill.workType === 'timed'
-                    ? `${upNextDrill.workSeconds}s`
-                    : `${upNextDrill.reps} reps`}
-                </div>
               </>
             ) : (
               <>
@@ -789,7 +789,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
                   </div>
                   <div style={{
                     fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 20,
-                    color: GOLD, letterSpacing: '0.06em', overflowWrap: 'anywhere',
+                    color: GOLD, letterSpacing: '0.06em', overflowWrap: 'anywhere', textWrap: 'balance',
                     textShadow: '0 0 12px rgba(253,224,71,0.4)',
                   }}>
                     {currentDrill.name}

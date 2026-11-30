@@ -12,7 +12,9 @@ import { tickProgress, roundComplete, roundTotals, doseWord, holdWord, mmss } fr
 //               reps and its time
 //   current     the first round not done, open: each move a tick button,
 //               the next move lit gold (MoveRow's highlight); a 40px box
-//               in a 52px row, the whole row the button
+//               in a 52px row, the whole row the button; the move's looping
+//               demo (shared/ExerciseLoop, 40px) sits after the box, in place
+//               of the row number (gold border and glow on the move in hand)
 //   later       dim, one row each
 //
 // A round counts only when all its moves are ticked (data/challengeTotals).
