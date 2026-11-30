@@ -1,6 +1,7 @@
 import { useState, useMemo } from 'react';
 import { ArrowRightLeft, ChevronDown } from 'lucide-react';
 import BottomSheet from './BottomSheet';
+import ExerciseLoop from './ExerciseLoop';
 import { GoldButton, GhostButton, HEAD, BODY, MUTED, GOLD, VIOLET, VIOLET_TEXT } from './FitSetupKit';
 import { cardRows, swapOptions, gearProfile } from '../data/loadoutMissions';
 import { moveById, GEAR_LABEL } from '../data/missionMoves';
@@ -88,7 +89,10 @@ export function MoveRow({ row, index, onSwap, onUndo, highlight = false, noSwap 
 
 // One option: the whole row picks it; the name (its own button) opens the
 // cues. The pick button sits under the row's content rather than around it,
-// so the two buttons are never nested.
+// so the two buttons are never nested. The stand-in's looping demo (a dim ghost
+// tile while it has none yet) sits at the row's left, so the athlete sees the
+// move before choosing it, here and in the Fit Challenge's swap sheet
+// (fit-challenge/ui/ChallengeSwapSheet), which is this row.
 export function OptionRow({ option: o, open, onToggle, onPick }) {
   return (
     <li style={{ listStyle: 'none', borderRadius: 10, background: open ? 'rgba(157,108,255,0.1)' : 'rgba(255,255,255,0.03)', border: `1px solid ${open ? 'rgba(157,108,255,0.45)' : 'rgba(255,255,255,0.09)'}` }}>
@@ -97,6 +101,7 @@ export function OptionRow({ option: o, open, onToggle, onPick }) {
           position: 'absolute', inset: 0, width: '100%', borderRadius: 10, background: 'transparent', border: 'none', cursor: 'pointer', padding: 0,
         }}/>
         <div style={{ position: 'relative', pointerEvents: 'none', minHeight: 56, boxSizing: 'border-box', padding: '8px 10px', display: 'flex', alignItems: 'center', gap: 10 }}>
+          <ExerciseLoop id={o.id} name={o.name} size={40} radius={9} whenMissing="ghost"/>
           <MiniTag style={{ width: 60, textAlign: 'center', boxSizing: 'border-box', ...KIND_STYLE[o.kind] }}>{o.label}</MiniTag>
           <span style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
             <button type="button" aria-expanded={open ? 'true' : 'false'} onClick={(e) => { e.stopPropagation(); onToggle(); }} style={{

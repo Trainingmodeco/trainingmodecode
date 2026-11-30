@@ -41,3 +41,29 @@ Needs a Generate run. Six of them are exercises the app still lacks a loop for: 
   done") are in both banks since 2026-11-23; the note that it was silent was out of date (the comment near line 288 of
   scripts/spoken-sweeps.mjs says the same and is stale too). If the owner still hears silence on that line, it is a
   playback problem, not a missing clip.
+
+## 4. After the app is published on the app store: film the rest (owner, 2026-11-28)
+
+The owner filmed the most-used moves on 2026-11-28: 225 videos, 145 moves ticked on the "Filmed" tab of the filming doc
+(https://claude.ai/artifact/428RJ5fSspnKYNLdTYwqey, doc id 1873bb56-add3-4037-8d4e-3f7dd71dae7a). About 80 clips are moves the owner added
+that were not on the list, or second takes; the owner will send the names (Google Photos cannot be opened from here), and the videos were still
+uploading. Still to film: 233 moves on the first tab, "Still to film": 30 skipped from the first list (most used: 21 TRX/other moves and the 9
+bag moves) and 203 for after the app is published. The 4 "slow" moves (Slow Mountain Climbers, Slow Tyson Push-Ups, Slow Dive Bombers,
+Slow Bodyweight Rows) need no filming: the owner (2026-11-28) said they can be recreated by slowing the original clip; they are listed at the end of that tab.
+
+- Reminders are scheduled as one-shot tasks: **2027-02-01** (Quarter 1) and **2027-04-01** (Quarter 2 fallback), 10:00 Pacific, push to the owner's phone.
+  When the owner talks about loops, exercises or recording, say in one line that the rest of the filming is due then.
+- When clips come in: add the exercises to the library (the TRX base moves, 35 new, are not in the app yet and need entries, group and gear; 21 of them were
+  filmed), record the coach names in both voices (CLAUDE.md, "The coach's voice"), and attach the loops only when the owner says push.
+- The list's data is from the board of 2026-11-21; re-run `exercise-loops/board/gen-list.mjs` before acting on it, because loops approved since
+  then are not taken off it.
+
+## 5. Loops pushed to the app (owner said "push all the current approved loops", 2026-11-30)
+
+- 466 approved loops (45 library + 421 factory) are in the app as tight-cropped 480 px videos in `public/static/exercise-loops/` (54.7 MB), found by exercise id or name (`data/exerciseLoops.manifest.json`, 311 ids, 494 names). Nothing downloads until a screen that shows a loop is open. See `README.md` "How the loops reach the app".
+- 20 board matches were removed by a name audit because the loop shows a different move than the app exercise (for example "Push-Ups" would have shown a clasped-hand push-up; plain Burpees would have shown the eight-count burpee with a push-up). The list is `loop-match-exclude.json`; delete a pair there and run `npm run build:loops -- --only none` to bring a match back. Worth the owner's eye: Push-Ups, Burpees, Deadlifts, Triceps Dips, Sit-Ups still have no loop of their own.
+- The library loops that were never approved on the board (29 of the 45) went in too: they were counted in the 276-of-552 progress from the start.
+- Still to do by hand: library entries and coach names for the ~68 new moves that have a loop but no library entry (TRX, machines, medicine ball, battle rope, shadowbox drills); they show by name once an entry exists.
+- Batch 2 (41 more loops, prepared, paid render still to do) is in `factory/batch2/` with `HANDOFF.md` and `PROMPT-NEW-CHAT.md` (the owner authorised the Higgsfield credits, balance 900.07). 9 stretches there and 28 Friday-batch stretches need the owner's PC footage.
+- Render prices changed on 2026-11-30: the flash model is 1080p only and 2 credits a second.
+- Run 1 of 2026-11-30 (11 loops made, 1 failed and refunded, 134 credits) is on the board's REVIEW tab for the owner.

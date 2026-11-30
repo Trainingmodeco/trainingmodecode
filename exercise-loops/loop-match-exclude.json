@@ -1,0 +1,145 @@
+{
+ "note": "Matches the 2026-11-30 name audit judged to show a different move than the app exercise. build-exercise-loops.mjs skips them (the loop still shows for its own name). Remove a pair to bring the match back.",
+ "pairs": [
+  {
+   "entry": "chest_push_ups_core",
+   "loop": "clasped-hand-push-ups",
+   "app": "Push-Ups",
+   "loopName": "Clasped-Hand Push-Ups",
+   "why": "clasped-hand changes normal push-up"
+  },
+  {
+   "entry": "chest_wide_push_ups_core",
+   "loop": "cross-push-ups",
+   "app": "Wide Push-Ups",
+   "loopName": "Cross Push-Ups",
+   "why": "cross push-up differs from wide"
+  },
+  {
+   "entry": "chest_wide_push_ups_core",
+   "loop": "chest-focus-grip-push-ups",
+   "app": "Wide Push-Ups",
+   "loopName": "Chest focus grip push ups",
+   "why": "unclear grip, not clearly wide"
+  },
+  {
+   "entry": "chest_wide_push_ups_core",
+   "loop": "chest-focus-push-ups",
+   "app": "Wide Push-Ups",
+   "loopName": "Chest focus Push-Ups",
+   "why": "unclear, not clearly wide"
+  },
+  {
+   "entry": "chest_diamond_push_ups_core",
+   "loop": "clasped-hand-push-ups",
+   "app": "Diamond Push-Ups",
+   "loopName": "Clasped-Hand Push-Ups",
+   "why": "clasped-hand is not diamond"
+  },
+  {
+   "entry": "back_deadlifts_core",
+   "loop": "hack-squat-deadlift",
+   "app": "Deadlifts",
+   "loopName": "Hack Squat Deadlift",
+   "why": "hack squat deadlift differs"
+  },
+  {
+   "entry": "back_dumbbell_deadlifts_core",
+   "loop": "dumbbell-suitcase-deadlifts",
+   "app": "Dumbbell Deadlifts",
+   "loopName": "Dumbbell suitcase deadlifts",
+   "why": "suitcase deadlift is a variation"
+  },
+  {
+   "entry": "shoulders_pike_push_ups_core",
+   "loop": "decline-pike-push-ups",
+   "app": "Pike Push-Ups",
+   "loopName": "Decline Pike Push-Ups",
+   "why": "decline pike changes movement"
+  },
+  {
+   "entry": "triceps_close_grip_push_ups_core",
+   "loop": "clasped-hand-push-ups",
+   "app": "Close-Grip Push-Ups",
+   "loopName": "Clasped-Hand Push-Ups",
+   "why": "clasped-hand is not close-grip"
+  },
+  {
+   "entry": "triceps_dumbbell_kickbacks_core",
+   "loop": "single-arm-dumbbell-tricep-extension",
+   "app": "Dumbbell Kickbacks",
+   "loopName": "Single-Arm Dumbbell tricep extension",
+   "why": "extension is not kickback"
+  },
+  {
+   "entry": "triceps_dumbbell_kickbacks_core",
+   "loop": "single-arm-narrow-tricep-extension",
+   "app": "Dumbbell Kickbacks",
+   "loopName": "Single-Arm narrow tricep extension",
+   "why": "extension is not kickback"
+  },
+  {
+   "entry": "core_sit_ups_core",
+   "loop": "cross-leg-sit-ups",
+   "app": "Sit-Ups",
+   "loopName": "Cross-Leg Sit-Ups",
+   "why": "cross-leg changes sit-up"
+  },
+  {
+   "entry": "core_leg_raises_core",
+   "loop": "leg-raise-hip-lifts",
+   "app": "Leg Raises",
+   "loopName": "Leg Raise Hip Lifts",
+   "why": "hip lifts differ from leg raises"
+  },
+  {
+   "entry": "full_body_burpees_core",
+   "loop": "eight-counts-burpees",
+   "app": "Burpees",
+   "loopName": "Eight counts burpees",
+   "why": "eight-count adds push-up"
+  },
+  {
+   "entry": "full_body_burpees_core",
+   "loop": "push-ups-burpee",
+   "app": "Burpees",
+   "loopName": "Push-Ups Burpee",
+   "why": "burpee plus push-up combo"
+  },
+  {
+   "entry": "mission:bb-dead-stop-row",
+   "loop": "barbell-bent-over-rows",
+   "app": "Dead-Stop Barbell Rows",
+   "loopName": "Barbell Bent-Over Rows",
+   "why": "dead-stop row differs from bent-over"
+  },
+  {
+   "entry": "program:cross-legged-crunches",
+   "loop": "cross-leg-sit-ups",
+   "app": "Cross-Legged Crunches",
+   "loopName": "Cross-Leg Sit-Ups",
+   "why": "sit-up is not crunch"
+  },
+  {
+   "entry": "program:wide-grip-pull-ups",
+   "loop": "wide-grip-pull-ups",
+   "app": "Wide-Grip Pull-Ups",
+   "loopName": "Typewriter Pull-Ups",
+   "why": "typewriter pull-up is different"
+  },
+  {
+   "entry": "quads_kettlebell_hold_static_lunges_core",
+   "loop": "goblet-reverse-lunges",
+   "app": "Kettlebell Hold Static Lunges",
+   "loopName": "Goblet Reverse Lunges",
+   "why": "static hold vs reverse lunge"
+  },
+  {
+   "entry": "quads_kettlebell_goblet_squats_core",
+   "loop": "kettlebell",
+   "app": "Kettlebell Goblet Squats",
+   "loopName": "Kettlebell",
+   "why": "loop name too vague"
+  }
+ ]
+}

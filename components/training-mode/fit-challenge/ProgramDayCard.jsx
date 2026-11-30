@@ -38,7 +38,7 @@ export default function ProgramDayCard({ program, current, equipment, onStart })
       tags={[{ label: `~${programMinutes(program, equipment)} min` }, { label: program.scheme?.id?.replace('x', ' × ') || 'Sets', accent: true }, { label: EQUIP_TAG[equipment] || equipment }]}
       header={split ? <ProgramDayHeader program={titleCase(program.title)} dayIndex={idx} days={program.days.map((d) => d.label)}/> : null}
       onShuffle={() => setDeal((n) => n + 1)} shuffleLabel="SHUFFLE THIS DAY"
-      rows={rows}
+      rows={rows} moveTiles
       runHelp={`The program’s sets and reps. ${startLabel} opens the list.`}
       onStart={() => onStart?.({ ...cfg, savedExercises: exercises })} startLabel={startLabel}
       art="/static/fitmode/banner-gym-programs.webp"

@@ -520,9 +520,6 @@ export function exerciseInfo(ex) {
     tempo: ex?.tempo || null,
     easier: resolveSwap(ex, fam?.easier, 'easier'),
     harder: resolveSwap(ex, fam?.harder, 'harder'),
-    // Demo art lands progressively; the sheet shows its own designed
-    // "on the way" panel until this file exists.
-    demoSrc: ex?.id ? `/static/exercise-demos/${ex.id}.webp` : null,
   };
 }
 
