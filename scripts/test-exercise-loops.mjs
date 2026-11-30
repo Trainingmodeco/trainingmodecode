@@ -24,7 +24,7 @@ ok(loopCount() === Object.keys(M.loops).length, 'loopCount');
 
 // the build script's key is the app's key
 const src = fs.readFileSync(path.join(ROOT, 'scripts/build-exercise-loops.mjs'), 'utf8');
-const m = src.match(/const loopKey = \(s\) => ([\s\S]*?)\n\nconst rd/);
+const m = src.match(/const loopKey = \(s\) => ([\s\S]*?);\nconst rd/);
 ok(!!m, 'build script has no loopKey');
 if (m) {
   const theirs = eval(`(s) => ${m[1]}`); // eslint-disable-line no-eval
@@ -38,12 +38,12 @@ const anyId = Object.keys(M.byId)[0];
 if (anyId) ok(loopFor({ id: anyId }) && loopFor({ id: anyId }).slug === M.byId[anyId], 'loopFor by id');
 const anyName = Object.keys(M.byName)[0];
 ok(loopFor({ name: anyName }) && loopFor({ name: anyName }).slug === M.byName[anyName], 'loopFor by name');
-const l1 = loopFor({ name: 'Push-Ups' }), l2 = loopFor({ name: 'Push-Up' }), l3 = loopFor({ name: 'push ups (wide)' });
-ok(l1 && l2 && l1.slug === l2.slug, 'Push-Ups and Push-Up find the same loop');
-ok(l3 && l3.slug === l1.slug, 'brackets are ignored');
+const l1 = loopFor({ name: 'Inverted Rows' }), l2 = loopFor({ name: 'Inverted Row' }), l3 = loopFor({ name: 'inverted rows (wide)' });
+ok(l1 && l2 && l1.slug === l2.slug, 'Inverted Rows and Inverted Row find the same loop');
+ok(l3 && l1 && l3.slug === l1.slug, 'brackets are ignored');
 ok(loopFor({ name: 'A Move That Does Not Exist Anywhere' }) === null, 'no loop gives null');
 ok(loopFor(null) === null && loopFor({}) === null, 'loopFor of nothing gives null');
-const u = loopFor({ name: 'Push-Ups' });
+const u = loopFor({ name: 'Inverted Rows' });
 ok(u && u.url.startsWith(`${LOOP_BASE}/`) && /\.mp4\?h=[0-9a-f]{8}$/.test(u.url), `loop url shape ${u && u.url}`);
 
 // files

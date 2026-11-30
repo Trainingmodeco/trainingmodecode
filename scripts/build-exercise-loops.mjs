@@ -20,6 +20,8 @@
 //           key (loopKey in data/exerciseLoops.js). Quick Mission pools, missions and Combat Conditioning drills have no ids, so they
 //           find their loop by name.
 // A name that two loops share goes to the first of: a library loop, then the newest factory loop.
+// exercise-loops/loop-match-exclude.json ({ pairs: [{ entry: <entry id>, loop: <loop slug>, why }] }) removes matches that audit judged to show a
+// different move (a clasped-hand push-up is not a push-up): showing the wrong demo is worse than showing none. The loop still shows for its own name.
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -42,6 +44,9 @@ const DRY = flag('--dry');
 const loopKey = (s) => String(s || '').toLowerCase().replace(/\([^)]*\)/g, ' ').replace(/[^a-z0-9]+/g, ' ').trim().split(' ').filter(Boolean)
   .map((w) => (w.length > 3 && w.endsWith('s') ? w.slice(0, -1) : w)).join(' ');
 const rd = (f) => JSON.parse(fs.readFileSync(f, 'utf8'));
+const exFile = path.join(EL, 'loop-match-exclude.json');
+const EXCL = new Set((fs.existsSync(exFile) ? rd(exFile).pairs : []).map((x) => `${x.entry}|${x.loop}`));
+const excluded = (entryId, slug) => EXCL.has(`${entryId}|${slug}`);
 
 // ── the loops: library (45) first, then the factory's, newest first ──
 const board = rd(path.join(EL, 'board', 'board.json'));
@@ -102,20 +107,20 @@ const sorted = [...loops].sort((a, b) => (rank(a) < rank(b) ? 1 : -1));
 const byName = {}; const byId = {};
 const putName = (name, slug) => { const k = loopKey(name); if (k && !byName[k]) byName[k] = slug; };
 for (const l of sorted) putName(l.name, l.slug);
-for (const [slug, serves] of libServes) for (const x of serves) { if (x.id) { if (!byId[x.id]) byId[x.id] = slug; } putName(x.name, slug); }
+for (const [slug, serves] of libServes) for (const x of serves) { if (excluded(x.id, slug)) continue; if (x.id) { if (!byId[x.id]) byId[x.id] = slug; } putName(x.name, slug); }
 const entries = board.entries || [];
 const byEntry = new Map(entries.map((e) => [e.id, e]));
 const putId = (id, slug) => { if (id && !byId[id]) byId[id] = slug; };
 for (const e of entries) {
   if (e.nonExercise || e.dupOf) continue;
   const slugs = [];
-  if (e.match === 'direct' && e.loop && bySlug.has(e.loop)) slugs.push(e.loop);
-  for (const fs_ of e.factoryLoops || []) { const s = factorySlugOf.get(fs_) || (bySlug.has(fs_) ? fs_ : null); if (s) slugs.push(s); }
+  if (e.match === 'direct' && e.loop && bySlug.has(e.loop) && !excluded(e.id, e.loop)) slugs.push(e.loop);
+  for (const fs_ of e.factoryLoops || []) { if (excluded(e.id, fs_)) continue; const s = factorySlugOf.get(fs_) || (bySlug.has(fs_) ? fs_ : null); if (s) slugs.push(s); }
   if (!slugs.length) continue;
   putId(e.id, slugs[0]);
   putName(e.name, slugs[0]);
 }
-for (const l of sorted) if (l.entryId && byEntry.has(l.entryId) && !byEntry.get(l.entryId).nonExercise) { putId(l.entryId, l.slug); putName(byEntry.get(l.entryId).name, l.slug); }
+for (const l of sorted) if (l.entryId && !excluded(l.entryId, l.origSlug || l.slug) && byEntry.has(l.entryId) && !byEntry.get(l.entryId).nonExercise) { putId(l.entryId, l.slug); putName(byEntry.get(l.entryId).name, l.slug); }
 
 // ── export ──
 fs.mkdirSync(OUT, { recursive: true });
