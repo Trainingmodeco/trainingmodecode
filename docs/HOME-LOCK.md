@@ -30,8 +30,9 @@ screen 800px tall or more, 14px from 700px, 6 to 12px under that):
    - COMING SOON in the 14 days before the next drop starts: 64px, the same
      shape, calm (a dim edge, no pulse, no sheen), "◆ COMING SOON", the drop's
      title and "Starts Jan 26 · 6 days" ("Starts tomorrow · Jan 26" the day
-     before). It opens the Training Arcade (only the owner preview, who can
-     play an unreleased drop, gets the drop's own page).
+     before). A tap opens the drop's announcement poster (below); closing it
+     opens the Training Arcade (only the owner preview, who can play an
+     unreleased drop, gets the drop's own page).
    - TRAINING ARCADE, 56px. With the path switch on and a next node the top
      card does not already open (the old NEXT UP row's rule: not folded into
      the card, not under a paused session), it carries a second line, "Next:
@@ -74,6 +75,23 @@ poster), so it never changes the hub's layout or its tight steps. Still one a
 visit, a 1UP notice first; X, GOT IT and the dimmed area close it (each 44px
 or more). It waits while the guide, the RUSTY pop-up or an App pop-up is up.
 
+## COMING SOON's announcement poster (2026-12-01)
+
+A tap on the COMING SOON banner opens a poster over the dimmed hub
+(`shared/ComingSoonPoster.jsx`, a thin wrapper over the reusable
+`shared/AnnouncementPoster.jsx`, the concept-drop poster's layout): "◆ COMING
+SOON", the drop's poster art, a date block ("DROPS / JAN 26 / IN 6 DAYS",
+"TOMORROW" the day before), "NEW CAMPAIGN · LIMITED TITLE", the drop's title
+and tagline, its FIT / FIGHT / ARCADE tiles with real counts, GOT IT, and
+"Opens Jan 26. Finish all three to earn the DESTROYER title." Every word comes
+from the schedule (`data/concepts` `comingSoonText`, `conceptPartsText`).
+The X, GOT IT, the dimmed area and Esc close it (each 44px or more); closing
+opens what the banner opened before (the Training Arcade; the drop's page for
+the owner preview). Same layer as the notices (z-index 900, a portal), so the
+hub's lock is unchanged; it waits while the guide, RUSTY or an App pop-up is
+up. It shows on every tap; `comingSoonPosterDue` is the one place to make it
+once per drop. On a short screen the art gets shorter so the card still fits.
+
 ## How to check it
 
 Start the web dev server, then:
@@ -100,5 +118,11 @@ aside for the hit tests). In the states that bring a notice (`notice:` in the
 state list) the pop-up must be open, of the kind expected, its card centred in
 the screen (within 2px across, and in the middle unless the screen is too
 short for it) and wholly inside it, and its X and GOT IT at least 44px; in
-every other state no pop-up may be open. It saves a photo of each and exits with an error when anything
+every other state no pop-up may be open. In the two COMING SOON states
+(`poster:`) it then taps the banner: the poster must open as an aria-modal
+dialog, centred and wholly inside the screen, with the schedule's date block,
+title and footer, no text cut or running past its box, the date block clear
+of the title, and X and GOT IT at least 44px; it is photographed
+(`<state>-poster-<size>.png`), GOT IT closes it, and the Training Arcade (or,
+for the owner preview, the drop's own page) must be showing. It saves a photo of each and exits with an error when anything
 fails. `--only <regex>` and `--sizes 360x780,...` narrow it.

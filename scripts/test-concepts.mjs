@@ -72,6 +72,34 @@ check('Shoto still featured Nov 30, not from Dec 1', C.featuredEntry(at('2026-11
     && C.arcadeBannerFor(at('2027-01-20'), false, none).entry?.concept.id === 'ultra-ego' && C.arcadeBannerFor(at('2027-01-27'), false, none).kind === 'new');
   check('banner from the schedule: owner preview does not change the state', C.arcadeBannerFor(at('2027-01-10'), true, none).kind === 'arcade' && C.arcadeBannerFor(at('2027-01-20'), true, none).kind === 'soon');
 }
+// ── the COMING SOON poster: date block, footer, parts, every drop's poster ──
+{
+  const fsMod = await import('node:fs');
+  const ue = C.entryFor('ultra-ego');
+  const t = C.comingSoonText(ue, at('2027-01-20'));
+  check('poster: 2027-01-20 -> DROPS / JAN 26 / IN 6 DAYS', t && t.days === 6 && t.dateBlock.label === 'DROPS' && t.dateBlock.big === 'JAN 26' && t.dateBlock.sub === 'IN 6 DAYS', JSON.stringify(t));
+  check('poster: footer opens "Opens Jan 26." with the DESTROYER title', t?.opens === 'Opens Jan 26.' && t.reward === 'DESTROYER', JSON.stringify(t));
+  const tm = C.comingSoonText(ue, at('2027-01-25'));
+  check('poster: 2027-01-25 -> TOMORROW, "Opens tomorrow, Jan 26."', tm?.days === 1 && tm.dateBlock.sub === 'TOMORROW' && tm.opens === 'Opens tomorrow, Jan 26.', JSON.stringify(tm));
+  check('poster: late on 2027-01-25 still tomorrow', C.comingSoonText(ue, at('2027-01-25') + 11.9 * 3600e3)?.dateBlock.sub === 'TOMORROW');
+  check('poster: 2027-01-26 (live) -> not coming soon', C.comingSoonText(ue, at('2027-01-26')) === null && C.comingSoonText(ue, at('2027-03-30')) === null);
+  check('poster: local date, not UTC (just after midnight Jan 20)', C.comingSoonText(ue, new Date(2027, 0, 20, 0, 5).getTime())?.days === 6 && C.comingSoonText(ue, new Date(2027, 0, 19, 23, 55).getTime())?.days === 7);
+  check('poster: the date block matches the banner line', C.arcadeBannerState({ now: at('2027-01-20'), upcoming: ue }).line.includes(t.date));
+  check('poster: every tap shows it (one place to change: comingSoonPosterDue)', C.comingSoonPosterDue(ue) === true && C.comingSoonPosterDue(null) === false);
+  const parts = C.conceptPartsText(UE);
+  check('poster: Ultra Ego parts use real counts', parts.map(p => p.label).join() === 'FIT,FIGHT,ARCADE' && parts[0].text === '4-day physique' && parts[1].text === '5-day Muay Thai' && parts[2].text === '10-stage gauntlet', JSON.stringify(parts));
+  check('poster: generic part text when the data is missing', C.conceptPartsText({}).map(p => p.text).join('|') === 'Physique program|Fight program|Stage gauntlet');
+  for (const e of C.CONCEPT_SCHEDULE) {
+    const c = e.concept;
+    const file = c.art?.poster ? new URL(`../public${c.art.poster}`, import.meta.url) : null;
+    check(`${c.id}: poster image on disk (${c.art?.poster})`, !!file && fsMod.existsSync(file));
+    check(`${c.id}: poster data (title, tagline, accent, reward title, real part counts)`, [c.title, c.tagline, c.accent, c.reward?.title].every(x => typeof x === 'string' && x.trim()) && /^#[0-9a-f]{6}$/i.test(c.accent)
+      && C.conceptPartsText(c).every(p => /^\d+-/.test(p.text)), JSON.stringify(C.conceptPartsText(c)));
+    const day = new Date(e.start.replace(/-/g, '/')); day.setDate(day.getDate() - 3); day.setHours(12);
+    const ct = C.comingSoonText(e, day.getTime());
+    check(`${c.id}: coming-soon text 3 days before its start`, ct?.days === 3 && ct.dateBlock.sub === 'IN 3 DAYS' && ct.opens.startsWith('Opens ') && ct.reward === c.reward.title, JSON.stringify(ct));
+  }
+}
 // The hub card shows the blurb on one line beside "ENDS / START": longer than
 // about 40 characters it is cut mid-sentence with an ellipsis on a phone.
 check('every concept blurb is short enough for the hub card (40 chars or fewer)', C.CONCEPT_SCHEDULE.every(e => [e.concept.fit.blurb, e.concept.fight.blurb].every(b => typeof b === 'string' && b.length > 0 && b.length <= 40)), C.CONCEPT_SCHEDULE.flatMap(e => [e.concept.fit.blurb, e.concept.fight.blurb]).filter(b => b.length > 40).join(' | '));

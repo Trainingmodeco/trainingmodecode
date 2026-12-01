@@ -115,7 +115,8 @@ export function entryFor(id) {
 //   'soon'   COMING SOON: the next scheduled drop starts within
 //            COMING_SOON_DAYS calendar days ("Starts Jan 26 · 6 days");
 //   'arcade' TRAINING ARCADE (with the path's next-up line when there is one).
-// COMING SOON opens the drop's own page only for the owner preview (only the
+// COMING SOON first shows its announcement poster (comingSoonText below),
+// then opens the drop's own page only for the owner preview (only the
 // owner can play an unreleased drop: canPlay); for everyone else it opens the
 // Training Arcade. Pure: the caller passes the entries.
 export const COMING_SOON_DAYS = 14;
@@ -139,6 +140,41 @@ export function arcadeBannerState({ now = Date.now(), preview = false, newEntry 
   }
   return { kind: 'arcade' };
 }
+// The COMING SOON poster (owner, 2026-12-01: shared/ComingSoonPoster over
+// shared/AnnouncementPoster): the banner's tap opens it, and closing it opens
+// what the banner opened before. Its words, from the schedule only:
+//   date block  "DROPS" / "JAN 26" / "IN 6 DAYS" ("TOMORROW", "TODAY");
+//   opens       "Opens Jan 26." ("Opens tomorrow, Jan 26.", "Opens today.");
+//   reward      the drop's title to earn (the footer's bold word).
+// null when the entry is not upcoming (a drop already live is never "soon").
+export function comingSoonText(entry, now = Date.now()) {
+  if (!entry || windowState(entry, now) !== 'upcoming') return null;
+  const days = daysUntilStart(entry, now);
+  if (days < 0) return null;
+  const date = fmtStart(entry);
+  const sub = days <= 0 ? 'TODAY' : days === 1 ? 'TOMORROW' : `IN ${days} DAYS`;
+  const opens = days <= 0 ? 'Opens today.' : days === 1 ? `Opens tomorrow, ${date}.` : `Opens ${date}.`;
+  return { days, date, dateBlock: { label: 'DROPS', big: date.toUpperCase(), sub }, opens, reward: entry.concept.reward?.title || null };
+}
+// The poster's three part tiles: real counts when the drop's data has them,
+// else the generic words.
+export function conceptPartsText(concept) {
+  const fitDays = Array.isArray(concept?.fit?.days) ? concept.fit.days.filter(d => !d.rest).length : 0;
+  const fightDays = Array.isArray(concept?.fight?.days) ? concept.fight.days.length : 0;
+  const stages = Array.isArray(concept?.arcade?.stages) ? concept.arcade.stages.length : 0;
+  return [
+    { label: 'FIT', text: fitDays ? `${fitDays}-day physique` : 'Physique program' },
+    { label: 'FIGHT', text: fightDays && concept.fight.discipline ? `${fightDays}-day ${concept.fight.discipline}` : 'Fight program' },
+    { label: 'ARCADE', text: stages ? `${stages}-stage gauntlet` : 'Stage gauntlet' },
+  ];
+}
+// Whether a tap on COMING SOON shows the poster first. Every tap for now
+// (owner, 2026-12-01). The one place to change it: for once per drop, return
+// !loadProgress(entry.concept.id).soonSeen here and mark it on close.
+export function comingSoonPosterDue(entry) {
+  return !!entry;
+}
+
 // The same, read from the schedule and the saved progress.
 export function arcadeBannerFor(now = Date.now(), preview = ownerPreview(), progressOf = loadProgress) {
   return arcadeBannerState({

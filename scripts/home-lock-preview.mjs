@@ -17,6 +17,14 @@
 //     GOT IT at least 44px; in every other state none is open. The hub is
 //     measured as it lies under it (the pop-up set aside for the hit tests),
 //     so a pop-up never changes the lock.
+//   - COMING SOON's poster (owner, 2026-12-01; states with `poster:`): after
+//     the hub is checked, a tap on the banner opens the announcement poster
+//     (shared/ComingSoonPoster): an aria-modal dialog, its card centred and
+//     wholly inside the screen, the date block, title and footer from the
+//     schedule, no text cut or running off the card, X and GOT IT 44px or
+//     more. It is photographed (<state>-poster-<size>.png); GOT IT closes it
+//     and the Training Arcade is showing (`poster: 'arcade'`), or the drop's
+//     own page for the owner preview (`poster: 'concept'`).
 //
 //   node scripts/home-lock-preview.mjs <out-dir> [--base http://localhost:8081] [--only <regex>] [--sizes 360x640,390x844]
 //
@@ -109,8 +117,8 @@ const STATES = [
   // The catch-up (2027): SHOTO still free, nothing featured: the regular banner.
   { name: 'off-quiet', owner: false, at: QUIET, seed: (s) => s.base(s.FF), expect: /TRAINING[\s\S]*ARCADE/, absent: /NEW CAMPAIGN|NEW DROP|COMING SOON/ },
   // COMING SOON: Ultra Ego ("The Destroyer") starts Jan 26, six days after this clock (calmer than NEW, no glow).
-  { name: 'off-coming-soon', owner: false, at: SOON, seed: (s) => s.base(s.FF), expect: /COMING SOON[\s\S]*THE DESTROYER[\s\S]*Starts Jan 26 · 6 days/i, absent: /NEW CAMPAIGN|NEW DROP/, banner: 'soon' },
-  { name: 'on-coming-soon', at: SOON, seed: (s) => s.base(s.FF), expect: /COMING SOON[\s\S]*Starts Jan 26 · 6 days/i, absent: /NEW CAMPAIGN/, banner: 'soon' },
+  { name: 'off-coming-soon', owner: false, at: SOON, seed: (s) => s.base(s.FF), expect: /COMING SOON[\s\S]*THE DESTROYER[\s\S]*Starts Jan 26 · 6 days/i, absent: /NEW CAMPAIGN|NEW DROP/, banner: 'soon', poster: 'arcade' },
+  { name: 'on-coming-soon', at: SOON, seed: (s) => s.base(s.FF), expect: /COMING SOON[\s\S]*Starts Jan 26 · 6 days/i, absent: /NEW CAMPAIGN/, banner: 'soon', poster: 'concept' },
   { name: 'off-paused', owner: false, at: LIVE_DROP, seed: (s) => ({ ...s.base(s.FF), trainingModePausedSession: s.paused('timer') }) },
   { name: 'off-paused-alt', owner: false, at: LIVE_DROP, seed: (s) => ({ ...s.base(s.FF), trainingModePausedSession: s.paused('timer', 'qm_active') }), expect: /Also paused/i },
   { name: 'off-paused-alt-nodrop', owner: false, at: NO_DROP, seed: (s) => ({ ...s.base(s.FF), trainingModePausedSession: s.paused('timer', 'qm_active') }), expect: /Also paused/i },
@@ -281,6 +289,44 @@ function measure(noticeKind) {
   return { fails, blocks: blocks.map((b) => { const r = b.el.getBoundingClientRect(); return `${b.name}:${Math.round(r.top)}-${Math.round(r.bottom)}`; }) };
   }
 }
+// COMING SOON's poster, open: the checks in the page.
+function measurePoster() {
+  const fails = [];
+  const H = window.innerHeight; const W = window.innerWidth;
+  const shown = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+  const ms = [...document.querySelectorAll('[data-announcement="coming-soon"]')].filter(shown);
+  if (ms.length !== 1) return { fails: [`${ms.length} coming-soon posters open (expected 1)`] };
+  const m = ms[0];
+  if (m.getAttribute('role') !== 'dialog' || m.getAttribute('aria-modal') !== 'true') fails.push('poster is not an aria-modal dialog');
+  const card = m.querySelector('[data-announcement-card]');
+  const r = card.getBoundingClientRect();
+  const box = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
+  if (r.top < -0.5 || r.left < -0.5 || r.right > W + 0.5 || r.bottom > H + 0.5) fails.push(`poster card not inside the screen (${box.join(',')})`);
+  if (Math.abs((r.left + r.right) / 2 - W / 2) > 2) fails.push(`poster not centred across (${Math.round((r.left + r.right) / 2)} vs ${W / 2})`);
+  if (r.height + 44 <= H && Math.abs((r.top + r.bottom) / 2 - H / 2) > 2) fails.push(`poster not centred down (${Math.round((r.top + r.bottom) / 2)} vs ${H / 2})`);
+  const btns = [...m.querySelectorAll('button')].filter(shown);
+  for (const want of [/GOT IT/, /close/i]) {
+    const b = btns.find((x) => want.test(x.innerText) || want.test(x.getAttribute('aria-label') || ''));
+    if (!b) { fails.push(`poster has no ${want.source} button`); continue; }
+    const br = b.getBoundingClientRect();
+    if (br.height < 43.5 || br.width < 43.5) fails.push(`poster ${want.source} button ${Math.round(br.width)}x${Math.round(br.height)} (< 44)`);
+    if (br.top < -0.5 || br.bottom > H + 0.5 || br.left < -0.5 || br.right > W + 0.5) fails.push(`poster ${want.source} button off the screen`);
+    const hit = document.elementFromPoint((br.left + br.right) / 2, (br.top + br.bottom) / 2);
+    if (!hit || !b.contains(hit)) fails.push(`a tap on the poster's ${want.source} lands on ${hit ? hit.className || hit.tagName : 'nothing'}`);
+  }
+  // No text cut: every line of text inside the card, none running past its box.
+  for (const el of card.querySelectorAll('*')) {
+    if (el.tagName === 'BUTTON' || !shown(el) || ![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const er = el.getBoundingClientRect();
+    if (er.left < r.left - 0.5 || er.right > r.right + 0.5 || er.top < r.top - 0.5 || er.bottom > r.bottom + 0.5) fails.push(`poster text "${el.textContent.trim().slice(0, 24)}" cut by the card`);
+    if (el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0) fails.push(`poster text "${el.textContent.trim().slice(0, 24)}" runs past its box (${el.scrollWidth} > ${el.clientWidth})`);
+  }
+  // The date block sits on the art, clear of the title.
+  const date = card.querySelector('[data-announcement-date]'); const cap = card.querySelector('.ap-cap');
+  if (!date) fails.push('poster has no date block');
+  else if (cap && date.getBoundingClientRect().bottom > cap.getBoundingClientRect().top + 0.5) fails.push('poster date block overlaps the title');
+  return { fails, card: box, text: card.innerText };
+}
 const scrollTops = () => [document.scrollingElement, ...document.querySelectorAll('*')].filter((el) => el && el.scrollTop > 0).map((el) => `${el.className || el.tagName}=${el.scrollTop}`);
 
 // ── run ────────────────────────────────────────────────────────────────────
@@ -331,14 +377,39 @@ for (const st of STATES) {
       if (moved.length) res.fails.push(`moved by wheel/swipe: ${moved.join(', ')}`);
       if (moved.length) await page.evaluate(() => { for (const el of document.querySelectorAll('*')) el.scrollTop = 0; });
     } catch (e) { res = { fails: [`could not open: ${e.message.split('\n')[0]}`], blocks: [] }; }
-    if (errors.length) res.fails.push(`page errors: ${errors.join(' | ')}`);
     const file = path.join(OUT, `${st.name}-${w}x${h}.png`);
     await page.screenshot({ path: file }).catch(() => {});
+    if (st.poster && !res.fails.some((f) => f.startsWith('could not open'))) {
+      try {
+        await page.locator('[data-guide="home-arcade"][data-arcade="soon"]').click({ timeout: 3000 });
+        await wait(page, 1600); // the pop, the tag and the date block land
+        const p = await page.evaluate(measurePoster);
+        for (const f of p.fails) res.fails.push(f);
+        if (!/DROPS[\s\S]*JAN 26[\s\S]*IN 6 DAYS/.test(p.text || '')) res.fails.push('poster date block is not DROPS / JAN 26 / IN 6 DAYS');
+        if (!/THE DESTROYER/.test(p.text || '') || !/Opens Jan 26\. Finish all three to earn the DESTROYER title\./.test(p.text || '')) res.fails.push('poster title or footer not from the schedule');
+        res.poster = p.card;
+        await page.screenshot({ path: path.join(OUT, `${st.name}-poster-${w}x${h}.png`) }).catch(() => {});
+        await page.locator('[data-announcement="coming-soon"] button', { hasText: 'GOT IT' }).click({ timeout: 3000 });
+        await wait(page, 1800);
+        const after = await page.evaluate(() => ({
+          poster: !!document.querySelector('[data-announcement]'),
+          home: !!document.querySelector('.hm-col'),
+          arcade: !!document.querySelector('[data-guide="ar-carousel"]'),
+          text: document.body.innerText,
+        }));
+        if (after.poster) res.fails.push('poster still open after GOT IT');
+        if (after.home) res.fails.push('still on Home after the poster closed');
+        if (st.poster === 'arcade' && !after.arcade) res.fails.push('the Training Arcade is not showing after the poster closed');
+        if (st.poster === 'concept' && (after.arcade || !/THE DESTROYER/.test(after.text))) res.fails.push("the drop's own page is not showing after the poster closed (owner preview)");
+        await page.screenshot({ path: path.join(OUT, `${st.name}-after-poster-${w}x${h}.png`) }).catch(() => {});
+      } catch (e) { res.fails.push(`poster step: ${e.message.split('\n')[0]}`); }
+    }
+    if (errors.length) res.fails.push(`page errors: ${errors.join(' | ')}`);
     const ok = !res.fails.length;
     if (!ok) failures++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${st.name} @${w}x${h}`);
     for (const f of res.fails) console.log(`       ✗ ${f}`);
-    report.push({ state: st.name, size: `${w}x${h}`, file, fails: res.fails, blocks: res.blocks, notice: res.notice });
+    report.push({ state: st.name, size: `${w}x${h}`, file, fails: res.fails, blocks: res.blocks, notice: res.notice, poster: res.poster });
     await ctx.close();
   }
 }

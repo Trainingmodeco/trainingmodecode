@@ -5,6 +5,7 @@ import { sessionLabel } from './FloatingResumeButton';
 import HomeHeader from './shared/HomeHeader';
 import NudgeToast from './shared/NudgeToast';
 import HomeNoticeModal from './shared/HomeNoticeModal';
+import ComingSoonPoster from './shared/ComingSoonPoster';
 import ScreenGuide from './shared/ScreenGuide';
 import { homeGuide } from './shared/screenGuides';
 import SafeImage from './SafeImage';
@@ -22,7 +23,7 @@ import { startsAtYourPace } from './data/soloFromGenerated';
 import { primeSpeech, setVoiceGender } from './voiceCoach';
 import { getActiveChallenge, consumeGhostNudge, GHOST_CHANGE_EVENT } from './data/ghostChallenges';
 import HomeModePicker from './shared/HomeModePicker';
-import { arcadeBannerFor, loadProgress as loadConceptProgress, status as conceptStatus } from './data/concepts';
+import { arcadeBannerFor, comingSoonPosterDue, loadProgress as loadConceptProgress, status as conceptStatus } from './data/concepts';
 import { retentionOn } from './data/retentionFlags';
 import { loadWeekStreak, takeHomeNotice, markWeekMoments } from './data/weekStreakStore';
 import { noticeCopy, localIso, MAX_FREEZES } from './data/weekStreak';
@@ -51,8 +52,10 @@ import RustyPopup from './retention/ui/RustyPopup';
 //     7 days, until a first workout in it counts), bigger and glowing; it
 //     opens the drop;
 //   - COMING SOON: the next drop starts within 14 days ("Starts Jan 26 ·
-//     6 days"), calmer (no glow); it opens the Training Arcade (the drop's own
-//     page for the owner preview, the only one who can play it early);
+//     6 days"), calmer (no glow); a tap opens its announcement poster
+//     (shared/ComingSoonPoster), and closing that opens the Training Arcade
+//     (the drop's own page for the owner preview, the only one who can play
+//     it early);
 //   - TRAINING ARCADE: with the path's next-up line under it ("Next: One
 //     Hundred · Stage 6 · The Standard Hundred") when the saga or camp has a
 //     next node the top card does not already open; it then opens that node.
@@ -215,6 +218,8 @@ export default function HomeDashboard({
   const [powerOn] = useState(() => retentionOn('power'));
   const [stats, setStats] = useState(() => loadStats());
   const [helpOpen, setHelpOpen] = useState(false);
+  // COMING SOON's announcement poster, open after a tap on the banner.
+  const [soonPoster, setSoonPoster] = useState(null);
   // How many tighter steps the locked hub needs to fit (0 = the roomy look).
   const [fit, setFit] = useState(0);
   const stackRef = useRef(null);
@@ -525,6 +530,9 @@ export default function HomeDashboard({
   // What is left: a concept stage's last run (Continue replays that stage's
   // timer), and, under Today's Bout held from earlier in the day, a saga or
   // the camp played since.
+  // COMING SOON opens the Training Arcade (the drop's own page for the owner
+  // preview), after its announcement poster when one is due.
+  const openSoon = (st) => (st.opens === 'concept' ? onOpenConcept?.('fit', st.entry.concept.id) : onTrainingArcade?.());
   const arcNext = pathOn && nextUp && (b ? b.kind === 'last' : card.kind === 'last' && !card.next) ? nextUpLine(nextUp) : null;
   const arcNextText = arcNext ? `Next: ${[nextUp.saga, ...arcNext.parts].filter(Boolean).join(' · ')}` : '';
 
@@ -692,7 +700,7 @@ export default function HomeDashboard({
           </button>
         ) : banner.kind === 'soon' ? (
           <button type="button" className="hm-soon" data-guide="home-arcade" data-arcade="soon"
-            onClick={() => (banner.opens === 'concept' ? onOpenConcept?.('fit', banner.entry.concept.id) : onTrainingArcade?.())}
+            onClick={() => (comingSoonPosterDue(banner.entry) ? setSoonPoster(banner) : openSoon(banner))}
             aria-label={`Coming soon: ${banner.entry.concept.title}. ${banner.line}`} style={{
             position: 'relative', borderRadius: 14, overflow: 'hidden', padding: '0 14px', cursor: 'pointer', textAlign: 'left', color: '#fff',
             background: '#0b0718', display: 'flex', alignItems: 'center', gap: 12, width: '100%',
@@ -789,7 +797,7 @@ export default function HomeDashboard({
 
       {/* The 1UP / POWER notice: a pop-up over the hub, once a visit. It waits
           while the guide, the RUSTY pop-up or an App pop-up is up. */}
-      {homeNotice && !helpOpen && !rustyPop && !appPopupOpen && (weekNotice ? (
+      {homeNotice && !soonPoster && !helpOpen && !rustyPop && !appPopupOpen && (weekNotice ? (
         <HomeNoticeModal
           key={weekNotice.id} kind={weekNotice.kind} text={noticeCopy(weekNotice)} onClose={() => setWeekNotice(null)}
           slots={{ filled: weekNotice.freezes ?? 1, total: MAX_FREEZES }}
@@ -800,6 +808,14 @@ export default function HomeDashboard({
           bar={powerNotice.kind === 'low' && Number.isFinite(powerNotice.pct) ? { from: Math.max(70, powerNotice.pct), to: powerNotice.pct } : undefined}
         />
       ))}
+      {/* COMING SOON's announcement poster (shared/ComingSoonPoster); closing
+          it opens what the banner opens. It waits like the notice does. */}
+      {soonPoster && !helpOpen && !rustyPop && !appPopupOpen && (
+        <ComingSoonPoster
+          entry={soonPoster.entry} now={Math.max(dayAt, Date.now())}
+          onClose={() => { const st = soonPoster; setSoonPoster(null); openSoon(st); }}
+        />
+      )}
       {helpOpen && <ScreenGuide steps={homeGuide({ weeks: weeksOn, power: powerOn })} onClose={() => setHelpOpen(false)}/>}
       {rustyPop && !appPopupOpen && !helpOpen && (
         <RustyPopup
