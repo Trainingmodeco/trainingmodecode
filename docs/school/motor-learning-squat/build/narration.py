@@ -14,10 +14,10 @@ SLIDES = [
   "And it's a discrete skill, because each rep has a clear start and finish. "
   "Since it's closed and predictable, I can start with the whole movement and keep things the same, then add changes later."),
  ("Demo: what a good squat looks like", 40,
-  "Here's what a good rep looks like. On the left is me, and on the right is the side view from Training Mode, the fitness app I'm building. "
-  "Each line points to one cue. One: feet about shoulder width and flat. Two: hips back, and go slow on the way down. "
+  "Here's what a good rep looks like. On the left is me, and on the right is the Training Mode avatar, the fitness app I'm building, squatting with me rep for rep. "
+  "When we both pause at the bottom, each line points to a cue. One: feet about shoulder width and flat. Two: hips back, and go slow on the way down. "
   "Three: knees follow the toes. Four: chest up. Five: push the floor away to stand. "
-  "And the weight stays over the middle of the foot the whole time. These are the same five things on my checklist."),
+  "And the weight stays over the middle of the foot. These are the same five things on my checklist."),
  ("Learner population and individual needs", 50,
   "My learners are beginner and novice exercisers, about 16 to 65 years old, working one-on-one or in small groups. "
   "Some have never squatted, and some still struggle with it, so I don't assume everyone learns it the same way. "

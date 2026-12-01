@@ -22,7 +22,7 @@ for t in d.tables: t._tbl.getparent().remove(t._tbl)
 sub.runs[0].text = f'Slide-by-slide narration  •  {len(SLIDES)} slides  •  Target: about {tot // 60} minutes {tot % 60} seconds'
 for r in sub.runs[1:]: r.text = ''
 note.runs[0].text = ("Talk it, don't read it word for word. Times are rough. On slide 3, point at each cue "
-                     "on your own demo while the animation pauses at the bottom.")
+                     "while you and the avatar pause at the bottom; the video loops, so you can let it run.")
 for r in note.runs[1:]: r.text = ''
 sect = body.find(f'{W}sectPr')
 for i, ((name, _, text), s) in enumerate(zip(SLIDES, secs), 1):

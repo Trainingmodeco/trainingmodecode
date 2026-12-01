@@ -58,90 +58,45 @@ clone('Rectangle 1')
 clone('TextBox 2', lines=['SKILL DEMONSTRATION'])
 clone('TextBox 3', lines=['Demo: what a good squat looks like'])
 clone('Rectangle 4')
-clone('TextBox 5', lines=['Animation: Training Mode app (violet avatar loop), slowed to 70% with a pause at the bottom'])
+clone('TextBox 5', lines=['Live demo: Sean Williams  |  Animation: Training Mode app, timed to the live reps'])
 clone('TextBox 6', lines=['03'])
 
-# split screen: left = Sean's own demo (placeholder + movable cue callouts), right = annotated animation
-from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
+# one synced split-screen video (Sean live | Training Mode avatar) + a cue legend
+from pptx.enum.shapes import MSO_SHAPE
 from pptx.dml.color import RGBColor
 from pptx.util import Pt
-pw = int(6.0 * M); ph = pw * 9 // 16; top = int(1.62 * M)
-xl = int(0.5 * M); xr = prs.slide_width - xl - pw
-for x in (xl, xr):
-    pn = clone('Rounded Rectangle 18', x=x - 0.06 * M, y=top - 0.06 * M, w=pw + 0.12 * M, h=ph + 0.12 * M + 0.62 * M, fill='0E0B1A')
-    pn.find('.//a:gd', NS).set('fmla', 'val 4000')
-caps = [(xl, 'Me: side-view demo', 'The same cues on a real squat'),
-        (xr, 'Training Mode animation', 'Pauses at the bottom to show each cue')]
-for x, h1, h2 in caps:
-    t = clone('TextBox 20', x=x + 0.08 * M, y=top + ph + 0.04 * M, w=pw - 0.16 * M, h=0.3 * M, lines=[h1])
-    t.find('.//a:defRPr/a:solidFill/a:srgbClr', NS).set('val', 'FFFFFF')
-    for d in t.findall('.//a:defRPr', NS): d.set('sz', '1500')
-    t = clone('TextBox 21', x=x + 0.08 * M, y=top + ph + 0.32 * M, w=pw - 0.16 * M, h=0.3 * M, lines=[h2])
-    t.find('.//a:defRPr/a:solidFill/a:srgbClr', NS).set('val', 'D9CCFF')
-    for d in t.findall('.//a:defRPr', NS): d.set('sz', '1200')
-
-# left placeholder (sits at the back; put the photo/video on top of it, then Send Backward once)
-ph_box = new.shapes.add_shape(MSO_SHAPE.RECTANGLE, xl, top, pw, ph)
-ph_box.name = 'YOUR DEMO PHOTO OR VIDEO GOES HERE'
-ph_box.fill.solid(); ph_box.fill.fore_color.rgb = RGBColor(0x1C, 0x17, 0x2E)
-ph_box.line.color.rgb = RGBColor(0x5B, 0x4B, 0x8A); ph_box.line.dash_style = 4
-tf = ph_box.text_frame; tf.word_wrap = True; tf.vertical_anchor = 1; tf.margin_top = int(0.1 * M)
-tf.text = 'Your side-view squat goes here'
-tf.paragraphs[0].runs[0].font.size = Pt(14); tf.paragraphs[0].runs[0].font.bold = True
-tf.paragraphs[0].runs[0].font.color.rgb = RGBColor(0xD9, 0xCC, 0xFF)
-p = tf.add_paragraph(); r = p.add_run()
-r.text = 'Insert > Picture or Video, fit it to this box, Send Backward, then drag each dot onto your body'
-r.font.size = Pt(10); r.font.color.rgb = RGBColor(0xA8, 0x9C, 0xD0)
-for para in tf.paragraphs: para.alignment = 2
-
-# callouts on the left, same places as in the animation (1280x720 frame coords)
-sx = pw / 1280; sy = ph / 720
-LEFT = [  # (num, label, side, label_y, target)
-    (4, 'Chest up', 'L', 250, (597, 268)),
-    (3, 'Knees follow toes', 'L', 420, (514, 398)),
-    (1, 'Feet shoulder width, flat', 'L', 600, (551, 572)),
-    (2, 'Hips back, go slow', 'R', 372, (743, 379)),
-    (5, 'Push the floor away', 'R', 612, (719, 606)),
-]
-WHITE = RGBColor(0xEC, 0xE6, 0xFF); TEAL = RGBColor(0x3D, 0xD9, 0xC5); DARK = RGBColor(0x11, 0x0B, 0x22)
-def P(x, y): return int(xl + x * sx), int(top + y * sy)
-# mid-foot line
-mx = P(643, 0)[0]
-ln = new.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, mx, P(0, 170)[1], mx, P(0, 630)[1])
-ln.line.color.rgb = TEAL; ln.line.width = Pt(1.5); ln.line.dash_style = 4; ln.name = 'Cue line: mid-foot'
-tb = new.shapes.add_textbox(mx + int(0.05 * M), P(0, 165)[1] - int(0.05 * M), int(1.8 * M), int(0.25 * M))
-tb.text_frame.text = 'Weight over mid-foot'; rr = tb.text_frame.paragraphs[0].runs[0]
-rr.font.size = Pt(10); rr.font.color.rgb = TEAL
-LW, LH = int(2.05 * M), int(0.27 * M)
-for n, label, side, ly, (tx, ty) in LEFT:
-    px, py = P(tx, ty); _, y = P(0, ly)
-    lx = xl + int(0.08 * M) if side == 'L' else xl + pw - LW - int(0.08 * M)
-    end = (lx + LW, y) if side == 'L' else (lx, y)
-    c = new.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, end[0], end[1], px, py)
-    c.line.color.rgb = WHITE; c.line.width = Pt(1.5); c.name = f'Cue line {n}'
-    d = int(0.09 * M)
-    dot = new.shapes.add_shape(MSO_SHAPE.OVAL, px - d // 2, py - d // 2, d, d)
-    dot.fill.background(); dot.line.color.rgb = WHITE; dot.line.width = Pt(1.5); dot.name = f'Cue dot {n} (drag me)'
-    box = new.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, lx, y - LH // 2, LW, LH)
-    box.name = f'Cue label {n}'
-    box.fill.solid(); box.fill.fore_color.rgb = DARK; box.line.fill.background()
-    btf = box.text_frame; btf.margin_left = btf.margin_right = int(0.06 * M); btf.margin_top = btf.margin_bottom = 0
-    bp = btf.paragraphs[0]; bp.alignment = 1
-    r1 = bp.add_run(); r1.text = f'{n}  '; r1.font.bold = True; r1.font.color.rgb = TEAL; r1.font.size = Pt(12)
-    r2 = bp.add_run(); r2.text = label; r2.font.bold = True; r2.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF); r2.font.size = Pt(12)
-
-# banner (copy of slide 2's bottom strip)
-clone('Rounded Rectangle 30')
-clone('TextBox 31', lines=['Same 5 cues on both: they match the 5-point checklist I assess with.'])
-
-# right: the annotated animation
-dur = {}
 import subprocess
-mp4 = f'{DEMO}/squat-side-annotated.mp4'
+vw = int(8.7 * M); vh = vw // 2; top = int(1.55 * M); vx = int(0.5 * M)
+fr = clone('Rounded Rectangle 18', x=vx - 0.05 * M, y=top - 0.05 * M, w=vw + 0.1 * M, h=vh + 0.1 * M, fill='9D6CFF')
+fr.find('.//a:gd', NS).set('fmla', 'val 2500')
+mp4 = f'{DEMO}/squat-split.mp4'
 d = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4]))
-mv = new.shapes.add_movie(mp4, xr, top, pw, ph, poster_frame_image=f'{DEMO}/squat-side-annotated-poster.png', mime_type='video/mp4')
-mv.name = 'Squat demo (Training Mode, side view, with cues)'
-dur[mv.shape_id] = int(d * 1000)
+mv = new.shapes.add_movie(mp4, vx, top, vw, vh, poster_frame_image=f'{DEMO}/squat-split-poster.png', mime_type='video/mp4')
+mv.name = 'Squat demo: Sean and Training Mode avatar, synced'
+dur = {mv.shape_id: int(d * 1000)}
+
+# legend card
+cx = vx + vw + int(0.3 * M); cw = prs.slide_width - cx - int(0.5 * M)
+clone('Rounded Rectangle 18', x=cx, y=top - 0.05 * M, w=cw, h=vh + 0.1 * M)
+clone('Rectangle 19', x=cx + 0.15 * M, y=top + 0.15 * M, h=vh - 0.2 * M)
+clone('TextBox 20', x=cx + 0.32 * M, y=top + 0.08 * M, w=cw - 0.45 * M, lines=['The 5 cues'])
+GOLD = RGBColor(0xF2, 0xBE, 0x45); TXT = RGBColor(0xEC, 0xEA, 0xF4); MUT = RGBColor(0xA9, 0xA3, 0xC4)
+tb = new.shapes.add_textbox(cx + int(0.3 * M), top + int(0.6 * M), cw - int(0.4 * M), vh - int(0.7 * M))
+tf = tb.text_frame; tf.word_wrap = True
+cues = ['Feet shoulder width, flat', 'Hips back, go slow', 'Knees follow toes', 'Chest up', 'Push the floor away']
+for i, c in enumerate(cues, 1):
+    p = tf.paragraphs[0] if i == 1 else tf.add_paragraph()
+    p.space_after = Pt(7)
+    r = p.add_run(); r.text = f'{i}  '; r.font.bold = True; r.font.size = Pt(18); r.font.color.rgb = GOLD
+    r = p.add_run(); r.text = c; r.font.size = Pt(17); r.font.color.rgb = TXT
+p = tf.add_paragraph(); p.space_before = Pt(4)
+r = p.add_run(); r.text = '¦  '; r.font.bold = True; r.font.size = Pt(16); r.font.color.rgb = GOLD
+r = p.add_run(); r.text = 'Weight over mid-foot'; r.font.size = Pt(15); r.font.color.rgb = GOLD
+p = tf.add_paragraph(); p.space_before = Pt(10)
+r = p.add_run(); r.text = 'These match my 5-point checklist.'; r.font.size = Pt(13); r.font.italic = True; r.font.color.rgb = MUT
+
+clone('Rounded Rectangle 30')
+clone('TextBox 31', lines=['Me and the Training Mode avatar, rep for rep. Both pause at the bottom to show the cues.'])
 
 # timing: both videos start automatically and loop until the slide ends
 old = new._element.find('{%s}timing' % P_NS)
@@ -205,5 +160,19 @@ for s, (_, _, text) in zip(slides, SLIDES):
         src = slides[0].notes_slide.notes_placeholder._element
         ns.shapes._spTree.append(copy.deepcopy(src))
     ns.notes_text_frame.text = text
+# ---- Training Mode colour scheme (trainingmode.co): dark violet base, violet accents, gold highlights
+FILL = {'F6F8FA': '080012', 'FFFFFF': '0E0B18', 'E7F3F0': '1A1030', 'D4E6E8': '2A1F48', 'D6E0E4': '2A1F48',
+        '112A38': '140B2A', '204552': '1F1440', '007F78': '9D6CFF', '526774': '6F7699', 'F1BE65': 'F2BE45'}
+LN = dict(FILL, D6E0E4='2E2450')
+TXTM = {'112A38': 'ECEAF4', '20333D': 'C9C2DA', '526774': 'A9A3C4', '007F78': 'F2BE45', 'F1BE65': 'F2BE45'}
+for s_ in prs.slides:
+    root = s_._element
+    for c in root.iter('{%s}srgbClr' % A_NS):
+        v = c.get('val').upper(); anc = [e.tag.split('}')[1] for e in c.iterancestors()]
+        if 'bg' in anc: m = {**FILL, '112A38': '080012'}
+        elif any(t in anc for t in ('rPr', 'defRPr', 'endParaRPr')): m = TXTM
+        elif 'ln' in anc: m = LN
+        else: m = FILL
+        if v in m: c.set('val', m[v])
 prs.save(OUT)
 print('saved', OUT, len(slides), 'slides')
