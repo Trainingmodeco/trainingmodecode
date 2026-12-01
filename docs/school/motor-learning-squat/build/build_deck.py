@@ -58,47 +58,90 @@ clone('Rectangle 1')
 clone('TextBox 2', lines=['SKILL DEMONSTRATION'])
 clone('TextBox 3', lines=['Demo: what a good squat looks like'])
 clone('Rectangle 4')
-clone('TextBox 5', lines=['Animations: Training Mode app (violet avatar loops), slowed to 70% for teaching'])
+clone('TextBox 5', lines=['Animation: Training Mode app (violet avatar loop), slowed to 70% with a pause at the bottom'])
 clone('TextBox 6', lines=['03'])
 
-# two dark video panels + captions
-V = int(3.4 * M); top = int(1.72 * M)
-xs = [int(0.72 * M), int(4.42 * M)]
-caps = [('Side view', 'Hips back, slow and controlled'),
-        ('Front view', 'Knees over toes, feet flat')]
-for x, (h1, h2) in zip(xs, caps):
-    pn = clone('Rounded Rectangle 18', x=x - 0.12 * M, y=top - 0.12 * M, w=V + 0.24 * M, h=V + 0.24 * M + 0.7 * M, fill='0E0B1A')
-    pn.find('.//a:gd', NS).set('fmla', 'val 5000')
-    t = clone('TextBox 20', x=x + 0.1 * M, y=top + V + 0.06 * M, w=V - 0.2 * M, h=0.35 * M, lines=[h1])
+# split screen: left = Sean's own demo (placeholder + movable cue callouts), right = annotated animation
+from pptx.enum.shapes import MSO_SHAPE, MSO_CONNECTOR
+from pptx.dml.color import RGBColor
+from pptx.util import Pt
+pw = int(6.0 * M); ph = pw * 9 // 16; top = int(1.62 * M)
+xl = int(0.5 * M); xr = prs.slide_width - xl - pw
+for x in (xl, xr):
+    pn = clone('Rounded Rectangle 18', x=x - 0.06 * M, y=top - 0.06 * M, w=pw + 0.12 * M, h=ph + 0.12 * M + 0.62 * M, fill='0E0B1A')
+    pn.find('.//a:gd', NS).set('fmla', 'val 4000')
+caps = [(xl, 'Me: side-view demo', 'The same cues on a real squat'),
+        (xr, 'Training Mode animation', 'Pauses at the bottom to show each cue')]
+for x, h1, h2 in caps:
+    t = clone('TextBox 20', x=x + 0.08 * M, y=top + ph + 0.04 * M, w=pw - 0.16 * M, h=0.3 * M, lines=[h1])
     t.find('.//a:defRPr/a:solidFill/a:srgbClr', NS).set('val', 'FFFFFF')
-    t.find('.//a:defRPr', NS).set('sz', '1700')
-    t = clone('TextBox 21', x=x + 0.1 * M, y=top + V + 0.38 * M, w=V - 0.2 * M, h=0.35 * M, lines=[h2])
+    for d in t.findall('.//a:defRPr', NS): d.set('sz', '1500')
+    t = clone('TextBox 21', x=x + 0.08 * M, y=top + ph + 0.32 * M, w=pw - 0.16 * M, h=0.3 * M, lines=[h2])
     t.find('.//a:defRPr/a:solidFill/a:srgbClr', NS).set('val', 'D9CCFF')
-    t.find('.//a:defRPr', NS).set('sz', '1400')
+    for d in t.findall('.//a:defRPr', NS): d.set('sz', '1200')
 
-# cue card on the right
-cx = int(8.12 * M); cw = int(3.44 * M); ch = int(4.42 * M)
-clone('Rounded Rectangle 18', x=cx, y=top - 0.06 * M, w=cw, h=ch)
-clone('Rectangle 19', x=cx + 0.15 * M, y=top + 0.12 * M, h=ch - 0.36 * M)
-clone('TextBox 20', x=cx + 0.36 * M, y=top + 0.08 * M, w=cw - 0.5 * M, lines=['Coach cues'])
-t = clone('TextBox 21', x=cx + 0.36 * M, y=top + 0.62 * M, w=cw - 0.5 * M, h=3.6 * M,
-          lines=['1. Feet shoulder width', '2. Hips back, go slow',
-                 '3. Knees follow toes', '4. Chest up', '5. Push the floor away'])
-for d in t.findall('.//a:defRPr', NS): d.set('sz', '2000')
+# left placeholder (sits at the back; put the photo/video on top of it, then Send Backward once)
+ph_box = new.shapes.add_shape(MSO_SHAPE.RECTANGLE, xl, top, pw, ph)
+ph_box.name = 'YOUR DEMO PHOTO OR VIDEO GOES HERE'
+ph_box.fill.solid(); ph_box.fill.fore_color.rgb = RGBColor(0x1C, 0x17, 0x2E)
+ph_box.line.color.rgb = RGBColor(0x5B, 0x4B, 0x8A); ph_box.line.dash_style = 4
+tf = ph_box.text_frame; tf.word_wrap = True; tf.vertical_anchor = 1; tf.margin_top = int(0.1 * M)
+tf.text = 'Your side-view squat goes here'
+tf.paragraphs[0].runs[0].font.size = Pt(14); tf.paragraphs[0].runs[0].font.bold = True
+tf.paragraphs[0].runs[0].font.color.rgb = RGBColor(0xD9, 0xCC, 0xFF)
+p = tf.add_paragraph(); r = p.add_run()
+r.text = 'Insert > Picture or Video, fit it to this box, Send Backward, then drag each dot onto your body'
+r.font.size = Pt(10); r.font.color.rgb = RGBColor(0xA8, 0x9C, 0xD0)
+for para in tf.paragraphs: para.alignment = 2
+
+# callouts on the left, same places as in the animation (1280x720 frame coords)
+sx = pw / 1280; sy = ph / 720
+LEFT = [  # (num, label, side, label_y, target)
+    (4, 'Chest up', 'L', 250, (597, 268)),
+    (3, 'Knees follow toes', 'L', 420, (514, 398)),
+    (1, 'Feet shoulder width, flat', 'L', 600, (551, 572)),
+    (2, 'Hips back, go slow', 'R', 372, (743, 379)),
+    (5, 'Push the floor away', 'R', 612, (719, 606)),
+]
+WHITE = RGBColor(0xEC, 0xE6, 0xFF); TEAL = RGBColor(0x3D, 0xD9, 0xC5); DARK = RGBColor(0x11, 0x0B, 0x22)
+def P(x, y): return int(xl + x * sx), int(top + y * sy)
+# mid-foot line
+mx = P(643, 0)[0]
+ln = new.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, mx, P(0, 170)[1], mx, P(0, 630)[1])
+ln.line.color.rgb = TEAL; ln.line.width = Pt(1.5); ln.line.dash_style = 4; ln.name = 'Cue line: mid-foot'
+tb = new.shapes.add_textbox(mx + int(0.05 * M), P(0, 165)[1] - int(0.05 * M), int(1.8 * M), int(0.25 * M))
+tb.text_frame.text = 'Weight over mid-foot'; rr = tb.text_frame.paragraphs[0].runs[0]
+rr.font.size = Pt(10); rr.font.color.rgb = TEAL
+LW, LH = int(2.05 * M), int(0.27 * M)
+for n, label, side, ly, (tx, ty) in LEFT:
+    px, py = P(tx, ty); _, y = P(0, ly)
+    lx = xl + int(0.08 * M) if side == 'L' else xl + pw - LW - int(0.08 * M)
+    end = (lx + LW, y) if side == 'L' else (lx, y)
+    c = new.shapes.add_connector(MSO_CONNECTOR.STRAIGHT, end[0], end[1], px, py)
+    c.line.color.rgb = WHITE; c.line.width = Pt(1.5); c.name = f'Cue line {n}'
+    d = int(0.09 * M)
+    dot = new.shapes.add_shape(MSO_SHAPE.OVAL, px - d // 2, py - d // 2, d, d)
+    dot.fill.background(); dot.line.color.rgb = WHITE; dot.line.width = Pt(1.5); dot.name = f'Cue dot {n} (drag me)'
+    box = new.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, lx, y - LH // 2, LW, LH)
+    box.name = f'Cue label {n}'
+    box.fill.solid(); box.fill.fore_color.rgb = DARK; box.line.fill.background()
+    btf = box.text_frame; btf.margin_left = btf.margin_right = int(0.06 * M); btf.margin_top = btf.margin_bottom = 0
+    bp = btf.paragraphs[0]; bp.alignment = 1
+    r1 = bp.add_run(); r1.text = f'{n}  '; r1.font.bold = True; r1.font.color.rgb = TEAL; r1.font.size = Pt(12)
+    r2 = bp.add_run(); r2.text = label; r2.font.bold = True; r2.font.color.rgb = RGBColor(0xFF, 0xFF, 0xFF); r2.font.size = Pt(12)
 
 # banner (copy of slide 2's bottom strip)
 clone('Rounded Rectangle 30')
-clone('TextBox 31', lines=['Watch for the 5 checklist points: balance, lowering, alignment, return to standing, consistency.'])
+clone('TextBox 31', lines=['Same 5 cues on both: they match the 5-point checklist I assess with.'])
 
-# videos
+# right: the annotated animation
 dur = {}
 import subprocess
-for i, (x, name) in enumerate(zip(xs, ['side', 'front'])):
-    mp4 = f'{DEMO}/squat-{name}.mp4'
-    d = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4]))
-    mv = new.shapes.add_movie(mp4, x, top, V, V, poster_frame_image=f'{DEMO}/squat-{name}-poster.png', mime_type='video/mp4')
-    mv.name = f'Squat demo ({name} view)'
-    dur[mv.shape_id] = int(d * 1000)
+mp4 = f'{DEMO}/squat-side-annotated.mp4'
+d = float(subprocess.check_output(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', mp4]))
+mv = new.shapes.add_movie(mp4, xr, top, pw, ph, poster_frame_image=f'{DEMO}/squat-side-annotated-poster.png', mime_type='video/mp4')
+mv.name = 'Squat demo (Training Mode, side view, with cues)'
+dur[mv.shape_id] = int(d * 1000)
 
 # timing: both videos start automatically and loop until the slide ends
 old = new._element.find('{%s}timing' % P_NS)
