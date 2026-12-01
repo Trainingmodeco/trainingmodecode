@@ -93,6 +93,8 @@ async function profileEditor(page, w) {
   await home(page, w);
   await page.getByRole('button', { name: /^PROFILE$/ }).first().click({ timeout: 4000 }); await wait(page, 1200);
   await page.getByRole('button', { name: /TAP TO EDIT/ }).first().click({ timeout: 4000 }); await wait(page, 1200);
+  // The Game Plan (and its week target) is on the editor's TRAINING step.
+  await page.getByRole('tab', { name: /TRAINING/ }).click({ timeout: 4000 }); await wait(page, 500);
   await page.locator('[data-retention="week-target"]').scrollIntoViewIfNeeded({ timeout: 4000 }); await wait(page, 500);
 }
 // Today's Bout for real on a fake clock: START on the card (the last session,

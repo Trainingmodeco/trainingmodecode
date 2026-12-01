@@ -30,6 +30,72 @@ import WeekTargetRow from './retention/ui/WeekTargetRow';
 import { loadPower } from './data/powerStore';
 import { RustyPortraitImage } from './retention/ui/RustyLook';
 import BoardProfile, { BoardProfileRow } from './retention/ui/BoardProfile';
+import ScrollCue from './shared/ScrollCue';
+
+// Edit profile's three steps. Each tab is a real tab (role="tab"), 48px tall,
+// numbered so it reads as a step; the open one is filled gold and glows, the
+// others keep a clear outline and bright text so they read as tappable.
+const EDIT_STEPS = [
+  { id: 'you', label: 'YOU', sub: 'Avatar · body' },
+  { id: 'training', label: 'TRAINING', sub: 'Goal · game plan' },
+  { id: 'settings', label: 'SETTINGS', sub: 'Sound · alerts · PRO' },
+];
+
+const stepTabsCSS = `
+.ep-tabs { display: flex; gap: 5px; margin: 2px 14px 0; padding: 4px; flex-shrink: 0; border-radius: 14px;
+  background: linear-gradient(180deg,#140a2a,#08050f); border: 1px solid rgba(196,164,216,.3); }
+.ep-tab { position: relative; flex: 1; min-width: 0; min-height: 48px; padding: 4px 3px 5px; border-radius: 10px;
+  border: 1px solid rgba(196,164,216,.28); background: rgba(255,255,255,.04); color: #E2D8F6; cursor: pointer;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  -webkit-tap-highlight-color: transparent; transition: background .18s ease, border-color .18s ease, color .18s ease, box-shadow .18s ease; }
+.ep-tab:hover:not(.on) { background: rgba(176,106,255,.14); border-color: rgba(196,164,216,.6); color: #fff; }
+.ep-tab:focus-visible { outline: 2px solid #5FE3FF; outline-offset: 2px; }
+.ep-tab:active { filter: brightness(1.12); }
+.ep-top { display: flex; align-items: center; gap: 5px; max-width: 100%; }
+.ep-num { flex-shrink: 0; width: 16px; height: 16px; border-radius: 50%; box-sizing: border-box; border: 1.5px solid rgba(226,216,246,.7);
+  display: flex; align-items: center; justify-content: center; font: 800 9px 'Orbitron',sans-serif; line-height: 1; }
+.ep-lbl { font: 800 11px 'Orbitron',sans-serif; letter-spacing: .05em; white-space: nowrap; }
+.ep-sub { max-width: 100%; font: 600 10px 'Rajdhani',sans-serif; letter-spacing: .03em; color: #A99FC8;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ep-tab.on { background: linear-gradient(180deg,#FFE878,#FACC15); border-color: #FDE047; color: #1A0D00;
+  box-shadow: 0 0 18px rgba(253,224,71,.5), inset 0 1px 0 rgba(255,255,255,.55); }
+.ep-tab.on .ep-num { background: #1A0D00; border-color: #1A0D00; color: #FDE047; }
+.ep-tab.on .ep-sub { color: rgba(26,13,0,.78); }
+@media (max-width: 370px) { .ep-lbl { font-size: 10px; letter-spacing: .03em; } .ep-top { gap: 4px; } }
+`;
+
+function StepTabs({ step, onPick }) {
+  const refs = useRef([]);
+  const go = (i) => { const n = (i + EDIT_STEPS.length) % EDIT_STEPS.length; onPick(n); refs.current[n]?.focus(); };
+  const onKey = (e) => {
+    if (e.key === 'ArrowRight') { e.preventDefault(); go(step + 1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); go(step - 1); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(EDIT_STEPS.length - 1); }
+  };
+  return (
+    <>
+      <style>{stepTabsCSS}</style>
+      <div role="tablist" aria-label="Edit profile steps" className="ep-tabs" data-ui="edit-steps">
+        {EDIT_STEPS.map((s, i) => {
+          const on = i === step;
+          return (
+            <button
+              key={s.id} ref={(el) => { refs.current[i] = el; }} type="button"
+              role="tab" id={`ep-tab-${s.id}`} aria-controls="ep-panel" aria-selected={on ? 'true' : 'false'}
+              aria-label={`${s.label}, step ${i + 1} of ${EDIT_STEPS.length}`} tabIndex={on ? 0 : -1}
+              className={`ep-tab${on ? ' on' : ''}`} data-step={s.id}
+              onClick={() => onPick(i)} onKeyDown={onKey}
+            >
+              <span className="ep-top"><b className="ep-num" aria-hidden="true">{i + 1}</b><span className="ep-lbl">{s.label}</span></span>
+              <small className="ep-sub" aria-hidden="true">{s.sub}</small>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
 
 
 function SectionLabel({ text }) {
@@ -41,16 +107,18 @@ function SectionLabel({ text }) {
   );
 }
 
-function PillRow({ opts, val, onPick, wrap = false }) {
+// `compact`: Edit profile's TRAINING step, so a row of choices fits one line
+// more often (same 34px height, tighter type and sides).
+function PillRow({ opts, val, onPick, wrap = false, compact = false }) {
   return (
-    <div style={{ display: 'flex', gap: 7, flexWrap: wrap ? 'wrap' : 'nowrap', marginBottom: 4 }}>
+    <div style={{ display: 'flex', gap: compact ? 6 : 7, flexWrap: wrap ? 'wrap' : 'nowrap', marginBottom: 4 }}>
       {opts.map(o => {
         const active = o === val;
         return (
           <button key={o} onClick={() => onPick(o)} style={{
-            padding: '7px 14px', borderRadius: 20, minHeight: 34,
-            fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 10,
-            letterSpacing: '0.06em', transition: 'all 0.18s',
+            padding: compact ? '7px 10px' : '7px 14px', borderRadius: 20, minHeight: 34,
+            fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: compact ? 9 : 10,
+            letterSpacing: compact ? '0.04em' : '0.06em', transition: 'all 0.18s',
             background: active ? 'rgba(168,85,247,0.12)' : 'rgba(12,2,24,0.7)',
             color: active ? C.neon : '#9a90b8',
             border: active ? '1.5px solid rgba(168,85,247,0.65)' : '1.5px solid rgba(255,255,255,0.07)',
@@ -291,7 +359,11 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
   const portraitRef = useRef(null);
   const focusPortrait = useRef(false);
   const editorFrom = useRef('overview');
-  const openEditor = (from = 'overview') => { editorFrom.current = from; setProfileView('main'); };
+  // The editor's step (0 YOU, 1 TRAINING, 2 SETTINGS); it always opens on YOU.
+  const [editStep, setEditStep] = useState(0);
+  const editBodyRef = useRef(null);
+  const openEditor = (from = 'overview') => { editorFrom.current = from; setEditStep(0); setProfileView('main'); };
+  useEffect(() => { if (editBodyRef.current) editBodyRef.current.scrollTop = 0; }, [editStep]);
   useEffect(() => {
     if (profileView === 'overview' && focusPortrait.current) {
       focusPortrait.current = false;
@@ -588,13 +660,25 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
     );
   }
 
+  // The editor in three steps (owner's pick, "Edit profile A"): YOU, TRAINING
+  // and SETTINGS as tabs under the header, SAVE PROFILE pinned above the tab
+  // bar on every step. The page itself never scrolls (WithNav stays locked);
+  // a step that runs taller than a short phone scrolls inside its own box,
+  // with the shared MORE / UP cue. Every field keeps its state across steps,
+  // so SAVE PROFILE saves all three whichever step is showing.
+  const edTier = getCurrentTier(loadStats());
+  const edSex = sex.toLowerCase() === 'female' ? 'female' : 'male';
+  const step = EDIT_STEPS[editStep] || EDIT_STEPS[0];
   return (
     <PhoneFrame useBrandBg>
       <CornerHUD color="rgba(168,85,247,0.3)" size={24} inset={12}/>
-      <div style={{
+      <div data-ui="edit-profile" style={{
         position: 'relative', zIndex: 10,
         display: 'flex', flexDirection: 'column',
-        minHeight: '100dvh',
+        height: '100dvh', boxSizing: 'border-box',
+        // The same clearance as the overview: the tab bar and the BETA /
+        // RESUME row above it, so SAVE PROFILE always sits clear of both.
+        paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom,0px))',
       }}>
 
         <TrainingHeader
@@ -606,25 +690,40 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
           rightSlot={<WordmarkTM height={24}/>}
         />
 
-        {/* Scrollable form area */}
-        <div className="no-scrollbar" style={{
-          flex: 1, overflowX: 'hidden',
-          padding: '12px 16px calc(190px + env(safe-area-inset-bottom, 0px))',
-        }}>
+        <StepTabs step={editStep} onPick={setEditStep}/>
 
-        {/* Form */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        {/* The step's own box: it scrolls only when the step is taller than it. */}
+        <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
+        <div
+          ref={editBodyRef}
+          id="ep-panel" role="tabpanel" aria-labelledby={`ep-tab-${step.id}`} data-step={step.id}
+          className="no-scrollbar"
+          style={{ flex: 1, minWidth: 0, overflowY: 'auto', overflowX: 'hidden', padding: '9px 16px 10px' }}
+        >
 
-          {/* Name */}
-          <div>
-            <SectionLabel text="NAME"/>
-            <input
-              type="text"
-              placeholder="Trainee"
-              value={name}
-              onChange={e => setName(e.target.value)}
-              style={inputStyle}
-            />
+        {editStep === 0 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+
+          {/* Avatar + Name: the portrait is the one the Level page shows; it
+              follows SEX below and your level. */}
+          <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
+            <div style={{ width: 72, height: 90, flexShrink: 0, borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(253,224,71,0.5)', boxShadow: '0 0 20px -6px rgba(253,224,71,.4)', background: 'radial-gradient(ellipse at 50% 20%,rgba(168,85,247,0.3),#0a0014 70%)' }}>
+              <RustyPortraitImage src={tierImage(edTier.id, edSex)} rusty={rusty} imgStyle={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 15%' }}/>
+            </div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <SectionLabel text="NAME"/>
+              <input
+                type="text"
+                placeholder="Trainee"
+                aria-label="Name"
+                value={name}
+                onChange={e => setName(e.target.value)}
+                style={{ ...inputStyle, padding: '10px 14px' }}
+              />
+              <div style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: '#9a90b8', marginTop: 5, lineHeight: 1.3 }}>
+                Avatar: {edSex.toUpperCase()} · {edTier.label.toUpperCase()}. It follows SEX and levels up with you.
+              </div>
+            </div>
           </div>
 
           {/* Sex + Age Row */}
@@ -683,17 +782,21 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
               </div>
             </div>
           </div>
+        </div>
+        )}
 
+        {editStep === 1 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {/* Experience */}
           <div>
             <SectionLabel text="EXPERIENCE"/>
-            <PillRow opts={LEVELS.map(l => l.id.toUpperCase())} val={experience.toUpperCase()} onPick={v => setExperience(LEVELS.find(l => l.id.toUpperCase() === v)?.id || '')} wrap/>
+            <PillRow opts={LEVELS.map(l => l.id.toUpperCase())} val={experience.toUpperCase()} onPick={v => setExperience(LEVELS.find(l => l.id.toUpperCase() === v)?.id || '')} wrap compact/>
           </div>
 
           {/* Primary Goal */}
           <div>
             <SectionLabel text="PRIMARY GOAL"/>
-            <PillRow opts={GOALS.map(g => g.toUpperCase())} val={goal.toUpperCase()} onPick={v => setGoal(GOALS.find(g => g.toUpperCase() === v) || '')} wrap/>
+            <PillRow opts={GOALS.map(g => g.toUpperCase())} val={goal.toUpperCase()} onPick={v => setGoal(GOALS.find(g => g.toUpperCase() === v) || '')} wrap compact/>
           </div>
 
           {/* Discipline — the tab Fight Mode, Practice and Combat
@@ -705,9 +808,80 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
               val={discipline.toUpperCase()}
               onPick={v => setDiscipline(DISCIPLINE_CHOICES.find(d => d.toUpperCase() === v) || '')}
               wrap
+              compact
             />
           </div>
+        {/* Spec 26 — Game Plan questionnaire (free tier): stated schedule +
+            window drive the Today's Bout pick. Answers save instantly. */}
+        <div style={{ padding: '10px 13px', borderRadius: 12, background: 'rgba(12,2,24,0.85)', border: '1px solid rgba(45,212,191,0.18)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
+            <span style={{ fontSize: 12 }}>🗓</span>
+            <span style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 9, color: C.muted, letterSpacing: '0.18em', fontWeight: 600 }}>GAME PLAN</span>
+          </div>
+          <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 10, color: C.muted, marginBottom: 8 }}>
+            Tell it the time you actually have — Today&apos;s Bout picks a session that fits.
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+            {weeksOn ? (
+              <WeekTargetRow
+                value={weekTarget.chosen} current={weekTarget.week.thisWeek.target} onPick={pickWeekTarget}
+                freezes={weekTarget.week.freezes} nextFreezeIn={weekTarget.week.nextFreezeIn}
+              />
+            ) : (
+              <div>
+                <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: C.muted, display: 'block', marginBottom: 4 }}>Days per week</span>
+                <div style={{ display: 'flex', gap: 5 }}>
+                  {[2, 3, 4, 5, 6, 7].map(n => (
+                    <button key={n} onClick={() => updateGamePlan('daysPerWeek', n)} style={{
+                      flex: 1, minHeight: 30, padding: '5px 0', borderRadius: 7, border: 'none', cursor: 'pointer',
+                      fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10,
+                      background: gamePlan.daysPerWeek === n ? '#2dd4bf' : 'rgba(255,255,255,0.06)',
+                      color: gamePlan.daysPerWeek === n ? '#041210' : C.muted,
+                    }}>{n}</button>
+                  ))}
+                </div>
+              </div>
+            )}
+            <div>
+              <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: C.muted, display: 'block', marginBottom: 4 }}>Minutes you can usually give</span>
+              <div style={{ display: 'flex', gap: 5 }}>
+                {[10, 20, 30, 45].map(n => (
+                  <button key={n} onClick={() => updateGamePlan('sessionMinutes', n)} style={{
+                    flex: 1, minHeight: 30, padding: '5px 0', borderRadius: 7, border: 'none', cursor: 'pointer',
+                    fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10,
+                    background: gamePlan.sessionMinutes === n ? '#2dd4bf' : 'rgba(255,255,255,0.06)',
+                    color: gamePlan.sessionMinutes === n ? '#041210' : C.muted,
+                  }}>{n === 45 ? '45+' : n}</button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: C.muted, display: 'block', marginBottom: 4 }}>Preferred time (seeds your reminder cue)</span>
+              <div style={{ display: 'flex', gap: 5 }}>
+                {[['morning', 'AM'], ['midday', 'MIDDAY'], ['evening', 'PM'], ['varies', 'VARIES']].map(([k, lbl]) => (
+                  <button key={k} onClick={() => updateGamePlan('preferredTime', k)} style={{
+                    flex: 1, minHeight: 30, padding: '5px 0', borderRadius: 7, border: 'none', cursor: 'pointer',
+                    fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 8.5,
+                    background: gamePlan.preferredTime === k ? '#2dd4bf' : 'rgba(255,255,255,0.06)',
+                    color: gamePlan.preferredTime === k ? '#041210' : C.muted,
+                  }}>{lbl}</button>
+                ))}
+              </div>
+            </div>
+            {gamePlan.setup && (
+              <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 10.5, fontWeight: 600, color: '#8fe8ac', lineHeight: 1.35 }}>
+                {weeksOn
+                  ? `✓ Game Plan active — ${weekTarget.chosen} days/week, ~${gamePlan.sessionMinutes} min sessions. Rest days never break your streak.`
+                  : <>✓ Game Plan active — {gamePlan.daysPerWeek} days/week, ~{gamePlan.sessionMinutes} min sessions. Rest days never break your combo.</>}
+              </div>
+            )}
+          </div>
+        </div>
+        </div>
+        )}
 
+        {editStep === 2 && (
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
           {/* Ghost sharing — anonymous: other players see "A Warrior" and a
               level, never a name. At most 2 of your sessions a week. */}
           <div>
@@ -720,7 +894,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
 
           {/* Audio Settings Card */}
           <button onClick={() => setProfileView('audio')} style={{
-            width: '100%', padding: '14px 16px', borderRadius: 12, border: 'none', cursor: 'pointer',
+            width: '100%', padding: '11px 14px', borderRadius: 12, border: 'none', cursor: 'pointer',
             background: 'rgba(12,2,24,0.85)',
             borderWidth: 1, borderStyle: 'solid', borderColor: 'rgba(168,85,247,0.2)',
             display: 'flex', alignItems: 'center', gap: 12,
@@ -745,10 +919,8 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
             </div>
             <ChevronLeft size={16} color={C.muted} style={{ marginLeft: 'auto', transform: 'rotate(180deg)' }}/>
           </button>
-        </div>
-
         {/* Account & PRO */}
-        <div style={{ marginTop: 16, display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {[
             { emoji: '👑', title: 'TRAINING MODE PRO', sub: 'Unlock Arcade, Camp levels 4-12 & unlimited routines.', onClick: onPaywall },
             // Game Link is future work — the companion game does not exist yet.
@@ -758,7 +930,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
             { emoji: '💳', title: 'MANAGE SUBSCRIPTION', sub: 'Plan, billing & renewals.', onClick: onSubscription },
           ].filter(r => r.onClick).map(r => (
             <button key={r.title} onClick={r.onClick} style={{
-              width: '100%', padding: '14px 16px', borderRadius: 12, borderWidth: 1, borderStyle: 'solid', borderColor: 'rgba(168,85,247,0.2)', cursor: 'pointer',
+              width: '100%', padding: '11px 14px', borderRadius: 12, borderWidth: 1, borderStyle: 'solid', borderColor: 'rgba(168,85,247,0.2)', cursor: 'pointer',
               background: 'rgba(12,2,24,0.85)', display: 'flex', alignItems: 'center', gap: 12,
             }}>
               <div style={{ width: 36, height: 36, borderRadius: '50%', background: 'rgba(168,85,247,0.1)', border: '1.5px solid rgba(168,85,247,0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0, fontSize: 17 }}>{r.emoji}</div>
@@ -770,10 +942,9 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
             </button>
           ))}
         </div>
-
         {/* Reminders & Notifications */}
         <div style={{
-          marginTop: 16, padding: '14px', borderRadius: 12,
+          padding: '14px', borderRadius: 12,
           background: 'rgba(12,2,24,0.85)', border: '1px solid rgba(168,85,247,0.15)',
         }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 10 }}>
@@ -940,77 +1111,9 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
             )}
           </div>
         </div>
-
-        {/* Spec 26 — Game Plan questionnaire (free tier): stated schedule +
-            window drive the Today's Bout pick. Answers save instantly. */}
-        <div style={{ marginTop: 16, padding: '14px', borderRadius: 12, background: 'rgba(12,2,24,0.85)', border: '1px solid rgba(45,212,191,0.18)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-            <span style={{ fontSize: 12 }}>🗓</span>
-            <span style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 9, color: C.muted, letterSpacing: '0.18em', fontWeight: 600 }}>GAME PLAN</span>
-          </div>
-          <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 10, color: C.muted, marginBottom: 10 }}>
-            Tell it the time you actually have — Today&apos;s Bout picks a session that fits.
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-            {weeksOn ? (
-              <WeekTargetRow
-                value={weekTarget.chosen} current={weekTarget.week.thisWeek.target} onPick={pickWeekTarget}
-                freezes={weekTarget.week.freezes} nextFreezeIn={weekTarget.week.nextFreezeIn}
-              />
-            ) : (
-              <div style={{ background: 'rgba(10,0,20,0.6)', borderRadius: 8, padding: '10px 14px', border: '1px solid rgba(255,255,255,0.06)' }}>
-                <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: C.muted, display: 'block', marginBottom: 6 }}>Days per week</span>
-                <div style={{ display: 'flex', gap: 5 }}>
-                  {[2, 3, 4, 5, 6, 7].map(n => (
-                    <button key={n} onClick={() => updateGamePlan('daysPerWeek', n)} style={{
-                      flex: 1, padding: '5px 0', borderRadius: 6, border: 'none', cursor: 'pointer',
-                      fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10,
-                      background: gamePlan.daysPerWeek === n ? '#2dd4bf' : 'rgba(255,255,255,0.06)',
-                      color: gamePlan.daysPerWeek === n ? '#041210' : C.muted,
-                    }}>{n}</button>
-                  ))}
-                </div>
-              </div>
-            )}
-            <div style={{ background: 'rgba(10,0,20,0.6)', borderRadius: 8, padding: '10px 14px', border: '1px solid rgba(255,255,255,0.06)' }}>
-              <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: C.muted, display: 'block', marginBottom: 6 }}>Minutes you can usually give</span>
-              <div style={{ display: 'flex', gap: 5 }}>
-                {[10, 20, 30, 45].map(n => (
-                  <button key={n} onClick={() => updateGamePlan('sessionMinutes', n)} style={{
-                    flex: 1, padding: '5px 0', borderRadius: 6, border: 'none', cursor: 'pointer',
-                    fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10,
-                    background: gamePlan.sessionMinutes === n ? '#2dd4bf' : 'rgba(255,255,255,0.06)',
-                    color: gamePlan.sessionMinutes === n ? '#041210' : C.muted,
-                  }}>{n === 45 ? '45+' : n}</button>
-                ))}
-              </div>
-            </div>
-            <div style={{ background: 'rgba(10,0,20,0.6)', borderRadius: 8, padding: '10px 14px', border: '1px solid rgba(255,255,255,0.06)' }}>
-              <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: C.muted, display: 'block', marginBottom: 6 }}>Preferred time (seeds your reminder cue)</span>
-              <div style={{ display: 'flex', gap: 5 }}>
-                {[['morning', 'AM'], ['midday', 'MIDDAY'], ['evening', 'PM'], ['varies', 'VARIES']].map(([k, lbl]) => (
-                  <button key={k} onClick={() => updateGamePlan('preferredTime', k)} style={{
-                    flex: 1, padding: '5px 0', borderRadius: 6, border: 'none', cursor: 'pointer',
-                    fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 8.5,
-                    background: gamePlan.preferredTime === k ? '#2dd4bf' : 'rgba(255,255,255,0.06)',
-                    color: gamePlan.preferredTime === k ? '#041210' : C.muted,
-                  }}>{lbl}</button>
-                ))}
-              </div>
-            </div>
-            {gamePlan.setup && (
-              <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 10.5, fontWeight: 600, color: '#8fe8ac', lineHeight: 1.35 }}>
-                {weeksOn
-                  ? `✓ Game Plan active — ${weekTarget.chosen} days/week, ~${gamePlan.sessionMinutes} min sessions. Rest days never break your streak.`
-                  : <>✓ Game Plan active — {gamePlan.daysPerWeek} days/week, ~{gamePlan.sessionMinutes} min sessions. Rest days never break your combo.</>}
-              </div>
-            )}
-          </div>
-        </div>
-
         {/* Beta Feedback Card */}
         <div style={{
-          marginTop: 16, padding: '14px 14px 12px', borderRadius: 12,
+          padding: '14px 14px 12px', borderRadius: 12,
           background: 'rgba(12,2,24,0.85)',
           border: '1px solid rgba(253,224,71,0.15)',
           boxShadow: '0 0 12px rgba(253,224,71,0.06)',
@@ -1049,11 +1152,24 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
             SEND BETA FEEDBACK
           </button>
         </div>
+        {/* Legal / Safety */}
+        <p style={{
+          fontFamily: "'Rajdhani',sans-serif", fontSize: 10, fontWeight: 500,
+          color: 'rgba(255,255,255,0.6)', textAlign: 'center', marginTop: 2,
+          lineHeight: 1.5, maxWidth: 300, alignSelf: 'center',
+        }}>
+          Training Mode provides fitness and combat-inspired training content for educational and entertainment purposes only. Not medical advice. Train safely and consult a qualified professional before starting a new program.
+        </p>
+        </div>
+        )}
+        </div>
+        <ScrollCue scrollRef={editBodyRef} watch={`${editStep}:${reminderSettings.enabled ? 1 : 0}:${gamePlan.setup ? 1 : 0}`}/>
+        </div>
 
-        {/* Save Button */}
-        <div style={{ paddingTop: 14 }}>
+        {/* Save Button: pinned above the tab bar on every step. */}
+        <div style={{ flexShrink: 0, padding: '8px 16px 4px', background: 'linear-gradient(rgba(10,0,20,0), rgba(10,0,20,0.85) 35%)' }}>
           <button onClick={handleSave} style={{
-            width: '100%', padding: 14, borderRadius: 12, border: 'none', cursor: 'pointer',
+            width: '100%', minHeight: 50, padding: 14, borderRadius: 12, border: 'none', cursor: 'pointer',
             background: C.yellow, color: C.bg,
             fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 14,
             letterSpacing: '0.14em',
@@ -1061,16 +1177,6 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
           }}>
             SAVE PROFILE
           </button>
-        </div>
-
-        {/* Legal / Safety */}
-        <p style={{
-          fontFamily: "'Rajdhani',sans-serif", fontSize: 10, fontWeight: 500,
-          color: 'rgba(255,255,255,0.6)', textAlign: 'center', marginTop: 16,
-          lineHeight: 1.5, maxWidth: 300, alignSelf: 'center',
-        }}>
-          Training Mode provides fitness and combat-inspired training content for educational and entertainment purposes only. Not medical advice. Train safely and consult a qualified professional before starting a new program.
-        </p>
         </div>
       </div>
     </PhoneFrame>
