@@ -17,6 +17,7 @@ import { loadShelfPrefs } from './data/loadoutMissions';
 import ConceptFeatureCard from './shared/ConceptFeatureCard';
 import { featuredEntry } from './data/concepts';
 import { useScrollFade, scrollGuideTarget } from './shared/hubScroll';
+import QuickBolt from './shared/QuickBolt';
 
 // Fit Mode — the Simplify revamp layout.
 //
@@ -235,6 +236,7 @@ export default function FitModeHub({
                 read as empty, which beta called "the banner is missing". */}
             <SafeImage src="/static/fitmode/banner-gym-mission.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '70% 50%' }}/>
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(7,6,12,0.96) 0%, rgba(7,6,12,0.8) 52%, rgba(7,6,12,0.18) 100%)' }}/>
+            {isQuick && <QuickBolt style={{ right: '16%', top: '8%', height: '84%', width: 'auto', transform: 'rotate(8deg)' }}/>}
             <div style={{ position: 'relative', flex: '1 0 auto', boxSizing: 'border-box', padding: '8px 14px 10px', display: 'flex', flexDirection: 'column', gap: 3 }}>
               <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
                 <span style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.16em', textTransform: 'uppercase', color: isQuick ? GOLD : MUTED }}>{label}</span>

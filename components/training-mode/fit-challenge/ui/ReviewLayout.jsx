@@ -3,6 +3,7 @@ import { ChevronLeft, ArrowRightLeft, RefreshCw, Folder, SlidersHorizontal, Minu
 import { HEAD, BODY, MUTED, GOLD, VIOLET_TEXT } from '../../shared/FitSetupKit';
 import { QmGold, QmStyle, qmRaised } from '../../shared/QmButtons';
 import ScrollCue from '../../shared/ScrollCue';
+import QuickBolt from '../../shared/QuickBolt';
 
 // THE REVIEW: what the Fit hub's START opens (the owner's layout C 'Rounds',
 // 2026-12-01). The whole workout on one screen, to look over before a second
@@ -123,8 +124,9 @@ export default function ReviewLayout({
         )}
       </div>
 
-      <section className="rv-hero" aria-label="Today's mission" style={{ flexShrink: 0, margin: '4px 16px 0', padding: '10px 14px', borderRadius: 16, background: 'linear-gradient(135deg,#2A1858,#120A26 70%)', border: '1px solid #4B3A8A' }}>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 16 }}>
+      <section className="rv-hero" aria-label="Today's mission" style={{ flexShrink: 0, margin: '4px 16px 0', padding: '10px 14px', borderRadius: 16, background: 'linear-gradient(135deg,#2A1858,#120A26 70%)', border: '1px solid #4B3A8A', position: 'relative', overflow: 'hidden' }}>
+        <QuickBolt style={{ right: 18, top: 6, height: 'calc(100% - 12px)', width: 'auto', transform: 'rotate(8deg)' }}/>
+        <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 16 }}>
           <span style={{ minWidth: 0, font: `600 10.5px ${HEAD}`, letterSpacing: '0.18em', textTransform: 'uppercase', color: GOLD, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
           {eyebrowAction && (
             <button type="button" onClick={eyebrowAction.onClick} aria-label={eyebrowAction.aria || eyebrowAction.label} style={{
