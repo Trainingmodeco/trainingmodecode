@@ -124,8 +124,8 @@ export default function ReviewLayout({
         )}
       </div>
 
-      <section className="rv-hero" aria-label="Today's mission" style={{ flexShrink: 0, margin: '4px 16px 0', padding: '10px 14px', borderRadius: 16, background: 'linear-gradient(135deg,#2A1858,#120A26 70%)', border: '1px solid #4B3A8A', position: 'relative', overflow: 'hidden' }}>
-        <QuickBolt style={{ right: 18, top: 6, height: 'calc(100% - 12px)', width: 'auto', transform: 'rotate(8deg)' }}/>
+      <section className="rv-hero" aria-label="Today's mission" style={{ flexShrink: 0, margin: '4px 16px 0', padding: '10px 14px 10px 74px', borderRadius: 16, background: 'linear-gradient(135deg,#2A1858,#120A26 70%)', border: '1px solid #4B3A8A', position: 'relative', overflow: 'hidden' }}>
+        <QuickBolt size={50} style={{ left: 14, top: '50%', marginTop: -25 }}/>
         <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 16 }}>
           <span style={{ minWidth: 0, font: `600 10.5px ${HEAD}`, letterSpacing: '0.18em', textTransform: 'uppercase', color: GOLD, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{title}</span>
           {eyebrowAction && (
