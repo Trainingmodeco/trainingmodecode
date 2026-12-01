@@ -33,8 +33,9 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .rv-row { animation: none !important; } }
 /* A shorter phone (360x740 and the like): the hero, chips and START pack tighter. */
 @media (max-height: 760px) {
-  .rv-hero { padding: 7px 12px 8px !important; margin-top: 0 !important; }
+  .rv-hero { padding: 7px 12px 8px 70px !important; margin-top: 0 !important; }
   .rv-hero h2 { font-size: 18px !important; }
+  .rv-hero .rv-full { display: none; }
   .rv-hero p { font-size: 11.5px !important; letter-spacing: -0.01em; margin-top: 3px !important; }
   .rv-start button { height: 46px !important; }
   .rv-list { margin-top: 6px !important; }
@@ -138,7 +139,7 @@ export default function ReviewLayout({
         <h2 style={{ margin: '2px 0 0', font: "900 20px/1.05 'Orbitron',sans-serif", letterSpacing: '0.03em', color: '#fff' }}>TODAY’S <span style={{ color: GOLD }}>MISSION</span></h2>
         {notice
           ? <p role="status" style={{ margin: '5px 0 0', font: `600 13px/1.35 ${BODY}`, color: GOLD }}>{notice}</p>
-          : <p style={{ margin: '5px 0 0', font: `500 13px/1.35 ${BODY}`, color: '#D6CDF2' }}>Built for you in seconds. Look it over, change it, then start.</p>}
+          : <p style={{ margin: '5px 0 0', font: `500 13px/1.35 ${BODY}`, color: '#D6CDF2' }}><span className="rv-full">Built for you in seconds. </span>Look it over, change it, then start.</p>}
       </section>
 
       <div className="rv-chips" style={{ flexShrink: 0, display: 'flex', gap: 6, padding: '8px 16px 0' }}>
