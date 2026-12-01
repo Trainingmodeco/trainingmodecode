@@ -63,7 +63,17 @@ Slow Bodyweight Rows) need no filming: the owner (2026-11-28) said they can be r
 - 466 approved loops (45 library + 421 factory) are in the app as tight-cropped 480 px videos in `public/static/exercise-loops/` (54.7 MB), found by exercise id or name (`data/exerciseLoops.manifest.json`, 311 ids, 494 names). Nothing downloads until a screen that shows a loop is open. See `README.md` "How the loops reach the app".
 - 20 board matches were removed by a name audit because the loop shows a different move than the app exercise (for example "Push-Ups" would have shown a clasped-hand push-up; plain Burpees would have shown the eight-count burpee with a push-up). The list is `loop-match-exclude.json`; delete a pair there and run `npm run build:loops -- --only none` to bring a match back. Worth the owner's eye: Push-Ups, Burpees, Deadlifts, Triceps Dips, Sit-Ups still have no loop of their own.
 - The library loops that were never approved on the board (29 of the 45) went in too: they were counted in the 276-of-552 progress from the start.
-- Still to do by hand: library entries and coach names for the ~68 new moves that have a loop but no library entry (TRX, machines, medicine ball, battle rope, shadowbox drills); they show by name once an entry exists.
+- Library entries for the moves that had a loop but no entry: DONE 2026-12-01 (second batch). 147 loops, each judged from a frame of the loop, then re-read by a second agent:
+  85 new library moves (`fitModeExerciseDataLoops.js`, 487 exercises now; TRX moves are tagged Cable so the Workout Builder never deals them, `gearNote.js` labels them TRX),
+  27 loops attached to an existing move the owner had named differently, and 8 second takes (`exercise-loops/loop-match-include.json`, read by `build-exercise-loops.mjs`),
+  24 left out of the library on purpose (Fight Mode technique drills such as the checks, kicks, shadowbox and one-two, the assault bike, the rowing and treadmill
+  sprint, and the two warm-up routines; they still show by their own name where a screen says it). Coach names: the 67 new names (plain clips, both voices) are in the banks (v32); `voice:coverage --strict`, `test:spoken`, `test:clips` and `test:voice` pass. Only the names are needed
+  (the lines around a name, "Straight into X", "Skipping to X", "Back to X", "X complete", tile from the name and the clips the banks already have). One take was picked by hand: the female
+  "Box jump push up burpees" (the female voice said it as a double take in 17 of 17 takes; the picked one is one voice, one group, but has a 0.29 s pause inside and ends a little abruptly: worth a listen).
+  `voice-names.mjs` now counts TRX and MMA as spelled out ("T R X") when it judges speed, and has `--rejudge`.
+  **Three moves wait for the owner** (held out of the library, their loops show nowhere yet): Alternating Weighted Glute Bridges (the loop has the dumbbell on the floor,
+  not on the hips: keep the name and remake the loop, or call it a bodyweight move?), Single-Arm Narrow Triceps Extensions (what does narrow mean here, and is it its own move?),
+  Single-Arm Suitcase Carries (the loop never walks: it bends to the dumbbell like a single-side deadlift, so a new carry or the existing Single-Side Dumbbell Deadlifts?).
 - Batch 2 (41 more loops, prepared, paid render still to do) is in `factory/batch2/` with `HANDOFF.md` and `PROMPT-NEW-CHAT.md` (the owner authorised the Higgsfield credits, balance 900.07). 9 stretches there and 28 Friday-batch stretches need the owner's PC footage.
 - Render prices changed on 2026-11-30: the flash model is 1080p only and 2 credits a second.
 - Run 1 of 2026-11-30 (11 loops made, 1 failed and refunded, 134 credits) is on the board's REVIEW tab for the owner.

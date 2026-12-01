@@ -28,7 +28,8 @@ const flag = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : n
 const rdj = (f, d) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : d); const rdl = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 const names = rdj(path.join(work, 'names.json'), []); const textOf = new Map(names.map((n) => [n.key, n.text]));
 const SOFT = argv.includes('--soft'); const VOICES = ['female', 'male']; const FEMALE_REF = 'ace2fa4f-5c6a-4739-9bc0-c91497d6f409'; const MALE_ID = 'f1e8226e-2248-4d5f-b43c-0a79e9949dbf';
-const MEDIAN = { female: 99.7, male: 96 }; const slug = (key) => `${key.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}.mp3`; const letters = (key) => key.replace(/[^a-z0-9]/g, '').length;
+const MEDIAN = { female: 99.7, male: 96 }; const slug = (key) => `${key.replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '')}.mp3`; // a name with TRX or MMA is SPELLED out by the voice ("T R X" is about nine letters of speech, not three): count six more letters for each
+const letters = (key) => key.replace(/[^a-z0-9]/g, '').length + 6 * (key.match(/\b(trx|mma)\b/g) || []).length;
 const counts = (s) => Object.fromEntries(String(s || '').split(',').filter(Boolean).map((p) => p.split('=')).map(([v, n]) => [v, +n]));
 const reqsF = path.join(work, 'reqs.jsonl'), urlsF = path.join(work, 'urls.jsonl'), cutF = path.join(work, 'cut.jsonl'), dropF = path.join(work, 'dropped.jsonl');
 const append = (f, rows) => fs.appendFileSync(f, rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
@@ -100,6 +101,10 @@ if (argv.includes('--cut')) {
     } catch (e) { failed++; rows.push({ idx: u.index, voice: r.voice, key: r.key, metrics: { ms: 0 }, pass: false, why: ['cut failed'], perLetter: 0 }); }
   }
   append(cutF, rows); const s = finish(); process.stdout.write(`${JSON.stringify({ cutNow: rows.length, failedNow: failed, ...s })}\n`); process.exit(0);
+}
+if (argv.includes('--rejudge')) { // judge every take already cut again with the current rules (the numbers in cut.jsonl are kept), then pick
+  const rows = rdl(cutF).map((c) => (c.metrics && c.metrics.ms ? { ...c, ...judge(c.voice, c.key, c.metrics) } : c));
+  fs.writeFileSync(cutF, rows.map((r) => `${JSON.stringify(r)}\n`).join('')); const s = finish(); process.stdout.write(`${JSON.stringify(s)}\n`); process.exit(0);
 }
 if (argv.includes('--status')) { const s = finish(); process.stdout.write(`${JSON.stringify(s)}\n`); process.exit(0); }
 process.stderr.write('nothing to do: give --requests, --urls <file>, --cut or --status\n'); process.exit(1);

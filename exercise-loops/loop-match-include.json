@@ -1,0 +1,605 @@
+{
+ "note": "A loop that shows the SAME move as an app exercise the board never matched. entry = app exercise id, loop = loop slug. Read by scripts/build-exercise-loops.mjs, last in line (never replaces a board match). Written 2026-12-01 from the library-entries drafts (second batch).",
+ "pairs": [
+  {
+   "entry": "core_alternating_medicine_ball_pivot_throws_core",
+   "loop": "alternating-medicine-pivot-throws",
+   "why": "new library move; the owner's loop is \"Alternating Medicine Pivot Throws\""
+  },
+  {
+   "entry": "chest_incline_barbell_bench_press_core",
+   "loop": "barbell-bench-press-incline",
+   "why": "new library move; the owner's loop is \"Barbell Bench Press Incline\""
+  },
+  {
+   "entry": "shoulders_seated_barbell_front_press_core",
+   "loop": "barbell-front-press",
+   "why": "new library move; the owner's loop is \"Barbell Front Press\""
+  },
+  {
+   "entry": "quads_barbell_hack_squats_core",
+   "loop": "barbell-hack-squat",
+   "why": "new library move; the owner's loop is \"Barbell hack squat\""
+  },
+  {
+   "entry": "quads_barbell_hack_squats_core",
+   "loop": "hack-squat-deadlift",
+   "why": "new library move; the owner's loop is \"Hack Squat Deadlift\""
+  },
+  {
+   "entry": "shoulders_barbell_uppercuts_core",
+   "loop": "barbell-uppercuts",
+   "why": "new library move; the owner's loop is \"Barbell Uppercuts\""
+  },
+  {
+   "entry": "full_body_box_jump_push_up_burpees_core",
+   "loop": "box-jumps-push-up-burpees",
+   "why": "new library move; the owner's loop is \"Box Jumps + Push up + Burpees\""
+  },
+  {
+   "entry": "chest_barbell_bridge_floor_press_core",
+   "loop": "bridge-floor-press",
+   "why": "new library move; the owner's loop is \"Bridge Floor Press\""
+  },
+  {
+   "entry": "core_bridge_roll_overs_core",
+   "loop": "bridge-roll-overs",
+   "why": "new library move; the owner's loop is \"Bridge Roll-Overs\""
+  },
+  {
+   "entry": "chest_cable_chest_flies_core",
+   "loop": "cable-chest-flies",
+   "why": "new library move; the owner's loop is \"Cable Chest Flies\""
+  },
+  {
+   "entry": "back_cable_cross_arm_rows_core",
+   "loop": "cable-cross-arm-rows",
+   "why": "new library move; the owner's loop is \"Cable Cross arm Rows\""
+  },
+  {
+   "entry": "chest_cable_cross_chest_press_core",
+   "loop": "cable-cross-chest-press",
+   "why": "new library move; the owner's loop is \"Cable Cross Chest Press\""
+  },
+  {
+   "entry": "biceps_cable_hammer_curls_core",
+   "loop": "cable-hammer-curls",
+   "why": "new library move; the owner's loop is \"Cable Hammer Curls\""
+  },
+  {
+   "entry": "chest_chest_press_machine_core",
+   "loop": "chest-press-machine",
+   "why": "new library move; the owner's loop is \"Chest Press Machine\""
+  },
+  {
+   "entry": "chest_clasped_hand_push_ups_core",
+   "loop": "clasped-hand-push-ups",
+   "why": "new library move; the owner's loop is \"Clasped-Hand Push-Ups\""
+  },
+  {
+   "entry": "triceps_close_grip_barbell_bench_press_core",
+   "loop": "close-grip-barbell-chest-press",
+   "why": "new library move; the owner's loop is \"Close grip barbell chest press\""
+  },
+  {
+   "entry": "triceps_close_grip_barbell_bench_press_core",
+   "loop": "narrow-barbell-bench-press",
+   "why": "new library move; the owner's loop is \"Narrow Barbell Bench Press\""
+  },
+  {
+   "entry": "chest_cross_legged_climber_push_ups_core",
+   "loop": "cross-legged-climber-push-ups",
+   "why": "new library move; the owner's loop is \"Cross-Legged Climber Push-Ups\""
+  },
+  {
+   "entry": "quads_cross_legged_wall_sit_core",
+   "loop": "cross-legged-wall-sit",
+   "why": "new library move; the owner's loop is \"Cross legged Wall Sit\""
+  },
+  {
+   "entry": "chest_dive_bomber_push_ups_core",
+   "loop": "dive-bombers",
+   "why": "new library move; the owner's loop is \"Dive Bombers\""
+  },
+  {
+   "entry": "chest_dive_bomber_push_ups_core",
+   "loop": "dive-bomber-push-ups-2",
+   "why": "new library move; the owner's loop is \"Dive Bomber Push-Ups\""
+  },
+  {
+   "entry": "full_body_dumbbell_turkish_get_ups_core",
+   "loop": "dumbbell-turkish-get-up-2",
+   "why": "new library move; the owner's loop is \"Dumbbell Turkish Get-Up\""
+  },
+  {
+   "entry": "full_body_eight_count_burpees_core",
+   "loop": "eight-counts-burpees",
+   "why": "new library move; the owner's loop is \"Eight counts burpees\""
+  },
+  {
+   "entry": "shoulders_elevated_inchworms_core",
+   "loop": "elevated-inchworms",
+   "why": "new library move; the owner's loop is \"Elevated Inchworms\""
+  },
+  {
+   "entry": "core_elevated_mountain_climbers_core",
+   "loop": "elevated-mountain-climbers",
+   "why": "new library move; the owner's loop is \"Elevated Mountain Climbers\""
+  },
+  {
+   "entry": "core_elevated_pike_tuck_ins_core",
+   "loop": "elevated-pike-tuck-ins",
+   "why": "new library move; the owner's loop is \"Elevated Pike Tuck-Ins\""
+  },
+  {
+   "entry": "core_elevated_side_plank_core",
+   "loop": "elevated-side-plank",
+   "why": "new library move; the owner's loop is \"Elevated Side Plank\""
+  },
+  {
+   "entry": "core_elevated_plank_side_tucks_core",
+   "loop": "elevated-side-tucks",
+   "why": "new library move; the owner's loop is \"Elevated Side Tucks\""
+  },
+  {
+   "entry": "quads_side_lunges_core",
+   "loop": "front-back-side-to-sode-lunge",
+   "why": "new library move; the owner's loop is \"Front back side to sode lunge\""
+  },
+  {
+   "entry": "shoulders_handstand_shoulder_taps_core",
+   "loop": "handstand-hold-should-tap",
+   "why": "new library move; the owner's loop is \"Handstand Hold should tap\""
+  },
+  {
+   "entry": "chest_trx_incline_push_ups_core",
+   "loop": "incline-push-up-trx",
+   "why": "new library move; the owner's loop is \"Incline push up TRX\""
+  },
+  {
+   "entry": "chest_isolateral_incline_press_machine_core",
+   "loop": "isolateral-incline-press-machine",
+   "why": "new library move; the owner's loop is \"Isolateral Incline Press Machine\""
+  },
+  {
+   "entry": "shoulders_isolateral_shoulder_press_machine_core",
+   "loop": "isolateral-shoulder-press-machine",
+   "why": "new library move; the owner's loop is \"Isolateral Shoulder Press Machine\""
+  },
+  {
+   "entry": "chest_jack_push_ups_core",
+   "loop": "jack-push-ups",
+   "why": "new library move; the owner's loop is \"Jack Push-Ups\""
+  },
+  {
+   "entry": "quads_jumping_lunges_core",
+   "loop": "jumping-lunges-2",
+   "why": "new library move; the owner's loop is \"Jumping Lunges\""
+  },
+  {
+   "entry": "quads_jumping_lunges_core",
+   "loop": "jumping-lunges-3",
+   "why": "new library move; the owner's loop is \"Jumping Lunges\""
+  },
+  {
+   "entry": "hamstrings_kettlebell_american_swings_core",
+   "loop": "kettlebell-american-swing",
+   "why": "new library move; the owner's loop is \"Kettlebell American Swing\""
+  },
+  {
+   "entry": "full_body_kettlebell_cleans_core",
+   "loop": "kettlebell-cleans-2",
+   "why": "new library move; the owner's loop is \"Kettlebell Cleans\""
+  },
+  {
+   "entry": "quads_single_arm_kettlebell_overhead_squats_core",
+   "loop": "kettlebell-snatches-squat",
+   "why": "new library move; the owner's loop is \"Kettlebell Snatches Squat\""
+  },
+  {
+   "entry": "quads_leg_extension_machine_core",
+   "loop": "leg-extension-machine",
+   "why": "new library move; the owner's loop is \"Leg Extension Machine\""
+  },
+  {
+   "entry": "core_leg_raise_hip_lifts_core",
+   "loop": "leg-raise-hip-lifts",
+   "why": "new library move; the owner's loop is \"Leg Raise Hip Lifts\""
+  },
+  {
+   "entry": "core_medicine_ball_halo_slams_core",
+   "loop": "medicine-ball-halo-slam",
+   "why": "new library move; the owner's loop is \"Medicine Ball Halo Slam\""
+  },
+  {
+   "entry": "core_medicine_ball_halo_slams_core",
+   "loop": "medicine-halo-slams",
+   "why": "new library move; the owner's loop is \"Medicine Halo Slams\""
+  },
+  {
+   "entry": "core_medicine_ball_side_throws_core",
+   "loop": "medicine-ball-side-throw",
+   "why": "new library move; the owner's loop is \"Medicine Ball Side Throw\""
+  },
+  {
+   "entry": "full_body_medicine_ball_slams_core",
+   "loop": "medicine-ball-slam",
+   "why": "new library move; the owner's loop is \"Medicine Ball Slam\""
+  },
+  {
+   "entry": "full_body_medicine_ball_slam_burpees_core",
+   "loop": "medicine-ball-slam-burpee",
+   "why": "new library move; the owner's loop is \"Medicine Ball Slam Burpee\""
+  },
+  {
+   "entry": "quads_medicine_ball_squat_throws_core",
+   "loop": "medicine-ball-squat-throw",
+   "why": "new library move; the owner's loop is \"Medicine Ball Squat Throw\""
+  },
+  {
+   "entry": "quads_mma_wall_climbs_core",
+   "loop": "mma-wall-climb",
+   "why": "new library move; the owner's loop is \"MMA Wall Climb\""
+  },
+  {
+   "entry": "back_close_grip_barbell_rows_core",
+   "loop": "narrow-grip-row",
+   "why": "new library move; the owner's loop is \"Narrow-Grip Row\""
+  },
+  {
+   "entry": "quads_narrow_squats_core",
+   "loop": "narrow-squats",
+   "why": "new library move; the owner's loop is \"Narrow Squats\""
+  },
+  {
+   "entry": "shoulders_planche_push_ups_core",
+   "loop": "planche-push-ups",
+   "why": "new library move; the owner's loop is \"Planche Push-Ups\""
+  },
+  {
+   "entry": "back_trx_power_pulls_core",
+   "loop": "power-pull-trx",
+   "why": "new library move; the owner's loop is \"Power Pull TRX\""
+  },
+  {
+   "entry": "back_paused_pull_ups_core",
+   "loop": "pull-up-break-pause",
+   "why": "new library move; the owner's loop is \"Pull-Up Break Pause\""
+  },
+  {
+   "entry": "full_body_push_up_burpees_core",
+   "loop": "push-ups-burpee",
+   "why": "new library move; the owner's loop is \"Push-Ups Burpee\""
+  },
+  {
+   "entry": "chest_reverse_grip_barbell_bench_press_core",
+   "loop": "reverse-grip-barbell-bench-press",
+   "why": "new library move; the owner's loop is \"Reverse grip Barbell Bench Press\""
+  },
+  {
+   "entry": "back_trx_rotation_rows_core",
+   "loop": "rotation-ring-rows-on-trx",
+   "why": "new library move; the owner's loop is \"Rotation Ring Rows (on TRX)\""
+  },
+  {
+   "entry": "core_seated_knee_tucks_core",
+   "loop": "seated-knee-tucks",
+   "why": "new library move; the owner's loop is \"Seated Knee Tucks\""
+  },
+  {
+   "entry": "core_seated_knee_tucks_core",
+   "loop": "reclined-leg-raises",
+   "why": "new library move; the owner's loop is \"Reclined Leg Raises\""
+  },
+  {
+   "entry": "hamstrings_seated_leg_curls_core",
+   "loop": "seated-leg-curl",
+   "why": "new library move; the owner's loop is \"Seated Leg Curl\""
+  },
+  {
+   "entry": "core_shrimp_drills_core",
+   "loop": "shrimp-floor-drill",
+   "why": "new library move; the owner's loop is \"Shrimp Floor Drill\""
+  },
+  {
+   "entry": "triceps_single_arm_dumbbell_triceps_extensions_core",
+   "loop": "single-arm-dumbbell-tricep-extension",
+   "why": "new library move; the owner's loop is \"Single-Arm Dumbbell tricep extension\""
+  },
+  {
+   "entry": "full_body_single_arm_kettlebell_snatches_core",
+   "loop": "single-arm-kettlebell-snatch",
+   "why": "new library move; the owner's loop is \"Single arm kettlebell snatch\""
+  },
+  {
+   "entry": "triceps_single_arm_wall_triceps_extensions_core",
+   "loop": "single-arm-triceps-extension",
+   "why": "new library move; the owner's loop is \"Single-Arm Triceps Extension\""
+  },
+  {
+   "entry": "quads_single_leg_box_jumps_core",
+   "loop": "single-leg-box-jumps-2",
+   "why": "new library move; the owner's loop is \"Single-Leg Box Jumps\""
+  },
+  {
+   "entry": "chest_spiderman_push_ups_core",
+   "loop": "spiderman-push-ups",
+   "why": "new library move; the owner's loop is \"Spiderman Push-Ups\""
+  },
+  {
+   "entry": "full_body_sprawls_to_jab_cross_core",
+   "loop": "sprawl-to-jab-cross",
+   "why": "new library move; the owner's loop is \"Sprawl to Jab-Cross\""
+  },
+  {
+   "entry": "quads_static_chamber_kick_hold_core",
+   "loop": "static-chamber-kick-hold",
+   "why": "new library move; the owner's loop is \"Static Chamber Kick Hold\""
+  },
+  {
+   "entry": "back_superman_banana_rolls_core",
+   "loop": "superman-banana-rolls",
+   "why": "new library move; the owner's loop is \"Superman Banana Rolls\""
+  },
+  {
+   "entry": "back_superman_banana_rolls_core",
+   "loop": "superman-banana-rolls-2",
+   "why": "new library move; the owner's loop is \"Superman Banana Rolls\""
+  },
+  {
+   "entry": "triceps_three_level_wall_triceps_extensions_core",
+   "loop": "three-level-wall-triceps-extensions",
+   "why": "new library move; the owner's loop is \"Three-Level Wall Triceps Extensions\""
+  },
+  {
+   "entry": "back_two_towel_pull_ups_core",
+   "loop": "towel-grip-pull-ups",
+   "why": "new library move; the owner's loop is \"Towel Grip Pull-Ups\""
+  },
+  {
+   "entry": "back_single_towel_pull_ups_core",
+   "loop": "towel-pull-ups",
+   "why": "new library move; the owner's loop is \"Towel Pull-Ups\""
+  },
+  {
+   "entry": "quads_trx_alternating_single_leg_squats_core",
+   "loop": "trx-alternate-single-leg-squat",
+   "why": "new library move; the owner's loop is \"TRX Alternate Single-Leg Squat\""
+  },
+  {
+   "entry": "quads_trx_alternating_jumping_lunges_core",
+   "loop": "trx-alternating-jumping-lunges",
+   "why": "new library move; the owner's loop is \"TRX Alternating Jumping Lunges\""
+  },
+  {
+   "entry": "quads_trx_alternating_single_leg_jump_squats_core",
+   "loop": "trx-alternating-single-leg-jump-squats",
+   "why": "new library move; the owner's loop is \"TRX Alternating Single-Leg Jump Squats\""
+  },
+  {
+   "entry": "full_body_trx_burpees_core",
+   "loop": "trx-burpees",
+   "why": "new library move; the owner's loop is \"TRX Burpees\""
+  },
+  {
+   "entry": "chest_trx_chest_flyes_core",
+   "loop": "trx-chest-fly",
+   "why": "new library move; the owner's loop is \"TRX Chest Fly\""
+  },
+  {
+   "entry": "chest_trx_decline_push_ups_core",
+   "loop": "trx-decline-push-up",
+   "why": "new library move; the owner's loop is \"TRX Decline Push-Up\""
+  },
+  {
+   "entry": "shoulders_trx_face_pulls_core",
+   "loop": "trx-face-pull",
+   "why": "new library move; the owner's loop is \"TRX Face Pull\""
+  },
+  {
+   "entry": "quads_trx_jump_squats_core",
+   "loop": "trx-jump-squats",
+   "why": "new library move; the owner's loop is \"TRX Jump Squats\""
+  },
+  {
+   "entry": "quads_trx_jumping_lunges_core",
+   "loop": "trx-jumping-lunges",
+   "why": "new library move; the owner's loop is \"TRX Jumping Lunges\""
+  },
+  {
+   "entry": "chest_trx_push_ups_core",
+   "loop": "trx-push-up",
+   "why": "new library move; the owner's loop is \"TRX Push-Up\""
+  },
+  {
+   "entry": "quads_trx_reverse_lunges_core",
+   "loop": "trx-reverse-lunge",
+   "why": "new library move; the owner's loop is \"TRX Reverse Lunge\""
+  },
+  {
+   "entry": "back_trx_single_arm_rows_with_reach_core",
+   "loop": "trx-single-arm-row-with-reach",
+   "why": "new library move; the owner's loop is \"TRX Single-Arm Row with Reach\""
+  },
+  {
+   "entry": "quads_trx_single_leg_jump_squats_core",
+   "loop": "trx-single-leg-jump-squats",
+   "why": "new library move; the owner's loop is \"TRX Single Leg Jump Squats\""
+  },
+  {
+   "entry": "quads_trx_single_leg_squats_core",
+   "loop": "trx-single-leg-squat",
+   "why": "new library move; the owner's loop is \"TRX Single-Leg Squat\""
+  },
+  {
+   "entry": "quads_trx_squats_core",
+   "loop": "trx-squat",
+   "why": "new library move; the owner's loop is \"TRX Squat\""
+  },
+  {
+   "entry": "shoulders_weighted_punches_core",
+   "loop": "weighted-punches",
+   "why": "new library move; the owner's loop is \"Weighted Punches\""
+  },
+  {
+   "entry": "shoulders_weighted_punches_core",
+   "loop": "weighted-punches-2",
+   "why": "new library move; the owner's loop is \"Weighted Punches\""
+  },
+  {
+   "entry": "glutes_weighted_single_leg_glute_bridges_core",
+   "loop": "weighted-single-leg-glute-bridges",
+   "why": "new library move; the owner's loop is \"Weighted Single-Leg Glute Bridges\""
+  },
+  {
+   "entry": "back_wide_chin_ups_core",
+   "loop": "wide-chin-ups",
+   "why": "new library move; the owner's loop is \"Wide Chin-Ups\""
+  },
+  {
+   "entry": "chest_wide_grip_bench_press_core",
+   "loop": "wide-grip-bench-press",
+   "why": "new library move; the owner's loop is \"Wide grip bench press\""
+  },
+  {
+   "entry": "back_wide_grip_pull_ups_core",
+   "loop": "wide-grip-pull-ups",
+   "why": "new library move; the owner's loop is \"Wide-Grip Pull-Ups\""
+  },
+  {
+   "entry": "back_90_degree_angle_half_chin_ups_0202",
+   "loop": "90-degree-chin-ups",
+   "why": "the owner's loop \"90 degree Chin-Ups\" shows this move: Same move as the library's 90 Degree Angle Half Chin-Ups: a chin-up on the bar with the body leaning back at an angle and the feet on the floor. The owner's name onl"
+  },
+  {
+   "entry": "quads_squat_to_roundhouse_kick_core",
+   "loop": "alternating-roundhouse-kicks",
+   "why": "the owner's loop \"Alternating Roundhouse Kicks\" shows this move: The loop starts and ends in a squat, rises and throws a roundhouse kick in between: the squat-and-kick motion of the library's Squat to Roundhouse Kick, an"
+  },
+  {
+   "entry": "back_barbell_rows_core",
+   "loop": "barbell-bent-over-roe",
+   "why": "the owner's loop \"Barbell bent over roe\" shows this move: 'Roe' is a typo for rows. The loop shows a barbell bent-over row (hinge forward, pull the bar to the waist, stand up): the library's Barbell Rows."
+  },
+  {
+   "entry": "biceps_barbell_curls_0477",
+   "loop": "barbell-concentration-curls",
+   "why": "the owner's loop \"Barbell Concentration Curls\" shows this move: The loop shows a plain standing barbell curl with a pause at the top, not a seated one-arm concentration curl, so it is the library's Barbell Curls (the own"
+  },
+  {
+   "entry": "quads_zercher_squats_core",
+   "loop": "barbell-zercher-squats",
+   "why": "the owner's loop \"Barbell Zercher Squats\" shows this move: The bar sits in the crooks of the elbows at the chest and the figure squats: the library's Zercher Squats (same cue), an extra loop of the same move."
+  },
+  {
+   "entry": "full_body_box_jumps_burpees_0902",
+   "loop": "box-burpees",
+   "why": "the owner's loop \"Box Burpees\" shows this move: Hands on the box in a plank, hop the feet in, jump onto the box, jump down and go back to the plank, with no push-up: that is the library's Box Jumps + Burpees."
+  },
+  {
+   "entry": "chest_wide_push_ups_core",
+   "loop": "chest-focus-grip-push-ups",
+   "why": "the owner's loop \"Chest focus grip push ups\" shows this move: "
+  },
+  {
+   "entry": "chest_wide_push_ups_core",
+   "loop": "chest-focus-push-ups",
+   "why": "the owner's loop \"Chest focus Push-Ups\" shows this move: "
+  },
+  {
+   "entry": "quads_bulgarian_split_squats_core",
+   "loop": "dumbbell-bulgarian-split-squats",
+   "why": "the owner's loop \"Dumbbell Bulgarian Split Squats\" shows this move: "
+  },
+  {
+   "entry": "chest_dumbbell_pullover_core",
+   "loop": "dumbbell-chest-pullovers",
+   "why": "the owner's loop \"Dumbbell chest pullovers\" shows this move: "
+  },
+  {
+   "entry": "quads_goblet_squats_core",
+   "loop": "dumbbell-goblet-squats",
+   "why": "the owner's loop \"Dumbbell Goblet Squats\" shows this move: "
+  },
+  {
+   "entry": "back_dumbbell_deadlifts_core",
+   "loop": "dumbbell-suitcase-deadlifts",
+   "why": "the owner's loop \"Dumbbell suitcase deadlifts\" shows this move: "
+  },
+  {
+   "entry": "quads_front_barbell_squats_core",
+   "loop": "front-squats",
+   "why": "the owner's loop \"Front Squats\" shows this move: Barbell front squat with the bar racked on the shoulders and the arms crossed, the same move and grip as the Front Barbell Squats loop. Owner's name only leaves out 'Barbe"
+  },
+  {
+   "entry": "chest_incline_dumbbell_press_core",
+   "loop": "incline-dumbbell-bench-press",
+   "why": "the owner's loop \"Incline Dumbbell Bench Press\" shows this move: Two dumbbells pressed up from an incline bench: the same move as Incline Dumbbell Press, wording only."
+  },
+  {
+   "entry": "chest_incline_dumbbell_press_core",
+   "loop": "incline-dumbbell-bench-press-2",
+   "why": "the owner's loop \"Incline Dumbbell Bench Press\" shows this move: Second take of the two-dumbbell incline bench press from another angle: the same move as Incline Dumbbell Press."
+  },
+  {
+   "entry": "back_hanging_leg_pull_ups_core",
+   "loop": "l-sit-pull-ups",
+   "why": "the owner's loop \"L-Sit Pull-Ups\" shows this move: Hanging from the bar with the legs held straight out in front for the whole rep and pulling the chin over: the library's Hanging Leg Pull-Ups says exactly that, and its "
+  },
+  {
+   "entry": "back_landmine_single_arm_rows_core",
+   "loop": "landmind-single-arm-row",
+   "why": "the owner's loop \"Landmind single arm row\" shows this move: Earlier decision: spelling difference of Landmine Single-Arm Rows."
+  },
+  {
+   "entry": "back_landmine_single_arm_rows_core",
+   "loop": "landmine-rows",
+   "why": "the owner's loop \"Landmine Rows\" shows this move: One hand on the bar next to the plate, the other arm hanging free, rowing the plate end to the hip: the same single-arm landmine row as the library move."
+  },
+  {
+   "entry": "back_landmine_single_arm_rows_core",
+   "loop": "landmine-single-side-row",
+   "why": "the owner's loop \"Landmine single side row\" shows this move: Earlier decision: Landmine single side row is the library's Landmine Single-Arm Rows."
+  },
+  {
+   "entry": "chest_parallel_bar_chest_dips_core",
+   "loop": "parallel-bar-dips-2",
+   "why": "the owner's loop \"Parallel-Bar Dips\" shows this move: Parallel-bar dip with the torso leaning forward, the same motion as the library's Parallel Bar Chest Dips (earlier decision: extra Parallel-Bar Dips loops map to the "
+  },
+  {
+   "entry": "chest_parallel_bar_chest_dips_core",
+   "loop": "parallel-bar-dips",
+   "why": "the owner's loop \"Parallel-Bar Dips\" shows this move: Parallel-bar dip with the torso leaning forward, the same motion as the library's Parallel Bar Chest Dips (earlier decision: extra Parallel-Bar Dips loops map to the "
+  },
+  {
+   "entry": "chest_tiger_push_ups_core",
+   "loop": "tiger-pushups",
+   "why": "the owner's loop \"Tiger pushups\" shows this move: "
+  },
+  {
+   "entry": "triceps_close_grip_push_ups_core",
+   "loop": "tricep-focus-push-ups",
+   "why": "the owner's loop \"Tricep focus push ups\" shows this move: "
+  },
+  {
+   "entry": "triceps_close_grip_push_ups_core",
+   "loop": "tricep-push-ups",
+   "why": "the owner's loop \"Tricep Push-Ups\" shows this move: "
+  },
+  {
+   "entry": "core_v_ups_core",
+   "loop": "v-ups-toe-touch",
+   "why": "the owner's loop \"V-Ups toe touch\" shows this move: Loop shows a lying V-Up: the torso and legs rise together and the hands reach for the toes. That is the library's V-Ups, the owner just added toe touch to the name."
+  },
+  {
+   "entry": "core_weighted_sit_ups_core",
+   "loop": "weight-sit-ups",
+   "why": "the owner's loop \"Weight Sit-Ups\" shows this move: Loop shows a sit-up holding a dumbbell at the chest. Same move as Weighted Sit-Ups, only the wording differs (Weight vs Weighted)."
+  },
+  {
+   "entry": "core_seated_ab_windshield_wipers_core",
+   "loop": "windshield-wipers",
+   "why": "the owner's loop \"Windshield Wipers\" shows this move: Loop shows a seated, leaned-back athlete sweeping the legs side to side. Earlier decision: Windshield Wipers = Seated Ab Windshield Wipers."
+  }
+ ]
+}
