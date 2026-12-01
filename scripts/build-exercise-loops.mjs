@@ -94,7 +94,11 @@ async function exportOne(l) {
   const W = meta.width, H = meta.height;
   const side = Math.round(b.s * Math.min(W, H)), left = Math.round(b.l * W), top = Math.round(b.t * H);
   const vf = `crop=${side}:${side}:${Math.min(left, W - side)}:${Math.min(top, H - side)},scale=480:480:flags=lanczos`;
-  await run('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-i', l.src, '-vf', vf, '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', '26', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst]);
+  // A long clip (a whole 20 s routine, say) at crf 26 runs past the 500 KB a file may weigh (scripts/test-exercise-loops.mjs): squeeze only that one harder.
+  for (const crf of ['26', '30', '34']) {
+    await run('ffmpeg', ['-nostdin', '-v', 'error', '-y', '-i', l.src, '-vf', vf, '-an', '-c:v', 'libx264', '-preset', 'slow', '-crf', crf, '-pix_fmt', 'yuv420p', '-movflags', '+faststart', dst]);
+    if (fs.statSync(dst).size <= 490 * 1024) break;
+  }
   const buf = fs.readFileSync(dst);
   return { h: crypto.createHash('sha1').update(buf).digest('hex').slice(0, 8), d: Math.round(b.dur * 100) / 100, bytes: buf.length, crop: { l: +b.l.toFixed(4), t: +b.t.toFixed(4), s: +b.s.toFixed(4) } };
 }
