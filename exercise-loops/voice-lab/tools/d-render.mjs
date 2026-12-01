@@ -1,0 +1,19 @@
+// "D": every sentence of the line is ONE take (new takes for the sentences the bank only has in pieces, the bank's own clip where it has one), joined at sentence boundaries with trimmed edges and a short natural gap.
+import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
+const R = '/home/user/trainingmodecode/'; const D = process.env.D; const SR = 24000;
+const { planDetail } = await import(R + 'components/training-mode/data/voiceClips.js');
+const pcm = (f) => { const b = execFileSync('ffmpeg', ['-nostdin', '-loglevel', 'error', '-i', f, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1e9 }); return new Float32Array(b.buffer.slice(b.byteOffset, b.byteOffset + b.length)); };
+const bounds = (s) => { const FR = 120; let pk = 0; for (let i = 0; i < s.length; i++) pk = Math.max(pk, Math.abs(s[i])); const th = pk * 0.03; let a = 0, b = s.length; for (let i = 0; i + FR <= s.length; i += FR) { let m = 0; for (let j = i; j < i + FR; j++) m = Math.max(m, Math.abs(s[j])); if (m > th) { a = i; break; } } for (let i = s.length - FR; i >= 0; i -= FR) { let m = 0; for (let j = i; j < i + FR; j++) m = Math.max(m, Math.abs(s[j])); if (m > th) { b = i + FR; break; } } return [Math.max(0, a - 144), Math.min(s.length, b + 288)]; };
+const rmsV = (s) => { let e = 0, n = 0; for (let i = 0; i < s.length; i++) if (Math.abs(s[i]) > 0.02) { e += s[i] * s[i]; n++; } return Math.sqrt(e / Math.max(1, n)); };
+const wav = (s, f) => { const n = s.length, buf = Buffer.alloc(44 + n * 2); buf.write('RIFF', 0); buf.writeUInt32LE(36 + n * 2, 4); buf.write('WAVEfmt ', 8); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(1, 22); buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 2, 28); buf.writeUInt16LE(2, 32); buf.writeUInt16LE(16, 34); buf.write('data', 36); buf.writeUInt32LE(n * 2, 40); for (let i = 0; i < n; i++) buf.writeInt16LE(Math.max(-32768, Math.min(32767, Math.round(s[i] * 32767))), 44 + i * 2); fs.writeFileSync(f, buf); };
+const NEW = { 'Straight into Goblet Squats.': 'straight', 'Up next: Goblet Squats.': 'upnext-gs', 'Round 1 complete.': 'round1', '60 seconds.': '60s', 'Up next: Round 2.': 'upnext-r2', 'Set 1 of 3.': 'set', '10 reps.': '10reps' };
+const lines = JSON.parse(fs.readFileSync(process.env.LINES, 'utf8')).filter((l) => l.id !== 'l5');
+for (const voice of ['female', 'male']) { const m = JSON.parse(fs.readFileSync(R + `public/voice/${voice}/manifest.json`, 'utf8')); const bank = { voice, clips: Object.assign(Object.create(null), m.clips) }; const v = voice[0];
+  for (const l of lines) { const parts = [];
+    for (const sent of l.text.split(/(?<=[.!?])\s+/)) { let s;
+      if (NEW[sent]) { const k = `${v}-${NEW[sent]}`; const ov = { 'm-set': 'd2/m-set-a', 'm-10reps': 'd2/m-10reps-b', 'm-upnext-r2': 'd2/m-upnext-r2-b' }; s = pcm(ov[k] ? `${D}/../${ov[k]}.mp3` : `${D}/cuts/${k}.mp3`); } else { const d = planDetail(bank, sent); if (!d || d.plan.length !== 1) throw new Error('not one clip: ' + sent + ' ' + (d && d.plan.map((p) => p.key))); s = pcm(R + `public/voice/${voice}/${d.plan[0].file}`); }
+      const [a, b] = bounds(s); s = s.slice(a, b); const g = 0.12 / (rmsV(s) || 1); parts.push(s.map((x) => x * g)); }
+    const gap = Math.round(0.16 * SR), lead = Math.round(0.02 * SR); let total = lead; for (const p of parts) total += p.length + gap; const out = new Float32Array(total + Math.round(0.1 * SR)); let t = lead;
+    parts.forEach((p, i) => { const f = Math.round(0.008 * SR); for (let j = 0; j < p.length; j++) { let x = p[j]; if (j < f) x *= j / f; if (j > p.length - f) x *= (p.length - j) / f; out[t + j] += x; } t += p.length + gap; });
+    let pk = 0; for (let i = 0; i < out.length; i++) pk = Math.max(pk, Math.abs(out[i])); if (pk > 0.95) for (let i = 0; i < out.length; i++) out[i] *= 0.95 / pk;
+    wav(out, `${D}/${l.id}-${voice}-D.wav`); console.log(l.id, voice, 'sentences', parts.length, 'seconds', (out.length / SR).toFixed(2)); } }
