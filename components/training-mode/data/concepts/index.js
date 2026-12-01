@@ -1,7 +1,12 @@
 // Concept drops — themed programs released on a two-month cadence, each with
 // a Fit program, a Fight program and an Arcade gauntlet.
 //
-//   • The CURRENT drop is free for everyone during its window.
+//   • The CURRENT drop is free for everyone during its window (start → end).
+//   • It is FEATURED (Home's NEW CAMPAIGN banner, the Fit and Fight hubs' drop
+//     cards, the app-open pop-up) from its start until `featuredEnd` (or `end`
+//     when it has none). A drop still inside its window after that is a FREE
+//     CATCH-UP: free and playable (the Arcade carousel and the vault list show
+//     it), just no longer pushed.
 //   • When the window ends it moves to the Concept Vault. Vault drops are Pro,
 //     except that anyone who STARTED a drop during its window keeps it until
 //     they finish.
@@ -26,14 +31,20 @@ export const OWNER_PREVIEW_KEY = 'tm_owner_preview';
 
 // The release calendar. Dates are inclusive, local time.
 // Keep it in date order: owner preview features the first upcoming drop.
+// `end` closes the free window (access, the limited reward); `featuredEnd`, when
+// set, stops the featuring earlier.
+// Owner, 2026-11-30: SHOTO stops being featured after Nov 30 but stays free to
+// Jan 25, 2027 — an 8-week catch-up with no new drop — and the rest of the
+// calendar moves back by that much. Night Vigilante and Warrior Queen swapped
+// so Night Vigilante still runs over Batman Day.
 export const CONCEPT_SCHEDULE = [
-  { concept: SHOTO, start: '2026-10-23', end: '2026-11-30' }, // a week after the Street Fighter film (Oct 16)
-  { concept: ULTRA_EGO, start: '2026-12-01', end: '2027-01-31' },
-  { concept: FLOW_STATE, start: '2027-02-01', end: '2027-03-31' },
-  { concept: ONE_HUNDRED, start: '2027-04-01', end: '2027-05-31' },
-  { concept: WARRIOR_QUEEN, start: '2027-06-01', end: '2027-07-31' },
+  { concept: SHOTO, start: '2026-10-23', end: '2027-01-25', featuredEnd: '2026-11-30' }, // a week after the Street Fighter film (Oct 16)
+  { concept: ULTRA_EGO, start: '2027-01-26', end: '2027-03-28' },
+  { concept: FLOW_STATE, start: '2027-03-29', end: '2027-05-26' },
+  { concept: ONE_HUNDRED, start: '2027-05-27', end: '2027-07-26' },
   // Over Batman Day (third Saturday of September: Sep 18, 2027).
-  { concept: NIGHT_VIGILANTE, start: '2027-08-01', end: '2027-09-30' },
+  { concept: NIGHT_VIGILANTE, start: '2027-07-27', end: '2027-09-25' },
+  { concept: WARRIOR_QUEEN, start: '2027-09-26', end: '2027-11-25' },
 ];
 
 const EXTRA_EXERCISES = [...ULTRA_EGO_EXERCISES, ...SHOTO_EXERCISES, ...NIGHT_VIGILANTE_EXERCISES, ...FLOW_STATE_EXERCISES, ...ONE_HUNDRED_EXERCISES, ...WARRIOR_QUEEN_EXERCISES];
@@ -62,16 +73,37 @@ export function setOwnerPreview(on) {
 }
 export function isOwnerPreview() { return ownerPreview(); }
 
-// The drop to feature right now: the live one, or — for the owner only — the
-// next upcoming one, so it can be checked before release.
+// Featured: live and not past its `featuredEnd` (the window's own end when it
+// has none).
+export function isFeatured(entry, now = Date.now()) {
+  return windowState(entry, now) === 'live' && now <= dayEnd(entry.featuredEnd || entry.end);
+}
+// The drop to feature right now: the featured live one, or — for the owner
+// only, when none is — the next upcoming one, so it can be checked before
+// release.
 export function featuredEntry(now = Date.now(), preview = ownerPreview()) {
-  const live = CONCEPT_SCHEDULE.find(e => windowState(e, now) === 'live');
+  const live = CONCEPT_SCHEDULE.find(e => isFeatured(e, now));
   if (live) return live;
   if (!preview) return null;
   return CONCEPT_SCHEDULE.find(e => windowState(e, now) === 'upcoming') || null;
 }
+// Free catch-ups: inside their free window but no longer featured.
+export function catchUpEntries(now = Date.now()) {
+  return CONCEPT_SCHEDULE.filter(e => windowState(e, now) === 'live' && !isFeatured(e, now));
+}
 export function vaultEntries(now = Date.now()) {
   return CONCEPT_SCHEDULE.filter(e => windowState(e, now) === 'vault');
+}
+// Home's NEW CAMPAIGN banner: the featured drop, live, in its first 7 days
+// (from its start date) and not touched yet — no Fit or Fight session counted
+// and no Arcade stage cleared. The first finished workout, or day 8, ends it.
+export const NEW_CAMPAIGN_DAYS = 7;
+export function newCampaignEntry(now = Date.now(), progressOf = loadProgress) {
+  const e = CONCEPT_SCHEDULE.find(x => isFeatured(x, now));
+  const [y, m, d] = e ? e.start.split('-').map(Number) : [];
+  if (!e || now >= new Date(y, m - 1, d + NEW_CAMPAIGN_DAYS).getTime()) return null;
+  const p = progressOf(e.concept.id);
+  return p.fitDone || p.fightDone || p.cleared.length ? null : e;
 }
 export function entryFor(id) {
   return CONCEPT_SCHEDULE.find(e => e.concept.id === id) || null;

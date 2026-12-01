@@ -1,6 +1,6 @@
 # Training Mode content kit
 
-Generated 2026-11-06 from the app's own data by `npm run content:kit`. Don't edit by hand; the JSON next to this file has every field.
+Generated 2026-11-30 from the app's own data by `npm run content:kit`. Don't edit by hand; the JSON next to this file has every field.
 
 ## Rules
 
@@ -11,12 +11,12 @@ Generated 2026-11-06 from the app's own data by `npm run content:kit`. Don't edi
 
 | Drop | Window | Status | Tagline | Limited title |
 |---|---|---|---|---|
-| SHOTO | 2026-10-23 → 2026-11-30 | live | Three styles. One path. Fundamentals, speed, pressure. | SHOTO MASTER (+500 XP) |
-| THE DESTROYER | 2026-12-01 → 2027-01-31 | upcoming | Power at all costs. Take the hit, give it back harder. | DESTROYER (+500 XP) |
-| FLOW STATE | 2027-02-01 → 2027-03-31 | upcoming | Move before you think. Slip, angle, counter, flow. | FLOW STATE (+500 XP) |
-| ONE HUNDRED | 2027-04-01 → 2027-05-31 | upcoming | 100 push-ups. 100 sit-ups. 100 squats. Then run. | LIMIT BREAKER (+500 XP) |
-| WARRIOR QUEEN | 2027-06-01 → 2027-07-31 | upcoming | Built like a goddess, trained like a warrior. Lift, sculpt, fight. | WARRIOR QUEEN (+500 XP) |
-| NIGHT VIGILANTE | 2027-08-01 → 2027-09-30 | upcoming | Before the mask: the training years. Run, lift, fight, climb. | NIGHT VIGILANTE (+500 XP) |
+| SHOTO | 2026-10-23 → 2027-01-25 (featured to 2026-11-30) | live | Three styles. One path. Fundamentals, speed, pressure. | SHOTO MASTER (+500 XP) |
+| THE DESTROYER | 2027-01-26 → 2027-03-28 | upcoming | Power at all costs. Take the hit, give it back harder. | DESTROYER (+500 XP) |
+| FLOW STATE | 2027-03-29 → 2027-05-26 | upcoming | Move before you think. Slip, angle, counter, flow. | FLOW STATE (+500 XP) |
+| ONE HUNDRED | 2027-05-27 → 2027-07-26 | upcoming | 100 push-ups. 100 sit-ups. 100 squats. Then run. | LIMIT BREAKER (+500 XP) |
+| NIGHT VIGILANTE | 2027-07-27 → 2027-09-25 | upcoming | Before the mask: the training years. Run, lift, fight, climb. | NIGHT VIGILANTE (+500 XP) |
+| WARRIOR QUEEN | 2027-09-26 → 2027-11-25 | upcoming | Built like a goddess, trained like a warrior. Lift, sculpt, fight. | WARRIOR QUEEN (+500 XP) |
 
 ## Coach's Tapes
 
@@ -33,14 +33,14 @@ Generated 2026-11-06 from the app's own data by `npm run content:kit`. Don't edi
 
 | Saga | Subtitle | Status | Retires |
 |---|---|---|---|
-| One Hundred | Cadence Rep Endurance Challenge | open | 2027-04-01 → ONE HUNDRED |
+| One Hundred | Cadence Rep Endurance Challenge | open | 2027-05-27 → ONE HUNDRED |
 | The Gravity Chamber | Tempo Protocol | open | — |
 | Martial Monster | Martial Monster Protocol | open | — |
-| The Destroyer | Destroyer Protocol | open | 2026-12-01 → THE DESTROYER |
+| The Destroyer | Destroyer Protocol | open | 2027-01-26 → THE DESTROYER |
 | The Grappler | Strongest Teen Protocol | open | — |
 | The Struggler | Greatsword Protocol | locked | — |
-| The Vigilante | Peak Human Protocol | locked | 2027-08-01 → NIGHT VIGILANTE |
-| Flow State | Flow State Protocol | locked | 2027-02-01 → FLOW STATE |
+| The Vigilante | Peak Human Protocol | locked | 2027-07-27 → NIGHT VIGILANTE |
+| Flow State | Flow State Protocol | locked | 2027-03-29 → FLOW STATE |
 | Speed Demon | Speed Protocol | locked | — |
 | The Demon's Son | Hybrid Strength + Combat | locked | — |
 | The Contender | Sweet Science Protocol | coming soon | — |

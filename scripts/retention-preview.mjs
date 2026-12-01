@@ -519,7 +519,7 @@ const STATES = [
     note: 'Home: the week chip (9-week streak, 3 of 4 days, 1UP ×2) and the one TODAY\'S BOUT card, ready: the last session again, its length, +25 XP beside START.',
     seed: () => BOUT_SEED(history({ onTarget: 9, thisWeek: Math.min(3, todayIdx) }), 6750, BOUT_LAST3)(),
     open: home, check: HOME_CHECK, apart: HOME_APART,
-    expect: /1UP\s*×2[\s\S]*TODAY'S BOUT[\s\S]*Fight Focus[\s\S]*Boxing · 3 rounds · Normal\s+11 MIN\s*·\s*SAME AS LAST TIME[\s\S]*START[\s\S]*\+25 XP[\s\S]*SURPRISE ME/, absent: /DAILY MISSION|[Ff]reeze|❄|POWER/,
+    expect: /1UP\s*×2[\s\S]*TODAY'S BOUT[\s\S]*Fight Focus[\s\S]*Boxing · 3 rounds · Normal\s+11 MIN\s*·\s*SAME AS LAST TIME[\s\S]*START[\s\S]*\+25 XP/, absent: /DAILY MISSION|[Ff]reeze|❄|POWER|SURPRISE ME/,
   },
   {
     name: 'f1-home-mission-fit-new',
@@ -548,15 +548,13 @@ const STATES = [
   },
   {
     name: 'f1-home-bout-surprise',
-    note: 'Home after SURPRISE ME: today\'s bout re-rolled in place into a Surprise Mission (its length and level), still +25 XP; held for the rest of the day.',
-    seed: () => BOUT_SEED(history({ onTarget: 9, thisWeek: Math.min(3, todayIdx) }), 6750, BOUT_LAST3)(),
-    open: async (page, w) => {
-      await home(page, w);
-      await page.getByRole('button', { name: /SURPRISE ME/ }).first().click({ timeout: 4000 });
-      await wait(page, 700);
-    },
+    // Home has no SURPRISE ME row any more (layout B3, 2026-11-30): a bout
+    // re-rolled before that is still held and shown as it was.
+    note: 'Home with a Surprise Mission held as today\'s bout (re-rolled before the SURPRISE ME row left Home): its length and level, still +25 XP.',
+    seed: () => ({ ...BOUT_SEED(history({ onTarget: 9, thisWeek: Math.min(3, todayIdx) }), 6750, BOUT_LAST3)(), tm_daily_mission_v2: HELD_BOX({ date: iso(NOW), bonusXp: 25, kind: 'surprise', side: 'fit', title: 'Surprise Mission', parts: ['Core', 'Hard'], cta: 'START', minutes: 15, why: null, run: { type: 'surprise', cfg: { workoutType: 'Bodyweight', duration: 15, difficulty: 'Hard', focus: 'Core', format: 'Auto', cardioFinisher: false, cadenceCount: true, cadencePreset: 'moderate', cadenceMs: 1000, voiceOn: true, cardioAddon: null } } }) }),
+    open: home,
     check: HOME_CHECK, apart: HOME_APART,
-    expect: /TODAY'S BOUT[\s\S]*FIT MODE[\s\S]*Surprise Mission[\s\S]*\d+ MIN[\s\S]*START[\s\S]*\+25 XP[\s\S]*ADJUST/, absent: /DAILY MISSION|Fight Focus/,
+    expect: /TODAY'S BOUT[\s\S]*FIT MODE[\s\S]*Surprise Mission[\s\S]*\d+ MIN[\s\S]*START[\s\S]*\+25 XP/, absent: /DAILY MISSION|Fight Focus|SURPRISE ME/,
   },
   {
     name: 'f1-home-guide-bout',
@@ -569,7 +567,7 @@ const STATES = [
       for (let i = 0; i < 3; i++) { await page.getByRole('button', { name: /NEXT/ }).first().click({ timeout: 4000 }); await wait(page, 900); }
     },
     check: ['div:has(> button[aria-label="Close guide"])'],
-    expect: /TODAY'S BOUT[\s\S]*your last session one\s+day, something new the next\.[\s\S]*\+25 XP, once a day[\s\S]*TRAIN AGAIN[\s\S]*ADJUST opens its settings/, absent: /DAILY MISSION|AT YOUR PACE/,
+    expect: /TODAY'S BOUT[\s\S]*your last session one\s+day, something new the next\.[\s\S]*\+25 XP, once a day[\s\S]*TRAIN AGAIN runs it again\./, absent: /DAILY MISSION|AT YOUR PACE/,
   },
   {
     name: 'f1-home-freeze-used',
@@ -630,7 +628,7 @@ const STATES = [
     note: 'Home on a fresh day (yesterday\'s bout was the last session again): something new, dealt like the old Daily Mission: one 3-minute Fight Focus round of the fighter\'s discipline on their level, "3 MIN · SOMETHING NEW TODAY", +25 XP beside START.',
     seed: () => ({ ...BOUT_SEED(history({ onTarget: 9, thisWeek: Math.min(3, todayIdx) }), 6750, BOUT_LAST3)(), tm_daily_mission_v2: HELD_BOX(HELD_REPEAT) }),
     open: home, check: HOME_CHECK, apart: HOME_APART,
-    expect: /TODAY'S BOUT[\s\S]*FIGHT MODE[\s\S]*One Round: Boxing[\s\S]*Fight Focus · Hard\s+3 MIN\s*·\s*SOMETHING NEW TODAY[\s\S]*START[\s\S]*\+25 XP[\s\S]*SURPRISE ME[\s\S]*ADJUST/, absent: /SAME AS LAST TIME|DAILY MISSION/,
+    expect: /TODAY'S BOUT[\s\S]*FIGHT MODE[\s\S]*One Round: Boxing[\s\S]*Fight Focus · Hard\s+3 MIN\s*·\s*SOMETHING NEW TODAY[\s\S]*START[\s\S]*\+25 XP/, absent: /SAME AS LAST TIME|DAILY MISSION|SURPRISE ME|ADJUST/,
   },
   {
     name: 'f1-home-bout-fresh-fit',

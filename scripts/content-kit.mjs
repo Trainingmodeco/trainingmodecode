@@ -50,9 +50,10 @@ const dropFor = (conceptId) => C.CONCEPT_SCHEDULE.find(e => e.concept.id === con
 const today = new Date();
 const iso = (d) => d.toISOString().slice(0, 10);
 
-const drops = C.CONCEPT_SCHEDULE.map(({ concept: c, start, end }) => ({
-  id: c.id, title: c.title, tagline: c.tagline, start, end,
-  status: C.windowState({ start, end }, today.getTime()),
+const drops = C.CONCEPT_SCHEDULE.map(({ concept: c, start, end, featuredEnd }) => ({
+  id: c.id, title: c.title, tagline: c.tagline, start, end, featuredEnd: featuredEnd || end,
+  // live = free and featured; catch-up = still free, no longer featured.
+  status: C.windowState({ start, end }, today.getTime()) === 'live' && !C.isFeatured({ start, end, featuredEnd }, today.getTime()) ? 'catch-up' : C.windowState({ start, end }, today.getTime()),
   reward: { title: c.reward.title, xp: c.reward.xp },
   tierLabels: c.tierLabels || { easy: 'ROOKIE', normal: 'NORMAL', hard: 'ELITE' },
   art: Object.fromEntries(Object.entries(c.art || {}).map(([k, v]) => [k, asset(v)])),
@@ -137,7 +138,7 @@ const md = [];
 md.push('# Training Mode content kit', '', `Generated ${kit.generatedAt} from the app's own data by \`npm run content:kit\`. Don't edit by hand; the JSON next to this file has every field.`, '');
 md.push('## Rules', '', `- ${kit.rules.naming}`, `- ${kit.rules.xp}`, '');
 md.push('## Concept drops', '', '| Drop | Window | Status | Tagline | Limited title |', '|---|---|---|---|---|');
-for (const d of drops) md.push(`| ${d.title} | ${d.start} → ${d.end} | ${d.status} | ${d.tagline} | ${d.reward.title} (+${d.reward.xp} XP) |`);
+for (const d of drops) md.push(`| ${d.title} | ${d.start} → ${d.end}${d.featuredEnd !== d.end ? ` (featured to ${d.featuredEnd})` : ''} | ${d.status} | ${d.tagline} | ${d.reward.title} (+${d.reward.xp} XP) |`);
 md.push('', "## Coach's Tapes", '', '| # | Title | Shelf | Length | Gear | Video |', '|---|---|---|---|---|---|');
 for (const t of kit.tapes) md.push(`| ${t.number} | ${t.title} | ${t.shelf} | ${t.minutes} min | ${t.gear} | ${t.youtubeId ? `youtu.be/${t.youtubeId}` : 'not up yet'} |`);
 md.push('', '## Training Arcade sagas', '', '| Saga | Subtitle | Status | Retires |', '|---|---|---|---|');

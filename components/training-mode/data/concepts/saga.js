@@ -67,12 +67,13 @@ export function conceptSagaProgress(conceptId) {
 }
 
 // Sagas shown in the Arcade carousel: the featured drop (live, or the owner's
-// preview), then vault drops this athlete can still play.
+// preview), then free catch-ups (still in their free window, no longer
+// featured), then vault drops this athlete can still play.
 // Older Arcade sagas a drop replaces. Once the drop goes live they leave the
 // carousel — except for Pro (the vault keeps everything) and anyone who
 // already cleared a stage in them. Only paying Pro counts: while the paywall
 // is off everyone is Pro, and the old sagas would never retire (two "The
-// Destroyer" cards from Dec 1).
+// Destroyer" cards from Jan 26, 2027).
 const REPLACES = { 'ultra-ego': 'destroyer-protocol', 'flow-state': 'flow-state-protocol', 'one-hundred': 'one-punch-protocol', 'night-vigilante': 'vigilante-protocol' };
 export function retiredSagaIds(now = Date.now(), hasProgress = sagaHasProgress, pro = paywallActive() && isPro()) {
   if (pro) return new Set();
@@ -89,7 +90,8 @@ export function conceptSagasForCarousel(now = Date.now()) {
   const f = featuredEntry(now);
   if (f) out.push(conceptSaga(f.concept.id));
   CONCEPT_SCHEDULE.forEach(e => {
-    if (windowState(e, now) === 'vault' && canPlay(e, now) && !out.some(s => s.conceptId === e.concept.id)) out.push(conceptSaga(e.concept.id));
+    const w = windowState(e, now);
+    if ((w === 'live' || (w === 'vault' && canPlay(e, now))) && !out.some(s => s.conceptId === e.concept.id)) out.push(conceptSaga(e.concept.id));
   });
   return out.filter(Boolean);
 }

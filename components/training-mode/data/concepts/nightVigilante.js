@@ -1,4 +1,4 @@
-// NIGHT VIGILANTE — concept drop for Aug–Sep, over Batman Day (the third
+// NIGHT VIGILANTE — concept drop for Jul 27 – Sep 25, 2027, over Batman Day (the third
 // Saturday of September). Built on the owner's reference week of the
 // training years before the mask: a jog every morning, Olympic lifts and a
 // metcon, rings and rope, the heavy bag, a long run on the "off" day.

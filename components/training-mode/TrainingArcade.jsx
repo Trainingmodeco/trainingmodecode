@@ -64,7 +64,7 @@ function StarRow({ count = 0, size = 11 }) {
   );
 }
 
-export default function TrainingArcade({ onBack, onSelectSeries, onChallengeCode, onStartGuide }) {
+export default function TrainingArcade({ onBack, onSelectSeries, onChallengeCode, onStartGuide, onOpenConcept }) {
   // Paste a friend's challenge code to jump into the exact stage they set.
   // (window.prompt is unsupported on RN Web — use an in-app modal.)
   const [codeOpen, setCodeOpen] = useState(false);
@@ -195,12 +195,16 @@ export default function TrainingArcade({ onBack, onSelectSeries, onChallengeCode
   // never reads as the app ignoring you.
   const enter = useCallback((s, i) => {
     if (isSeriesPlayable(s)) { onSelectSeries?.(s); return; }
+    // A concept gauntlet still shut (it opens after week 1 of Fit or Fight):
+    // its concept page, where those programs are. The way in to a drop that is
+    // no longer featured on Home (a free catch-up, or a vault drop).
+    if (s.conceptId && onOpenConcept) { onOpenConcept(s.conceptId); return; }
     setShakeIdx(i);
     setToast(s.construction ? '🚧 UNDER CONSTRUCTION' : 'COMING SOON');
     clearTimeout(shakeTimer.current); clearTimeout(toastTimer.current);
     shakeTimer.current = setTimeout(() => setShakeIdx(null), 500);
     toastTimer.current = setTimeout(() => setToast(null), 1800);
-  }, [onSelectSeries]);
+  }, [onSelectSeries, onOpenConcept]);
 
   return (
     <PhoneFrame>

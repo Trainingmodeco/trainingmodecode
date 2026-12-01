@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react';
 import SafeImage from './SafeImage';
 import ProGateOverlay from './shared/ProGateOverlay';
 import {
-  featuredEntry, entryFor, vaultEntries, setPrefs, status, canPlay, rewardState, claimReward,
+  featuredEntry, catchUpEntries, isFeatured, entryFor, vaultEntries, setPrefs, status, canPlay, rewardState, claimReward,
   fitTrainingDays, fitTotal, fightTotal, fitDayCfg, fightDayCfg, fmtEnd, daysLeft, windowState, fitDayExercises,
   settleConceptRun, runTarget, ladderState, ladderHit, ladderStep, arcadeGate, fitReplayable, fightReplayable,
 } from './data/concepts';
@@ -64,7 +64,8 @@ function DayRow({ n, label, focus, body, state, accent, active, onPick, replay }
 }
 
 export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, onStartFit, onStartFight, onPaywall, onOpenGauntlet }) {
-  const entry = useMemo(() => (conceptId ? entryFor(conceptId) : featuredEntry()), [conceptId]);
+  // No id: the featured drop, else a free catch-up (still free, no longer featured).
+  const entry = useMemo(() => (conceptId ? entryFor(conceptId) : featuredEntry() || catchUpEntries()[0] || null), [conceptId]);
   const [tab, setTab] = useState(initialTab);
   // A run day counts once its run shows up in the run log — check on open.
   const [progress, setProgress] = useState(() => (entry ? settleConceptRun(entry.concept.id) : null));
@@ -153,6 +154,8 @@ export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, o
   const canReplay = tab === 'fit' ? progress.fitDone > 0 : progress.fightDone > 0;
   const tabColor = TABS.find(t => t.id === tab)?.color || GOLD;
   const vault = vaultEntries();
+  // Other drops still in their free window (not this one): listed as free.
+  const catchUps = catchUpEntries().filter(e => e.concept.id !== c.id);
 
   return (
     <div style={{ position: 'relative', minHeight: '100dvh', background: '#07020f', color: '#fff', paddingBottom: 170 }}>
@@ -164,7 +167,7 @@ export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, o
           <button type="button" onClick={onBack} aria-label="Back" style={{ width: 34, height: 34, borderRadius: 10, border: '1px solid rgba(255,255,255,0.22)', background: 'rgba(0,0,0,0.35)', color: '#fff', fontSize: 18, cursor: 'pointer' }}>‹</button>
           <span style={chip(c.accent, c.accent, '#2a0034')}>◆ CONCEPT DROP</span>
           <span style={{ marginLeft: 'auto', ...chip('rgba(0,0,0,0.6)', 'rgba(253,224,71,0.35)', GOLD) }}>
-            {win === 'live' ? `ENDS ${fmtEnd(entry)} · ${daysLeft(entry)}D` : win === 'upcoming' ? 'PREVIEW · NOT RELEASED' : 'CONCEPT VAULT'}
+            {win === 'live' ? `${isFeatured(entry) ? 'ENDS' : 'FREE TO'} ${fmtEnd(entry)} · ${daysLeft(entry)}D` : win === 'upcoming' ? 'PREVIEW · NOT RELEASED' : 'CONCEPT VAULT'}
           </span>
         </div>
         <div style={{ position: 'absolute', left: 16, right: 16, bottom: 10 }}>
@@ -263,6 +266,14 @@ export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, o
             <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>{fightRows}</div>
             {canReplay && <div style={{ marginTop: 7, font: `600 11px ${B}`, color: MUTED, textAlign: 'center' }}>Tap a finished day to do it again.</div>}
           </>
+        )}
+        {catchUps.length > 0 && (
+          <div style={{ marginTop: 16 }}>
+            <div style={{ font: `800 8.5px ${H}`, letterSpacing: '0.16em', color: MUTED, marginBottom: 6 }}>FREE CATCH-UP</div>
+            {catchUps.map(v => (
+              <div key={v.concept.id} style={{ padding: '9px 12px', borderRadius: 10, border: '1px solid rgba(253,224,71,0.3)', marginBottom: 6, font: `900 11px ${H}`, color: '#fde68a' }}>{v.concept.title} · FREE UNTIL {fmtEnd(v)}</div>
+            ))}
+          </div>
         )}
         {vault.length > 0 && (
           <div style={{ marginTop: 16 }}>

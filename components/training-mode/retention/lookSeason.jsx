@@ -56,7 +56,7 @@ function Track({ have = 9, claimedUpTo = 4 }) {
 export default function LookSeason() {
   return (
     <Feature id="f6" num="FEATURE 6" title="SEASON REWARD TRACK"
-      reuse="the concept drop page and its two-month window (CONCEPT_SCHEDULE: SHOTO runs Oct 23 to Nov 30), the drop popup, the badge art."
+      reuse="the concept drop page and its two-month window (CONCEPT_SCHEDULE: SHOTO featured Oct 23 to Nov 30, free to Jan 25), the drop popup, the badge art."
       isNew="a track of five cosmetic rewards for training days inside the drop, with claimed, claim, next and locked states, days left, and a claimed moment. Proposed set for SHOTO: a drop badge, a gi frame, a title, an animated frame, a gold emblem.">
 
       <Look name="Drop page: the track" note="9 training days in the drop so far: the 4-day badge is claimed, the 8-day frame is ready to claim, 12 is next. Kept forever; a missed drop's rewards never come back for money." height={560}>

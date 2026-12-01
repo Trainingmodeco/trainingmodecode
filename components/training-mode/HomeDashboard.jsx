@@ -1,5 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { Play, Shuffle, SlidersHorizontal, ChevronRight, Zap, Timer, Activity, X } from 'lucide-react';
+import { Play, ChevronRight, Zap, X } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import { sessionLabel } from './FloatingResumeButton';
 import HomeHeader from './shared/HomeHeader';
@@ -13,18 +13,19 @@ import { getCurrentTier } from './data/tiers';
 import { syncCombo, consumeComboFlash, getComboNudge, snoozeNudge, dismissNudgeToday } from './data/comboStreak';
 import { getTodayBout } from './data/gamePlan';
 import { firstPick } from './data/recommendations';
-import { loadLastSession, describeSession, programFor } from './data/lastSession';
-import { surpriseQuickMission, quickMissionConfig, levelWord } from './data/quickMissionConfig';
+import { loadLastSession, describeSession } from './data/lastSession';
+import { quickMissionConfig } from './data/quickMissionConfig';
 import { qmV2Enabled } from './data/qmV2';
 import { loadShelfPrefs } from './data/loadoutMissions';
 import { startsAtYourPace } from './data/soloFromGenerated';
 import { primeSpeech, setVoiceGender } from './voiceCoach';
 import { getActiveChallenge, consumeGhostNudge, GHOST_CHANGE_EVENT } from './data/ghostChallenges';
-import ConceptFeatureCard from './shared/ConceptFeatureCard';
+import HomeModePicker from './shared/HomeModePicker';
+import { newCampaignEntry, loadProgress as loadConceptProgress, status as conceptStatus } from './data/concepts';
 import { retentionOn } from './data/retentionFlags';
 import { loadWeekStreak, takeHomeNotice, markWeekMoments } from './data/weekStreakStore';
 import { noticeCopy, localIso } from './data/weekStreak';
-import { todaysBout, holdBout, rerollBout, pickTodaysBout, surpriseBout, boutMeta, armTodaysBout } from './data/dailyMission';
+import { todaysBout, holdBout, pickTodaysBout, boutMeta, armTodaysBout } from './data/dailyMission';
 import WeekChip from './retention/ui/WeekChip';
 import OneUpMark from './retention/ui/OneUpMark';
 import TodaysBoutCard from './retention/ui/TodaysBoutCard';
@@ -42,8 +43,15 @@ import RustyPopup from './retention/ui/RustyPopup';
 // One thing to do, then everywhere else to go. The Continue card at the top is
 // the one gold button: the session you have paused, else the last one you
 // started (one tap runs it again with the same settings), else today's pick
-// for someone with no history. Under it, the two modes, the Arcade, and three
-// shortcuts.
+// for someone with no history. Under it, the two modes (the Joined Tabs
+// picker, shared/HomeModePicker), the Arcade banner, and three shortcuts.
+//
+// The Arcade banner has two states (owner, 2026-11-30): the regular TRAINING
+// ARCADE banner, and, while a concept drop is newly out and untouched (its
+// first 7 days, until a first workout in it counts: data/concepts
+// newCampaignEntry), a bigger glowing NEW CAMPAIGN banner that opens the drop.
+// The drop has no card of its own on Home any more; the Fit and Fight hubs
+// keep theirs.
 //
 // With the week streak switch on, that card (when nothing is paused) is
 // TODAY'S BOUT: the same pick, held for the day, with the daily bonus and a
@@ -95,26 +103,15 @@ function readTodaysBout({ at, stats, profile, pathOn }) {
 }
 
 // The locked hub (owner, 2026-11-24: Home must fit one screen, never slide).
-// Every size is a clamp() of the screen's height: today's sizes on a tall
-// phone, smaller together on a short one. The art tiles give first (they are
-// the only blocks that shrink in the column), then the gaps, then the card's
-// padding and the gold button; text sizes hardly move. Written once in vh (a
-// browser without dvh) and again in dvh where it is supported.
+// Layout B3 (owner, 2026-11-30): every block is set apart by the same gap,
+// 20px on a screen 800px tall or more, 14px from 700px, smaller under that;
+// the mode picker is the one block that gives height back. The other sizes
+// are fixed (the approved numbers at 390x844); tighter steps (hm-l1..hm-l4)
+// are taken one at a time only while the hub does not fit.
 const lockCSS = (u) => `.hm-col {
   height: 100${u};
   --hm-top: clamp(8px, 1.6${u}, 14px);
-  --hm-gap: clamp(6px, calc(2.4${u} - 8px), 14px);
-  --hm-tap: clamp(40px, 7${u}, 44px);
-  --hm-card-min: clamp(128px, calc(22${u} - 10px), 176px);
-  --hm-card-pt: clamp(9px, 1.9${u}, 16px);
-  --hm-card-pb: clamp(10px, 2.1${u}, 18px);
-  --hm-card-gap: clamp(3px, 0.7${u}, 6px);
-  --hm-go-h: clamp(44px, 6.2${u}, 52px);
-  --hm-title: clamp(22px, 3.4${u}, 28px);
-  --hm-quick-h: clamp(var(--hm-tap), calc(10${u} - 24px), 64px);
-  --hm-drop-h: clamp(60px, calc(13${u} - 14px), 92px);
-  --hm-next-pad: clamp(2px, calc(2${u} - 7px), 10px);
-  --hm-next-min: clamp(46px, calc(4${u} + 30px), 64px);
+  --hm-gap-base: clamp(6px, calc(2.4${u} - 4px), 12px);
 }`;
 // The lane above the tab bar belongs to the BETA pill (FitModeHub's rule).
 const BOTTOM_LANE = 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))';
@@ -131,18 +128,9 @@ const homeCSS = `
 .hm-quiet:hover, .hm-quiet:focus-visible { color: #FFFFFF !important; }
 .hm-tile { transition: border-color .2s, box-shadow .2s; }
 .hm-tile:hover, .hm-tile:focus-visible { border-color: #F2BE45 !important; box-shadow: 0 0 0 1px rgba(242,190,69,.3), 0 0 18px rgba(157,108,255,.4); }
-.hm-tile:hover svg, .hm-tile:focus-visible svg { color: #F2BE45 !important; }
-.mc { transition: border-color .2s, box-shadow .2s; }
-.mc:hover, .mc:focus-visible { border-color: #F2BE45 !important; box-shadow: 0 0 0 1px rgba(242,190,69,.3), 0 0 22px rgba(157,108,255,.45); }
-.mc .rev { opacity: 0; transform: scale(1.04); transition: opacity .35s ease, transform .5s ease; }
-.mc .sil { opacity: .6; filter: brightness(.75); transition: opacity .35s ease; }
-.mc:hover .rev, .mc:active .rev, .mc:focus-visible .rev { opacity: .85; transform: scale(1); }
-.mc:hover .sil, .mc:active .sil, .mc:focus-visible .sil { opacity: 0; }
-.mc .msub { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .3s ease, opacity .3s ease; }
-.mc:hover .msub, .mc:active .msub, .mc:focus-visible .msub { max-height: 30px; opacity: 1; }
-.hm-arcade { transition: border-color .2s, box-shadow .2s; }
-.hm-arcade:hover, .hm-arcade:focus-visible { border-color: #F2BE45 !important; box-shadow: 0 0 22px rgba(242,190,69,.35); }
-/* The Arcade card rests dimmed — art and title alike — and wakes on hover,
+.hm-arcade, .hm-camp { transition: border-color .2s, box-shadow .2s; }
+.hm-arcade:hover, .hm-arcade:focus-visible, .hm-camp:hover, .hm-camp:focus-visible { border-color: #F2BE45 !important; box-shadow: 0 0 22px rgba(242,190,69,.35); outline: none; }
+/* The Arcade banner rests dimmed — art and title alike — and wakes on hover,
    when the STAGES · BOSSES · XP line also appears. Same idea as the mode
    cards' silhouette → reveal. */
 .hm-arcade img { opacity: .45; filter: brightness(.7); transition: opacity .3s ease, filter .3s ease, transform .4s ease; }
@@ -150,54 +138,55 @@ const homeCSS = `
 .hm-arcade .hm-arcade-sub { max-height: 0; opacity: 0; overflow: hidden; transition: max-height .3s ease, opacity .3s ease; }
 .hm-arcade:hover img, .hm-arcade:active img, .hm-arcade:focus-visible img { opacity: 1; filter: brightness(1.05) saturate(1.15); transform: scale(1.03); }
 .hm-arcade:hover .hm-arcade-title, .hm-arcade:active .hm-arcade-title, .hm-arcade:focus-visible .hm-arcade-title { opacity: 1; }
-.hm-arcade:hover .hm-arcade-sub, .hm-arcade:active .hm-arcade-sub, .hm-arcade:focus-visible .hm-arcade-sub { max-height: 20px; opacity: 1; }
+.hm-arcade:hover .hm-arcade-sub, .hm-arcade:active .hm-arcade-sub, .hm-arcade:focus-visible .hm-arcade-sub { max-height: 14px; opacity: 1; }
 @media (hover: none) { .hm-arcade .hm-arcade-title { opacity: .8; } }
 .hm-scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
+/* NEW CAMPAIGN: bigger, a pulsing orange edge and a slow sheen (still under reduced motion). */
+.hm-camp { border: 1.5px solid #ffb04a !important; animation: hm-glow 1.6s ease-in-out infinite; }
+.hm-camp .hm-sheen { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,240,200,.28) 50%, transparent 65%); transform: translateX(-100%); animation: hm-sheen 2.8s ease-in-out infinite; }
+@keyframes hm-glow { 0%,100% { box-shadow: 0 0 0 1px rgba(255,176,74,.4), 0 0 14px rgba(255,138,58,.35) } 50% { box-shadow: 0 0 0 2px rgba(255,208,120,.9), 0 0 30px rgba(255,138,58,.75) } }
+@keyframes hm-sheen { 0%, 40% { transform: translateX(-100%) } 80%, 100% { transform: translateX(100%) } }
+@media (prefers-reduced-motion: reduce) { .hm-camp { animation: none; box-shadow: 0 0 0 1px rgba(255,176,74,.6), 0 0 18px rgba(255,138,58,.5); } .hm-camp .hm-sheen { animation: none; display: none; } }
 ${lockCSS('vh')}
 @supports (height: 100dvh) { ${lockCSS('dvh')} }
 .hm-col { display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; position: relative; z-index: 10;
-  padding: var(--hm-top) 16px ${BOTTOM_LANE}; }
+  padding: var(--hm-top) 16px ${BOTTOM_LANE};
+  --hm-gap: var(--hm-gap-base); --hm-tap: 44px;
+  --hm-card-min: 0px; --hm-card-pt: 9px; --hm-card-pb: 9px; --hm-card-gap: 3px; --hm-title: 22px; --hm-go-h: 44px;
+  --hm-next-min: 48px; --hm-next-pad: 2px;
+  --hm-tabs-h: 50px; --hm-arc-h: 56px; --hm-camp-h: 74px; --hm-quick-h: 48px; }
+@media (min-height: 700px) { .hm-col { --hm-gap-base: 14px; } }
+@media (min-height: 800px) { .hm-col { --hm-gap-base: 20px; } }
 .hm-stack { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; gap: var(--hm-gap); }
 .hm-stack > * { flex-shrink: 0; }
-.hm-tap { height: var(--hm-tap); }
-.hm-tiles { flex: 0 4 auto !important; min-height: calc(50px + 44px + var(--hm-gap)); display: flex; flex-direction: column; gap: var(--hm-gap); }
-.hm-modes { flex: 1 1 150px; min-height: 50px; max-height: 150px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.hm-modes > button { height: auto !important; min-height: 0; }
-.hm-tiles > .hm-arcade { flex: 0 1 96px; min-height: 44px; }
-.hm-arcade-big { font-size: 26px; }
-/* Never squeezed below its own heading and 44px tiles: the art gives first. */
-.hm-quick { flex: 0 0.2 auto !important; display: flex; flex-direction: column; gap: 8px; min-height: calc(var(--hm-tap) + 22px); }
-.hm-l1 .hm-quick { min-height: var(--hm-tap); }
-.hm-quick-grid { flex: 1 1 var(--hm-quick-h); min-height: var(--hm-tap); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.hm-drop { flex: 0 1 var(--hm-drop-h) !important; min-height: 60px; }
+.hm-top { display: flex; flex-direction: column; gap: var(--hm-gap); }
+/* The smaller START (and RESUME): 44px, about 148px wide, from the left. */
+.hm-col section[data-guide="home-continue"] .hm-go { flex: 0 0 auto !important; align-self: flex-start; min-width: 148px; width: auto !important;
+  padding: 0 18px; box-sizing: border-box; font-size: 15px !important; letter-spacing: .18em !important; }
+/* The mode picker: the one block that gives height back (its tabs stay). */
+.hm-stack > .hm-picker { flex: 1 1 0; min-height: calc(var(--hm-tabs-h) + 44px); }
+.hm-arcade { height: var(--hm-arc-h); }
+.hm-camp { height: var(--hm-camp-h); }
+.hm-arcade-big { font-size: 22px; }
+.hm-quick-grid { height: var(--hm-quick-h); margin-bottom: max(0px, calc(var(--hm-gap) - 6px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .hm-under { display: flex; flex-direction: column; gap: var(--hm-gap); }
-/* No room for the icons above the Quick Access labels: the label alone. */
-@media (max-height: 759px) { .hm-quick-tile svg { display: none; } }
 /* Tighter steps, taken one at a time only while the hub still does not fit
    (HomeDashboard's fit check): */
-/* 1. FIT, FIGHT and the ARCADE share one row of three tiles; the Quick Access
-   heading goes (its three tiles stay). */
-.hm-l1 .hm-tiles { flex-direction: row; flex-basis: 112px !important; min-height: 52px; }
-.hm-l1 .hm-tiles > .hm-modes { flex: 2 1 0; min-height: 0; max-height: none; gap: var(--hm-gap); }
-.hm-l1 .hm-tiles > .hm-arcade { flex: 1 1 0; min-height: 0; padding: 0 8px !important; gap: 4px !important; }
-.hm-l1 .hm-mode-label { font-size: 14px !important; line-height: 1.05 !important; }
-.hm-l1 .hm-arcade-big { font-size: 15px; }
-.hm-l1 .hm-arcade .hm-arcade-title:first-child { letter-spacing: .2em !important; font-size: 9px !important; }
-.hm-l1 .hm-arcade > svg { display: none; }
-/* The narrow tile has no room for the STAGES · BOSSES · XP line: the art and
-   the title still wake on hover or press. */
+/* 1. Smaller gaps; the Arcade banner and Quick Access a little shorter. */
+.hm-l1 { --hm-gap: min(var(--hm-gap-base), 10px); --hm-arc-h: 50px; --hm-camp-h: 66px; --hm-quick-h: 44px; }
 .hm-l1 .hm-arcade .hm-arcade-sub { display: none; }
-.hm-l1 .hm-quick-head { display: none; }
-/* 2. The card at its tightest; NEXT UP gets slimmer. */
-.hm-l2 { --hm-card-pt: 8px; --hm-card-pb: 8px; --hm-card-gap: 2px; --hm-title: 20px; --hm-gap: 5px; --hm-top: 6px; --hm-go-h: max(40px, var(--hm-tap)); --hm-next-min: 46px; --hm-next-pad: 2px; }
+/* 2. The card at its tightest; the tabs and NEXT UP slimmer. */
+.hm-l2 { --hm-card-pt: 7px; --hm-card-pb: 7px; --hm-card-gap: 2px; --hm-title: 20px; --hm-gap: min(var(--hm-gap-base), 6px); --hm-top: 6px;
+  --hm-tabs-h: 44px; --hm-next-min: 44px; }
 .hm-l2 .hm-next > span:first-of-type { width: 32px !important; height: 32px !important; }
-.hm-l2 [data-lock="pick"] { margin: calc(-1 * var(--hm-gap)) 0; }
-/* 3. NEXT UP and the drop side by side. */
-.hm-pair { display: contents; }
-.hm-l3 .hm-pair { display: flex; gap: var(--hm-gap); min-height: 60px; }
-.hm-l3 .hm-pair > * { flex: 1 1 0 !important; min-width: 0; height: auto !important; }
-.hm-l3 .hm-pair .hm-next { gap: 8px !important; padding-left: 8px !important; padding-right: 8px !important; }
-.hm-l3 .hm-pair .hm-next > span:last-child { display: none; }
+/* 3. The Arcade banner at its smallest, 4px gaps, the card's padding 5px; NEXT UP on one line (the whole row
+   is still its tap, so its START word goes, as the old step 3 did). */
+.hm-l3 { --hm-arc-h: 44px; --hm-camp-h: 44px; --hm-gap: min(var(--hm-gap-base), 4px); --hm-card-pt: 5px; --hm-card-pb: 5px; --hm-top: 4px; }
+.hm-l3 .hm-camp .hm-camp-title { font-size: 15px !important; }
+.hm-l3 .hm-camp .hm-camp-text { gap: 1px !important; }
+.hm-l3 .hm-camp .hm-camp-pill { padding: 2px 8px !important; }
+.hm-l3 .hm-next > span:last-child { display: none; }
+.hm-l3 .hm-next > span:nth-of-type(2) > span:last-child { -webkit-line-clamp: 1 !important; }
 /* 4. A 1UP or POWER notice sits over the header (level, streak, ?) until it is
    closed, instead of pushing the hub down. It never covers the card: the
    card's title is what START will run. */
@@ -221,7 +210,6 @@ export default function HomeDashboard({
   // How many tighter steps the locked hub needs to fit (0 = the roomy look).
   const [fit, setFit] = useState(0);
   const stackRef = useRef(null);
-  const [surprise, setSurprise] = useState(null);
   const [last] = useState(() => loadLastSession());
   // Retention feature 2 (the path): NEXT UP, the last saga's current node or
   // the camp's current level, from the last session.
@@ -402,22 +390,6 @@ export default function HomeDashboard({
     ? (bout.kind === 'rest_day' ? 'TRAIN ANYWAY' : bout.kind === 'already_trained' ? 'BONUS ROUND' : bout.kind === 'recovery' ? 'QUICK MISSION' : 'START')
     : 'START';
 
-  // Setup screen for the last session, for ADJUST. `l`: the last session
-  // (today's bout holds its own copy of it).
-  const adjustFor = (l) => {
-    if (!l) return;
-    const d = l.disc || disc;
-    if (l.kind === 'timer') (l.cfg.mode === 'Just Train' ? onJustTrain : onFightFocus)?.(d);
-    else if (l.kind === 'combo') onComboCoach?.(d);
-    else if (l.kind === 'quick_mission') onQuickMission?.();
-    else if (l.kind === 'fit') (programFor(l) ? onPrograms : onFitSetup)?.();
-    else if (l.kind === 'cc') onCombatConditioning?.();
-    // Camp, Arcade and Cardio: CONTINUE already opens their own setup (map,
-    // stage ladder, cardio setup), so ADJUST goes to the same place.
-    else if (l.kind === 'camp' || l.kind === 'arcade' || l.kind === 'cardio') onReplayLast?.(l === last ? { adjust: true } : { adjust: true, last: l });
-  };
-  const adjustLast = () => adjustFor(last);
-
   // A session start from a tap on Home is still a user gesture, so speech can
   // be unlocked here the same way each setup screen does before it starts.
   const primeThen = async (fn) => {
@@ -436,30 +408,22 @@ export default function HomeDashboard({
       title: sessionLabel(pausedSession), parts: ['Paused — pick up where you left off'],
       cta: 'RESUME', onGo: onResume,
     };
-  } else if (surprise) {
-    card = {
-      kind: 'surprise', eyebrow: 'Surprise', side: FIT,
-      title: 'Surprise Mission', parts: [surprise.focus, levelWord(surprise.difficulty).charAt(0) + levelWord(surprise.difficulty).slice(1).toLowerCase(), `${surprise.duration} min`],
-      cta: 'START', onGo: () => primeThen(() => onStartQuickMission?.(surprise)), onAdjust: onQuickMission,
-      atPace: startsAtYourPace(surprise, savedMode),
-    };
   } else if (lastInfo && foldNext) {
     // The path (switch on): the last session is the saga or the camp NEXT UP
     // names, and both open it, so NEXT UP folds in here (one card, one place):
     // the line says the node, and the tap opens the saga or camp on it (the
-    // same pop-up / level card and start flow). ADJUST still opens the saga
-    // or the camp as before.
+    // same pop-up / level card and start flow).
     const line = nextUpLine(nextUp);
     card = {
       kind: 'last', next: true, eyebrow: 'Next up', side: lastInfo.mode === 'fit' ? FIT : FIGHT,
       title: lastInfo.title, parts: line.parts, label: line.label,
-      cta: lastInfo.cta || 'CONTINUE', onGo: () => primeThen(() => onNextUp?.(nextUp)), onAdjust: adjustLast,
+      cta: lastInfo.cta || 'CONTINUE', onGo: () => primeThen(() => onNextUp?.(nextUp)),
     };
   } else if (lastInfo) {
     card = {
       kind: 'last', eyebrow: 'Continue', side: lastInfo.mode === 'fit' ? FIT : FIGHT,
       title: lastInfo.title, parts: [lastInfo.sub, lastInfo.diff, lastInfo.time].filter(Boolean),
-      cta: lastInfo.cta || 'START', onGo: () => primeThen(() => onReplayLast?.()), onAdjust: adjustLast,
+      cta: lastInfo.cta || 'START', onGo: () => primeThen(() => onReplayLast?.()),
       atPace: last.kind === 'quick_mission' && startsAtYourPace(last.cfg, savedMode),
     };
   } else {
@@ -474,8 +438,8 @@ export default function HomeDashboard({
   }
 
   // TODAY'S BOUT (week streak switch): the one card at the top whenever no
-  // session is paused. START runs the held bout by its own route; START or
-  // ADJUST arms the day's bonus (data/dailyMission) until it is paid.
+  // session is paused. START runs the held bout by its own route and arms
+  // the day's bonus (data/dailyMission) until it is paid.
   const b = weeksOn && !pausedSession ? today?.bout : null;
   const boutDone = !!today?.done;
   // A fresh day's Quick Mission: built here and tagged with its day, so it is
@@ -491,25 +455,12 @@ export default function HomeDashboard({
     else routeAction(r.actionType, r.payload);
   };
   const armBout = () => { if (b && !boutDone) armTodaysBout({ kind: b.kind }); };
-  const boutAdjust = !b ? null
-    : b.kind === 'surprise' || b.run?.type === 'freshQm' ? onQuickMission
-    : (b.kind === 'last' || b.kind === 'next' || b.kind === 'fresh') && b.run?.last ? () => adjustFor(b.run.last)
-    : null;
   const boutAtPace = !!b && (
     b.run?.type === 'surprise' ? startsAtYourPace(b.run.cfg, savedMode)
     : b.run?.type === 'freshQm' ? startsAtYourPace(quickMissionConfig(b.run.qm), savedMode)
     : b.run?.type === 'replay' ? b.run.last?.kind === 'quick_mission' && startsAtYourPace(b.run.last.cfg, savedMode)
     : b.run?.type === 'route' && b.run.actionType === 'quickMission' && !!b.run.payload && typeof b.run.payload === 'object'
       ? startsAtYourPace(quickMissionConfig(b.run.payload), savedMode) : false);
-  // SURPRISE ME re-rolls today's bout in place (held for the rest of the day).
-  const surpriseMe = () => {
-    if (!weeksOn) { setSurprise(surpriseQuickMission()); return; }
-    const cfg = surpriseQuickMission();
-    const w = levelWord(cfg.difficulty);
-    const pick = surpriseBout({ date: localIso(Date.now()), cfg, level: w.charAt(0) + w.slice(1).toLowerCase() });
-    rerollBout(pick);
-    setToday({ ...todaysBout({ stats: loadStats() }), bout: pick, saved: true });
-  };
   const ghostButton = ghostCh ? (
     <button type="button" className="hm-ghost" data-guide="home-ghost" onClick={onOpenGhost} aria-label="Your ghost challenge" style={{
       flexShrink: 0, background: 'none', border: 0, padding: 10, margin: -8, cursor: 'pointer', fontSize: 24, lineHeight: 1,
@@ -552,7 +503,14 @@ export default function HomeDashboard({
   // The fit check: while the column does not fit the screen, take the next
   // tighter step (homeCSS: hm-l1..hm-l4). What is on the hub, or the screen's
   // size, changing starts over from the roomiest look.
-  const fitKey = [!!underNotice, !!b, boutDone, !!pausedAlt, card.kind, !!card.next, !!nextUp, !!ghostCh, !!showPower, String(b?.title || card.title || '').length > 18].join();
+  // The Arcade banner's NEW CAMPAIGN state: the featured drop in its first 7
+  // days, before a first workout in it counts (data/concepts newCampaignEntry).
+  const camp = useMemo(() => {
+    const e = newCampaignEntry(Math.max(dayAt, Date.now()));
+    return e ? { entry: e, done: conceptStatus(e.concept, loadConceptProgress(e.concept.id)).partsDone } : null;
+  }, [dayAt, stats]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const fitKey = [!!camp, !!underNotice, !!b, boutDone, !!pausedAlt, card.kind, !!card.next, !!nextUp, !!ghostCh, !!showPower, String(b?.title || card.title || '').length > 18].join();
   const fitStart = useRef(fitKey);
   if (fitStart.current !== fitKey) { fitStart.current = fitKey; if (fit) setFit(0); }
   // Past the last step it still does not fit (a very large phone font):
@@ -560,19 +518,18 @@ export default function HomeDashboard({
   const [tick, setTick] = useState(0);
   const over = () => { const el = stackRef.current; return !!el && el.scrollHeight > el.clientHeight; };
   const [stuck, setStuck] = useState(false);
-  // In the roomy look, FIT and FIGHT squeezed under 80px (or the ARCADE under
-  // 64px, too short for its STAGES line) are thin strips: three in a row
-  // (step 1) gives each tile more height.
+  // FIT and FIGHT squeezed under 96px are thin strips: the next step gives
+  // them height back from the other blocks.
   const slivers = () => {
-    const el = stackRef.current; if (!el || fit !== 0) return false;
-    const m = el.querySelector('.mc'); const a = el.querySelector('.hm-arcade');
-    return (!!m && m.offsetHeight < 80) || (!!a && a.offsetHeight < 64);
+    const el = stackRef.current; if (!el) return false;
+    const m = el.querySelector('.hmp-stage');
+    return !!m && m.offsetHeight < 96;
   };
   useLayoutEffect(() => {
     if (!over() && !slivers()) setStuck(false);
     else if (fit < 4) setFit(fit + 1);
     else setStuck(true);
-  }, [fit, fitKey, tick]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [fit, fitKey, tick]);
   useEffect(() => {
     const el = stackRef.current;
     if (!el) return undefined;
@@ -628,7 +585,7 @@ export default function HomeDashboard({
         </div>}
 
         {/* The one thing to do. */}
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
+        <div className="hm-top">
           {/* The second paused session — one of each kind can wait. */}
           {pausedAlt && (
             <div className="hm-tile" data-lock="alt" style={{
@@ -650,8 +607,6 @@ export default function HomeDashboard({
               cta={b.cta || 'START'} bonusXp={b.bonusXp} done={boutDone} label={b.label}
               retention={b.kind === 'next' ? 'next-up' : 'todays-bout'} ghost={ghostButton}
               onGo={() => { armBout(); runBout(b.run); }}
-              // Clear of a two-line toast over the header.
-              style={{ marginTop: 6 }}
             />
           ) : (
           <section data-guide="home-continue" data-retention={card.next ? 'next-up' : undefined} style={{
@@ -707,107 +662,74 @@ export default function HomeDashboard({
           </section>
           )}
 
-          {/* Shown only when they'd do something different from START: a
-              paused session has nothing to surprise or adjust. */}
-          {card.kind !== 'paused' && (
-            <div data-lock="pick" style={{ display: 'flex', justifyContent: 'space-between', padding: '0 4px' }}>
-              <button type="button" className="hm-quiet" onClick={surpriseMe} style={{
-                height: 'var(--hm-tap)', display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', border: 'none', cursor: 'pointer',
-                color: MUTED, font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.16em',
-              }}><Shuffle size={15}/>SURPRISE ME</button>
-              {(b ? boutAdjust : card.onAdjust) && (
-                <button type="button" className="hm-quiet" onClick={b ? () => { armBout(); boutAdjust(); } : card.onAdjust} style={{
-                  height: 'var(--hm-tap)', display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', border: 'none', cursor: 'pointer',
-                  color: MUTED, font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.16em',
-                }}><SlidersHorizontal size={15}/>ADJUST</button>
-              )}
-            </div>
-          )}
         </div>
 
         {/* NEXT UP on the path (switch on): straight onto the current node.
             Folded into the Continue card when that card is the same saga or
-            camp; left out under a paused session or a surprise pick (the
-            card above is the one thing to do). What is left: a concept
-            stage's last run (Continue replays that stage's timer), and,
-            under Today's Bout held from earlier in the day, a saga or the
-            camp played since. */}
-        {/* NEXT UP and the drop: one under the other, or side by side at the
-            tightest step (homeCSS .hm-pair). */}
-        <div className="hm-pair">
+            camp; left out under a paused session (the card above is the one
+            thing to do). What is left: a concept stage's last run (Continue
+            replays that stage's timer), and, under Today's Bout held from
+            earlier in the day, a saga or the camp played since. */}
         {pathOn && nextUp && (b ? b.kind === 'last' : card.kind === 'last' && !card.next) && (
           <NextUpRow {...nextUpCopy(nextUp)} number={nextUp.number} boss={nextUp.boss} onGo={() => onNextUp?.(nextUp)} className="hm-next" style={{ minHeight: 'var(--hm-next-min)', paddingTop: 'var(--hm-next-pad)', paddingBottom: 'var(--hm-next-pad)' }}/>
         )}
 
-        {/* The featured concept drop, when one is live. */}
-        <ConceptFeatureCard mode="home" center onOpen={onOpenConcept} style={{ height: 'auto', minHeight: 60, flex: '0 1 var(--hm-drop-h)' }}/>
-        </div>
+        {/* The two modes: FIT MODE | FIGHT MODE tabs joined to their art. */}
+        <HomeModePicker onGo={(m) => (m === 'fight' ? onFightMode?.() : (onFitMode || onTrain)?.())}/>
 
-        {/* The two modes. Silhouettes until pointed at, then the art. */}
-        {/* The art tiles: the blocks that give height back on a shorter phone. */}
-        <div className="hm-tiles">
-        <div data-guide="home-modes" className="hm-modes">
+        {/* One Arcade banner: NEW CAMPAIGN while a drop is new and untouched. */}
+        {camp ? (
+          <button type="button" className="hm-camp" data-guide="home-arcade" onClick={() => onOpenConcept?.('fit')} aria-label={`New campaign: ${camp.entry.concept.title}. ${camp.done} of 3 done`} style={{
+            position: 'relative', borderRadius: 14, overflow: 'hidden', padding: '0 14px', cursor: 'pointer', textAlign: 'left', color: '#fff',
+            background: '#0b0718', display: 'flex', alignItems: 'center', gap: 12, width: '100%',
+          }}>
+            <SafeImage src={camp.entry.concept.art.wide} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '60% 30%' }}/>
+            <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(10,0,22,.95) 0%, rgba(10,0,22,.7) 50%, rgba(10,0,22,.1) 100%)' }}/>
+            <span className="hm-sheen"/>
+            <span className="hm-camp-text" style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <span className="hm-camp-pill" style={{ alignSelf: 'flex-start', padding: '3px 8px', borderRadius: 99, background: '#ff8a3a', color: '#2a0034', font: "800 8.5px 'Orbitron',sans-serif", letterSpacing: '0.14em' }}>◆ NEW CAMPAIGN</span>
+              <span className="hm-camp-title" style={{ font: "900 22px/1 'Orbitron',sans-serif", letterSpacing: '0.04em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{camp.entry.concept.title}</span>
+              <span style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.06em', color: '#f3e6d0', textShadow: '0 1px 6px rgba(0,0,0,.9)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Fit · Fight · Arcade · {camp.done} of 3 done</span>
+            </span>
+            <span style={{ position: 'relative', flexShrink: 0, font: "900 10px 'Orbitron',sans-serif", letterSpacing: '0.14em', color: '#F2BE45', textShadow: '0 0 6px #000, 0 1px 3px #000' }}>PLAY ▶</span>
+          </button>
+        ) : (
+          <button type="button" className="hm-arcade" data-guide="home-arcade" onClick={() => onTrainingArcade?.()} title="Training Arcade" style={{
+            position: 'relative', borderRadius: 14, overflow: 'hidden', padding: '0 14px', cursor: 'pointer', textAlign: 'left',
+            border: '1px solid rgba(242,190,69,0.35)', background: '#0B0718', display: 'flex', alignItems: 'center', gap: 12, width: '100%',
+          }}>
+            <SafeImage src="/static/revamp/arcade-banner.webp" alt="" style={{ position: 'absolute', top: 0, right: 0, height: '100%', width: 'auto', maxWidth: 'none' }}/>
+            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #0B0718 0%, rgba(11,7,24,.95) 38%, rgba(11,7,24,.55) 58%, rgba(11,7,24,0) 72%)' }}/>
+            <div className="hm-scan"/>
+            <span style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <span className="hm-arcade-title" style={{ font: "700 9px 'Orbitron',sans-serif", letterSpacing: '0.42em', color: '#5FE3FF', textShadow: '0 0 8px rgba(95,227,255,.6)' }}>TRAINING</span>
+              <span className="hm-arcade-title" style={{
+                fontStyle: 'italic', fontWeight: 900, fontFamily: "'Orbitron',sans-serif", lineHeight: 1, letterSpacing: '0.04em',
+                background: 'linear-gradient(180deg, #FFF6C8 0%, #FDE047 45%, #E0A21C 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
+                filter: 'drop-shadow(0 0 10px rgba(253,224,71,.35)) drop-shadow(2px 2px 0 #4C1D95)',
+              }} data-big="1"><span className="hm-arcade-big">ARCADE</span></span>
+              <span className="hm-arcade-sub" style={{ display: 'flex', alignItems: 'center', gap: 6, font: "700 9px 'Chakra Petch',sans-serif", letterSpacing: '0.18em', color: '#E6E2F5' }}>
+                STAGES<span style={{ color: '#5FE3FF' }}>◆</span>BOSSES<span style={{ color: '#5FE3FF' }}>◆</span>XP
+              </span>
+            </span>
+            <ChevronRight size={22} color="#F2BE45" style={{ position: 'relative', flexShrink: 0 }}/>
+          </button>
+        )}
+
+        {/* Quick Access: three shortcuts (no heading). */}
+        <div data-guide="home-quick" className="hm-quick hm-quick-grid">
           {[
-            { key: 'fit', label: 'FIT MODE', color: '#D2BCFF', border: 'rgba(176,140,255,0.35)', sub: 'Strength, quick workouts & conditioning', go: onFitMode || onTrain },
-            { key: 'fight', label: 'FIGHT MODE', color: '#8FB4FF', border: 'rgba(91,141,255,0.35)', sub: 'Combat skills, techniques & fight-ready conditioning', go: onFightMode },
-          ].map(m => (
-            <button key={m.key} type="button" className="mc" aria-label={m.label} onClick={m.go} style={{
-              position: 'relative', display: 'block', height: 150, borderRadius: 14, overflow: 'hidden', padding: 0, cursor: 'pointer',
-              background: '#07060C', border: `1px solid ${m.border}`, textAlign: 'left',
+            { key: 'qm', label: 'QUICK MISSION', go: onQuickMission },
+            { key: 'jt', label: 'JUST TRAIN', go: () => onJustTrain?.(disc) },
+            { key: 'cc', label: 'COMBAT CONDITIONING', go: onCombatConditioning },
+          ].map(t => (
+            <button key={t.key} type="button" className="hm-tile hm-quick-tile" onClick={t.go} style={{
+              borderRadius: 14, background: '#0E0B18', border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 6px', color: '#fff',
             }}>
-              <SafeImage className="sil" src={`/static/revamp/hub-${m.key}-silhouette.webp`} alt="" style={{ position: 'absolute', inset: 0, display: 'block', width: '100%', height: '100%', objectFit: 'cover' }}/>
-              <SafeImage className="rev" src={`/static/revamp/hub-${m.key}-reveal.webp`} alt="" style={{ position: 'absolute', inset: 0, display: 'block', width: '100%', height: '100%', objectFit: 'cover', filter: 'brightness(.95)' }}/>
-              <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(8,6,16,0) 58%, rgba(8,6,16,.7) 80%, rgba(8,6,16,.92) 100%)' }}/>
-              <div style={{ position: 'absolute', left: 10, right: 8, bottom: 8, display: 'flex', flexDirection: 'column', gap: 3 }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
-                  <span className="hm-mode-label" style={{ flex: 1, font: "700 17px 'Chakra Petch',sans-serif", lineHeight: 1, letterSpacing: '0.04em', color: m.color }}>{m.label}</span>
-                  <ChevronRight size={15} color="#E6E2F5"/>
-                </div>
-                <span className="msub" style={{ font: "600 7.5px 'Chakra Petch',sans-serif", lineHeight: 1.3, letterSpacing: '0.08em', color: '#D9D4EC', textTransform: 'uppercase', width: 140 }}>{m.sub}</span>
-              </div>
+              <span style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', textAlign: 'center', lineHeight: 1.2 }}>{t.label}</span>
             </button>
           ))}
-        </div>
-
-        <button type="button" className="hm-arcade" data-guide="home-arcade" onClick={() => onTrainingArcade?.()} title="Training Arcade" style={{
-          position: 'relative', borderRadius: 14, overflow: 'hidden', padding: '0 14px', cursor: 'pointer', textAlign: 'left',
-          border: '1px solid rgba(242,190,69,0.35)', background: '#0B0718', display: 'flex', alignItems: 'center', gap: 12, width: '100%',
-        }}>
-          <SafeImage src="/static/revamp/arcade-banner.webp" alt="" style={{ position: 'absolute', top: 0, right: 0, height: '100%', width: 'auto', maxWidth: 'none' }}/>
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #0B0718 0%, rgba(11,7,24,.95) 38%, rgba(11,7,24,.55) 58%, rgba(11,7,24,0) 72%)' }}/>
-          <div className="hm-scan"/>
-          <span style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', gap: 4 }}>
-            <span className="hm-arcade-title" style={{ font: "700 9px 'Orbitron',sans-serif", letterSpacing: '0.42em', color: '#5FE3FF', textShadow: '0 0 8px rgba(95,227,255,.6)' }}>TRAINING</span>
-            <span className="hm-arcade-title" style={{
-              fontStyle: 'italic', fontWeight: 900, fontFamily: "'Orbitron',sans-serif", lineHeight: 1, letterSpacing: '0.04em',
-              background: 'linear-gradient(180deg, #FFF6C8 0%, #FDE047 45%, #E0A21C 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
-              filter: 'drop-shadow(0 0 10px rgba(253,224,71,.35)) drop-shadow(2px 2px 0 #4C1D95)',
-            }} data-big="1"><span className="hm-arcade-big">ARCADE</span></span>
-            <span className="hm-arcade-sub" style={{ display: 'flex', alignItems: 'center', gap: 6, font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.18em', color: '#E6E2F5' }}>
-              STAGES<span style={{ color: '#5FE3FF' }}>◆</span>BOSSES<span style={{ color: '#5FE3FF' }}>◆</span>XP
-            </span>
-          </span>
-          <ChevronRight size={22} color="#F2BE45" style={{ position: 'relative', flexShrink: 0 }}/>
-        </button>
-        </div>
-
-        <div data-guide="home-quick" className="hm-quick">
-          <span className="hm-quick-head" style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED }}>Quick access</span>
-          <div className="hm-quick-grid">
-            {[
-              { key: 'qm', label: 'QUICK MISSION', Icon: Zap, go: onQuickMission },
-              { key: 'jt', label: 'JUST TRAIN', Icon: Timer, go: () => onJustTrain?.(disc) },
-              { key: 'cc', label: 'COMBAT CONDITIONING', Icon: Activity, go: onCombatConditioning },
-            ].map(t => (
-              <button key={t.key} type="button" className="hm-tile hm-quick-tile" onClick={t.go} style={{
-                borderRadius: 14, background: '#0E0B18', border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer',
-                display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '0 6px', color: '#fff',
-              }}>
-                <t.Icon size={20} color={MUTED}/>
-                <span style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', textAlign: 'center', lineHeight: 1.2 }}>{t.label}</span>
-              </button>
-            ))}
-          </div>
         </div>
       </div>
       </div>

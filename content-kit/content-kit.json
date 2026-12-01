@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-06",
+  "generatedAt": "2026-11-30",
   "source": "npm run content:kit (scripts/content-kit.mjs) — do not edit by hand",
   "brand": {
     "name": "Training Mode",
@@ -252,7 +252,8 @@
       "title": "SHOTO",
       "tagline": "Three styles. One path. Fundamentals, speed, pressure.",
       "start": "2026-10-23",
-      "end": "2026-11-30",
+      "end": "2027-01-25",
+      "featuredEnd": "2026-11-30",
       "status": "live",
       "reward": {
         "title": "SHOTO MASTER",
@@ -471,8 +472,9 @@
       "id": "ultra-ego",
       "title": "THE DESTROYER",
       "tagline": "Power at all costs. Take the hit, give it back harder.",
-      "start": "2026-12-01",
-      "end": "2027-01-31",
+      "start": "2027-01-26",
+      "end": "2027-03-28",
+      "featuredEnd": "2027-03-28",
       "status": "upcoming",
       "reward": {
         "title": "DESTROYER",
@@ -697,8 +699,9 @@
       "id": "flow-state",
       "title": "FLOW STATE",
       "tagline": "Move before you think. Slip, angle, counter, flow.",
-      "start": "2027-02-01",
-      "end": "2027-03-31",
+      "start": "2027-03-29",
+      "end": "2027-05-26",
+      "featuredEnd": "2027-05-26",
       "status": "upcoming",
       "reward": {
         "title": "FLOW STATE",
@@ -927,8 +930,9 @@
       "id": "one-hundred",
       "title": "ONE HUNDRED",
       "tagline": "100 push-ups. 100 sit-ups. 100 squats. Then run.",
-      "start": "2027-04-01",
-      "end": "2027-05-31",
+      "start": "2027-05-27",
+      "end": "2027-07-26",
+      "featuredEnd": "2027-07-26",
       "status": "upcoming",
       "reward": {
         "title": "LIMIT BREAKER",
@@ -1156,235 +1160,12 @@
       ]
     },
     {
-      "id": "warrior-queen",
-      "title": "WARRIOR QUEEN",
-      "tagline": "Built like a goddess, trained like a warrior. Lift, sculpt, fight.",
-      "start": "2027-06-01",
-      "end": "2027-07-31",
-      "status": "upcoming",
-      "reward": {
-        "title": "WARRIOR QUEEN",
-        "xp": 500
-      },
-      "tierLabels": {
-        "easy": "ROOKIE",
-        "normal": "NORMAL",
-        "hard": "ELITE"
-      },
-      "art": {
-        "poster": {
-          "path": "/static/concepts/warrior-queen/poster.webp",
-          "url": "https://apptrainingmode.com/static/concepts/warrior-queen/poster.webp"
-        },
-        "wide": {
-          "path": "/static/concepts/warrior-queen/wide.webp",
-          "url": "https://apptrainingmode.com/static/concepts/warrior-queen/wide.webp"
-        },
-        "card": {
-          "path": "/static/concepts/warrior-queen/card.webp",
-          "url": "https://apptrainingmode.com/static/concepts/warrior-queen/card.webp"
-        },
-        "arcade": {
-          "path": "/static/series/posters/warrior-queen.webp",
-          "url": "https://apptrainingmode.com/static/series/posters/warrior-queen.webp"
-        }
-      },
-      "fit": {
-        "weeks": 4,
-        "minutesPerDay": 50,
-        "days": [
-          {
-            "label": "THE FORGE",
-            "focus": "POWER + STRENGTH",
-            "run": false,
-            "moves": [
-              "Deadlift",
-              "Front Squat",
-              "Alternating Dumbbell Snatch",
-              "Box Jumps",
-              "Push Press",
-              "Farmer Carry"
-            ]
-          },
-          {
-            "label": "THE SCULPTOR",
-            "focus": "GLUTES + CORE",
-            "run": false,
-            "moves": [
-              "Barbell Hip Thrusts",
-              "Bulgarian Split Squats",
-              "Hanging Leg Raises",
-              "Cable Glute Kickbacks",
-              "Side Plank with Reach-Under",
-              "Weighted Walking Lunges",
-              "Glute Bridge Hold",
-              "Russian Twists"
-            ]
-          },
-          {
-            "label": "REST",
-            "rest": true
-          },
-          {
-            "label": "BATTLE DAY",
-            "focus": "METCON + CORE",
-            "run": false,
-            "moves": [
-              "Dumbbell Thrusters",
-              "Kettlebell Swings",
-              "Jump Lunges",
-              "Burpee Broad Jumps",
-              "Jump Rope",
-              "Hanging Knee Raises",
-              "Dead Bugs",
-              "Cable Oblique Crunch"
-            ]
-          },
-          {
-            "label": "THE HEROIC BUILD",
-            "focus": "HYPERTROPHY",
-            "run": false,
-            "moves": [
-              "Wide-Grip Pull-Ups",
-              "Barbell Hip Thrusts",
-              "Incline Dumbbell Press",
-              "Pullover Crunch",
-              "Arnold Press",
-              "Single-Arm Kettlebell Swings",
-              "Reverse Lunge to Step-Up",
-              "Hollow Hold"
-            ]
-          },
-          {
-            "label": "ACTIVE REST",
-            "rest": true
-          },
-          {
-            "label": "REST",
-            "rest": true
-          }
-        ]
-      },
-      "fight": {
-        "discipline": "Kickboxing",
-        "weeks": 2,
-        "roundMin": 3,
-        "days": [
-          {
-            "label": "SHIELD & BRACERS",
-            "focus": "BLOCKS · PARRIES · COUNTERS",
-            "rounds": [
-              "Shadow · Shield Up",
-              "Shadow · Parry and Return",
-              "Bag · Block and Counter",
-              "Bag · Check and Counter",
-              "Bag · Bracer Storm"
-            ]
-          },
-          {
-            "label": "THE BIND",
-            "focus": "CLINCH · KNEES",
-            "rounds": [
-              "Shadow · Frame and Pull",
-              "Bag · Clinch Knees",
-              "Bag · Pull In and Finish",
-              "Bag · Catch and Turn",
-              "Bag · Bracer Storm"
-            ]
-          },
-          {
-            "label": "POWER KICKS",
-            "focus": "LOW · BODY · HIGH",
-            "rounds": [
-              "Shadow · Kick Mechanics",
-              "Bag · Low Kicks",
-              "Bag · Body Kicks",
-              "Bag · Spear Kicks",
-              "Bag · Bracer Storm"
-            ]
-          },
-          {
-            "label": "THE BATTLEFIELD",
-            "focus": "MULTIPLE OPPONENTS",
-            "rounds": [
-              "Shadow · See the Field",
-              "Multiple Opponents",
-              "Multiple Opponents · Shield Wall",
-              "Multiple Opponents · Clear the Lane",
-              "Multiple Opponents · Bracer Storm"
-            ]
-          }
-        ]
-      },
-      "arcade": [
-        {
-          "stage": 1,
-          "title": "THE SHORE",
-          "boss": false,
-          "format": "3 rounds"
-        },
-        {
-          "stage": 2,
-          "title": "SHIELD WALL",
-          "boss": false,
-          "format": "4 rounds"
-        },
-        {
-          "stage": 3,
-          "title": "SPEAR LINE",
-          "boss": false,
-          "format": "3 rounds"
-        },
-        {
-          "stage": 4,
-          "title": "THE BRACERS",
-          "boss": false,
-          "format": "4 rounds"
-        },
-        {
-          "stage": 5,
-          "title": "THE BIND",
-          "boss": false,
-          "format": "3 rounds"
-        },
-        {
-          "stage": 6,
-          "title": "OLYMPIAN GAMES",
-          "boss": false,
-          "format": "4 rounds"
-        },
-        {
-          "stage": 7,
-          "title": "THE CLIFFS",
-          "boss": false,
-          "format": "3 rounds"
-        },
-        {
-          "stage": 8,
-          "title": "TEMPLE STEPS",
-          "boss": false,
-          "format": "4 rounds"
-        },
-        {
-          "stage": 9,
-          "title": "THE BATTLEFIELD",
-          "boss": false,
-          "format": "4 × 3:00"
-        },
-        {
-          "stage": 10,
-          "title": "BOSS · THE TITAN",
-          "boss": true,
-          "format": "For time"
-        }
-      ]
-    },
-    {
       "id": "night-vigilante",
       "title": "NIGHT VIGILANTE",
       "tagline": "Before the mask: the training years. Run, lift, fight, climb.",
-      "start": "2027-08-01",
-      "end": "2027-09-30",
+      "start": "2027-07-27",
+      "end": "2027-09-25",
+      "featuredEnd": "2027-09-25",
       "status": "upcoming",
       "reward": {
         "title": "NIGHT VIGILANTE",
@@ -1605,6 +1386,231 @@
           "format": "For time"
         }
       ]
+    },
+    {
+      "id": "warrior-queen",
+      "title": "WARRIOR QUEEN",
+      "tagline": "Built like a goddess, trained like a warrior. Lift, sculpt, fight.",
+      "start": "2027-09-26",
+      "end": "2027-11-25",
+      "featuredEnd": "2027-11-25",
+      "status": "upcoming",
+      "reward": {
+        "title": "WARRIOR QUEEN",
+        "xp": 500
+      },
+      "tierLabels": {
+        "easy": "ROOKIE",
+        "normal": "NORMAL",
+        "hard": "ELITE"
+      },
+      "art": {
+        "poster": {
+          "path": "/static/concepts/warrior-queen/poster.webp",
+          "url": "https://apptrainingmode.com/static/concepts/warrior-queen/poster.webp"
+        },
+        "wide": {
+          "path": "/static/concepts/warrior-queen/wide.webp",
+          "url": "https://apptrainingmode.com/static/concepts/warrior-queen/wide.webp"
+        },
+        "card": {
+          "path": "/static/concepts/warrior-queen/card.webp",
+          "url": "https://apptrainingmode.com/static/concepts/warrior-queen/card.webp"
+        },
+        "arcade": {
+          "path": "/static/series/posters/warrior-queen.webp",
+          "url": "https://apptrainingmode.com/static/series/posters/warrior-queen.webp"
+        }
+      },
+      "fit": {
+        "weeks": 4,
+        "minutesPerDay": 50,
+        "days": [
+          {
+            "label": "THE FORGE",
+            "focus": "POWER + STRENGTH",
+            "run": false,
+            "moves": [
+              "Deadlift",
+              "Front Squat",
+              "Alternating Dumbbell Snatch",
+              "Box Jumps",
+              "Push Press",
+              "Farmer Carry"
+            ]
+          },
+          {
+            "label": "THE SCULPTOR",
+            "focus": "GLUTES + CORE",
+            "run": false,
+            "moves": [
+              "Barbell Hip Thrusts",
+              "Bulgarian Split Squats",
+              "Hanging Leg Raises",
+              "Cable Glute Kickbacks",
+              "Side Plank with Reach-Under",
+              "Weighted Walking Lunges",
+              "Glute Bridge Hold",
+              "Russian Twists"
+            ]
+          },
+          {
+            "label": "REST",
+            "rest": true
+          },
+          {
+            "label": "BATTLE DAY",
+            "focus": "METCON + CORE",
+            "run": false,
+            "moves": [
+              "Dumbbell Thrusters",
+              "Kettlebell Swings",
+              "Jump Lunges",
+              "Burpee Broad Jumps",
+              "Jump Rope",
+              "Hanging Knee Raises",
+              "Dead Bugs",
+              "Cable Oblique Crunch"
+            ]
+          },
+          {
+            "label": "THE HEROIC BUILD",
+            "focus": "HYPERTROPHY",
+            "run": false,
+            "moves": [
+              "Wide-Grip Pull-Ups",
+              "Barbell Hip Thrusts",
+              "Incline Dumbbell Press",
+              "Pullover Crunch",
+              "Arnold Press",
+              "Single-Arm Kettlebell Swings",
+              "Reverse Lunge to Step-Up",
+              "Hollow Hold"
+            ]
+          },
+          {
+            "label": "ACTIVE REST",
+            "rest": true
+          },
+          {
+            "label": "REST",
+            "rest": true
+          }
+        ]
+      },
+      "fight": {
+        "discipline": "Kickboxing",
+        "weeks": 2,
+        "roundMin": 3,
+        "days": [
+          {
+            "label": "SHIELD & BRACERS",
+            "focus": "BLOCKS · PARRIES · COUNTERS",
+            "rounds": [
+              "Shadow · Shield Up",
+              "Shadow · Parry and Return",
+              "Bag · Block and Counter",
+              "Bag · Check and Counter",
+              "Bag · Bracer Storm"
+            ]
+          },
+          {
+            "label": "THE BIND",
+            "focus": "CLINCH · KNEES",
+            "rounds": [
+              "Shadow · Frame and Pull",
+              "Bag · Clinch Knees",
+              "Bag · Pull In and Finish",
+              "Bag · Catch and Turn",
+              "Bag · Bracer Storm"
+            ]
+          },
+          {
+            "label": "POWER KICKS",
+            "focus": "LOW · BODY · HIGH",
+            "rounds": [
+              "Shadow · Kick Mechanics",
+              "Bag · Low Kicks",
+              "Bag · Body Kicks",
+              "Bag · Spear Kicks",
+              "Bag · Bracer Storm"
+            ]
+          },
+          {
+            "label": "THE BATTLEFIELD",
+            "focus": "MULTIPLE OPPONENTS",
+            "rounds": [
+              "Shadow · See the Field",
+              "Multiple Opponents",
+              "Multiple Opponents · Shield Wall",
+              "Multiple Opponents · Clear the Lane",
+              "Multiple Opponents · Bracer Storm"
+            ]
+          }
+        ]
+      },
+      "arcade": [
+        {
+          "stage": 1,
+          "title": "THE SHORE",
+          "boss": false,
+          "format": "3 rounds"
+        },
+        {
+          "stage": 2,
+          "title": "SHIELD WALL",
+          "boss": false,
+          "format": "4 rounds"
+        },
+        {
+          "stage": 3,
+          "title": "SPEAR LINE",
+          "boss": false,
+          "format": "3 rounds"
+        },
+        {
+          "stage": 4,
+          "title": "THE BRACERS",
+          "boss": false,
+          "format": "4 rounds"
+        },
+        {
+          "stage": 5,
+          "title": "THE BIND",
+          "boss": false,
+          "format": "3 rounds"
+        },
+        {
+          "stage": 6,
+          "title": "OLYMPIAN GAMES",
+          "boss": false,
+          "format": "4 rounds"
+        },
+        {
+          "stage": 7,
+          "title": "THE CLIFFS",
+          "boss": false,
+          "format": "3 rounds"
+        },
+        {
+          "stage": 8,
+          "title": "TEMPLE STEPS",
+          "boss": false,
+          "format": "4 rounds"
+        },
+        {
+          "stage": 9,
+          "title": "THE BATTLEFIELD",
+          "boss": false,
+          "format": "4 × 3:00"
+        },
+        {
+          "stage": 10,
+          "title": "BOSS · THE TITAN",
+          "boss": true,
+          "format": "For time"
+        }
+      ]
     }
   ],
   "tapes": [
@@ -1713,7 +1719,7 @@
       "playable": true,
       "status": "open",
       "retires": {
-        "on": "2027-04-01",
+        "on": "2027-05-27",
         "replacedBy": "ONE HUNDRED"
       },
       "stages": [
@@ -1788,7 +1794,7 @@
       "playable": true,
       "status": "open",
       "retires": {
-        "on": "2026-12-01",
+        "on": "2027-01-26",
         "replacedBy": "THE DESTROYER"
       },
       "stages": [
@@ -1863,7 +1869,7 @@
       "playable": false,
       "status": "locked",
       "retires": {
-        "on": "2027-08-01",
+        "on": "2027-07-27",
         "replacedBy": "NIGHT VIGILANTE"
       },
       "stages": [
@@ -1890,7 +1896,7 @@
       "playable": false,
       "status": "locked",
       "retires": {
-        "on": "2027-02-01",
+        "on": "2027-03-29",
         "replacedBy": "FLOW STATE"
       },
       "stages": [

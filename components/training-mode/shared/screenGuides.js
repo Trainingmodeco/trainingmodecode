@@ -6,7 +6,7 @@ export const SCREEN_GUIDES = {
   home: [
     { target: null, title: '🏠 HOME', body: 'Your daily command center. If you only ever press one thing, make it the gold START at the top (once this guide is closed) — everything else on this screen is a way to choose something different.' },
     { target: 'home-level', title: 'LEVEL · RANK · STREAK', body: 'Every finished workout adds XP and fills the bar. Fill it and you level up and climb the ranks. The 🔥 number is how many days in a row you\'ve trained.' },
-    { target: 'home-continue', title: 'CONTINUE', body: 'The session you paused, or the last one you started — START runs it again with the same settings. A program moves on to its next day. New here? It shows a workout picked for you instead. A quick mission marked AT YOUR PACE runs the moves and a timer, no coach voice. SURPRISE ME deals a random quick mission; ADJUST opens the settings first.' },
+    { target: 'home-continue', title: 'CONTINUE', body: 'The session you paused, or the last one you started — START runs it again with the same settings. A program moves on to its next day. New here? It shows a workout picked for you instead. A quick mission marked AT YOUR PACE runs the moves and a timer, no coach voice.' },
     { target: 'home-modes', title: 'FIT OR FIGHT', body: 'The two sides of Training Mode. FIT MODE builds strength and cardio; FIGHT MODE builds striking skill. Everything else in the app lives inside one of these.' },
     { target: 'home-arcade', title: 'TRAINING ARCADE', body: 'Real workouts played like a game — sagas with stages and a boss at the end. Clear a stage to unlock the next.' },
     { target: 'home-quick', title: 'QUICK ACCESS', body: 'Three shortcuts for when you know what you want: an instant Quick Mission, the Just Train round timer, and Combat Conditioning.' },
@@ -339,7 +339,7 @@ const WEEKS_HOME = {
   },
   'home-continue': {
     title: 'TODAY\'S BOUT',
-    body: 'Today\'s one pick, kept all day: your last session one day, something new the next. Finish it from START for +25 XP, once a day; then the card turns green and TRAIN AGAIN runs it again. SURPRISE ME swaps the pick; ADJUST opens its settings.',
+    body: 'Today\'s one pick, kept all day: your last session one day, something new the next. Finish it from START for +25 XP, once a day; then the card turns green and TRAIN AGAIN runs it again.',
   },
 };
 SCREEN_GUIDES.home_weeks = SCREEN_GUIDES.home.map((s) => (WEEKS_HOME[s.target] ? { ...s, ...WEEKS_HOME[s.target] } : s));

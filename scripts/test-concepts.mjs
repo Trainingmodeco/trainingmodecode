@@ -20,35 +20,57 @@ const reset = () => store.clear();
 
 // ── windows ─────────────────────────────────────────────────────────────────
 check('scheduled', !!entry && entry.concept === UE);
-check('upcoming before start', C.windowState(entry, at('2026-11-30')) === 'upcoming');
-check('live on start day', C.windowState(entry, at('2026-12-01')) === 'live');
-check('live on end day', C.windowState(entry, at('2027-01-31')) === 'live');
-check('vault after end', C.windowState(entry, at('2027-02-01')) === 'vault');
+check('upcoming before start', C.windowState(entry, at('2027-01-25')) === 'upcoming');
+check('live on start day', C.windowState(entry, at('2027-01-26')) === 'live');
+check('live on end day', C.windowState(entry, at('2027-03-28')) === 'live');
+check('vault after end', C.windowState(entry, at('2027-03-29')) === 'vault');
 reset();
 check('not featured before release for users', C.featuredEntry(at('2026-10-15'), false) === null);
 check('owner preview features the next drop (Shoto)', C.featuredEntry(at('2026-10-15'), true)?.concept.id === 'shoto');
-check('owner preview after Shoto features Ultra Ego', C.featuredEntry(at('2026-11-30') + 13 * 3600 * 1000, true)?.concept.id === 'ultra-ego');
-check('featured while live', C.featuredEntry(at('2026-12-10'), false)?.concept.id === 'ultra-ego');
+check('owner preview after Shoto\'s featuring features Ultra Ego', C.featuredEntry(at('2026-11-30') + 13 * 3600 * 1000, true)?.concept.id === 'ultra-ego');
+check('featured while live', C.featuredEntry(at('2027-02-10'), false)?.concept.id === 'ultra-ego');
 check('Shoto not live Oct 22, live Oct 23', C.featuredEntry(at('2026-10-22'), false) === null && C.featuredEntry(at('2026-10-23'), false)?.concept.id === 'shoto');
-check('Shoto still live Nov 30, Ultra Ego from Dec 1', C.featuredEntry(at('2026-11-30'), false)?.concept.id === 'shoto' && C.featuredEntry(at('2026-12-01'), false)?.concept.id === 'ultra-ego');
+check('Shoto still featured Nov 30, not from Dec 1', C.featuredEntry(at('2026-11-30'), false)?.concept.id === 'shoto' && C.featuredEntry(at('2026-12-01'), false) === null);
+// The catch-up (owner, 2026-11-30): SHOTO unfeatured after Nov 30 but free to Jan 25.
+{
+  const sh = C.entryFor('shoto');
+  check('catch-up: Shoto featured to Nov 30 (last second), not after', C.isFeatured(sh, at('2026-11-30') + 11 * 3600e3 + 3599e3) && !C.isFeatured(sh, at('2026-12-01') - 12 * 3600e3));
+  check('catch-up: Shoto still live (free) on 2027-01-10', C.windowState(sh, at('2027-01-10')) === 'live' && C.canPlay(sh, at('2027-01-10'), C.loadProgress('shoto'), false));
+  check('catch-up: Shoto live on its last day Jan 25, vault Jan 26', C.windowState(sh, at('2027-01-25')) === 'live' && C.windowState(sh, at('2027-01-26')) === 'vault');
+  check('catch-up: nothing featured on 2027-01-10 (preview off)', C.featuredEntry(at('2027-01-10'), false) === null);
+  check('catch-up: owner preview features Ultra Ego on 2027-01-10', C.featuredEntry(at('2027-01-10'), true)?.concept.id === 'ultra-ego');
+  check('catch-up: Shoto listed as a free catch-up, not in the vault, on 2027-01-10', C.catchUpEntries(at('2027-01-10')).map(e => e.concept.id).join() === 'shoto' && C.vaultEntries(at('2027-01-10')).length === 0);
+  check('catch-up: none while Shoto is featured', C.catchUpEntries(at('2026-11-19')).length === 0);
+  check('catch-up: no pop-up on 2027-01-10', C.duePopup(at('2027-01-10')) === null);
+  check('Ultra Ego featured from 2027-01-26 (not the 25th)', C.featuredEntry(at('2027-01-25'), false) === null && C.featuredEntry(at('2027-01-26'), false)?.concept.id === 'ultra-ego');
+  check('the rest of the calendar', ['ultra-ego:2027-01-26:2027-03-28', 'flow-state:2027-03-29:2027-05-26', 'one-hundred:2027-05-27:2027-07-26', 'night-vigilante:2027-07-27:2027-09-25', 'warrior-queen:2027-09-26:2027-11-25'].every(x => { const [id, a, b] = x.split(':'); const e = C.entryFor(id); return e.start === a && e.end === b && !e.featuredEnd; }));
+  check('Night Vigilante live on Batman Day 2027-09-18', C.windowState(C.entryFor('night-vigilante'), at('2027-09-18')) === 'live' && C.featuredEntry(at('2027-09-18'), false)?.concept.id === 'night-vigilante');
+  // Home's NEW CAMPAIGN banner: featured, first 7 days, untouched.
+  const none = () => ({ fitDone: 0, fightDone: 0, cleared: [] });
+  check('new campaign: Shoto on its start day and day 7', C.newCampaignEntry(at('2026-10-23'), none)?.concept.id === 'shoto' && C.newCampaignEntry(at('2026-10-29'), none)?.concept.id === 'shoto');
+  check('new campaign: over on day 8 (Oct 30)', C.newCampaignEntry(at('2026-10-30') - 12 * 3600e3, none) === null);
+  check('new campaign: over after the first counted workout', C.newCampaignEntry(at('2026-10-24'), () => ({ ...none(), fitDone: 1 })) === null && C.newCampaignEntry(at('2026-10-24'), () => ({ ...none(), cleared: [0] })) === null);
+  check('new campaign: none before a release or in the catch-up', C.newCampaignEntry(at('2026-10-20'), none) === null && C.newCampaignEntry(at('2027-01-10'), none) === null);
+  check('new campaign: Ultra Ego 2027-01-27, not 2027-02-02', C.newCampaignEntry(at('2027-01-27'), none)?.concept.id === 'ultra-ego' && C.newCampaignEntry(at('2027-02-02'), none) === null);
+}
 // The hub card shows the blurb on one line beside "ENDS / START": longer than
 // about 40 characters it is cut mid-sentence with an ellipsis on a phone.
 check('every concept blurb is short enough for the hub card (40 chars or fewer)', C.CONCEPT_SCHEDULE.every(e => [e.concept.fit.blurb, e.concept.fight.blurb].every(b => typeof b === 'string' && b.length > 0 && b.length <= 40)), C.CONCEPT_SCHEDULE.flatMap(e => [e.concept.fit.blurb, e.concept.fight.blurb]).filter(b => b.length > 40).join(' | '));
 check('schedule in date order, no overlap', C.CONCEPT_SCHEDULE.every((e, i, a) => i === 0 || e.start > a[i - 1].end));
-check('vault lists both past drops, oldest first', C.vaultEntries(at('2027-03-01')).map(e => e.concept.id).join() === 'shoto,ultra-ego');
-check('Shoto in the vault while Ultra Ego is live', C.vaultEntries(at('2026-12-10')).map(e => e.concept.id).join() === 'shoto');
-check('days left on the last day is 1', C.daysLeft(entry, at('2027-01-31')) === 1);
+check('vault lists both past drops, oldest first', C.vaultEntries(at('2027-04-01')).map(e => e.concept.id).join() === 'shoto,ultra-ego');
+check('Shoto in the vault while Ultra Ego is live', C.vaultEntries(at('2027-02-10')).map(e => e.concept.id).join() === 'shoto');
+check('days left on the last day is 1', C.daysLeft(entry, at('2027-03-28')) === 1);
 
 // ── access ──────────────────────────────────────────────────────────────────
 reset();
 const fresh = C.loadProgress('ultra-ego');
-check('live: free for everyone', C.canPlay(entry, at('2026-12-10'), fresh, false));
-check('vault: locked for free users who never started', !C.canPlay(entry, at('2027-03-01'), fresh, false));
-check('vault: open for Pro', C.canPlay(entry, at('2027-03-01'), fresh, true));
-const started = { ...fresh, startedAt: new Date(at('2027-01-20')).toISOString(), fitDone: 3 };
-check('vault: started in window keeps it until finished', C.canPlay(entry, at('2027-03-01'), started, false));
-const startedLate = { ...fresh, startedAt: new Date(at('2027-02-05')).toISOString() };
-check('vault: starting after the window does not count', !C.canPlay(entry, at('2027-03-01'), startedLate, false));
+check('live: free for everyone', C.canPlay(entry, at('2027-02-10'), fresh, false));
+check('vault: locked for free users who never started', !C.canPlay(entry, at('2027-04-01'), fresh, false));
+check('vault: open for Pro', C.canPlay(entry, at('2027-04-01'), fresh, true));
+const started = { ...fresh, startedAt: new Date(at('2027-03-20')).toISOString(), fitDone: 3 };
+check('vault: started in window keeps it until finished', C.canPlay(entry, at('2027-04-01'), started, false));
+const startedLate = { ...fresh, startedAt: new Date(at('2027-03-30')).toISOString() };
+check('vault: starting after the window does not count', !C.canPlay(entry, at('2027-04-01'), startedLate, false));
 
 // ── structure + status ──────────────────────────────────────────────────────
 check('fit has 4 training days a week', C.fitTrainingDays(UE).length === 4);
@@ -137,19 +159,19 @@ check('a full stage clears', C.loadProgress('ultra-ego').cleared.includes(3));
 // ── reward ──────────────────────────────────────────────────────────────────
 reset();
 store.set('tm_concepts_v1', JSON.stringify({ 'ultra-ego': { fitDone: 16, fightDone: 20, cleared: [9] } }));
-check('all three done: reward ready in window', C.rewardState(entry, at('2026-12-20')) === 'ready');
-check('all three done after window: expired', C.rewardState(entry, at('2027-02-10')) === 'expired');
-C.claimReward('ultra-ego', at('2026-12-20'));
-check('claimed once', C.rewardState(entry, at('2026-12-21')) === 'claimed');
+check('all three done: reward ready in window', C.rewardState(entry, at('2027-02-20')) === 'ready');
+check('all three done after window: expired', C.rewardState(entry, at('2027-04-10')) === 'expired');
+C.claimReward('ultra-ego', at('2027-02-20'));
+check('claimed once', C.rewardState(entry, at('2027-02-21')) === 'claimed');
 reset();
 store.set('tm_concepts_v1', JSON.stringify({ 'ultra-ego': { fitDone: 16, fightDone: 5, cleared: [] } }));
-check('boss not cleared: reward locked', C.rewardState(entry, at('2026-12-20')) === 'locked');
+check('boss not cleared: reward locked', C.rewardState(entry, at('2027-02-20')) === 'locked');
 
 // ── pop-up ──────────────────────────────────────────────────────────────────
 reset();
-check('pop-up due when live and unseen', C.duePopup(at('2026-12-02'))?.concept.id === 'ultra-ego');
+check('pop-up due when live and unseen', C.duePopup(at('2027-01-27'))?.concept.id === 'ultra-ego');
 C.markPopupSeen('ultra-ego');
-check('pop-up shows once', C.duePopup(at('2026-12-03')) === null);
+check('pop-up shows once', C.duePopup(at('2027-01-28')) === null);
 reset();
 check('no pop-up before any release', C.duePopup(at('2026-10-10')) === null);
 
@@ -230,7 +252,7 @@ check('Shoto gauntlet: 10 stages, boss last', SHOTO.arcade.stages.length === 10 
 {
   reset();
   const nv = C.entryFor('night-vigilante');
-  check('NV scheduled over Batman Day (Sep 18 2027)', nv && C.windowState(nv, at('2027-09-18')) === 'live' && C.windowState(nv, at('2027-07-31')) === 'upcoming');
+  check('NV scheduled over Batman Day (Sep 18 2027)', nv && C.windowState(nv, at('2027-09-18')) === 'live' && C.windowState(nv, at('2027-07-26')) === 'upcoming');
   check('NV fit: 6 training days a week incl. the long run, 24 sessions', C.fitTrainingDays(NV).length === 6 && C.fitTotal(NV) === 24);
   check('NV fight: 4 days × 4 weeks, MMA', C.fightTotal(NV) === 16 && NV.fight.discipline === 'MMA');
   check('NV tier labels', NV.tierLabels.easy === 'ROOKIE' && NV.tierLabels.hard === 'ELITE');
@@ -292,8 +314,8 @@ check('Shoto gauntlet: 10 stages, boss last', SHOTO.arcade.stages.length === 10 
 {
   reset();
   const ids = C.CONCEPT_SCHEDULE.map(e => e.concept.id);
-  check('six drops in order', ids.join() === 'shoto,ultra-ego,flow-state,one-hundred,warrior-queen,night-vigilante', ids.join());
-  check('Flow State Feb–Mar, One Hundred Apr–May', C.windowState(C.entryFor('flow-state'), at('2027-02-01')) === 'live' && C.windowState(C.entryFor('one-hundred'), at('2027-05-31')) === 'live');
+  check('six drops in order', ids.join() === 'shoto,ultra-ego,flow-state,one-hundred,night-vigilante,warrior-queen', ids.join());
+  check('Flow State from Mar 29, One Hundred to Jul 26', C.windowState(C.entryFor('flow-state'), at('2027-03-29')) === 'live' && C.windowState(C.entryFor('one-hundred'), at('2027-07-26')) === 'live');
   const BANNED = /goku|vegeta|saiyan|dragon ball|ultra instinct|ultra ego|saitama|wonder woman|diana|themyscira|amazon|lasso|one[- ]punch|garou|batman|gotham|serious (punch|series)|normal punches|ryu\b|ken\b|akuma|capcom|street fighter/i;
   for (const e of C.CONCEPT_SCHEDULE) {
     const c = e.concept;
@@ -318,12 +340,13 @@ check('Shoto gauntlet: 10 stages, boss last', SHOTO.arcade.stages.length === 10 
   reset();
   const S2 = await import('../components/training-mode/data/concepts/saga.js');
   check('old sagas stay before their drops', S2.retiredSagaIds(at('2026-10-20'), () => false, false).size === 0);
-  check('Flow State saga retires Feb 1', S2.retiredSagaIds(at('2027-02-01'), () => false, false).has('flow-state-protocol') && !S2.retiredSagaIds(at('2027-02-01'), () => false, false).has('one-punch-protocol'));
+  check('Flow State saga retires Mar 29', !S2.retiredSagaIds(at('2027-03-28'), () => false, false).has('flow-state-protocol') && S2.retiredSagaIds(at('2027-03-29'), () => false, false).has('flow-state-protocol') && !S2.retiredSagaIds(at('2027-03-29'), () => false, false).has('one-punch-protocol'));
   check('all three retired by Aug 2027', ['flow-state-protocol', 'one-punch-protocol', 'vigilante-protocol'].every(id => S2.retiredSagaIds(at('2027-08-02'), () => false, false).has(id)));
-  check('The Destroyer retires Dec 1', !S2.retiredSagaIds(at('2026-11-30'), () => false, false).has('destroyer-protocol') && S2.retiredSagaIds(at('2026-12-01'), () => false, false).has('destroyer-protocol'));
+  check('The Destroyer retires Jan 26', !S2.retiredSagaIds(at('2027-01-25'), () => false, false).has('destroyer-protocol') && S2.retiredSagaIds(at('2027-01-26'), () => false, false).has('destroyer-protocol'));
+  check('catch-up: the Arcade carousel still lists Shoto on 2027-01-10 (free, not featured)', S2.conceptSagasForCarousel(at('2027-01-10')).map(x => x.conceptId)[0] === 'shoto');
   check('Pro keeps every old saga', S2.retiredSagaIds(at('2027-08-02'), () => false, true).size === 0);
-  check('free beta (paywall off): The Destroyer still retires Dec 1', S2.retiredSagaIds(at('2026-12-01'), () => false).has('destroyer-protocol'));
-  check('kept for someone with progress', !S2.retiredSagaIds(at('2027-04-02'), id => id === 'one-punch-protocol', false).has('one-punch-protocol'));
+  check('free beta (paywall off): The Destroyer still retires Jan 26', S2.retiredSagaIds(at('2027-01-26'), () => false).has('destroyer-protocol'));
+  check('kept for someone with progress', !S2.retiredSagaIds(at('2027-06-02'), id => id === 'one-punch-protocol', false).has('one-punch-protocol'));
 }
 
 {

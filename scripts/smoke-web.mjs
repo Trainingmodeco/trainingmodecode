@@ -332,7 +332,7 @@ await check('fight hub guide: every ring on the stack at 375x667 (scrolling) and
 }, /FIGHT MODE/);
 
 // A drop that ends while a hub is open (the last window closes at midnight on
-// 2027-09-30): card, gap and the guide's last step have to go together. The
+// 2027-11-25): card, gap and the guide's last step have to go together. The
 // hub is on screen across midnight, then anything re-renders it.
 const overMidnight = async (mode, rerender, lastTitle) => {
   // Its own context: a page's clock is the whole context's, and every check
@@ -341,7 +341,7 @@ const overMidnight = async (mode, rerender, lastTitle) => {
   await ctx2.addInitScript(seedStorage);
   const p2 = await ctx2.newPage();
   try {
-    await p2.clock.install({ time: new Date('2027-09-30T23:59:40') });
+    await p2.clock.install({ time: new Date('2027-11-25T23:59:40') });
     await p2.goto(BASE + '?__reset=1', { waitUntil: 'networkidle' }); await p2.waitForTimeout(2000);
     await p2.mouse.click(195, 120); await p2.waitForTimeout(1500);
     await p2.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});

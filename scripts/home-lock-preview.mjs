@@ -6,8 +6,10 @@
 //   - every block of the hub is whole, inside the screen and above the BETA
 //     pill's row and the tab bar (96px from the bottom);
 //   - no two blocks overlap;
-//   - every tap target on the hub is at least 44px high (40px on a screen
-//     under 640px tall); a button's tap area counts its hit-slop child;
+//   - every tap target on the hub is at least 44px high; a button's tap area
+//     counts its hit-slop child;
+//   - the mode picker (layout B3, "Joined Tabs"): both tabs and both cards
+//     are there, and a tap inside each card's slanted side lands on that card;
 //   - a notice or toast never covers the gold START button.
 //
 //   node scripts/home-lock-preview.mjs <out-dir> [--base http://localhost:8081] [--only <regex>] [--sizes 360x640,390x844]
@@ -15,6 +17,9 @@
 // Needs the dev server (CI=1 EXPO_NO_TELEMETRY=1 npx expo start --web --port 8081;
 // restart it after an edit) and Chrome (CHROME_PATH, or Playwright's "chrome").
 // Exits 1 when any state fails at any size. See docs/HOME-LOCK.md.
+// The blocks it knows: header, POWER line, also paused, top card, NEXT UP, the
+// mode picker (tabs + the two cards, .mc), the Arcade banner (regular, or NEW
+// CAMPAIGN while a drop is new) and the three Quick Access tiles.
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
@@ -25,7 +30,7 @@ const OUT = args.find((a, i) => !a.startsWith('--') && !['--base', '--only', '--
 if (!OUT) { console.error('usage: node scripts/home-lock-preview.mjs <out-dir> [--base URL] [--only regex] [--sizes WxH,...]'); process.exit(2); }
 const BASE = (opt('--base') || 'http://localhost:8081').replace(/\/$/, '') + '/';
 const ONLY = opt('--only') ? new RegExp(opt('--only')) : null;
-const SIZES = (opt('--sizes') || '320x568,360x640,360x696,375x667,390x844,412x915,430x932,600x960,768x1024')
+const SIZES = (opt('--sizes') || '320x568,360x640,360x696,375x667,360x780,390x844,412x915,430x932,600x960,768x1024')
   .split(',').map((x) => x.split('x').map(Number));
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -33,8 +38,10 @@ fs.mkdirSync(OUT, { recursive: true });
 const DAY = 86400000;
 const pad = (n) => String(n).padStart(2, '0');
 const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-const LIVE_DROP = new Date(2026, 10, 19, 10, 0, 0, 0); // a Thursday; the SHOTO drop is live
+const LIVE_DROP = new Date(2026, 10, 19, 10, 0, 0, 0); // a Thursday; SHOTO featured, past its first week (regular banner)
 const NO_DROP = new Date(2026, 9, 15, 10, 0, 0, 0); // a Thursday before the first drop
+const NEW_DROP = new Date(2026, 9, 27, 10, 0, 0, 0); // a Tuesday, SHOTO's 5th day: NEW CAMPAIGN while untouched
+const QUIET = new Date(2027, 0, 14, 10, 0, 0, 0); // a Thursday in the catch-up: SHOTO free, nothing featured
 
 function sample(NOW) {
   const NOW_MS = NOW.getTime();
@@ -81,9 +88,15 @@ async function rustyLater(page) {
 const S = (at) => sample(at);
 const STATES = [
   // ── the public app (owner preview off) ──
-  { name: 'off-continue', owner: false, at: LIVE_DROP, seed: (s) => s.base(s.QM), expect: /CONTINUE[\s\S]*START[\s\S]*SURPRISE ME/i },
+  { name: 'off-continue', owner: false, at: LIVE_DROP, seed: (s) => s.base(s.QM), expect: /CONTINUE[\s\S]*START[\s\S]*FIT MODE[\s\S]*TAP TO GO[\s\S]*ARCADE/i, absent: /SURPRISE ME|ADJUST|NEW CAMPAIGN|NEW DROP/ },
   { name: 'off-continue-long', owner: false, at: LIVE_DROP, seed: (s) => s.base(s.FF), expect: /CONTINUE[\s\S]*START/i },
-  { name: 'off-continue-nodrop', owner: false, at: NO_DROP, seed: (s) => s.base(s.FF), absent: /NEW DROP/ },
+  { name: 'off-continue-nodrop', owner: false, at: NO_DROP, seed: (s) => s.base(s.FF), absent: /NEW DROP|NEW CAMPAIGN/ },
+  // The Arcade banner's NEW CAMPAIGN state (bigger, glowing): SHOTO in its first week, not started.
+  { name: 'off-new-campaign', owner: false, at: NEW_DROP, seed: (s) => s.base(s.QM), expect: /NEW CAMPAIGN[\s\S]*SHOTO[\s\S]*0 of 3 done[\s\S]*PLAY/ },
+  // … and back to the regular banner once a workout in it has counted.
+  { name: 'off-new-campaign-started', owner: false, at: NEW_DROP, seed: (s) => ({ ...s.base(s.QM), tm_concepts_v1: JSON.stringify({ shoto: { fitDone: 1, popupSeen: true, startedAt: new Date(s.NOW_MS - DAY).toISOString() } }) }), expect: /ARCADE/, absent: /NEW CAMPAIGN/ },
+  // The catch-up (2027): SHOTO still free, nothing featured: the regular banner.
+  { name: 'off-quiet', owner: false, at: QUIET, seed: (s) => s.base(s.FF), expect: /TRAINING[\s\S]*ARCADE/, absent: /NEW CAMPAIGN|NEW DROP/ },
   { name: 'off-paused', owner: false, at: LIVE_DROP, seed: (s) => ({ ...s.base(s.FF), trainingModePausedSession: s.paused('timer') }) },
   { name: 'off-paused-alt', owner: false, at: LIVE_DROP, seed: (s) => ({ ...s.base(s.FF), trainingModePausedSession: s.paused('timer', 'qm_active') }), expect: /Also paused/i },
   { name: 'off-paused-alt-nodrop', owner: false, at: NO_DROP, seed: (s) => ({ ...s.base(s.FF), trainingModePausedSession: s.paused('timer', 'qm_active') }), expect: /Also paused/i },
@@ -97,7 +110,9 @@ const STATES = [
   { name: 'on-power-draining', at: LIVE_DROP, seed: (s) => s.base({ ...s.FF, at: s.NOW_MS - 10 * DAY }, s.powerRows(10), 2650), expect: /POWER/ },
   { name: 'on-power-low', at: LIVE_DROP, seed: (s) => s.base({ ...s.FF, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), expect: /running\slow/ },
   { name: 'on-next-up', at: LIVE_DROP, seed: (s) => ({ ...s.base(s.ARCADE), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held(s.repeat(s.today)) }), expect: /NEXT UP/ },
-  // The fullest the hub gets: POWER low with its notice, NEXT UP, a ghost, the drop.
+  // The fullest the hub gets: POWER low with its notice, NEXT UP, a ghost, and
+  // (the second) the bigger NEW CAMPAIGN banner.
+  { name: 'on-fullest-new', at: NEW_DROP, seed: (s) => ({ ...s.base({ ...s.ARCADE, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held({ ...s.repeat(s.today), title: 'Fight Focus — 3 Round Starter' }), tm_ghost_challenge_v1: s.ghost(false) }), expect: /running\slow[\s\S]*NEXT UP[\s\S]*NEW CAMPAIGN/ },
   { name: 'on-fullest', at: LIVE_DROP, seed: (s) => ({ ...s.base({ ...s.ARCADE, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held({ ...s.repeat(s.today), title: 'Fight Focus — 3 Round Starter' }), tm_ghost_challenge_v1: s.ghost(false) }), expect: /running\slow[\s\S]*NEXT UP/ },
   { name: 'on-rusty', at: LIVE_DROP, seed: (s) => s.base({ ...s.FF, at: s.NOW_MS - 34 * DAY }, s.powerRows(34), 2650), open: async (page, w) => { await home(page, w); await rustyLater(page); }, expect: /RUSTY/ },
 ];
@@ -125,10 +140,8 @@ function measure() {
     ...pick('[data-retention="power"]', 'power line'),
     ...pick('[data-lock="alt"]', 'also paused'),
     ...pick('section[data-guide="home-continue"]', 'top card'),
-    ...pick('[data-lock="pick"]', 'surprise/adjust'),
     ...pick('button[data-retention="next-up"]', 'next up'),
-    ...pick('[data-guide="home-concept"]', 'drop'),
-    ...pick('.mc', 'mode tile'),
+    ...pick('.hm-picker', 'mode picker'),
     ...pick('[data-guide="home-arcade"]', 'arcade'),
     ...pick('.hm-quick-tile', 'quick tile'),
   ];
@@ -138,8 +151,27 @@ function measure() {
     if (r.top < -0.5 || r.left < -0.5 || r.right > W + 0.5) fails.push(`${b.name} off the screen (${Math.round(r.left)},${Math.round(r.top)})`);
     if (r.bottom > LIMIT + 0.5) fails.push(`${b.name} reaches the BETA row / tab bar (bottom ${Math.round(r.bottom)} > ${LIMIT})`);
   }
-  for (const must of ['header', 'top card', 'mode tile#1', 'mode tile#2', 'arcade', 'quick tile#1', 'quick tile#2', 'quick tile#3']) {
+  for (const must of ['header', 'top card', 'mode picker', 'arcade', 'quick tile#1', 'quick tile#2', 'quick tile#3']) {
     if (!blocks.some((b) => b.name === must)) fails.push(`missing block: ${must}`);
+  }
+  // 2b. the mode picker: two tabs, two cards, and a tap inside each slanted
+  // side lands on its own card (the two buttons share one box; the art's clip
+  // decides which one takes the tap). The cards are the block that gives
+  // height back: never thinner than 44px.
+  const picker = col.querySelector('.hm-picker');
+  if (picker) {
+    const tabs = [...picker.querySelectorAll('.mt-tab')].filter(shown);
+    if (tabs.length !== 2) fails.push(`mode picker: ${tabs.length} tabs`);
+    const stage = picker.querySelector('.hmp-stage'); const sr = stage?.getBoundingClientRect();
+    for (const [key, fx] of [['fit', 0.12], ['fight', 0.88]]) {
+      const card = picker.querySelector(`.mc.${key}`);
+      if (!card || !sr) { fails.push(`mode picker: no ${key} card`); continue; }
+      const hit = document.elementFromPoint(sr.left + sr.width * fx, sr.top + sr.height / 2);
+      if (!hit || !card.contains(hit)) fails.push(`mode picker: a tap on the ${key} side lands on ${hit ? hit.className || hit.tagName : 'nothing'}`);
+    }
+    if (sr && sr.height < 44) fails.push(`mode cards only ${Math.round(sr.height)}px high`);
+    const tr = picker.querySelector('.mt')?.getBoundingClientRect();
+    if (tr && sr && Math.abs(tr.bottom - sr.top) > 1) fails.push(`tabs not joined to the cards (${Math.round(sr.top - tr.bottom)}px apart)`);
   }
   // 3. no overlap
   for (let i = 0; i < blocks.length; i++) for (let j = i + 1; j < blocks.length; j++) {
@@ -158,7 +190,7 @@ function measure() {
     if (oy > 0.5 && Math.min(a.right, c.right) > Math.max(a.left, c.left)) fails.push(`notice covers the top card by ${Math.round(oy)}px`);
   }
   // 4. tap targets (the hub's own; a toast or notice is transient and its own component)
-  const minTap = H < 640 ? 40 : 44;
+  const minTap = 44;
   for (const btn of col.querySelectorAll('button')) {
     if (!shown(btn) || btn.closest('[role="status"], .hm-under')) continue;
     let top = Infinity; let bottom = -Infinity;
