@@ -87,8 +87,16 @@ const boot = async () => {
   await S(400);
 };
 const home = async () => { await boot(); };
-const fit = async () => { await home(); await page.locator('button[aria-label="FIT MODE"]').click({ timeout: 5000 }); await S(1200); };
-const fight = async () => { await home(); await page.locator('button[aria-label="FIGHT MODE"]').click({ timeout: 5000 }); await S(1200); };
+// The two mode cards share one slanted stage (Home "Joined Tabs"): the middle of
+// a card can lie under the other one, so tap the side each card always shows:
+// FIT on its left edge, FIGHT on its right edge.
+const tapSide = async (pg, label) => {
+  const c = pg.locator(`button[aria-label="${label}"]`);
+  const b = await c.boundingBox();
+  await c.click({ position: { x: label === 'FIGHT MODE' ? Math.max(8, b.width - 24) : 24, y: Math.min(120, b.height / 2) }, timeout: 5000 });
+};
+const fit = async () => { await home(); await tapSide(page, 'FIT MODE'); await S(1200); };
+const fight = async () => { await home(); await tapSide(page, 'FIGHT MODE'); await S(1200); };
 // The owner's preview flag (Strike Lab): concept drops, Coach's Tapes and
 // Quick Mission v2 show only with it on. boot() closed the concept pop-up
 // (which marks it seen), so the drop's progress is reset to bring it back.
@@ -132,7 +140,7 @@ const fullFitHub = async ({ atYourPace = false } = {}) => {
   }, atYourPace);
   await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
-  await page.locator('button[aria-label="FIT MODE"]').click({ timeout: 5000 }); await S(1200);
+  await tapSide(page, 'FIT MODE'); await S(1200);
   if (!/GHOST ACTIVE/.test(await text()) || !(atYourPace ? /At\s+your\s+pace/ : /Recovery Circuit/).test(await text())) throw new Error('the full hub did not come up (ghost badge or long title missing)');
 };
 const hubMetrics = () => page.evaluate((blocks) => {
@@ -345,7 +353,7 @@ const overMidnight = async (mode, rerender, lastTitle) => {
     await p2.goto(BASE + '?__reset=1', { waitUntil: 'networkidle' }); await p2.waitForTimeout(2000);
     await p2.mouse.click(195, 120); await p2.waitForTimeout(1500);
     await p2.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
-    await p2.locator(`button[aria-label="${mode === 'fit' ? 'FIT MODE' : 'FIGHT MODE'}"]`).click({ timeout: 5000 }); await p2.waitForTimeout(1200);
+    await tapSide(p2, mode === 'fit' ? 'FIT MODE' : 'FIGHT MODE'); await p2.waitForTimeout(1200);
     const card = `[data-guide="${mode}-concept"]`;
     if (!(await p2.locator(card).count())) throw new Error('the drop card is not on the hub before midnight');
     await p2.clock.fastForward(30000); await p2.waitForTimeout(300);
@@ -382,7 +390,7 @@ const ownerQuick = async () => {
   await preview();
   await page.evaluate(() => localStorage.setItem('tm_preview_off', 'fitCard'));
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {});
-  await page.locator('button[aria-label="FIT MODE"]').click({ timeout: 5000 }); await S(1200);
+  await tapSide(page, 'FIT MODE'); await S(1200);
   await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
 };
 // The MISSION LIBRARY sheet (MissionLibrarySheet). Its rows are role="radio"
@@ -1012,22 +1020,22 @@ await check('home: the card says AT YOUR PACE when that is saved and START runs 
     await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
     await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   };
+  // Home has no SURPRISE ME any more: the card repeats the last Quick Mission, so seed it.
+  const seedLast = (m) => page.evaluate((mode) => { localStorage.setItem('tm_qm_shelf_v1', JSON.stringify({ mode })); localStorage.setItem('tm_last_session_v1', JSON.stringify({ kind: 'quick_mission', at: Date.now(), disc: null, cfg: { workoutType: 'Bodyweight', duration: 15, difficulty: 'Normal', focus: 'Full Body', format: 'Auto', cardioFinisher: false, cadenceCount: true, cadencePreset: 'moderate', cadenceMs: 2000, voiceOn: true, cardioAddon: null, mode } })); }, m);
   const cardText = () => page.evaluate(() => document.querySelector('[data-guide="home-continue"]').innerText);
   await home();
-  await page.evaluate(() => localStorage.setItem('tm_qm_shelf_v1', JSON.stringify({ mode: 'solo' })));
+  await seedLast('solo');
   await goHome();
-  await page.getByRole('button', { name: /SURPRISE ME/ }).click({ timeout: 4000 }); await S(400);
   const c = await cardText();
-  if (!/Surprise Mission/.test(c) || !/AT YOUR PACE/.test(c)) throw new Error(`the Home card does not say AT YOUR PACE: ${c.replace(/\n/g, ' | ')}`);
+  if (!/Quick Mission/.test(c) || !/AT YOUR PACE/.test(c)) throw new Error(`the Home card does not say AT YOUR PACE: ${c.replace(/\n/g, ' | ')}`);
   await page.locator('[data-guide="home-continue"] button.hm-go').click({ timeout: 4000 }); await paceThrough();
   const t = await text();
   if (!/^AT YOUR PACE · /.test(t) || !runMoves(t).length || await page.locator('[data-guide="qma-ring"]').count()) throw new Error('the Home START did not run the moves and a timer');
   await home();
-  await page.evaluate(() => localStorage.setItem('tm_qm_shelf_v1', JSON.stringify({ mode: 'guided' })));
+  await seedLast('guided');
   await goHome();
-  await page.getByRole('button', { name: /SURPRISE ME/ }).click({ timeout: 4000 }); await S(400);
   if (/AT YOUR PACE/.test(await cardText())) throw new Error('the Home card says AT YOUR PACE on GUIDED');
-}, /Surprise Mission/);
+}, /Quick Mission/);
 await check('home: a guided start is remembered as guided, so CONTINUE stays guided even after AT YOUR PACE is saved', async () => {
   await fit();
   await page.locator('[data-guide="fit-today"] button.fm-go').click({ timeout: 4000 }); await S(2500);
@@ -1091,7 +1099,7 @@ await check('quick mission: a paused at-your-pace run, and one killed and reload
 await check('fit hub: START runs today\'s mission AT YOUR PACE when that is the saved choice, and says so', async () => {
   await home();
   await page.evaluate(() => localStorage.setItem('tm_qm_shelf_v1', JSON.stringify({ mode: 'solo' })));
-  await page.locator('button[aria-label="FIT MODE"]').click({ timeout: 5000 }); await S(1200);
+  await tapSide(page, 'FIT MODE'); await S(1200);
   await page.getByRole('button', { name: /SURPRISE ME/ }).click({ timeout: 4000 }); await S(400);
   const hero = await page.evaluate(() => document.querySelector('[data-guide="fit-today"]').innerText);
   if (!/Surprise Mission/.test(hero) || !/\s·\s+At\s+your\s+pace/.test(hero)) throw new Error(`the card does not say At your pace: ${hero.replace(/\n/g, ' | ')}`);
@@ -1227,7 +1235,7 @@ const quickAs = async (xp) => {
   await page.mouse.click(195, 120); await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await btn(/REMIND ME NEXT WEEK|EXPLORE ON MY OWN/).click({ timeout: 1200 }).catch(() => {});
-  await page.locator('button[aria-label="FIT MODE"]').click({ timeout: 5000 }); await S(1200);
+  await tapSide(page, 'FIT MODE'); await S(1200);
   await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
 };
 await check('quick mission: TIME runs 5 to 60 by the minute and the card is built for the minutes asked', async () => {
@@ -1433,7 +1441,7 @@ await check('fit hub: Today\'s Mission starts on the athlete\'s level, and a rec
     await page.mouse.click(195, 120); await S(1500);
     await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
     await btn(/REMIND ME NEXT WEEK|EXPLORE ON MY OWN/).click({ timeout: 1200 }).catch(() => {});
-    await page.locator('button[aria-label="FIT MODE"]').click({ timeout: 5000 }); await S(1500);
+    await tapSide(page, 'FIT MODE'); await S(1500);
     return page.locator('[data-guide="fit-today"]').innerText();
   };
   const row = (type, xp) => ({ xp, sessions: [{ id: 'h1', type, xpEarned: xp, completedAt: new Date().toISOString(), completedCount: 1, totalCount: 1 }] });
@@ -1465,7 +1473,7 @@ for (const [name, tapSec] of [['quick', 28], ['slow', 62]]) {
       await p3.goto(BASE + '?__reset=1', { waitUntil: 'networkidle' }); await p3.waitForTimeout(2000);
       await p3.mouse.click(206, 120); await p3.waitForTimeout(1800);
       await p3.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
-      await p3.locator('button[aria-label="FIT MODE"]').click({ timeout: 5000 }); await p3.waitForTimeout(1200);
+      await tapSide(p3, 'FIT MODE'); await p3.waitForTimeout(1200);
       await p3.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await p3.waitForTimeout(1500);
       const c = await p3.locator('[data-guide="qm-card"]').innerText();
       if (!/10 MIN/.test(c) || !/WEIGHTED/.test(c)) throw new Error(`the card is not a 10 minute weighted mission: ${c.replace(/\n/g, ' / ').slice(0, 120)}`);
@@ -1509,7 +1517,7 @@ await check('quick mission: a 5 minute guided mission really runs 5 minutes (fak
     await p3.goto(BASE + '?__reset=1', { waitUntil: 'networkidle' }); await p3.waitForTimeout(2000);
     await p3.mouse.click(206, 120); await p3.waitForTimeout(1800);
     await p3.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
-    await p3.locator('button[aria-label="FIT MODE"]').click({ timeout: 5000 }); await p3.waitForTimeout(1200);
+    await tapSide(p3, 'FIT MODE'); await p3.waitForTimeout(1200);
     await p3.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await p3.waitForTimeout(1500);
     if (!/5 MIN/.test(await p3.locator('[data-guide="qm-card"]').innerText())) throw new Error('the card is not a 5 minute mission');
     const now = () => p3.evaluate(() => Date.now());
@@ -1583,7 +1591,7 @@ await check('owner: the library +: the whole workout drops down, one at a time; 
 await check('owner: CHOOSE on the workout card: the + drops the whole workout down, one at a time; the row still picks it', async () => {
   await preview();
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {});
-  await page.locator('button[aria-label="FIT MODE"]').click({ timeout: 5000 }); await S(1200);
+  await tapSide(page, 'FIT MODE'); await S(1200);
   await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
   await btn(/^CHOOSE$/).click({ timeout: 4000 }); await S(600);
   const plus = (re) => page.getByRole('button', { name: re }).first().locator('xpath=..').getByRole('button', { name: /full workout/ });
@@ -2075,7 +2083,7 @@ await check('programs', async () => { await fit(); await page.locator('[data-gui
 await check('owner: the workout card on Quick Mission: SHUFFLE, CHOOSE, the rounds, + and START', async () => {
   await preview();
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {});
-  await page.locator('button[aria-label="FIT MODE"]').click({ timeout: 5000 }); await S(1200);
+  await tapSide(page, 'FIT MODE'); await S(1200);
   await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
   const before = await page.locator('[data-guide="fc-rounds"]').innerText();
   await btn(/One round more/).click({ timeout: 4000 }); await S(300);
@@ -2089,7 +2097,7 @@ await check('owner: the workout card on Quick Mission: SHUFFLE, CHOOSE, the roun
 await check('owner: the Fit card CHECK-OFF starts with the warm-up, then WORKOUTS (a swap carries into the run), then the run; nothing is saved before the run; a paused or reloaded run comes straight back', async () => {
   await preview();
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {});
-  await page.locator('button[aria-label="FIT MODE"]').click({ timeout: 5000 }); await S(1200);
+  await tapSide(page, 'FIT MODE'); await S(1200);
   await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
   await page.getByRole('radio', { name: 'AT YOUR PACE', exact: true }).first().click({ timeout: 4000 }); await S(300);
   await page.evaluate(() => { window.__ev = []; window.plausible = (n, o) => window.__ev.push([n, o?.props]); });
@@ -2213,7 +2221,7 @@ const comboAs = async (stats) => {
   await page.mouse.click(195, 120); await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await btn(/REMIND ME NEXT WEEK|EXPLORE ON MY OWN/).click({ timeout: 1200 }).catch(() => {});
-  await page.locator('button[aria-label="FIGHT MODE"]').click({ timeout: 5000 }); await S(1200);
+  await tapSide(page, 'FIGHT MODE'); await S(1200);
   await page.locator('.fb', { hasText: 'COMBO COACH' }).first().click({ timeout: 4000 });
   await btn(/START COMBOS/).waitFor({ timeout: 12000 }); await S(500);
 };
@@ -2350,7 +2358,7 @@ await check('practice: the Ladder shows UP NEXT, the progress count and the firs
   if (await page.getByRole('button', { name: /CONTINUE LEARNING|SEE ALL|DRILL A COMBO/ }).count()) throw new Error('a removed control (CONTINUE LEARNING, SEE ALL, DRILL A COMBO) is still on the screen');
   // A beginner learner is told what drilling does.
   await asBeginner(); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
-  await page.locator('button[aria-label="FIGHT MODE"]').click({ timeout: 5000 }); await S(1200);
+  await tapSide(page, 'FIGHT MODE'); await S(1200);
   await page.locator('.ft.prac').click(); await S(1500);
   if (!/Drill a strike once and Combo Coach starts calling it\./.test(await text())) throw new Error('a beginner learner does not read the rule');
 }), /PRACTICE MODE/);
@@ -2482,7 +2490,7 @@ await check('practice: finishing a drill marks the move LEARNED, moves UP NEXT o
   if (!/\b1 OF \d+ LEARNED/.test(await progressText())) throw new Error('the count did not go to 1: ' + await progressText());
   // The new key outlives a reload.
   await page.reload({ waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1200);
-  await page.locator('button[aria-label="FIGHT MODE"]').click({ timeout: 5000 }); await S(1200); await page.locator('.ft.prac').click(); await S(1500);
+  await tapSide(page, 'FIGHT MODE'); await S(1200); await page.locator('.ft.prac').click(); await S(1500);
   if ((await row('boxing:boxing-stance').getAttribute('data-state')) !== 'learned') throw new Error('LEARNED did not survive a reload');
   // NEXT: opens the next move's card (from the done view of a second drill).
   await page.locator('[data-testid="pm-drill"]').click({ timeout: 4000 }); await S(1500);
@@ -2519,7 +2527,7 @@ await check('practice: a beginner learner\'s Combo Coach calls only jab and cros
     // The Fight hub sends a beginner to Practice until a first lesson is done; this athlete has done it, with the starter arsenal only.
     await page.evaluate(() => localStorage.setItem('trainingModeStartHereFirstLessonComplete', 'true'));
     await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
-    await page.locator('button[aria-label="FIGHT MODE"]').click({ timeout: 5000 }); await S(1200);
+    await tapSide(page, 'FIGHT MODE'); await S(1200);
     await page.locator('.fb', { hasText: 'COMBO COACH' }).first().click(); await S(1500);
     await btn(/START COMBOS/).click({ timeout: 4000 }); await S(2500);
     const calls = new Set();
@@ -2530,7 +2538,7 @@ await check('practice: a beginner learner\'s Combo Coach calls only jab and cros
     // Learn Lead Hook in Practice (a fresh start: the run above left a paused session): Combo Coach banks it for every discipline.
     await fight(); await asBeginner();
     await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
-    await page.locator('button[aria-label="FIGHT MODE"]').click({ timeout: 5000 }); await S(1200);
+    await tapSide(page, 'FIGHT MODE'); await S(1200);
     await page.locator('.ft.prac').click(); await S(1800);
     if (!/Drill a strike once and Combo Coach starts calling it\./.test(await text())) throw new Error('the rule is not on the Ladder');
     await row('shared:lead-hook').click({ timeout: 4000 }); await S(700);
@@ -2867,8 +2875,8 @@ await check('arcade saga', async () => {
 // the owner's preview flag on.
 await check('concept drop pop-up + page', async () => { await preview(); await btn(/START THE REGIME/).click({ timeout: 5000 }); await S(1500); }, /WEEK 1 OF 4/);
 await check('concept fit day start', async () => { await btn(/^▶ START /).click({ timeout: 4000 }); await S(2500); }, /NECK CURLS|SQUAT JUMP/i);
-await check('concept fight day start', async () => { await preview(); await page.locator('button[aria-label="Close"]').first().click({ timeout: 3000 }).catch(() => {}); await page.locator('button[aria-label="FIGHT MODE"]').click({ timeout: 5000 }); await S(1200); await page.locator('button', { hasText: 'CONCEPT PROGRAM' }).first().click({ timeout: 4000 }); await S(1500); await btn(/START DAY 1/).click({ timeout: 4000 }); await S(4000); }, /ROUND|WARM/i);
-await check("coach's tapes shelf (owner-only)", async () => { await preview(); await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {}); await page.locator('button[aria-label="FIT MODE"]').click({ timeout: 5000 }); await S(1200); await page.locator('[data-guide="fit-tapes"]').click({ timeout: 4000 }); await S(1500); }, /COACH'S TAPES/);
+await check('concept fight day start', async () => { await preview(); await page.locator('button[aria-label="Close"]').first().click({ timeout: 3000 }).catch(() => {}); await tapSide(page, 'FIGHT MODE'); await S(1200); await page.locator('button', { hasText: 'CONCEPT PROGRAM' }).first().click({ timeout: 4000 }); await S(1500); await btn(/START DAY 1/).click({ timeout: 4000 }); await S(4000); }, /ROUND|WARM/i);
+await check("coach's tapes shelf (owner-only)", async () => { await preview(); await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {}); await tapSide(page, 'FIT MODE'); await S(1200); await page.locator('[data-guide="fit-tapes"]').click({ timeout: 4000 }); await S(1500); }, /COACH'S TAPES/);
 // The gauntlet the carousel opens on is the LIVE drop's, and drops change every two months (data/concepts CONCEPT_SCHEDULE): seed them
 // all as 16 workouts done, so the test does not break the day a window ends (Shoto ended 2026-11-30 and this check went red on Dec 1).
 await check('concept gauntlet stage start', async () => { await preview(); await page.evaluate(() => { const done = { fitDone: 16, popupSeen: true }; localStorage.setItem('tm_concepts_v1', JSON.stringify(Object.fromEntries(['shoto', 'ultra-ego', 'flow-state', 'one-hundred', 'warrior-queen', 'night-vigilante'].map((id) => [id, done])))); }); await page.reload({ waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500); await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {}); await page.locator('[data-guide="home-arcade"]').first().click({ force: true, timeout: 5000 }); await S(2500); await page.evaluate(() => { const s = [...document.querySelectorAll('.saga-slide')].find((x) => x.style.opacity === '1'); s && s.click(); }); await S(2500); await page.locator('button').filter({ hasText: /GOT IT|LET'S GO|CLOSE/ }).first().click({ force: true, timeout: 1500 }).catch(() => {}); await S(600); await page.locator('.ladder-node').last().click({ force: true, timeout: 4000 }); await S(800); await page.locator('button').filter({ hasText: 'BOTH' }).last().click({ force: true, timeout: 3000 }); await page.locator('button').filter({ hasText: 'ENTER STAGE' }).first().click({ force: true, timeout: 4000 }); await S(4000); }, /ROUND|WARM/i);
