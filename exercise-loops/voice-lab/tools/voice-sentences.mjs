@@ -21,6 +21,7 @@
 //        <work>/picked/<voice>/<file>.mp3 + picked.json + need.json (+ prints a summary).
 //   node voice-names.mjs <work> --drop <idx,idx,...>
 //        marks requests that never produced a take (the submission failed, or the job ended failed) as abandoned, so their (voice, key) can be asked for again.
+//   node voice-sentences.mjs <work> --rejudge   re-judges every cut take from its stored numbers (after a change to the judge)
 //   node voice-names.mjs <work> --status
 //   --soft (with --cut/--status): see the judge below: a take that fails ONLY on a pause under 0.3 s is accepted when no take passes outright, and marked soft in picked.json.
 //
@@ -45,7 +46,9 @@ const judge = (voice, key, m) => {
   if (m.groups !== 1 || m.speechGroups !== 1 || m.otherVoiceMs > 0) why.push('double take');
   if (m.headDb > -40 || m.tailDb > -40) why.push(`edge not silent (${m.headDb}/${m.tailDb} dB)`);
   if (m.headRoomMs < 10) why.push('starts at the file edge'); if (m.tailRoomMs < 20) why.push('runs into the file end');
-  if (m.longestPause >= (isSentence(key) ? 0.32 : 0.2)) why.push(`pause ${m.longestPause}s`); if (Math.abs(m.lufs + 16) > 0.5) why.push(`lufs ${m.lufs}`);
+  // a sentence take: one pause per comma is the sentence's own breath (plain.mjs --sentence cuts any over 0.32 s down to 0.30 s,
+  // so the installed clip keeps the bank's 0.15 to 0.30 s); more pauses than commas, or one of 0.7 s or more, is a break in the take
+  if (isSentence(key) ? (m.longestPause >= 0.7 || (m.longestPause >= 0.32 && m.pauses > (key.match(/,/g) || []).length)) : m.longestPause >= 0.2) why.push(`pause ${m.longestPause}s`); if (Math.abs(m.lufs + 16) > 0.5) why.push(`lufs ${m.lufs}`);
   if (perLetter < 60) why.push(`too short (${perLetter.toFixed(0)} ms/letter)`); if (perLetter > 170) why.push(`too slow (${perLetter.toFixed(0)} ms/letter)`);
   return { pass: !why.length, why, perLetter };
 };
@@ -112,5 +115,6 @@ if (argv.includes('--cut')) {
   }
   append(cutF, rows); const s = finish(); process.stdout.write(`${JSON.stringify({ cutNow: rows.length, failedNow: failed, ...s })}\n`); process.exit(0);
 }
+if (argv.includes('--rejudge')) { const rows = rdl(cutF).map((c) => (c.metrics && c.metrics.ms ? { ...c, ...judge(c.voice, c.key, c.metrics) } : c)); fs.writeFileSync(cutF, rows.map((r) => `${JSON.stringify(r)}\n`).join('')); const s = finish(); process.stdout.write(`${JSON.stringify({ rejudged: rows.length, ...s, needList: undefined })}\n`); process.exit(0); }
 if (argv.includes('--status')) { const s = finish(); process.stdout.write(`${JSON.stringify(s)}\n`); process.exit(0); }
 process.stderr.write('nothing to do: give --requests, --urls <file>, --cut or --status\n'); process.exit(1);

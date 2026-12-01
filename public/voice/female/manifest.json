@@ -24265,8 +24265,120 @@
   "tick each move as you do it": {
    "file": "tick_each_move_as_you_do_it.mp3",
    "ms": 1800
+  },
+  "set complete": {
+   "file": "set_complete.mp3",
+   "ms": 1008
+  },
+  "easy roadwork, bike, or walk jog": {
+   "file": "easy_roadwork_bike_or_walk_jog__s.mp3",
+   "ms": 2904
+  },
+  "walk, light jog, or easy bike": {
+   "file": "walk_light_jog_or_easy_bike__s.mp3",
+   "ms": 2400
+  },
+  "light bar, fast hands": {
+   "file": "light_bar_fast_hands__s.mp3",
+   "ms": 2016
+  },
+  "if you need more rest, pause before the next session": {
+   "file": "if_you_need_more_rest_pause_before_the_next_session__s.mp3",
+   "ms": 3024
+  },
+  "ready, go": {
+   "file": "ready_go__s.mp3",
+   "ms": 1128
+  },
+  "max reps on each, then switch": {
+   "file": "max_reps_on_each_then_switch__s.mp3",
+   "ms": 2424
+  },
+  "max clean reps on each, then switch": {
+   "file": "max_clean_reps_on_each_then_switch__s.mp3",
+   "ms": 2688
+  },
+  "shoulders down, core braced": {
+   "file": "shoulders_down_core_braced__s.mp3",
+   "ms": 1944
+  },
+  "hands set up the kick": {
+   "file": "hands_set_up_the_kick.mp3",
+   "ms": 1392
+  },
+  "same combination, as fast as you can": {
+   "file": "same_combination_as_fast_as_you_can__s.mp3",
+   "ms": 2424
+  },
+  "block, counter, repeat": {
+   "file": "block_counter_repeat__s.mp3",
+   "ms": 2040
+  },
+  "breathe, reset, stay sharp": {
+   "file": "breathe_reset_stay_sharp__s.mp3",
+   "ms": 2736
+  },
+  "jab, breathe, reset": {
+   "file": "jab_breathe_reset__s.mp3",
+   "ms": 1944
+  },
+  "punch, kick, move": {
+   "file": "punch_kick_move__s.mp3",
+   "ms": 1944
+  },
+  "check, fire back, stay composed": {
+   "file": "check_fire_back_stay_composed__s.mp3",
+   "ms": 2856
+  },
+  "strong body, strong mind": {
+   "file": "strong_body_strong_mind__s.mp3",
+   "ms": 2568
+  },
+  "strike, sprawl, reset": {
+   "file": "strike_sprawl_reset__s.mp3",
+   "ms": 2136
+  },
+  "wall, ground, feet": {
+   "file": "wall_ground_feet__s.mp3",
+   "ms": 1776
+  },
+  "full speed, hands up": {
+   "file": "full_speed_hands_up__s.mp3",
+   "ms": 1632
+  },
+  "every minute, on the minute": {
+   "file": "every_minute_on_the_minute__s.mp3",
+   "ms": 1872
+  },
+  "both hands, left arm, right arm, and keep cycling": {
+   "file": "both_hands_left_arm_right_arm_and_keep_cycling__s.mp3",
+   "ms": 3672
+  },
+  "when your grip starts to open, park the bell between your feet": {
+   "file": "when_your_grip_starts_to_open_park_the_bell_between_your_feet__s.mp3",
+   "ms": 3312
+  },
+  "when you can't finish a round, tap i'm done": {
+   "file": "when_you_can_t_finish_a_round_tap_i_m_done__s.mp3",
+   "ms": 2520
+  },
+  "stop a set when your form breaks, not when it burns": {
+   "file": "stop_a_set_when_your_form_breaks_not_when_it_burns__s.mp3",
+   "ms": 3264
+  },
+  "when your grip opens, step down to the floor": {
+   "file": "when_your_grip_opens_step_down_to_the_floor__s.mp3",
+   "ms": 2400
+  },
+  "clear floor, bumper plates if you have them, never grind a rep": {
+   "file": "clear_floor_bumper_plates_if_you_have_them_never_grind_a_rep__s.mp3",
+   "ms": 3264
+  },
+  "if it slides, let it go forward": {
+   "file": "if_it_slides_let_it_go_forward__s.mp3",
+   "ms": 2328
   }
  },
- "count": 1121,
+ "count": 6094,
  "builtAt": "2026-11-10T02:26:20.583Z"
 }
