@@ -1,9 +1,10 @@
 import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
-import { Play, ChevronRight, Zap, X } from 'lucide-react';
+import { Play, ChevronRight, X } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import { sessionLabel } from './FloatingResumeButton';
 import HomeHeader from './shared/HomeHeader';
 import NudgeToast from './shared/NudgeToast';
+import HomeNoticeModal from './shared/HomeNoticeModal';
 import ScreenGuide from './shared/ScreenGuide';
 import { homeGuide } from './shared/screenGuides';
 import SafeImage from './SafeImage';
@@ -24,12 +25,11 @@ import HomeModePicker from './shared/HomeModePicker';
 import { arcadeBannerFor, loadProgress as loadConceptProgress, status as conceptStatus } from './data/concepts';
 import { retentionOn } from './data/retentionFlags';
 import { loadWeekStreak, takeHomeNotice, markWeekMoments } from './data/weekStreakStore';
-import { noticeCopy, localIso } from './data/weekStreak';
+import { noticeCopy, localIso, MAX_FREEZES } from './data/weekStreak';
 import { todaysBout, holdBout, pickTodaysBout, boutMeta, armTodaysBout } from './data/dailyMission';
 import WeekChip from './retention/ui/WeekChip';
-import OneUpMark from './retention/ui/OneUpMark';
 import TodaysBoutCard from './retention/ui/TodaysBoutCard';
-import { SIDES, HOME } from './retention/ui/tokens';
+import { SIDES } from './retention/ui/tokens';
 import { loadNextUp } from './data/pathNextUp';
 import { nextUpLine } from './data/pathStars';
 import { loadPower, takePowerNotice, markPowerMoments, dueRustyPopup } from './data/powerStore';
@@ -64,9 +64,13 @@ import RustyPopup from './retention/ui/RustyPopup';
 // done state (data/dailyMission, retention/ui/TodaysBoutCard).
 //
 // With the POWER switch on (data/power): a slim POWER line under the header
-// once the fighter is below full, a quiet notice when it runs low (once per
-// drain) and after a revive, and, on the open App gives it the turn for, the
-// RUSTY pop-up (once per rusty spell) whose REVIVE is the top card's START.
+// once the fighter is below full, a notice when it runs low (once per drain)
+// and after a revive, and, on the open App gives it the turn for, the RUSTY
+// pop-up (once per rusty spell) whose REVIVE is the top card's START.
+//
+// The 1UP and POWER notices (owner, 2026-12-01) open as a pop-up in the
+// middle of the hub, the hub dimmed behind it (shared/HomeNoticeModal, the
+// "neon ticket"): an overlay, so the locked hub's layout never changes.
 //
 // What moved rather than vanished: the paused-session banner is now the
 // Continue card itself (it turns into RESUME); the come-back reminder and the
@@ -112,7 +116,7 @@ function readTodaysBout({ at, stats, profile, pathOn }) {
 // Layout B3 (owner, 2026-11-30): every block is set apart by the same gap,
 // 20px on a screen 800px tall or more, 14px from 700px, smaller under that;
 // the mode picker is the one block that gives height back. The other sizes
-// are fixed (the approved numbers at 390x844); tighter steps (hm-l1..hm-l4)
+// are fixed (the approved numbers at 390x844); tighter steps (hm-l1..hm-l3)
 // are taken one at a time only while the hub does not fit.
 const lockCSS = (u) => `.hm-col {
   height: 100${u};
@@ -180,7 +184,6 @@ ${lockCSS('vh')}
 .hm-soon { height: var(--hm-soon-h); }
 .hm-arcade-big { font-size: 22px; }
 .hm-quick-grid { height: var(--hm-quick-h); margin-bottom: max(0px, calc(var(--hm-gap) - 6px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-.hm-under { display: flex; flex-direction: column; gap: var(--hm-gap); }
 /* Tighter steps, taken one at a time only while the hub still does not fit
    (HomeDashboard's fit check): */
 /* 1. Smaller gaps; the Arcade banner and Quick Access a little shorter. */
@@ -196,10 +199,6 @@ ${lockCSS('vh')}
 .hm-l3 :is(.hm-camp, .hm-soon) .hm-camp-pill { padding: 2px 8px !important; line-height: 1 !important; }
 .hm-l3 :is(.hm-camp, .hm-soon) .hm-camp-line { font-size: 10px !important; line-height: 1.15 !important; }
 .hm-l3 .hm-arc-next .hm-arc-lines { gap: 1px !important; }
-/* 4. A 1UP or POWER notice sits over the header (level, streak, ?) until it is
-   closed, instead of pushing the hub down. It never covers the card: the
-   card's title is what START will run. */
-.hm-l4 .hm-under { position: absolute; top: var(--hm-top); left: 16px; right: 16px; z-index: 20; }
 `;
 
 export default function HomeDashboard({
@@ -284,7 +283,7 @@ export default function HomeDashboard({
   // The week streak: recomputed from the rows (data/weekStreak), never stored.
   const week = useMemo(() => (weeksOn ? loadWeekStreak(dayAt, stats.sessions) : null), [weeksOn, stats, dayAt]);
   // A freeze that covered last week, or one earned and not yet seen: once,
-  // through the nudge slot.
+  // as the notice pop-up.
   const [weekNotice, setWeekNotice] = useState(null);
   const weekNoticeShown = useRef(false);
   useEffect(() => {
@@ -296,8 +295,8 @@ export default function HomeDashboard({
     setWeekNotice(n);
   }, [weeksOn, week]);
   // POWER (switch on): recomputed from the rows, never stored. Its notice
-  // (a revive not yet shown, else the low notice once per drain) takes the
-  // same slot under the header, one notice a visit: never after a 1UP notice.
+  // (a revive not yet shown, else the low notice once per drain) is the same
+  // pop-up, one notice a visit: never after a 1UP notice.
   const power = useMemo(() => (powerOn ? loadPower(dayAt, stats.sessions) : null), [powerOn, stats, dayAt]);
   const [powerNotice, setPowerNotice] = useState(null);
   useEffect(() => {
@@ -487,11 +486,11 @@ export default function HomeDashboard({
 
   // One nudge at a time, over the header — the combo flash first (it only
   // ever shows once), then the daily nudge, then the come-back reminder.
-  // The week streak's 1UP notice and POWER's notice (switches on) sit UNDER
-  // the header instead, so the level, the week chip it is about and the "?"
-  // stay in view; while one shows, the slot over the header stays empty.
-  const underNotice = weekNotice || powerNotice;
-  const nudge = underNotice
+  // The week streak's 1UP notice and POWER's notice (switches on) open as a
+  // pop-up over the hub instead; while one shows, the slot over the header
+  // stays empty (one thing at a time).
+  const homeNotice = weekNotice || powerNotice;
+  const nudge = homeNotice
     ? null
     : comboFlash
     ? { icon: comboFlash.kind === 'milestone' ? '🏅' : comboFlash.kind === 'guarded' ? '🛡' : '🔁', text: comboFlash.text, onClose: () => setComboFlash(null) }
@@ -510,7 +509,7 @@ export default function HomeDashboard({
       : null;
 
   // The fit check: while the column does not fit the screen, take the next
-  // tighter step (homeCSS: hm-l1..hm-l4). What is on the hub, or the screen's
+  // tighter step (homeCSS: hm-l1..hm-l3). What is on the hub, or the screen's
   // size, changing starts over from the roomiest look.
   // The Arcade banner's state (data/concepts arcadeBannerState): NEW CAMPAIGN
   // (the featured drop in its first 7 days, before a first workout in it
@@ -529,7 +528,7 @@ export default function HomeDashboard({
   const arcNext = pathOn && nextUp && (b ? b.kind === 'last' : card.kind === 'last' && !card.next) ? nextUpLine(nextUp) : null;
   const arcNextText = arcNext ? `Next: ${[nextUp.saga, ...arcNext.parts].filter(Boolean).join(' · ')}` : '';
 
-  const fitKey = [banner.kind, !!underNotice, !!b, boutDone, !!pausedAlt, card.kind, !!card.next, !!arcNext, !!ghostCh, !!showPower, String(b?.title || card.title || '').length > 18].join();
+  const fitKey = [banner.kind, !!b, boutDone, !!pausedAlt, card.kind, !!card.next, !!arcNext, !!ghostCh, !!showPower, String(b?.title || card.title || '').length > 18].join();
   const fitStart = useRef(fitKey);
   if (fitStart.current !== fitKey) { fitStart.current = fitKey; if (fit) setFit(0); }
   // Past the last step it still does not fit (a very large phone font):
@@ -546,7 +545,7 @@ export default function HomeDashboard({
   };
   useLayoutEffect(() => {
     if (!over() && !slivers()) setStuck(false);
-    else if (fit < 4) setFit(fit + 1);
+    else if (fit < 3) setFit(fit + 1);
     else setStuck(true);
   }, [fit, fitKey, tick]);
   useEffect(() => {
@@ -573,7 +572,7 @@ export default function HomeDashboard({
 
       {/* Exactly one screen tall, like the Fit and Fight hubs. The stack can
           only scroll as a last resort (a very large phone font). */}
-      <div className={`hm-col${fit >= 1 ? ' hm-l1' : ''}${fit >= 2 ? ' hm-l2' : ''}${fit >= 3 ? ' hm-l3' : ''}${fit >= 4 ? ' hm-l4' : ''}`}>
+      <div className={`hm-col${fit >= 1 ? ' hm-l1' : ''}${fit >= 2 ? ' hm-l2' : ''}${fit >= 3 ? ' hm-l3' : ''}`}>
       <div ref={stackRef} className="hm-stack no-scrollbar" style={{ overflowY: stuck ? 'auto' : 'hidden' }}>
         {/* Header: level, rank and streak. Profile lives on the tab bar. */}
         <HomeHeader
@@ -591,17 +590,6 @@ export default function HomeDashboard({
         />
         {/* POWER below full (switch on): one slim line, part of the level block. */}
         {showPower && <PowerLine pct={power.pct} state={power.state} style={{ marginTop: 'calc(min(8px, var(--hm-gap)) - var(--hm-gap))' }}/>}
-        {underNotice && <div className="hm-under">
-        {weekNotice && <NudgeToast solid icon={<OneUpMark/>} text={noticeCopy(weekNotice)} onClose={() => setWeekNotice(null)}/>}
-        {!weekNotice && powerNotice && (
-          <div data-retention="power-notice">
-            <NudgeToast
-              solid text={powerNoticeCopy(powerNotice)} onClose={() => setPowerNotice(null)}
-              icon={<Zap size={20} color={powerNotice.kind === 'low' ? HOME.low : '#fde047'} fill={powerNotice.kind === 'low' ? HOME.low : '#fde047'} strokeWidth={0}/>}
-            />
-          </div>
-        )}
-        </div>}
 
         {/* The one thing to do. */}
         <div className="hm-top">
@@ -780,7 +768,7 @@ export default function HomeDashboard({
       </div>
 
       {/* Nudges: one at a time, over the header, always dismissible. */}
-      {!underNotice && <div style={{ position: 'absolute', zIndex: 20, left: 16, right: 16, top: 10 }}>
+      {!homeNotice && <div style={{ position: 'absolute', zIndex: 20, left: 16, right: 16, top: 10 }}>
         {nudge ? (
           <NudgeToast icon={nudge.icon} text={nudge.text} onGo={nudge.onGo} onClose={nudge.onClose} solid={weeksOn}/>
         ) : (
@@ -799,6 +787,19 @@ export default function HomeDashboard({
         )}
       </div>}
 
+      {/* The 1UP / POWER notice: a pop-up over the hub, once a visit. It waits
+          while the guide, the RUSTY pop-up or an App pop-up is up. */}
+      {homeNotice && !helpOpen && !rustyPop && !appPopupOpen && (weekNotice ? (
+        <HomeNoticeModal
+          key={weekNotice.id} kind={weekNotice.kind} text={noticeCopy(weekNotice)} onClose={() => setWeekNotice(null)}
+          slots={{ filled: weekNotice.freezes ?? 1, total: MAX_FREEZES }}
+        />
+      ) : (
+        <HomeNoticeModal
+          key={powerNotice.id} kind={powerNotice.kind} text={powerNoticeCopy(powerNotice)} onClose={() => setPowerNotice(null)}
+          bar={powerNotice.kind === 'low' && Number.isFinite(powerNotice.pct) ? { from: Math.max(70, powerNotice.pct), to: powerNotice.pct } : undefined}
+        />
+      ))}
       {helpOpen && <ScreenGuide steps={homeGuide({ weeks: weeksOn, power: powerOn })} onClose={() => setHelpOpen(false)}/>}
       {rustyPop && !appPopupOpen && !helpOpen && (
         <RustyPopup

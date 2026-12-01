@@ -10,7 +10,13 @@
 //     counts its hit-slop child;
 //   - the mode picker (layout B3, "Joined Tabs"): both tabs and both cards
 //     are there, and a tap inside each card's slanted side lands on that card;
-//   - a notice or toast never covers the gold START button.
+//   - a toast never covers the gold START button;
+//   - a 1UP or POWER notice (owner, 2026-12-01) is a pop-up over the hub
+//     (shared/HomeNoticeModal): in a state with `notice:` it is open, of that
+//     kind, its card centred in the screen and wholly inside it, its X and
+//     GOT IT at least 44px; in every other state none is open. The hub is
+//     measured as it lies under it (the pop-up set aside for the hit tests),
+//     so a pop-up never changes the lock.
 //
 //   node scripts/home-lock-preview.mjs <out-dir> [--base http://localhost:8081] [--only <regex>] [--sizes 360x640,390x844]
 //
@@ -71,7 +77,7 @@ function sample(NOW) {
   const base = (last = FF, rows = history(3, 2), xp = 3200) => ({ tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(rows, xp), tm_last_session_v1: JSON.stringify(last) });
   const powerRows = (daysAgo) => [24, 21, 17, 14, 10, 7, 3, 0].map((k) => row(dayAgo(daysAgo + k)));
   const ghost = (toast) => JSON.stringify({ active: { id: 'g1', kind: 'beat', seen: true, offeredAt: NOW_MS - 2 * DAY, declinedAt: toast ? NOW_MS - DAY : undefined }, lastOffered: {}, beaten: 0, toast: toast ? 'declined' : null });
-  return { NOW_MS, today, yesterday, history, row, stats, base, FF, QM, ARCADE, opProgress, paused, held, repeat, fresh, powerRows, ghost };
+  return { NOW_MS, today, yesterday, history, row, stats, base, FF, QM, ARCADE, opProgress, paused, held, repeat, fresh, powerRows, ghost, dayAgo };
 }
 
 const wait = (page, ms) => page.waitForTimeout(ms);
@@ -88,7 +94,8 @@ async function rustyLater(page) {
   await wait(page, 900);
 }
 
-// { name, owner (preview on), at (clock), seed(s), open?, expect?: RegExp }
+// { name, owner (preview on), at (clock), seed(s), open?, expect?: RegExp,
+//   notice?: 'earned'|'saved'|'low'|'revive' (the notice pop-up expected open) }
 const S = (at) => sample(at);
 const STATES = [
   // ── the public app (owner preview off) ──
@@ -113,24 +120,67 @@ const STATES = [
   { name: 'on-bout-fresh', at: LIVE_DROP, seed: (s) => ({ ...s.base(s.FF, s.history(9, 3), 6750), tm_daily_mission_v2: s.held(s.repeat(s.yesterday)) }), expect: /TODAY'S BOUT/ },
   { name: 'on-bout-repeat', at: LIVE_DROP, seed: (s) => ({ ...s.base(s.FF, s.history(9, 3), 6750), tm_daily_mission_v2: s.held(s.fresh) }), expect: /TODAY'S BOUT/ },
   { name: 'on-bout-done', at: LIVE_DROP, seed: (s) => ({ ...s.base(s.FF, [...s.history(3, 2), { ...s.row(new Date(s.NOW_MS - 3600000)), id: 'pd' }, { id: 'pbonus', type: 'Mission of the Day', completedAt: new Date(s.NOW_MS - 3600000).toISOString(), completedCount: 1, totalCount: 1, xpEarned: 25, bout: s.today }], 4200), tm_daily_mission_v2: s.held(s.repeat(s.today), true), tm_week_moments_v1: JSON.stringify({ day: s.today, seen: [] }) }), expect: /TRAIN AGAIN/ },
-  { name: 'on-1up-notice', at: LIVE_DROP, seed: (s) => s.base(s.FF, s.history(4, 0), 3000), expect: /1UP earned/ },
+  { name: 'on-1up-notice', at: LIVE_DROP, seed: (s) => s.base(s.FF, s.history(4, 0), 3000), expect: /1UP earned/, notice: 'earned' },
   { name: 'on-power-draining', at: LIVE_DROP, seed: (s) => s.base({ ...s.FF, at: s.NOW_MS - 10 * DAY }, s.powerRows(10), 2650), expect: /POWER/ },
-  { name: 'on-power-low', at: LIVE_DROP, seed: (s) => s.base({ ...s.FF, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), expect: /running\slow/ },
+  { name: 'on-power-low', at: LIVE_DROP, seed: (s) => s.base({ ...s.FF, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), expect: /running\slow/, notice: 'low' },
+  // Trained yesterday after 22 days away: the revive pop-up.
+  { name: 'on-power-revive', at: LIVE_DROP, seed: (s) => s.base({ ...s.FF, at: s.NOW_MS - DAY }, [...s.powerRows(22), s.row(s.dayAgo(1))], 2650), expect: /Revived: your fighter is back to 100% power\./, notice: 'revive' },
   // NEXT UP now rides in the Arcade banner: its second line, no row of its own.
   { name: 'on-next-up', at: LIVE_DROP, seed: (s) => ({ ...s.base(s.ARCADE), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held(s.repeat(s.today)) }), expect: /TRAINING[\s\S]*ARCADE[\s\S]*Next: One Hundred · Stage 6 · The Standard Hundred/, absent: /NEXT UP ·/, banner: 'next' },
   // The fullest the hub gets: POWER low with its notice, a ghost, and the
   // Arcade banner with its next-up line, or (the first) the bigger NEW
   // CAMPAIGN banner, which outranks the next-up line.
-  { name: 'on-fullest-new', at: NEW_DROP, seed: (s) => ({ ...s.base({ ...s.ARCADE, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held({ ...s.repeat(s.today), title: 'Fight Focus — 3 Round Starter' }), tm_ghost_challenge_v1: s.ghost(false) }), expect: /running\slow[\s\S]*NEW CAMPAIGN/, banner: 'new' },
-  { name: 'on-fullest', at: LIVE_DROP, seed: (s) => ({ ...s.base({ ...s.ARCADE, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held({ ...s.repeat(s.today), title: 'Fight Focus — 3 Round Starter' }), tm_ghost_challenge_v1: s.ghost(false) }), expect: /running\slow[\s\S]*Next: One Hundred/, banner: 'next' },
+  { name: 'on-fullest-new', at: NEW_DROP, seed: (s) => ({ ...s.base({ ...s.ARCADE, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held({ ...s.repeat(s.today), title: 'Fight Focus — 3 Round Starter' }), tm_ghost_challenge_v1: s.ghost(false) }), expect: /NEW CAMPAIGN[\s\S]*running\slow/, banner: 'new', notice: 'low' },
+  { name: 'on-fullest', at: LIVE_DROP, seed: (s) => ({ ...s.base({ ...s.ARCADE, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held({ ...s.repeat(s.today), title: 'Fight Focus — 3 Round Starter' }), tm_ghost_challenge_v1: s.ghost(false) }), expect: /Next: One Hundred[\s\S]*running\slow/, banner: 'next', notice: 'low' },
   { name: 'on-rusty', at: LIVE_DROP, seed: (s) => s.base({ ...s.FF, at: s.NOW_MS - 34 * DAY }, s.powerRows(34), 2650), open: async (page, w) => { await home(page, w); await rustyLater(page); }, expect: /RUSTY/ },
 ];
 
 // ── the checks, run in the page ────────────────────────────────────────────
-function measure() {
+function measure(noticeKind) {
   const fails = [];
   const H = window.innerHeight; const W = window.innerWidth;
   const shown = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
+  // 0. the 1UP / POWER notice pop-up (an overlay): open when the state brings
+  // one, centred, inside the screen, its taps 44px; then set aside so the hub
+  // under it is measured as it lies.
+  const modals = [...document.querySelectorAll('[data-home-notice]')].filter(shown);
+  const notice = { kind: modals[0]?.getAttribute('data-home-notice') || null };
+  if (!noticeKind && modals.length) fails.push(`a notice pop-up is open ("${notice.kind}") in a state without one`);
+  if (noticeKind) {
+    if (!modals.length) fails.push(`no notice pop-up open (expected "${noticeKind}")`);
+    else {
+      if (modals.length > 1) fails.push(`${modals.length} notice pop-ups open at once`);
+      const m = modals[0];
+      if (notice.kind !== noticeKind) fails.push(`notice pop-up is "${notice.kind}", expected "${noticeKind}"`);
+      if (m.getAttribute('role') !== 'dialog' || m.getAttribute('aria-modal') !== 'true') fails.push('notice pop-up is not an aria-modal dialog');
+      const mr = m.getBoundingClientRect();
+      if (mr.top > 0.5 || mr.bottom < H - 0.5) fails.push(`notice scrim does not cover the screen (${Math.round(mr.top)}..${Math.round(mr.bottom)})`);
+      const card = m.querySelector('[data-home-notice-card]');
+      const r = card?.getBoundingClientRect();
+      if (!r) fails.push('notice pop-up has no card');
+      else {
+        notice.card = [Math.round(r.left), Math.round(r.top), Math.round(r.width), Math.round(r.height)];
+        if (r.top < -0.5 || r.left < -0.5 || r.right > W + 0.5 || r.bottom > H + 0.5) fails.push(`notice card not inside the screen (${notice.card.join(',')})`);
+        if (Math.abs((r.left + r.right) / 2 - W / 2) > 2) fails.push(`notice card not centred across (${Math.round((r.left + r.right) / 2)} vs ${W / 2})`);
+        if (r.height + 44 <= H && Math.abs((r.top + r.bottom) / 2 - H / 2) > 2) fails.push(`notice card not centred down (${Math.round((r.top + r.bottom) / 2)} vs ${H / 2})`);
+      }
+      const btns = [...m.querySelectorAll('button')].filter(shown);
+      for (const want of [/GOT IT/, /close/i]) {
+        const b = btns.find((x) => want.test(x.innerText) || want.test(x.getAttribute('aria-label') || ''));
+        if (!b) { fails.push(`notice pop-up has no ${want.source} button`); continue; }
+        const br = b.getBoundingClientRect();
+        if (br.height < 43.5 || br.width < 43.5) fails.push(`notice ${want.source} button ${Math.round(br.width)}x${Math.round(br.height)} (< 44)`);
+        if (br.top < -0.5 || br.bottom > H + 0.5 || br.left < -0.5 || br.right > W + 0.5) fails.push(`notice ${want.source} button off the screen`);
+        const hit = document.elementFromPoint((br.left + br.right) / 2, (br.top + br.bottom) / 2);
+        if (!hit || !b.contains(hit)) fails.push(`a tap on the notice's ${want.source} lands on ${hit ? hit.className || hit.tagName : 'nothing'}`);
+      }
+    }
+  }
+  const setAside = modals.map((m) => [m, m.style.visibility]);
+  for (const [m] of setAside) m.style.visibility = 'hidden';
+  try { return { ...hub(), notice }; } finally { for (const [m, v] of setAside) m.style.visibility = v; }
+
+  function hub() {
   // 1. nothing can scroll
   const scrollers = [document.scrollingElement, ...document.querySelectorAll('*')].filter((el) => {
     if (!el) return false;
@@ -207,19 +257,10 @@ function measure() {
     const ox = Math.min(a.right, c.right) - Math.max(a.left, c.left); const oy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
     if (ox > 0.5 && oy > 0.5) fails.push(`${blocks[i].name} overlaps ${blocks[j].name}`);
   }
-  // 3b. a 1UP / POWER notice never covers the top card (its eyebrow and title
-  // name what START will run)
-  const card = blocks.find((b) => b.name === 'top card');
-  for (const n of col.querySelectorAll('.hm-under > *')) {
-    if (!card || !shown(n)) continue;
-    const a = n.getBoundingClientRect(); const c = card.el.getBoundingClientRect();
-    const oy = Math.min(a.bottom, c.bottom) - Math.max(a.top, c.top);
-    if (oy > 0.5 && Math.min(a.right, c.right) > Math.max(a.left, c.left)) fails.push(`notice covers the top card by ${Math.round(oy)}px`);
-  }
-  // 4. tap targets (the hub's own; a toast or notice is transient and its own component)
+  // 4. tap targets (the hub's own; a toast is transient and its own component)
   const minTap = 44;
   for (const btn of col.querySelectorAll('button')) {
-    if (!shown(btn) || btn.closest('[role="status"], .hm-under')) continue;
+    if (!shown(btn) || btn.closest('[role="status"]')) continue;
     let top = Infinity; let bottom = -Infinity;
     for (const el of [btn, ...btn.querySelectorAll('*')]) {
       if (el !== btn && getComputedStyle(el).position !== 'absolute') continue;
@@ -238,6 +279,7 @@ function measure() {
     }
   } else fails.push('no START button in the top card');
   return { fails, blocks: blocks.map((b) => { const r = b.el.getBoundingClientRect(); return `${b.name}:${Math.round(r.top)}-${Math.round(r.bottom)}`; }) };
+  }
 }
 const scrollTops = () => [document.scrollingElement, ...document.querySelectorAll('*')].filter((el) => el && el.scrollTop > 0).map((el) => `${el.className || el.tagName}=${el.scrollTop}`);
 
@@ -269,7 +311,7 @@ for (const st of STATES) {
     try {
       await (st.open || home)(page, w);
       await wait(page, 500);
-      res = await page.evaluate(measure);
+      res = await page.evaluate(measure, st.notice || null);
       const text = await page.evaluate(() => document.body.innerText);
       if (st.expect && !st.expect.test(text)) res.fails.push(`expected ${st.expect} on screen`);
       if (st.absent && st.absent.test(text)) res.fails.push(`not expected on screen: ${st.absent}`);
@@ -296,7 +338,7 @@ for (const st of STATES) {
     if (!ok) failures++;
     console.log(`${ok ? 'ok  ' : 'FAIL'} ${st.name} @${w}x${h}`);
     for (const f of res.fails) console.log(`       ✗ ${f}`);
-    report.push({ state: st.name, size: `${w}x${h}`, file, fails: res.fails, blocks: res.blocks });
+    report.push({ state: st.name, size: `${w}x${h}`, file, fails: res.fails, blocks: res.blocks, notice: res.notice });
     await ctx.close();
   }
 }

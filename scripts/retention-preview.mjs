@@ -462,8 +462,10 @@ const scrollTo = (sel) => async (page) => { await page.locator(sel).first().scro
 // state starts on the fixed clock.
 const HOME_CHECK = ['header[data-guide="home-level"]', '[data-guide="home-continue"]', '[role="status"]'];
 const HOME_APART = [['[role="status"]', '[data-guide="home-continue"]']];
-// The week streak's freeze notice sits under the header: clear of the header (its ? included) and of the card.
-const NOTICE_APART = [...HOME_APART, ['[role="status"]', 'header[data-guide="home-level"]'], ['[role="status"]', '[data-guide="help-icon"]']];
+// The 1UP and POWER notices (owner, 2026-12-01): a pop-up over the hub
+// (shared/HomeNoticeModal), its card whole on screen; the toast slot is empty under it.
+const NOTICE_CARD = '[data-home-notice-card]';
+const NOTICE_CHECK = ['header[data-guide="home-level"]', '[data-guide="home-continue"]', NOTICE_CARD];
 // POWER's line under the header: clear of the header, the notice and the card.
 const POWER_APART = [['[data-retention="power"]', 'header[data-guide="home-level"]'], ['[data-retention="power"]', '[role="status"]'], ['[data-retention="power"]', '[data-guide="home-continue"]']];
 // Today's Bout's samples: a fighter's last session (one 3-minute Fight Focus
@@ -587,15 +589,15 @@ const STATES = [
   },
   {
     name: 'f1-home-freeze-used',
-    note: 'Home, the week after a short one: the quiet 1UP-used notice under the header (the level, the week chip and the ? stay in view). Trained once in 9 days: POWER is draining, so its slim line shows too (its own notice waits: one a visit).',
+    note: 'Home, the week after a short one: the 1UP-saved pop-up over the dimmed hub (STREAK SAFE, the 1UP SAVED badge, one 1UP left). Trained once in 9 days: POWER is draining, so its slim line shows under it too (its own notice waits: one a visit).',
     seed: () => ({ tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 9, gapWeeks: [1], thisWeek: 0 }), 6100) }),
-    open: home, check: HOME_CHECK, apart: [...NOTICE_APART, ...POWER_APART], expect: /LV \d+[\s\S]*1UP\s*×1[\s\S]*POWER[\s\S]*A 1UP covered last week: your 9-week streak is safe\./, absent: /[Ff]reeze|❄/,
+    open: home, check: NOTICE_CHECK, inView: [NOTICE_CARD], apart: [...HOME_APART, ...POWER_APART], expect: /LV \d+[\s\S]*1UP\s*×1[\s\S]*POWER[\s\S]*A 1UP covered last week: your 9-week streak is safe\./, absent: /[Ff]reeze|❄/,
   },
   {
     name: 'f1-home-freeze-earned',
-    note: 'Home: a 1UP earned last week on a screen with no strip (shown once here, under the header). Last trained 5 days ago: the POWER line shows.',
+    note: 'Home: a 1UP earned last week on a screen with no strip (shown once here, as the pop-up over the dimmed hub, both 1UP slots filling). Last trained 5 days ago: the POWER line shows.',
     seed: () => ({ tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 4, thisWeek: 0 }), 3000) }),
-    open: home, check: HOME_CHECK, apart: [...NOTICE_APART, ...POWER_APART], expect: /LV \d+[\s\S]*1UP\s*×2[\s\S]*1UP earned: 4 weeks on target\. You hold 2\s+of\s+2\./, absent: /[Ff]reeze|❄/,
+    open: home, check: NOTICE_CHECK, inView: [NOTICE_CARD], apart: [...HOME_APART, ...POWER_APART], expect: /LV \d+[\s\S]*1UP\s*×2[\s\S]*1UP earned: 4 weeks on target\. You hold 2\s+of\s+2\./, absent: /[Ff]reeze|❄/,
   },
   {
     name: 'f1-home-header-long',
@@ -725,10 +727,10 @@ const STATES = [
   },
   {
     name: 'f4-home-power-low',
-    note: 'Home, last trained 19 days ago: POWER is low (36%, amber), and its one quiet notice under it, once per drain.',
+    note: 'Home, last trained 19 days ago: POWER is low (36%, amber), and its pop-up over the dimmed hub (WARNING, the cracked trophy, the POWER bar draining to 36%), once per drain.',
     seed: () => POWER_SEED(19)(),
-    open: home, check: [...HOME_CHECK, '[data-retention="power"]'], apart: [...NOTICE_APART, ...POWER_APART],
-    expect: /POWER\s*36%[\s\S]*Your\sPOWER\sis\srunning\slow\.\sOne\ssession\srevives\sit\.[\s\S]*TODAY'S BOUT/, absent: /RUSTY|1UP covered|\(36%\)/,
+    open: home, check: [...NOTICE_CHECK, '[data-retention="power"]'], inView: [NOTICE_CARD], apart: [...HOME_APART, ...POWER_APART],
+    expect: /POWER\s*36%[\s\S]*TODAY'S BOUT[\s\S]*Your\sPOWER\sis\srunning\slow\.\sOne\ssession\srevives\sit\./, absent: /RUSTY|1UP covered|\(36%\)/,
   },
   {
     name: 'f4-rusty-popup-male',

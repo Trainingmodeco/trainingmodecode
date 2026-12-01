@@ -743,6 +743,22 @@
     "size": 56038,
     "sha1": "a3c05bf460c456ef47d9c291bb433b7352551266"
   },
+  "static/home-popups/power-low.webp": {
+    "size": 64874,
+    "sha1": "09a9bfdc71586deab3bbeff1b18ff0e0d0313a32"
+  },
+  "static/home-popups/power-revive.webp": {
+    "size": 71960,
+    "sha1": "dfe5527d6d95e440b0cb55496d2557ccada1ee19"
+  },
+  "static/home-popups/up-earned.webp": {
+    "size": 64932,
+    "sha1": "d5fa6356cc883b095d74557ab1f5156192c7c20e"
+  },
+  "static/home-popups/up-saved.webp": {
+    "size": 63312,
+    "sha1": "99e3141bf16c6bd9ea1d80a8b96b035d4371a5b1"
+  },
   "static/hub/arcade-continue-bg.webp": {
     "size": 39156,
     "sha1": "732fc0beae761466a8a03ee90417c24f8d778da4"

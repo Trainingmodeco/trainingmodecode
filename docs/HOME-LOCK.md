@@ -8,8 +8,7 @@ Fit Mode and Fight Mode hubs. This is how it now works.
 Top to bottom, every block set apart by the same gap (`--hm-gap`: 20px on a
 screen 800px tall or more, 14px from 700px, 6 to 12px under that):
 
-1. The header (level, week chip, ?). A 1UP or POWER notice sits under it, or
-   over it at the last tight step.
+1. The header (level, week chip, ?).
 2. The top card (TODAY'S BOUT, or CONTINUE / RESUME), tighter: about 152px
    at 390x844 (9px padding, 22px title, no forced height). Its gold START is
    44px tall, about 148px wide, from the left, with +25 XP beside it.
@@ -46,7 +45,7 @@ screen 800px tall or more, 14px from 700px, 6 to 12px under that):
 
 Every tap on the hub is at least 44px high. If the hub does not fit (a short
 phone or a busy day), Home takes tighter steps, one at a time, only as many as
-it needs (`hm-l1`..`hm-l4`); it also takes one while the mode cards are
+it needs (`hm-l1`..`hm-l3`); it also takes one while the mode cards are
 thinner than 96px:
 
 - step 1: smaller gaps (10px at most); the Arcade banner 50px (NEW 66px,
@@ -55,15 +54,25 @@ thinner than 96px:
   most, the tabs 44px;
 - step 3: the Arcade banner 44px in every state (its lines closer), 4px
   gaps, the card's padding 5px; on cards under 84px the TAP TO GO tag gives
-  way to the name;
-- step 4: a 1UP or POWER notice sits over the header instead of pushing the
-  hub down (it never covers START).
+  way to the name.
 
 Any change to what is on the hub, or to the screen size, starts again from
-the roomiest look. If the content truly cannot fit after step 4 (a very large
+the roomiest look. If the content truly cannot fit after step 3 (a very large
 phone font), the column scrolls inside itself rather than hide anything.
 
 On a wide screen the hub stays a 440px phone column in the middle.
+
+## The 1UP and POWER notices: a pop-up over the hub (2026-12-01)
+
+The four Home notices (1UP earned, 1UP saved the streak, POWER low, revived)
+are no longer a toast in the hub: each opens as a pop-up in the middle of the
+screen, the hub dimmed and blurred behind it (`shared/HomeNoticeModal.jsx`,
+the "neon ticket": a tag, the owner's art from `public/static/home-popups/`,
+the same words as before, a 1UP or POWER meter and GOT IT). It is an overlay
+(a portal to `document.body`, 440px column, z-index 900 like the concept-drop
+poster), so it never changes the hub's layout or its tight steps. Still one a
+visit, a 1UP notice first; X, GOT IT and the dimmed area close it (each 44px
+or more). It waits while the guide, the RUSTY pop-up or an App pop-up is up.
 
 ## How to check it
 
@@ -71,13 +80,13 @@ Start the web dev server, then:
 
     CHROME_PATH=/opt/pw-browsers/chromium npm run preview:home-lock -- <photo folder> --base http://localhost:8081
 
-It opens 23 Home states (owner preview on and off: CONTINUE, paused, also
+It opens 24 Home states (owner preview on and off: CONTINUE, paused, also
 paused, before any drop, the NEW CAMPAIGN banner (SHOTO's first week, not
 started) and the same once a workout in it counts, the catch-up on
 2027-01-10 (SHOTO free, nothing featured, Ultra Ego 16 days out: the regular
 banner, no COMING SOON), COMING SOON on 2027-01-20 (Ultra Ego in 6 days),
-ghost, toast, reminder, TODAY'S BOUT fresh, repeat and done, 1UP and POWER
-notices, POWER draining and low, NEXT UP in the Arcade banner, RUSTY, and the
+ghost, toast, reminder, TODAY'S BOUT fresh, repeat and done, the 1UP pop-up,
+POWER draining, the POWER low and revive pop-ups, NEXT UP in the Arcade banner, RUSTY, and the
 fullest of all, with the next-up banner and with the NEW CAMPAIGN banner) at 320x568, 360x640, 360x696, 375x667,
 360x780, 390x844, 412x915, 430x932, 600x960 and 768x1024. For each it checks
 that nothing scrolls (also after a mouse wheel and a finger swipe), every
@@ -86,5 +95,10 @@ Access tiles) is whole, the Arcade banner is in the state expected and its
 lines are neither wrapped nor cut, there is no separate NEXT UP row, and above the BETA row and tab bar, no two
 blocks overlap, the tabs sit on the cards and a tap on each slanted side
 lands on its own card, every tap is at least 44px, and START is never
-covered. It saves a photo of each and exits with an error when anything
+covered. The hub is measured as it lies under a notice pop-up (the pop-up set
+aside for the hit tests). In the states that bring a notice (`notice:` in the
+state list) the pop-up must be open, of the kind expected, its card centred in
+the screen (within 2px across, and in the middle unless the screen is too
+short for it) and wholly inside it, and its X and GOT IT at least 44px; in
+every other state no pop-up may be open. It saves a photo of each and exits with an error when anything
 fails. `--only <regex>` and `--sizes 360x780,...` narrow it.
