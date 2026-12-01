@@ -1,4 +1,4 @@
-# Home hub: locked to one screen (2026-11-24, layout B3 2026-11-30)
+# Home hub: locked to one screen (2026-11-24, layout B3 2026-11-30, one Arcade banner 2026-12-01)
 
 The owner asked for the Home hub to fit the phone and never slide, like the
 Fit Mode and Fight Mode hubs. This is how it now works.
@@ -13,7 +13,8 @@ screen 800px tall or more, 14px from 700px, 6 to 12px under that):
 2. The top card (TODAY'S BOUT, or CONTINUE / RESUME), tighter: about 152px
    at 390x844 (9px padding, 22px title, no forced height). Its gold START is
    44px tall, about 148px wide, from the left, with +25 XP beside it.
-   The SURPRISE ME / ADJUST row is gone. "Also paused" and NEXT UP stay.
+   The SURPRISE ME / ADJUST row is gone. "Also paused" stays. The separate
+   NEXT UP row is gone too (2026-12-01): it lives in the Arcade banner.
 3. The mode picker (`shared/HomeModePicker.jsx`): the FIT MODE | FIGHT MODE
    tabs of the Fit and Fight pages (ModeTabs' classes, 50px tall) sitting on
    one art block cut by a slanted diagonal with a 16px gap. The picked side is
@@ -21,13 +22,25 @@ screen 800px tall or more, 14px from 700px, 6 to 12px under that):
    its tab runs into it. A tab only moves the highlight (kept on the phone,
    FIT by default); a card, either side, lights up for half a second and opens
    that mode. This is the block that gives height back.
-4. One Arcade banner, 56px: TRAINING ARCADE. While a concept drop is new and
-   untouched (its first 7 days, until a first workout in it counts:
-   `data/concepts` `newCampaignEntry`) it is the NEW CAMPAIGN banner instead:
-   74px, a pulsing orange edge and a slow sheen (none under reduced motion),
-   the drop's title and "Fit · Fight · Arcade · N of 3 done"; it opens the
-   drop. The drop has no card of its own on Home any more (the Fit and Fight
-   hubs keep theirs).
+4. One Arcade banner. Everything Arcade on Home lives in it (owner,
+   2026-12-01), in priority order (`data/concepts` `arcadeBannerState`):
+   - NEW CAMPAIGN while a concept drop is new and untouched (its first 7
+     days, until a first workout in it counts: `newCampaignEntry`): 74px, a
+     pulsing orange edge and a slow sheen (none under reduced motion), the
+     drop's title and "Fit · Fight · Arcade · N of 3 done"; it opens the drop.
+   - COMING SOON in the 14 days before the next drop starts: 64px, the same
+     shape, calm (a dim edge, no pulse, no sheen), "◆ COMING SOON", the drop's
+     title and "Starts Jan 26 · 6 days" ("Starts tomorrow · Jan 26" the day
+     before). It opens the Training Arcade (only the owner preview, who can
+     play an unreleased drop, gets the drop's own page).
+   - TRAINING ARCADE, 56px. With the path switch on and a next node the top
+     card does not already open (the old NEXT UP row's rule: not folded into
+     the card, not under a paused session), it carries a second line, "Next:
+     One Hundred · Stage 6 · The Standard Hundred" (cut with an ellipsis,
+     never wrapped), and a ▶, and opens that node (the saga's pop-up or the
+     camp's level card); else it opens the Training Arcade.
+   The drop has no card of its own on Home any more (the Fit and Fight hubs
+   keep theirs).
 5. Quick Access: QUICK MISSION, JUST TRAIN, COMBAT CONDITIONING, 48px, no
    heading.
 
@@ -36,14 +49,13 @@ phone or a busy day), Home takes tighter steps, one at a time, only as many as
 it needs (`hm-l1`..`hm-l4`); it also takes one while the mode cards are
 thinner than 96px:
 
-- step 1: smaller gaps (10px at most); the Arcade banner 50px (NEW 66px),
-  Quick Access 44px;
+- step 1: smaller gaps (10px at most); the Arcade banner 50px (NEW 66px,
+  COMING SOON 58px), Quick Access 44px;
 - step 2: the card at its tightest (title 20px, 7px padding), gaps 6px at
-  most, the tabs 44px, NEXT UP slimmer;
-- step 3: the Arcade banner 44px (NEW too, its lines closer), 4px gaps, the
-  card's padding 5px, NEXT UP on one line (its START word goes; the whole row
-  is still the tap); on cards under 84px the TAP TO GO tag gives way to the
-  name;
+  most, the tabs 44px;
+- step 3: the Arcade banner 44px in every state (its lines closer), 4px
+  gaps, the card's padding 5px; on cards under 84px the TAP TO GO tag gives
+  way to the name;
 - step 4: a 1UP or POWER notice sits over the header instead of pushing the
   hub down (it never covers START).
 
@@ -59,17 +71,19 @@ Start the web dev server, then:
 
     CHROME_PATH=/opt/pw-browsers/chromium npm run preview:home-lock -- <photo folder> --base http://localhost:8081
 
-It opens 21 Home states (owner preview on and off: CONTINUE, paused, also
+It opens 23 Home states (owner preview on and off: CONTINUE, paused, also
 paused, before any drop, the NEW CAMPAIGN banner (SHOTO's first week, not
-started) and the same once a workout in it counts, the catch-up in January
-2027 (SHOTO free, nothing featured: the regular banner), ghost, toast,
-reminder, TODAY'S BOUT fresh, repeat and done, 1UP and POWER notices, POWER
-draining and low, NEXT UP, RUSTY, and the fullest of all, with the regular
-and with the NEW CAMPAIGN banner) at 320x568, 360x640, 360x696, 375x667,
+started) and the same once a workout in it counts, the catch-up on
+2027-01-10 (SHOTO free, nothing featured, Ultra Ego 16 days out: the regular
+banner, no COMING SOON), COMING SOON on 2027-01-20 (Ultra Ego in 6 days),
+ghost, toast, reminder, TODAY'S BOUT fresh, repeat and done, 1UP and POWER
+notices, POWER draining and low, NEXT UP in the Arcade banner, RUSTY, and the
+fullest of all, with the next-up banner and with the NEW CAMPAIGN banner) at 320x568, 360x640, 360x696, 375x667,
 360x780, 390x844, 412x915, 430x932, 600x960 and 768x1024. For each it checks
 that nothing scrolls (also after a mouse wheel and a finger swipe), every
-block (header, top card, NEXT UP, the mode picker, the Arcade banner, the
-Quick Access tiles) is whole and above the BETA row and tab bar, no two
+block (header, top card, the mode picker, the Arcade banner, the Quick
+Access tiles) is whole, the Arcade banner is in the state expected and its
+lines are neither wrapped nor cut, there is no separate NEXT UP row, and above the BETA row and tab bar, no two
 blocks overlap, the tabs sit on the cards and a tap on each slanted side
 lands on its own card, every tap is at least 44px, and START is never
 covered. It saves a photo of each and exits with an error when anything

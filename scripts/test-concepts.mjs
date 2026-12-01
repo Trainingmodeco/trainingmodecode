@@ -52,6 +52,25 @@ check('Shoto still featured Nov 30, not from Dec 1', C.featuredEntry(at('2026-11
   check('new campaign: over after the first counted workout', C.newCampaignEntry(at('2026-10-24'), () => ({ ...none(), fitDone: 1 })) === null && C.newCampaignEntry(at('2026-10-24'), () => ({ ...none(), cleared: [0] })) === null);
   check('new campaign: none before a release or in the catch-up', C.newCampaignEntry(at('2026-10-20'), none) === null && C.newCampaignEntry(at('2027-01-10'), none) === null);
   check('new campaign: Ultra Ego 2027-01-27, not 2027-02-02', C.newCampaignEntry(at('2027-01-27'), none)?.concept.id === 'ultra-ego' && C.newCampaignEntry(at('2027-02-02'), none) === null);
+  // Home's one Arcade banner: NEW, then COMING SOON (next drop within 14 days), else TRAINING ARCADE.
+  const ue = C.entryFor('ultra-ego'); const fs = C.entryFor('flow-state');
+  const B = (iso, o = {}) => C.arcadeBannerState({ now: at(iso), ...o });
+  check('banner: NEW wins over everything', B('2026-10-24', { newEntry: sh, upcoming: ue }).kind === 'new' && B('2027-01-20', { newEntry: ue, upcoming: ue }).kind === 'new');
+  const soon = B('2027-01-20', { upcoming: ue });
+  check('banner: COMING SOON 6 days before Ultra Ego', soon.kind === 'soon' && soon.entry === ue && soon.days === 6 && soon.line === 'Starts Jan 26 · 6 days', JSON.stringify(soon));
+  check('banner: COMING SOON from 14 days out (Jan 12), not 15 or 16 (Jan 11, Jan 10)', B('2027-01-12', { upcoming: ue }).kind === 'soon' && B('2027-01-11', { upcoming: ue }).kind === 'arcade' && B('2027-01-10', { upcoming: ue }).kind === 'arcade');
+  check('banner: the day before says tomorrow', B('2027-01-25', { upcoming: ue }).line === 'Starts tomorrow · Jan 26');
+  check('banner: late on the day before is still 1 day', C.arcadeBannerState({ now: at('2027-01-25') + 11.9 * 3600e3, upcoming: ue }).days === 1);
+  check('banner: a drop already live is never COMING SOON', B('2027-01-26', { upcoming: ue }).kind === 'arcade');
+  check('banner: nothing upcoming → TRAINING ARCADE', B('2027-01-20').kind === 'arcade' && B('2026-12-01', { upcoming: ue }).kind === 'arcade');
+  check('banner: COMING SOON while another drop is still featured (Flow State, Mar 20)', B('2027-03-20', { upcoming: fs }).kind === 'soon');
+  check('banner: COMING SOON opens the Arcade, or the drop for the owner preview', soon.opens === 'arcade' && B('2027-01-20', { upcoming: ue, preview: true }).opens === 'concept');
+  // From the schedule and progress (preview off).
+  check('banner from the schedule: NEW Oct 24, regular Nov 19 and Dec 1, quiet Jan 10, COMING SOON Jan 20, NEW Jan 27',
+    C.arcadeBannerFor(at('2026-10-24'), false, none).kind === 'new' && C.arcadeBannerFor(at('2026-11-19'), false, none).kind === 'arcade'
+    && C.arcadeBannerFor(at('2026-12-01'), false, none).kind === 'arcade' && C.arcadeBannerFor(at('2027-01-10'), false, none).kind === 'arcade'
+    && C.arcadeBannerFor(at('2027-01-20'), false, none).entry?.concept.id === 'ultra-ego' && C.arcadeBannerFor(at('2027-01-27'), false, none).kind === 'new');
+  check('banner from the schedule: owner preview does not change the state', C.arcadeBannerFor(at('2027-01-10'), true, none).kind === 'arcade' && C.arcadeBannerFor(at('2027-01-20'), true, none).kind === 'soon');
 }
 // The hub card shows the blurb on one line beside "ENDS / START": longer than
 // about 40 characters it is cut mid-sentence with an ellipsis on a phone.

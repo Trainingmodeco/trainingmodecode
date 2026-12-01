@@ -17,9 +17,12 @@
 // Needs the dev server (CI=1 EXPO_NO_TELEMETRY=1 npx expo start --web --port 8081;
 // restart it after an edit) and Chrome (CHROME_PATH, or Playwright's "chrome").
 // Exits 1 when any state fails at any size. See docs/HOME-LOCK.md.
-// The blocks it knows: header, POWER line, also paused, top card, NEXT UP, the
-// mode picker (tabs + the two cards, .mc), the Arcade banner (regular, or NEW
-// CAMPAIGN while a drop is new) and the three Quick Access tiles.
+// The blocks it knows: header, POWER line, also paused, top card, the mode
+// picker (tabs + the two cards, .mc), the one Arcade banner (NEW CAMPAIGN while
+// a drop is new, COMING SOON in the 14 days before the next drop, else TRAINING
+// ARCADE, with the path's next-up line when there is one) and the three Quick
+// Access tiles. There is no separate NEXT UP row any more (2026-12-01): a
+// button[data-retention="next-up"] on Home fails the check.
 import fs from 'node:fs';
 import path from 'node:path';
 import { chromium } from 'playwright-core';
@@ -41,7 +44,8 @@ const iso = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate(
 const LIVE_DROP = new Date(2026, 10, 19, 10, 0, 0, 0); // a Thursday; SHOTO featured, past its first week (regular banner)
 const NO_DROP = new Date(2026, 9, 15, 10, 0, 0, 0); // a Thursday before the first drop
 const NEW_DROP = new Date(2026, 9, 27, 10, 0, 0, 0); // a Tuesday, SHOTO's 5th day: NEW CAMPAIGN while untouched
-const QUIET = new Date(2027, 0, 14, 10, 0, 0, 0); // a Thursday in the catch-up: SHOTO free, nothing featured
+const QUIET = new Date(2027, 0, 10, 10, 0, 0, 0); // a Sunday in the catch-up: SHOTO free, nothing featured, Ultra Ego 16 days out (no COMING SOON)
+const SOON = new Date(2027, 0, 20, 10, 0, 0, 0); // a Wednesday, nothing live but SHOTO's catch-up: Ultra Ego in 6 days (COMING SOON)
 
 function sample(NOW) {
   const NOW_MS = NOW.getTime();
@@ -96,7 +100,10 @@ const STATES = [
   // … and back to the regular banner once a workout in it has counted.
   { name: 'off-new-campaign-started', owner: false, at: NEW_DROP, seed: (s) => ({ ...s.base(s.QM), tm_concepts_v1: JSON.stringify({ shoto: { fitDone: 1, popupSeen: true, startedAt: new Date(s.NOW_MS - DAY).toISOString() } }) }), expect: /ARCADE/, absent: /NEW CAMPAIGN/ },
   // The catch-up (2027): SHOTO still free, nothing featured: the regular banner.
-  { name: 'off-quiet', owner: false, at: QUIET, seed: (s) => s.base(s.FF), expect: /TRAINING[\s\S]*ARCADE/, absent: /NEW CAMPAIGN|NEW DROP/ },
+  { name: 'off-quiet', owner: false, at: QUIET, seed: (s) => s.base(s.FF), expect: /TRAINING[\s\S]*ARCADE/, absent: /NEW CAMPAIGN|NEW DROP|COMING SOON/ },
+  // COMING SOON: Ultra Ego ("The Destroyer") starts Jan 26, six days after this clock (calmer than NEW, no glow).
+  { name: 'off-coming-soon', owner: false, at: SOON, seed: (s) => s.base(s.FF), expect: /COMING SOON[\s\S]*THE DESTROYER[\s\S]*Starts Jan 26 · 6 days/i, absent: /NEW CAMPAIGN|NEW DROP/, banner: 'soon' },
+  { name: 'on-coming-soon', at: SOON, seed: (s) => s.base(s.FF), expect: /COMING SOON[\s\S]*Starts Jan 26 · 6 days/i, absent: /NEW CAMPAIGN/, banner: 'soon' },
   { name: 'off-paused', owner: false, at: LIVE_DROP, seed: (s) => ({ ...s.base(s.FF), trainingModePausedSession: s.paused('timer') }) },
   { name: 'off-paused-alt', owner: false, at: LIVE_DROP, seed: (s) => ({ ...s.base(s.FF), trainingModePausedSession: s.paused('timer', 'qm_active') }), expect: /Also paused/i },
   { name: 'off-paused-alt-nodrop', owner: false, at: NO_DROP, seed: (s) => ({ ...s.base(s.FF), trainingModePausedSession: s.paused('timer', 'qm_active') }), expect: /Also paused/i },
@@ -109,11 +116,13 @@ const STATES = [
   { name: 'on-1up-notice', at: LIVE_DROP, seed: (s) => s.base(s.FF, s.history(4, 0), 3000), expect: /1UP earned/ },
   { name: 'on-power-draining', at: LIVE_DROP, seed: (s) => s.base({ ...s.FF, at: s.NOW_MS - 10 * DAY }, s.powerRows(10), 2650), expect: /POWER/ },
   { name: 'on-power-low', at: LIVE_DROP, seed: (s) => s.base({ ...s.FF, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), expect: /running\slow/ },
-  { name: 'on-next-up', at: LIVE_DROP, seed: (s) => ({ ...s.base(s.ARCADE), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held(s.repeat(s.today)) }), expect: /NEXT UP/ },
-  // The fullest the hub gets: POWER low with its notice, NEXT UP, a ghost, and
-  // (the second) the bigger NEW CAMPAIGN banner.
-  { name: 'on-fullest-new', at: NEW_DROP, seed: (s) => ({ ...s.base({ ...s.ARCADE, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held({ ...s.repeat(s.today), title: 'Fight Focus — 3 Round Starter' }), tm_ghost_challenge_v1: s.ghost(false) }), expect: /running\slow[\s\S]*NEXT UP[\s\S]*NEW CAMPAIGN/ },
-  { name: 'on-fullest', at: LIVE_DROP, seed: (s) => ({ ...s.base({ ...s.ARCADE, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held({ ...s.repeat(s.today), title: 'Fight Focus — 3 Round Starter' }), tm_ghost_challenge_v1: s.ghost(false) }), expect: /running\slow[\s\S]*NEXT UP/ },
+  // NEXT UP now rides in the Arcade banner: its second line, no row of its own.
+  { name: 'on-next-up', at: LIVE_DROP, seed: (s) => ({ ...s.base(s.ARCADE), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held(s.repeat(s.today)) }), expect: /TRAINING[\s\S]*ARCADE[\s\S]*Next: One Hundred · Stage 6 · The Standard Hundred/, absent: /NEXT UP ·/, banner: 'next' },
+  // The fullest the hub gets: POWER low with its notice, a ghost, and the
+  // Arcade banner with its next-up line, or (the first) the bigger NEW
+  // CAMPAIGN banner, which outranks the next-up line.
+  { name: 'on-fullest-new', at: NEW_DROP, seed: (s) => ({ ...s.base({ ...s.ARCADE, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held({ ...s.repeat(s.today), title: 'Fight Focus — 3 Round Starter' }), tm_ghost_challenge_v1: s.ghost(false) }), expect: /running\slow[\s\S]*NEW CAMPAIGN/, banner: 'new' },
+  { name: 'on-fullest', at: LIVE_DROP, seed: (s) => ({ ...s.base({ ...s.ARCADE, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held({ ...s.repeat(s.today), title: 'Fight Focus — 3 Round Starter' }), tm_ghost_challenge_v1: s.ghost(false) }), expect: /running\slow[\s\S]*Next: One Hundred/, banner: 'next' },
   { name: 'on-rusty', at: LIVE_DROP, seed: (s) => s.base({ ...s.FF, at: s.NOW_MS - 34 * DAY }, s.powerRows(34), 2650), open: async (page, w) => { await home(page, w); await rustyLater(page); }, expect: /RUSTY/ },
 ];
 
@@ -140,7 +149,7 @@ function measure() {
     ...pick('[data-retention="power"]', 'power line'),
     ...pick('[data-lock="alt"]', 'also paused'),
     ...pick('section[data-guide="home-continue"]', 'top card'),
-    ...pick('button[data-retention="next-up"]', 'next up'),
+    ...pick('button[data-retention="next-up"]', 'old NEXT UP row'),
     ...pick('.hm-picker', 'mode picker'),
     ...pick('[data-guide="home-arcade"]', 'arcade'),
     ...pick('.hm-quick-tile', 'quick tile'),
@@ -153,6 +162,24 @@ function measure() {
   }
   for (const must of ['header', 'top card', 'mode picker', 'arcade', 'quick tile#1', 'quick tile#2', 'quick tile#3']) {
     if (!blocks.some((b) => b.name === must)) fails.push(`missing block: ${must}`);
+  }
+  if (blocks.some((b) => b.name.startsWith('old NEXT UP row'))) fails.push('a separate NEXT UP row is on Home (it lives in the Arcade banner now)');
+  // 2a. the Arcade banner's text lines are whole: one line each, cut with an
+  // ellipsis, never wrapped or clipped by the banner.
+  const arc = col.querySelector('[data-guide="home-arcade"]');
+  if (arc && shown(arc)) {
+    const ar = arc.getBoundingClientRect();
+    for (const el of arc.querySelectorAll('span')) {
+      // Skip text that is not seen: an ancestor at opacity 0 (the hover-only STAGES line).
+      let hidden = false;
+      for (let a = el; a && a !== arc; a = a.parentElement) if (getComputedStyle(a).opacity === '0') { hidden = true; break; }
+      if (hidden || !shown(el) || el.children.length || !el.textContent.trim()) continue;
+      const r = el.getBoundingClientRect(); const lh = parseFloat(getComputedStyle(el).lineHeight) || parseFloat(getComputedStyle(el).fontSize) * 1.3;
+      if (r.top < ar.top - 0.5 || r.bottom > ar.bottom + 0.5) fails.push(`arcade banner: "${el.textContent.slice(0, 24)}" cut by the banner's edge (${Math.round(r.top - ar.top)}..${Math.round(r.bottom - ar.top)} of ${Math.round(ar.height)}px)`);
+      const cs = getComputedStyle(el);
+      const inner = r.height - ['paddingTop', 'paddingBottom', 'borderTopWidth', 'borderBottomWidth'].reduce((t, k) => t + (parseFloat(cs[k]) || 0), 0);
+      if (inner > lh * 1.6) fails.push(`arcade banner: "${el.textContent.slice(0, 24)}" wraps (${Math.round(inner)}px)`);
+    }
   }
   // 2b. the mode picker: two tabs, two cards, and a tap inside each slanted
   // side lands on its own card (the two buttons share one box; the art's clip
@@ -246,6 +273,10 @@ for (const st of STATES) {
       const text = await page.evaluate(() => document.body.innerText);
       if (st.expect && !st.expect.test(text)) res.fails.push(`expected ${st.expect} on screen`);
       if (st.absent && st.absent.test(text)) res.fails.push(`not expected on screen: ${st.absent}`);
+      if (st.banner) {
+        const kind = await page.evaluate(() => document.querySelector('[data-guide="home-arcade"]')?.getAttribute('data-arcade'));
+        if (kind !== st.banner) res.fails.push(`Arcade banner is "${kind}", expected "${st.banner}"`);
+      }
       // A wheel and a finger swipe must not move anything.
       await page.mouse.move(w / 2, h / 2); await page.mouse.wheel(0, 800); await wait(page, 300);
       const cdp = await ctx.newCDPSession(page);

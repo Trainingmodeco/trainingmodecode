@@ -21,7 +21,7 @@ import { startsAtYourPace } from './data/soloFromGenerated';
 import { primeSpeech, setVoiceGender } from './voiceCoach';
 import { getActiveChallenge, consumeGhostNudge, GHOST_CHANGE_EVENT } from './data/ghostChallenges';
 import HomeModePicker from './shared/HomeModePicker';
-import { newCampaignEntry, loadProgress as loadConceptProgress, status as conceptStatus } from './data/concepts';
+import { arcadeBannerFor, loadProgress as loadConceptProgress, status as conceptStatus } from './data/concepts';
 import { retentionOn } from './data/retentionFlags';
 import { loadWeekStreak, takeHomeNotice, markWeekMoments } from './data/weekStreakStore';
 import { noticeCopy, localIso } from './data/weekStreak';
@@ -30,9 +30,8 @@ import WeekChip from './retention/ui/WeekChip';
 import OneUpMark from './retention/ui/OneUpMark';
 import TodaysBoutCard from './retention/ui/TodaysBoutCard';
 import { SIDES, HOME } from './retention/ui/tokens';
-import NextUpRow from './retention/ui/NextUpRow';
 import { loadNextUp } from './data/pathNextUp';
-import { nextUpCopy, nextUpLine } from './data/pathStars';
+import { nextUpLine } from './data/pathStars';
 import { loadPower, takePowerNotice, markPowerMoments, dueRustyPopup } from './data/powerStore';
 import { powerNoticeCopy } from './data/power';
 import PowerLine from './retention/ui/PowerLine';
@@ -46,12 +45,19 @@ import RustyPopup from './retention/ui/RustyPopup';
 // for someone with no history. Under it, the two modes (the Joined Tabs
 // picker, shared/HomeModePicker), the Arcade banner, and three shortcuts.
 //
-// The Arcade banner has two states (owner, 2026-11-30): the regular TRAINING
-// ARCADE banner, and, while a concept drop is newly out and untouched (its
-// first 7 days, until a first workout in it counts: data/concepts
-// newCampaignEntry), a bigger glowing NEW CAMPAIGN banner that opens the drop.
+// Everything Arcade lives in the one Arcade banner (owner, 2026-12-01), in
+// priority order (data/concepts arcadeBannerState):
+//   - NEW CAMPAIGN: while a concept drop is newly out and untouched (its first
+//     7 days, until a first workout in it counts), bigger and glowing; it
+//     opens the drop;
+//   - COMING SOON: the next drop starts within 14 days ("Starts Jan 26 ·
+//     6 days"), calmer (no glow); it opens the Training Arcade (the drop's own
+//     page for the owner preview, the only one who can play it early);
+//   - TRAINING ARCADE: with the path's next-up line under it ("Next: One
+//     Hundred · Stage 6 · The Standard Hundred") when the saga or camp has a
+//     next node the top card does not already open; it then opens that node.
 // The drop has no card of its own on Home any more; the Fit and Fight hubs
-// keep theirs.
+// keep theirs. The separate NEXT UP row is gone.
 //
 // With the week streak switch on, that card (when nothing is paused) is
 // TODAY'S BOUT: the same pick, held for the day, with the daily bonus and a
@@ -128,8 +134,8 @@ const homeCSS = `
 .hm-quiet:hover, .hm-quiet:focus-visible { color: #FFFFFF !important; }
 .hm-tile { transition: border-color .2s, box-shadow .2s; }
 .hm-tile:hover, .hm-tile:focus-visible { border-color: #F2BE45 !important; box-shadow: 0 0 0 1px rgba(242,190,69,.3), 0 0 18px rgba(157,108,255,.4); }
-.hm-arcade, .hm-camp { transition: border-color .2s, box-shadow .2s; }
-.hm-arcade:hover, .hm-arcade:focus-visible, .hm-camp:hover, .hm-camp:focus-visible { border-color: #F2BE45 !important; box-shadow: 0 0 22px rgba(242,190,69,.35); outline: none; }
+.hm-arcade, .hm-camp, .hm-soon { transition: border-color .2s, box-shadow .2s; }
+.hm-arcade:hover, .hm-arcade:focus-visible, .hm-camp:hover, .hm-camp:focus-visible, .hm-soon:hover, .hm-soon:focus-visible { border-color: #F2BE45 !important; box-shadow: 0 0 22px rgba(242,190,69,.35); outline: none; }
 /* The Arcade banner rests dimmed — art and title alike — and wakes on hover,
    when the STAGES · BOSSES · XP line also appears. Same idea as the mode
    cards' silhouette → reveal. */
@@ -140,12 +146,17 @@ const homeCSS = `
 .hm-arcade:hover .hm-arcade-title, .hm-arcade:active .hm-arcade-title, .hm-arcade:focus-visible .hm-arcade-title { opacity: 1; }
 .hm-arcade:hover .hm-arcade-sub, .hm-arcade:active .hm-arcade-sub, .hm-arcade:focus-visible .hm-arcade-sub { max-height: 14px; opacity: 1; }
 @media (hover: none) { .hm-arcade .hm-arcade-title { opacity: .8; } }
+/* With a next-up line the banner is awake (it names something to do): full art, title and line. */
+.hm-arcade.hm-arc-next img { opacity: .8; filter: none; }
+.hm-arcade.hm-arc-next .hm-arcade-title { opacity: 1; }
 .hm-scan { position: absolute; inset: 0; pointer-events: none; background: repeating-linear-gradient(0deg, rgba(255,255,255,.035) 0 1px, transparent 1px 3px); }
 /* NEW CAMPAIGN: bigger, a pulsing orange edge and a slow sheen (still under reduced motion). */
 .hm-camp { border: 1.5px solid #ffb04a !important; animation: hm-glow 1.6s ease-in-out infinite; }
 .hm-camp .hm-sheen { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(105deg, transparent 35%, rgba(255,240,200,.28) 50%, transparent 65%); transform: translateX(-100%); animation: hm-sheen 2.8s ease-in-out infinite; }
 @keyframes hm-glow { 0%,100% { box-shadow: 0 0 0 1px rgba(255,176,74,.4), 0 0 14px rgba(255,138,58,.35) } 50% { box-shadow: 0 0 0 2px rgba(255,208,120,.9), 0 0 30px rgba(255,138,58,.75) } }
 @keyframes hm-sheen { 0%, 40% { transform: translateX(-100%) } 80%, 100% { transform: translateX(100%) } }
+/* COMING SOON: the NEW banner's shape, calm: a dim edge, no pulse, no sheen. */
+.hm-soon { border: 1px solid rgba(255,176,74,.4) !important; }
 @media (prefers-reduced-motion: reduce) { .hm-camp { animation: none; box-shadow: 0 0 0 1px rgba(255,176,74,.6), 0 0 18px rgba(255,138,58,.5); } .hm-camp .hm-sheen { animation: none; display: none; } }
 ${lockCSS('vh')}
 @supports (height: 100dvh) { ${lockCSS('dvh')} }
@@ -153,8 +164,7 @@ ${lockCSS('vh')}
   padding: var(--hm-top) 16px ${BOTTOM_LANE};
   --hm-gap: var(--hm-gap-base); --hm-tap: 44px;
   --hm-card-min: 0px; --hm-card-pt: 9px; --hm-card-pb: 9px; --hm-card-gap: 3px; --hm-title: 22px; --hm-go-h: 44px;
-  --hm-next-min: 48px; --hm-next-pad: 2px;
-  --hm-tabs-h: 50px; --hm-arc-h: 56px; --hm-camp-h: 74px; --hm-quick-h: 48px; }
+  --hm-tabs-h: 50px; --hm-arc-h: 56px; --hm-camp-h: 74px; --hm-soon-h: 64px; --hm-quick-h: 48px; }
 @media (min-height: 700px) { .hm-col { --hm-gap-base: 14px; } }
 @media (min-height: 800px) { .hm-col { --hm-gap-base: 20px; } }
 .hm-stack { flex: 1; min-height: 0; overflow-x: hidden; overflow-y: auto; display: flex; flex-direction: column; gap: var(--hm-gap); }
@@ -167,26 +177,25 @@ ${lockCSS('vh')}
 .hm-stack > .hm-picker { flex: 1 1 0; min-height: calc(var(--hm-tabs-h) + 44px); }
 .hm-arcade { height: var(--hm-arc-h); }
 .hm-camp { height: var(--hm-camp-h); }
+.hm-soon { height: var(--hm-soon-h); }
 .hm-arcade-big { font-size: 22px; }
 .hm-quick-grid { height: var(--hm-quick-h); margin-bottom: max(0px, calc(var(--hm-gap) - 6px)); display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
 .hm-under { display: flex; flex-direction: column; gap: var(--hm-gap); }
 /* Tighter steps, taken one at a time only while the hub still does not fit
    (HomeDashboard's fit check): */
 /* 1. Smaller gaps; the Arcade banner and Quick Access a little shorter. */
-.hm-l1 { --hm-gap: min(var(--hm-gap-base), 10px); --hm-arc-h: 50px; --hm-camp-h: 66px; --hm-quick-h: 44px; }
+.hm-l1 { --hm-gap: min(var(--hm-gap-base), 10px); --hm-arc-h: 50px; --hm-camp-h: 66px; --hm-soon-h: 58px; --hm-quick-h: 44px; }
 .hm-l1 .hm-arcade .hm-arcade-sub { display: none; }
-/* 2. The card at its tightest; the tabs and NEXT UP slimmer. */
+/* 2. The card at its tightest; the tabs slimmer. */
 .hm-l2 { --hm-card-pt: 7px; --hm-card-pb: 7px; --hm-card-gap: 2px; --hm-title: 20px; --hm-gap: min(var(--hm-gap-base), 6px); --hm-top: 6px;
-  --hm-tabs-h: 44px; --hm-next-min: 44px; }
-.hm-l2 .hm-next > span:first-of-type { width: 32px !important; height: 32px !important; }
-/* 3. The Arcade banner at its smallest, 4px gaps, the card's padding 5px; NEXT UP on one line (the whole row
-   is still its tap, so its START word goes, as the old step 3 did). */
-.hm-l3 { --hm-arc-h: 44px; --hm-camp-h: 44px; --hm-gap: min(var(--hm-gap-base), 4px); --hm-card-pt: 5px; --hm-card-pb: 5px; --hm-top: 4px; }
-.hm-l3 .hm-camp .hm-camp-title { font-size: 15px !important; }
-.hm-l3 .hm-camp .hm-camp-text { gap: 1px !important; }
-.hm-l3 .hm-camp .hm-camp-pill { padding: 2px 8px !important; }
-.hm-l3 .hm-next > span:last-child { display: none; }
-.hm-l3 .hm-next > span:nth-of-type(2) > span:last-child { -webkit-line-clamp: 1 !important; }
+  --hm-tabs-h: 44px; }
+/* 3. The Arcade banner at its smallest (any state, its lines closer), 4px gaps, the card's padding 5px. */
+.hm-l3 { --hm-arc-h: 44px; --hm-camp-h: 44px; --hm-soon-h: 44px; --hm-gap: min(var(--hm-gap-base), 4px); --hm-card-pt: 5px; --hm-card-pb: 5px; --hm-top: 4px; }
+.hm-l3 :is(.hm-camp, .hm-soon) .hm-camp-title { font-size: 15px !important; }
+.hm-l3 :is(.hm-camp, .hm-soon) .hm-camp-text { gap: 1px !important; }
+.hm-l3 :is(.hm-camp, .hm-soon) .hm-camp-pill { padding: 2px 8px !important; line-height: 1 !important; }
+.hm-l3 :is(.hm-camp, .hm-soon) .hm-camp-line { font-size: 10px !important; line-height: 1.15 !important; }
+.hm-l3 .hm-arc-next .hm-arc-lines { gap: 1px !important; }
 /* 4. A 1UP or POWER notice sits over the header (level, streak, ?) until it is
    closed, instead of pushing the hub down. It never covers the card: the
    card's title is what START will run. */
@@ -503,14 +512,24 @@ export default function HomeDashboard({
   // The fit check: while the column does not fit the screen, take the next
   // tighter step (homeCSS: hm-l1..hm-l4). What is on the hub, or the screen's
   // size, changing starts over from the roomiest look.
-  // The Arcade banner's NEW CAMPAIGN state: the featured drop in its first 7
-  // days, before a first workout in it counts (data/concepts newCampaignEntry).
-  const camp = useMemo(() => {
-    const e = newCampaignEntry(Math.max(dayAt, Date.now()));
-    return e ? { entry: e, done: conceptStatus(e.concept, loadConceptProgress(e.concept.id)).partsDone } : null;
+  // The Arcade banner's state (data/concepts arcadeBannerState): NEW CAMPAIGN
+  // (the featured drop in its first 7 days, before a first workout in it
+  // counts), COMING SOON (the next drop within 14 days), else TRAINING ARCADE.
+  const banner = useMemo(() => {
+    const st = arcadeBannerFor(Math.max(dayAt, Date.now()));
+    return st.kind === 'new' ? { ...st, done: conceptStatus(st.entry.concept, loadConceptProgress(st.entry.concept.id)).partsDone } : st;
   }, [dayAt, stats]); // eslint-disable-line react-hooks/exhaustive-deps
+  // NEXT UP on the path (switch on) rides in the regular Arcade banner: the
+  // saga's current node or the camp's current level, straight onto it. Not
+  // when the top card already opens that saga or camp (NEXT UP folded into
+  // it), nor under a paused session (the card above is the one thing to do).
+  // What is left: a concept stage's last run (Continue replays that stage's
+  // timer), and, under Today's Bout held from earlier in the day, a saga or
+  // the camp played since.
+  const arcNext = pathOn && nextUp && (b ? b.kind === 'last' : card.kind === 'last' && !card.next) ? nextUpLine(nextUp) : null;
+  const arcNextText = arcNext ? `Next: ${[nextUp.saga, ...arcNext.parts].filter(Boolean).join(' · ')}` : '';
 
-  const fitKey = [!!camp, !!underNotice, !!b, boutDone, !!pausedAlt, card.kind, !!card.next, !!nextUp, !!ghostCh, !!showPower, String(b?.title || card.title || '').length > 18].join();
+  const fitKey = [banner.kind, !!underNotice, !!b, boutDone, !!pausedAlt, card.kind, !!card.next, !!arcNext, !!ghostCh, !!showPower, String(b?.title || card.title || '').length > 18].join();
   const fitStart = useRef(fitKey);
   if (fitStart.current !== fitKey) { fitStart.current = fitKey; if (fit) setFit(0); }
   // Past the last step it still does not fit (a very large phone font):
@@ -664,55 +683,81 @@ export default function HomeDashboard({
 
         </div>
 
-        {/* NEXT UP on the path (switch on): straight onto the current node.
-            Folded into the Continue card when that card is the same saga or
-            camp; left out under a paused session (the card above is the one
-            thing to do). What is left: a concept stage's last run (Continue
-            replays that stage's timer), and, under Today's Bout held from
-            earlier in the day, a saga or the camp played since. */}
-        {pathOn && nextUp && (b ? b.kind === 'last' : card.kind === 'last' && !card.next) && (
-          <NextUpRow {...nextUpCopy(nextUp)} number={nextUp.number} boss={nextUp.boss} onGo={() => onNextUp?.(nextUp)} className="hm-next" style={{ minHeight: 'var(--hm-next-min)', paddingTop: 'var(--hm-next-pad)', paddingBottom: 'var(--hm-next-pad)' }}/>
-        )}
-
         {/* The two modes: FIT MODE | FIGHT MODE tabs joined to their art. */}
         <HomeModePicker onGo={(m) => (m === 'fight' ? onFightMode?.() : (onFitMode || onTrain)?.())}/>
 
-        {/* One Arcade banner: NEW CAMPAIGN while a drop is new and untouched. */}
-        {camp ? (
-          <button type="button" className="hm-camp" data-guide="home-arcade" onClick={() => onOpenConcept?.('fit')} aria-label={`New campaign: ${camp.entry.concept.title}. ${camp.done} of 3 done`} style={{
+        {/* One Arcade banner: NEW CAMPAIGN, COMING SOON, or TRAINING ARCADE (with NEXT UP). */}
+        {banner.kind === 'new' ? (
+          <button type="button" className="hm-camp" data-guide="home-arcade" data-arcade="new" onClick={() => onOpenConcept?.('fit')} aria-label={`New campaign: ${banner.entry.concept.title}. ${banner.done} of 3 done`} style={{
             position: 'relative', borderRadius: 14, overflow: 'hidden', padding: '0 14px', cursor: 'pointer', textAlign: 'left', color: '#fff',
             background: '#0b0718', display: 'flex', alignItems: 'center', gap: 12, width: '100%',
           }}>
-            <SafeImage src={camp.entry.concept.art.wide} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '60% 30%' }}/>
+            <SafeImage src={banner.entry.concept.art.wide} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '60% 30%' }}/>
             <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(10,0,22,.95) 0%, rgba(10,0,22,.7) 50%, rgba(10,0,22,.1) 100%)' }}/>
             <span className="hm-sheen"/>
             <span className="hm-camp-text" style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
               <span className="hm-camp-pill" style={{ alignSelf: 'flex-start', padding: '3px 8px', borderRadius: 99, background: '#ff8a3a', color: '#2a0034', font: "800 8.5px 'Orbitron',sans-serif", letterSpacing: '0.14em' }}>◆ NEW CAMPAIGN</span>
-              <span className="hm-camp-title" style={{ font: "900 22px/1 'Orbitron',sans-serif", letterSpacing: '0.04em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{camp.entry.concept.title}</span>
-              <span style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.06em', color: '#f3e6d0', textShadow: '0 1px 6px rgba(0,0,0,.9)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Fit · Fight · Arcade · {camp.done} of 3 done</span>
+              <span className="hm-camp-title" style={{ font: "900 22px/1 'Orbitron',sans-serif", letterSpacing: '0.04em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{banner.entry.concept.title}</span>
+              <span className="hm-camp-line" style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.06em', color: '#f3e6d0', textShadow: '0 1px 6px rgba(0,0,0,.9)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Fit · Fight · Arcade · {banner.done} of 3 done</span>
             </span>
             <span style={{ position: 'relative', flexShrink: 0, font: "900 10px 'Orbitron',sans-serif", letterSpacing: '0.14em', color: '#F2BE45', textShadow: '0 0 6px #000, 0 1px 3px #000' }}>PLAY ▶</span>
           </button>
+        ) : banner.kind === 'soon' ? (
+          <button type="button" className="hm-soon" data-guide="home-arcade" data-arcade="soon"
+            onClick={() => (banner.opens === 'concept' ? onOpenConcept?.('fit', banner.entry.concept.id) : onTrainingArcade?.())}
+            aria-label={`Coming soon: ${banner.entry.concept.title}. ${banner.line}`} style={{
+            position: 'relative', borderRadius: 14, overflow: 'hidden', padding: '0 14px', cursor: 'pointer', textAlign: 'left', color: '#fff',
+            background: '#0b0718', display: 'flex', alignItems: 'center', gap: 12, width: '100%',
+          }}>
+            <SafeImage src={banner.entry.concept.art.wide} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '60% 30%', opacity: 0.6, filter: 'saturate(.8)' }}/>
+            <span style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(10,0,22,.96) 0%, rgba(10,0,22,.78) 55%, rgba(10,0,22,.3) 100%)' }}/>
+            <span className="hm-camp-text" style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+              <span className="hm-camp-pill" style={{ alignSelf: 'flex-start', padding: '2px 8px', borderRadius: 99, border: '1px solid rgba(255,176,74,.6)', color: '#ffc58a', font: "800 8.5px 'Orbitron',sans-serif", letterSpacing: '0.14em' }}>◆ COMING SOON</span>
+              <span className="hm-camp-title" style={{ font: "900 18px/1 'Orbitron',sans-serif", letterSpacing: '0.04em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{banner.entry.concept.title}</span>
+              <span className="hm-camp-line" style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.06em', color: '#e6dccb', textShadow: '0 1px 6px rgba(0,0,0,.9)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{banner.line}</span>
+            </span>
+            <ChevronRight size={20} color="#F2BE45" style={{ position: 'relative', flexShrink: 0, opacity: 0.8 }}/>
+          </button>
         ) : (
-          <button type="button" className="hm-arcade" data-guide="home-arcade" onClick={() => onTrainingArcade?.()} title="Training Arcade" style={{
+          <button type="button" className={`hm-arcade${arcNext ? ' hm-arc-next' : ''}`} data-guide="home-arcade" data-arcade={arcNext ? 'next' : 'arcade'}
+            onClick={() => (arcNext ? onNextUp?.(nextUp) : onTrainingArcade?.())}
+            title="Training Arcade" aria-label={arcNext ? `Training Arcade. ${arcNext.label}` : 'Training Arcade'} style={{
             position: 'relative', borderRadius: 14, overflow: 'hidden', padding: '0 14px', cursor: 'pointer', textAlign: 'left',
             border: '1px solid rgba(242,190,69,0.35)', background: '#0B0718', display: 'flex', alignItems: 'center', gap: 12, width: '100%',
           }}>
             <SafeImage src="/static/revamp/arcade-banner.webp" alt="" style={{ position: 'absolute', top: 0, right: 0, height: '100%', width: 'auto', maxWidth: 'none' }}/>
-            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, #0B0718 0%, rgba(11,7,24,.95) 38%, rgba(11,7,24,.55) 58%, rgba(11,7,24,0) 72%)' }}/>
+            <div style={{ position: 'absolute', inset: 0, background: arcNext
+              ? 'linear-gradient(90deg, #0B0718 0%, rgba(11,7,24,.95) 55%, rgba(11,7,24,.6) 78%, rgba(11,7,24,.25) 100%)'
+              : 'linear-gradient(90deg, #0B0718 0%, rgba(11,7,24,.95) 38%, rgba(11,7,24,.55) 58%, rgba(11,7,24,0) 72%)' }}/>
             <div className="hm-scan"/>
-            <span style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
-              <span className="hm-arcade-title" style={{ font: "700 9px 'Orbitron',sans-serif", letterSpacing: '0.42em', color: '#5FE3FF', textShadow: '0 0 8px rgba(95,227,255,.6)' }}>TRAINING</span>
-              <span className="hm-arcade-title" style={{
-                fontStyle: 'italic', fontWeight: 900, fontFamily: "'Orbitron',sans-serif", lineHeight: 1, letterSpacing: '0.04em',
-                background: 'linear-gradient(180deg, #FFF6C8 0%, #FDE047 45%, #E0A21C 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
-                filter: 'drop-shadow(0 0 10px rgba(253,224,71,.35)) drop-shadow(2px 2px 0 #4C1D95)',
-              }} data-big="1"><span className="hm-arcade-big">ARCADE</span></span>
-              <span className="hm-arcade-sub" style={{ display: 'flex', alignItems: 'center', gap: 6, font: "700 9px 'Chakra Petch',sans-serif", letterSpacing: '0.18em', color: '#E6E2F5' }}>
-                STAGES<span style={{ color: '#5FE3FF' }}>◆</span>BOSSES<span style={{ color: '#5FE3FF' }}>◆</span>XP
+            {arcNext ? (
+              <span className="hm-arc-lines" style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <span style={{ display: 'flex', alignItems: 'baseline', gap: 8, minWidth: 0 }}>
+                  <span className="hm-arcade-title" style={{ font: "700 9px 'Orbitron',sans-serif", letterSpacing: '0.42em', color: '#5FE3FF', textShadow: '0 0 8px rgba(95,227,255,.6)', flexShrink: 0 }}>TRAINING</span>
+                  <span className="hm-arcade-title" style={{
+                    fontStyle: 'italic', fontWeight: 900, fontFamily: "'Orbitron',sans-serif", fontSize: 17, lineHeight: 1, letterSpacing: '0.04em', flexShrink: 0,
+                    background: 'linear-gradient(180deg, #FFF6C8 0%, #FDE047 45%, #E0A21C 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
+                    filter: 'drop-shadow(0 0 8px rgba(253,224,71,.3)) drop-shadow(1px 1px 0 #4C1D95)',
+                  }}>ARCADE</span>
+                </span>
+                <span data-arcade-next="1" style={{ font: "600 12px/1.2 'Chakra Petch',sans-serif", color: '#F2EEFF', textShadow: '0 1px 6px rgba(0,0,0,.9)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{arcNextText}</span>
               </span>
-            </span>
-            <ChevronRight size={22} color="#F2BE45" style={{ position: 'relative', flexShrink: 0 }}/>
+            ) : (
+              <span style={{ position: 'relative', flex: 1, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                <span className="hm-arcade-title" style={{ font: "700 9px 'Orbitron',sans-serif", letterSpacing: '0.42em', color: '#5FE3FF', textShadow: '0 0 8px rgba(95,227,255,.6)' }}>TRAINING</span>
+                <span className="hm-arcade-title" style={{
+                  fontStyle: 'italic', fontWeight: 900, fontFamily: "'Orbitron',sans-serif", lineHeight: 1, letterSpacing: '0.04em',
+                  background: 'linear-gradient(180deg, #FFF6C8 0%, #FDE047 45%, #E0A21C 100%)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
+                  filter: 'drop-shadow(0 0 10px rgba(253,224,71,.35)) drop-shadow(2px 2px 0 #4C1D95)',
+                }} data-big="1"><span className="hm-arcade-big">ARCADE</span></span>
+                <span className="hm-arcade-sub" style={{ display: 'flex', alignItems: 'center', gap: 6, font: "700 9px 'Chakra Petch',sans-serif", letterSpacing: '0.18em', color: '#E6E2F5' }}>
+                  STAGES<span style={{ color: '#5FE3FF' }}>◆</span>BOSSES<span style={{ color: '#5FE3FF' }}>◆</span>XP
+                </span>
+              </span>
+            )}
+            {arcNext
+              ? <span style={{ position: 'relative', flexShrink: 0, font: "900 14px 'Orbitron',sans-serif", color: '#F2BE45', textShadow: '0 0 6px #000, 0 1px 3px #000' }}>▶</span>
+              : <ChevronRight size={22} color="#F2BE45" style={{ position: 'relative', flexShrink: 0 }}/>}
           </button>
         )}
 

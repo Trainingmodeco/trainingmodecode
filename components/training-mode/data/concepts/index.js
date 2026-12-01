@@ -109,6 +109,45 @@ export function entryFor(id) {
   return CONCEPT_SCHEDULE.find(e => e.concept.id === id) || null;
 }
 
+// Home's one Arcade banner (owner, 2026-12-01: "anything related to training
+// arcade goes into the Arcade banner"), in priority order:
+//   'new'    NEW CAMPAIGN: the drop newCampaignEntry gives (first 7 days, untouched);
+//   'soon'   COMING SOON: the next scheduled drop starts within
+//            COMING_SOON_DAYS calendar days ("Starts Jan 26 · 6 days");
+//   'arcade' TRAINING ARCADE (with the path's next-up line when there is one).
+// COMING SOON opens the drop's own page only for the owner preview (only the
+// owner can play an unreleased drop: canPlay); for everyone else it opens the
+// Training Arcade. Pure: the caller passes the entries.
+export const COMING_SOON_DAYS = 14;
+const startOfDay = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
+export function daysUntilStart(entry, now = Date.now()) {
+  return Math.round((dayStart(entry.start) - startOfDay(now)) / (24 * 3600 * 1000));
+}
+export function fmtStart(entry) {
+  const [y, m, d] = entry.start.split('-').map(Number);
+  return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+}
+export function arcadeBannerState({ now = Date.now(), preview = false, newEntry = null, upcoming = null } = {}) {
+  if (newEntry) return { kind: 'new', entry: newEntry };
+  if (upcoming && windowState(upcoming, now) === 'upcoming') {
+    const days = daysUntilStart(upcoming, now);
+    if (days >= 0 && days <= COMING_SOON_DAYS) {
+      const date = fmtStart(upcoming);
+      const line = days <= 0 ? 'Starts today' : days === 1 ? `Starts tomorrow · ${date}` : `Starts ${date} · ${days} days`;
+      return { kind: 'soon', entry: upcoming, days, line, opens: preview ? 'concept' : 'arcade' };
+    }
+  }
+  return { kind: 'arcade' };
+}
+// The same, read from the schedule and the saved progress.
+export function arcadeBannerFor(now = Date.now(), preview = ownerPreview(), progressOf = loadProgress) {
+  return arcadeBannerState({
+    now, preview,
+    newEntry: newCampaignEntry(now, progressOf),
+    upcoming: CONCEPT_SCHEDULE.find(e => windowState(e, now) === 'upcoming') || null,
+  });
+}
+
 // ── progress ────────────────────────────────────────────────────────────────
 function loadAll() {
   try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch { return {}; }

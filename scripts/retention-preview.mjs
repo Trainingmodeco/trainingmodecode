@@ -165,19 +165,34 @@ const CAMP_SEED = () => ({
   tm_camp_progress: '5', tm_camp_sessions: JSON.stringify({ 4: { s1: true, s2: true }, 5: { s1: true } }),
   tm_last_session_v1: JSON.stringify({ kind: 'camp', cfg: { level: 5, difficulty: 'normal', format: 'single', archetypeName: 'Pressure Fighter' }, disc: 'Boxing', at: NOW_MS - DAY }),
 });
-// The saga or the camp of the last session, on its path: Home's ADJUST (with
-// NEXT UP folded into the Continue card, CONTINUE opens the current node).
-async function continueLast(page, w) {
-  await home(page, w);
-  await page.getByRole('button', { name: /^ADJUST$/ }).first().click({ timeout: 4000 });
-  await wait(page, 2200);
+// NEXT UP: the top card it folded into (or the Arcade banner's next-up line),
+// opening the saga or the camp on its current node.
+const NEXT_UP_TAP = '[data-retention="next-up"] button.hm-go, [data-retention="next-up"] button.rt-go, [data-guide="home-arcade"][data-arcade="next"]';
+async function tapNextUp(page) {
+  await page.locator(NEXT_UP_TAP).first().click({ timeout: 4000 });
 }
-// NEXT UP: the Continue card it folded into (or its own row), opening the
-// saga or the camp on its current node.
 async function nextUp(page, w) {
   await home(page, w);
-  await page.locator('[data-retention="next-up"] button.hm-go, button[data-retention="next-up"]').first().click({ timeout: 4000 });
+  await tapNextUp(page);
   await wait(page, 2400);
+}
+// The saga or the camp of the last session, on its path with nothing open:
+// Home has no ADJUST any more (layout B3), so NEXT UP opens it, and the
+// current node's pop-up (saga) or level card (camp) is closed the way a tap
+// outside it closes it.
+async function closePathFocus(page) {
+  await page.evaluate(() => {
+    const modal = document.querySelector('.stage-modal');
+    if (modal?.previousElementSibling) { modal.previousElementSibling.click(); return; }
+    document.querySelector('[data-retention="camp-card"]')?.parentElement?.click();
+  });
+  await wait(page, 700);
+}
+async function continueLast(page, w) {
+  await home(page, w);
+  await tapNextUp(page);
+  await wait(page, 2200);
+  await closePathFocus(page);
 }
 // A cleared camp level's replay sheet → REPLAY → the level's own card.
 const openCampReplayCard = (level) => async (page, w) => {
@@ -347,12 +362,13 @@ async function replayCampLevel(page, w, level) {
   await wait(page, 3000);
 }
 // The camp opened from Home after a long break: the RUSTY pop-up (POWER) is
-// put off with LATER first, then ADJUST opens the camp.
+// put off with LATER first, then NEXT UP opens the camp (its level card closed).
 async function campAfterBreak(page, w) {
   await home(page, w);
   if (await page.locator('[data-retention="rusty-card"]').count()) await rustyLater(page);
-  await page.getByRole('button', { name: /^ADJUST$/ }).first().click({ timeout: 4000 });
+  await tapNextUp(page);
   await wait(page, 2200);
+  await closePathFocus(page);
 }
 // A camp athlete away `daysAgo` days, whose health check was taken 200 days
 // ago (anyYes: flagged a yes).
