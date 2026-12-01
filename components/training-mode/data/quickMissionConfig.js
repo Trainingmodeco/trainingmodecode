@@ -113,6 +113,24 @@ export function loadQuickMissionKeys() {
     return cleanKeys(raw ? JSON.parse(raw) : null);
   } catch { return cleanKeys(null); }
 }
+// The Fit hub's START opens the Quick Mission page on the mission its card
+// shows (App goQuickMissionSetup entry.review): its minutes, focus and gear
+// lead the page's own for that visit (nothing is saved until a choice is
+// made there), and its level is the visit's pick.
+export function keysForReview(keys, cfg) {
+  if (!cfg || typeof cfg !== 'object') return keys;
+  const f = String(cfg.focus || '').toUpperCase();
+  return {
+    ...keys,
+    duration: snapQuickMissionTime(cfg.duration) ?? keys.duration,
+    focus: QM_FOCI.includes(f) ? f : keys.focus,
+    workoutType: QM_TYPES.includes(cfg.workoutType) ? cfg.workoutType : keys.workoutType,
+  };
+}
+export function levelForReview(cfg) {
+  const d = String(cfg?.difficulty || '').toUpperCase();
+  return QM_INTENSITY.includes(d) ? d : null;
+}
 export function saveQuickMissionKeys(keys) {
   const next = cleanKeys(keys);
   try { localStorage.setItem(QM_KEYS_KEY, JSON.stringify(next)); } catch { /* storage full or blocked */ }

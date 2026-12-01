@@ -11,7 +11,7 @@ import QuickMissionAdjustSheet from './QuickMissionAdjustSheet';
 import { Folder, ChevronDown, ChevronUp, ChevronLeft, ChevronRight } from 'lucide-react';
 import {
   QM_FOCI, QM_INTENSITY, QM_TYPES, QM_LEVEL_WORD, QM_TIME_MIN, QM_TIME_MAX, QM_TIME_STEP, QM_TIME_TICKS,
-  quickMissionConfig, loadQuickMissionKeys, saveQuickMissionKeys,
+  quickMissionConfig, loadQuickMissionKeys, saveQuickMissionKeys, keysForReview, levelForReview,
 } from './data/quickMissionConfig';
 import { generateQuickMission, estimateQuickMissionSeconds, quickMissionDose, seededRng, quickMissionSeed } from './fit-mode/quickMissionGenerator';
 import { loadStats } from './data/userStats';
@@ -427,10 +427,11 @@ export default function QuickMissionSetup({ entry, onBack, onHome, onFightMode, 
   // visit. LEVEL is the athlete's own on every visit (their Fit progress, so it
   // keeps tracking them); a pick in ADJUST or a SURPRISE roll lasts for this
   // visit only and is never saved.
-  const [keys, setKeys] = useState(() => loadQuickMissionKeys());
+  // The Fit hub's START (entry.review) opens the page on the hub card's mission for this visit.
+  const [keys, setKeys] = useState(() => keysForReview(loadQuickMissionKeys(), entry?.review));
   const { workoutType, duration: savedDuration, focus } = keys;
   const start = useState(() => athleteTier(loadStats(), 'fit'))[0];
-  const [picked, setPicked] = useState(null);
+  const [picked, setPicked] = useState(() => levelForReview(entry?.review));
   const difficulty = picked ?? start;
   // The minutes under the knob while it is held (null otherwise): the card is
   // built for them live, and only the end of the gesture saves them.

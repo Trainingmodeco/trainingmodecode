@@ -830,6 +830,14 @@ export default function App() {
     // starting filter and level (Build Workout's MAX OUT); nothing of it is saved. A click event handed in by a button is not an entry.
     goQuickMissionSetup: (entry) => {
       const str = (v) => (typeof v === 'string' ? v : undefined);
+      // The Fit hub's START (entry.review): the page opens on the mission the hub's card shows, to look over before a second START.
+      const num = (v) => (typeof v === 'number' && Number.isFinite(v) ? v : undefined);
+      if (entry && entry.review && typeof entry.review === 'object') {
+        const r = entry.review;
+        setQmEntry({ review: { duration: num(r.duration), focus: str(r.focus), difficulty: str(r.difficulty), workoutType: str(r.workoutType) } });
+        setScreen('qm_setup');
+        return;
+      }
       setQmEntry(entry && entry.openLibrary === true ? { openLibrary: true, loadout: str(entry.loadout), theme: str(entry.theme), level: str(entry.level) }
         // The workout card (switch fitCard): YOUR WORKOUTS on Progress puts a kept run back on
         // the card; the card's results' NEW CHALLENGE opens it on a new deal.

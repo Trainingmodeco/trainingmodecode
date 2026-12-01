@@ -97,6 +97,20 @@ const tapSide = async (pg, label) => {
 };
 const fit = async () => { await home(); await tapSide(page, 'FIT MODE'); await S(1200); };
 const fight = async () => { await home(); await tapSide(page, 'FIGHT MODE'); await S(1200); };
+// The Fit hub's START opens the Quick Mission review (the owner's layout C,
+// 2026-12-01); the review's own START begins the run.
+// The Quick Mission page as a page of choices (GEAR, TIME, the level, the run
+// switch, all remembered): Home's QUICK MISSION tile opens it on the saved
+// choices. (The Fit hub's START opens it on the hub card's mission instead.)
+const qmPage = async (pg = page) => {
+  await pg.locator('[data-guide="nav-tabs"] button').first().click({ timeout: 4000 }); await pg.waitForTimeout(1500);
+  await pg.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1200 }).catch(() => {});
+  await pg.locator('[data-guide="home-quick"] button').first().click({ timeout: 4000 }); await pg.waitForTimeout(1200);
+};
+const hubStart = async () => {
+  await page.locator('[data-guide="fit-today"] button.fm-go').click({ timeout: 4000 }); await S(1200);
+  await btn(/^START$/).click({ timeout: 4000 });
+};
 // The owner's preview flag (Strike Lab): concept drops, Coach's Tapes and
 // Quick Mission v2 show only with it on. boot() closed the concept pop-up
 // (which marks it seen), so the drop's progress is reset to bring it back.
@@ -126,7 +140,7 @@ await check('quick mission start', async () => { await fit(); await page.locator
 // with its bottom chopped off and the Cardio row was cut under the tab bar, so
 // the stack has to FIT, not scroll: every block above the tab bar, none on top
 // of another, the title whole. Boots once; the next checks only resize.
-// Quick Mission is the top card now (its page opens from ADJUST, fit-quick), so it is not a block of its own.
+// Quick Mission is the top card now (its START, fit-quick, opens its page), so it is not a block of its own.
 const FIT_BLOCKS = ['fit-today', 'fit-concept', 'fit-builder', 'fit-programs', 'fit-tapes', 'fit-cardio'];
 // atYourPace: the saved AT YOUR PACE choice puts "· At your pace" on the card's
 // line, so the day uses the Quick Mission pick (no earlier session, which would
@@ -231,13 +245,8 @@ await check('fit hub guide ends on the concept step, and GOT IT closes it', asyn
   await btn(/^GOT IT/).click({ timeout: 3000 }); await S(500);
   if (await page.locator('[aria-label="Close guide"]').count()) throw new Error('GOT IT did not close the guide');
 }, /Quick Mission/i);
-// (Runs last on the Fit hub: tapping SURPRISE ME swaps the long title for a short one.)
-// Every tap on the hub is a real 44px one. SURPRISE ME and ADJUST are 44px
-// buttons that overlap the card above and the spacer below, so the browser's own
-// hit test has to hand every point of them to the button (down to 40px of the
-// 44: the last few px belong to the card below, whose own edge starts there);
-// the three header controls are 44px taps too (four points 16px / 20px off each
-// one's centre).
+// Every tap on the hub is a real 44px one: the three header controls (four
+// points 16px / 20px off each one's centre) and the card's START.
 const hitsFor = (selector, pointsFor) => page.evaluate(({ selector, pointsFor }) => {
   const b = [...document.querySelectorAll(selector)][0];
   if (!b) return 'missing';
@@ -247,24 +256,20 @@ const hitsFor = (selector, pointsFor) => page.evaluate(({ selector, pointsFor })
     : [[-16, -20], [16, -20], [-16, 20], [16, 20]].map(([dx, dy]) => [vis.left + vis.width / 2 + dx, vis.top + vis.height / 2 + dy]);
   return pts.map(([x, y]) => { const e = document.elementFromPoint(x, y); return e && b.contains(e) ? 1 : 0; }).join('');
 }, { selector, pointsFor });
-await check('fit hub taps: SURPRISE ME, ADJUST and the header buttons reach 44px', async () => {
+await check('fit hub taps: START and the header buttons reach 44px, and there is no SURPRISE ME / ADJUST row', async () => {
   try {
   await resizeTo(412, 811);
-  for (const [name, sel] of [['SURPRISE ME', 'button.fm-quiet:nth-of-type(1)'], ['ADJUST', 'button.fm-quiet:nth-of-type(2)']]) {
-    const hit = await hitsFor(sel, 'column');
-    if (hit !== '111111') throw new Error(`${name} only answers some of its 44px (top to bottom: ${hit})`);
-  }
+  const hit = await hitsFor('[data-guide="fit-today"] button.fm-go', 'column');
+  if (hit !== '111111') throw new Error(`START only answers some of its 44px (top to bottom: ${hit})`);
   for (const [name, sel] of [['Back', 'button[aria-label="Back"]'], ['help', '[data-guide="help-icon"]'], ['Home', 'button[aria-label="Home"]']]) {
     const hit = await hitsFor(sel, 'corners');
     if (hit !== '1111') throw new Error(`the ${name} button is under 44px to tap (${hit})`);
   }
-  // A tap 4px inside the top edge of SURPRISE ME, the part the card used to cover.
-  const before = await page.evaluate(() => document.querySelector('[data-guide="fit-today"] h1').textContent);
-  const at = await page.evaluate(() => { const r = document.querySelector('button.fm-quiet').getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + 4 }; });
-  await page.mouse.click(at.x, at.y); await S(500);
-  if (await page.evaluate(() => document.querySelector('[data-guide="fit-today"] h1').textContent) === before) throw new Error('a tap 4px inside the top of SURPRISE ME did nothing');
+  const t = await page.evaluate(() => document.querySelector('[data-guide="fit-today"]').parentElement.innerText);
+  if (/SURPRISE ME|ADJUST/.test(t)) throw new Error('the hub still shows SURPRISE ME or ADJUST');
+  if (!/Today.s workout, built for you in seconds\./.test(t)) throw new Error('the card has no purpose line');
   } finally { await resizeTo(390, 844); }
-}, /Surprise Mission/);
+}, /Quick Mission/i);
 
 // The Fight hub on its fullest day (owner preview: Coach's Tapes row plus the
 // drop card). Same rule as the Fit hub: it sizes to the phone, so nothing sits
@@ -371,7 +376,8 @@ const overMidnight = async (mode, rerender, lastTitle) => {
   } finally { await ctx2.close(); }
 };
 await check('fit hub: a drop ending while it is open leaves no card and a guide that ends on Cardio', async () => {
-  await overMidnight('fit', (p2) => p2.locator('button.fm-quiet').first().click(), 'CARDIO');
+  // Opening and closing the guide re-renders the hub (it has no SURPRISE ME to tap any more).
+  await overMidnight('fit', async (p2) => { await p2.locator('[data-guide="help-icon"]').click(); await p2.waitForTimeout(400); await p2.locator('[aria-label="Close guide"]').click(); }, 'CARDIO');
 }, /FIGHT MODE|FIT MODE/);
 await check('fight hub: a drop ending while it is open leaves no card and a guide that ends on Combat Conditioning', async () => {
   await overMidnight('fight', (p2) => p2.locator('[aria-label="Discipline"] [role="tab"]').nth(1).click(), 'COMBAT CONDITIONING');
@@ -382,7 +388,7 @@ await check('fight hub: a drop ending while it is open leaves no card and a guid
 // the owner turns v2 on for everyone.
 const V2_PUBLIC = /QM_V2_FOR_EVERYONE\s*=\s*true/.test(
   fs.readFileSync(path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'components', 'training-mode', 'data', 'qmV2.js'), 'utf8'));
-const quick = async () => { await fit(); await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200); };
+const quick = async () => { await fit(); await qmPage(); };
 // Every owner check starts clean: preview() boots with wiped storage.
 // The preview turns the workout card on (switch fitCard); these checks are
 // about the Mission Library page, so they hold the card off (tm_preview_off).
@@ -391,7 +397,7 @@ const ownerQuick = async () => {
   await page.evaluate(() => localStorage.setItem('tm_preview_off', 'fitCard'));
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {});
   await tapSide(page, 'FIT MODE'); await S(1200);
-  await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
+  await qmPage();
 };
 // The MISSION LIBRARY sheet (MissionLibrarySheet). Its rows are role="radio"
 // named by the title, plus a YOUR PACE ONLY or PRO pill, so the patterns are anchored
@@ -553,7 +559,7 @@ await check('quick mission: GUIDED is the default, and the choice is remembered,
   if (await modeKey('GUIDED').getAttribute('aria-checked') !== 'true' || await modeHelp() !== GUIDED_LINE) throw new Error('GUIDED in ADJUST did not reach the page');
   await modeKey('AT YOUR PACE').click({ timeout: 4000 }); await S(300);
   await page.locator('button[aria-label="Back"]').click({ timeout: 3000 }); await S(800);
-  await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
+  await qmPage();
   if (await modeKey('AT YOUR PACE').getAttribute('aria-checked') !== 'true' || await modeHelp() !== PACE_LINE) throw new Error('AT YOUR PACE did not come back on the next visit');
 }, /AT YOUR PACE/);
 await check('quick mission: a classic stays with the coach, and says why', async () => {
@@ -866,7 +872,7 @@ await check('max out: Build Workout hands its pick to the library for one visit 
   if (!/~13 MIN · NO GEAR · MAX REPS · STANDARD/.test(await sheet().innerText())) throw new Error('NORMAL did not open BOSS RUSH at STANDARD, said in its row');
   await sheet().getByRole('button', { name: 'Close' }).click({ timeout: 4000 }); await S(500);
   await page.locator('button[aria-label="Back"]').click({ timeout: 3000 }); await S(900);
-  await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
+  await qmPage();
   await library();
   if (await sheet().getByRole('radiogroup', { name: 'Theme' }).getByRole('radio', { name: /^MAX OUT/ }).getAttribute('aria-checked') === 'true') throw new Error('the next library visit still opens on the MAX OUT chip');
   const saved = await page.evaluate(() => { try { return JSON.parse(localStorage.getItem('tm_qm_shelf_v1') || '{}'); } catch { return {}; } });
@@ -978,7 +984,7 @@ const paceTier = (t, n) => { const m = t.match(new RegExp(`${n}\\s*\\n?\\s*≤ (
 await check('quick mission: on an Easy mission a finish at a third of STANDARD still pays the full XP (the floor sits under what the moves take)', async () => {
   await fit();
   await page.evaluate(() => localStorage.setItem('tm_qm_keys_v1', JSON.stringify({ workoutType: 'Bodyweight', difficulty: 'EASY', duration: 10, focus: 'FULL BODY' })));
-  await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
+  await qmPage();
   await modeKey('AT YOUR PACE').click({ timeout: 4000 }); await S(300);
   await btn(/^START$/).click({ timeout: 4000 });
   await paceSkip();
@@ -1038,7 +1044,7 @@ await check('home: the card says AT YOUR PACE when that is saved and START runs 
 }, /Quick Mission/);
 await check('home: a guided start is remembered as guided, so CONTINUE stays guided even after AT YOUR PACE is saved', async () => {
   await fit();
-  await page.locator('[data-guide="fit-today"] button.fm-go').click({ timeout: 4000 }); await S(2500);
+  await hubStart(); await S(2500);
   if (!await page.locator('[data-guide="qma-ring"]').count()) throw new Error('the hub START did not run the coach');
   const mode = await page.evaluate(() => JSON.parse(localStorage.getItem('tm_last_session_v1') || '{}').cfg?.mode);
   if (mode !== 'guided') throw new Error(`the last session is remembered as "${mode}", not guided`);
@@ -1096,22 +1102,20 @@ await check('quick mission: a paused at-your-pace run, and one killed and reload
   t = await text();
   if (!/^AT YOUR PACE · /.test(t) || JSON.stringify(runMoves(t)) !== JSON.stringify(moves) || !await inTheRun(t)) throw new Error('the reload did not bring back the same run, straight in (no warm-up, no WORKOUTS screen)');
 }, /AT YOUR PACE/);
-await check('fit hub: START runs today\'s mission AT YOUR PACE when that is the saved choice, and says so', async () => {
+await check('fit hub: START, then START on the review, runs today\'s mission AT YOUR PACE when that is the saved choice, and says so', async () => {
   await home();
   await page.evaluate(() => localStorage.setItem('tm_qm_shelf_v1', JSON.stringify({ mode: 'solo' })));
   await tapSide(page, 'FIT MODE'); await S(1200);
-  await page.getByRole('button', { name: /SURPRISE ME/ }).click({ timeout: 4000 }); await S(400);
   const hero = await page.evaluate(() => document.querySelector('[data-guide="fit-today"]').innerText);
-  if (!/Surprise Mission/.test(hero) || !/\s·\s+At\s+your\s+pace/.test(hero)) throw new Error(`the card does not say At your pace: ${hero.replace(/\n/g, ' | ')}`);
-  await page.locator('[data-guide="fit-today"] button.fm-go').click({ timeout: 4000 }); await paceThrough();
+  if (!/\s·\s+At\s+your\s+pace/.test(hero)) throw new Error(`the card does not say At your pace: ${hero.replace(/\n/g, ' | ')}`);
+  await hubStart(); await paceThrough();
   const t = await text();
   if (!/^AT YOUR PACE · /.test(t) || !runMoves(t).length || await page.locator('[data-guide="qma-ring"]').count()) throw new Error('the hub START did not run the moves and a timer');
 }, /AT YOUR PACE/);
-await check('fit hub: START still runs the coach when GUIDED is saved (no "At your pace" on the card)', async () => {
+await check('fit hub: START, then START on the review, still runs the coach when GUIDED is saved (no "At your pace" on the card)', async () => {
   await fit();
-  await page.getByRole('button', { name: /SURPRISE ME/ }).click({ timeout: 4000 }); await S(400);
   if (/At\s+your\s+pace/.test(await page.evaluate(() => document.querySelector('[data-guide="fit-today"]').innerText))) throw new Error('the card says At your pace on GUIDED');
-  await page.locator('[data-guide="fit-today"] button.fm-go').click({ timeout: 4000 }); await S(2500);
+  await hubStart(); await S(2500);
   if (!await page.locator('[data-guide="qma-ring"]').count() || /^AT YOUR PACE · /.test(await text())) throw new Error('the hub START did not run the coach');
 }, /PREPARING|ROUND|GET READY/);
 await check('fit hub: on the fullest day, with "At your pace" saved, the card still fits 412x811 and 360x740', async () => {
@@ -1209,7 +1213,7 @@ await check('quick mission: GEAR, TIME and the open card are remembered; LEVEL a
   if (!/30 MIN/i.test(await card().innerText())) throw new Error('SURPRISE changed the TIME');
   await gearKey('HYBRID').click({ timeout: 4000 }); await S(300);
   await page.locator('button[aria-label="Back"]').click({ timeout: 3000 }); await S(800);
-  await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
+  await qmPage();
   if (await slider().inputValue() !== '30' || await gearKey('HYBRID').getAttribute('aria-checked') !== 'true') throw new Error('GEAR or TIME came back as the defaults');
   if (await page.locator('[data-guide="qm-expand"]').getAttribute('aria-expanded') !== 'true') throw new Error('the open card came back closed');
   // LEVEL is the athlete's own on every visit (a new athlete: EASY), so a pick, like a SURPRISE roll, does not come back.
@@ -1236,7 +1240,7 @@ const quickAs = async (xp) => {
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await btn(/REMIND ME NEXT WEEK|EXPLORE ON MY OWN/).click({ timeout: 1200 }).catch(() => {});
   await tapSide(page, 'FIT MODE'); await S(1200);
-  await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
+  await qmPage();
 };
 await check('quick mission: TIME runs 5 to 60 by the minute and the card is built for the minutes asked', async () => {
   await quick();
@@ -1328,7 +1332,7 @@ await check('quick mission: level 1, 5 and 10 athletes open on EASY, MEDIUM and 
     if (!(await tagLines()).includes(pick)) throw new Error(`a ${pick} pick did not reach the card`);
     // Leaving the page drops it: the next visit is the athlete's own level again.
     await page.locator('button[aria-label="Back"]').click({ timeout: 3000 }); await S(800);
-    await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
+    await qmPage();
     if (!(await tagLines()).includes(word)) throw new Error(`a ${pick} pick survived leaving the page for a ${word} athlete`);
     await adjust();
     if (await adjustSheet().getByRole('radiogroup', { name: 'Level' }).getByRole('radio', { name: pick, exact: true }).getAttribute('aria-checked') === 'true') throw new Error('ADJUST still shows the old pick');
@@ -1474,7 +1478,7 @@ for (const [name, tapSec] of [['quick', 28], ['slow', 62]]) {
       await p3.mouse.click(206, 120); await p3.waitForTimeout(1800);
       await p3.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
       await tapSide(p3, 'FIT MODE'); await p3.waitForTimeout(1200);
-      await p3.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await p3.waitForTimeout(1500);
+      await qmPage(p3); await p3.waitForTimeout(300);
       const c = await p3.locator('[data-guide="qm-card"]').innerText();
       if (!/10 MIN/.test(c) || !/WEIGHTED/.test(c)) throw new Error(`the card is not a 10 minute weighted mission: ${c.replace(/\n/g, ' / ').slice(0, 120)}`);
       const now = () => p3.evaluate(() => Date.now());
@@ -1518,7 +1522,7 @@ await check('quick mission: a 5 minute guided mission really runs 5 minutes (fak
     await p3.mouse.click(206, 120); await p3.waitForTimeout(1800);
     await p3.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
     await tapSide(p3, 'FIT MODE'); await p3.waitForTimeout(1200);
-    await p3.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await p3.waitForTimeout(1500);
+    await qmPage(p3); await p3.waitForTimeout(300);
     if (!/5 MIN/.test(await p3.locator('[data-guide="qm-card"]').innerText())) throw new Error('the card is not a 5 minute mission');
     const now = () => p3.evaluate(() => Date.now());
     await p3.clock.pauseAt((await now()) + 500);
@@ -2099,6 +2103,8 @@ await check('owner: the Fit card CHECK-OFF starts with the warm-up, then WORKOUT
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {});
   await tapSide(page, 'FIT MODE'); await S(1200);
   await page.locator('[data-guide="fit-quick"]').click({ timeout: 4000 }); await S(1200);
+  // The hub's START opens the review; ALL OPTIONS opens the full card with its run switch.
+  await page.locator('[data-fc="all-options"]').click({ timeout: 4000 }); await S(800);
   await page.getByRole('radio', { name: 'AT YOUR PACE', exact: true }).first().click({ timeout: 4000 }); await S(300);
   await page.evaluate(() => { window.__ev = []; window.plausible = (n, o) => window.__ev.push([n, o?.props]); });
   const stash = () => page.evaluate(() => localStorage.getItem('trainingModePausedSession') || '');

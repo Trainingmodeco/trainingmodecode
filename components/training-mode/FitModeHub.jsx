@@ -6,11 +6,11 @@ import ModeTabs from './shared/ModeTabs';
 import { HelpButton } from './shared/WorkoutHelpPanel';
 import ScreenGuide from './shared/ScreenGuide';
 import { SCREEN_GUIDES } from './shared/screenGuides';
-import { ChevronLeft, ChevronRight, Home, Shuffle, SlidersHorizontal, Heart, Play } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Home, Heart, Play } from 'lucide-react';
 import { loadProfile } from './data/userProfile';
 import { loadStats } from './data/userStats';
 import { getFitMiniSuggestion } from './data/recommendations';
-import { quickMissionConfig, surpriseQuickMission, quickMissionLine, loadQuickMissionKeys } from './data/quickMissionConfig';
+import { quickMissionConfig, quickMissionLine, loadQuickMissionKeys } from './data/quickMissionConfig';
 import { hasAnyRunGhost } from './data/runGhosts';
 import { qmV2Enabled } from './data/qmV2';
 import { loadShelfPrefs } from './data/loadoutMissions';
@@ -56,8 +56,6 @@ const hubCSS = `
 .fm-row { transition: border-color .18s ease, box-shadow .18s ease, background .18s ease; }
 .fm-row:hover, .fm-row:focus-visible { border-color: ${GOLD} !important; box-shadow: 0 0 0 1px rgba(242,190,69,.28), 0 0 22px rgba(157,108,255,.4); }
 .fm-row:active { transform: scale(0.995); }
-.fm-quiet { transition: color .18s ease; }
-.fm-quiet:hover, .fm-quiet:focus-visible { color: #FFFFFF; }
 .fm-go { transition: filter .18s ease, box-shadow .18s ease, transform .1s ease; }
 .fm-go:hover, .fm-go:focus-visible { filter: brightness(1.1); box-shadow: 0 0 30px rgba(242,190,69,.55); }
 .fm-go:active { transform: scale(0.985); }
@@ -84,11 +82,10 @@ const hubCSS = `
 `;
 
 export default function FitModeHub({
-  onHome, onBack, onFightMode, onWorkoutBuilder, onQuickMission, onStartQuickMission,
+  onHome, onBack, onFightMode, onWorkoutBuilder, onQuickMission,
   onCombatConditioning, onCardioMode, onGhostMode, onPrograms, onOpenConcept, onTapes,
 }) {
   const [helpOpen, setHelpOpen] = useState(false);
-  const [surprise, setSurprise] = useState(null);
   const [profile] = useState(() => loadProfile());
   const [stats] = useState(() => loadStats());
   // "GHOST ACTIVE" is a claim that a ghost is waiting, so it only shows when
@@ -106,11 +103,12 @@ export default function FitModeHub({
   // Held in state so a re-render never swaps the card out from under a tap.
   const [pick] = useState(() => getFitMiniSuggestion({ profile: profile || {}, stats, dailyMission: null }));
 
-  // What START will run. A Quick Mission pick carries its own length and
-  // intensity, so the card's line and the workout it starts always match.
-  // SURPRISE ME re-rolls this card in place rather than launching anything:
-  // a timed session should never begin from a tap whose outcome you haven't
-  // seen.
+  // What START opens. A Quick Mission pick carries its own length and
+  // intensity, so the card's line and the workout on the review page always
+  // match. START never begins a timed session on its own: it opens the Quick
+  // Mission page on this mission (the owner, 2026-12-01, layout C 'Rounds'),
+  // where NEW WORKOUT, a swap per move and ADJUST live, and a second START
+  // there begins it.
   // The card is always Quick Mission (the owner, 2026-11-23: one Quick Mission
   // on the hub, the yellow START kept). A pick that names another mode, Build
   // Workout for a strength goal or Combat Conditioning for fight conditioning,
@@ -123,28 +121,25 @@ export default function FitModeHub({
       ? { title: 'Fighter Circuit', cfg: quickMissionConfig({ duration: 15, focus: 'Combat', workoutType, stats }) }
       : { title: 'Strength Circuit', cfg: quickMissionConfig({ duration: 20, focus: 'Full Body', workoutType, stats }) };
   });
-  const mission = surprise
-    || (pick?.actionType === 'quickMission' ? quickMissionConfig(pick.actionPayload || {}) : goalQuick?.cfg || null);
+  const mission = pick?.actionType === 'quickMission' ? quickMissionConfig(pick.actionPayload || {}) : goalQuick?.cfg || null;
   // One Quick Mission on the hub (the owner, 2026-11-23: two Quick Mission
   // buttons on top read as two different things). The card IS Quick Mission:
   // its label says so and the title drops the repeated "Quick Mission —".
-  // ADJUST opens the Quick Mission page, so the row is gone.
   const isQuick = !!mission;
   const label = isQuick ? 'Quick Mission' : 'Today\u2019s pick';
-  const title = surprise ? 'Surprise Mission'
-    : goalQuick ? goalQuick.title
+  const title = goalQuick ? goalQuick.title
       : isQuick ? ((pick?.title || '').replace(/^Quick Mission\s*[\u2014\u2013-]\s*/i, '') || 'Quick Mission')
         : (pick?.title || 'Quick Mission');
   const line = mission ? quickMissionLine(mission, { v2, atYourPace }) : (pick?.subtitle || '');
 
   const startPick = () => {
-    if (mission) onStartQuickMission?.(mission);
+    if (mission) onQuickMission?.({ review: mission });
     else if (pick?.actionType === 'fitSetup') onWorkoutBuilder?.();
     else if (pick?.actionType === 'combatConditioning') onCombatConditioning?.();
     else onQuickMission?.();
   };
 
-  // Quick Mission is the card at the top (with ADJUST for its page), so the
+  // Quick Mission is the card at the top (START opens its page), so the
   // rows are the other ways to train, numbered in the order shown.
   const ROWS = [
     { key: 'builder', title: 'Build Workout', sub: 'Customize everything', onClick: onWorkoutBuilder },
@@ -193,7 +188,7 @@ export default function FitModeHub({
 
   // When even the floors cannot fit (about 700px tall and under) the stack
   // scrolls. A fade on its lower edge says there is more; it goes at the end.
-  const { ref: stackRef, fade } = useScrollFade(`${surprise ? 1 : 0}${hasGhost ? 1 : 0}${hasConcept ? 1 : 0}`);
+  const { ref: stackRef, fade } = useScrollFade(`${hasGhost ? 1 : 0}${hasConcept ? 1 : 0}`);
 
   return (
     <PhoneFrame useBrandBg>
@@ -259,11 +254,14 @@ export default function FitModeHub({
               {/* Never shrinks, and the box ends a hair below the last line so a
                   descender is not sliced; two lines at most, then an ellipsis. */}
               <h1 style={{ margin: 0, flexShrink: 0, paddingBottom: 2, font: "700 19px 'Chakra Petch',sans-serif", lineHeight: 1.12, color: '#fff', textWrap: 'balance', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{title}</h1>
-              {/* The detail line and a compact START share the bottom row, so the
-                  card stays short now that the drop card sits below it. */}
+              {isQuick && <div style={{ flexShrink: 0, font: "500 13px 'Barlow',system-ui,sans-serif", lineHeight: 1.3, color: '#D6CDF2' }}>Today’s workout, built for you in seconds.</div>}
+              {/* The detail line on the left, a compact START on the right of
+                  the bottom row, so the card stays short. */}
               <div style={{ marginTop: 'auto', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div className="fm-line" style={{ flex: 1, minWidth: 0, fontSize: 12.5, color: MUTED, lineHeight: 1.2, display: '-webkit-box', WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{line}</div>
-                <button type="button" className="fm-go" onClick={startPick} style={{
+                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+                  <div className="fm-line" style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.2, display: '-webkit-box', WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{line}</div>
+                </div>
+                <button type="button" className="fm-go" data-guide="fit-quick" onClick={startPick} style={{
                   height: 44, padding: '0 18px', borderRadius: 11, border: 'none', cursor: 'pointer', flexShrink: 0,
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                   background: 'linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%)', color: '#1A1204',
@@ -273,23 +271,6 @@ export default function FitModeHub({
               </div>
             </div>
           </section>
-
-          {/* SURPRISE ME at the far left, ADJUST at the far right — the design
-              parks them at the card's corners, not side by side in the middle.
-              The row is 32 tall in the flow; the buttons are 44 tall and reach
-              6px over each side of it, so the taps are full size for free.
-              position:relative lifts the row above the card's lower edge (the
-              card is positioned, so it would paint over the buttons' top 6px). */}
-          <div style={{ position: 'relative', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '0 4px', marginTop: 2, marginBottom: -6, height: 32, flexShrink: 0 }}>
-            <button type="button" className="fm-quiet" onClick={() => setSurprise(surpriseQuickMission())} style={{
-              height: 44, display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', border: 'none',
-              cursor: 'pointer', color: MUTED, font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.16em',
-            }}><Shuffle size={15}/>SURPRISE ME</button>
-            <button type="button" className="fm-quiet" data-guide="fit-quick" aria-label="Adjust: open the Quick Mission page" onClick={onQuickMission} style={{
-              height: 44, display: 'flex', alignItems: 'center', gap: 6, background: 'transparent', border: 'none',
-              cursor: 'pointer', color: MUTED, font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.16em',
-            }}><SlidersHorizontal size={15}/>ADJUST</button>
-          </div>
 
           {hasConcept && (
             <>

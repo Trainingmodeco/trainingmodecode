@@ -9,7 +9,7 @@ import MoveSwapSheet from '../shared/MoveSwapSheet';
 import QuickMissionAdjustSheet from '../QuickMissionAdjustSheet';
 import { QM_CSS, GearRow, TimeSlider } from '../QuickMissionSetup';
 import {
-  QM_FOCI, QM_INTENSITY, QM_LEVEL_WORD, quickMissionConfig, loadQuickMissionKeys, saveQuickMissionKeys,
+  QM_FOCI, QM_INTENSITY, QM_LEVEL_WORD, quickMissionConfig, loadQuickMissionKeys, saveQuickMissionKeys, keysForReview, levelForReview,
 } from '../data/quickMissionConfig';
 import { loadStats } from '../data/userStats';
 import { athleteTier, rollSurpriseTier } from '../data/athleteLevel';
@@ -23,6 +23,8 @@ import {
   fitKitCSS, SetupHeader, SetupPage, Label, HEAD, BODY, MUTED, GOLD_FILL,
 } from '../shared/FitSetupKit';
 import WorkoutCard from './ui/WorkoutCard';
+import ReviewLayout from './ui/ReviewLayout';
+import { holdWord } from '../data/challengeTotals';
 import ChooseSheet from './ui/ChooseSheet';
 import ChallengeSwapSheet from './ui/ChallengeSwapSheet';
 import BonusBlock from './ui/BonusBlock';
@@ -55,6 +57,12 @@ import { libraryDrop, exercisesDrop } from '../data/libraryDrop';
 //
 // What the card shows is what START runs: the mission travels with the config,
 // with a snapshot of the card (cfg.card) for the results and YOUR WORKOUTS.
+//
+// The Fit hub's START opens the page as THE REVIEW (entry.review, ui/
+// ReviewLayout, the owner's layout C): the hub card's mission, its moves in
+// one round with − N +, a swap on each, NEW WORKOUT | CHOOSE | ADJUST and
+// START, all on one screen. ALL OPTIONS in its header opens this
+// page's full layout (GEAR, TIME, BONUS TRAINING, YOUR WORKOUTS).
 const cap = (s) => s.charAt(0) + s.slice(1).toLowerCase();
 const focusLabel = (f) => (f === 'FULL BODY' ? 'Full Body' : cap(f));
 const GEAR_TAG = { Weighted: 'WEIGHTED', Hybrid: 'HYBRID' };
@@ -122,11 +130,13 @@ function CheckOffRow({ on, onToggle }) {
 
 export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPaywall }) {
   const [helpOpen, setHelpOpen] = useState(false);
-  const [keys, setKeys] = useState(() => loadQuickMissionKeys());
+  // The Fit hub's START (entry.review): the hub card's minutes, focus, gear and level for this visit.
+  const [keys, setKeys] = useState(() => keysForReview(loadQuickMissionKeys(), entry?.review));
+  const [review, setReview] = useState(() => !!entry?.review);
   const { workoutType, duration: savedDuration, focus } = keys;
   const bar = keys.bar !== false;
   const start = useState(() => athleteTier(loadStats(), 'fit'))[0];
-  const [picked, setPicked] = useState(null);
+  const [picked, setPicked] = useState(() => levelForReview(entry?.review));
   const difficulty = picked ?? start;
   const [live, setLive] = useState(null);
   const duration = live ?? savedDuration;
@@ -407,10 +417,37 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
     ...(it.link === 'fight' ? { link: { label: 'FIGHT', onClick: onFightMode } } : { link: undefined }),
   }));
 
-  return (
-    <PhoneFrame useBrandBg>
-      <style dangerouslySetInnerHTML={{ __html: fitKitCSS + QM_CSS + CARD_CSS }}/>
-      <Embers count={2}/>
+  // THE REVIEW (the hub's START): the same card, choices and sheets in
+  // layout C. ALL OPTIONS opens the full page below in its place.
+  const levelChip = mission ? levelWordOf(mission.difficulty)
+    : libCard ? (levels.length > 1 ? String(v2Mission.levelLabel || '').toUpperCase() : levelWordOf(libCard.tags[1])) : 'CLASSIC';
+  const gearOf = (t) => GEAR_TAG[t] || 'NO GEAR';
+  const reviewChips = [
+    { label: 'MIN', value: totals?.estMinutes ?? v2Mission?.duration ?? named?.estMin ?? duration },
+    { label: 'MOVES', value: rows?.length ?? 0 },
+    { label: 'LEVEL', value: levelChip },
+    { label: 'EQUIPMENT', value: mission ? gearOf(mission.workoutType) : v2Mission ? gearOf(v2Mission.workoutType) : (named?.needs ? String(named.needs).toUpperCase() : 'NO GEAR') },
+  ];
+  const reviewRound = mission ? {
+    label: 'EACH ROUND',
+    sum: `${totals.repsPerRound} reps${totals.secondsPerRound ? ` + ${holdWord(totals.secondsPerRound)} holds` : ''} · ${mission.rounds} ${mission.rounds === 1 ? 'round' : 'rounds'}`,
+    stepper: { rounds: mission.rounds, min: CARD_MIN_ROUNDS, max: CARD_MAX_ROUNDS, onStep: stepRound },
+  } : { label: 'THE WORKOUT', sum: eyebrow };
+  // The PULL-UP BAR switch, GEAR, TIME and BONUS TRAINING stay on the full
+  // page (the review's ALL OPTIONS), so a normal mission fits with no scroll.
+  const reviewExtras = runExtra ? <div style={{ marginTop: 4 }}>{runExtra}</div> : null;
+  const body = review ? (
+    <ReviewLayout
+      title={title} notice={notice}
+      eyebrowAction={source.kind !== 'deal' ? { label: 'TODAY', aria: "Back to today's deal", onClick: backToDeal } : null}
+      chips={reviewChips} round={reviewRound} rows={rows || []}
+      onSwap={mission ? (row) => setSheet({ swap: row.i }) : libCard ? (row) => setSheet({ v2swap: row.swapKey }) : null}
+      onUndo={mission ? undoSwap : libCard ? (row) => setV2swaps((s) => { const n = { ...s }; delete n[row.swapKey]; return n; }) : null}
+      balance={balance?.line || null} details={details} extras={reviewExtras}
+      onShuffle={shuffle} onChoose={() => setSheet('choose')} onAdjust={adjustSheet ? () => setSheet('adjust') : null}
+      onStart={handleStart} onBack={back} onAllOptions={() => { setSheet(null); setReview(false); }}
+    />
+  ) : (
       <SetupPage scroll>
         <SetupHeader title="QUICK MISSION" onBack={back} onHelp={() => setHelpOpen(true)}/>
         <div style={{ flexShrink: 0, padding: '0 16px' }}>
@@ -455,7 +492,13 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
           <WorkoutsRow n={historyRows.length} onClick={() => setView('workouts')} guide="fc-workouts"/>
         </div>
       </SetupPage>
+  );
 
+  return (
+    <PhoneFrame useBrandBg>
+      <style dangerouslySetInnerHTML={{ __html: fitKitCSS + QM_CSS + CARD_CSS }}/>
+      <Embers count={2}/>
+      {body}
       {sheet === 'choose' && (
         <ChooseSheet groups={chooseGroups} onPick={choose} onSurprise={surprise} onClose={() => setSheet(null)}/>
       )}
