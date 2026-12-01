@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 31,
+ "version": 32,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -24265,6 +24265,274 @@
   "tick each move as you do it": {
    "file": "tick_each_move_as_you_do_it.mp3",
    "ms": 1800
+  },
+  "alternating medicine ball pivot throws": {
+   "file": "alternating_medicine_ball_pivot_throws.mp3",
+   "ms": 2592
+  },
+  "barbell bridge floor press": {
+   "file": "barbell_bridge_floor_press.mp3",
+   "ms": 1800
+  },
+  "barbell hack squats": {
+   "file": "barbell_hack_squats.mp3",
+   "ms": 1344
+  },
+  "bridge roll overs": {
+   "file": "bridge_roll_overs.mp3",
+   "ms": 1416
+  },
+  "cable chest flies": {
+   "file": "cable_chest_flies.mp3",
+   "ms": 1680
+  },
+  "cable cross arm rows": {
+   "file": "cable_cross_arm_rows.mp3",
+   "ms": 1632
+  },
+  "cable cross chest press": {
+   "file": "cable_cross_chest_press.mp3",
+   "ms": 1848
+  },
+  "cable hammer curls": {
+   "file": "cable_hammer_curls.mp3",
+   "ms": 1368
+  },
+  "chest press machine": {
+   "file": "chest_press_machine.mp3",
+   "ms": 1392
+  },
+  "clasped hand push ups": {
+   "file": "clasped_hand_push_ups.mp3",
+   "ms": 1752
+  },
+  "close grip barbell bench press": {
+   "file": "close_grip_barbell_bench_press.mp3",
+   "ms": 2304
+  },
+  "close grip barbell rows": {
+   "file": "close_grip_barbell_rows.mp3",
+   "ms": 1848
+  },
+  "cross legged climber push ups": {
+   "file": "cross_legged_climber_push_ups.mp3",
+   "ms": 2064
+  },
+  "cross legged wall sit": {
+   "file": "cross_legged_wall_sit.mp3",
+   "ms": 1512
+  },
+  "dumbbell turkish get ups": {
+   "file": "dumbbell_turkish_get_ups.mp3",
+   "ms": 1632
+  },
+  "eight count burpees": {
+   "file": "eight_count_burpees.mp3",
+   "ms": 1344
+  },
+  "elevated inchworms": {
+   "file": "elevated_inchworms.mp3",
+   "ms": 1584
+  },
+  "elevated mountain climbers": {
+   "file": "elevated_mountain_climbers.mp3",
+   "ms": 1872
+  },
+  "elevated pike tuck ins": {
+   "file": "elevated_pike_tuck_ins.mp3",
+   "ms": 1560
+  },
+  "elevated plank side tucks": {
+   "file": "elevated_plank_side_tucks.mp3",
+   "ms": 2112
+  },
+  "elevated side plank": {
+   "file": "elevated_side_plank.mp3",
+   "ms": 1776
+  },
+  "handstand shoulder taps": {
+   "file": "handstand_shoulder_taps.mp3",
+   "ms": 2136
+  },
+  "isolateral incline press machine": {
+   "file": "isolateral_incline_press_machine.mp3",
+   "ms": 2472
+  },
+  "isolateral shoulder press machine": {
+   "file": "isolateral_shoulder_press_machine.mp3",
+   "ms": 2544
+  },
+  "jack push ups": {
+   "file": "jack_push_ups.mp3",
+   "ms": 1104
+  },
+  "kettlebell american swings": {
+   "file": "kettlebell_american_swings.mp3",
+   "ms": 2040
+  },
+  "leg extension machine": {
+   "file": "leg_extension_machine.mp3",
+   "ms": 1632
+  },
+  "leg raise hip lifts": {
+   "file": "leg_raise_hip_lifts.mp3",
+   "ms": 1560
+  },
+  "medicine ball halo slams": {
+   "file": "medicine_ball_halo_slams.mp3",
+   "ms": 2088
+  },
+  "medicine ball side throws": {
+   "file": "medicine_ball_side_throws.mp3",
+   "ms": 1992
+  },
+  "medicine ball slam burpees": {
+   "file": "medicine_ball_slam_burpees.mp3",
+   "ms": 2256
+  },
+  "medicine ball squat throws": {
+   "file": "medicine_ball_squat_throws.mp3",
+   "ms": 2400
+  },
+  "mma wall climbs": {
+   "file": "mma_wall_climbs.mp3",
+   "ms": 1872
+  },
+  "planche push ups": {
+   "file": "planche_push_ups.mp3",
+   "ms": 1488
+  },
+  "reverse grip barbell bench press": {
+   "file": "reverse_grip_barbell_bench_press.mp3",
+   "ms": 2304
+  },
+  "seated barbell front press": {
+   "file": "seated_barbell_front_press.mp3",
+   "ms": 2304
+  },
+  "seated leg curls": {
+   "file": "seated_leg_curls.mp3",
+   "ms": 1464
+  },
+  "shrimp drills": {
+   "file": "shrimp_drills.mp3",
+   "ms": 1080
+  },
+  "single arm dumbbell triceps extensions": {
+   "file": "single_arm_dumbbell_triceps_extensions.mp3",
+   "ms": 3264
+  },
+  "single arm kettlebell snatches": {
+   "file": "single_arm_kettlebell_snatches.mp3",
+   "ms": 2184
+  },
+  "single arm wall triceps extensions": {
+   "file": "single_arm_wall_triceps_extensions.mp3",
+   "ms": 2592
+  },
+  "single towel pull ups": {
+   "file": "single_towel_pull_ups.mp3",
+   "ms": 1536
+  },
+  "superman banana rolls": {
+   "file": "superman_banana_rolls.mp3",
+   "ms": 1920
+  },
+  "three level wall triceps extensions": {
+   "file": "three_level_wall_triceps_extensions.mp3",
+   "ms": 2640
+  },
+  "trx alternating jumping lunges": {
+   "file": "trx_alternating_jumping_lunges.mp3",
+   "ms": 2520
+  },
+  "trx alternating single leg jump squats": {
+   "file": "trx_alternating_single_leg_jump_squats.mp3",
+   "ms": 3888
+  },
+  "trx alternating single leg squats": {
+   "file": "trx_alternating_single_leg_squats.mp3",
+   "ms": 3168
+  },
+  "trx burpees": {
+   "file": "trx_burpees.mp3",
+   "ms": 2088
+  },
+  "trx chest flyes": {
+   "file": "trx_chest_flyes.mp3",
+   "ms": 2088
+  },
+  "trx decline push ups": {
+   "file": "trx_decline_push_ups.mp3",
+   "ms": 1968
+  },
+  "trx face pulls": {
+   "file": "trx_face_pulls.mp3",
+   "ms": 2160
+  },
+  "trx incline push ups": {
+   "file": "trx_incline_push_ups.mp3",
+   "ms": 2352
+  },
+  "trx jump squats": {
+   "file": "trx_jump_squats.mp3",
+   "ms": 1896
+  },
+  "trx jumping lunges": {
+   "file": "trx_jumping_lunges.mp3",
+   "ms": 2304
+  },
+  "trx power pulls": {
+   "file": "trx_power_pulls.mp3",
+   "ms": 2208
+  },
+  "trx push ups": {
+   "file": "trx_push_ups.mp3",
+   "ms": 1896
+  },
+  "trx reverse lunges": {
+   "file": "trx_reverse_lunges.mp3",
+   "ms": 2496
+  },
+  "trx rotation rows": {
+   "file": "trx_rotation_rows.mp3",
+   "ms": 2112
+  },
+  "trx single arm rows with reach": {
+   "file": "trx_single_arm_rows_with_reach.mp3",
+   "ms": 3240
+  },
+  "trx single leg jump squats": {
+   "file": "trx_single_leg_jump_squats.mp3",
+   "ms": 3096
+  },
+  "trx single leg squats": {
+   "file": "trx_single_leg_squats.mp3",
+   "ms": 2568
+  },
+  "trx squats": {
+   "file": "trx_squats.mp3",
+   "ms": 1536
+  },
+  "weighted single leg glute bridges": {
+   "file": "weighted_single_leg_glute_bridges.mp3",
+   "ms": 2304
+  },
+  "wide chin ups": {
+   "file": "wide_chin_ups.mp3",
+   "ms": 1368
+  },
+  "wide grip bench press": {
+   "file": "wide_grip_bench_press.mp3",
+   "ms": 1632
+  },
+  "single arm kettlebell overhead squats": {
+   "file": "single_arm_kettlebell_overhead_squats.mp3",
+   "ms": 2424
+  },
+  "box jump push up burpees": {
+   "file": "box_jump_push_up_burpees.mp3",
+   "ms": 1680
   }
  },
  "count": 1121,

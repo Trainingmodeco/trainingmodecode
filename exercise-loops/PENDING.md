@@ -67,7 +67,10 @@ Slow Bodyweight Rows) need no filming: the owner (2026-11-28) said they can be r
   85 new library moves (`fitModeExerciseDataLoops.js`, 487 exercises now; TRX moves are tagged Cable so the Workout Builder never deals them, `gearNote.js` labels them TRX),
   27 loops attached to an existing move the owner had named differently, and 8 second takes (`exercise-loops/loop-match-include.json`, read by `build-exercise-loops.mjs`),
   24 left out of the library on purpose (Fight Mode technique drills such as the checks, kicks, shadowbox and one-two, the assault bike, the rowing and treadmill
-  sprint, and the two warm-up routines; they still show by their own name where a screen says it). Coach names: see the bank notes below.
+  sprint, and the two warm-up routines; they still show by their own name where a screen says it). Coach names: the 67 new names (plain clips, both voices) are in the banks (v32); `voice:coverage --strict`, `test:spoken`, `test:clips` and `test:voice` pass. Only the names are needed
+  (the lines around a name, "Straight into X", "Skipping to X", "Back to X", "X complete", tile from the name and the clips the banks already have). One take was picked by hand: the female
+  "Box jump push up burpees" (the female voice said it as a double take in 17 of 17 takes; the picked one is one voice, one group, but has a 0.29 s pause inside and ends a little abruptly: worth a listen).
+  `voice-names.mjs` now counts TRX and MMA as spelled out ("T R X") when it judges speed, and has `--rejudge`.
   **Three moves wait for the owner** (held out of the library, their loops show nowhere yet): Alternating Weighted Glute Bridges (the loop has the dumbbell on the floor,
   not on the hips: keep the name and remake the loop, or call it a bodyweight move?), Single-Arm Narrow Triceps Extensions (what does narrow mean here, and is it its own move?),
   Single-Arm Suitcase Carries (the loop never walks: it bends to the dumbbell like a single-side deadlift, so a new carry or the existing Single-Side Dumbbell Deadlifts?).
