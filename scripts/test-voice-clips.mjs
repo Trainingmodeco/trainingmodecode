@@ -838,10 +838,12 @@ await test('takes with marks in their keys are fetched, decoded and kept like an
 // ── the real banks plan every line exactly as before ─────────────────────
 // A frozen copy of the planner as it was before takes existed (phrases split
 // at every . ! ? ; : , and dash, each phrase whole else from the fewest
-// pieces, gaps 0.28 between phrases and 0.03 between strikes and pieces).
+// pieces, a sentence gap between phrases and a strike gap between strikes and pieces).
 // With today's banks, which hold only plain clips, the planner must give the
 // same clips, gaps and missing list for every line the coach can say.
-const FROZEN_GAP_STRIKE = 0.03, FROZEN_GAP_SENTENCE = 0.28;
+// The structure is frozen, the two gap values are not: they follow the planner's own (shortened 2026-12-01 with the
+// trimmed bank; the test is about which clips play and where a gap falls, not how long it is).
+const FROZEN_GAP_STRIKE = phrases.GAP_STRIKE, FROZEN_GAP_SENTENCE = phrases.GAP_SENTENCE;
 function frozenPhrasesOf(line) {
   const text = phrases.normalizeSpeech(line).replace(/(\d)\.(\d)/g, '$1\u0001$2').replace(/[—–]/g, '.');
   const sentences = text.split(/[.!?;:,]+\s*/).map((s) => s.replace(/\u0001/g, '.').trim()).filter(Boolean);

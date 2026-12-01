@@ -2,6 +2,7 @@
 import fs from 'node:fs'; import { execFileSync } from 'node:child_process';
 const R = '/home/user/trainingmodecode/'; const SR = 24000;
 const { planDetail } = await import(R + 'components/training-mode/data/voiceClips.js');
+const { GAP_STRIKE, GAP_SENTENCE, GAP_COMMA, GAP_COLON } = await import(R + 'components/training-mode/data/voicePhrases.js');
 const { spokenSweeps } = await import(R + 'scripts/spoken-sweeps.mjs');
 const pcm = (f) => { const b = execFileSync('ffmpeg', ['-nostdin', '-loglevel', 'error', '-i', f, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1e9 }); return new Float32Array(b.buffer, b.byteOffset, b.length / 4); };
 const rmsDb = (s, a, b) => { let e = 0, n = 0; for (let i = a; i < b; i++) { e += s[i] * s[i]; n++; } return n ? 10 * Math.log10(e / n + 1e-12) : -99; };
@@ -34,5 +35,9 @@ for (const voice of ['female', 'male']) {
   console.log('loudness step between neighbours |dB|: median', q(abs(joins.map((j) => j.dLevel)), 0.5), ' p90', q(abs(joins.map((j) => j.dLevel)), 0.9));
   console.log('pitch step across a join |semitones|: median', q(abs(joins.map((j) => j.dPitch)), 0.5), ' p90', q(abs(joins.map((j) => j.dPitch)), 0.9));
   console.log('end-of-clip pitch change (semitones, negative = falling) clips that END a line: median', q(lastFall, 0.5), '| clips that are followed by more speech: median', q(midFall, 0.5), ' share falling >1.5 st:', midFall.length ? Math.round(100 * midFall.filter((x) => x < -1.5).length / midFall.length) + '%' : '-');
+  // by the kind of gap planned before the second clip (sentence / comma / colon / strike): the realised silence of each
+  const kindOf = (g) => { const m = (v) => Math.abs(g - v * 1000) < 0.5; return m(GAP_SENTENCE) ? 'sentence' : m(GAP_COLON) ? 'colon' : m(GAP_COMMA) ? 'comma' : m(GAP_STRIKE) ? 'strike' : 'other'; };
+  const byK = {}; for (const j of joins) (byK[kindOf(j.planned)] ||= []).push(j);
+  for (const k of ['sentence', 'colon', 'comma', 'strike', 'other']) if (byK[k]) console.log('  gap kind', k.padEnd(8), 'joins', byK[k].length, 'planned', q(byK[k].map((j) => j.planned), 0.5), 'ms | realised silence median', q(byK[k].map((j) => j.gap), 0.5), 'p10', q(byK[k].map((j) => j.gap), 0.1), 'p90', q(byK[k].map((j) => j.gap), 0.9), 'max', q(byK[k].map((j) => j.gap), 0.9999));
   const byF = {}; for (const j of joins) (byF[j.feature] ||= []).push(j); for (const [f, js] of Object.entries(byF)) console.log('  ', f, 'joins', js.length, 'silence median', q(js.map((j) => j.gap), 0.5), 'ms, pitch step median', q(abs(js.map((j) => j.dPitch)), 0.5), 'st, level step median', q(abs(js.map((j) => j.dLevel)), 0.5), 'dB');
 }
