@@ -16,6 +16,8 @@ import ScreenGuide from './shared/ScreenGuide';
 import { SCREEN_GUIDES } from './shared/screenGuides';
 import { HelpButton } from './shared/WorkoutHelpPanel';
 import ExerciseInfoSheet from './shared/ExerciseInfoSheet';
+import ExerciseLoop from './shared/ExerciseLoop';
+import { hasLoop } from './data/exerciseLoops';
 import { sideSuffix } from './fit-mode/sideRule';
 import ExerciseEditSheet from './shared/ExerciseEditSheet';
 import { loadProfile } from './data/userProfile';
@@ -54,6 +56,14 @@ const SKIP_TONE = '#fb923c';
 // A tap this soon after a phase change was aimed at the button that was
 // there before it (see tooSoon).
 const TAP_GUARD_MS = 400;
+
+// The exercise's looping demo, the hero above the move name. It takes the free height of the centre area (up to
+// HERO_MAX), so a tall phone gets a big one, a short phone a small one, and below HERO_MIN there is none (the area is then
+// exactly what it was before loops). HERO_GAP sits under the tile, on top of the column's own 14 px gap.
+const HERO_MAX = 230;
+const HERO_MIN = 84;
+const HERO_GAP = 6;
+const COL_GAP = 14;
 
 // Gesture constants (spec 8) — one hold, three outcomes.
 // Link-position ramp — same spectrum as the builder list, so A2 is the same
@@ -220,6 +230,37 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
   useEffect(() => {
     curCardRef.current?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
   }, [exerciseIdx]);
+
+  // The loop hero. The tile is sized from what the centre area has left once everything else in it is laid out, so it can
+  // never push the count, the cadence slider or the buttons, and the area never has to scroll because of it. The rest of
+  // the content does not depend on the tile's size (the tile is a fixed-size block of a column that is already
+  // as wide as the area), so measuring "area minus the rest" settles in one step.
+  const heroAreaRef = useRef(null);
+  const heroBodyRef = useRef(null);
+  const heroTileRef = useRef(null);
+  const heroOn = hasLoop(ex);
+  const [heroPx, setHeroPx] = useState(0);
+  useLayoutEffect(() => {
+    const area = heroAreaRef.current;
+    const body = heroBodyRef.current;
+    if (!heroOn || !area || !body) { setHeroPx(0); return undefined; }
+    const measure = () => {
+      const tile = heroTileRef.current;
+      const block = tile ? tile.offsetHeight + HERO_GAP + COL_GAP : 0;
+      const free = area.clientHeight - (body.offsetHeight - block) - HERO_GAP - COL_GAP;
+      const px = Math.min(HERO_MAX, Math.floor(free));
+      setHeroPx(px >= HERO_MIN ? px : 0);
+    };
+    measure();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', measure);
+      return () => window.removeEventListener('resize', measure);
+    }
+    const ro = new ResizeObserver(measure);
+    ro.observe(area);
+    ro.observe(body);
+    return () => ro.disconnect();
+  }, [heroOn]);
 
   // Rest-time weight logger (design 38a) — weighted exercises only.
   const exId = ex?.id || ex?.name || 'exercise';
@@ -1348,8 +1389,15 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
               and let it scroll on a short phone instead of clipping the top
               (a get-ready with a PR line is the tallest). The controls are
               NOT in here any more — see the footer below. */}
-          <div className="no-scrollbar" style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
-          <div style={{ margin: 'auto 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 14, textAlign: 'center', padding: '2px 0' }}>
+          <div ref={heroAreaRef} className="no-scrollbar" style={{ flex: 1, minHeight: 0, overflowY: 'auto', display: 'flex', flexDirection: 'column' }}>
+          <div ref={heroBodyRef} style={{ margin: 'auto 0', display: 'flex', flexDirection: 'column', alignItems: 'center', gap: COL_GAP, textAlign: 'center', padding: '2px 0' }}>
+            {/* The move's loop, above its name: it follows the exercise as the player moves on, and a move with
+                no loop yet shows nothing here (the screen is as it always was). */}
+            {heroOn && heroPx > 0 && (
+              <div ref={heroTileRef} data-fg-hero="loop" style={{ flex: 'none', height: heroPx, marginBottom: HERO_GAP }}>
+                <ExerciseLoop exercise={ex} size={heroPx} radius={22} glow whenMissing="hide"/>
+              </div>
+            )}
             <div data-guide="fg-display">
               {/* Chain pill — which move of the chain, and that no rest is
                   coming until the round is done. */}

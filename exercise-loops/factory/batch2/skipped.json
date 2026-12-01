@@ -1,0 +1,47 @@
+[
+ {
+  "segId": "af8082e057-01",
+  "name": "Narrow Barbell Bench Press",
+  "reason": "No repetition found in 3 tries (whole picture, hand crop around bench and bar, many spans and periods: closure 8 to 14 times a frame step). Filmed from above and behind his head with a moving, zooming hand-held camera: the head is cut by the bottom edge in every frame, hips and legs are not in the picture and the bar travels toward the lens, so the press cannot be read in a driving clip. Needs a proper export from the PC."
+ },
+ {
+  "segId": "176008cdcb-01",
+  "name": "Landmine row",
+  "reason": "No repetition found in 3 tries (closure about 4 times a frame step in every span). The hand-held camera circles from behind to the side during the whole usable part (0 to 13 s), so the view changes while he moves and the render would copy the camera move; from 13 s the phone is turned and the proxy shows sideways. Needs a proper export from the PC."
+ },
+ {
+  "segId": "40f0cbf7b7-01",
+  "name": "Kettlebell Presses",
+  "reason": "The movement is not the named exercise and no press is in the video: he walks in, stands swinging an arm, hinges to pick up a kettlebell from the floor and walks off; the head is above the top edge of the frame in the standing frames, so an overhead press would also leave the picture. Needs another take or an export that shows a press."
+ },
+ {
+  "segId": "d82549d3cb-02",
+  "name": "Alternate Kettlebell Presses",
+  "reason": "The footage (whole 79 s video checked) shows kettlebell swings, cleans and goblet-style squats, not alternate presses: the movement is not the named exercise. Needs a proper export from the PC of a real press, or a rename."
+ },
+ {
+  "segId": "6e52fa494d-03",
+  "name": "Kettlebell Step-Ups",
+  "reason": "The head and most of the torso are outside the picture in every frame (only legs and hips, camera at ground level, hand-held and swinging), so the body is cut off by the picture edge for most of the clip; a loop would show only legs."
+ },
+ {
+  "segId": "5dd7362f80-02",
+  "name": "Knee reach crunch",
+  "reason": "Athlete is tiny and the hand-held proxy shakes: he is about 55 px tall, so even a loose 160x160 box is enlarged 4.5x (at the limit) and the crunch is only a small curl, and no repetition closes in 3 tries (whole-picture 8-21 s span, 160 box with 8.5-17.5 s and periods 1.2 to 3.6 s: seams 3x to 24x a frame step, camera shake dominates); after about 22 s the camera pans away to another scene. Needs a proper export from the PC."
+ },
+ {
+  "segId": "150c16dc98-03",
+  "name": "Squat 90 degree spin",
+  "reason": "No repetition that closes within 7 s: the drill is a front squat, a jump spin of about 180 degrees to the back, a squat with his back to the camera, then the spin back, so one cycle is about 10 s and a half cycle ends facing the other way (the avatar would turn its back on the front reference, the failure seen with the jumping lunges). His head is also cut by the top edge in most frames. Needs a proper export from the PC and a rep marked by the owner."
+ },
+ {
+  "segId": "cf00c53c7b-02",
+  "name": "Dumbbell single shrugs",
+  "reason": "No repetition can be read in 3 tries (planned span, 19.5-25 s, 0.5-5.5 s): the hand-held camera circles around him for the whole video, and where it is steadiest (about 1-5 s, front view) the shrug is too small to see in the 480 px proxy, so the driving clip shows him standing almost still. Needs the original footage."
+ },
+ {
+  "segId": "18b4b6c53a-01",
+  "name": "Seat plate Leg Extensions",
+  "reason": "No leg extension can be read in the proxy: the first 6 s show him standing up with a weight plate and sitting down once (no repeating rep); from about 6 s the hand-held camera is very close and hazy and moves with him, his head is cut off by the top edge and his feet by the bottom edge in most frames, and the repeating movement (sitting hunched with the hands behind the head, then rising tall) looks like a sit-to-stand, not leg extensions. Needs a proper export of the original from the PC."
+ }
+]

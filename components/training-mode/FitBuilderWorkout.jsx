@@ -22,6 +22,7 @@ import { warmupSuggestionsFor } from './data/warmupSuggestions';
 import ExerciseEditSheet from './shared/ExerciseEditSheet';
 import ExerciseHistorySheet from './shared/ExerciseHistorySheet';
 import ExerciseInfoSheet from './shared/ExerciseInfoSheet';
+import ExerciseLoop from './shared/ExerciseLoop';
 import { sideSuffix } from './fit-mode/sideRule';
 import { equipmentLabel } from './fit-mode/gearNote';
 import ScreenGuide from './shared/ScreenGuide';
@@ -1225,7 +1226,8 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
                   data-guide={pos === 0 ? 'fw-row' : undefined}
                   className="wo-row" style={{
                   display: 'flex', alignItems: 'center', gap: 6,
-                  padding: '8px 9px',
+                  // 4.5 px, not 8: the 42 px loop tile keeps the row the height it was (53 px).
+                  padding: '4.5px 9px',
                   // Chained rows square off into the bracket and carry its
                   // violet left edge; the last member keeps a rounded foot.
                   borderRadius: chain ? (chain.linkIndex === chain.count - 1 ? '0 0 11px 11px' : 0) : 11,
@@ -1241,21 +1243,26 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
                     : done ? '1px solid rgba(253,224,71,0.2)' : isPR ? '1px solid rgba(253,224,71,0.4)' : '1px solid rgba(168,85,247,0.22)',
                   ...(chain ? { borderLeft: `3px solid ${C.violet}`, borderTop: 'none' } : null),
                 }}>
-                {/* Position number (the design's "01"). Chain members carry
-                    the chain's colour ramp — one hue per link index — and a
-                    finished row shows the check. */}
-                <div style={{
-                  width: 22, height: 22, borderRadius: 6, flexShrink: 0,
-                  background: done ? GOLD : chain ? `${linkColor}26` : 'transparent',
-                  border: done ? 'none' : chain ? `1.5px solid ${linkColor}` : 'none',
-                  display: 'flex', alignItems: 'center', justifyContent: 'center',
-                }}>
-                  {done
-                    ? <Check size={13} color="#0a0014" strokeWidth={3}/>
-                    : <span style={{ font: `700 ${chain ? 9 : 12}px ${HEAD}`, color: chain ? linkColor : isPR ? GOLD : '#9D6CFF' }}>
-                        {chain ? `A${chain.linkIndex + 1}` : String(pos + 1).padStart(2, '0')}
-                      </span>
-                  }
+                {/* The move's loop in a 42 px tile (a dim ghost tile while it has no loop yet, so the names keep
+                    their column), the position number (the design's "01") as a badge in its top-left corner. Chain
+                    members carry the chain's colour ramp, one hue per link index, on the tile's edge and the badge;
+                    a finished row shows the check and its tile sits back. */}
+                <div style={{ position: 'relative', width: 42, height: 42, flexShrink: 0 }}>
+                  <ExerciseLoop
+                    exercise={ex} size={42} radius={10} whenMissing="ghost"
+                    borderColor={done ? 'rgba(253,224,71,0.45)' : chain ? linkColor : undefined}
+                    style={done ? { opacity: 0.6 } : undefined}
+                  />
+                  <span style={{
+                    position: 'absolute', left: 1, top: 1, minWidth: 14, boxSizing: 'border-box', padding: '1px 4px', textAlign: 'center',
+                    borderRadius: '9px 0 7px 0', background: done ? GOLD : 'rgba(7,2,15,0.85)',
+                    color: chain ? linkColor : isPR ? GOLD : '#c9a6ff', font: `800 8px ${HEAD}`, lineHeight: '11px',
+                    display: 'flex', alignItems: 'center', justifyContent: 'center',
+                  }}>
+                    {done
+                      ? <Check size={9} color="#0a0014" strokeWidth={3.5}/>
+                      : chain ? `A${chain.linkIndex + 1}` : String(pos + 1).padStart(2, '0')}
+                  </span>
                 </div>
 
                 {/* Name (tap: what IS this?) over the last-time line. The
@@ -1268,7 +1275,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
                     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                     textDecoration: done ? 'line-through' : 'none', cursor: done ? 'default' : 'pointer',
                   }}>{ex.name}{!done && <span style={{ color: C.violet, fontSize: 12 }}> ⓘ</span>}{prog?.state === 'new' && !done && (
-                    <span style={{ font: `700 8px ${HEAD}`, color: '#8E88A8', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 4, padding: '1px 5px', marginLeft: 6, letterSpacing: '0.1em', verticalAlign: 'middle' }}>NEW</span>
+                    <span style={{ font: `700 8px ${HEAD}`, color: '#8E88A8', border: '1px solid rgba(255,255,255,0.18)', borderRadius: 4, padding: '1px 5px', marginLeft: 6, letterSpacing: '0.1em', verticalAlign: 'middle', display: 'inline-block' }}>NEW</span>
                   )}</div>
                   {/* Spec 11 — the last-time line: what happened, what to try.
                       Gold = nudge · faint = hold · never red. */}
