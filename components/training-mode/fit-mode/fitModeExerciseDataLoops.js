@@ -506,4 +506,282 @@ export const FIT_MODE_LOOP_EXERCISES = [
   // loop: star-jacks
   ex('Star Jacks', 'Full Body', ['Quads', 'Shoulders', 'Calves'], 'Bodyweight', 'Normal', 'Cardio',
     'Sink into a squat, explode up spreading the arms and legs wide like a star, land soft and go again.', 'Explosive full-body conditioning that keeps the legs springy and the heart rate high.', { reps: '10-15', rest: 45, style: 'Power' }),
+
+  // ── Second batch (2026-12-01): moves whose loops no library exercise showed ──────────
+  // Same source: exercise-loops/factory/tools/library-entries.mjs (draft, then an independent second reader). TRX moves are tagged Cable so the
+  // Workout Builder never deals them (nobody is assumed to own a TRX; gearNote.js labels them TRX). Three moves wait for the owner: see exercise-loops/PENDING.md.
+  // ── Chest ─────────────────────────────────────────────────────────
+  // loop: bridge-floor-press
+  ex('Barbell Bridge Floor Press', 'Chest', ['Triceps', 'Glutes', 'Shoulders'], 'Weighted', 'Normal', 'Compound',
+    'Lie on the floor with the bar over the chest, drive the hips into a bridge, then press the bar to lockout.', 'Hip drive and pressing power together, the push-away strength used to bridge and escape from the ground.', { reps: '6-10', rest: 90 }),
+  // loop: cable-chest-flies
+  ex('Cable Chest Flies', 'Chest', ['Shoulders'], 'Cable', 'Normal', 'Isolation',
+    'Stand tall with the cables set high, open the arms wide with soft elbows, then sweep the hands together down in front of the hips.', 'Chest and front shoulder strength for the hook and for squeezing the arms in a tight clinch.', { reps: '10-14', rest: 60 }),
+  // loop: cable-cross-chest-press
+  ex('Cable Cross Chest Press', 'Chest', ['Shoulders', 'Triceps'], 'Cable', 'Normal', 'Compound',
+    'Stand in a split stance with a handle in each hand at the chest, press both forward and together, then return slowly.', 'Straight-punch pressing power from a staggered fighting stance.', { reps: '10-14', rest: 60 }),
+  // loop: chest-press-machine
+  ex('Chest Press Machine', 'Chest', ['Triceps', 'Shoulders'], 'Machine', 'Normal', 'Compound',
+    'Sit with the back flat against the pad, press the handles straight out until the arms are long, then return slowly with control.', 'Pressing strength for straight punches without having to balance a bar.', { reps: '8-12', rest: 75 }),
+  // loop: clasped-hand-push-ups
+  ex('Clasped-Hand Push-Ups', 'Chest', ['Triceps', 'Shoulders', 'Core'], 'Bodyweight', 'Hard', 'Compound',
+    'Clasp the hands together under the chest, lower the chest down to them with the body in one line, then press back up.', 'Chest and triceps strength for straight punches, with a core that keeps the body tight.', { reps: '6-10' }),
+  // loop: cross-legged-climber-push-ups
+  ex('Cross-Legged Climber Push-Ups', 'Chest', ['Core', 'Shoulders', 'Triceps'], 'Bodyweight', 'Hard', 'Compound',
+    'Lower into a push-up, press back up, then drive one knee across the body toward the opposite elbow, and switch legs each rep.', 'Chest and core strength with hip mobility for fast movement on the ground.', { reps: '8-12' }),
+  // loops: dive-bombers, dive-bomber-push-ups-2
+  ex('Dive Bomber Push-Ups', 'Chest', ['Shoulders', 'Triceps', 'Core'], 'Bodyweight', 'Normal', 'Compound',
+    'Start in a pike with the hips high, dive the chest down and forward between the hands, then swoop up and push the hips back.', 'Shoulder and chest strength with a loose upper back and hips for a free guard.', { reps: '8-12' }),
+  // loop: barbell-bench-press-incline
+  ex('Incline Barbell Bench Press', 'Chest', ['Shoulders', 'Triceps'], 'Weighted', 'Normal', 'Compound',
+    'Set the bench to a slight incline, lower the bar to the upper chest with the elbows tucked, then press to lockout.', 'Upper chest and shoulder pressing power for straight punches and for pushing off a clinch.', { reps: '6-10', rest: 90 }),
+  // loop: isolateral-incline-press-machine
+  ex('Isolateral Incline Press Machine', 'Chest', ['Shoulders', 'Triceps'], 'Machine', 'Normal', 'Compound',
+    'Sit back against the pad, press the two handles up and forward in a smooth arc, then lower them slowly under control.', 'Pressing power behind straight punches, with each arm working on its own side.', { reps: '8-12', rest: 75 }),
+  // loop: jack-push-ups
+  ex('Jack Push-Ups', 'Chest', ['Shoulders', 'Triceps', 'Core'], 'Bodyweight', 'Normal', 'Compound',
+    'Lower into a push-up, press up, then jump the feet wide and back together like a jumping jack before the next rep.', 'Push-up endurance with quick feet, the conditioning to keep moving when tired.', { reps: '8-12' }),
+  // loop: reverse-grip-barbell-bench-press
+  ex('Reverse-Grip Barbell Bench Press', 'Chest', ['Shoulders', 'Triceps'], 'Weighted', 'Normal', 'Compound',
+    'Lie on the bench with an underhand grip on the bar, lower it to the lower chest with the elbows tucked, then press to lockout.', 'Upper-chest and triceps strength for pushing an opponent away and framing.', { reps: '6-10', rest: 90 }),
+  // loop: spiderman-push-ups
+  ex('Spiderman Push-Ups', 'Chest', ['Core', 'Shoulders', 'Triceps'], 'Bodyweight', 'Normal', 'Compound',
+    'Lower into a push-up while driving one knee out toward the same elbow, press back up, and switch legs each rep.', 'Chest and shoulder strength with hip mobility and a tight core for clinching and scrambling.', { reps: '8-12' }),
+  // loop: trx-chest-fly
+  ex('TRX Chest Flyes', 'Chest', ['Shoulders', 'Core'], 'Cable', 'Normal', 'Isolation',
+    'Lean forward on the straps with the arms spread wide, then squeeze the chest to bring the hands together under control.', 'Chest and shoulder strength through a wide arc, useful for hooks and for controlling the clinch.', { reps: '8-12', rest: 60 }),
+  // loop: trx-decline-push-up
+  ex('TRX Decline Push-Ups', 'Chest', ['Shoulders', 'Triceps', 'Core'], 'Cable', 'Hard', 'Compound',
+    'Hold the handles with the feet up on a chair, lower the chest between the hands, then press back up with a flat body.', 'Upper-body pressing strength with a braced core, the base for a hard straight punch.', { reps: '6-10', rest: 60 }),
+  // loop: incline-push-up-trx
+  ex('TRX Incline Push-Ups', 'Chest', ['Shoulders', 'Triceps', 'Core'], 'Cable', 'Normal', 'Compound',
+    'Hold the TRX handles with the body leaning in a straight line, lower the chest between the hands, then press back up.', 'Pressing strength with a braced core, the base for a strong straight punch.', { reps: '8-12' }),
+  // loop: trx-push-up
+  ex('TRX Push-Ups', 'Chest', ['Shoulders', 'Triceps', 'Core'], 'Cable', 'Normal', 'Compound',
+    'Grip the handles with the body leaning in a straight line, lower the chest between the hands, then press back up.', 'Pressing strength with a braced core and shoulder control, the base for a strong straight punch.', { reps: '8-12', rest: 60 }),
+  // loop: wide-grip-bench-press
+  ex('Wide-Grip Bench Press', 'Chest', ['Shoulders', 'Triceps'], 'Weighted', 'Normal', 'Compound',
+    'Lie on the bench with the hands wide on the bar, lower it to the mid chest, then press to lockout.', 'Heavy pressing strength through a wide chest range, behind the cross and the hook.', { reps: '6-10', rest: 90 }),
+
+  // ── Back ──────────────────────────────────────────────────────────
+  // loop: cable-cross-arm-rows
+  ex('Cable Cross-Arm Rows', 'Back', ['Biceps', 'Core'], 'Cable', 'Normal', 'Compound',
+    'Stand in a split stance facing the high cable, reach the handle out, then pull it to the ribs with the elbows tight.', 'Pulling strength and a braced trunk for clinch control and drawing an opponent in.', { reps: '10-14', rest: 60 }),
+  // loop: narrow-grip-row
+  ex('Close-Grip Barbell Rows', 'Back', ['Biceps', 'Shoulders'], 'Weighted', 'Normal', 'Compound',
+    'Hinge forward with the hands close together on the bar, row the bar up into the waist with the elbows tight, then lower it under control.', 'A strong back and tight pulling for the clinch and drawing an opponent in.', { reps: '8-12', rest: 75 }),
+  // loop: pull-up-break-pause
+  ex('Paused Pull-Ups', 'Back', ['Biceps', 'Shoulders'], 'Bodyweight', 'Hard', 'Compound',
+    'Pull up until the chin is over the bar, pause for a second at the top, then lower under control to a full hang.', 'Top-end pulling strength for controlling the clinch and the underhook.', { reps: '4-8', rest: 90 }),
+  // loop: towel-pull-ups
+  ex('Single-Towel Pull-Ups', 'Back', ['Biceps', 'Core'], 'Bodyweight', 'Hard', 'Compound',
+    'Hang one towel over the bar, grip it with both hands close together, then pull the chin up to the hands and lower with control.', 'Crushing grip strength and pulling power for clinching and controlling an opponent.', { reps: '4-8', rest: 90 }),
+  // loops: superman-banana-rolls, superman-banana-rolls-2
+  ex('Superman Banana Rolls', 'Back', ['Glutes', 'Core'], 'Bodyweight', 'Normal', 'Core',
+    'Lie face down with arms and legs lifted, roll onto one side with the top arm reaching up, then roll back and switch sides.', 'A strong back and glutes for solid posture and a trunk that stays tight under pressure.'),
+  // loop: power-pull-trx
+  ex('TRX Power Pulls', 'Back', ['Biceps', 'Glutes', 'Hamstrings'], 'Cable', 'Normal', 'Compound',
+    'Hold the handles with straight arms, sink the hips back, then pull hard and drive the hips forward to stand tall.', 'Explosive pulling power for the clinch and for dragging an opponent off balance.', { reps: '6-10', rest: 60, style: 'Power' }),
+  // loop: rotation-ring-rows-on-trx
+  ex('TRX Rotation Rows', 'Back', ['Biceps', 'Core', 'Shoulders'], 'Cable', 'Normal', 'Compound',
+    'Lean back on the straps with the body straight, row the chest to the handles while rotating the torso, then lower under control.', 'Pulling strength with a rotating trunk, like turning an opponent in the clinch.', { reps: '8-12', rest: 60 }),
+  // loop: trx-single-arm-row-with-reach
+  ex('TRX Single-Arm Rows with Reach', 'Back', ['Biceps', 'Core', 'Shoulders'], 'Cable', 'Hard', 'Compound',
+    'Lean back holding both handles, row one hand to the ribs while the torso turns and the other arm reaches, then lower.', 'Pulling strength with a turning trunk, like rotating an opponent in the clinch.', { reps: '8-12', rest: 60 }),
+  // loop: towel-grip-pull-ups
+  ex('Two-Towel Pull-Ups', 'Back', ['Biceps', 'Core'], 'Bodyweight', 'Hard', 'Compound',
+    'Drape a towel over the bar on each side, grip one in each hand, then pull the chest up toward the bar and lower slowly.', 'Crushing grip strength and pulling power for clinching and controlling an opponent.', { reps: '4-8', rest: 90 }),
+  // loop: wide-chin-ups
+  ex('Wide Chin-Ups', 'Back', ['Biceps', 'Shoulders', 'Core'], 'Bodyweight', 'Hard', 'Compound',
+    'Hang from the bar with a wide underhand grip, pull the chin over the bar, then lower slowly to full hang.', 'Lat and arm pulling strength for the clinch and for controlling an opponent\'s head and arms.', { reps: '5-8', rest: 90 }),
+  // loop: wide-grip-pull-ups
+  ex('Wide-Grip Pull-Ups', 'Back', ['Biceps', 'Shoulders', 'Core'], 'Bodyweight', 'Hard', 'Compound',
+    'Hang from the bar with an overhand grip well outside the shoulders, pull the chest to the bar, then lower with control.', 'Lat width and pulling strength for the clinch and for pulling an opponent in.', { reps: '5-8', rest: 90 }),
+
+  // ── Shoulders ─────────────────────────────────────────────────────
+  // loop: barbell-uppercuts
+  ex('Barbell Uppercuts', 'Shoulders', ['Core', 'Biceps'], 'Weighted', 'Normal', 'Compound',
+    'Hold the bar in both hands at the hips, turn and drive it up in front of the chin like an uppercut, then lower it.', 'Rotational lifting power that builds the hip turn and shoulder drive of an uppercut.', { reps: '8-12', style: 'Power' }),
+  // loop: elevated-inchworms
+  ex('Elevated Inchworms', 'Shoulders', ['Core', 'Hamstrings', 'Chest'], 'Bodyweight', 'Hard', 'Compound',
+    'Put the feet on a chair with the hands on the floor, walk the hands out to a long plank, then walk them back to a pike.', 'Shoulder and core stability under load plus hamstring length for a strong, flexible base.', { reps: '6-10' }),
+  // loop: handstand-hold-should-tap
+  ex('Handstand Shoulder Taps', 'Shoulders', ['Core', 'Triceps'], 'Bodyweight', 'Hard', 'Compound',
+    'Kick up into a handstand against the wall, then lift one hand to tap the opposite shoulder and switch sides without losing balance.', 'Shoulder strength and balance on the hands, for a guard that stays high when tired.', { reps: '6-10' }),
+  // loop: isolateral-shoulder-press-machine
+  ex('Isolateral Shoulder Press Machine', 'Shoulders', ['Triceps', 'Chest'], 'Machine', 'Normal', 'Compound',
+    'Sit upright with the back against the pad, press both handles overhead until the arms are nearly straight, then lower with control.', 'Shoulder strength to keep the hands up and the guard high late in a round.', { reps: '8-12', rest: 75 }),
+  // loop: planche-push-ups
+  ex('Planche Push-Ups', 'Shoulders', ['Chest', 'Triceps', 'Core'], 'Bodyweight', 'Hard', 'Compound',
+    'Lean the shoulders far forward over the hands with the body in a tight plank, lower the chest to the floor, then press back up.', 'Heavy shoulder and core strength for a rock-solid frame when pushing off the ground.', { reps: '4-8', rest: 90 }),
+  // loop: barbell-front-press
+  ex('Seated Barbell Front Press', 'Shoulders', ['Triceps', 'Chest'], 'Weighted', 'Normal', 'Compound',
+    'Sit tall on the bench with the bar racked at the collarbones, press it straight overhead, then lower it under control.', 'Shoulder strength to keep the guard up late in a round and to push an opponent off.', { reps: '6-10', rest: 90 }),
+  // loop: trx-face-pull
+  ex('TRX Face Pulls', 'Shoulders', ['Back', 'Biceps'], 'Cable', 'Normal', 'Isolation',
+    'Lean back holding the handles with straight arms, pull them toward the face with elbows high, then lower with control.', 'Rear shoulder and upper-back strength that keeps the guard high and the posture tall.', { reps: '10-15', rest: 45 }),
+  // loops: weighted-punches, weighted-punches-2
+  ex('Weighted Punches', 'Shoulders', ['Chest', 'Triceps', 'Core'], 'Weighted', 'Normal', 'Compound',
+    'Stand in a fighting stance holding light dumbbells, throw straight punches without locking out the elbows, and snap each hand back to the chin.', 'Shoulder endurance and punch speed so the hands stay up and keep firing late in a round.', { reps: '20-30', rest: 45, style: 'Endurance' }),
+
+  // ── Biceps ────────────────────────────────────────────────────────
+  // loop: cable-hammer-curls
+  ex('Cable Hammer Curls', 'Biceps', [], 'Cable', 'Normal', 'Isolation',
+    'Stand over the low cable holding the rope with palms facing in, curl both hands to the shoulders, then lower under control.', 'Forearm and biceps strength for gripping the clinch and pulling an opponent in.', { reps: '10-14', rest: 60 }),
+
+  // ── Triceps ───────────────────────────────────────────────────────
+  // loops: close-grip-barbell-chest-press, narrow-barbell-bench-press
+  ex('Close-Grip Barbell Bench Press', 'Triceps', ['Chest', 'Shoulders'], 'Weighted', 'Normal', 'Compound',
+    'Lie on the bench with the hands shoulder-width apart, lower the bar to the lower chest with the elbows tucked, then press to lockout.', 'Triceps and chest power for straight punches, with the elbows tucked like a tight guard.', { reps: '6-10', rest: 90 }),
+  // loop: single-arm-dumbbell-tricep-extension
+  ex('Single-Arm Dumbbell Triceps Extensions', 'Triceps', ['Shoulders', 'Core'], 'Weighted', 'Normal', 'Isolation',
+    'Brace one hand on a box with the back flat, pin the elbow to the ribs, then straighten the dumbbell arm behind you.', 'Triceps strength to snap punches out and lock the arm straight.', { reps: '10-14', rest: 60, style: 'Hypertrophy' }),
+  // loop: single-arm-triceps-extension
+  ex('Single-Arm Wall Triceps Extensions', 'Triceps', ['Chest', 'Shoulders'], 'Bodyweight', 'Normal', 'Isolation',
+    'Lean into a wall with one hand on it and the other on the hip, bend the elbow toward the wall, then press back to straight.', 'Triceps strength to snap punches out and lock the arm straight.', { reps: '8-12' }),
+  // loop: three-level-wall-triceps-extensions
+  ex('Three-Level Wall Triceps Extensions', 'Triceps', ['Chest', 'Shoulders'], 'Bodyweight', 'Easy', 'Isolation',
+    'Lean into a wall and bend the elbows, press back to straight arms, and repeat with the hands at low, middle and high levels.', 'Triceps endurance for throwing straight punches round after round.'),
+
+  // ── Core ──────────────────────────────────────────────────────────
+  // loop: alternating-medicine-pivot-throws
+  ex('Alternating Medicine Ball Pivot Throws', 'Core', ['Shoulders', 'Glutes'], 'Weighted', 'Normal', 'Core',
+    'Hold the ball at the hip, pivot on the back foot and throw it out to the side, then reset and switch sides.', 'Rotational power from the hips, the same turn that drives a hook or a cross.', { reps: '8-12', style: 'Power' }),
+  // loop: bridge-roll-overs
+  ex('Bridge Roll-Overs', 'Core', ['Glutes', 'Back'], 'Bodyweight', 'Normal', 'Core',
+    'Lie on your back with the knees bent, bridge the hips up high, then roll over onto the side and back.', 'Hip drive and body control for bridging and rolling out from underneath an opponent on the ground.', { reps: '6-10' }),
+  // loop: elevated-mountain-climbers
+  ex('Elevated Mountain Climbers', 'Core', ['Shoulders', 'Quads'], 'Bodyweight', 'Hard', 'Cardio',
+    'Hands on the floor and feet up on a box, drive the knees toward the chest fast while keeping the hips level.', 'Sharpens hip drive and shoulder endurance for fast ground movement.', { hold: 30, style: 'Endurance' }),
+  // loop: elevated-pike-tuck-ins
+  ex('Elevated Pike Tuck-Ins', 'Core', ['Shoulders', 'Chest'], 'Bodyweight', 'Hard', 'Core',
+    'Hands on the floor and feet on a box, lift the hips into a pike, then draw the knees in under the chest.', 'Core and shoulder strength for a stable guard and a fast recovery from the ground.', { reps: '8-12' }),
+  // loop: elevated-side-tucks
+  ex('Elevated Plank Side Tucks', 'Core', ['Shoulders', 'Chest'], 'Bodyweight', 'Hard', 'Core',
+    'Hold a plank with the feet on a box, draw one knee toward the same-side elbow, return, and alternate sides.', 'Oblique strength and hip control for turning the body into hooks and checking kicks.', { reps: '10-14' }),
+  // loop: elevated-side-plank
+  ex('Elevated Side Plank', 'Core', ['Shoulders'], 'Bodyweight', 'Hard', 'Core',
+    'Stack the feet, press up onto one straight arm with the hips lifted high, reach the top arm to the ceiling, and hold.', 'Oblique and shoulder strength to throw and absorb hooks, with the top arm reaching long like a punch.', { hold: 30 }),
+  // loop: leg-raise-hip-lifts
+  ex('Leg Raise Hip Lifts', 'Core', [], 'Bodyweight', 'Normal', 'Core',
+    'Lie on your back, raise the straight legs to vertical, then lift the hips off the floor toward the ceiling and lower slowly.', 'Lower-ab strength for kicking and keeping the guard tight.', { reps: '8-12' }),
+  // loops: medicine-ball-halo-slam, medicine-halo-slams
+  ex('Medicine Ball Halo Slams', 'Core', ['Shoulders', 'Back'], 'Weighted', 'Normal', 'Compound',
+    'Lift the ball from low at one side up and over the head in a wide arc, then slam it down to the floor and pick it up again.', 'Rotational power through the hips and trunk for hooks and ground strikes.', { reps: '8-12', rest: 45, style: 'Power' }),
+  // loop: medicine-ball-side-throw
+  ex('Medicine Ball Side Throws', 'Core', ['Shoulders', 'Glutes'], 'Weighted', 'Normal', 'Core',
+    'Hold the ball at the chest, rotate through the hips and throw it hard to the side, then pick it up and repeat.', 'Hip-driven rotational power that sharpens hooks and body shots.', { reps: '8-12', style: 'Power' }),
+  // loops: seated-knee-tucks, reclined-leg-raises
+  ex('Seated Knee Tucks', 'Core', ['Quads'], 'Bodyweight', 'Normal', 'Core',
+    'Sit leaning back on straight arms, pull the knees in toward the chest, then straighten the legs out again without letting the heels drop.', 'Hip-flexor and ab strength for fast knees while keeping the guard up.', { reps: '12-15', rest: 30 }),
+  // loop: shrimp-floor-drill
+  ex('Shrimp Drills', 'Core', ['Glutes', 'Shoulders'], 'Bodyweight', 'Normal', 'Core',
+    'Lie on your back with the feet planted, bridge up and turn onto one side, push the hips away, then return and switch sides.', 'The hip escape that frees a grappler from under a mounted or pinned opponent.', { reps: '8-12' }),
+
+  // ── Quads ─────────────────────────────────────────────────────────
+  // loops: barbell-hack-squat, hack-squat-deadlift
+  ex('Barbell Hack Squats', 'Quads', ['Glutes', 'Hamstrings', 'Back'], 'Weighted', 'Hard', 'Compound',
+    'Hold the bar behind the legs with straight arms, sit down and back with the chest up, then drive through the heels to stand.', 'Leg drive from a tall chest position, the strength behind takedown shots and staying planted.', { reps: '6-10', rest: 90 }),
+  // loop: cross-legged-wall-sit
+  ex('Cross-Legged Wall Sit', 'Quads', ['Glutes', 'Core'], 'Bodyweight', 'Hard', 'Isolation',
+    'Slide down a wall until the thighs are level, cross one ankle over the opposite knee, hold, then switch legs.', 'Single-leg strength and balance that keep a fighter steady when kicking and checking.', { hold: 20 }),
+  // loops: jumping-lunges-2, jumping-lunges-3
+  ex('Jumping Lunges', 'Quads', ['Glutes', 'Hamstrings', 'Calves'], 'Bodyweight', 'Normal', 'Compound',
+    'Drop into a lunge, then explode up and switch legs in the air, landing softly into the next lunge with the chest tall.', 'Explosive leg power and soft landings for quick footwork in the ring.', { reps: '10-14', style: 'Power' }),
+  // loop: leg-extension-machine
+  ex('Leg Extension Machine', 'Quads', [], 'Machine', 'Normal', 'Isolation',
+    'Sit back in the seat with the pad on the lower shins, straighten the legs fully, then lower slowly without letting the weights crash.', 'Quad strength and knee control for kicking and a strong stance.', { reps: '10-14', rest: 60 }),
+  // loop: medicine-ball-squat-throw
+  ex('Medicine Ball Squat Throws', 'Quads', ['Glutes', 'Shoulders', 'Core'], 'Weighted', 'Normal', 'Compound',
+    'Hold the ball at the chest, squat down, then explode up onto the toes and throw it overhead, catching it to reset.', 'Explosive leg and hip drive for shooting takedowns and powering through a punch.', { reps: '6-10', rest: 60, style: 'Power' }),
+  // loop: mma-wall-climb
+  ex('MMA Wall Climbs', 'Quads', ['Glutes', 'Core'], 'Bodyweight', 'Normal', 'Compound',
+    'Sit low with the back against the wall and the hands up in guard, then drive the back up the wall to stand tall.', 'Teaches getting back to the feet along the cage wall while keeping the guard up.', { reps: '6-10', rest: 45 }),
+  // loop: narrow-squats
+  ex('Narrow Squats', 'Quads', ['Glutes', 'Hamstrings'], 'Bodyweight', 'Normal', 'Compound',
+    'Stand with the feet close together and the hands up at the chest, sit the hips down and back, then drive up through the heels.', 'Balance and leg strength in a tight, light stance for slipping and moving on the toes.', { reps: '12-15' }),
+  // loop: front-back-side-to-sode-lunge
+  ex('Side Lunges', 'Quads', ['Glutes', 'Hamstrings'], 'Bodyweight', 'Normal', 'Compound',
+    'Step wide to one side with the hands on the hips, sit back into that hip, then push back to standing and switch sides.', 'Lateral leg strength and hip mobility for sidestepping, pivoting and checking kicks.', { reps: '8-12' }),
+  // loop: kettlebell-snatches-squat
+  ex('Single-Arm Kettlebell Overhead Squats', 'Quads', ['Shoulders', 'Core', 'Glutes'], 'Weighted', 'Hard', 'Compound',
+    'Lock the kettlebell out overhead with one arm, squat down with the chest tall and the free arm out for balance, then stand back up.', 'Shoulder stability and a strong, upright squat that hold up under fatigue.', { reps: '6-8', rest: 90 }),
+  // loop: single-leg-box-jumps-2
+  ex('Single-Leg Box Jumps', 'Quads', ['Glutes', 'Calves', 'Core'], 'Bodyweight', 'Hard', 'Compound',
+    'Stand on one leg in front of the box, swing the arms and jump onto it, land softly on the same leg, then step down.', 'Single-leg explosive power for sharp kicks, knee strikes and quick footwork.', { reps: '4-8', rest: 90, style: 'Power' }),
+  // loop: static-chamber-kick-hold
+  ex('Static Chamber Kick Hold', 'Quads', ['Core', 'Glutes'], 'Bodyweight', 'Normal', 'Core',
+    'Stand in a fighting guard, lift one knee into the kick chamber and hold it, extend the foot out and back, then switch legs.', 'Balance and hip strength to throw kicks high and stay steady on the standing leg.', { hold: 20, style: 'Endurance' }),
+  // loop: trx-alternating-jumping-lunges
+  ex('TRX Alternating Jumping Lunges', 'Quads', ['Glutes', 'Hamstrings', 'Calves'], 'Cable', 'Hard', 'Compound',
+    'Hold the handles up by the head, drop into a lunge, then jump up and switch legs in the air, landing softly into the next lunge.', 'Explosive leg drive and quick leg changes for fast footwork and kicks.', { reps: '8-12', rest: 60, style: 'Power' }),
+  // loop: trx-alternating-single-leg-jump-squats
+  ex('TRX Alternating Single-Leg Jump Squats', 'Quads', ['Glutes', 'Calves', 'Core'], 'Cable', 'Hard', 'Compound',
+    'Hold the handles for balance, drop into a single-leg squat, jump up and land on the other leg, switching legs every rep.', 'Explosive single-leg power and balance for kicking, checking and fast footwork.', { reps: '6-10', rest: 60, style: 'Power' }),
+  // loop: trx-alternate-single-leg-squat
+  ex('TRX Alternating Single-Leg Squats', 'Quads', ['Glutes', 'Core'], 'Cable', 'Hard', 'Compound',
+    'Hold the straps with both hands, lower into a squat on one leg with the other leg out front, stand up, and switch legs.', 'Single-leg strength and balance for kicking and fast footwork.', { reps: '6-10', rest: 75 }),
+  // loop: trx-jump-squats
+  ex('TRX Jump Squats', 'Quads', ['Glutes', 'Calves', 'Core'], 'Cable', 'Normal', 'Compound',
+    'Hold the handles lightly for balance, squat down, then jump up tall and land softly back into the next squat.', 'Explosive leg power for shooting in on a takedown and springing out of a crouch.', { reps: '6-10', rest: 60, style: 'Power' }),
+  // loop: trx-jumping-lunges
+  ex('TRX Jumping Lunges', 'Quads', ['Glutes', 'Hamstrings', 'Calves'], 'Cable', 'Hard', 'Compound',
+    'Hold the handles at the chest, drop into a lunge, then jump and switch legs in the air to land in the next lunge.', 'Explosive leg drive and balance for switching stance and closing distance fast.', { reps: '6-10', rest: 60, style: 'Power' }),
+  // loop: trx-reverse-lunge
+  ex('TRX Reverse Lunges', 'Quads', ['Glutes', 'Hamstrings', 'Core'], 'Cable', 'Normal', 'Compound',
+    'Hold the handles at the chest, step one leg back into a lunge, then drive through the front foot to stand.', 'Single-leg strength and balance for stepping back out of range while staying set.', { reps: '8-12', rest: 60 }),
+  // loop: trx-single-leg-jump-squats
+  ex('TRX Single-Leg Jump Squats', 'Quads', ['Glutes', 'Calves', 'Core'], 'Cable', 'Hard', 'Compound',
+    'Hold the handles for balance, drop into a squat on one leg, then jump up and land softly on the same leg.', 'Explosive single-leg power and balance for kicking, checking and staying planted.', { reps: '5-8', rest: 60, style: 'Power' }),
+  // loop: trx-single-leg-squat
+  ex('TRX Single-Leg Squats', 'Quads', ['Glutes', 'Hamstrings', 'Core'], 'Cable', 'Hard', 'Compound',
+    'Hold the handles for support, extend one leg in front, sit back and down on the other leg, then drive up to stand.', 'Single-leg strength and balance for kicking, checking and staying planted when swept.', { reps: '6-10', rest: 60 }),
+  // loop: trx-squat
+  ex('TRX Squats', 'Quads', ['Glutes', 'Hamstrings', 'Core'], 'Cable', 'Easy', 'Compound',
+    'Hold the handles in front of the chest, sit the hips back and down, then drive through the heels to stand tall.', 'Leg strength and a steady base for staying balanced and driving through a clinch.'),
+
+  // ── Hamstrings ────────────────────────────────────────────────────
+  // loop: kettlebell-american-swing
+  ex('Kettlebell American Swings', 'Hamstrings', ['Glutes', 'Shoulders', 'Core'], 'Weighted', 'Normal', 'Compound',
+    'Hinge at the hips to swing the kettlebell back between the legs, then snap the hips forward and swing it overhead with both hands.', 'Hip snap and explosive power, the same drive behind a hard hook or a takedown.', { reps: '10-15', style: 'Power' }),
+  // loop: seated-leg-curl
+  ex('Seated Leg Curls', 'Hamstrings', [], 'Machine', 'Normal', 'Isolation',
+    'Sit with the back against the pad and the roller on the lower calves, curl the heels down and back, then return slowly.', 'Hamstring strength to pull the kicking leg back fast and protect the knees.', { reps: '10-15', rest: 60 }),
+
+  // ── Glutes ────────────────────────────────────────────────────────
+  // loop: weighted-single-leg-glute-bridges
+  ex('Weighted Single-Leg Glute Bridges', 'Glutes', ['Hamstrings', 'Core'], 'Weighted', 'Hard', 'Isolation',
+    'Lie back with a dumbbell across the hips and one leg lifted, then drive the supporting hip up and lower with control.', 'Single-leg hip drive and stability for kicks and for bridging out from under an opponent.', { reps: '8-12', rest: 60 }),
+
+  // ── Full Body ─────────────────────────────────────────────────────
+  // loop: box-jumps-push-up-burpees
+  ex('Box Jump Push-Up Burpees', 'Full Body', ['Chest', 'Quads', 'Core'], 'Bodyweight', 'Hard', 'Cardio',
+    'Hop the feet in from a plank on the box, jump onto it, jump down, return to the plank and do a push-up.', 'Explosive hips, a strong chest and the conditioning to stay sharp late in a round.', { reps: '6-10' }),
+  // loop: dumbbell-turkish-get-up-2
+  ex('Dumbbell Turkish Get-Ups', 'Full Body', ['Shoulders', 'Core', 'Glutes'], 'Weighted', 'Hard', 'Compound',
+    'Lie on the back with a dumbbell locked out above the shoulder, roll up through the elbow and hand to standing, then reverse it.', 'Shoulder stability, core control and the ability to get up from the floor under pressure.', { reps: '3-5', rest: 90, style: 'Strength' }),
+  // loop: eight-counts-burpees
+  ex('Eight-Count Burpees', 'Full Body', ['Chest', 'Quads', 'Core'], 'Bodyweight', 'Hard', 'Cardio',
+    'Squat and plant the hands, kick back to a plank, lower into a push-up, press up, hop the feet in, then stand tall.', 'Builds the engine and the quick get-up needed to scramble back to the feet.', { reps: '6-10', rest: 45, style: 'Endurance' }),
+  // loop: kettlebell-cleans-2
+  ex('Kettlebell Cleans', 'Full Body', ['Hamstrings', 'Glutes', 'Shoulders'], 'Weighted', 'Normal', 'Compound',
+    'Hinge to grab the kettlebell, pull it up close to the body and flip it to rest at the shoulder, then lower with control.', 'Explosive hip power and a fast pull, useful for quick takedown entries.', { reps: '6-10', style: 'Power' }),
+  // loop: medicine-ball-slam-burpee
+  ex('Medicine Ball Slam Burpees', 'Full Body', ['Core', 'Shoulders', 'Chest'], 'Weighted', 'Hard', 'Cardio',
+    'Slam the ball down, plant the hands on it and kick back to a plank, hop in, then lift the ball overhead and slam again.', 'Builds the scramble endurance and the explosive get-up a fighter needs to finish from the ground.', { reps: '6-10', rest: 45, style: 'Endurance' }),
+  // loop: medicine-ball-slam
+  ex('Medicine Ball Slams', 'Full Body', ['Core', 'Shoulders', 'Back'], 'Weighted', 'Normal', 'Cardio',
+    'Reach the ball high overhead, then slam it hard into the floor with the hips and core and pick it up for the next rep.', 'Full-body snap that feeds ground-and-pound and the finish of a takedown.', { reps: '8-12', rest: 45, style: 'Power' }),
+  // loop: push-ups-burpee
+  ex('Push-Up Burpees', 'Full Body', ['Chest', 'Quads', 'Core'], 'Bodyweight', 'Hard', 'Cardio',
+    'Lower the chest to the floor, press up into a plank, hop the feet in, jump overhead, then drop the hands down and kick back.', 'Builds the engine and the explosive get-up needed to scramble back to the feet.', { reps: '6-10', rest: 45, style: 'Endurance' }),
+  // loop: single-arm-kettlebell-snatch
+  ex('Single-Arm Kettlebell Snatches', 'Full Body', ['Shoulders', 'Hamstrings', 'Glutes'], 'Weighted', 'Hard', 'Compound',
+    'Swing the kettlebell up from between the legs in one smooth pull, punch the hand through, and catch it locked overhead with a quick dip of the hips.', 'Explosive hip drive and shoulder stability for snapping punches and fast recovery.', { reps: '6-10', rest: 75, style: 'Power' }),
+  // loop: sprawl-to-jab-cross
+  ex('Sprawls to Jab-Cross', 'Full Body', ['Core', 'Shoulders', 'Quads'], 'Bodyweight', 'Hard', 'Cardio',
+    'Drop the hips into a sprawl, pop back to your feet in a fighting stance, then throw a jab and a cross.', 'Takedown defense with a quick counter, so you sprawl and punch straight back.', { reps: '8-12', rest: 45, style: 'Endurance' }),
+  // loop: trx-burpees
+  ex('TRX Burpees', 'Full Body', ['Chest', 'Quads', 'Core'], 'Cable', 'Hard', 'Cardio',
+    'Stand under the handles, drop the hands to the floor, kick the feet back for a push-up, then jump in and stand tall.', 'Full-body conditioning and fast recovery from the floor, like a sprawl and get-up.', { reps: '6-10', rest: 60, style: 'Endurance' }),
 ];
