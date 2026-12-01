@@ -63,6 +63,33 @@ function DayRow({ n, label, focus, body, state, accent, active, onPick, replay }
   );
 }
 
+// The week at a glance, folded (owner, 2026-12-01: the page fits one screen):
+// one cell per day (✓ done, the gold one next, dim for rest), and a tap opens
+// every day's row. Folded, the page shows only the day START runs.
+function WeekStrip({ days, open, onToggle, label }) {
+  return (
+    <button type="button" data-ui="concept-week" aria-expanded={open ? 'true' : 'false'} onClick={onToggle}
+      aria-label={open ? `Fold the week: ${label}` : `Show every day: ${label}`} style={{
+        display: 'flex', alignItems: 'center', gap: 5, width: '100%', minHeight: 44, padding: '6px 8px', marginBottom: 7, borderRadius: 12,
+        cursor: 'pointer', background: 'rgba(14,4,28,0.86)', border: '1px solid rgba(168,85,247,0.28)', color: '#fff',
+      }}>
+      {days.map(d => {
+        const done = d.state === 'done', next = d.state === 'next', rest = d.state === 'rest';
+        return (
+          <span key={d.n} aria-hidden="true" style={{
+            flex: 1, minWidth: 0, height: 30, borderRadius: 7, display: 'flex', alignItems: 'center', justifyContent: 'center',
+            font: `900 11px ${H}`, opacity: rest ? 0.5 : 1,
+            background: d.active ? 'rgba(253,224,71,0.18)' : done ? 'rgba(34,197,94,0.16)' : 'rgba(168,85,247,0.12)',
+            border: `1px solid ${d.active ? GOLD : done ? 'rgba(34,197,94,0.55)' : next ? 'rgba(253,224,71,0.5)' : 'rgba(168,85,247,0.35)'}`,
+            color: d.active ? GOLD : done ? '#86efac' : '#e9d5ff',
+          }}>{done ? '✓' : rest ? '–' : d.n}</span>
+        );
+      })}
+      <span style={{ flexShrink: 0, marginLeft: 4, font: `800 8.5px ${H}`, letterSpacing: '0.12em', color: '#c4b5fd', whiteSpace: 'nowrap' }}>{open ? 'FOLD ▴' : 'ALL ▾'}</span>
+    </button>
+  );
+}
+
 export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, onStartFit, onStartFight, onPaywall, onOpenGauntlet }) {
   // No id: the featured drop, else a free catch-up (still free, no longer featured).
   const entry = useMemo(() => (conceptId ? entryFor(conceptId) : featuredEntry() || catchUpEntries()[0] || null), [conceptId]);
@@ -73,6 +100,8 @@ export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, o
   const [claimed, setClaimed] = useState(null);
   // A finished day picked for a replay, per tab (null = the next day).
   const [pick, setPick] = useState({ fit: null, fight: null });
+  // The week's day rows, folded behind the strip until asked for.
+  const [weekOpen, setWeekOpen] = useState(false);
 
   if (!entry) {
     return (
@@ -105,7 +134,7 @@ export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, o
   const ladders = ladderState(c, { tier, progress });
   let trainIdx = -1;
   const fitRows = c.fit.days.map((d, i) => {
-    if (d.rest) return <DayRow key={i} n={i + 1} label={d.label} focus={d.focus} body={d.intro} state="rest" />;
+    if (d.rest) return { n: i + 1, state: 'rest', node: <DayRow key={i} n={i + 1} label={d.label} focus={d.focus} body={d.intro} state="rest" /> };
     trainIdx += 1;
     const doneThisWeek = (progress.fitDone % trainDays.length) > trainIdx || st.fitComplete;
     const state = doneThisWeek ? 'done' : st.fitNext === trainIdx ? 'next' : '';
@@ -118,9 +147,9 @@ export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, o
     };
     if (d.run) {
       const t = runTarget(c, d, tier, st.fitWeek);
-      return <DayRow key={i} n={i + 1} label={d.label} focus={d.focus} state={state} {...tap} body={`${t.goal} ${t.unit} in Cardio Mode this week · ${d.intro}`} />;
+      return { n: i + 1, state, active: tap.active, node: <DayRow key={i} n={i + 1} label={d.label} focus={d.focus} state={state} {...tap} body={`${t.goal} ${t.unit} in Cardio Mode this week · ${d.intro}`} /> };
     }
-    return <DayRow key={i} n={i + 1} label={d.label} focus={d.focus} state={state} {...tap} body={fitDayExercises(c, k, { tier, home: progress.home, progress }).map(e => e.name).join(' · ')} />;
+    return { n: i + 1, state, active: tap.active, node: <DayRow key={i} n={i + 1} label={d.label} focus={d.focus} state={state} {...tap} body={fitDayExercises(c, k, { tier, home: progress.home, progress }).map(e => e.name).join(' · ')} /> };
   });
   const fightInWeek = st.fightComplete ? c.fight.days.length : progress.fightDone % c.fight.days.length;
   // Fight days stay short: the day and what it trains. The rounds and combos
@@ -128,14 +157,18 @@ export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, o
   const fightRows = c.fight.days.map((d, i) => {
     const isNext = i === st.fightNext;
     const can = fightReplayable(c, i, progress);
-    return (
+    const active = fightPick != null ? fightPick === i : isNext;
+    const state = i < fightInWeek ? 'done' : isNext ? 'next' : '';
+    return { n: i + 1, state, active, node: (
       <DayRow key={i} n={i + 1} label={d.label} focus={`${d.rounds.length} ROUNDS`} accent="#93c5fd"
         state={i < fightInWeek ? 'done' : isNext ? 'next' : ''}
         active={fightPick != null ? fightPick === i : isNext} replay={!isNext && can}
         onPick={isNext ? () => setPick(p => ({ ...p, fight: null })) : can ? () => pickDay('fight', i) : undefined}
         body={(d.focus || '').toLowerCase().replace(/ · /g, ' · ')} />
-    );
+    ) };
   });
+  // Folded: only the day START runs (none once the program is done).
+  const shown = (rows) => (weekOpen ? rows : rows.filter(r => r.active)).map(r => r.node);
   // The gauntlet opens after week 1 of Fit or Fight; stages follow workouts.
   const agate = arcadeGate(c, progress);
   const arcadeOpen = agate.open;
@@ -158,9 +191,11 @@ export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, o
   const catchUps = catchUpEntries().filter(e => e.concept.id !== c.id);
 
   return (
-    <div style={{ position: 'relative', minHeight: '100dvh', background: '#07020f', color: '#fff', paddingBottom: 170 }}>
+    // The bottom room is the pinned START's (fixed, 192px up with its fade)
+    // less the nav clearance the router already adds under a page that scrolls.
+    <div style={{ position: 'relative', minHeight: '100dvh', background: '#07020f', color: '#fff', paddingBottom: cta ? (cta.note ? 104 : 74) : 0 }}>
       {/* hero */}
-      <div style={{ position: 'relative', height: 236, overflow: 'hidden' }}>
+      <div className="cd-hero" style={{ position: 'relative', height: 196, overflow: 'hidden' }}>
         <SafeImage src={tab === 'fight' ? c.art.poster : c.art.wide} alt="" loading="eager" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 25%' }} />
         <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg,rgba(7,2,15,.55),rgba(7,2,15,0) 30%,rgba(7,2,15,.45) 62%,#07020f 98%)' }} />
         <div style={{ position: 'absolute', top: 12, left: 14, right: 14, display: 'flex', alignItems: 'center', gap: 10 }}>
@@ -236,8 +271,9 @@ export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, o
               <span style={{ color: '#c4b5fd' }}>{st.fitComplete ? 'PROGRAM COMPLETE' : `WEEK ${st.fitWeek} OF ${c.fit.weeks}`}</span>
               <span style={{ color: MUTED }}>{c.fit.days.length - trainDays.length} REST DAYS · ~{c.fit.minutes} MIN</span>
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>{fitRows}</div>
-            {canReplay && <div style={{ marginTop: 7, font: `600 11px ${B}`, color: MUTED, textAlign: 'center' }}>Tap a finished day to do it again.</div>}
+            <WeekStrip days={fitRows} open={weekOpen} onToggle={() => setWeekOpen(o => !o)} label={`week ${st.fitWeek} of ${c.fit.weeks}`}/>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>{shown(fitRows)}</div>
+            {canReplay && weekOpen && <div style={{ marginTop: 7, font: `600 11px ${B}`, color: MUTED, textAlign: 'center' }}>Tap a finished day to do it again.</div>}
             {ladders.length > 0 && (
               <div style={{ marginTop: 14 }}>
                 <div style={{ font: `800 8.5px ${H}`, letterSpacing: '0.16em', color: '#c4b5fd', marginBottom: 4 }}>SKILL LADDERS</div>
@@ -263,8 +299,9 @@ export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, o
               {(c.fight.weeks || 1) > 1 && <b style={{ color: '#c4b5fd' }}>{st.fightComplete ? 'PROGRAM COMPLETE · ' : `WEEK ${st.fightWeek} OF ${c.fight.weeks} · `}</b>}
               {c.fight.discipline} · {c.fight.roundMin}:00 rounds · runs on the Fight Focus timer, the coach calls every round.
             </div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>{fightRows}</div>
-            {canReplay && <div style={{ marginTop: 7, font: `600 11px ${B}`, color: MUTED, textAlign: 'center' }}>Tap a finished day to do it again.</div>}
+            <WeekStrip days={fightRows} open={weekOpen} onToggle={() => setWeekOpen(o => !o)} label={`${c.fight.days.length} fight days`}/>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>{shown(fightRows)}</div>
+            {canReplay && weekOpen && <div style={{ marginTop: 7, font: `600 11px ${B}`, color: MUTED, textAlign: 'center' }}>Tap a finished day to do it again.</div>}
           </>
         )}
         {catchUps.length > 0 && (

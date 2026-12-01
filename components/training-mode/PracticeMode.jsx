@@ -6,6 +6,7 @@ import { FightBackdrop } from './shared/FightTimerKit';
 import PracticeRound, { primeDrill } from './PracticeRound';
 import PracticeMoveCard from './PracticeMoveCard';
 import PracticeShadowboxing from './PracticeShadowboxing';
+import ScrollCue from './shared/ScrollCue';
 import { warmClips } from './PracticeDrillVideo';
 import { GOLD, SOFT, GREEN, GOLD_FILL, label, practiceCSS, moveLabel, LoopVideo, GuidePlate, Thumb, Play } from './PracticeParts';
 import { loadShadowClips, cachedShadowClips } from './data/shadowboxing';
@@ -178,6 +179,9 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
           </div>
         )}
 
+        {/* The ladder scrolls in its own box, with the shared ▾ MORE / ▴ UP
+            pills on it (owner, 2026-12-01: an arrow wherever a page scrolls). */}
+        <div style={{ position: 'relative', flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
         <div ref={listRef} className="pm-scroll" data-testid="pm-scroll" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 4 }}>
           <div data-testid="pm-progress" style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
             <span style={{ ...label, color: '#fff' }}>{done} OF {total} LEARNED</span>
@@ -269,6 +273,8 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
               </section>
             );
           })}
+        </div>
+        <ScrollCue scrollRef={listRef} watch={`${discipline}:${done}:${JSON.stringify(unfolded)}`} itemSelector={null}/>
         </div>
       </div>
 

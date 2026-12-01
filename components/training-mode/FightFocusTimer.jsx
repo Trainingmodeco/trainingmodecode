@@ -873,7 +873,9 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
 
       <div style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column',
-        alignItems: 'center', minHeight: '100dvh', padding: '12px 14px calc(140px + env(safe-area-inset-bottom, 0px))',
+        // 128 (was 140): with the router's own clearance this is room enough, and
+        // a 360x740 phone no longer scrolls 8px for nothing (2026-12-01).
+        alignItems: 'center', minHeight: '100dvh', padding: '12px 14px calc(128px + env(safe-area-inset-bottom, 0px))',
       }}>
 
         {/* Ghost Battles — live VS strip: you vs the ghost's replay at the same

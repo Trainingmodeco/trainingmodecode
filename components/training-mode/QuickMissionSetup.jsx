@@ -833,11 +833,37 @@ export default function QuickMissionSetup({ entry, onBack, onHome, onFightMode, 
     </>
   ) : muted(summary);
 
+  // GUIDED | AT YOUR PACE — always right above START — and the START row.
+  const startBlock = (
+    <>
+      {v2 && (
+        <div data-guide="qm-how" className="qm-how" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
+          <RunModeSwitch value={runMode} guidedOff={!!card?.soloOnly} soloOff={!!named} onPick={pickMode}/>
+          <div id="qm-how-help" style={{ font: `500 11px ${BODY}`, color: MUTED, lineHeight: 1.35 }}>{runHelp}</div>
+        </div>
+      )}
+
+      <div style={{ display: 'flex', gap: 8 }}>
+        <div data-guide="qm-start" className="qm-start" style={{ flex: 1, minWidth: 0 }}>
+          <QmGold label="START" icon="play" onClick={handleStart} height={50} style={{ fontSize: 18, letterSpacing: '0.22em' }}/>
+        </div>
+        {/* SURPRISE — a different workout with the same GEAR and TIME. */}
+        {!onLibrary && (
+          <button type="button" data-guide="qm-surprise" className="qm-raised qm-surprise" onClick={surprise} style={{
+            ...qmRaised('slate', { lift: 5, radius: 14 }), width: 64, height: 50, flexShrink: 0, padding: 0, cursor: 'pointer',
+            display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3,
+            color: '#fff', font: `700 9px ${HEAD}`, letterSpacing: '0.1em',
+          }}><span key={roll} aria-hidden="true" className={roll ? 'qm-dice qm-rolling' : 'qm-dice'}><span className="qm-die a">🎲</span><span className="qm-die b">🎲</span></span>SURPRISE</button>
+        )}
+      </div>
+    </>
+  );
+
   return (
     <PhoneFrame useBrandBg>
       <style dangerouslySetInnerHTML={{ __html: fitKitCSS + QM_CSS }}/>
       <Embers count={2}/>
-      <SetupPage scroll>
+      <SetupPage scroll watch={open ? 'open' : 'closed'} footer={open ? <div className="qm-foot" style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>{startBlock}</div> : null}>
         <SetupHeader title="QUICK MISSION" onBack={back} onHelp={() => setHelpOpen(true)}/>
         <div style={{ flexShrink: 0, padding: '0 16px' }}>
           <ModeTabs active="fit" onFight={onFightMode}/>
@@ -898,27 +924,10 @@ export default function QuickMissionSetup({ entry, onBack, onHome, onFightMode, 
                   : 'SEE MORE'}
               </button>
 
-              {/* GUIDED | AT YOUR PACE — always here, right above START. */}
-              {v2 && (
-                <div data-guide="qm-how" className="qm-how" style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-                  <RunModeSwitch value={runMode} guidedOff={!!card?.soloOnly} soloOff={!!named} onPick={pickMode}/>
-                  <div id="qm-how-help" style={{ font: `500 11px ${BODY}`, color: MUTED, lineHeight: 1.35 }}>{runHelp}</div>
-                </div>
-              )}
-
-              <div style={{ display: 'flex', gap: 8 }}>
-                <div data-guide="qm-start" className="qm-start" style={{ flex: 1, minWidth: 0 }}>
-                  <QmGold label="START" icon="play" onClick={handleStart} height={50} style={{ fontSize: 18, letterSpacing: '0.22em' }}/>
-                </div>
-                {/* SURPRISE — a different workout with the same GEAR and TIME. */}
-                {!onLibrary && (
-                  <button type="button" data-guide="qm-surprise" className="qm-raised qm-surprise" onClick={surprise} style={{
-                    ...qmRaised('slate', { lift: 5, radius: 14 }), width: 64, height: 50, flexShrink: 0, padding: 0, cursor: 'pointer',
-                    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3,
-                    color: '#fff', font: `700 9px ${HEAD}`, letterSpacing: '0.1em',
-                  }}><span key={roll} aria-hidden="true" className={roll ? 'qm-dice qm-rolling' : 'qm-dice'}><span className="qm-die a">🎲</span><span className="qm-die b">🎲</span></span>SURPRISE</button>
-                )}
-              </div>
+              {/* GUIDED | AT YOUR PACE and START: in the card while it is
+                  closed; pinned under the page while it is open (owner,
+                  2026-12-01), so START never scrolls away under a long list. */}
+              {!open && startBlock}
             </div>
           </section>
 

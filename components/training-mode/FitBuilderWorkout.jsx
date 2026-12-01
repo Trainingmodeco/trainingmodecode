@@ -17,6 +17,7 @@ import { recordBuilderWorkout, rowProgression, loadLastBuilderWorkout } from './
 import WarmupTimer from './shared/WarmupTimer';
 import { loadWarmup, saveWarmup, loadWarmupPick, saveWarmupPick } from './shared/WarmupRow';
 import { SegRow } from './shared/FitSetupKit';
+import ScrollCue from './shared/ScrollCue';
 import OverlayPortal, { OVERLAY_Z } from './shared/OverlayPortal';
 import { warmupSuggestionsFor } from './data/warmupSuggestions';
 import ExerciseEditSheet from './shared/ExerciseEditSheet';
@@ -60,6 +61,17 @@ const BODY = "'Barlow', system-ui, sans-serif";
 const CHF = { clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)' };
 
 const workoutCSS = `
+/* The list is one screen (owner, 2026-12-01): the frame is the WithNav's room
+   (the screen less its nav clearance), the rows scroll inside it with the ▾
+   MORE / ▴ UP pills, and START with its row sits pinned under them. */
+.fw-frame { min-height: 0 !important; height: calc(100dvh - var(--tm-scroll-pad, 0px)); display: flex; flex-direction: column; overflow: hidden; }
+@media (max-height: 760px) {
+  .fw-frame .fw-tags { margin-bottom: 6px !important; }
+  .fw-frame .fw-bar { margin-bottom: 6px !important; }
+  .fw-frame [data-guide="fw-legend"] { margin-bottom: 6px !important; }
+  .fw-frame .fw-foot [data-guide="fw-start"] { height: 50px !important; margin-top: 8px !important; }
+  .fw-frame .fw-foot .fw-warm { margin-top: 6px !important; }
+}
 .wo-gold { transition: filter .18s ease, box-shadow .18s ease, transform .1s ease; }
 .wo-gold:hover:not(:disabled), .wo-gold:focus-visible { filter: brightness(1.12); box-shadow: 0 0 30px rgba(242,190,69,.55) !important; }
 .wo-gold:active { transform: scale(.98); }
@@ -333,6 +345,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
   const gestRef = useRef(null);
   const rowRefs = useRef({});
   const listRef = useRef(null);
+  const rowsScrollRef = useRef(null);   // the box the rows scroll in (one-screen list)
   const tapBlockedRef = useRef(false);         // a gesture just ran — eat the click
   const [undoInfo, setUndoInfo] = useState(null); // { index, exercise }
   // Exercise chains (supersets & circuits). A row carries `_chain` = chain id;
@@ -1081,7 +1094,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
   const warmupDue = warmupFresh && warmupMin > 0;
 
   return (
-    <PhoneFrame useBrandBg>
+    <PhoneFrame useBrandBg extraClass="fw-frame">
       {topMark}
       <style dangerouslySetInnerHTML={{ __html: workoutCSS }}/>
       <Embers count={2}/>
@@ -1097,14 +1110,12 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
 
       <div style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column',
-        padding: '10px 14px 0',
-        // Clears the bottom nav only — the START CTA lives in the flow now.
-        paddingBottom: 'calc(100px + env(safe-area-inset-bottom, 0px))',
+        flex: 1, minHeight: 0, padding: '10px 14px 8px',
       }}>
 
         {/* The session at a glance — the design's tag row: length, difficulty,
             gear, count. The muscle groups are in the title already. */}
-        <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10 }}>
+        <div className="fw-tags" style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 10, flexShrink: 0 }}>
           {[
             // The length of THIS list on the player's own clock, the same sum the
             // setup card and the programme rows show, so one workout never reads
@@ -1127,7 +1138,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
         {/* Progress bar — the count that used to label it now rides the
             WORKOUT title row below, so the title and the legend strip stay
             adjacent (58a). */}
-        <div style={{ width: '100%', height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.06)', marginBottom: 10 }}>
+        <div className="fw-bar" style={{ width: '100%', height: 4, borderRadius: 2, background: 'rgba(255,255,255,0.06)', marginBottom: 10, flexShrink: 0 }}>
           <div style={{
             width: `${pct}%`, height: '100%', borderRadius: 2,
             background: `linear-gradient(90deg, ${GOLD}, #f59e0b)`,
@@ -1138,7 +1149,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
 
         {/* 58a — title row: the list's name on the left, where it stands, and
             the count it used to sit above on the right. */}
-        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 6 }}>
+        <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 10, marginBottom: 6, flexShrink: 0 }}>
           <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 15, color: GOLD, letterSpacing: '0.08em' }}>WORKOUT</span>
           <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 9, color: C.faint, whiteSpace: 'nowrap' }}>
             {doneCount}/{exercises.length} exercises · <span style={{ color: GOLD, fontWeight: 700 }}>{pct}%</span>
@@ -1149,7 +1160,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
             Four equal cells so no gesture reads as the important one, and it
             is deliberately inert: the row underneath is what you touch. */}
         <div data-guide="fw-legend" style={{
-          display: 'flex', alignItems: 'center', minHeight: 24, boxSizing: 'border-box',
+          display: 'flex', alignItems: 'center', minHeight: 24, boxSizing: 'border-box', flexShrink: 0,
           padding: '6px 8px', marginBottom: 11, borderRadius: 9,
           background: 'rgba(16,4,30,0.7)', border: '1px solid rgba(168,85,247,0.25)',
         }}>
@@ -1164,7 +1175,11 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
           ))}
         </div>
 
-        {/* Exercise rows — swipe one away to delete, hold + drag to reorder */}
+        {/* Exercise rows — swipe one away to delete, hold + drag to reorder.
+            They scroll in their own box (▾ N MORE / ▴ UP on it); START and
+            its row stay pinned under it. */}
+        <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
+        <div ref={rowsScrollRef} className="no-scrollbar" data-ui="fw-rows" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', overscrollBehaviorY: 'contain' }}>
         <div ref={listRef} style={{ display: 'flex', flexDirection: 'column', gap: 4, position: 'relative' }}>
           {previewOrder.flatMap((i, pos) => {
             const ex = exercises[i];
@@ -1219,6 +1234,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
                 )}
                 <div
                   ref={(el) => { rowRefs.current[i] = el; }}
+                  data-fw-row
                   onPointerDown={(e) => rowPointerDown(e, i)}
                   onClick={() => { if (joinable) addToChain(i); }}
                   // The "?" walkthrough spotlights the FIRST row when it talks
@@ -1378,13 +1394,17 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
             </div>
           )}
         </div>
+        </div>
+        <ScrollCue scrollRef={rowsScrollRef} watch={`${exercises.length}:${undoInfo ? 1 : 0}`} itemSelector="[data-fw-row]"/>
+        </div>
 
+        <div className="fw-foot" style={{ flexShrink: 0 }}>
         {/* WARM-UP · OFF / 5 MIN / 10 MIN — what START runs first. One row
             on this screen covers every way in (builder, programs, saved
             routines, concept days, TRAIN AGAIN): they all land here. Gone once
             the athlete is warm. */}
         {warmupFresh && !allDone && (
-          <div style={{ marginTop: 16 }}>
+          <div className="fw-warm" style={{ marginTop: 10 }}>
             <SegRow
               guide="fw-warmup"
               label="Warm-up"
@@ -1436,7 +1456,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
           }}
           data-guide="fw-start"
           style={{
-            ...CHF, width: '100%', marginTop: warmupFresh && !allDone ? 12 : 16, height: 54, border: 'none', cursor: 'pointer',
+            ...CHF, width: '100%', marginTop: warmupFresh && !allDone ? 10 : 12, height: 54, border: 'none', cursor: 'pointer',
             background: 'linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%)', color: '#1A1204',
             font: `700 20px ${HEAD}`, letterSpacing: '0.2em',
             boxShadow: `0 0 28px rgba(242,190,69,${allDone ? '0.55' : '0.35'})`,
@@ -1484,6 +1504,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
           }}>
             <Bookmark size={16} color={savedFlash ? '#4ade80' : '#C4A8FF'}/> {savedFlash ? 'SAVED ✓' : 'SAVE ROUTINE'}
           </button>
+        </div>
         </div>
       </div>
 

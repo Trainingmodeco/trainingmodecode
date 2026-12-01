@@ -58,7 +58,7 @@ import BetaFeedback from './BetaFeedback';
 import PracticeMode from './PracticeMode';
 import ProgressScreen from './ProgressScreen';
 import BottomNav from './BottomNav';
-import ScrollDownIndicator from './ScrollDownIndicator';
+import { CuePill, CueStyle, cueScroll } from './shared/ScrollCue';
 import FloatingResumeButton from './FloatingResumeButton';
 import LevelUpReveal from './LevelUpReveal';
 
@@ -77,9 +77,10 @@ const ArcadeSessionPlayer = lazy(() => import('./ArcadeSessionPlayer'));
 // a button or text (owner, 2026-11-23). SHELF_FADE is its soft top edge; the
 // pill's top (96px up) is inside its solid part. SCROLL_PAD is the room the
 // page's last content keeps under it: clear of the shelf, scrolled to the end.
-const SHELF_H = 46;
+// Its solid part is 44px, the height of the ▾ MORE pill (shared/ScrollCue).
+const SHELF_H = 50;
 const SHELF_FADE = 6;
-const SCROLL_PAD = 118;
+const SCROLL_PAD = 122;
 // The BETA pill's top (72 + its 24px) and a gap: what a one-screen page keeps clear.
 const BETA_ROW_TOP = 102;
 
@@ -107,39 +108,53 @@ function contentEnd(root, watch) {
   return end;
 }
 
+// The page-level arrows (ScrollCue's look): `down` while the last card still
+// ends under the shelf, `up` once the page is scrolled off its top. Both are
+// re-checked on scroll, on a resize, when a measured box changes size, and
+// when the screen swaps what it shows (a view inside the same screen, such as
+// Profile's overview, level page and editor): the boxes measured before the
+// swap are gone, so a mutation re-walks the new ones.
 function useScrollIndicator(containerRef, shelfRef, children) {
-  const [showScroll, setShowScroll] = useState(false);
+  const [cue, setCue] = useState({ down: false, up: false });
 
   useEffect(() => {
     const root = containerRef.current;
     if (!root) return undefined;
-    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(() => check()) : null;
+    let raf = 0;
+    const later = () => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; check(); }); };
+    const ro = typeof ResizeObserver !== 'undefined' ? new ResizeObserver(later) : null;
     const watched = new Set();
     const watch = (el) => { if (ro && !watched.has(el)) { watched.add(el); ro.observe(el); } };
     // More lies below while the page's last card still ends under the shelf
     // (or, with none, past the bottom of the screen): once it is in view the
-    // chevron goes. (scrollHeight counts the tab bar's padding and the frame's
-    // empty height, so it cannot say where the cards end.)
+    // down arrow goes. (scrollHeight counts the tab bar's padding and the
+    // frame's empty height, so it cannot say where the cards end.)
     function check() {
       const shelf = shelfRef?.current;
       const limit = shelf ? shelf.getBoundingClientRect().top : root.getBoundingClientRect().bottom;
-      setShowScroll(contentEnd(root, watch) > limit + 2);
+      const down = contentEnd(root, watch) > limit + 2;
+      const up = root.scrollTop > 8;
+      setCue((c) => (c.down === down && c.up === up ? c : { down, up }));
     }
     check();
     const timer = setTimeout(check, 300);
-    root.addEventListener('scroll', check, { passive: true });
-    window.addEventListener('resize', check, { passive: true });
+    root.addEventListener('scroll', later, { passive: true });
+    window.addEventListener('resize', later, { passive: true });
     watch(root);
+    const mo = typeof MutationObserver !== 'undefined' ? new MutationObserver(later) : null;
+    mo?.observe(root, { childList: true, subtree: true });
     return () => {
       clearTimeout(timer);
-      root.removeEventListener('scroll', check);
-      window.removeEventListener('resize', check);
+      if (raf) cancelAnimationFrame(raf);
+      root.removeEventListener('scroll', later);
+      window.removeEventListener('resize', later);
       ro?.disconnect();
+      mo?.disconnect();
     };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [children]);
 
-  return showScroll;
+  return cue;
 }
 
 // 2.4b — camp block runner: an S7 "NEXT UP" interstitial leads into the round
@@ -174,7 +189,7 @@ function CampSessionRunner({ discipline, cfg, label, sub, detail, onEnd, fit, is
 function WithNav({ activeTab, onNavigate, pausedSession, onResume, onDiscardPaused, children, lock = false }) {
   const containerRef = useRef(null);
   const shelfRef = useRef(null);
-  const showScroll = useScrollIndicator(containerRef, shelfRef, children);
+  const cue = useScrollIndicator(containerRef, shelfRef, children);
 
   // `lock` means "this screen sizes itself, don't scroll it" — right for a
   // fixed-layout session screen, wrong the moment the content genuinely does
@@ -203,16 +218,33 @@ function WithNav({ activeTab, onNavigate, pausedSession, onResume, onDiscardPaus
       setOverflowing(el.scrollHeight - pad > el.clientHeight + 4);
     };
     check();
+    // Watch the screen's current root, not the one it had at mount: a screen
+    // that swaps its whole view (Profile: overview, level page, editor) puts a
+    // new element there, and the old one, still observed, never changes size
+    // again. That left Edit profile locked at 390x844 with SAVE PROFILE out of
+    // reach. A mutation re-points the observer and re-checks (once a frame).
     let ro;
+    let watched = null;
+    const follow = () => {
+      const first = el.firstElementChild;
+      if (ro && first !== watched) { if (watched) ro.unobserve(watched); watched = first; if (first) ro.observe(first); }
+    };
     if (typeof ResizeObserver !== 'undefined') {
       ro = new ResizeObserver(check);
       ro.observe(el);
-      if (el.firstElementChild) ro.observe(el.firstElementChild);
+      follow();
     }
+    let raf = 0;
+    const mo = typeof MutationObserver !== 'undefined'
+      ? new MutationObserver(() => { if (!raf) raf = requestAnimationFrame(() => { raf = 0; follow(); check(); }); })
+      : null;
+    mo?.observe(el, { childList: true, subtree: true });
     window.addEventListener('resize', check);
     window.addEventListener('orientationchange', check);
     return () => {
       ro?.disconnect();
+      mo?.disconnect();
+      if (raf) cancelAnimationFrame(raf);
       window.removeEventListener('resize', check);
       window.removeEventListener('orientationchange', check);
     };
@@ -250,9 +282,13 @@ function WithNav({ activeTab, onNavigate, pausedSession, onResume, onDiscardPaus
           // Beta TM-09 — when the resume pill floats over this screen, buy the
           // last rows of content enough clearance to scroll out from under it.
           // The last content keeps clear of the tab bar and the shelf above it.
-          paddingBottom: scrolls
+          paddingBottom: 'var(--tm-scroll-pad)',
+          // The same clearance as a variable: a page in a scrolling WithNav
+          // that wants to be exactly one screen (Build Workout's list, its
+          // START pinned) is calc(100dvh - var(--tm-scroll-pad)) tall.
+          '--tm-scroll-pad': scrolls
             ? (pausedSession ? 'calc(150px + env(safe-area-inset-bottom, 0px))' : `calc(${SCROLL_PAD}px + env(safe-area-inset-bottom, 0px))`)
-            : 0,
+            : '0px',
         }}
       >
         {children}
@@ -268,21 +304,32 @@ function WithNav({ activeTab, onNavigate, pausedSession, onResume, onDiscardPaus
         zIndex: 100,
       }}>
         {/* The shelf (a screen that scrolls): the page passes under it as it
-            does under the tab bar; the BETA pill sits on its left, the scroll
-            chevron in its middle. A one-screen page has none: it keeps its
+            does under the tab bar; the BETA pill sits on its left, the ▾ MORE
+            pill (the "scroll chevron") in its middle. A one-screen page has none: it keeps its
             own clearance above the tab bar.
             While a session is paused its RESUME pill takes the right of the
             row, and it reaches past the middle (RESUME · FIGHT FOCUS runs
             162..344 at 360 wide, RESUME · COMBAT CONDITIONING 107..344 at
             360 and 177..414 at 430), so the chevron would sit under it. The
-            pill is what the row is for then: the chevron stays off. */}
+            pill is what the row is for then: the arrows stay off. */}
         {scrolls && (
           <div ref={shelfRef} data-ui="nav-shelf" data-fade={SHELF_FADE} style={{
             height: SHELF_H, boxSizing: 'border-box', paddingTop: SHELF_FADE,
             background: `linear-gradient(to bottom, rgba(6,1,14,0) 0px, rgba(6,1,14,0.95) ${SHELF_FADE}px)`,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
           }}>
-            <ScrollDownIndicator visible={showScroll && !pausedSession} />
+            {/* The page's arrows, one look with every list's ScrollCue, side
+                by side in the middle of the shelf: ▴ UP once the page has
+                scrolled (a tap goes back to the top), ▾ MORE while there is
+                more below (a tap scrolls most of a screen). On the shelf they
+                cover nothing: no header, no START, no card. */}
+            {!pausedSession && (cue.up || cue.down) && (
+              <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
+                <CueStyle/>
+                {cue.up && <CuePill dir="up" ui="scroll-chevron-up" className="tm-cue-shelf" onClick={() => cueScroll(containerRef.current, -1)} style={{ left: 'auto', top: 'auto', transform: 'none' }}/>}
+                {cue.down && <CuePill dir="down" ui="scroll-chevron" className="tm-cue-shelf" onClick={() => cueScroll(containerRef.current, 1)} style={{ left: 'auto', bottom: 'auto', transform: 'none' }}/>}
+              </div>
+            )}
           </div>
         )}
         <BottomNav active={activeTab} onNavigate={onNavigate} />

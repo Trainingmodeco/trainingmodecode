@@ -32,6 +32,8 @@ import { useCallback, useEffect, useState } from 'react';
 const CSS = `
 @keyframes tm-cue-down { 50% { transform: translate(-50%, 4px); } }
 @keyframes tm-cue-up { 50% { transform: translate(-50%, -4px); } }
+@keyframes tm-cue-bob-down { 50% { transform: translateY(3px); } }
+@keyframes tm-cue-bob-up { 50% { transform: translateY(-3px); } }
 .tm-cue { position: absolute; left: 50%; transform: translateX(-50%); z-index: 3; height: 44px; padding: 0 18px;
   border-radius: 99px; border: 1px solid rgba(242,190,69,0.55); background: rgba(26,18,48,0.95); color: #F2BE45;
   font: 700 12px 'Chakra Petch', system-ui, sans-serif; letter-spacing: .14em; display: flex; align-items: center; gap: 8px;
@@ -40,7 +42,10 @@ const CSS = `
 .tm-cue:focus-visible { outline: 2px solid #5FE3FF; outline-offset: 2px; }
 .tm-cue-down { bottom: 6px; animation: tm-cue-down 1.4s ease-in-out infinite; }
 .tm-cue-up { top: 4px; animation: tm-cue-up 1.4s ease-in-out infinite; }
-@media (prefers-reduced-motion: reduce) { .tm-cue { animation: none !important; } }
+.tm-cue-shelf { position: relative; animation: none; }
+.tm-cue-shelf b { display: inline-block; animation: tm-cue-bob-down 1.4s ease-in-out infinite; }
+.tm-cue-shelf.tm-cue-up b { animation-name: tm-cue-bob-up; }
+@media (prefers-reduced-motion: reduce) { .tm-cue, .tm-cue b { animation: none !important; } }
 `;
 
 const EDGE = 8; // px from an end that counts as "at the end"
@@ -75,32 +80,53 @@ export function useScrollCue(ref, watch, { itemSelector = '[data-cue-item]' } = 
       ro.observe(el);
       Array.from(el.children).forEach((c) => ro.observe(c));
     }
-    return () => { clearTimeout(t); el.removeEventListener('scroll', measure); window.removeEventListener('resize', measure); ro?.disconnect(); };
+    // A child swapped for another (a view change inside the box) is a new
+    // element to watch: the observer above only knows the first set.
+    let mo;
+    if (typeof MutationObserver !== 'undefined') {
+      mo = new MutationObserver(() => { if (ro) Array.from(el.children).forEach((c) => ro.observe(c)); measure(); });
+      mo.observe(el, { childList: true });
+    }
+    return () => { clearTimeout(t); el.removeEventListener('scroll', measure); window.removeEventListener('resize', measure); ro?.disconnect(); mo?.disconnect(); };
   }, [ref, measure, watch]);
   return state;
 }
 
+// One pill, for a cue placed by hand (WithNav's page-level arrows sit on the
+// shelf over the tab bar and at the top of the screen, not inside a box).
+// `style` overrides the placement (top/bottom/position); className 'tm-cue-shelf'
+// keeps the pill still in a row and bounces only its arrow.
+export function CuePill({ dir, label, ariaLabel, onClick, style, className = '', ui }) {
+  const down = dir === 'down';
+  return (
+    <button type="button" data-ui={ui || (down ? 'scroll-cue-down' : 'scroll-cue-up')} className={`tm-cue ${down ? 'tm-cue-down' : 'tm-cue-up'} ${className}`}
+      aria-label={ariaLabel || (down ? 'More below: scroll down' : 'Scroll back to the top')} onClick={onClick} style={style}>
+      <b aria-hidden="true">{down ? '▾' : '▴'}</b><span>{label || (down ? 'MORE' : 'UP')}</span>
+    </button>
+  );
+}
+
+export function CueStyle() {
+  return <style dangerouslySetInnerHTML={{ __html: CSS }}/>;
+}
+
+// Scroll `el` one step: down about `page` of its height, up back to the top.
+export function cueScroll(el, dir, page = 0.8) {
+  if (!el) return;
+  const behavior = reduced() ? 'auto' : 'smooth';
+  if (dir < 0) el.scrollTo({ top: 0, behavior });
+  else el.scrollBy({ top: Math.round(el.clientHeight * page), behavior });
+}
+
 export default function ScrollCue({ scrollRef, watch, itemSelector, page = 0.8 }) {
   const { up, down, more } = useScrollCue(scrollRef, watch, { itemSelector });
-  const go = (dir) => {
-    const el = scrollRef.current;
-    if (!el) return;
-    const behavior = reduced() ? 'auto' : 'smooth';
-    if (dir < 0) el.scrollTo({ top: 0, behavior });
-    else el.scrollBy({ top: Math.round(el.clientHeight * page), behavior });
-  };
   return (
     <>
-      <style dangerouslySetInnerHTML={{ __html: CSS }}/>
-      {up && (
-        <button type="button" data-ui="scroll-cue-up" className="tm-cue tm-cue-up" aria-label="Scroll back to the top" onClick={() => go(-1)}>
-          <b aria-hidden="true">▴</b><span>UP</span>
-        </button>
-      )}
+      <CueStyle/>
+      {up && <CuePill dir="up" onClick={() => cueScroll(scrollRef.current, -1, page)}/>}
       {down && (
-        <button type="button" data-ui="scroll-cue-down" className="tm-cue tm-cue-down" aria-label={more ? `${more} more below: scroll down` : 'More below: scroll down'} onClick={() => go(1)}>
-          <b aria-hidden="true">▾</b><span>{more ? `${more} MORE` : 'MORE'}</span>
-        </button>
+        <CuePill dir="down" label={more ? `${more} MORE` : 'MORE'} ariaLabel={more ? `${more} more below: scroll down` : 'More below: scroll down'}
+          onClick={() => cueScroll(scrollRef.current, 1, page)}/>
       )}
     </>
   );

@@ -1,4 +1,6 @@
+import { useRef } from 'react';
 import { createPortal } from 'react-dom';
+import ScrollCue from './ScrollCue';
 import { X } from 'lucide-react';
 import { C, NAV_H } from '../Styles';
 
@@ -50,6 +52,7 @@ export default function BottomSheet({
   variant = 'float',
   wide = false,
 }) {
+  const bodyRef = useRef(null);
   if (typeof document === 'undefined') return null;
   const float = variant === 'float';
 
@@ -86,8 +89,13 @@ export default function BottomSheet({
           </div>
         )}
 
-        <div style={{ padding: '0 16px', overflowY: 'auto', flex: '1 1 auto', minHeight: 0 }}>
-          {children}
+        {/* The body scrolls on a tall sheet; the shared ▾ MORE / ▴ UP pills
+            sit on it then (never on the pinned footer). */}
+        <div style={{ position: 'relative', flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <div ref={bodyRef} style={{ padding: '0 16px', overflowY: 'auto', flex: '1 1 auto', minHeight: 0 }}>
+            {children}
+          </div>
+          <ScrollCue scrollRef={bodyRef} itemSelector={null}/>
         </div>
 
         {/* The action never scrolls out of reach. No safe-area padding here —

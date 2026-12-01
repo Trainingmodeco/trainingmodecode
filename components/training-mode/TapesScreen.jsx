@@ -49,6 +49,20 @@ const css = `
 const fmtLen = (min) => `${min}:00`;
 
 // The disc: a rim, the tape's art, the title around the rim (big sizes), a hub.
+// True while the window is at most `h` px tall (follows a resize).
+function useShortScreen(h) {
+  const q = `(max-height: ${h}px)`;
+  const [short, setShort] = useState(() => { try { return window.matchMedia(q).matches; } catch { return false; } });
+  useEffect(() => {
+    let mq;
+    try { mq = window.matchMedia(q); } catch { return undefined; }
+    const on = () => setShort(mq.matches);
+    mq.addEventListener?.('change', on);
+    return () => mq.removeEventListener?.('change', on);
+  }, [q]);
+  return short;
+}
+
 function Disc({ tape, size, className = '', id = 'd' }) {
   const hub = Math.round(size * 0.18);
   return (
@@ -84,6 +98,9 @@ const linkBtn = (onClick, label, text) => (
 export default function TapesScreen({ initialKind = 'all', onBack }) {
   const [state, setState] = useState(loadTapes);
   const [filter, setFilter] = useState(initialKind === 'fit' || initialKind === 'fight' ? initialKind : 'all');
+  // A short phone (360 x 740) packs the shelf a little tighter so the whole
+  // page, set counters included, fits one screen (owner, 2026-12-01).
+  const short = useShortScreen(760);
   const [spin, setSpin] = useState(null);          // tape being sent off to YouTube
   const [pending, setPending] = useState(() => pendingTape());
   const [now, setNow] = useState(() => Date.now());
@@ -188,7 +205,10 @@ export default function TapesScreen({ initialKind = 'all', onBack }) {
     : { width: 40, height: 40, borderRadius: '50%', border: `1.5px solid ${GOLD}`, color: GOLD, background: 'rgba(242,190,69,0.08)' });
 
   return (
-    <div style={{ position: 'relative', minHeight: '100dvh', background: 'radial-gradient(ellipse at 50% -10%,#2a1257 0%,transparent 55%),#07040f', color: '#fff', paddingBottom: 190 }}>
+    // The bottom room is for the comeback bar and the owner's link editor
+    // (fixed sheets over the shelf): only while one shows. Otherwise the
+    // router's own nav clearance is enough, and a short phone fits the page.
+    <div className="tp-page" style={{ position: 'relative', minHeight: '100dvh', background: 'radial-gradient(ellipse at 50% -10%,#2a1257 0%,transparent 55%),#07040f', color: '#fff', paddingBottom: (ret && !spin && !reward) || (owner && editing) ? 190 : 0 }}>
       <style dangerouslySetInnerHTML={{ __html: css }}/>
 
       {/* header */}
@@ -213,8 +233,8 @@ export default function TapesScreen({ initialKind = 'all', onBack }) {
       </div>
 
       {/* featured: the newest tape */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: 14, margin: '10px 14px 8px', padding: 12, borderRadius: 18, background: 'linear-gradient(135deg,rgba(60,30,110,0.55),rgba(14,8,28,0.9))', border: '1px solid rgba(242,190,69,0.45)' }}>
-        <Disc tape={featured} size={112} className="tp-idle" id="hero"/>
+      <div style={{ display: 'flex', alignItems: 'center', gap: 14, margin: short ? '8px 14px 6px' : '10px 14px 8px', padding: short ? 10 : 12, borderRadius: 18, background: 'linear-gradient(135deg,rgba(60,30,110,0.55),rgba(14,8,28,0.9))', border: '1px solid rgba(242,190,69,0.45)' }}>
+        <Disc tape={featured} size={short ? 96 : 112} className="tp-idle" id="hero"/>
         <div style={{ flex: 1, minWidth: 0 }}>
           <div style={{ font: `900 10px ${OR}`, letterSpacing: '0.2em', color: GOLD }}>NEW THIS MONTH</div>
           <div style={{ font: `700 18px ${CP}`, marginTop: 3 }}>{featured.title}</div>
@@ -225,22 +245,22 @@ export default function TapesScreen({ initialKind = 'all', onBack }) {
           </div>
         </div>
       </div>
-      <div style={{ margin: '0 16px 8px', font: `500 12px ${CP}`, color: '#9a93b8' }}>Tapes play on YouTube. Come back here to claim your XP.</div>
+      <div style={{ margin: short ? '0 16px 6px' : '0 16px 8px', font: `500 12px ${CP}`, color: '#9a93b8' }}>Tapes play on YouTube. Come back here to claim your XP.</div>
 
       {/* the rows */}
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '0 14px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: short ? 6 : 8, padding: '0 14px' }}>
         {rows.map(t => {
           const out = (spin?.id === t.id) || (pending?.id === t.id);
           const done = counts.cleared.has(t.id);
           return (
-            <div key={t.id} className="tp-row" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: '9px 10px', borderRadius: 14, background: out ? 'rgba(40,24,8,0.9)' : '#0E0B18', border: `1px solid ${out ? GOLD : 'rgba(255,255,255,0.08)'}` }}>
+            <div key={t.id} className="tp-row" style={{ display: 'flex', alignItems: 'center', gap: 12, padding: short ? '5px 10px' : '9px 10px', borderRadius: 14, background: out ? 'rgba(40,24,8,0.9)' : '#0E0B18', border: `1px solid ${out ? GOLD : 'rgba(255,255,255,0.08)'}` }}>
               {out
                 ? <div style={{ width: 56, height: 56, flex: '0 0 56px', borderRadius: '50%', border: '2px dashed rgba(242,190,69,0.6)' }}/>
                 : <Disc tape={t} size={56} id={t.id}/>}
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ font: `700 15px ${CP}`, color: '#fff' }}><span style={{ color: MUTED, fontWeight: 600 }}>{t.num}</span>  {t.title}</div>
                 <div style={{ font: `500 11.5px ${CP}`, color: MUTED, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{t.meta} · {fmtLen(t.minutes)} · <span style={{ color: '#ff9b9b' }}>YouTube ↗</span></div>
-                <div style={{ display: 'flex', gap: 5, marginTop: 5, flexWrap: 'wrap' }}>
+                <div style={{ display: 'flex', gap: 5, marginTop: short ? 3 : 5, flexWrap: 'wrap' }}>
                   {done && chip('✓ CLEARED', '#fff', 'rgba(34,197,94,0.9)', 'rgba(34,197,94,0.55)')}
                   {t.live && chip(t.live.toUpperCase(), '#c9b8ff', 'rgba(157,108,255,0.5)', 'transparent')}
                   {owner && linkBtn(() => openEditor(t), `Set the video link for ${t.title}`, tapeVideoId(t, state) ? 'LINK' : 'SET LINK')}
@@ -253,15 +273,17 @@ export default function TapesScreen({ initialKind = 'all', onBack }) {
       </div>
 
       {/* set progress */}
-      <div style={{ margin: '16px 14px 0', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
+      <div style={{ margin: short ? '8px 14px 0' : '16px 14px 0', display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 8 }}>
         {[['fit', 'FIT TAPES', VIOLET], ['fight', 'FIGHT TAPES', BLUE]].map(([k, l, c]) => (
-          <div key={k} style={{ padding: '10px 12px', borderRadius: 12, background: 'rgba(20,10,40,0.7)', border: '1px solid rgba(157,108,255,0.25)' }}>
+          <div key={k} style={{ padding: short ? '7px 12px' : '10px 12px', borderRadius: 12, background: 'rgba(20,10,40,0.7)', border: '1px solid rgba(157,108,255,0.25)' }}>
             <div style={{ display: 'flex', justifyContent: 'space-between', font: `700 10px ${CP}`, letterSpacing: '0.16em', color: '#c9b8ff' }}><span>{l}</span><span style={{ color: GOLD }}>{counts[k].done} / {counts[k].total}</span></div>
             <div style={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,0.08)', marginTop: 6, overflow: 'hidden' }}><div style={{ width: `${counts[k].total ? (counts[k].done / counts[k].total) * 100 : 0}%`, height: '100%', background: `linear-gradient(90deg,${c},${GOLD})` }}/></div>
           </div>
         ))}
       </div>
-      <div style={{ margin: '8px 16px 0', font: `500 11.5px ${CP}`, color: '#7d76a0', textAlign: 'center' }}>XP for the workout, once per tape a day. Clear a whole shelf for its badge.</div>
+      {/* The fine print: dropped on a short phone, where it was all that ran
+          under the shelf (the clear screen says the once-a-day rule when it applies). */}
+      {!short && <div style={{ margin: '8px 16px 0', font: `500 11.5px ${CP}`, color: '#7d76a0', textAlign: 'center' }}>XP for the workout, once per tape a day. Clear a whole shelf for its badge.</div>}
 
       {/* send-off: the tape you picked spins while YouTube opens */}
       {spin && (

@@ -92,6 +92,21 @@ const builderCSS = `
    BETA chip (412 x 811), and a little bottom room lets a shorter phone (360 x 740)
    scroll the button clear of it. */
 @media (max-height: 860px) { .wb-stack { gap: 7px !important; padding-top: 10px !important; } }
+/* A short phone (360 x 740): the page fits one screen (owner, 2026-12-01). The
+   stack packs tighter and SURPRISE / ROUTINES / MAX OUT share one row with
+   shorter words; every button stays 44px tall. */
+.wb-short { display: none; }
+.wb-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.wb-actions [data-guide="wb-maxout"] { grid-column: 1 / -1; }
+@media (max-height: 760px) {
+  .wb-stack { gap: 5px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+  .wb-stack [data-guide="wb-duration"], .wb-stack [data-guide="wb-difficulty"] { gap: 4px !important; }
+  .wb-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+  .wb-actions [data-guide="wb-maxout"] { grid-column: auto; }
+  .wb-actions button { font-size: 11px !important; letter-spacing: 0.08em !important; gap: 5px !important; }
+  .wb-long { display: none; }
+  .wb-short { display: inline; }
+}
 .wb-again { transition: border-color .2s, box-shadow .2s; }
 .wb-again:hover, .wb-again:focus-visible { border-color: ${GOLD} !important; box-shadow: 0 0 0 1px rgba(242,190,69,.3), 0 0 22px rgba(157,108,255,.45); }
 `;
@@ -237,16 +252,17 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
             <div style={{ textAlign: 'center', font: `600 13px ${BODY}`, color: '#f87171' }}>Pick at least one muscle group.</div>
           )}
           {/* SURPRISE ME and SAVED ROUTINES share one row, like SURPRISE ME /
-              ADJUST under the other two cards. */}
-          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 10 }}>
-            <GhostButton label="SURPRISE ME" icon={<Shuffle size={16} color={GOLD}/>} onClick={surprise} height={44}/>
-            <GhostButton guide="wb-routines" label={routines.length ? `ROUTINES · ${routines.length}` : 'ROUTINES'} icon={<Bookmark size={16} color={VIOLET_TEXT}/>} onClick={() => setSheet('routines')} height={44}/>
+              ADJUST under the other two cards; MAX OUT (five max-rep
+              workouts: your equipment and difficulty pick the list and the
+              level, the Mission Library opens on them) runs under them, or
+              joins them as a third column on a short phone. */}
+          <div className="wb-actions">
+            <GhostButton label={<><span className="wb-long">SURPRISE ME</span><span className="wb-short">SURPRISE</span></>} icon={<Shuffle size={16} color={GOLD}/>} onClick={surprise} height={44}/>
+            <GhostButton guide="wb-routines" label={<><span className="wb-long">{routines.length ? `ROUTINES · ${routines.length}` : 'ROUTINES'}</span><span className="wb-short">{routines.length ? `ROUTINES ${routines.length}` : 'ROUTINES'}</span></>} icon={<Bookmark size={16} color={VIOLET_TEXT}/>} onClick={() => setSheet('routines')} height={44}/>
+            {onMaxOut && (
+              <GhostButton guide="wb-maxout" label="MAX OUT" icon={<Flame size={16} color={GOLD}/>} onClick={() => onMaxOut({ equipment, difficulty })} height={44}/>
+            )}
           </div>
-          {/* MAX OUT — five max-rep workouts. Your equipment and difficulty pick the
-              list and the level; the Mission Library opens on them. */}
-          {onMaxOut && (
-            <GhostButton guide="wb-maxout" label="MAX OUT" icon={<Flame size={16} color={GOLD}/>} onClick={() => onMaxOut({ equipment, difficulty })} height={44}/>
-          )}
         </div>
       </SetupPage>
 

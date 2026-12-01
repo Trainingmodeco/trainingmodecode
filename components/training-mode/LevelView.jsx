@@ -8,6 +8,7 @@ import { retentionOn } from './data/retentionFlags';
 import { weekStreakCount } from './data/weekStreakStore';
 import { getCurrentTier, tierImage } from './data/tiers';
 import { RustyPortraitImage } from './retention/ui/RustyLook';
+import ScrollCue from './shared/ScrollCue';
 
 // The Level page: opened from Profile by tapping the avatar. It only lays out
 // what data/levelStory.js works out, so the words and the maths live in one
@@ -146,6 +147,7 @@ export default function LevelView({ stats, name, sex, rusty = false, onBack, onH
   // Land on the page heading, so a keyboard or screen-reader user starts at the
   // top of the new page instead of on the page body.
   const headingRef = useRef(null);
+  const scrollRef = useRef(null);
   useEffect(() => { try { headingRef.current?.focus({ preventScroll: true }); } catch { /* nothing to focus */ } }, []);
 
   return (
@@ -156,7 +158,9 @@ export default function LevelView({ stats, name, sex, rusty = false, onBack, onH
       <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', height: '100dvh', boxSizing: 'border-box', paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))' }}>
         <TrainingHeader title="YOUR LEVEL" subtitle="Where you stand and what is next." onHome={onHome} showBack onBack={onBack}/>
 
-        <div className="no-scrollbar" data-screen="level" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: '14px 14px 22px' }}>
+        {/* The page scrolls in this box, with the shared ▾ MORE / ▴ UP pills. */}
+        <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+        <div ref={scrollRef} className="no-scrollbar" data-screen="level" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: '14px 14px 22px' }}>
           <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
 
             {/* Hero: the portrait with the tier's glow, the level and the XP bar */}
@@ -250,6 +254,8 @@ export default function LevelView({ stats, name, sex, rusty = false, onBack, onH
               ⚔️ CHANGE AVATAR
             </button>
           </div>
+        </div>
+        <ScrollCue scrollRef={scrollRef} watch={story.tier?.label} itemSelector={null}/>
         </div>
       </div>
     </PhoneFrame>

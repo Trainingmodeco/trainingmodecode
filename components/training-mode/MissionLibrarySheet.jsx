@@ -8,6 +8,7 @@ import { Tag, HEAD, BODY, MUTED, VIOLET, GOLD } from './shared/FitSetupKit';
 import { QmGold, QmGhost, QmStyle, qmChip } from './shared/QmButtons';
 import { useOneOpen, DropButton, WorkoutDrop } from './shared/WorkoutDrop';
 import { libraryDrop } from './data/libraryDrop';
+import ScrollCue from './shared/ScrollCue';
 import { QM_LEVEL_WORD } from './data/quickMissionConfig';
 import { namedWorkoutById } from './data/namedWorkouts';
 import {
@@ -205,6 +206,7 @@ export default function MissionLibrarySheet({ shelf, onTop, gear, initial = null
 
   // Opened with a library mission on the card: start with its row in view.
   const rowRefs = useRef({});
+  const listBoxRef = useRef(null);
   const { panelRef, trapTab, grabProps } = useSheetModal(onClose);
   useEffect(() => {
     if (onTop) rowRefs.current[keyOf(onTop)]?.scrollIntoView({ block: 'center' });
@@ -296,8 +298,10 @@ export default function MissionLibrarySheet({ shelf, onTop, gear, initial = null
             </ChipRow>
           </div>
 
-          {/* The list — the only part that scrolls. */}
-          <div className="no-scrollbar" role="radiogroup" aria-label="Missions" style={{
+          {/* The list — the only part that scrolls, with the shared ▾ N MORE /
+              ▴ UP pills on it (they sit over the list, never on START). */}
+          <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <div ref={listBoxRef} className="no-scrollbar" role="radiogroup" aria-label="Missions" style={{
             flex: 1, minHeight: 0, overflowY: 'auto', overscrollBehavior: 'contain', padding: '0 12px 10px',
             display: 'flex', flexDirection: 'column', gap: 6,
           }}>
@@ -329,6 +333,8 @@ export default function MissionLibrarySheet({ shelf, onTop, gear, initial = null
                 {empty.action && <QmGhost label={empty.action.label} height={40} onClick={() => pickLoadout(empty.action.loadout)}/>}
               </div>
             )}
+          </div>
+          <ScrollCue scrollRef={listBoxRef} watch={`${list.length}:${openId || ''}`} itemSelector='[role="radio"]'/>
           </div>
 
           {/* PUT ON CARD · START, pinned. */}

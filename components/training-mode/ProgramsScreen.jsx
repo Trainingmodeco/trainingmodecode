@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import PhoneFrame from './PhoneFrame';
 import Embers from './Embers';
 import SafeImage from './SafeImage';
@@ -14,6 +14,7 @@ import { isPro } from './data/entitlements';
 import BottomSheet from './shared/BottomSheet';
 import { retentionOn } from './data/retentionFlags';
 import ProgramDayCard from './fit-challenge/ProgramDayCard';
+import ScrollCue from './shared/ScrollCue';
 
 // Programs — promoted from a sheet inside the Workout Builder to its own Fit
 // Mode destination (row 03 on the hub).
@@ -57,12 +58,22 @@ const css = `
 .pg-plan:hover, .pg-plan:focus-visible { border-color: #F2BE45 !important; background: rgba(157,108,255,.1) !important; }
 .pg-hero img { opacity: .55; filter: brightness(.85); transition: opacity .25s ease, filter .25s ease, transform .3s ease; }
 .pg-hero:hover img { opacity: .85; filter: brightness(1) saturate(1.1); transform: scale(1.02); }
+/* A short phone (360 x 740): the page fits one screen (owner, 2026-12-01). */
+@media (max-height: 760px) {
+  .pg-body { gap: 8px !important; padding-top: 10px !important; }
+  .pg-hero { padding: 13px 14px !important; gap: 5px !important; }
+  .pg-hero h1 { font-size: 23px !important; }
+  .pg-hero .pg-go { height: 48px !important; margin-top: 4px !important; }
+  .pg-row { min-height: 46px !important; padding-top: 6px !important; padding-bottom: 6px !important; }
+  .pg-more { height: 44px !important; }
+}
 `;
 
 export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, onStartMission, onPaywall }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
   const [moreCat, setMoreCat] = useState('fit');
+  const scrollRef = useRef(null);
 
   // A plan day runs on the Quick Mission timer (fixed moves, voice calls).
   // Pro plans are only locked once the paywall is on.
@@ -113,7 +124,8 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
 
         {/* Scrolls only when the phone is too short for the library (SE, or
             with the resume row reserved) instead of clipping MORE PROGRAMS. */}
-        <div className="no-scrollbar" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column', gap: 14, padding: '16px 16px 0' }}>
+        <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex' }}>
+        <div ref={scrollRef} className="no-scrollbar pg-body" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column', gap: 14, padding: '16px 16px 0' }}>
 
           {/* What the program is generated with. Programs are rep schemes over
               muscle days; the equipment decides which exercises fill them. */}
@@ -209,6 +221,8 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
               font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
             }}>MORE PROGRAMS · {PLAN_PROGRAMS.length}<ChevronRight size={16}/></button>
           </div>
+        </div>
+        <ScrollCue scrollRef={scrollRef} watch={`${equipment}${fitCard ? 1 : 0}`} itemSelector={null}/>
         </div>
       </div>
 

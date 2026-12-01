@@ -1,4 +1,4 @@
-import { Fragment } from 'react';
+import { Fragment, useRef } from 'react';
 import { Check } from 'lucide-react';
 import { NAV_H } from './Styles';
 import { RUN_MODES } from './data/loadoutMissions';
@@ -10,6 +10,7 @@ import {
   HEAD, BODY, MUTED, VIOLET, VIOLET_TEXT, GOLD,
 } from './shared/FitSetupKit';
 import { QmGold, QmSegRow, QmChipGroup, QmStyle, qmSeg, qmStrip } from './shared/QmButtons';
+import ScrollCue from './shared/ScrollCue';
 
 // Quick Mission · ADJUST. Everything that is not GEAR or TIME, behind the
 // open card's ADJUST row, so the page itself stays two choices and START.
@@ -126,6 +127,7 @@ function NotesBlock({ notes }) {
 }
 
 export default function QuickMissionAdjustSheet({ title, level, focus, how, notes, cardio, onClose, returnFocus }) {
+  const bodyRef = useRef(null);
   const { panelRef, trapTab, grabProps } = useSheetModal(onClose, { returnFocus });
   return (
     <OverlayPortal>
@@ -144,7 +146,8 @@ export default function QuickMissionAdjustSheet({ title, level, focus, how, note
             </div>
           </div>
 
-          <div className="no-scrollbar" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', padding: '8px 16px 4px', display: 'flex', flexDirection: 'column', gap: 14 }}>
+          <div style={{ position: 'relative', flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          <div ref={bodyRef} className="no-scrollbar" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', padding: '8px 16px 4px', display: 'flex', flexDirection: 'column', gap: 14 }}>
             {level && (level.mark
               ? <LevelRow level={level}/>
               : (
@@ -162,6 +165,8 @@ export default function QuickMissionAdjustSheet({ title, level, focus, how, note
             {how && <HowRow how={how}/>}
             {cardio && <CardioToggleCard on={cardio.on} summary={cardio.summary} onToggle={cardio.onToggle} onEdit={cardio.onEdit}/>}
             {notes && <NotesBlock notes={notes}/>}
+          </div>
+          <ScrollCue scrollRef={bodyRef} watch={`${cardio?.on ? 1 : 0}${notes ? 1 : 0}`} itemSelector={null}/>
           </div>
 
           <div style={{ flexShrink: 0, padding: '10px 16px 14px' }}>

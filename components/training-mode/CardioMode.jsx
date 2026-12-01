@@ -52,6 +52,18 @@ const cardioCSS = `
 .cm-preset img { opacity: .55; filter: brightness(.8); transition: opacity .25s, filter .25s, transform .3s; }
 .cm-preset:hover img, .cm-preset:focus-visible img { opacity: .95; filter: brightness(1.08) saturate(1.15); transform: scale(1.03); }
 .cm-banner img { opacity: .6; filter: brightness(.85); }
+/* One screen (owner, 2026-12-01): a thinner banner and map strip, a one-line
+   stats row and smaller presets, START pinned under the page. A short phone
+   (360 x 740) packs a little tighter still and scrolls the rest with the
+   ▾ MORE pill. */
+@media (max-height: 760px) {
+  .cm-stack { gap: 5px !important; padding-top: 4px !important; }
+  .cm-banner { height: 48px !important; }
+  .cm-banner .cm-tagline { display: none !important; }
+  .cm-act { height: 44px !important; gap: 1px !important; }
+  .cm-panel { height: 52px !important; }
+  .cm-preset { height: 44px !important; }
+}
 `;
 
 // Seconds a whole interval config takes — the timer ring's number.
@@ -778,9 +790,9 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   };
 
   const stat = (label, value, unit) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 2, padding: '8px 8px 8px 10px', minWidth: 0 }}>
-      <span style={{ font: `600 9px ${HEAD}`, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED }}>{label}</span>
-      <span style={{ font: `700 16px ${HEAD}`, color: '#fff', whiteSpace: 'nowrap' }}>{value}{unit && <span style={{ fontSize: 10, color: MUTED }}> {unit}</span>}</span>
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 1, padding: '5px 6px 5px 10px', minWidth: 0 }}>
+      <span style={{ font: `600 8px ${HEAD}`, letterSpacing: '0.14em', textTransform: 'uppercase', color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
+      <span style={{ font: `700 13px ${HEAD}`, color: '#fff', whiteSpace: 'nowrap' }}>{value}{unit && <span style={{ fontSize: 9, color: MUTED }}> {unit}</span>}</span>
     </div>
   );
 
@@ -788,13 +800,19 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
     <PhoneFrame useBrandBg>
       <style dangerouslySetInnerHTML={{ __html: fitKitCSS + cardioCSS }}/>
       <Embers count={2}/>
-      <SetupPage scroll>
+      <SetupPage scroll watch={`${act}${optionsOpen ? 1 : 0}`} footer={(
+        // START is pinned under the page (owner, 2026-12-01): the options and
+        // presets scroll above it, the button never does.
+        <div data-guide="cm-start">
+          <GoldButton label={`START ${actLabel}`} icon="play" onClick={startCardio} height={50} style={{ fontSize: 19, letterSpacing: '0.2em' }}/>
+        </div>
+      )}>
         <SetupHeader title="CARDIO" onBack={onBack} onHelp={() => { setOptionsOpen(true); setHelpOpen(true); }}/>
         <div style={{ flexShrink: 0, padding: '0 16px' }}>
           <ModeTabs active="fit" onFight={onFightMode}/>
         </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '10px 16px 0' }}>
+        <div className="cm-stack" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '6px 16px 0' }}>
           {liveRestore && (
             <button onClick={() => setPhase('player')} style={{
               width: '100%', textAlign: 'left', cursor: 'pointer', padding: '10px 12px', borderRadius: 12,
@@ -814,14 +832,14 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
           <ProgressionNudgeCard lane="cardio"/>
 
           {/* Banner */}
-          <div className="cm-banner" style={{ position: 'relative', flexShrink: 0, height: 108, borderRadius: 10, overflow: 'hidden', background: '#07060C', border: '1px solid rgba(176,140,255,0.6)', boxShadow: '0 0 18px rgba(157,108,255,0.35)' }}>
+          <div className="cm-banner" style={{ position: 'relative', flexShrink: 0, height: 64, borderRadius: 10, overflow: 'hidden', background: '#07060C', border: '1px solid rgba(176,140,255,0.6)', boxShadow: '0 0 18px rgba(157,108,255,0.35)' }}>
             <SafeImage src="/static/revamp/cardio-banner.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '70% 30%' }}/>
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(8,6,16,0.92) 0%, rgba(8,6,16,0.7) 45%, rgba(8,6,16,0) 75%)' }}/>
-            <div style={{ position: 'absolute', left: 14, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 6 }}>
+            <div style={{ position: 'absolute', left: 14, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 4 }}>
               <div style={{ display: 'flex', alignItems: 'center', gap: 8, font: `700 22px ${HEAD}`, lineHeight: 1, letterSpacing: '0.06em', color: '#D2BCFF', textShadow: '0 0 14px rgba(157,108,255,0.5)' }}>
                 <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#C4A8FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>CARDIO
               </div>
-              <div style={{ font: `600 9.5px ${HEAD}`, lineHeight: 1.45, letterSpacing: '0.12em', color: '#D9D4EC', textTransform: 'uppercase' }}>Build endurance<br/>Burn calories<br/>Improve fight conditioning</div>
+              <div className="cm-tagline" style={{ font: `600 9px ${HEAD}`, lineHeight: 1.35, letterSpacing: '0.12em', color: '#D9D4EC', textTransform: 'uppercase' }}>Build endurance · Burn calories<br/>Improve fight conditioning</div>
             </div>
           </div>
 
@@ -831,7 +849,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
               const on = act === a.id;
               return (
                 <button key={a.id} type="button" role="radio" aria-checked={on ? 'true' : 'false'} className="cm-act" onClick={() => selectAct(a.id)} style={{
-                  height: 56, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 4, cursor: 'pointer',
+                  height: 46, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, cursor: 'pointer',
                   background: on ? 'rgba(157,108,255,0.2)' : '#110E1C', border: on ? '1.5px solid #9D6CFF' : '1px solid rgba(255,255,255,0.09)', borderRadius: 10,
                   color: on ? '#fff' : '#CFC9E4', font: `600 11px ${HEAD}`, letterSpacing: '0.08em', boxShadow: on ? '0 0 14px rgba(157,108,255,0.4)' : 'none', padding: 0,
                 }}>
@@ -932,7 +950,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
 
           {/* Preview panel + stats */}
           <div style={{ flexShrink: 0, borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(157,108,255,0.45)', background: '#0B0916' }}>
-            <div style={{ position: 'relative', height: 140 }}>
+            <div className="cm-panel" style={{ position: 'relative', height: 66 }}>
               {showMap ? (
                 <>
                   <svg viewBox="0 0 358 150" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} aria-hidden="true">
@@ -942,47 +960,47 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
                     <circle cx="92" cy="104" r="9" fill="rgba(61,123,255,.3)"/>
                     <circle cx="92" cy="104" r="5" fill="#3D7BFF" stroke="#FFFFFF" strokeWidth="2"/>
                   </svg>
-                  <div style={{ position: 'absolute', left: 10, top: 10, display: 'flex', alignItems: 'center', gap: 6, height: 28, padding: '0 10px', borderRadius: 8, background: 'rgba(7,6,12,0.85)', border: '1px solid rgba(255,255,255,0.14)' }}>
+                  <div style={{ position: 'absolute', left: 8, top: 8, display: 'flex', alignItems: 'center', gap: 6, height: 24, padding: '0 8px', borderRadius: 8, background: 'rgba(7,6,12,0.85)', border: '1px solid rgba(255,255,255,0.14)' }}>
                     <span style={{ font: `700 12px ${HEAD}`, letterSpacing: '0.08em', color: '#fff' }}>GPS</span>
                     <svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="M1 9V7M5 9V5M9 9V3M13 9V1" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round"/></svg>
                   </div>
                   {ghostPick && (
-                    <div style={{ position: 'absolute', right: 10, top: 10, height: 28, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 0 6px', borderRadius: 14, background: 'rgba(157,108,255,0.22)', border: '1px solid rgba(196,168,255,0.6)', color: '#D2BCFF', font: `700 10px ${HEAD}`, letterSpacing: '0.14em', whiteSpace: 'nowrap' }}>
+                    <div style={{ position: 'absolute', right: 8, top: 8, height: 24, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 0 6px', borderRadius: 14, background: 'rgba(157,108,255,0.22)', border: '1px solid rgba(196,168,255,0.6)', color: '#D2BCFF', font: `700 10px ${HEAD}`, letterSpacing: '0.14em', whiteSpace: 'nowrap' }}>
                       <span style={{ fontSize: 15, lineHeight: 1 }}>👻</span>GHOST RUN · {fmtRunClock(ghostPick.totalSec)}
                     </div>
                   )}
-                  <div style={{ position: 'absolute', right: 10, bottom: 8, font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: '#7D7799' }}>
+                  <div style={{ position: 'absolute', right: 10, bottom: 6, font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: '#9A93B8' }}>
                     {autoPace ? `TARGET ${autoPace.paceLabel}` : `${chaseMode ? 'CHASES ON · ' : 'FREE RUN · '}TARGET ${fmtClock(effortPace)} /${distanceUnit}`}
                   </div>
                 </>
               ) : (
                 <>
-                  <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 18, background: 'radial-gradient(60% 80% at 50% 50%, rgba(107,61,240,.22), rgba(11,9,22,0) 70%)' }}>
-                    <div style={{ position: 'relative', width: 116, height: 116, flexShrink: 0 }}>
+                  <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, paddingLeft: 56, background: 'radial-gradient(60% 80% at 50% 50%, rgba(107,61,240,.22), rgba(11,9,22,0) 70%)' }}>
+                    <div style={{ position: 'relative', height: '84%', aspectRatio: '1 / 1', flexShrink: 0 }}>
                       <svg viewBox="0 0 124 124" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
                         <circle cx="62" cy="62" r="54" fill="none" stroke="rgba(157,108,255,.18)" strokeWidth="8"/>
                         <circle cx="62" cy="62" r="54" fill="none" stroke="#B794FF" strokeWidth="8" strokeLinecap="round" strokeDasharray="339.3" strokeDashoffset="0" style={{ filter: 'drop-shadow(0 0 6px rgba(157,108,255,.9))' }}/>
                         <circle cx="62" cy="62" r="44" fill="none" stroke="rgba(242,190,69,.55)" strokeWidth="1.5" strokeDasharray="2 6"/>
                       </svg>
                       <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                        <span style={{ font: `700 ${timerTotal ? 26 : 18}px ${HEAD}`, lineHeight: 1, color: '#fff' }}>{timerTotal ? fmtClock(timerTotal) : 'FREE'}</span>
-                        <span style={{ font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: '#C4A8FF' }}>{isRounds ? (genSession ? 'SESSION' : 'ROUNDS') : program ? 'GUIDED' : timerTotal ? 'COUNTDOWN' : 'NO TARGET'}</span>
+                        <span style={{ font: `700 ${timerTotal ? 13 : 11}px ${HEAD}`, lineHeight: 1, color: '#fff' }}>{timerTotal ? fmtClock(timerTotal) : 'FREE'}</span>
+                        <span style={{ font: `600 6px ${HEAD}`, letterSpacing: '0.12em', color: '#C4A8FF' }}>{isRounds ? (genSession ? 'SESSION' : 'ROUNDS') : program ? 'GUIDED' : timerTotal ? 'COUNTDOWN' : 'NO TARGET'}</span>
                       </div>
                     </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 6, minWidth: 0 }}>
+                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
                       <span style={{ font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: GOLD }}>{actLabel} · TIMER</span>
-                      <span style={{ font: `700 14px ${HEAD}`, lineHeight: 1.2, color: '#fff', maxWidth: 150 }}>
+                      <span style={{ font: `700 13px ${HEAD}`, lineHeight: 1.15, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {isRounds
                           ? (genSession ? `${genSession.moves.length} moves · ${activeFormat.label}` : `${activeFormat.label}`)
                           : program ? program.label
                             : `${equipment?.label || 'Machine'} · ${hasGoal ? `${effGoalDistance} ${distanceUnit}` : useDistanceGauge ? 'free run' : `${Math.round(effGoalTime / 60)} min`}`}
                       </span>
-                      <span style={{ font: `500 12px ${BODY}`, color: MUTED, maxWidth: 150, lineHeight: 1.3 }}>
+                      <span style={{ font: `500 11px ${BODY}`, color: MUTED, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
                         {isRounds ? 'The coach calls every switch.' : program ? (effMachine === 'treadmill' ? 'The announcer calls every belt speed.' : 'The announcer calls every effort change.') : 'No GPS needed. Log the console at the end.'}
                       </span>
                     </div>
                   </div>
-                  <div style={{ position: 'absolute', left: 10, top: 10, height: 28, padding: '0 10px', display: 'flex', alignItems: 'center', borderRadius: 8, background: 'rgba(7,6,12,0.85)', border: '1px solid rgba(255,255,255,0.14)', font: `700 12px ${HEAD}`, letterSpacing: '0.08em', color: '#fff' }}>TIMER</div>
+                  <div style={{ position: 'absolute', left: 8, top: 8, height: 24, padding: '0 8px', display: 'flex', alignItems: 'center', borderRadius: 8, background: 'rgba(7,6,12,0.85)', border: '1px solid rgba(255,255,255,0.14)', font: `700 11px ${HEAD}`, letterSpacing: '0.08em', color: '#fff' }}>TIMER</div>
                 </>
               )}
             </div>
@@ -994,13 +1012,10 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
             </div>
           </div>
 
-          <div data-guide="cm-start">
-            <GoldButton label={`START ${actLabel}`} icon="play" onClick={startCardio} height={50} style={{ fontSize: 19, letterSpacing: '0.2em' }}/>
-          </div>
 
           {/* CUSTOMIZE — everything the old screen kept in the open. */}
           <button type="button" className="cm-opt" data-guide="cm-options" aria-expanded={optionsOpen ? 'true' : 'false'} onClick={() => setOptionsOpen(o => !o)} style={{
-            minHeight: 46, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', width: '100%',
+            minHeight: 44, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', width: '100%',
             background: '#0F0C1C', border: `1px solid ${optionsOpen ? 'rgba(157,108,255,0.55)' : 'rgba(255,255,255,0.1)'}`, color: '#fff',
           }}>
             <span style={{ font: `700 12px ${HEAD}`, letterSpacing: '0.14em', flexShrink: 0 }}>CUSTOMIZE</span>
@@ -1326,7 +1341,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
           )}
 
           {/* Quick start presets */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 6, paddingBottom: 4 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 4 }}>
             <span style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED }}>Quick start presets</span>
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
               {[
@@ -1334,11 +1349,11 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
                 { id: 'outdoor', title: 'OUTDOOR RUN', sub: '3 mi · GPS', img: '/static/revamp/cardio-banner.webp', pos: '78% 40%', border: 'rgba(61,123,255,0.5)' },
                 { id: 'blast', title: 'CARDIO BLAST', sub: 'Tabata · 5 moves', img: '/static/revamp/cardio-blast.webp', pos: '100% 0%', border: 'rgba(242,190,69,0.55)' },
               ].map(p => (
-                <button key={p.id} type="button" className="cm-preset" onClick={() => runPreset(p.id)} style={{ position: 'relative', height: 76, borderRadius: 10, overflow: 'hidden', border: `1px solid ${p.border}`, background: '#0B0916', cursor: 'pointer', padding: 0, textAlign: 'left' }}>
+                <button key={p.id} type="button" className="cm-preset" onClick={() => runPreset(p.id)} style={{ position: 'relative', height: 50, borderRadius: 10, overflow: 'hidden', border: `1px solid ${p.border}`, background: '#0B0916', cursor: 'pointer', padding: 0, textAlign: 'left' }}>
                   <SafeImage src={p.img} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: p.pos }}/>
                   <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(8,6,16,.1) 0%, rgba(8,6,16,.92) 70%)' }}/>
-                  <div style={{ position: 'absolute', left: 8, right: 6, bottom: 7, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                    <span style={{ font: `700 11px ${HEAD}`, lineHeight: 1.1, color: '#fff' }}>{p.title}</span>
+                  <div style={{ position: 'absolute', left: 8, right: 6, bottom: 6, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                    <span style={{ font: `700 10.5px ${HEAD}`, lineHeight: 1.1, color: '#fff' }}>{p.title}</span>
                     <span style={{ font: `500 10px ${BODY}`, color: MUTED }}>{p.sub}</span>
                   </div>
                 </button>

@@ -713,7 +713,8 @@ await check('max out: Build Workout has MAX OUT, it opens the library on the MAX
       };
     });
     if (g.mo.bottom > g.nav + 0.5) throw new Error(`${at}: MAX OUT ends at ${Math.round(g.mo.bottom)}, under the tab bar at ${Math.round(g.nav)}`);
-    if (g.mo.top < g.rt.bottom - 0.5) throw new Error(`${at}: MAX OUT overlaps SURPRISE ME / ROUTINES`);
+    // On a short phone MAX OUT joins SURPRISE / ROUTINES as a third column (2026-12-01): a box test, not a row test.
+    if (g.mo.left < g.rt.right - 0.5 && g.rt.left < g.mo.right - 0.5 && g.mo.top < g.rt.bottom - 0.5 && g.rt.top < g.mo.bottom - 0.5) throw new Error(`${at}: MAX OUT overlaps SURPRISE ME / ROUTINES`);
     if (g.mo.left < 0 || g.mo.right > g.vw + 0.5 || g.mo.height < 44) throw new Error(`${at}: MAX OUT is cut at the sides or under 44px tall`);
     if (g.chip.right > g.mo.left && g.chip.left < g.mo.right && g.chip.bottom > g.mo.top + 0.5 && g.chip.top < g.mo.bottom - 0.5) throw new Error(`${at}: the BETA chip (${Math.round(g.chip.top)}-${Math.round(g.chip.bottom)}) sits on MAX OUT (${Math.round(g.mo.top)}-${Math.round(g.mo.bottom)})`);
   };
@@ -1993,10 +1994,10 @@ await check('build workout: the summary opens at its top after a scrolled list',
   try {
     const { total, done } = await builderAt(2);
     const fin = btn(/^FINISH WORKOUT$/);
-    // The athlete scrolls the list right down, past the button.
-    const listTop = await fin.evaluate((b) => {
-      let el = b.parentElement;
-      while (el && !(el.scrollHeight > el.clientHeight + 4 && /auto|scroll/.test(getComputedStyle(el).overflowY))) el = el.parentElement;
+    // The athlete scrolls the list right down. Since 2026-12-01 the rows scroll in their own box and FINISH WORKOUT
+    // sits pinned under it (the page itself is one screen), so the box is what scrolls.
+    const listTop = await page.evaluate(() => {
+      const el = document.querySelector('[data-ui="fw-rows"]');
       if (!el) return 0;
       el.scrollTop = el.scrollHeight;
       return el.scrollTop;
