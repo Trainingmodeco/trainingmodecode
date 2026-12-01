@@ -16,6 +16,11 @@
 //   20 to 80 ms and tail room 30 to 110 ms; loudness (voiced-frame level within 0.3 dB; ebur128 LUFS is printed, and
 //   a shift over 0.5 on a short clip is gating-block alignment, see judge()); voiced time (at the ORIGINAL clip's
 //   threshold) not shrunk by more than 20 ms (frame flips) and the same number of voiced groups.
+// Blips (2026-12-01, owner: "some sound a bit off"): before the edges are found, a stray burst is silenced: at the start,
+// <= 40 ms of sound >= 40 ms before the voice (a lip smack or the generator's click: it shows on every first letter alike,
+// vowels and digits too); at the end, <= 60 ms of sound >= 130 ms after the last word (a click or breath; a final k, t or
+// d releases 30 to 120 ms after its vowel and is left alone). Only the burst is zeroed (5 ms fades), 10 ms either side,
+// never nearer than 20 ms to the voice; the trim then takes the silence it leaves. exercise-loops/voice-lab/tools/blip-scan.mjs lists them.
 // Failures are listed with their reason; the exit code is 1 if there are any. On changes both manifests get the new
 // `ms` (rounded like plain.mjs: ffprobe duration) and `version` + 1 (--no-bump to keep it).
 import { execFileSync as x, spawnSync } from 'node:child_process';
@@ -31,6 +36,17 @@ const BANKS = path.join(ROOT, 'public/voice');
 
 const decode = (file) => { const r = x('ffmpeg', ['-nostdin', '-v', 'error', '-i', file, '-ac', '1', '-ar', String(SR), '-f', 'f32le', '-'], { maxBuffer: 1e9 }); return new Float32Array(r.buffer.slice(r.byteOffset, r.byteOffset + r.length)); };
 const RAWFMT = ['-f', 'f32le', '-ar', String(SR), '-ac', '1'];
+const BLIP = { startMax: 40, startGap: 40, endMax: 60, endGap: 130, thDb: -35 };
+function deblip(s) { // zero a stray burst before the first word / after the last one; returns what was silenced
+  const fr = []; for (let i = 0; i + F <= s.length; i += F) { let e = 0; for (let j = 0; j < F; j++) e += s[i + j] ** 2; fr.push(Math.sqrt(e / F)); }
+  const pk = [...fr].sort((a, b) => b - a)[Math.floor(fr.length * 0.05)] || 1e-6; const th = pk * 10 ** (BLIP.thDb / 20); const runs = []; let cur = null;
+  fr.forEach((v, i) => { if (v > th) { if (cur && i - cur[1] <= 1) cur[1] = i; else { cur = [i, i]; runs.push(cur); } } });
+  const done = []; if (runs.length < 2) return done; const len = (r) => (r[1] - r[0] + 1) * 10, gap = (a, b) => (b[0] - a[1] - 1) * 10;
+  const zero = (from, to) => { from = Math.max(0, from); to = Math.min(s.length, to); const f = Math.min(ms(5), (to - from) >> 1);
+    for (let i = from; i < to; i++) { const k = i - from, r = to - 1 - i; s[i] *= k < f ? 1 - k / f : r < f ? 1 - r / f : 0; } };
+  const [r0, r1] = runs; if (len(r0) <= BLIP.startMax && gap(r0, r1) >= BLIP.startGap && len(r1) > len(r0)) { zero(r0[0] * F - ms(10), Math.min((r0[1] + 1) * F + ms(10), r1[0] * F - ms(20))); done.push({ at: 'start', ms: len(r0), gapMs: gap(r0, r1) }); }
+  const a = runs[runs.length - 2], b = runs[runs.length - 1]; if (runs.length > 2 || !done.length) if (len(b) <= BLIP.endMax && gap(a, b) >= BLIP.endGap && len(a) > len(b)) { zero(Math.max(b[0] * F - ms(10), (a[1] + 1) * F + ms(20)), (b[1] + 1) * F + ms(10)); done.push({ at: 'end', ms: len(b), gapMs: gap(a, b) }); }
+  return done; }
 const lufs = (file, fmt) => { const r = spawnSync('ffmpeg', ['-nostdin', '-hide_banner', ...fmt, '-i', file, '-af', 'apad=pad_dur=3,ebur128', '-f', 'null', '-'], { encoding: 'utf8' }); return parseFloat(((r.stderr || '').match(/I:\s+(-?[\d.]+) LUFS\s*\n\s*Threshold/) || [])[1]); };
 
 // Edges, as plain.mjs: frames, loud level, runs, the group of voice, its start/end after reaching back.
@@ -74,8 +90,8 @@ function judge(o, orig) { // o: analysis of the output; orig: { lufs, voiced, gr
 }
 
 function work(voice, file, opts) {
-  const abs = path.join(BANKS, voice, file); const s = decode(abs); const A0 = analyze(s);
-  const res = { voice, file, status: 'skipped', removedMs: 0, why: [] };
+  const abs = path.join(BANKS, voice, file); const s = decode(abs); const blips = opts.check ? [] : deblip(s); const A0 = analyze(s);
+  const res = { voice, file, status: 'skipped', removedMs: 0, why: [], ...(blips.length ? { blips } : {}) };
   if (!s.length) { res.why = ['decoded length 0']; return res; }
   if (!A0 || !A0.runs.length) { res.why = ['no voice found']; return res; }
   // The cut points sit on the 10 ms frame grid (margins rounded up to whole frames: 45 -> 50 ms, 60 ms), so the
@@ -83,7 +99,7 @@ function work(voice, file, opts) {
   const hf = Math.ceil((opts.head ?? HEAD_MARGIN) / 10), tf = Math.ceil((opts.tail ?? TAIL_MARGIN) / 10);
   const A = Math.max(0, (A0.a - hf) * F), B = Math.min(s.length, (A0.b + 1 + tf) * F);
   const removed = A + (s.length - B); res.removedMs = Math.round(removed / SR * 1000);
-  if (opts.check || removed < ms(MIN_REMOVE)) { // untouched: in a run these are the originals, noted but not failures; --check judges them
+  if (opts.check || (removed < ms(MIN_REMOVE) && !blips.length)) { // untouched: in a run these are the originals, noted but not failures; --check judges them
     const w = judge(A0, null); if (opts.check) res.why = w; else res.note = w; res.status = opts.check ? 'checked' : 'skipped'; res.removedMs = 0; return res; }
   if (opts.dry) { res.status = 'would-trim'; return res; }
   const y = Float32Array.from(s.subarray(A, B));
@@ -147,7 +163,7 @@ if (!isMainThread) {
       fs.writeFileSync(path.join(BANKS, v, 'manifest.json'), JSON.stringify(m, null, 1) + '\n'); changed++;
     }
     const tr = by(v, 'trimmed'), rm = tr.reduce((t, r) => t + r.removedMs, 0), wt = by(v, 'would-trim'); const dl = tr.map((r) => Math.abs(r.lufsDelta ?? 0)), dv = tr.map((r) => Math.abs(r.levelDelta ?? 0));
-    console.log(`${v}: ${results.filter((r) => r.voice === v).length} clips | trimmed ${tr.length}${wt.length ? ` | would trim ${wt.length}` : ''} | skipped ${by(v, 'skipped').length} | rejected ${by(v, 'rejected').length} | errors ${by(v, 'error').length}${opts.check ? ` | checked ${by(v, 'checked').length}` : ''}`
+    console.log(`${v}: ${results.filter((r) => r.voice === v).length} clips | trimmed ${tr.length} (blips silenced in ${tr.filter((r) => r.blips).length})${wt.length ? ` | would trim ${wt.length}` : ''} | skipped ${by(v, 'skipped').length} | rejected ${by(v, 'rejected').length} | errors ${by(v, 'error').length}${opts.check ? ` | checked ${by(v, 'checked').length}` : ''}`
       + (tr.length ? ` | avg removed ${(rm / tr.length).toFixed(1)} ms/clip | max |LUFS change| ${Math.max(...dl).toFixed(2)} (${dl.filter((d) => d > 0.5).length} over 0.5, short-clip gating) | max |voiced level change| ${Math.max(...dv).toFixed(2)} dB` : ''));
   }
   const notes = results.filter((r) => r.note && r.note.length); if (notes.length) console.log(`untouched clips outside the head/tail bounds (originals, not failures; see --report): ${notes.length}`);
