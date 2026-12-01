@@ -125,6 +125,11 @@ for (const e of entries) {
   putName(e.name, slugs[0]);
 }
 for (const l of sorted) if (l.entryId && !excluded(l.entryId, l.origSlug || l.slug) && byEntry.has(l.entryId) && !byEntry.get(l.entryId).nonExercise) { putId(l.entryId, l.slug); putName(byEntry.get(l.entryId).name, l.slug); }
+// exercise-loops/loop-match-include.json ({ pairs: [{ entry, loop, why }] }): a loop that shows the SAME move as an app exercise the board never
+// matched (the owner's name for the loop differs from the library's: "Landmind single arm row" for "Landmine Single-Arm Rows"). `entry` is the
+// app exercise id, `loop` the loop's slug. It comes last, so it never replaces a match the board already made.
+const incFile = path.join(EL, 'loop-match-include.json');
+for (const p of (fs.existsSync(incFile) ? rd(incFile).pairs : [])) { const s = factorySlugOf.get(p.loop) || (bySlug.has(p.loop) ? p.loop : null); if (s) putId(p.entry, s); }
 
 // ── export ──
 fs.mkdirSync(OUT, { recursive: true });
