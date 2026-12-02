@@ -67,7 +67,7 @@ const cardioCSS = `
   .cm-tier { min-height: 46px !important; }
   .cm-preset { height: 48px !important; }
   .cm-hero { padding-top: 7px !important; padding-bottom: 7px !important; }
-  .cm-preview { min-height: 104px !important; }
+  .cm-preview .cm-panel { height: 60px !important; }
   .cm-row { min-height: 46px !important; }
   .cm-chip { min-height: 54px !important; }
   .cm-chip .cm-chip-sub { display: none !important; }
@@ -1130,11 +1130,11 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
         )}
       </div>
 
-      {/* Preview panel + stats: the route map on a GPS run, the timer otherwise. */}
-      <div data-guide="cm-preview" className="cm-preview" style={{ flex: '1 0 auto', minHeight: 132, maxHeight: 230, display: 'flex', flexDirection: 'column', borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(157,108,255,0.45)', background: '#0B0916' }}>
-        <div className="cm-panel" style={{ position: 'relative', flex: 1, minHeight: 0 }}>
-          {showMap ? (
-            <>
+      {/* Outdoor only: a light route strip (a map and the four stats). An indoor
+          run and ROUNDS have nothing to map, so step 2 stays short. */}
+      {showMap && (
+      <div data-guide="cm-preview" className="cm-preview" style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(157,108,255,0.45)', background: '#0B0916' }}>
+        <div className="cm-panel" style={{ position: 'relative', height: 76, flexShrink: 0 }}>
               <svg viewBox="0 0 358 150" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} aria-hidden="true">
                 <path d="M-10 36 L380 18 M-10 92 L380 74 M-10 140 L380 132 M50 -10 L74 170 M160 -10 L176 170 M280 -10 L272 170" stroke="rgba(255,255,255,.07)" strokeWidth="9" fill="none"/>
                 <path d="M-10 62 L380 48 M110 -10 L124 170 M220 -10 L228 170" stroke="rgba(255,255,255,.04)" strokeWidth="4" fill="none"/>
@@ -1154,45 +1154,15 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
               <div style={{ position: 'absolute', right: 10, bottom: 6, font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: '#9A93B8' }}>
                 {autoPace ? `TARGET ${autoPace.paceLabel}` : `${chaseMode ? 'CHASES ON · ' : 'FREE RUN · '}TARGET ${fmtClock(effortPace)} /${distanceUnit}`}
               </div>
-            </>
-          ) : (
-            <>
-              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, paddingLeft: 56, background: 'radial-gradient(60% 80% at 50% 50%, rgba(107,61,240,.22), rgba(11,9,22,0) 70%)' }}>
-                <div style={{ position: 'relative', height: '84%', maxHeight: 96, aspectRatio: '1 / 1', flexShrink: 0 }}>
-                  <svg viewBox="0 0 124 124" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
-                    <circle cx="62" cy="62" r="54" fill="none" stroke="rgba(157,108,255,.18)" strokeWidth="8"/>
-                    <circle cx="62" cy="62" r="54" fill="none" stroke="#B794FF" strokeWidth="8" strokeLinecap="round" strokeDasharray="339.3" strokeDashoffset="0" style={{ filter: 'drop-shadow(0 0 6px rgba(157,108,255,.9))' }}/>
-                    <circle cx="62" cy="62" r="44" fill="none" stroke="rgba(242,190,69,.55)" strokeWidth="1.5" strokeDasharray="2 6"/>
-                  </svg>
-                  <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                    <span style={{ font: `700 ${timerTotal ? 13 : 11}px ${HEAD}`, lineHeight: 1, color: '#fff' }}>{timerTotal ? fmtClock(timerTotal) : 'FREE'}</span>
-                    <span style={{ font: `600 6px ${HEAD}`, letterSpacing: '0.12em', color: '#C4A8FF' }}>{isRounds ? (genSession ? 'SESSION' : 'ROUNDS') : program ? 'GUIDED' : timerTotal ? 'COUNTDOWN' : 'NO TARGET'}</span>
-                  </div>
-                </div>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
-                  <span style={{ font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: GOLD }}>{actLabel} · TIMER</span>
-                  <span style={{ font: `700 13px ${HEAD}`, lineHeight: 1.15, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {isRounds
-                      ? (genSession ? `${genSession.moves.length} moves · ${activeFormat.label}` : `${activeFormat.label}`)
-                      : program ? program.label
-                        : `${equipment?.label || 'Machine'} · ${hasGoal ? `${effGoalDistance} ${distanceUnit}` : useDistanceGauge ? 'free run' : `${Math.round(effGoalTime / 60)} min`}`}
-                  </span>
-                  <span style={{ font: `500 11px ${BODY}`, color: MUTED, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                    {isRounds ? 'The coach calls every switch.' : program ? (effMachine === 'treadmill' ? 'The announcer calls every belt speed.' : 'The announcer calls every effort change.') : 'No GPS needed. Log the console at the end.'}
-                  </span>
-                </div>
-              </div>
-              <div style={{ position: 'absolute', left: 8, top: 8, height: 24, padding: '0 8px', display: 'flex', alignItems: 'center', borderRadius: 8, background: 'rgba(7,6,12,0.85)', border: '1px solid rgba(255,255,255,0.14)', font: `700 11px ${HEAD}`, letterSpacing: '0.08em', color: '#fff' }}>TIMER</div>
-            </>
-          )}
         </div>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
           {stat('Time', '00:00')}
           {stat('Distance', '0.00', distanceUnit)}
-          {showMap || usesMachine ? stat('Pace', '--:--', `/${distanceUnit}`) : stat('Heart rate', '--', 'bpm')}
+          {stat('Pace', '--:--', `/${distanceUnit}`)}
           {stat('Calories', '0')}
         </div>
       </div>
+      )}
 
       {/* CUSTOMIZE — everything else, in a sheet. */}
       <button type="button" className="cm-opt" data-guide="cm-options" aria-haspopup="dialog" aria-expanded={optionsOpen ? 'true' : 'false'} onClick={() => setOptionsOpen(true)} style={{
