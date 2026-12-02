@@ -5,7 +5,7 @@ import VoiceMixer from './shared/VoiceMixer';
 import IntroLogo from './IntroLogo';
 import Embers from './Embers';
 import CornerHUD from './CornerHUD';
-import { ChevronLeft, Minus, Plus, X } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Minus, Plus, X, Pencil, SlidersHorizontal, Check } from 'lucide-react';
 import { C } from './Styles';
 import { ARCADE } from './ArcadeUI';
 import { CARDIO_ADDON_TYPES, cardioAddonToPlayer } from './data/cardioAddon';
@@ -35,34 +35,50 @@ import { SCREEN_GUIDES } from './shared/screenGuides';
 import TrainingCTA from './shared/TrainingCTA';
 import { loadStats, getLevel } from './data/userStats';
 import ModeTabs from './shared/ModeTabs';
-import { fitKitCSS, SetupHeader, SetupPage, GoldButton, HEAD, BODY, MUTED } from './shared/FitSetupKit';
+import { fitKitCSS, SetupHeader, SetupPage, GoldButton, GhostButton, HEAD, BODY, MUTED, VIOLET_TEXT } from './shared/FitSetupKit';
+import BottomSheet from './shared/BottomSheet';
 import { trackEvent } from './data/analytics';
 
 const GOLD = C.yellow;
 const VIOLET = '#b06aff';
 
-// Hover states for the Revamp setup (activity cards, presets, the option rows).
+// Hover states and the short-phone packing for the two-step setup.
 const cardioCSS = `
 .cm-act { transition: border-color .18s, background .18s, color .18s; }
 .cm-act[aria-checked="false"]:hover, .cm-act[aria-checked="false"]:focus-visible { border-color: #9D6CFF !important; background: rgba(157,108,255,.14) !important; color: #fff !important; }
 .cm-opt { transition: border-color .18s, background .18s; }
 .cm-opt:hover, .cm-opt:focus-visible { border-color: #F2BE45 !important; }
+.cm-chip { transition: border-color .18s, background .18s; }
+.cm-chip:hover, .cm-chip:focus-visible { border-color: #9D6CFF !important; background: #1E1638 !important; }
+.cm-row { transition: background .18s; }
+.cm-row:hover, .cm-row:focus-visible { background: rgba(157,108,255,.12) !important; }
 .cm-preset { transition: border-color .2s, box-shadow .2s; }
 .cm-preset:hover, .cm-preset:focus-visible { border-color: #F2BE45 !important; box-shadow: 0 0 0 1px rgba(242,190,69,.3), 0 0 22px rgba(157,108,255,.55); }
 .cm-preset img { opacity: .55; filter: brightness(.8); transition: opacity .25s, filter .25s, transform .3s; }
 .cm-preset:hover img, .cm-preset:focus-visible img { opacity: .95; filter: brightness(1.08) saturate(1.15); transform: scale(1.03); }
 .cm-banner img { opacity: .6; filter: brightness(.85); }
-/* One screen (owner, 2026-12-01): a thinner banner and map strip, a one-line
-   stats row and smaller presets, START pinned under the page. A short phone
-   (360 x 740) packs a little tighter still and scrolls the rest with the
-   ▾ MORE pill. */
+/* Two steps, each one screen (owner, 2026-12-02). A short phone (360 x 740)
+   packs a little tighter; anything still taller scrolls with the MORE pill. */
 @media (max-height: 760px) {
-  .cm-stack { gap: 5px !important; padding-top: 4px !important; }
+  .cm-stack { gap: 6px !important; padding-top: 4px !important; }
   .cm-banner { height: 48px !important; }
   .cm-banner .cm-tagline { display: none !important; }
-  .cm-act { height: 44px !important; gap: 1px !important; }
-  .cm-panel { height: 52px !important; }
-  .cm-preset { height: 44px !important; }
+  .cm-act { height: 52px !important; }
+  .cm-tier { min-height: 46px !important; }
+  .cm-preset { height: 48px !important; }
+  .cm-hero { padding-top: 7px !important; padding-bottom: 7px !important; }
+  .cm-preview { min-height: 104px !important; }
+  .cm-row { min-height: 46px !important; }
+  .cm-chip { min-height: 54px !important; }
+  .cm-chip .cm-chip-sub { display: none !important; }
+}
+@media (min-height: 861px) {
+  .cm-stack { gap: 10px !important; }
+  .cm-banner { height: 88px !important; }
+  .cm-act { height: 72px !important; }
+  .cm-tier { min-height: 62px !important; }
+  .cm-preset { height: 68px !important; }
+  .cm-row { min-height: 54px !important; }
 }
 `;
 
@@ -188,7 +204,7 @@ function ConfigModal({ styleId, cfg, onChange, onClose }) {
   const total = cfgTargetSeconds(cfg);
   return createPortal(
     <div onClick={onClose} style={{
-      position: 'fixed', inset: 0, zIndex: 400, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      position: 'fixed', inset: 0, zIndex: 1100, display: 'flex', alignItems: 'center', justifyContent: 'center',
       padding: 18, background: 'rgba(4,0,10,0.8)', backdropFilter: 'blur(3px)',
     }}>
       <div onClick={e => e.stopPropagation()} style={{
@@ -287,6 +303,10 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   const [machineOpen, setMachineOpen] = useState(false);
   // CUSTOMIZE — the protocol / goal / ghost / interval controls, collapsed.
   const [optionsOpen, setOptionsOpen] = useState(false);
+  // The two steps: 1 picks the activity, 2 reviews it. A setup handed back
+  // (Home's Continue to adjust, a resumed session) or a ghost challenge with
+  // its own distance already says what it is, so it opens on the review.
+  const [step, setStep] = useState(() => ((rs || entry?.goal > 0 || entry?.ghost) ? 2 : 1));
   // A quick-start preset applies its setup, then starts on the next render
   // (startCardio reads the setup from the render it was created in).
   // Continue from Home starts straight away, like every other Continue.
@@ -728,21 +748,25 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   }
 
   // ── SETUP ────────────────────────────────────────────────────────────────
-  // The Revamp layout (Cardio.dc.html): banner, four activities, a preview
-  // panel (route map for a GPS run, a timer ring for everything else) with
-  // the stat row under it, START, and three quick-start presets. Every
-  // control the old screen stacked in the open — protocol, goal distance,
-  // target pace, ghost, interval setup — is still here, under CUSTOMIZE,
-  // collapsed until asked for.
+  // Concept C, TWO STEPS (owner, 2026-12-02), in the Quick Mission review's
+  // look. STEP 1 picks the activity and how hard (or, for ROUNDS, the
+  // format), with the quick-start presets under it. STEP 2 is the review: a
+  // hero line, edit chips (tap one to change it), the rows that matter for
+  // the activity (INTERVALS, DISTANCE, HALF-MILE CALLS, the machine, the
+  // rounds session), the GPS map / timer preview, and CUSTOMIZE, a sheet with
+  // everything else the old page kept folded away (protocol, target pace,
+  // ghost, time goal, interval setup, the programme, the speed dial). START
+  // is pinned above the tab bar on both steps; nothing here changes what a
+  // started session is: the same state, the same startCardio().
   // RUN and JOG are outdoors on GPS — the effort band is the difference.
   // MACHINE opens the popup (treadmill / bike / row). ROUNDS is the
   // bodyweight timer with the session generator.
   const act = isRounds ? 'rounds' : isMachineAct ? 'machine' : effortMode === 'jog' ? 'jog' : 'run';
   const ACTS = [
-    { id: 'run', label: 'RUN', icon: <path d="M11 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 21l3-6 3 2v4M6 12l3-4 4 1 3 3 3 1M12 15l-2-4"/> },
-    { id: 'jog', label: 'JOG', icon: <path d="M11 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 21l2-7 3 3v4M8 11l3-3 3 2 2 3M12 14l-1-4"/> },
-    { id: 'machine', label: 'MACHINE', icon: <path d="M3 18h18M5 18l3-9h7l2 4h2M8 9V5h3M17 13v5"/> },
-    { id: 'rounds', label: 'ROUNDS', icon: <path d="M5 20V14M10 20V8M15 20V11M20 20V4"/> },
+    { id: 'run', label: 'RUN', sub: 'Outdoor · GPS', icon: <path d="M11 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 21l3-6 3 2v4M6 12l3-4 4 1 3 3 3 1M12 15l-2-4"/> },
+    { id: 'jog', label: 'JOG', sub: 'Outdoor · GPS', icon: <path d="M11 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0M10 21l2-7 3 3v4M8 11l3-3 3 2 2 3M12 14l-1-4"/> },
+    { id: 'machine', label: 'MACHINE', sub: 'Treadmill · bike · row', icon: <path d="M3 18h18M5 18l3-9h7l2 4h2M8 9V5h3M17 13v5"/> },
+    { id: 'rounds', label: 'ROUNDS', sub: 'Fight · Tabata · own', icon: <path d="M5 20V14M10 20V8M15 20V11M20 20V4"/> },
   ];
   const selectAct = (id) => {
     if (id === 'rounds') { selectCategory('rounds'); return; }
@@ -752,7 +776,8 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
     setEqByGroup(prev => ({ ...prev, running: 'gps-run' }));
     setStyle('steady');
   };
-  const actLabel = ACTS.find(a => a.id === act)?.label || 'CARDIO';
+  const actDef = ACTS.find(a => a.id === act) || ACTS[0];
+  const actLabel = actDef.label || 'CARDIO';
   const showMap = usesGps;
   const timerTotal = isRounds
     ? (genSession ? intervalTotal(sessionToIntervalConfig(genSession, cfg.warmupMin)) : cfgTargetSeconds(cfg))
@@ -768,6 +793,10 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   const bandMode = effortMode === 'jog' ? 'jog' : 'run';
   const tierHint = (t) => `${fmtSpeed(effortSpeed(bandMode, t, distanceUnit))} ${speedUnitLabel(distanceUnit).toLowerCase()}`;
   const machineName = effMachine === 'treadmill' ? 'TREADMILL' : effMachine === 'bike' ? 'BIKE' : effMachine === 'row' ? 'ROW' : (equipment?.label || 'MACHINE');
+  const showDistanceRow = usesGps || (usesMachine && !program);
+  const halfLabel = distanceUnit === 'km' ? 'HALF-KM CALLS' : 'HALF-MILE CALLS';
+  // What the ROUNDS row states: the built session's timings, else the format's.
+  const roundsCfg = genSession ? { workSec: genSession.workSec, restSec: genSession.restSec, rounds: genSession.moves.length * genSession.rounds } : cfg;
 
   // Quick-start presets: apply the setup, then the effect below starts it.
   const runPreset = (id) => {
@@ -795,248 +824,395 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
       <span style={{ font: `700 13px ${HEAD}`, color: '#fff', whiteSpace: 'nowrap' }}>{value}{unit && <span style={{ fontSize: 9, color: MUTED }}> {unit}</span>}</span>
     </div>
   );
+  const actIcon = (size, stroke = '#C4A8FF') => (
+    <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke={stroke} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{actDef.icon}</svg>
+  );
+  // The review's edit chips: value over label, the whole chip is the tap.
+  const editChip = ({ key, label, value, sub, onClick, guide, aria }) => (
+    <button key={key} type="button" className="cm-chip" data-guide={guide} onClick={onClick} aria-label={aria} style={{
+      flex: 1, minWidth: 0, minHeight: 64, padding: '6px 4px', borderRadius: 10, cursor: 'pointer', textAlign: 'center',
+      background: '#150F26', border: '1px solid #33285A', color: '#fff', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
+    }}>
+      <span style={{ maxWidth: '100%', font: `700 12.5px ${HEAD}`, letterSpacing: '0.04em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{value}</span>
+      {sub && <span className="cm-chip-sub" style={{ maxWidth: '100%', font: `500 11px ${BODY}`, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</span>}
+      <span style={{ display: 'flex', alignItems: 'center', gap: 4, font: `600 8.5px ${HEAD}`, letterSpacing: '0.16em', color: '#9A8FC0' }}>{label}<Pencil size={9} color={VIOLET_TEXT} aria-hidden="true"/></span>
+    </button>
+  );
+  const toggle = (on, color = GOLD) => (
+    <span aria-hidden="true" style={{ width: 36, height: 20, borderRadius: 99, flexShrink: 0, position: 'relative', background: on ? color : 'rgba(255,255,255,0.12)', transition: 'background .2s' }}>
+      <span style={{ position: 'absolute', top: 2, left: on ? 18 : 2, width: 16, height: 16, borderRadius: '50%', background: '#fff', transition: 'left .2s' }}/>
+    </span>
+  );
+  const rowBase = {
+    minHeight: 52, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', cursor: 'pointer', textAlign: 'left', width: '100%',
+    background: 'transparent', border: 'none', borderTop: '1px solid rgba(255,255,255,0.07)', color: '#fff',
+  };
+  const rowTitle = (text, on, onColor = GOLD) => <span style={{ display: 'block', font: `700 11px ${HEAD}`, letterSpacing: '0.12em', color: on ? onColor : '#fff' }}>{text}</span>;
+  const rowSub = (text, wrap = false) => <span style={{ display: 'block', font: `500 11.5px ${BODY}`, color: MUTED, marginTop: 1, lineHeight: 1.25, ...(wrap ? null : { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }) }}>{text}</span>;
+  const chevron = <ChevronRight size={16} color="#7D7799" style={{ flexShrink: 0 }}/>;
 
-  return (
-    <PhoneFrame useBrandBg>
-      <style dangerouslySetInnerHTML={{ __html: fitKitCSS + cardioCSS }}/>
-      <Embers count={2}/>
-      <SetupPage scroll watch={`${act}${optionsOpen ? 1 : 0}`} footer={(
-        // START is pinned under the page (owner, 2026-12-01): the options and
-        // presets scroll above it, the button never does.
-        <div data-guide="cm-start">
-          <GoldButton label={`START ${actLabel}`} icon="play" onClick={startCardio} height={50} style={{ fontSize: 19, letterSpacing: '0.2em' }}/>
+  const goStep = (n) => { setStep(n); setOptionsOpen(false); };
+  const header = (
+    <SetupHeader title="CARDIO" onBack={step === 2 ? () => goStep(1) : onBack} onHelp={() => { goStep(2); setHelpOpen(true); }}/>
+  );
+  const liveBanner = liveRestore && (
+    <button onClick={() => setPhase('player')} style={{
+      width: '100%', textAlign: 'left', cursor: 'pointer', padding: '10px 12px', borderRadius: 12, flexShrink: 0,
+      background: 'rgba(34,197,94,0.1)', border: '1.5px solid rgba(34,197,94,0.55)', boxShadow: '0 0 16px rgba(34,197,94,0.18)',
+      display: 'flex', alignItems: 'center', gap: 10,
+    }}>
+      <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 8px #22c55e', flexShrink: 0 }}/>
+      <div style={{ flex: 1, minWidth: 0 }}>
+        <div style={{ font: `700 10px ${HEAD}`, color: '#8fe8ac', letterSpacing: '0.12em' }}>RUN IN PROGRESS · {liveRestore.pausedAt ? 'PAUSED' : 'CLOCK RUNNING'}</div>
+        <div style={{ font: `700 13px ${HEAD}`, color: '#fff', marginTop: 2 }}>
+          {fmtClock(liveRunElapsedSec(liveRestore))} · {((liveRestore.meters || 0) / metersPerUnit(liveRestore.cfg?.unit || 'mi')).toFixed(2)} {liveRestore.cfg?.unit || 'mi'} of {liveRestore.cfg?.goal}
         </div>
-      )}>
-        <SetupHeader title="CARDIO" onBack={onBack} onHelp={() => { setOptionsOpen(true); setHelpOpen(true); }}/>
-        <div style={{ flexShrink: 0, padding: '0 16px' }}>
-          <ModeTabs active="fit" onFight={onFightMode}/>
+      </div>
+      <span style={{ font: `700 11px ${HEAD}`, color: GOLD, letterSpacing: '0.1em', flexShrink: 0 }}>RETURN ▶</span>
+    </button>
+  );
+  const startButton = (
+    <GoldButton label={`START ${actLabel}`} icon="play" onClick={startCardio} height={50} style={{ fontSize: step === 1 ? 16 : 19, letterSpacing: step === 1 ? '0.14em' : '0.2em', whiteSpace: 'nowrap' }}/>
+  );
+  // START is pinned above the tab bar on both steps (owner, 2026-12-01: the
+  // button never scrolls). Step 1 carries REVIEW beside it: the second step.
+  const footer = step === 1 ? (
+    <div style={{ display: 'flex', gap: 8 }}>
+      <GhostButton label={<>REVIEW<ChevronRight size={16} style={{ marginLeft: 2 }}/></>} onClick={() => goStep(2)} height={50} guide="cm-next" style={{ flex: '0 0 34%', width: 'auto', fontSize: 14, gap: 2 }}/>
+      <div data-guide="cm-start" style={{ flex: 1, minWidth: 0 }}>{startButton}</div>
+    </div>
+  ) : (
+    <div data-guide="cm-start">{startButton}</div>
+  );
+
+  // ── STEP 1 · ACTIVITY ─────────────────────────────────────────────────────
+  const stepOne = (
+    <>
+      <div style={{ flexShrink: 0, padding: '0 16px' }}>
+        <ModeTabs active="fit" onFight={onFightMode}/>
+      </div>
+      <div className="cm-stack" style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', gap: 8, padding: '8px 16px 4px' }}>
+        {liveBanner}
+        <ProgressionNudgeCard lane="cardio"/>
+
+        {/* Banner, with the step it is on. */}
+        <div className="cm-banner" style={{ position: 'relative', flexShrink: 0, height: 76, borderRadius: 10, overflow: 'hidden', background: '#07060C', border: '1px solid rgba(176,140,255,0.6)', boxShadow: '0 0 18px rgba(157,108,255,0.35)' }}>
+          <SafeImage src="/static/revamp/cardio-banner.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '70% 30%' }}/>
+          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(8,6,16,0.92) 0%, rgba(8,6,16,0.7) 45%, rgba(8,6,16,0) 75%)' }}/>
+          <div style={{ position: 'absolute', left: 14, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 4 }}>
+            <span style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.18em', color: GOLD }}>STEP 1 OF 2</span>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 8, font: `700 19px ${HEAD}`, lineHeight: 1, letterSpacing: '0.06em', color: '#D2BCFF', textShadow: '0 0 14px rgba(157,108,255,0.5)' }}>
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#C4A8FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>PICK YOUR CARDIO
+            </div>
+            <div className="cm-tagline" style={{ font: `600 9px ${HEAD}`, lineHeight: 1.35, letterSpacing: '0.12em', color: '#D9D4EC', textTransform: 'uppercase' }}>Build endurance · Burn calories · Fight conditioning</div>
+          </div>
         </div>
 
-        <div className="cm-stack" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '6px 16px 0' }}>
-          {liveRestore && (
-            <button onClick={() => setPhase('player')} style={{
-              width: '100%', textAlign: 'left', cursor: 'pointer', padding: '10px 12px', borderRadius: 12,
-              background: 'rgba(34,197,94,0.1)', border: '1.5px solid rgba(34,197,94,0.55)', boxShadow: '0 0 16px rgba(34,197,94,0.18)',
-              display: 'flex', alignItems: 'center', gap: 10,
+        {/* Activity */}
+        <div style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', color: MUTED }}>ACTIVITY</div>
+        <div role="radiogroup" aria-label="Activity" data-guide="cm-method" style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 8 }}>
+          {ACTS.map(a => {
+            const on = act === a.id;
+            return (
+              <button key={a.id} type="button" role="radio" aria-checked={on ? 'true' : 'false'} className="cm-act" onClick={() => selectAct(a.id)} style={{
+                height: 64, display: 'flex', alignItems: 'center', gap: 10, cursor: 'pointer', textAlign: 'left',
+                background: on ? 'rgba(157,108,255,0.2)' : '#110E1C', border: on ? '1.5px solid #9D6CFF' : '1px solid rgba(255,255,255,0.09)', borderRadius: 10,
+                color: on ? '#fff' : '#CFC9E4', boxShadow: on ? '0 0 14px rgba(157,108,255,0.4)' : 'none', padding: '0 10px',
+              }}>
+                <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#C4A8FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">{a.icon}</svg>
+                <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <span style={{ font: `700 13px ${HEAD}`, letterSpacing: '0.1em' }}>{a.label}</span>
+                  <span className="cm-sub" style={{ font: `500 11px ${BODY}`, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{a.sub}</span>
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* How hard (RUN, JOG, MACHINE) or which format (ROUNDS). */}
+        {!isRounds ? (
+          <>
+            <div style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', color: MUTED, marginTop: 2 }}>EFFORT</div>
+            <div role="radiogroup" aria-label="Effort" data-guide="cm-effort" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
+              {EFFORT_TIERS.map(t => {
+                const on = effortTier === t;
+                return (
+                  <button key={t} type="button" role="radio" aria-checked={on ? 'true' : 'false'} className="cm-opt cm-tier" onClick={() => setEffortTier(t)} style={{
+                    minHeight: 56, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, cursor: 'pointer',
+                    background: on ? 'rgba(253,224,71,0.12)' : '#110E1C', border: on ? `1.5px solid ${ARCADE.goldBorder}` : '1px solid rgba(255,255,255,0.09)', borderRadius: 10, padding: '0 4px',
+                  }}>
+                    <span style={{ font: `700 11px ${HEAD}`, letterSpacing: '0.12em', color: on ? GOLD : '#CFC9E4' }}>{TIER_LABEL[t]}</span>
+                    <span style={{ font: `600 10px ${BODY}`, color: MUTED, whiteSpace: 'nowrap' }}>{tierHint(t)}</span>
+                  </button>
+                );
+              })}
+            </div>
+            {isMachineAct && (
+              <button type="button" className="cm-opt" onClick={() => setMachineOpen(true)} style={{
+                minHeight: 48, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', width: '100%',
+                background: '#110E1C', border: `1px solid ${program ? 'rgba(157,108,255,0.55)' : 'rgba(255,255,255,0.09)'}`, color: '#fff',
+              }}>
+                <span style={{ fontSize: 16, lineHeight: 1 }}>{equipment?.icon || '⚙️'}</span>
+                <span style={{ flex: 1, minWidth: 0 }}>
+                  <span style={{ display: 'block', font: `700 11px ${HEAD}`, letterSpacing: '0.12em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{machineName} · {program ? 'INTERVALS' : 'FREE RUN'}</span>
+                  {rowSub(program ? `${program.label} · ${programMinutes(programById(programId))} min · announcer-led` : 'Your pace. End it when you are done.')}
+                </span>
+                {chevron}
+              </button>
+            )}
+          </>
+        ) : (
+          <>
+            <div style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', color: MUTED, marginTop: 2 }}>FORMAT</div>
+            <div role="radiogroup" aria-label="Format" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
+              {ROUND_FORMATS.map(f => {
+                const on = roundFormat === f.id;
+                return (
+                  <button key={f.id} type="button" role="radio" aria-checked={on ? 'true' : 'false'} className="cm-opt cm-tier" onClick={() => applyFormat(f.id)} style={{
+                    minHeight: 56, cursor: 'pointer', borderRadius: 10, padding: '0 4px', whiteSpace: 'nowrap',
+                    font: `700 11px ${HEAD}`, letterSpacing: '0.08em', color: on ? GOLD : '#CFC9E4',
+                    background: on ? 'rgba(253,224,71,0.12)' : '#110E1C', border: on ? `1.5px solid ${ARCADE.goldBorder}` : '1px solid rgba(255,255,255,0.09)',
+                  }}>{f.label}</button>
+                );
+              })}
+            </div>
+            <div style={{
+              borderRadius: 10, border: '1px solid rgba(34,197,94,0.28)', background: 'rgba(34,197,94,0.07)', padding: '7px 11px',
+              font: `500 12px ${BODY}`, color: '#c9f5d6', lineHeight: 1.35,
             }}>
-              <span style={{ width: 8, height: 8, borderRadius: '50%', background: '#22c55e', boxShadow: '0 0 8px #22c55e', flexShrink: 0 }}/>
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ font: `700 10px ${HEAD}`, color: '#8fe8ac', letterSpacing: '0.12em' }}>RUN IN PROGRESS · {liveRestore.pausedAt ? 'PAUSED' : 'CLOCK RUNNING'}</div>
-                <div style={{ font: `700 13px ${HEAD}`, color: '#fff', marginTop: 2 }}>
-                  {fmtClock(liveRunElapsedSec(liveRestore))} · {((liveRestore.meters || 0) / metersPerUnit(liveRestore.cfg?.unit || 'mi')).toFixed(2)} {liveRestore.cfg?.unit || 'mi'} of {liveRestore.cfg?.goal}
+              {roundFormat === 'custom' ? 'Your numbers. Set the warm-up, work, rest and rounds on the next step.' : activeFormat.blurb}
+            </div>
+          </>
+        )}
+
+        {/* Quick start presets: one tap sets up and starts. */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 'auto', paddingTop: 4 }}>
+          <span style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED }}>Quick start presets</span>
+          <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
+            {[
+              { id: 'treadmill', title: 'TREADMILL INTERVALS', sub: '20 min · guided', img: '/static/fitmode/cardio-mode-banner.webp', pos: '12% 50%', border: 'rgba(157,108,255,0.45)' },
+              { id: 'outdoor', title: 'OUTDOOR RUN', sub: '3 mi · GPS', img: '/static/revamp/cardio-banner.webp', pos: '78% 40%', border: 'rgba(61,123,255,0.5)' },
+              { id: 'blast', title: 'CARDIO BLAST', sub: 'Tabata · 5 moves', img: '/static/revamp/cardio-blast.webp', pos: '100% 0%', border: 'rgba(242,190,69,0.55)' },
+            ].map(p => (
+              <button key={p.id} type="button" className="cm-preset" onClick={() => runPreset(p.id)} style={{ position: 'relative', height: 60, borderRadius: 10, overflow: 'hidden', border: `1px solid ${p.border}`, background: '#0B0916', cursor: 'pointer', padding: 0, textAlign: 'left' }}>
+                <SafeImage src={p.img} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: p.pos }}/>
+                <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(8,6,16,.1) 0%, rgba(8,6,16,.92) 70%)' }}/>
+                <div style={{ position: 'absolute', left: 8, right: 6, bottom: 6, display: 'flex', flexDirection: 'column', gap: 1 }}>
+                  <span style={{ font: `700 10.5px ${HEAD}`, lineHeight: 1.1, color: '#fff' }}>{p.title}</span>
+                  <span style={{ font: `500 10px ${BODY}`, color: MUTED }}>{p.sub}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+      </div>
+    </>
+  );
+
+  // ── STEP 2 · REVIEW ───────────────────────────────────────────────────────
+  // Edit chips: ACTIVITY (back to step 1), EFFORT (taps through the three
+  // tiers) or FORMAT for ROUNDS, and WHERE (the equipment screen) or the
+  // ROUNDS total (the CUSTOMIZE sheet).
+  const nextTier = EFFORT_TIERS[(EFFORT_TIERS.indexOf(effortTier) + 1) % EFFORT_TIERS.length];
+  const chips = isRounds ? [
+    { key: 'act', label: 'ACTIVITY', value: 'ROUNDS', sub: 'Bodyweight', onClick: () => goStep(1), guide: 'cm-method', aria: 'Activity: Rounds. Change it on step 1' },
+    { key: 'fmt', label: 'FORMAT', value: activeFormat.label, sub: `× ${roundsCfg.rounds}`, onClick: () => goStep(1), aria: `Format: ${activeFormat.label}. Change it on step 1` },
+    { key: 'tot', label: 'TOTAL', value: fmtClock(timerTotal), sub: genSession ? `${genSession.moves.length} moves` : 'Clock only', onClick: () => setOptionsOpen(true), aria: `Total ${fmtClock(timerTotal)}. Open customize` },
+  ] : [
+    { key: 'act', label: 'ACTIVITY', value: isMachineAct ? machineName : actLabel, sub: isMachineAct ? (program ? 'Guided' : 'Free run') : 'Outdoor · GPS', onClick: () => goStep(1), guide: 'cm-method', aria: `Activity: ${isMachineAct ? machineName : actLabel}. Change it on step 1` },
+    { key: 'eff', label: 'EFFORT', value: TIER_LABEL[effortTier], sub: tierHint(effortTier), onClick: () => setEffortTier(nextTier), guide: 'cm-effort', aria: `Effort: ${TIER_LABEL[effortTier]}, ${tierHint(effortTier)}. Tap for ${TIER_LABEL[nextTier]}` },
+    hasEquipment
+      ? { key: 'where', label: categoryId === 'machine' ? 'MACHINE' : 'WHERE', value: equipment?.label || '—', sub: equipment ? (tracksDistance(equipment) ? 'Distance goal' : 'Time goal') : null, onClick: () => setPickerGroup(categoryId), aria: `${categoryId === 'machine' ? 'Machine' : 'Where'}: ${equipment?.label}. Change it` }
+      : { key: 'goal', label: 'GOAL', value: `${Math.round(effGoalTime / 60)} min`, onClick: () => setOptionsOpen(true), aria: 'Goal. Open customize' },
+  ];
+
+  const stepTwo = (
+    <div className="cm-stack cm-review" style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', gap: 8, padding: '2px 16px 4px' }}>
+      {liveBanner}
+      {/* The hero: what this is, in the Quick Mission review's card. */}
+      <section className="cm-hero" aria-label="Your session" style={{ flexShrink: 0, position: 'relative', overflow: 'hidden', padding: '9px 12px 9px 66px', borderRadius: 16, background: 'linear-gradient(135deg,#2A1858,#120A26 70%)', border: '1px solid #4B3A8A' }}>
+        <div aria-hidden="true" className="cm-ring" style={{
+          position: 'absolute', left: 12, top: '50%', marginTop: -22, width: 44, height: 44, borderRadius: '50%', boxSizing: 'border-box',
+          display: 'flex', alignItems: 'center', justifyContent: 'center',
+          background: 'radial-gradient(circle at 50% 40%, rgba(242,190,69,0.22), rgba(13,10,24,0.85) 72%)',
+          border: `2px solid ${GOLD}`, boxShadow: `0 0 14px ${GOLD}66, inset 0 0 10px ${GOLD}33`,
+        }}>{actIcon(22, GOLD)}</div>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: 16 }}>
+          <span style={{ font: `600 10.5px ${HEAD}`, letterSpacing: '0.18em', color: GOLD, whiteSpace: 'nowrap' }}>STEP 2 OF 2 · REVIEW</span>
+          <button type="button" onClick={() => goStep(1)} aria-label="Back to step 1" style={{
+            flexShrink: 0, display: 'flex', alignItems: 'center', gap: 2, height: 44, padding: '0 8px', margin: '-14px -8px -14px 0',
+            background: 'transparent', border: 'none', cursor: 'pointer', font: `700 10px ${HEAD}`, letterSpacing: '0.12em', color: VIOLET_TEXT,
+          }}><ChevronLeft size={14}/>STEP 1</button>
+        </div>
+        <h2 style={{ margin: '2px 0 0', font: "900 18px/1.1 'Orbitron',sans-serif", letterSpacing: '0.03em', color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {isRounds ? 'ROUNDS' : isMachineAct ? machineName : actLabel} <span style={{ color: GOLD }}>· {isRounds ? activeFormat.label : TIER_LABEL[effortTier]}</span>
+        </h2>
+        <p style={{ margin: '3px 0 0', font: `500 12.5px/1.3 ${BODY}`, color: '#D6CDF2', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{optionsSummary}</p>
+      </section>
+
+      <div className="cm-chips" style={{ flexShrink: 0, display: 'flex', gap: 6 }}>
+        {chips.map(editChip)}
+      </div>
+
+      {/* The rows that matter for this activity. */}
+      <div style={{ flexShrink: 0, borderRadius: 14, background: '#140E26', border: '1px solid #2D2350', overflow: 'hidden', display: 'flex', flexDirection: 'column' }}>
+        {!isRounds && !isMachineAct && (
+          <button type="button" role="switch" aria-checked={chaseMode ? 'true' : 'false'} className="cm-row" onClick={() => setChaseMode(v => !v)} style={{ ...rowBase, borderTop: 'none' }}>
+            <span style={{ fontSize: 16, lineHeight: 1 }}>⚡</span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              {rowTitle('INTERVALS', chaseMode, '#ffd0b0')}
+              {rowSub(`Random sprint chases. Escape for +${chaseXp(effortTier).win} XP, caught costs ${chaseXp(effortTier).loss}.`, true)}
+            </span>
+            {toggle(chaseMode, '#ff8a4a')}
+          </button>
+        )}
+        {isMachineAct && (
+          <button type="button" className="cm-row" onClick={() => setMachineOpen(true)} style={{ ...rowBase, borderTop: 'none' }}>
+            <span style={{ fontSize: 16, lineHeight: 1 }}>{equipment?.icon || '⚙️'}</span>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              <span style={{ display: 'block', font: `700 11px ${HEAD}`, letterSpacing: '0.12em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{machineName} · {program ? 'INTERVALS' : 'FREE RUN'}</span>
+              {rowSub(program ? `${program.label} · ${programMinutes(programById(programId))} min · announcer-led` : 'Your pace. End it when you are done.')}
+            </span>
+            {effMachine && (
+              <span onClick={(e) => { e.stopPropagation(); setEffortMode(m => (m === 'jog' ? 'run' : 'jog')); }} role="button" aria-label="Switch pace band" style={{ height: 44, margin: '-2px 0', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+                <span style={{ font: `700 9px ${HEAD}`, letterSpacing: '0.1em', color: '#C4A8FF', padding: '0 10px', height: 30, display: 'flex', alignItems: 'center', borderRadius: 8, border: '1px solid rgba(157,108,255,0.45)' }}>{effortMode === 'jog' ? 'JOG' : 'RUN'} ⇄</span>
+              </span>
+            )}
+            {chevron}
+          </button>
+        )}
+        {showDistanceRow && (
+          <button type="button" className="cm-row" data-guide="cm-goal" onClick={() => setDistanceOpen(true)} style={rowBase}>
+            <span style={{ font: `600 11px ${HEAD}`, letterSpacing: '0.16em', color: MUTED, width: 86, flexShrink: 0 }}>DISTANCE</span>
+            <span style={{ flex: 1, minWidth: 0, font: `600 15px ${BODY}`, color: hasGoal ? GOLD : '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{hasGoal ? `${effGoalDistance} ${distanceUnit}` : 'Free run · no target'}</span>
+            {hasGoal ? (
+              <span onClick={(e) => { e.stopPropagation(); setGoalDistance(null); setCustomDistance(''); }} role="button" aria-label="Clear distance target" style={{ height: 44, margin: '-2px 0', display: 'flex', alignItems: 'center', flexShrink: 0 }}>
+                <span style={{ font: `700 9px ${HEAD}`, letterSpacing: '0.1em', color: MUTED, padding: '0 10px', height: 30, display: 'flex', alignItems: 'center', borderRadius: 8, border: '1px solid rgba(255,255,255,0.14)' }}>CLEAR</span>
+              </span>
+            ) : (
+              <span style={{ font: `700 9px ${HEAD}`, letterSpacing: '0.1em', color: '#C4A8FF', flexShrink: 0 }}>SET</span>
+            )}
+            {chevron}
+          </button>
+        )}
+        {callsSplits && (
+          <button type="button" role="switch" aria-checked={halfCalls ? 'true' : 'false'} className="cm-row" onClick={() => setHalfCalls(v => !v)} style={rowBase}>
+            <span style={{ flex: 1, minWidth: 0 }}>
+              {rowTitle(halfLabel, halfCalls)}
+              {rowSub(halfCalls ? `A split call every half ${distanceUnit === 'km' ? 'km' : 'mile'} too.` : `Split calls every ${distanceUnit === 'km' ? 'km' : 'mile'}.`)}
+            </span>
+            {toggle(halfCalls)}
+          </button>
+        )}
+        {isRounds && (
+          <>
+            <button type="button" className="cm-row" onClick={() => (roundFormat === 'custom' || genSession ? setOptionsOpen(true) : goStep(1))} style={{ ...rowBase, borderTop: 'none' }}>
+              <span style={{ font: `600 11px ${HEAD}`, letterSpacing: '0.16em', color: MUTED, width: 86, flexShrink: 0 }}>ROUNDS</span>
+              <span style={{ flex: 1, minWidth: 0, font: `600 14px ${BODY}`, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                {fmtClock(roundsCfg.workSec)} on · {fmtClock(roundsCfg.restSec)} off · × {roundsCfg.rounds}
+              </span>
+              {chevron}
+            </button>
+            <button type="button" className="cm-row" onClick={() => (genSession ? setOptionsOpen(true) : regenerate())} style={rowBase}>
+              <span style={{ font: `600 11px ${HEAD}`, letterSpacing: '0.16em', color: MUTED, width: 86, flexShrink: 0 }}>SESSION</span>
+              <span style={{ flex: 1, minWidth: 0 }}>
+                <span style={{ display: 'block', font: `600 14px ${BODY}`, color: genSession ? GOLD : '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                  {genSession ? `${genSession.moves.length} moves · coach calls each` : 'Clock only'}
+                </span>
+              </span>
+              <span style={{ font: `700 9px ${HEAD}`, letterSpacing: '0.1em', color: '#C4A8FF', flexShrink: 0 }}>{genSession ? 'EDIT' : '⟳ BUILD'}</span>
+              {chevron}
+            </button>
+          </>
+        )}
+        {!isRounds && !showDistanceRow && !callsSplits && !isMachineAct && (
+          <div style={{ padding: '12px', font: `500 12px ${BODY}`, color: MUTED }}>Timed on screen. CUSTOMIZE sets the goal.</div>
+        )}
+      </div>
+
+      {/* Preview panel + stats: the route map on a GPS run, the timer otherwise. */}
+      <div data-guide="cm-preview" className="cm-preview" style={{ flex: '1 0 auto', minHeight: 132, maxHeight: 230, display: 'flex', flexDirection: 'column', borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(157,108,255,0.45)', background: '#0B0916' }}>
+        <div className="cm-panel" style={{ position: 'relative', flex: 1, minHeight: 0 }}>
+          {showMap ? (
+            <>
+              <svg viewBox="0 0 358 150" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} aria-hidden="true">
+                <path d="M-10 36 L380 18 M-10 92 L380 74 M-10 140 L380 132 M50 -10 L74 170 M160 -10 L176 170 M280 -10 L272 170" stroke="rgba(255,255,255,.07)" strokeWidth="9" fill="none"/>
+                <path d="M-10 62 L380 48 M110 -10 L124 170 M220 -10 L228 170" stroke="rgba(255,255,255,.04)" strokeWidth="4" fill="none"/>
+                <path d="M92 104 C 104 70, 130 50, 168 46 C 200 42, 214 30, 240 36 C 262 42, 268 70, 256 92 C 244 112, 200 118, 170 112 C 140 106, 118 118, 92 104" fill="none" stroke="#B794FF" strokeWidth="4" strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 6px rgba(157,108,255,.9))' }}/>
+                <circle cx="92" cy="104" r="9" fill="rgba(61,123,255,.3)"/>
+                <circle cx="92" cy="104" r="5" fill="#3D7BFF" stroke="#FFFFFF" strokeWidth="2"/>
+              </svg>
+              <div style={{ position: 'absolute', left: 8, top: 8, display: 'flex', alignItems: 'center', gap: 6, height: 24, padding: '0 8px', borderRadius: 8, background: 'rgba(7,6,12,0.85)', border: '1px solid rgba(255,255,255,0.14)' }}>
+                <span style={{ font: `700 12px ${HEAD}`, letterSpacing: '0.08em', color: '#fff' }}>GPS</span>
+                <svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="M1 9V7M5 9V5M9 9V3M13 9V1" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round"/></svg>
+              </div>
+              {ghostPick && (
+                <div style={{ position: 'absolute', right: 8, top: 8, height: 24, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 0 6px', borderRadius: 14, background: 'rgba(157,108,255,0.22)', border: '1px solid rgba(196,168,255,0.6)', color: '#D2BCFF', font: `700 10px ${HEAD}`, letterSpacing: '0.14em', whiteSpace: 'nowrap' }}>
+                  <span style={{ fontSize: 15, lineHeight: 1 }}>👻</span>GHOST RUN · {fmtRunClock(ghostPick.totalSec)}
+                </div>
+              )}
+              <div style={{ position: 'absolute', right: 10, bottom: 6, font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: '#9A93B8' }}>
+                {autoPace ? `TARGET ${autoPace.paceLabel}` : `${chaseMode ? 'CHASES ON · ' : 'FREE RUN · '}TARGET ${fmtClock(effortPace)} /${distanceUnit}`}
+              </div>
+            </>
+          ) : (
+            <>
+              <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, paddingLeft: 56, background: 'radial-gradient(60% 80% at 50% 50%, rgba(107,61,240,.22), rgba(11,9,22,0) 70%)' }}>
+                <div style={{ position: 'relative', height: '84%', maxHeight: 96, aspectRatio: '1 / 1', flexShrink: 0 }}>
+                  <svg viewBox="0 0 124 124" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
+                    <circle cx="62" cy="62" r="54" fill="none" stroke="rgba(157,108,255,.18)" strokeWidth="8"/>
+                    <circle cx="62" cy="62" r="54" fill="none" stroke="#B794FF" strokeWidth="8" strokeLinecap="round" strokeDasharray="339.3" strokeDashoffset="0" style={{ filter: 'drop-shadow(0 0 6px rgba(157,108,255,.9))' }}/>
+                    <circle cx="62" cy="62" r="44" fill="none" stroke="rgba(242,190,69,.55)" strokeWidth="1.5" strokeDasharray="2 6"/>
+                  </svg>
+                  <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
+                    <span style={{ font: `700 ${timerTotal ? 13 : 11}px ${HEAD}`, lineHeight: 1, color: '#fff' }}>{timerTotal ? fmtClock(timerTotal) : 'FREE'}</span>
+                    <span style={{ font: `600 6px ${HEAD}`, letterSpacing: '0.12em', color: '#C4A8FF' }}>{isRounds ? (genSession ? 'SESSION' : 'ROUNDS') : program ? 'GUIDED' : timerTotal ? 'COUNTDOWN' : 'NO TARGET'}</span>
+                  </div>
+                </div>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
+                  <span style={{ font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: GOLD }}>{actLabel} · TIMER</span>
+                  <span style={{ font: `700 13px ${HEAD}`, lineHeight: 1.15, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {isRounds
+                      ? (genSession ? `${genSession.moves.length} moves · ${activeFormat.label}` : `${activeFormat.label}`)
+                      : program ? program.label
+                        : `${equipment?.label || 'Machine'} · ${hasGoal ? `${effGoalDistance} ${distanceUnit}` : useDistanceGauge ? 'free run' : `${Math.round(effGoalTime / 60)} min`}`}
+                  </span>
+                  <span style={{ font: `500 11px ${BODY}`, color: MUTED, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+                    {isRounds ? 'The coach calls every switch.' : program ? (effMachine === 'treadmill' ? 'The announcer calls every belt speed.' : 'The announcer calls every effort change.') : 'No GPS needed. Log the console at the end.'}
+                  </span>
                 </div>
               </div>
-              <span style={{ font: `700 11px ${HEAD}`, color: GOLD, letterSpacing: '0.1em', flexShrink: 0 }}>RETURN ▶</span>
-            </button>
+              <div style={{ position: 'absolute', left: 8, top: 8, height: 24, padding: '0 8px', display: 'flex', alignItems: 'center', borderRadius: 8, background: 'rgba(7,6,12,0.85)', border: '1px solid rgba(255,255,255,0.14)', font: `700 11px ${HEAD}`, letterSpacing: '0.08em', color: '#fff' }}>TIMER</div>
+            </>
           )}
-          <ProgressionNudgeCard lane="cardio"/>
+        </div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
+          {stat('Time', '00:00')}
+          {stat('Distance', '0.00', distanceUnit)}
+          {showMap || usesMachine ? stat('Pace', '--:--', `/${distanceUnit}`) : stat('Heart rate', '--', 'bpm')}
+          {stat('Calories', '0')}
+        </div>
+      </div>
 
-          {/* Banner */}
-          <div className="cm-banner" style={{ position: 'relative', flexShrink: 0, height: 64, borderRadius: 10, overflow: 'hidden', background: '#07060C', border: '1px solid rgba(176,140,255,0.6)', boxShadow: '0 0 18px rgba(157,108,255,0.35)' }}>
-            <SafeImage src="/static/revamp/cardio-banner.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '70% 30%' }}/>
-            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(8,6,16,0.92) 0%, rgba(8,6,16,0.7) 45%, rgba(8,6,16,0) 75%)' }}/>
-            <div style={{ position: 'absolute', left: 14, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 4 }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: 8, font: `700 22px ${HEAD}`, lineHeight: 1, letterSpacing: '0.06em', color: '#D2BCFF', textShadow: '0 0 14px rgba(157,108,255,0.5)' }}>
-                <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#C4A8FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>CARDIO
-              </div>
-              <div className="cm-tagline" style={{ font: `600 9px ${HEAD}`, lineHeight: 1.35, letterSpacing: '0.12em', color: '#D9D4EC', textTransform: 'uppercase' }}>Build endurance · Burn calories<br/>Improve fight conditioning</div>
-            </div>
-          </div>
+      {/* CUSTOMIZE — everything else, in a sheet. */}
+      <button type="button" className="cm-opt" data-guide="cm-options" aria-haspopup="dialog" aria-expanded={optionsOpen ? 'true' : 'false'} onClick={() => setOptionsOpen(true)} style={{
+        minHeight: 46, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', width: '100%',
+        background: '#0F0C1C', border: '1px solid rgba(255,255,255,0.1)', color: '#fff',
+      }}>
+        <SlidersHorizontal size={15} color={VIOLET_TEXT} style={{ flexShrink: 0 }}/>
+        <span style={{ font: `700 12px ${HEAD}`, letterSpacing: '0.14em', flexShrink: 0 }}>CUSTOMIZE</span>
+        <span style={{ flex: 1, minWidth: 0, font: `500 12px ${BODY}`, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+          {isRounds ? 'Session, warm-up, timings' : 'Protocol, pace, ghost, more'}
+        </span>
+        {chevron}
+      </button>
+    </div>
+  );
 
-          {/* Activity */}
-          <div role="radiogroup" aria-label="Activity" data-guide="cm-method" style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', gap: 8 }}>
-            {ACTS.map(a => {
-              const on = act === a.id;
-              return (
-                <button key={a.id} type="button" role="radio" aria-checked={on ? 'true' : 'false'} className="cm-act" onClick={() => selectAct(a.id)} style={{
-                  height: 46, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, cursor: 'pointer',
-                  background: on ? 'rgba(157,108,255,0.2)' : '#110E1C', border: on ? '1.5px solid #9D6CFF' : '1px solid rgba(255,255,255,0.09)', borderRadius: 10,
-                  color: on ? '#fff' : '#CFC9E4', font: `600 11px ${HEAD}`, letterSpacing: '0.08em', boxShadow: on ? '0 0 14px rgba(157,108,255,0.4)' : 'none', padding: 0,
-                }}>
-                  <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#C4A8FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">{a.icon}</svg>
-                  {a.label}
-                </button>
-              );
-            })}
-          </div>
-
-          {/* Effort, then the one row that matters for the activity: the
-              INTERVALS toggle outdoors, the machine + mode row indoors, and
-              the optional DISTANCE target for anything that measures one. */}
-          {!isRounds && (
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
-              <div role="radiogroup" aria-label="Effort" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
-                {EFFORT_TIERS.map(t => {
-                  const on = effortTier === t;
-                  return (
-                    <button key={t} type="button" role="radio" aria-checked={on ? 'true' : 'false'} className="cm-opt" onClick={() => setEffortTier(t)} style={{
-                      minHeight: 40, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, cursor: 'pointer',
-                      background: on ? 'rgba(253,224,71,0.12)' : '#110E1C', border: on ? `1.5px solid ${ARCADE.goldBorder}` : '1px solid rgba(255,255,255,0.09)', borderRadius: 10, padding: '0 4px',
-                    }}>
-                      <span style={{ font: `700 10px ${HEAD}`, letterSpacing: '0.12em', color: on ? GOLD : '#CFC9E4' }}>{TIER_LABEL[t]}</span>
-                      <span style={{ font: `600 9px ${BODY}`, color: MUTED, whiteSpace: 'nowrap' }}>{tierHint(t)}</span>
-                    </button>
-                  );
-                })}
-              </div>
-
-              {!isMachineAct ? (
-                <button type="button" role="switch" aria-checked={chaseMode ? 'true' : 'false'} className="cm-opt" onClick={() => setChaseMode(v => !v)} style={{
-                  minHeight: 46, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', width: '100%',
-                  background: chaseMode ? 'rgba(255,138,74,0.1)' : '#110E1C', border: chaseMode ? '1.5px solid rgba(255,138,74,0.6)' : '1px solid rgba(255,255,255,0.09)', color: '#fff',
-                }}>
-                  <span style={{ fontSize: 16, lineHeight: 1 }}>⚡</span>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', font: `700 11px ${HEAD}`, letterSpacing: '0.12em', color: chaseMode ? '#ffd0b0' : '#fff' }}>INTERVALS</span>
-                    <span style={{ display: 'block', font: `500 11px ${BODY}`, color: MUTED, marginTop: 1, lineHeight: 1.25 }}>Random sprint chases. Escape for +{chaseXp(effortTier).win} XP, caught costs {chaseXp(effortTier).loss}.</span>
-                  </span>
-                  <span aria-hidden="true" style={{ width: 36, height: 20, borderRadius: 99, flexShrink: 0, position: 'relative', background: chaseMode ? '#ff8a4a' : 'rgba(255,255,255,0.12)', transition: 'background .2s' }}>
-                    <span style={{ position: 'absolute', top: 2, left: chaseMode ? 18 : 2, width: 16, height: 16, borderRadius: '50%', background: '#fff', transition: 'left .2s' }}/>
-                  </span>
-                </button>
-              ) : (
-                <button type="button" className="cm-opt" onClick={() => setMachineOpen(true)} style={{
-                  minHeight: 46, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', width: '100%',
-                  background: '#110E1C', border: `1px solid ${program ? 'rgba(157,108,255,0.55)' : 'rgba(255,255,255,0.09)'}`, color: '#fff',
-                }}>
-                  <span style={{ fontSize: 16, lineHeight: 1 }}>{equipment?.icon || '⚙️'}</span>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', font: `700 11px ${HEAD}`, letterSpacing: '0.12em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{machineName} · {program ? 'INTERVALS' : 'FREE RUN'}</span>
-                    <span style={{ display: 'block', font: `500 11px ${BODY}`, color: MUTED, marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                      {program ? `${program.label} · ${programMinutes(programById(programId))} min · announcer-led` : 'Your pace. End it when you are done.'}
-                    </span>
-                  </span>
-                  {effMachine && (
-                    <span onClick={(e) => { e.stopPropagation(); setEffortMode(m => (m === 'jog' ? 'run' : 'jog')); }} role="button" aria-label="Switch pace band" style={{
-                      font: `700 9px ${HEAD}`, letterSpacing: '0.1em', color: '#C4A8FF', padding: '5px 8px', borderRadius: 8, border: '1px solid rgba(157,108,255,0.45)', flexShrink: 0,
-                    }}>{effortMode === 'jog' ? 'JOG' : 'RUN'} ⇄</span>
-                  )}
-                  <span style={{ font: `700 14px ${HEAD}`, color: '#7D7799' }}>›</span>
-                </button>
-              )}
-
-              {(usesGps || (usesMachine && !program)) && (
-                <button type="button" className="cm-opt" data-guide="cm-goal" onClick={() => setDistanceOpen(true)} style={{
-                  minHeight: 44, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', width: '100%',
-                  background: '#110E1C', border: `1px solid ${hasGoal ? ARCADE.goldBorder : 'rgba(255,255,255,0.09)'}`, color: '#fff',
-                }}>
-                  <span style={{ font: `600 11px ${HEAD}`, letterSpacing: '0.16em', color: MUTED, width: 92, flexShrink: 0 }}>DISTANCE</span>
-                  <span style={{ flex: 1, font: `600 15px ${BODY}`, color: hasGoal ? GOLD : '#fff' }}>{hasGoal ? `${effGoalDistance} ${distanceUnit}` : 'Free run · no target'}</span>
-                  {hasGoal ? (
-                    <span onClick={(e) => { e.stopPropagation(); setGoalDistance(null); setCustomDistance(''); }} role="button" aria-label="Clear distance target" style={{ font: `700 9px ${HEAD}`, letterSpacing: '0.1em', color: MUTED, padding: '5px 8px', borderRadius: 8, border: '1px solid rgba(255,255,255,0.14)', flexShrink: 0 }}>CLEAR</span>
-                  ) : (
-                    <span style={{ font: `700 9px ${HEAD}`, letterSpacing: '0.1em', color: '#C4A8FF', flexShrink: 0 }}>SET</span>
-                  )}
-                  <span style={{ font: `700 14px ${HEAD}`, color: '#7D7799' }}>›</span>
-                </button>
-              )}
-
-              {callsSplits && (
-                <button type="button" role="switch" aria-checked={halfCalls ? 'true' : 'false'} className="cm-opt" onClick={() => setHalfCalls(v => !v)} style={{
-                  minHeight: 44, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', width: '100%',
-                  background: '#110E1C', border: halfCalls ? `1.5px solid ${ARCADE.goldBorder}` : '1px solid rgba(255,255,255,0.09)', color: '#fff',
-                }}>
-                  <span style={{ flex: 1, minWidth: 0 }}>
-                    <span style={{ display: 'block', font: `700 11px ${HEAD}`, letterSpacing: '0.12em', color: halfCalls ? GOLD : '#fff' }}>{distanceUnit === 'km' ? 'HALF-KM CALLS' : 'HALF-MILE CALLS'}</span>
-                    <span style={{ display: 'block', font: `500 11px ${BODY}`, color: MUTED, marginTop: 1, lineHeight: 1.25 }}>{halfCalls ? `A split call every half ${distanceUnit === 'km' ? 'km' : 'mile'} too.` : `Split calls every ${distanceUnit === 'km' ? 'km' : 'mile'}.`}</span>
-                  </span>
-                  <span aria-hidden="true" style={{ width: 36, height: 20, borderRadius: 99, flexShrink: 0, position: 'relative', background: halfCalls ? GOLD : 'rgba(255,255,255,0.12)', transition: 'background .2s' }}>
-                    <span style={{ position: 'absolute', top: 2, left: halfCalls ? 18 : 2, width: 16, height: 16, borderRadius: '50%', background: '#fff', transition: 'left .2s' }}/>
-                  </span>
-                </button>
-              )}
-            </div>
-          )}
-
-          {/* Preview panel + stats */}
-          <div style={{ flexShrink: 0, borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(157,108,255,0.45)', background: '#0B0916' }}>
-            <div className="cm-panel" style={{ position: 'relative', height: 66 }}>
-              {showMap ? (
-                <>
-                  <svg viewBox="0 0 358 150" preserveAspectRatio="none" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} aria-hidden="true">
-                    <path d="M-10 36 L380 18 M-10 92 L380 74 M-10 140 L380 132 M50 -10 L74 170 M160 -10 L176 170 M280 -10 L272 170" stroke="rgba(255,255,255,.07)" strokeWidth="9" fill="none"/>
-                    <path d="M-10 62 L380 48 M110 -10 L124 170 M220 -10 L228 170" stroke="rgba(255,255,255,.04)" strokeWidth="4" fill="none"/>
-                    <path d="M92 104 C 104 70, 130 50, 168 46 C 200 42, 214 30, 240 36 C 262 42, 268 70, 256 92 C 244 112, 200 118, 170 112 C 140 106, 118 118, 92 104" fill="none" stroke="#B794FF" strokeWidth="4" strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 6px rgba(157,108,255,.9))' }}/>
-                    <circle cx="92" cy="104" r="9" fill="rgba(61,123,255,.3)"/>
-                    <circle cx="92" cy="104" r="5" fill="#3D7BFF" stroke="#FFFFFF" strokeWidth="2"/>
-                  </svg>
-                  <div style={{ position: 'absolute', left: 8, top: 8, display: 'flex', alignItems: 'center', gap: 6, height: 24, padding: '0 8px', borderRadius: 8, background: 'rgba(7,6,12,0.85)', border: '1px solid rgba(255,255,255,0.14)' }}>
-                    <span style={{ font: `700 12px ${HEAD}`, letterSpacing: '0.08em', color: '#fff' }}>GPS</span>
-                    <svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="M1 9V7M5 9V5M9 9V3M13 9V1" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round"/></svg>
-                  </div>
-                  {ghostPick && (
-                    <div style={{ position: 'absolute', right: 8, top: 8, height: 24, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 0 6px', borderRadius: 14, background: 'rgba(157,108,255,0.22)', border: '1px solid rgba(196,168,255,0.6)', color: '#D2BCFF', font: `700 10px ${HEAD}`, letterSpacing: '0.14em', whiteSpace: 'nowrap' }}>
-                      <span style={{ fontSize: 15, lineHeight: 1 }}>👻</span>GHOST RUN · {fmtRunClock(ghostPick.totalSec)}
-                    </div>
-                  )}
-                  <div style={{ position: 'absolute', right: 10, bottom: 6, font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: '#9A93B8' }}>
-                    {autoPace ? `TARGET ${autoPace.paceLabel}` : `${chaseMode ? 'CHASES ON · ' : 'FREE RUN · '}TARGET ${fmtClock(effortPace)} /${distanceUnit}`}
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 14, paddingLeft: 56, background: 'radial-gradient(60% 80% at 50% 50%, rgba(107,61,240,.22), rgba(11,9,22,0) 70%)' }}>
-                    <div style={{ position: 'relative', height: '84%', aspectRatio: '1 / 1', flexShrink: 0 }}>
-                      <svg viewBox="0 0 124 124" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
-                        <circle cx="62" cy="62" r="54" fill="none" stroke="rgba(157,108,255,.18)" strokeWidth="8"/>
-                        <circle cx="62" cy="62" r="54" fill="none" stroke="#B794FF" strokeWidth="8" strokeLinecap="round" strokeDasharray="339.3" strokeDashoffset="0" style={{ filter: 'drop-shadow(0 0 6px rgba(157,108,255,.9))' }}/>
-                        <circle cx="62" cy="62" r="44" fill="none" stroke="rgba(242,190,69,.55)" strokeWidth="1.5" strokeDasharray="2 6"/>
-                      </svg>
-                      <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-                        <span style={{ font: `700 ${timerTotal ? 13 : 11}px ${HEAD}`, lineHeight: 1, color: '#fff' }}>{timerTotal ? fmtClock(timerTotal) : 'FREE'}</span>
-                        <span style={{ font: `600 6px ${HEAD}`, letterSpacing: '0.12em', color: '#C4A8FF' }}>{isRounds ? (genSession ? 'SESSION' : 'ROUNDS') : program ? 'GUIDED' : timerTotal ? 'COUNTDOWN' : 'NO TARGET'}</span>
-                      </div>
-                    </div>
-                    <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flex: 1 }}>
-                      <span style={{ font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: GOLD }}>{actLabel} · TIMER</span>
-                      <span style={{ font: `700 13px ${HEAD}`, lineHeight: 1.15, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {isRounds
-                          ? (genSession ? `${genSession.moves.length} moves · ${activeFormat.label}` : `${activeFormat.label}`)
-                          : program ? program.label
-                            : `${equipment?.label || 'Machine'} · ${hasGoal ? `${effGoalDistance} ${distanceUnit}` : useDistanceGauge ? 'free run' : `${Math.round(effGoalTime / 60)} min`}`}
-                      </span>
-                      <span style={{ font: `500 11px ${BODY}`, color: MUTED, lineHeight: 1.2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {isRounds ? 'The coach calls every switch.' : program ? (effMachine === 'treadmill' ? 'The announcer calls every belt speed.' : 'The announcer calls every effort change.') : 'No GPS needed. Log the console at the end.'}
-                      </span>
-                    </div>
-                  </div>
-                  <div style={{ position: 'absolute', left: 8, top: 8, height: 24, padding: '0 8px', display: 'flex', alignItems: 'center', borderRadius: 8, background: 'rgba(7,6,12,0.85)', border: '1px solid rgba(255,255,255,0.14)', font: `700 11px ${HEAD}`, letterSpacing: '0.08em', color: '#fff' }}>TIMER</div>
-                </>
-              )}
-            </div>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-              {stat('Time', '00:00')}
-              {stat('Distance', '0.00', distanceUnit)}
-              {showMap || usesMachine ? stat('Pace', '--:--', `/${distanceUnit}`) : stat('Heart rate', '--', 'bpm')}
-              {stat('Calories', '0')}
-            </div>
-          </div>
-
-
-          {/* CUSTOMIZE — everything the old screen kept in the open. */}
-          <button type="button" className="cm-opt" data-guide="cm-options" aria-expanded={optionsOpen ? 'true' : 'false'} onClick={() => setOptionsOpen(o => !o)} style={{
-            minHeight: 44, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', width: '100%',
-            background: '#0F0C1C', border: `1px solid ${optionsOpen ? 'rgba(157,108,255,0.55)' : 'rgba(255,255,255,0.1)'}`, color: '#fff',
-          }}>
-            <span style={{ font: `700 12px ${HEAD}`, letterSpacing: '0.14em', flexShrink: 0 }}>CUSTOMIZE</span>
-            <span style={{ flex: 1, minWidth: 0, font: `500 12px ${BODY}`, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{optionsSummary}</span>
-            <span style={{ font: `700 12px ${HEAD}`, color: '#C4A8FF', transform: optionsOpen ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}>⌄</span>
-          </button>
-
-          {optionsOpen && (
-            <div style={{ display: 'flex', flexDirection: 'column' }}>
-              {/* Where you are: Outdoor GPS or a treadmill for a run, which
-                  machine for MACHINE. Opens the equipment screen. */}
-              {hasEquipment && (
-                <button type="button" className="cm-opt" onClick={() => setPickerGroup(categoryId)} style={{
-                  minHeight: 44, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', marginBottom: 8, borderRadius: 10, cursor: 'pointer', textAlign: 'left', width: '100%',
-                  background: '#110E1C', border: '1px solid rgba(255,255,255,0.09)', color: '#fff',
-                }}>
-                  <span style={{ font: `600 11px ${HEAD}`, letterSpacing: '0.16em', color: MUTED, width: 92, flexShrink: 0 }}>{categoryId === 'machine' ? 'MACHINE' : 'WHERE'}</span>
-                  <span style={{ flex: 1, font: `600 15px ${BODY}` }}>{equipment?.icon} {equipment?.label}</span>
-                  <span style={{ font: `700 14px ${HEAD}`, color: '#7D7799' }}>›</span>
-                </button>
-              )}
+  // ── CUSTOMIZE sheet ───────────────────────────────────────────────────────
+  // Everything the old page kept under its CUSTOMIZE fold, unchanged.
+  const customize = (
+    <div style={{ display: 'flex', flexDirection: 'column', paddingBottom: 4 }}>
           {/* WHAT THIS EQUIPMENT GIVES YOU. The setup screen now changes with
               the equipment rather than looking identical for a park and a belt:
               an outdoor run advertises the route map, a treadmill and a bike get
@@ -1106,62 +1282,36 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
             </div>
           )}
 
-          {/* ROUNDS — format, then what that format actually means, then the
-              generated session. The chips carry only their names so all four
-              fit one line; the timings are in the note below, where there is
-              room to explain the difference rather than just state it. */}
+          {/* ROUNDS — the format is picked on step 1; here is the generated
+              session (or the button that builds one). */}
           {isRounds && (
-            <>
-              <div style={sectionLabel}>FORMAT</div>
-              <div style={{ display: 'flex', gap: 5, marginBottom: 5 }}>
-                {ROUND_FORMATS.map(f => (
-                  <button key={f.id} onClick={() => applyFormat(f.id)} style={{
-                    flex: 1, padding: '6px 4px', borderRadius: ARCADE.radius.sm, cursor: 'pointer',
-                    fontFamily: ARCADE.fontHead, fontWeight: 800, fontSize: 8.5, letterSpacing: '0.03em',
-                    background: roundFormat === f.id ? 'rgba(253,224,71,0.12)' : 'rgba(14,2,28,0.6)',
-                    border: roundFormat === f.id ? `1.5px solid ${ARCADE.goldBorder}` : `1px solid ${ARCADE.violetBorderSoft}`,
-                    color: roundFormat === f.id ? GOLD : C.muted, whiteSpace: 'nowrap',
-                  }}>{f.label}</button>
-                ))}
-              </div>
-              {roundFormat !== 'custom' && (
-              <div style={{
-                borderRadius: ARCADE.radius.sm, border: '1px solid rgba(34,197,94,0.28)',
-                background: 'rgba(34,197,94,0.07)', padding: '6px 10px', marginBottom: 6,
-                fontFamily: ARCADE.fontBody, fontSize: 9.5, color: '#c9f5d6', lineHeight: 1.35,
+            genSession ? (
+              <CardioSessionCard
+                session={genSession}
+                level={level}
+                onSwap={onSwapMove}
+                onMoveUp={onMoveUp}
+                onMoveDown={onMoveDown}
+                onRemove={onRemoveMove}
+                onRegenerate={regenerate}
+                canSwapAt={(i) => canSwap(genSession, i, { level, equipment: DEFAULT_CARDIO_KIT })}
+              />
+            ) : (
+              <button onClick={regenerate} style={{
+                width: '100%', padding: '10px 12px', borderRadius: ARCADE.radius.md, cursor: 'pointer',
+                textAlign: 'left', marginBottom: 12,
+                background: 'linear-gradient(180deg, rgba(88,28,135,0.3), rgba(16,4,30,0.8))',
+                border: '1px solid rgba(176,106,255,0.5)',
               }}>
-                {activeFormat.blurb}
-              </div>
-              )}
-
-              {genSession ? (
-                <CardioSessionCard
-                  session={genSession}
-                  level={level}
-                  onSwap={onSwapMove}
-                  onMoveUp={onMoveUp}
-                  onMoveDown={onMoveDown}
-                  onRemove={onRemoveMove}
-                  onRegenerate={regenerate}
-                  canSwapAt={(i) => canSwap(genSession, i, { level, equipment: DEFAULT_CARDIO_KIT })}
-                />
-              ) : (
-                <button onClick={regenerate} style={{
-                  width: '100%', padding: '10px 12px', borderRadius: ARCADE.radius.md, cursor: 'pointer',
-                  textAlign: 'left', marginBottom: 12,
-                  background: 'linear-gradient(180deg, rgba(88,28,135,0.3), rgba(16,4,30,0.8))',
-                  border: '1px solid rgba(176,106,255,0.5)',
-                }}>
-                  <div style={{ fontFamily: ARCADE.fontHead, fontSize: 10, fontWeight: 900, color: '#e6d4ff', letterSpacing: '0.06em' }}>
-                    ⟳ BUILD ME A SESSION
-                  </div>
-                  <div style={{ fontFamily: ARCADE.fontBody, fontSize: 9.5, color: C.muted, marginTop: 3, lineHeight: 1.35 }}>
-                    Five movements for your level, and the coach calls each one as it lands.
-                    Reorder or swap any of them, or just run the clock without one.
-                  </div>
-                </button>
-              )}
-            </>
+                <div style={{ fontFamily: ARCADE.fontHead, fontSize: 10, fontWeight: 900, color: '#e6d4ff', letterSpacing: '0.06em' }}>
+                  ⟳ BUILD ME A SESSION
+                </div>
+                <div style={{ fontFamily: ARCADE.fontBody, fontSize: 9.5, color: C.muted, marginTop: 3, lineHeight: 1.35 }}>
+                  Five movements for your level, and the coach calls each one as it lands.
+                  Reorder or swap any of them, or just run the clock without one.
+                </div>
+              </button>
+            )
           )}
 
           {/* The protocol chips (steady / intervals / tabata on the timed
@@ -1173,7 +1323,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
           <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: style === 'intervals' ? 8 : 14 }}>
             {PROTOCOLS.map(p => (
               <button key={p.id} onClick={() => pickProtocol(p.id)} style={{
-                padding: '6px 13px', borderRadius: ARCADE.radius.sm, cursor: 'pointer',
+                minHeight: 44, padding: '0 14px', borderRadius: ARCADE.radius.sm, cursor: 'pointer',
                 fontFamily: ARCADE.fontHead, fontWeight: 700, fontSize: 9.5, letterSpacing: '0.05em',
                 background: style === p.id ? 'rgba(253,224,71,0.12)' : 'rgba(14,2,28,0.6)',
                 border: style === p.id ? `1.5px solid ${ARCADE.goldBorder}` : `1px solid ${ARCADE.violetBorderSoft}`,
@@ -1207,10 +1357,9 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
           </div>
 
           {/* GOAL — the target pace card and the ghost, once a distance is set
-              from the DISTANCE row above. The slider moved into that popup. */}
+              from the DISTANCE row on the review. */}
           {hasGoal && (
-            <>
-              <div>
+            <div>
               {autoPace && (
                 <div style={{ borderRadius: 10, border: '1px solid rgba(176,106,255,0.35)', background: 'rgba(176,106,255,0.06)', padding: '8px 12px', marginBottom: 9 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
@@ -1265,7 +1414,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
                         ghostBest ? { id: 'best', label: `MY BEST · ${fmtRunClock(ghostBest.totalSec)}` } : null,
                       ].filter(Boolean).map(o => (
                         <button key={o.id} onClick={() => setGhostChoice(o.id)} style={{
-                          flex: o.id === 'off' ? '0 0 auto' : 1, padding: '6px 10px', borderRadius: 8, cursor: 'pointer',
+                          flex: o.id === 'off' ? '0 0 auto' : 1, minHeight: 44, padding: '0 10px', borderRadius: 8, cursor: 'pointer',
                           fontFamily: ARCADE.fontHead, fontWeight: 800, fontSize: 8.5, letterSpacing: '0.06em', whiteSpace: 'nowrap',
                           background: ghostChoice === o.id ? 'rgba(176,106,255,0.18)' : 'rgba(8,2,18,0.55)',
                           border: ghostChoice === o.id ? '1.5px solid rgba(176,106,255,0.75)' : `1px solid ${ARCADE.violetBorderSoft}`,
@@ -1276,8 +1425,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
                   )}
                 </div>
               )}
-              </div>
-            </>
+            </div>
           )}
 
           {/* GOAL — time slider for non-distance methods */}
@@ -1310,14 +1458,8 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
             <>
               {!isRounds && <div style={sectionLabel}>INTERVAL SETUP</div>}
               <div style={{ borderRadius: 12, border: '1px solid rgba(176,106,255,0.4)', background: 'rgba(176,106,255,0.06)', padding: '8px 11px', marginBottom: 6 }}>
-                {/* The total used to sit in its own bordered row underneath,
-                    which cost 33px to say one number. It reads better up here
-                    beside the label it is the total OF. */}
                 <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: warmupOnly ? 0 : 6 }}>
                   <div style={{ fontFamily: ARCADE.fontHead, fontWeight: 700, fontSize: 10, color: '#e6d4ff', letterSpacing: '0.04em', minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{warmupOnly ? 'WARM-UP' : displayStyleLabel}</div>
-                  {/* One field does not need a row of its own. Inlined here the
-                      whole card is a single line instead of three, which is the
-                      last of what a 375x667 phone needed. */}
                   {warmupOnly && (
                     <div style={{ flexShrink: 0 }}>
                       <IntervalQuickSet cfg={cfg} onChange={setCfg} only={['warmupMin']} inline />
@@ -1325,43 +1467,37 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
                   )}
                   <span style={{ fontFamily: ARCADE.fontHead, fontWeight: 900, fontSize: 15, color: GOLD, marginLeft: 'auto' }}>{fmtClock(cfgTargetSeconds(cfg))}</span>
                   <button onClick={() => setConfigOpen(true)} style={{
-                    padding: '3px 10px', borderRadius: 8, cursor: 'pointer', background: 'rgba(253,224,71,0.12)',
+                    minHeight: 36, padding: '0 12px', borderRadius: 8, cursor: 'pointer', background: 'rgba(253,224,71,0.12)',
                     border: `1px solid ${ARCADE.goldBorder}`, color: GOLD, fontFamily: ARCADE.fontHead, fontSize: 8.5, fontWeight: 700, letterSpacing: '0.08em', flexShrink: 0,
                   }}>EDIT</button>
                 </div>
                 {/* Editable in place. These four numbers ARE the workout for a
-                    bodyweight session, and they used to live behind the EDIT
-                    button in a modal. */}
+                    bodyweight session. */}
                 {!warmupOnly && <IntervalQuickSet cfg={cfg} onChange={setCfg} />}
               </div>
             </>
           )}
-
-            </div>
+          {!equipment && !isRounds && !showTimeGoal && !showConfigCard && !hasGoal && (
+            <div style={{ font: `500 12px ${BODY}`, color: MUTED, padding: '4px 0 8px' }}>Nothing else to set for this one.</div>
           )}
+    </div>
+  );
 
-          {/* Quick start presets */}
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 4, paddingBottom: 4 }}>
-            <span style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', textTransform: 'uppercase', color: MUTED }}>Quick start presets</span>
-            <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
-              {[
-                { id: 'treadmill', title: 'TREADMILL INTERVALS', sub: '20 min · guided', img: '/static/fitmode/cardio-mode-banner.webp', pos: '12% 50%', border: 'rgba(157,108,255,0.45)' },
-                { id: 'outdoor', title: 'OUTDOOR RUN', sub: '3 mi · GPS', img: '/static/revamp/cardio-banner.webp', pos: '78% 40%', border: 'rgba(61,123,255,0.5)' },
-                { id: 'blast', title: 'CARDIO BLAST', sub: 'Tabata · 5 moves', img: '/static/revamp/cardio-blast.webp', pos: '100% 0%', border: 'rgba(242,190,69,0.55)' },
-              ].map(p => (
-                <button key={p.id} type="button" className="cm-preset" onClick={() => runPreset(p.id)} style={{ position: 'relative', height: 50, borderRadius: 10, overflow: 'hidden', border: `1px solid ${p.border}`, background: '#0B0916', cursor: 'pointer', padding: 0, textAlign: 'left' }}>
-                  <SafeImage src={p.img} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: p.pos }}/>
-                  <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(8,6,16,.1) 0%, rgba(8,6,16,.92) 70%)' }}/>
-                  <div style={{ position: 'absolute', left: 8, right: 6, bottom: 6, display: 'flex', flexDirection: 'column', gap: 1 }}>
-                    <span style={{ font: `700 10.5px ${HEAD}`, lineHeight: 1.1, color: '#fff' }}>{p.title}</span>
-                    <span style={{ font: `500 10px ${BODY}`, color: MUTED }}>{p.sub}</span>
-                  </div>
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+  return (
+    <PhoneFrame useBrandBg>
+      <style dangerouslySetInnerHTML={{ __html: fitKitCSS + cardioCSS }}/>
+      <Embers count={2}/>
+      <SetupPage scroll watch={`${step}${act}${roundFormat}${genSession ? 1 : 0}${liveRestore ? 1 : 0}`} footer={footer}>
+        {header}
+        {step === 1 ? stepOne : stepTwo}
       </SetupPage>
+      {optionsOpen && step === 2 && (
+        <BottomSheet title="CUSTOMIZE" accent={VIOLET} onClose={() => setOptionsOpen(false)} maxHeight="78dvh" footer={(
+          <GoldButton label="DONE" icon={<Check size={16} strokeWidth={3}/>} height={48} onClick={() => setOptionsOpen(false)} style={{ fontSize: 14 }}/>
+        )}>
+          {customize}
+        </BottomSheet>
+      )}
       {configOpen && (
         <ConfigModal styleId={style} cfg={cfg} onChange={setCfg} onClose={() => setConfigOpen(false)}/>
       )}
