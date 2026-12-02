@@ -67,10 +67,14 @@ export function strikePieces(words) {
 }
 
 // The gaps between phrases, seconds: strikes on a beat, sentences apart.
-// Each strike clip already carries about 0.1 s of its own lead-in and tail,
-// so 0.03 lands the words about 0.15 s apart: a fighter's call, not a list.
-export const GAP_STRIKE = 0.03;
-export const GAP_SENTENCE = 0.28;
+// Each clip already carries about 0.1 s of its own lead-in and tail (the bank
+// keeps 50 ms before the voice and 60 ms after: scripts/voice-takes/trim-bank.mjs),
+// so the gap is only what is added on top. Measured with exercise-loops/voice-lab/
+// tools/join-stats.mjs (realised silence = tail + gap + head): the clips' own
+// margins make about 0.12 s at a sentence seam and 0.06 to 0.09 s at a comma or
+// colon seam, so a sentence seam lands near 0.16 s and a comma seam near 0.07 s.
+export const GAP_STRIKE = 0.02;
+export const GAP_SENTENCE = 0.04;
 
 // A line -> [{ text, gap }]: the phrases to say in order, `gap` the silence
 // before each (0 for the first). A line splits into phrases at . ! ? ; : ,
@@ -84,8 +88,8 @@ export const isNumberCall = (s) => NUMBER_CALL.test(s);
 // The silence after a phrase played from a mid take (a phrase recorded
 // inside a sentence, its voice carrying on): a short breath at a comma or a
 // semicolon, a little more at a colon. Recordings join only at these marks.
-export const GAP_COMMA = 0.10;
-export const GAP_COLON = 0.15;
+export const GAP_COMMA = 0.01;
+export const GAP_COLON = 0;
 
 // The mark that ends a run of punctuation between two phrases: a sentence end
 // ('' : . ! ? or a dash), else a colon, a semicolon or a comma.
