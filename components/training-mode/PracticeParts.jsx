@@ -91,7 +91,10 @@ export function GuidePlate({ sub, style }) {
 // start by itself: the poster shows, and the control plays it.
 //   watch   { src, poster, kind } from data/practiceMoves watchFor
 //   active  false while something covers it (a card, the drill): it waits
-export function LoopVideo({ watch, title, active = true, style }) {
+//   bare    a thumbnail (the Ladder's UP NEXT row): no control and no
+//           message, the picture fills the box. The move card it opens has
+//           the control.
+export function LoopVideo({ watch, title, active = true, bare = false, style }) {
   const ref = useRef(null);
   const [playing, setPlaying] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -133,6 +136,7 @@ export function LoopVideo({ watch, title, active = true, style }) {
 
   const toggle = () => { wants.current = !playing; sync(); };
 
+  if (failed && bare) return <Thumb watch={null}/>;
   if (failed) return <GuidePlate sub="This video can’t play right now." style={style}/>;
   return (
     <div data-testid="pm-video" data-playing={playing ? 'true' : 'false'} style={{ position: 'relative', aspectRatio: '16 / 9', flexShrink: 0, background: '#000', overflow: 'hidden', ...style }}>
@@ -141,13 +145,17 @@ export function LoopVideo({ watch, title, active = true, style }) {
         muted loop playsInline preload={wants.current ? 'auto' : 'metadata'}
         aria-label={`${title} video`}
         onPlaying={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)}
-        style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', background: '#000' }}
+        style={{
+          position: 'absolute', inset: 0, width: '100%', height: '100%', background: '#000',
+          // A tutorial has its title panel on the right: a thumbnail keeps the athlete (the left side).
+          objectFit: bare ? 'cover' : 'contain', objectPosition: bare && watch.kind === 'tutorial' ? 'left center' : 'center',
+        }}
       />
-      <button type="button" className="pp-pill" aria-label={playing ? `Pause the ${title} video` : `Play the ${title} video`} onClick={toggle} style={{
+      {!bare && <button type="button" className="pp-pill" aria-label={playing ? `Pause the ${title} video` : `Play the ${title} video`} onClick={toggle} style={{
         position: 'absolute', left: 8, bottom: 8, height: 36, minWidth: 84, padding: '0 12px', borderRadius: 18, cursor: 'pointer',
         display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, background: 'rgba(7,10,24,.78)', border: '1px solid rgba(255,255,255,.4)', color: '#fff',
         font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em',
-      }}>{playing ? <Bars/> : <Play/>}{playing ? 'PAUSE' : 'PLAY'}</button>
+      }}>{playing ? <Bars/> : <Play/>}{playing ? 'PAUSE' : 'PLAY'}</button>}
     </div>
   );
 }

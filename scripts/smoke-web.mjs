@@ -2205,6 +2205,8 @@ const profileFor = async (stats) => {
 const mustSee = async (re, what) => { const t = await text(); if (!re.test(t)) throw new Error(`${what}: expected ${re} on screen`); };
 const mustNotSee = async (re, what) => { const t = await text(); if (re.test(t)) throw new Error(`${what}: ${re} should not be on screen`); };
 const openLevel = async () => { await page.locator('button[aria-label="Avatar and level"]').click({ timeout: 4000 }); await S(1200); };
+// The Level page shows one tab panel at a time: AT YOUR LEVEL (open first), NEXT UNLOCK and DONE.
+const levelTab = async (name) => { await page.getByRole('tab', { name }).click({ timeout: 4000 }); await S(400); };
 const backToOverview = async () => { await page.locator('button[aria-label="Back"]').first().click({ timeout: 4000 }); await S(900); await mustSee(/YOUR STATS/, 'back from the Level page'); await mustNotSee(/YOUR LEVEL/, 'back from the Level page'); };
 
 // A level-3 athlete: 11 sessions, 8 Fit (Fit Mode, Quick Mission, Cardio) and 3 Fight.
@@ -2300,18 +2302,21 @@ await check('level page: AT YOUR LEVEL for a level 3 and a level 10 athlete (Qui
   await mustSee(/AT YOUR LEVEL/, 'level 3 block');
   await mustSee(/QUICK MISSION\s*\n\s*FIT LEVEL 2\s*\n\s*Quick Missions start at EASY\./, 'level 3: Quick Mission row');
   await mustSee(/COMBO COACH\s*\n\s*FIGHT LEVEL 2\s*\n\s*Combo Coach deals up to 3-strike combos, with no hard kicks\.\s*\n\s*You get single strikes and short combos\./, 'level 3: Combo Coach row');
-  await mustSee(/NEXT UNLOCK\s*\n\s*One more Fit level, and Quick Missions start at MEDIUM\./, 'level 3: next unlock');
   await mustSee(/Your own side counts in full and the other side at half, so these can sit below your level\./, 'level 3: which work counts');
   await mustNotSee(/NEXT TIER|top tier|difficult kicks/, 'level 3: no tier or difficult kicks wording');
+  await levelTab('NEXT UNLOCK');
+  await mustSee(/NEXT UNLOCK\s*\n\s*One more Fit level, and Quick Missions start at MEDIUM\./, 'level 3: next unlock');
   await backToOverview();
   await profileFor(L10);
   await openLevel();
   await mustSee(/AT YOUR LEVEL/, 'level 10 block');
   await mustSee(/QUICK MISSION\s*\n\s*FIT LEVEL 8\s*\n\s*Quick Missions start at HARD\./, 'level 10: Quick Mission row');
   await mustSee(/COMBO COACH\s*\n\s*FIGHT LEVEL 7\s*\n\s*Combo Coach deals mostly hard combos, with no limit on hard kicks\.\s*\n\s*About 2 in 10 combos are advanced\./, 'level 10: Combo Coach row');
+  await levelTab('NEXT UNLOCK');
   await mustSee(/NEXT UNLOCK\s*\n\s*Two more Fit levels, and Quick Missions start at ADVANCED\./, 'level 10: next unlock');
   await mustNotSee(/secret|Peak Physique|Fight Ascendant|Final Form/i, 'no secret tier for a Max athlete');
-  // The page still scrolls to the end and fits at both phone sizes: the last button clears the tab bar, nothing runs sideways.
+  await levelTab('AT YOUR LEVEL');
+  // One screen at both phone sizes: the page itself does not scroll (only the tab panel may), the last button clears the tab bar, nothing runs sideways.
   for (const [w, h] of [[412, 811], [360, 740]]) {
     await resizeTo(w, h);
     const g = await page.evaluate(() => {
@@ -2319,11 +2324,12 @@ await check('level page: AT YOUR LEVEL for a level 3 and a level 10 athlete (Qui
       sc.scrollTo({ top: sc.scrollHeight });
       const last = [...sc.querySelectorAll('button')].pop().getBoundingClientRect();
       const rows = [...sc.querySelectorAll('[data-at-level]')].map((e) => { const b = e.getBoundingClientRect(); return { l: b.left, r: b.right }; });
-      return { nav: document.querySelector('[data-guide="nav-tabs"]').getBoundingClientRect().top, lastBottom: last.bottom, wide: sc.scrollWidth > sc.clientWidth + 1, rows, vw: window.innerWidth, h2: [...sc.querySelectorAll('h2')].map((x) => x.textContent).join('|') };
+      return { nav: document.querySelector('[data-guide="nav-tabs"]').getBoundingClientRect().top, lastBottom: last.bottom, over: sc.scrollHeight - sc.clientHeight, wide: sc.scrollWidth > sc.clientWidth + 1, rows, vw: window.innerWidth, h2: [...sc.querySelectorAll('h2')].map((x) => x.textContent).join('|') };
     });
     if (g.lastBottom > g.nav + 0.5) throw new Error(`${w}x${h}: the page ends at ${Math.round(g.lastBottom)}, under the tab bar at ${Math.round(g.nav)}`);
+    if (g.over > 1) throw new Error(`${w}x${h}: the Level page scrolls by ${g.over}px`);
     if (g.wide || g.rows.length !== 3 || g.rows.some((x) => x.l < 0 || x.r > g.vw)) throw new Error(`${w}x${h}: the block runs sideways ${JSON.stringify(g.rows)}`);
-    if (g.h2 !== "THE LADDER|WHAT LEVEL 10 MEANS|AT YOUR LEVEL|WHAT YOU'VE DONE|NEXT") throw new Error(`${w}x${h}: headings ${g.h2}`);
+    if (g.h2 !== "AT YOUR LEVEL|WHAT LEVEL 10 MEANS|NEXT UNLOCK|NEXT|THE LADDER|WHAT YOU'VE DONE") throw new Error(`${w}x${h}: headings ${g.h2}`);
   }
   await resizeTo(390, 844);
 }, /AT YOUR LEVEL/);
@@ -2343,6 +2349,14 @@ const practice = async () => { await fight(); await page.locator('.ft.prac').cli
 // A practice check with no shadowboxing clips delivered.
 const practiceWith = (fn) => async () => { await noShadow(); try { await fn(); } finally { await page.unroute(SHADOW_LIST); } };
 const row = (id) => page.locator(`[data-testid="pm-move"][data-move="${id}"]`);
+// The Ladder is an accordion (one group open at a time, owner's "Practice B"): open the group that holds a move.
+const openGroupOf = async (id) => {
+  for (const g of await page.locator('[data-testid="pm-group"][data-folded="true"]').all()) {
+    if (await row(id).count()) return;
+    await g.locator('[data-testid="pm-group-fold"]').click({ timeout: 4000 }); await S(300);
+  }
+  if (!(await row(id).count())) throw new Error(`no group lists ${id}`);
+};
 const learnedStore = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('tm_practice_learned_v1') || '{}'); } catch { return {}; } });
 const progressText = async () => (await page.locator('[data-testid="pm-progress"]').innerText()).replace(/\s+/g, ' ');
 // A drill that runs 40 times faster than the clock: its calls, bells and rests all follow the elapsed time it reads.
@@ -2360,6 +2374,8 @@ await check('practice: the Ladder shows UP NEXT, the progress count and the firs
   if (!/UP NEXT/.test(t) || !/DRILL IT · \d+:\d\d/.test(t) || !/\bCUES\b/.test(t)) throw new Error('UP NEXT, DRILL IT · m:ss or CUES is missing');
   if ((await page.locator('[data-testid="pm-upnext"]').getAttribute('data-move')) !== 'boxing:boxing-stance') throw new Error('Boxing does not start on its stance');
   if ((await page.locator('[data-testid="pm-group"]').first().getAttribute('data-group')) !== 'STANCE & GUARD') throw new Error('STANCE & GUARD is not the first group');
+  if ((await page.locator('[data-testid="pm-group"][data-folded="false"]').getAttribute('data-group')) !== 'STANCE & GUARD') throw new Error('the group of UP NEXT is not the one open');
+  await openGroupOf('shared:jab');
   if (await row('shared:jab').getAttribute('data-state') !== 'video' && (await row('shared:jab').getAttribute('data-state')) !== 'guide') throw new Error('Jab is not an open, unlearned row');
   if (await page.locator('[data-testid="pm-rule"]').count()) throw new Error('an athlete who is not a beginner learner reads the beginner rule');
   if (await page.getByRole('button', { name: /CONTINUE LEARNING|SEE ALL|DRILL A COMBO/ }).count()) throw new Error('a removed control (CONTINUE LEARNING, SEE ALL, DRILL A COMBO) is still on the screen');
@@ -2374,6 +2390,7 @@ await check('practice: the Ladder shows UP NEXT, the progress count and the firs
 await check('practice tutorial plays', practiceWith(async () => {
   await practice();
   await page.getByRole('tab', { name: /MUAY THAI/i }).click({ timeout: 4000 }); await S(600);
+  await openGroupOf('muay-thai:rear-knee');
   await row('muay-thai:rear-knee').click({ timeout: 4000 }); await S(2500);
   const card = page.locator('[data-testid="pm-card"]');
   if (!(await card.count())) throw new Error('the move card did not open');
@@ -2431,6 +2448,7 @@ await check('practice: DRILL IT starts round 1 at once, with no setup screen, an
 // data/callClips.json), and a clip that will not load leaves that call as text.
 const drillJab = async () => {
   await practice();
+  await openGroupOf('shared:jab');
   await row('shared:jab').click({ timeout: 4000 }); await S(700);
   await page.locator('[data-testid="pm-card"] [data-testid="pm-drill"]').click({ timeout: 4000 });
 };
@@ -2521,7 +2539,10 @@ await check('practice: TEST OUT marks a whole group learned and folds it', pract
   if ((await page.locator('[data-testid="pm-upnext"]').getAttribute('data-move')) !== 'shared:jab') throw new Error('UP NEXT is not the first move after the group');
   await g.locator('[data-testid="pm-group-fold"]').click({ timeout: 4000 }); await S(400);
   if ((await g.locator('[data-testid="pm-move"]').count()) !== 2 || (await g.locator('[data-state="learned"]').count()) !== 2) throw new Error('unfolding does not list the two learned moves');
-  // A group that is not finished keeps its TEST OUT button and its "n of m".
+  // One group open at a time: opening STANCE & GUARD shut PUNCHES. A group that is not finished keeps its TEST OUT
+  // button (inside it, once it is open) and its "n of m".
+  if ((await page.locator('[data-testid="pm-group"][data-folded="false"]').count()) !== 1) throw new Error('more than one group is open');
+  await openGroupOf('shared:jab');
   if (!(await page.getByRole('button', { name: 'Test out PUNCHES' }).count())) throw new Error('PUNCHES has no TEST OUT');
 }), /PRACTICE MODE/);
 
@@ -2548,6 +2569,7 @@ await check('practice: a beginner learner\'s Combo Coach calls only jab and cros
     await tapSide(page, 'FIGHT MODE'); await S(1200);
     await page.locator('.ft.prac').click(); await S(1800);
     if (!/Drill a strike once and Combo Coach starts calling it\./.test(await text())) throw new Error('the rule is not on the Ladder');
+    await openGroupOf('shared:lead-hook');
     await row('shared:lead-hook').click({ timeout: 4000 }); await S(700);
     await page.locator('[data-testid="pm-card"] [data-testid="pm-drill"]').click({ timeout: 4000 }); await S(1500);
     await speedUpDrills(); await drillDone();
@@ -2647,34 +2669,43 @@ await check('practice: a delivered shadowboxing clip is the watch video of the m
   } finally { await page.unroute(SHADOW_LIST); await page.unroute(SHADOW_FILES); }
 }, /PRACTICE MODE/);
 
-// The Ladder scrolls and fits: header, tabs and the switch stay put, UP NEXT and its buttons are in reach, and the last
-// row ends above the tab bar and the BETA chip. With the switch showing (clips delivered) and without it.
-await check('practice: the Ladder fits 412x811, 360x740 and 320x568, scrolls to its last row above the tab bar, and never runs sideways', async () => {
+// The Ladder fits (the accordion, owner's "Practice B"): with the group of UP NEXT open, Boxing needs no scroll at
+// 412x811 and 360x740 (on a 320x568 phone the ladder may scroll in its own box). A long group (PUNCHES, 9 moves) scrolls
+// inside itself, its last row ends above the tab bar and the BETA chip, and the header and the switch stay put. With the
+// switch showing (clips delivered).
+await check('practice: the Ladder fits 412x811, 360x740 and 320x568 with its open group, a long group scrolls inside above the tab bar, and nothing runs sideways', async () => {
   const clips = [{ id: 'a', discipline: 'Boxing', group: 'Combinations', title: 'Jab, cross', video: 'a.mp4', seconds: 20 }];
   await page.route(SHADOW_LIST, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ clips }) }));
   try {
     for (const [w, h] of [[412, 811], [360, 740], [320, 568]]) {
       await page.setViewportSize({ width: w, height: h });
       await practice();
-      const m = await page.evaluate(() => {
-        const box = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, shown: r.width > 0 && r.height > 0 }; };
+      const box = () => page.evaluate(() => {
+        const b = (el) => { if (!el) return null; const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom, left: r.left, right: r.right, shown: r.width > 0 && r.height > 0 }; };
         const sc = document.querySelector('[data-testid="pm-scroll"]');
-        const before = { head: box(document.querySelector('[data-testid="practice-ladder"] header')), sw: box(document.querySelector('[data-testid="shadow-entry"]')), up: box(document.querySelector('[data-testid="pm-upnext"]')), drill: box(document.querySelector('[data-testid="pm-drill"]')) };
-        sc.scrollTo({ top: sc.scrollHeight });
-        const rows = [...document.querySelectorAll('[data-testid="pm-move"]')];
-        const last = box(rows[rows.length - 1]);
-        const after = { head: box(document.querySelector('[data-testid="practice-ladder"] header')), sw: box(document.querySelector('[data-testid="shadow-entry"]')) };
-        const tall = rows.every((r) => r.getBoundingClientRect().height >= 55.5);
-        return { w: innerWidth, h: innerHeight, nav: document.querySelector('[data-guide="nav-tabs"]').getBoundingClientRect().top, before, after, last, tall, scrolls: sc.scrollHeight > sc.clientHeight + 1, doc: document.documentElement.scrollWidth, side: sc.scrollWidth > sc.clientWidth + 1, rowCount: rows.length };
+        return { w: innerWidth, h: innerHeight, nav: document.querySelector('[data-guide="nav-tabs"]').getBoundingClientRect().top, head: b(document.querySelector('[data-testid="practice-ladder"] header')), sw: b(document.querySelector('[data-testid="shadow-entry"]')), up: b(document.querySelector('[data-testid="pm-upnext"]')), drill: b(document.querySelector('[data-testid="pm-drill"]')), scrolls: sc.scrollHeight > sc.clientHeight + 1, doc: document.documentElement.scrollWidth, side: sc.scrollWidth > sc.clientWidth + 1 };
       });
       const at = `${w}x${h}`;
+      const m = await box();
       if (m.doc > m.w + 1 || m.side) throw new Error(`${at}: the page scrolls sideways`);
-      if (!m.before.sw || !m.before.sw.shown || m.before.sw.right > m.w + 1 || m.before.sw.left < -1) throw new Error(`${at}: the LEARN | SHADOWBOX switch is missing or runs off the screen`);
-      if (!m.before.up || !m.before.up.shown || !m.before.drill || !m.before.drill.shown) throw new Error(`${at}: UP NEXT or DRILL IT is missing`);
-      if (!m.scrolls) throw new Error(`${at}: the list does not scroll`);
-      if (!m.last || m.last.bottom > m.nav + 0.5) throw new Error(`${at}: the last row ends at ${Math.round(m.last && m.last.bottom)}, under the tab bar at ${Math.round(m.nav)}`);
-      if (!m.tall) throw new Error(`${at}: a row is under 56 px tall`);
-      if (Math.abs(m.before.head.top - m.after.head.top) > 1 || Math.abs(m.before.sw.top - m.after.sw.top) > 1) throw new Error(`${at}: the header or the switch scrolled away`);
+      if (!m.sw || !m.sw.shown || m.sw.right > m.w + 1 || m.sw.left < -1) throw new Error(`${at}: the LEARN | SHADOWBOX switch is missing or runs off the screen`);
+      if (!m.up || !m.up.shown || !m.drill || !m.drill.shown || m.drill.bottom > m.nav) throw new Error(`${at}: UP NEXT or DRILL IT is missing or under the tab bar`);
+      if (m.scrolls && h >= 740) throw new Error(`${at}: the Ladder scrolls with the group of UP NEXT open`);
+      // PUNCHES open: its rows scroll inside it, down to the last one, above the tab bar.
+      await openGroupOf('shared:jab');
+      const g = await page.evaluate(() => {
+        const sc = document.querySelector('[data-testid="pm-scroll"]'); sc.scrollTo({ top: sc.scrollHeight });
+        const rb = document.querySelector('[data-testid="pm-group-rows"]'); rb.scrollTo({ top: rb.scrollHeight });
+        const rows = [...rb.querySelectorAll('[data-testid="pm-move"]')];
+        return { inner: rb.scrollHeight > rb.clientHeight + 1, rows: rows.length, last: rows[rows.length - 1].getBoundingClientRect().bottom, box: rb.getBoundingClientRect().bottom, tall: rows.every((r) => r.getBoundingClientRect().height >= 49.5) };
+      });
+      await S(300);
+      const after = await box();
+      if (g.rows !== 9) throw new Error(`${at}: PUNCHES lists ${g.rows} moves, not 9`);
+      if (!g.inner) throw new Error(`${at}: the 9 punches do not scroll inside their group`);
+      if (g.last > g.box + 1 || g.box > after.nav + 0.5) throw new Error(`${at}: the last punch ends at ${Math.round(g.last)} (its box at ${Math.round(g.box)}), under the tab bar at ${Math.round(after.nav)}`);
+      if (!g.tall) throw new Error(`${at}: a row is under 50 px tall`);
+      if (Math.abs(m.head.top - after.head.top) > 1 || Math.abs(m.sw.top - after.sw.top) > 1) throw new Error(`${at}: the header or the switch scrolled away`);
     }
   } finally {
     await page.setViewportSize({ width: 390, height: 844 }); await page.unroute(SHADOW_LIST);
@@ -2903,8 +2934,11 @@ await check('level page: the AVATAR button opens it (level 3)', async () => {
   await mustSee(/LEVEL 3\b/, 'level page'); await mustSee(/Rookie/i, 'level page');
   await mustSee(/240 XP to LEVEL 4/, 'xp bar');
   await mustSee(/Level 3 is the last step of Rookie: XP 1,000 to 1,499\./, 'what level 3 means');
+  await mustSee(/SESSIONS\s*\n\s*11/, 'sessions tile');
+  await levelTab('DONE');
   await mustSee(/You have finished 11 sessions: 8 in Fit Mode and 3 in Fight Mode\./, 'the recap matches the seed');
   await mustSee(/SESSIONS\s*\n\s*11/, 'sessions fact'); await mustSee(/TOTAL XP\s*\n\s*1,260/, 'xp fact');
+  await levelTab('NEXT UNLOCK');
   await mustSee(/THE LADDER/, 'ladder'); await mustSee(/NOVICE/, 'ladder'); await mustSee(/CHAMPION/, 'ladder');
   const states = await page.evaluate(() => [...document.querySelectorAll('[data-tier]')].map((n) => n.getAttribute('data-state')).join());
   if (states !== 'current,ahead,ahead,ahead,ahead') throw new Error(`ladder states ${states}`);
@@ -2956,11 +2990,18 @@ await check('level page: tap areas, focus and structure', async () => {
     named: [...document.querySelectorAll('[data-screen="level"] section')].filter((x) => !x.getAttribute('aria-labelledby') && !x.getAttribute('aria-label')).length,
   }));
   if (shape.h1 !== 1) throw new Error(`${shape.h1} h1 on the Level page`);
-  if (shape.h2.join('|') !== "THE LADDER|WHAT LEVEL 3 MEANS|AT YOUR LEVEL|WHAT YOU'VE DONE|NEXT") throw new Error(`h2s: ${shape.h2.join('|')}`);
+  if (shape.h2.join('|') !== "AT YOUR LEVEL|WHAT LEVEL 3 MEANS|NEXT UNLOCK|NEXT|THE LADDER|WHAT YOU'VE DONE") throw new Error(`h2s: ${shape.h2.join('|')}`);
   if (shape.named) throw new Error(`${shape.named} unnamed sections`);
   const cut = await page.evaluate(() => [...document.querySelectorAll('[data-screen="level"] [aria-hidden="true"]')].filter((e) => e.children.length === 0 && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent));
   if (cut.length) throw new Error(`cut off on the Level page: ${cut.join(', ')}`);
   if (shape.items.length !== 5 || shape.items[0] !== 'Rookie, levels 1 to 3, you are here at level 3.' || shape.items[1] !== 'Novice, levels 4 to 6, still ahead.') throw new Error(`ladder says: ${shape.items.join(' / ')}`);
+  // Every tile, tab and button on the page is a finger tall, and a tile opens the tab behind its number.
+  const lowTaps = await page.evaluate(() => [...document.querySelectorAll('[data-screen="level"] button')].filter((b) => !b.classList.contains('tm-cue')).map((b) => ({ t: b.textContent.trim().slice(0, 24), h: Math.round(b.getBoundingClientRect().height) })).filter((x) => x.h < 44));
+  if (lowTaps.length) throw new Error(`taps under 44px: ${JSON.stringify(lowTaps)}`);
+  await page.locator('[data-tile="ladder"]').click({ timeout: 4000 }); await S(500);
+  const opened = await page.evaluate(() => document.querySelector('[role="tab"][aria-selected="true"]')?.textContent);
+  if (opened !== 'NEXT UNLOCK') throw new Error(`THE LADDER tile opened ${opened}`);
+  await mustSee(/Novice, levels 4 to 6|NOVICE/, 'ladder after the tile');
   await page.locator('button[aria-label="Back"]').first().click({ timeout: 4000 }); await S(900);
   const focus2 = await page.evaluate(() => document.activeElement && document.activeElement.getAttribute('aria-label'));
   if (focus2 !== 'View your level') throw new Error(`after Back focus is on ${focus2}`);
@@ -2972,8 +3013,10 @@ await check('level page: level 10 athlete (Max, 57 sessions)', async () => {
   await mustSee(/LEVEL 10\b/, 'level 10'); await mustSee(/COMBAT MAX/, 'level 10');
   await mustSee(/40 XP to LEVEL 11/, 'level 10 xp bar');
   await mustSee(/Level 10 is the first step of Max: XP 4,500 to 4,999\./, 'what level 10 means');
+  await levelTab('DONE');
   await mustSee(/You have finished 57 sessions: 34 in Fit Mode and 23 in Fight Mode\./, 'level 10 recap');
   await mustSee(/DAY STREAK\s*\n\s*2/, 'streak'); await mustSee(/MOST SESSIONS\s*\n\s*Fit Mode/, 'most sessions');
+  await levelTab('NEXT UNLOCK');
   await mustSee(/Champion starts at Level 13, 3 levels away\./, 'next tier');
   const states = await page.evaluate(() => [...document.querySelectorAll('[data-tier]')].map((n) => n.getAttribute('data-state')).join());
   if (states !== 'passed,passed,passed,current,ahead') throw new Error(`ladder states ${states}`);
@@ -2983,6 +3026,7 @@ await check('level page: a brand-new athlete sees no fake numbers', async () => 
   await profileFor({ xp: 0, sessions: [] });
   await openLevel();
   await mustSee(/LEVEL 1\b/, 'level 1'); await mustSee(/Rookie/i, 'level 1');
+  await levelTab('DONE');
   await mustSee(/You have not trained yet\. Your first session is the first step\./, 'empty recap');
   await mustNotSee(/TOTAL XP|DAY STREAK|MOST SESSIONS|You have finished|building the habit/, 'empty recap shows no numbers or claims');
   await mustSee(/500 XP to LEVEL 2/, 'level 1 xp bar');
@@ -3006,6 +3050,7 @@ await check('level page: award rows are not sessions (Profile and the Level page
   await profileFor(st);
   await mustSee(/(^|\n)5\s*\nSESSIONS/, 'profile counter shows 5');
   await openLevel();
+  await levelTab('DONE');
   await mustSee(/You have finished 5 sessions, all in Fit Mode\./, 'level page recap');
   await mustSee(/SESSIONS\s*\n\s*5\b/, 'level page sessions fact'); await mustSee(/TOTAL XP\s*\n\s*1,260/, 'xp still counts the awards');
 }, /YOUR LEVEL/);
@@ -3013,8 +3058,9 @@ await check('level page: a secret-tier portrait is shown whole, not cropped', as
   await profileFor(seedStats([['Fit Mode', 30, 300], ['Fight Focus', 10, 200]], 13000));
   await mustSee(/Peak Physique/i, 'secret tier on profile');
   await openLevel();
-  await mustSee(/PEAK PHYSIQUE/, 'level page'); await mustSee(/Secret tier · LVL 25\+/, 'secret row');
+  await mustSee(/PEAK PHYSIQUE/, 'level page');
   await mustSee(/passed Champion|XP leans toward Fit Mode/, 'secret meaning');
+  await levelTab('NEXT UNLOCK'); await mustSee(/Secret tier · LVL 25\+/, 'secret row');
   await page.waitForFunction(() => { const i = document.querySelector('[data-screen="level"] img'); return i && i.complete && i.naturalWidth > 0; }, null, { timeout: 5000 });
   const m = await page.evaluate(() => { const i = document.querySelector('[data-screen="level"] img'); const b = i.getBoundingClientRect(); const c = i.parentElement.getBoundingClientRect(); return { shown: b.width / b.height, art: i.naturalWidth / i.naturalHeight, h: b.height, boxH: c.height }; });
   if (Math.abs(m.shown - m.art) / m.art > 0.02) throw new Error(`portrait drawn ${m.shown.toFixed(3)} but the art is ${m.art.toFixed(3)}`);

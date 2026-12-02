@@ -8,7 +8,7 @@ import PracticeMoveCard from './PracticeMoveCard';
 import PracticeShadowboxing from './PracticeShadowboxing';
 import ScrollCue from './shared/ScrollCue';
 import { warmClips } from './PracticeDrillVideo';
-import { GOLD, SOFT, GREEN, GOLD_FILL, label, practiceCSS, moveLabel, LoopVideo, GuidePlate, Thumb, Play } from './PracticeParts';
+import { GOLD, SOFT, GREEN, GOLD_FILL, label, practiceCSS, moveLabel, LoopVideo, Thumb, Play } from './PracticeParts';
 import { loadShadowClips, cachedShadowClips } from './data/shadowboxing';
 import { addStartHereLesson, addPracticeSession, addPracticeWeeklyBonus } from './data/userStats';
 import { loadProfile, isBeginnerLearner } from './data/userProfile';
@@ -20,11 +20,15 @@ import { buildRound, mmss, planSeconds } from './data/practiceRound';
 import { drillSources } from './data/drillClips';
 import { claimWeeklyBonus, notePracticed } from './data/practiceInvite';
 
-// Practice Mode: the Ladder. One scrolling list of a discipline's MOVES in
-// the order they are learned (data/practiceMoves.js). The next move not yet
-// learned plays at the top (UP NEXT). A row opens the move card: watch it,
-// drill it, and it is LEARNED. Finished groups fold to their heading, and a
-// group can be tested out in one drill. Nothing is ever locked.
+// Practice Mode: the Ladder. A discipline's MOVES in the order they are
+// learned (data/practiceMoves.js), as an accordion (owner's concept
+// "Practice B", 2026-12-01): the CONTINUE · UP NEXT row on top (the next move
+// not yet learned, with DRILL IT and CUES), then one heading per group with
+// its "n of m". One group is open at a time: the one holding UP NEXT, until
+// the athlete opens another. An open group lists its moves (a row opens the
+// move card: watch it, drill it, and it is LEARNED) and, while it is not
+// finished, its TEST OUT (the whole group in one drill). A long group scrolls
+// inside itself, with the shared MORE / UP pills. Nothing is ever locked.
 
 const small = { font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', whiteSpace: 'nowrap' };
 
@@ -43,7 +47,8 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
   const [learned, setLearned] = useState(() => getLearned());
   const [cardId, setCardId] = useState(null);   // the open move card
   const [drill, setDrill] = useState(null);     // the open drill
-  const [unfolded, setUnfolded] = useState({}); // finished groups opened by hand
+  // The group opened by hand: undefined follows UP NEXT, null is all shut.
+  const [picked, setPicked] = useState(undefined);
   // The shadowboxing clips (public/static/practice/shadow/index.json): the
   // SHADOWBOX side of the switch, and the watch video of many moves.
   const [shadowClips, setShadowClips] = useState(cachedShadowClips);
@@ -64,9 +69,18 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
   // How long a move's drill is, rests included: "1:00" on DRILL IT.
   const clockFor = (move) => mmss(planSeconds(buildRound(drillFor(moves, move, learned)).plan));
 
-  const pickDiscipline = (d) => { pickStored(d); setCardId(null); setUnfolded({}); };
+  const pickDiscipline = (d) => { pickStored(d); setCardId(null); setPicked(undefined); };
   const listRef = useRef(null);
+  const groupRef = useRef(null);
   useEffect(() => { if (listRef.current) listRef.current.scrollTop = 0; }, [discipline]);
+  const openGroup = picked === undefined ? (upNext ? upNext.group : null) : picked;
+  // A group opens at its top, or at its UP NEXT row when that is further down.
+  useEffect(() => {
+    const box = groupRef.current;
+    if (!box) return;
+    const next = box.querySelector('[data-state="next"]');
+    box.scrollTop = next ? Math.max(0, next.offsetTop - 4) : 0;
+  }, [discipline, openGroup]);
 
   // Home's Start Here, the Practice invite and the weekly reminder open
   // Practice straight onto the next move's card.
@@ -179,10 +193,13 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
           </div>
         )}
 
-        {/* The ladder scrolls in its own box, with the shared ▾ MORE / ▴ UP
-            pills on it (owner, 2026-12-01: an arrow wherever a page scrolls). */}
+        {/* The ladder fits the screen: the open group gives way first and
+            scrolls inside. Only when the headings alone do not fit (a small
+            phone, a discipline with many groups) does the ladder scroll, in
+            its own box. Both carry the shared ▾ MORE / ▴ UP pills (owner,
+            2026-12-01: an arrow wherever a page scrolls). */}
         <div style={{ position: 'relative', flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-        <div ref={listRef} className="pm-scroll" data-testid="pm-scroll" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column', gap: 10, paddingBottom: 4 }}>
+        <div ref={listRef} className="pm-scroll" data-testid="pm-scroll" style={{ flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column', gap: 8, paddingBottom: 4 }}>
           <div data-testid="pm-progress" style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
             <span style={{ ...label, color: '#fff' }}>{done} OF {total} LEARNED</span>
             <div role="progressbar" aria-label="Moves learned" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done} style={{ height: 6, borderRadius: 3, background: 'rgba(255,255,255,.1)', overflow: 'hidden' }}>
@@ -192,30 +209,32 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
           </div>
 
           {upNext ? (
-            <div data-testid="pm-upnext" data-move={upNext.id} style={{ flexShrink: 0, borderRadius: 12, overflow: 'hidden', background: '#0B0F22', border: `1px solid ${GOLD}`, display: 'flex', flexDirection: 'column' }}>
-              {watches.get(upNext.id)
-                ? <LoopVideo watch={watches.get(upNext.id)} title={upNext.name} active={!card && !drill} style={{ maxHeight: '26dvh' }}/>
-                : <GuidePlate sub="Open CUES for the steps." style={{ aspectRatio: '16 / 6' }}/>}
-              <div style={{ padding: '10px 12px 12px', display: 'flex', flexDirection: 'column', gap: 8 }}>
-                <div style={{ display: 'flex', flexDirection: 'column', gap: 3 }}>
-                  <span style={{ ...label, color: GOLD }}>UP NEXT</span>
-                  <span style={{ font: "700 17px 'Chakra Petch',sans-serif", letterSpacing: '0.04em', lineHeight: 1.15, overflowWrap: 'anywhere' }}>{moveLabel(upNext).toUpperCase()}</span>
-                </div>
-                <div style={{ display: 'flex', gap: 6 }}>
-                  <button type="button" className="pm-gold" data-testid="pm-drill" onClick={() => startDrill(upNext)} style={{
-                    flex: 1, height: 46, border: 0, cursor: 'pointer', color: '#1A1204', background: GOLD_FILL,
-                    clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)',
-                    font: "700 14px 'Chakra Petch',sans-serif", letterSpacing: '0.14em', whiteSpace: 'nowrap',
-                  }}>DRILL IT · {clockFor(upNext)}</button>
-                  <button type="button" className="pm-hit pm-txt" data-testid="pm-cues" onClick={() => setCardId(upNext.id)} style={{
-                    width: 84, height: 46, flexShrink: 0, borderRadius: 10, background: 'transparent', cursor: 'pointer',
-                    border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF', font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.12em',
-                  }}>CUES</button>
-                </div>
+            <div data-testid="pm-upnext" data-move={upNext.id} style={{ flexShrink: 0, borderRadius: 12, background: '#0B0F22', border: `1px solid ${GOLD}`, display: 'flex', alignItems: 'center', gap: 8, padding: 7 }}>
+              {/* The picture opens the move card, as CUES does: a looping
+                  video when the move has one, else the GUIDE tile. */}
+              <button type="button" className="pm-hit" aria-label={`Open ${upNext.name}`} onClick={() => setCardId(upNext.id)} style={{
+                flexShrink: 0, padding: 0, border: '1px solid transparent', borderRadius: 7, background: 'none', cursor: 'pointer', display: 'flex', overflow: 'hidden',
+              }}>
+                {watches.get(upNext.id)
+                  ? <LoopVideo bare watch={watches.get(upNext.id)} title={upNext.name} active={!card && !drill} style={{ width: 58, height: 44, aspectRatio: 'auto', borderRadius: 6 }}/>
+                  : <Thumb watch={null}/>}
+              </button>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flexGrow: 1 }}>
+                <span style={{ ...label, fontSize: 9, letterSpacing: '0.12em', color: GOLD, lineHeight: 1.2 }}>CONTINUE · <span style={{ whiteSpace: 'nowrap' }}>UP NEXT</span></span>
+                <span style={{ font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.03em', lineHeight: 1.12, overflowWrap: 'anywhere' }}>{moveLabel(upNext).toUpperCase()}</span>
               </div>
+              <button type="button" className="pm-gold" data-testid="pm-drill" onClick={() => startDrill(upNext)} style={{
+                flexShrink: 0, height: 44, padding: '0 10px', border: 0, cursor: 'pointer', color: '#1A1204', background: GOLD_FILL,
+                clipPath: 'polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px)',
+                font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.08em', whiteSpace: 'nowrap',
+              }}>DRILL IT · {clockFor(upNext)}</button>
+              <button type="button" className="pm-hit pm-txt" data-testid="pm-cues" onClick={() => setCardId(upNext.id)} style={{
+                width: 52, height: 44, flexShrink: 0, borderRadius: 9, background: 'transparent', cursor: 'pointer', padding: 0,
+                border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF', font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em',
+              }}>CUES</button>
             </div>
           ) : (
-            <div data-testid="pm-all-learned" style={{ flexShrink: 0, borderRadius: 12, padding: '14px 12px', background: '#0B0F22', border: `1px solid ${GREEN}`, display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'center' }}>
+            <div data-testid="pm-all-learned" style={{ flexShrink: 0, borderRadius: 12, padding: '12px', background: '#0B0F22', border: `1px solid ${GREEN}`, display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'center' }}>
               <span style={{ font: "700 17px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', color: GREEN }}>ALL {total} LEARNED</span>
               <button type="button" className="pm-gold" onClick={() => onComboCoach?.(discipline)} style={{
                 height: 46, border: 0, cursor: 'pointer', color: '#1A1204', background: GOLD_FILL,
@@ -228,53 +247,67 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
           {groups.map(({ group, moves: list }) => {
             const n = list.filter(m => isLearned(learned, m)).length;
             const all = n === list.length;
-            const shut = all && !unfolded[group];
+            const open = group === openGroup;
+            const rowsId = `pm-rows-${group.replace(/\W+/g, '-').toLowerCase()}`;
             return (
-              <section key={group} aria-label={group} data-testid="pm-group" data-group={group} data-folded={shut ? 'true' : 'false'} style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
-                {all ? (
-                  <button type="button" className="pm-hit" data-testid="pm-group-fold" aria-expanded={!shut} onClick={() => setUnfolded(u => ({ ...u, [group]: shut }))} style={{
-                    display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, height: 44, padding: '0 12px', borderRadius: 10, cursor: 'pointer',
-                    background: '#0B0F22', border: '1px solid rgba(74,222,128,.3)', color: '#fff', textAlign: 'left',
-                  }}>
-                    <span style={label}>{group}</span>
-                    <span style={{ ...small, color: GREEN }}>{n} of {list.length} ✓ {shut ? '▸' : '▾'}</span>
+              <section key={group} aria-label={group} data-testid="pm-group" data-group={group} data-folded={open ? 'false' : 'true'} style={{
+                display: 'flex', flexDirection: 'column', borderRadius: 12, background: '#0B0F22', overflow: 'hidden',
+                border: `1px solid ${open ? 'rgba(143,180,255,.38)' : all ? 'rgba(74,222,128,.3)' : 'rgba(61,123,255,.22)'}`,
+                // The open group gives way when the screen is short (its rows
+                // scroll inside), but keeps room for about two rows.
+                ...(open ? { flex: '0 1 auto', minHeight: Math.min(160, 52 + list.length * 52) } : { flexShrink: 0 }),
+              }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexShrink: 0, paddingRight: open && !all ? 6 : 0 }}>
+                  <button type="button" className="pm-txt" data-testid="pm-group-fold" aria-expanded={open} aria-controls={open ? rowsId : undefined}
+                    onClick={() => setPicked(open ? null : group)} style={{
+                      flex: 1, minWidth: 0, height: 44, display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px', border: 0, background: 'none', color: '#fff', textAlign: 'left', cursor: 'pointer',
+                    }}>
+                    <span style={{ ...label, color: open ? '#fff' : SOFT, fontSize: 11, flexGrow: 1, minWidth: 0, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{group}</span>
+                    <span style={{ ...small, color: all ? GREEN : SOFT }}>{n} of {list.length}{all ? ' ✓' : ''}</span>
+                    <span aria-hidden="true" style={{ color: '#A78BFA', fontSize: 13, width: 10, textAlign: 'center', display: 'inline-block', transform: open ? 'rotate(90deg)' : 'none', transition: 'transform .18s ease' }}>›</span>
                   </button>
-                ) : (
-                  <div style={{ display: 'flex', alignItems: 'center', gap: 8, minHeight: 34, paddingTop: 2 }}>
-                    <span style={{ ...label, flexGrow: 1 }}>{group}</span>
-                    <span style={{ ...small, color: SOFT }}>{n} of {list.length}</span>
+                  {open && !all && (
                     <button type="button" className="pm-hit pm-txt" data-testid="pm-test-out" aria-label={`Test out ${group}`} onClick={() => startGroup(group)} style={{
-                      height: 32, padding: '0 10px', borderRadius: 8, flexShrink: 0, cursor: 'pointer', background: 'transparent',
+                      height: 44, padding: '0 10px', borderRadius: 8, flexShrink: 0, cursor: 'pointer', background: 'transparent',
                       border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF', ...small,
                     }}>TEST OUT</button>
+                  )}
+                </div>
+                {open && (
+                  <div style={{ position: 'relative', flex: '1 1 auto', minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+                    <div ref={groupRef} id={rowsId} className="pm-scroll" data-testid="pm-group-rows" style={{
+                      position: 'relative', flex: '1 1 auto', minHeight: 0, overflowY: 'auto', overflowX: 'hidden', display: 'flex', flexDirection: 'column', gap: 4, padding: '0 6px 6px',
+                    }}>
+                      {list.map((m) => {
+                        const watch = watches.get(m.id);
+                        const isDone = isLearned(learned, m);
+                        const isNext = !!upNext && upNext.id === m.id;
+                        return (
+                          <button key={m.id} type="button" className="pm-row" data-cue-item="" data-testid="pm-move" data-move={m.id} data-state={isDone ? 'learned' : isNext ? 'next' : watch ? 'video' : 'guide'} onClick={() => setCardId(m.id)} style={{
+                            minHeight: 50, display: 'flex', alignItems: 'center', gap: 10, padding: '2px 8px 2px 2px', borderRadius: 9, boxSizing: 'border-box', flexShrink: 0,
+                            background: 'rgba(255,255,255,.025)', border: `1px solid ${isNext ? GOLD : 'rgba(61,123,255,.16)'}`, color: '#fff', textAlign: 'left', cursor: 'pointer',
+                          }}>
+                            <Thumb watch={watch}/>
+                            <span style={{ display: 'flex', flexDirection: 'column', gap: 2, minWidth: 0, flexGrow: 1 }}>
+                              <span style={{ font: "700 14px 'Chakra Petch',sans-serif", lineHeight: 1.15, overflowWrap: 'anywhere' }}>{moveLabel(m)}</span>
+                              <span style={{ font: "700 9px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: SOFT }}>{m.kind}</span>
+                            </span>
+                            {isDone ? <span style={{ ...small, color: GREEN }}>✓ LEARNED</span>
+                              : isNext ? <span style={{ ...small, color: GOLD }}>UP NEXT</span>
+                                : watch ? <span role="img" aria-label="has a video" style={{ color: '#C4A8FF', display: 'flex', flexShrink: 0, padding: '0 4px' }}><Play size={12}/></span>
+                                  : <span style={{ ...small, color: '#7E88AC' }}>GUIDE</span>}
+                          </button>
+                        );
+                      })}
+                    </div>
+                    <ScrollCue scrollRef={groupRef} watch={`${discipline}:${group}:${done}`}/>
                   </div>
                 )}
-                {!shut && list.map((m) => {
-                  const watch = watches.get(m.id);
-                  const isDone = isLearned(learned, m);
-                  const isNext = !!upNext && upNext.id === m.id;
-                  return (
-                    <button key={m.id} type="button" className="pm-row" data-testid="pm-move" data-move={m.id} data-state={isDone ? 'learned' : isNext ? 'next' : watch ? 'video' : 'guide'} onClick={() => setCardId(m.id)} style={{
-                      minHeight: 56, display: 'flex', alignItems: 'center', gap: 10, padding: '6px 10px 6px 6px', borderRadius: 10, boxSizing: 'border-box', flexShrink: 0,
-                      background: '#0B0F22', border: `1px solid ${isNext ? GOLD : 'rgba(61,123,255,.22)'}`, color: '#fff', textAlign: 'left', cursor: 'pointer',
-                    }}>
-                      <Thumb watch={watch}/>
-                      <span style={{ display: 'flex', flexDirection: 'column', gap: 3, minWidth: 0, flexGrow: 1 }}>
-                        <span style={{ font: "700 14px 'Chakra Petch',sans-serif", lineHeight: 1.15, overflowWrap: 'anywhere' }}>{moveLabel(m)}</span>
-                        <span style={{ font: "700 9px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: SOFT }}>{m.kind}</span>
-                      </span>
-                      {isDone ? <span style={{ ...small, color: GREEN }}>✓ LEARNED</span>
-                        : isNext ? <span style={{ ...small, color: GOLD }}>UP NEXT</span>
-                          : watch ? <span role="img" aria-label="has a video" style={{ color: '#C4A8FF', display: 'flex', flexShrink: 0, padding: '0 4px' }}><Play size={12}/></span>
-                            : <span style={{ ...small, color: '#7E88AC' }}>GUIDE</span>}
-                    </button>
-                  );
-                })}
               </section>
             );
           })}
         </div>
-        <ScrollCue scrollRef={listRef} watch={`${discipline}:${done}:${JSON.stringify(unfolded)}`} itemSelector={null}/>
+        <ScrollCue scrollRef={listRef} watch={`${discipline}:${done}:${openGroup}`} itemSelector={null}/>
         </div>
       </div>
 
