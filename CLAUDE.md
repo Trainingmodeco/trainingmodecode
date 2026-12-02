@@ -87,7 +87,7 @@ So, for any line worth hearing often:
   stop.** A number stays with its unit ("3 miles", "40 seconds per mile") and
   a label ends with a colon ("Target time: 30 minutes."); never a number glued
   after other words ("ahead of target by 20 seconds").
-- After a mid take the pause is 0.10 s at a comma and 0.15 s at a colon.
+- Gaps (`voicePhrases.js`, 2026-12-01, after the bank was trimmed to the voiced edge): 0.04 s between sentences, 0.01 s after a mid take at a comma, 0 at a colon, 0.02 s between strikes; each clip carries about 50 ms of silence before the voice and 60 ms after, so a sentence seam is about 150 ms of silence. New clips get the bank's margins from `plain.mjs`; `scripts/voice-takes/trim-bank.mjs` brings any older clip to them (a re-run skips clips already trimmed).
   Loudness is set per recorded sentence (-16 LUFS), not per piece.
 - `test:spoken` holds every Cardio line to this (one take per sentence, or one
   clip per phrase); its exception list names the few values said from pieces.

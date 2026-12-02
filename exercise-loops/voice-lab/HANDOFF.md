@@ -51,3 +51,10 @@ Read `CLAUDE.md` ("The coach's voice", "Natural-sounding lines", the model and o
 ## Not part of this task
 
 Three library moves wait for the owner (see `exercise-loops/PENDING.md`); one female name take ("Box jump push up burpees") was hand-picked and is worth a listen; the loop batch 2 and the hub redesign are other chats.
+
+## Results (2026-12-01, second chat)
+
+- **Step 1 done** (PR #31): `scripts/voice-takes/trim-bank.mjs` trimmed 208 female and 170 male clips (the rest already sat at the bank's margins); gaps now sentence .04, comma .01, colon 0, strike .02. Realised seam silence (join-stats) 380/360 ms -> 150/140 ms (female/male); sentence seams 160/150, comma 70/110, colon 90/100.
+- **Step 2 pilot**: only **69** fixed (no number, no move name) sentences outside Cardio Mode were still stitched, so the pilot covered all of them (`tools/voice-sentences.mjs`, work list built from `c-sizing`-style sweeps). 125 takes, **55 passed (44%)**: 28 female, 27 male; 26 sentences in both voices. Spent **32.6 credits** (493.47 -> 460.87): **0.26 credit a take**, not 0.15. The price follows the audio the generator returns: about **0.08 credit per second** (the raw file, padding included). About 1.25 credits per sentence installed in both voices.
+- Why takes failed: the voice running into the file edge (cut off, or a click on the last 10 ms), very slow reads of short lists ("Wall, ground, feet."), and second breaks inside a phrase. A comma pause of 0.32 to 0.7 s is NOT a failure for a sentence take when there is no more than one pause per comma: plain.mjs --sentence cuts it down to 0.30 s, which is what the bank's sentences hold. The judge in `voice-sentences.mjs` says so (`--rejudge` re-reads stored numbers).
+- Step 3 not started; it waits for the owner's yes and a credit figure.
