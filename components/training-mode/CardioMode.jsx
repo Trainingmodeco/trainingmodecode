@@ -56,23 +56,28 @@ const cardioCSS = `
 .cm-preset:hover, .cm-preset:focus-visible { border-color: #F2BE45 !important; box-shadow: 0 0 0 1px rgba(242,190,69,.3), 0 0 22px rgba(157,108,255,.55); }
 .cm-preset img { opacity: .55; filter: brightness(.8); transition: opacity .25s, filter .25s, transform .3s; }
 .cm-preset:hover img, .cm-preset:focus-visible img { opacity: .95; filter: brightness(1.08) saturate(1.15); transform: scale(1.03); }
-/* One page (owner, 2026-12-02): the display takes the free space, the
-   selection and START sit at the bottom. A short phone (360 x 740) packs a
-   little tighter; a tall one gives the selection more room. */
+.cm-banner img { opacity: .6; filter: brightness(.85); }
+/* One page (owner, 2026-12-02): the old step 1. The banner takes the free
+   height, the selection sits at the bottom over START. A short phone
+   (360 x 740) packs a little tighter; a tall one gives the selection more room. */
 @media (max-height: 760px) {
-  .cm-stack { gap: 6px !important; padding-top: 4px !important; }
-  .cm-act { height: 50px !important; }
-  .cm-tier { min-height: 46px !important; }
-  .cm-ring { width: 104px !important; height: 104px !important; }
-  .cm-ring .cm-ring-val { font-size: 22px !important; }
+  .cm-stack, .cm-select { gap: 6px !important; }
+  .cm-stack { padding-top: 4px !important; }
+  .cm-banner { min-height: 48px !important; }
+  .cm-act { height: 62px !important; gap: 2px !important; }
+  .cm-act .cm-act-icon { width: 19px; height: 19px; }
+  .cm-tier { min-height: 48px !important; }
+  .cm-custom { min-height: 44px !important; }
+  .cm-preset { height: 52px !important; }
+}
+@media (max-height: 700px) {
+  .cm-banner .cm-tagline { display: none !important; }
 }
 @media (min-height: 861px) {
-  .cm-stack { gap: 10px !important; }
-  .cm-act { height: 60px !important; }
-  .cm-tier { min-height: 54px !important; }
-  .cm-preset { height: 50px !important; }
-  .cm-ring { width: 156px !important; height: 156px !important; }
-  .cm-ring .cm-ring-val { font-size: 30px !important; }
+  .cm-stack, .cm-select { gap: 10px !important; }
+  .cm-act { height: 78px !important; }
+  .cm-tier { min-height: 60px !important; }
+  .cm-preset { height: 66px !important; }
 }
 `;
 
@@ -297,6 +302,9 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   const [machineOpen, setMachineOpen] = useState(false);
   // CUSTOMIZE — the protocol / goal / ghost / interval controls, collapsed.
   const [optionsOpen, setOptionsOpen] = useState(false);
+  // Set while a popup opened from the CUSTOMIZE sheet is up: the sheet comes
+  // back when it closes.
+  const sheetReturnRef = useRef(false);
   // A quick-start preset applies its setup, then starts on the next render
   // (startCardio reads the setup from the render it was created in).
   // Continue from Home starts straight away, like every other Continue.
@@ -345,7 +353,6 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   // screen, real number typed in at the end.
   const consoleUnit = equipment?.tracking === 'console' ? equipment.consoleUnit : null;
   const isRounds = categoryId === 'rounds';
-  const activeFormat = formatById(roundFormat);
   const isMachineAct = !isRounds && (categoryId === 'machine' || equipment?.id === 'treadmill');
   // A guided programme runs on the three popup machines only, and only when
   // INTERVAL TRAINING was chosen for it. Expanded here for this machine and
@@ -742,24 +749,25 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   }
 
   // ── SETUP ────────────────────────────────────────────────────────────────
-  // ONE page (owner, 2026-12-02): "I would like one main page. If they do
-  // outside cardio GPS then the grid page shows and starts. We can make it
-  // RUN, MACHINE and ROUNDS. No JOG: EASY is jog, NORMAL is regular run,
-  // HARD numbers. Non-cardio has no grid, it is a timed-based workout. Keep
-  // the selection in the bottom."
-  //   Top: the quick-start presets, then the display. RUN shows the GPS map
-  //   with the live stats strip; MACHINE and ROUNDS are timed, so they show
-  //   the session's clock instead.
-  //   Bottom (the thumb zone): up to three toggles for this activity and the
-  //   CUSTOMIZE sheet, then the selection (activity, then effort or the
-  //   rounds format), then START, pinned above the tab bar.
+  // ONE page (owner, 2026-12-02), built on the old step 1: "Keep the old step
+  // 1 page as the one main page." The banner on top, then the selection in
+  // the thumb zone, anchored to the bottom: ACTIVITY (RUN, MACHINE, ROUNDS),
+  // EFFORT (or the ROUNDS format), one CUSTOMIZE row, the quick-start
+  // presets, and START pinned above the tab bar. No step 2, no map here: an
+  // outdoor GPS run opens the live map screen when it starts (RunPlayer),
+  // MACHINE and ROUNDS start their timed workouts. Everything the old review
+  // step held (INTERVALS, DISTANCE, HALF-MILE CALLS, the machine, the
+  // equipment, programme, protocol, ghost, time goal, interval setup, the
+  // rounds session) lives in the CUSTOMIZE sheet.
   // Nothing here changes what a started session is: the same state, the
   // same saved setup, the same startCardio().
   const act = isRounds ? 'rounds' : isMachineAct ? 'machine' : 'run';
+  const machineName = effMachine === 'treadmill' ? 'TREADMILL' : effMachine === 'bike' ? 'BIKE' : effMachine === 'row' ? 'ROW' : (equipment?.label || 'MACHINE').toUpperCase();
+  const machineTitle = machineName.charAt(0) + machineName.slice(1).toLowerCase();
   const ACTS = [
-    { id: 'run', label: 'RUN', sub: 'Outdoor GPS', icon: <path d="M11 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 21l3-6 3 2v4M6 12l3-4 4 1 3 3 3 1M12 15l-2-4"/> },
-    { id: 'machine', label: 'MACHINE', sub: 'Indoor', icon: <path d="M3 18h18M5 18l3-9h7l2 4h2M8 9V5h3M17 13v5"/> },
-    { id: 'rounds', label: 'ROUNDS', sub: 'Timed', icon: <path d="M5 20V14M10 20V8M15 20V11M20 20V4"/> },
+    { id: 'run', label: 'RUN', sub: 'Outdoor · GPS', icon: <path d="M11 4a2 2 0 1 0 4 0a2 2 0 1 0-4 0M9 21l3-6 3 2v4M6 12l3-4 4 1 3 3 3 1M12 15l-2-4"/> },
+    { id: 'machine', label: 'MACHINE', sub: 'Treadmill · bike', icon: <path d="M3 18h18M5 18l3-9h7l2 4h2M8 9V5h3M17 13v5"/> },
+    { id: 'rounds', label: 'ROUNDS', sub: 'Fight · Tabata', icon: <path d="M5 20V14M10 20V8M15 20V11M20 20V4"/> },
   ];
   // RUN is outdoors on GPS. The old JOG card is EASY now: a run picked from
   // MACHINE at EASY (run band, easy tier) comes back as the jog it means.
@@ -773,18 +781,14 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   };
   const actDef = ACTS.find(a => a.id === act) || ACTS[0];
   const actLabel = actDef.label || 'CARDIO';
-  const showMap = !isRounds && !isMachineAct;
   const timerTotal = isRounds
     ? (genSession ? intervalTotal(sessionToIntervalConfig(genSession, cfg.warmupMin)) : cfgTargetSeconds(cfg))
     : program ? program.totalSec
       : hasGoal ? (autoPace?.totalSec || 0)
         : useDistanceGauge ? 0
           : showConfigCard ? cfgTargetSeconds(cfg) : effGoalTime;
-  const machineName = effMachine === 'treadmill' ? 'TREADMILL' : effMachine === 'bike' ? 'BIKE' : effMachine === 'row' ? 'ROW' : (equipment?.label || 'MACHINE').toUpperCase();
   const showDistanceRow = usesGps || (usesMachine && !program);
-  const halfShort = distanceUnit === 'km' ? 'HALF-KM' : 'HALF-MILE';
-  // What the ROUNDS display states: the built session's timings, else the format's.
-  const roundsCfg = genSession ? { workSec: genSession.workSec, restSec: genSession.restSec, rounds: genSession.moves.length * genSession.rounds } : cfg;
+  const halfLabel = distanceUnit === 'km' ? 'HALF-KM CALLS' : 'HALF-MILE CALLS';
 
   // EFFORT, with the speed each choice really runs at. On RUN, EASY is the
   // old JOG (the jog band at its normal tier, 4.0 mph), NORMAL and HARD the
@@ -794,17 +798,33 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   // EASY), so the number on the chip is always the one that will run.
   const curMode = effortMode === 'jog' ? 'jog' : 'run';
   const speedHint = (m, t) => `${fmtSpeed(effortSpeed(m, t, distanceUnit))} ${speedUnitLabel(distanceUnit).toLowerCase()}`;
+  const RUN_WORD = { easy: 'Jog', normal: 'Run', hard: 'Fast' };
   const effortChoices = EFFORT_TIERS.map(t => {
     const canon = !isMachineAct && t === 'easy' ? ['jog', 'normal'] : ['run', t];
     const on = isMachineAct
       ? effortTier === t
       : t === 'easy' ? (curMode === 'jog' || effortTier === 'easy') : (curMode === 'run' && effortTier === t);
+    const speed = on ? speedHint(curMode, effortTier) : speedHint(canon[0], canon[1]);
     return {
       t, on,
-      hint: on ? speedHint(curMode, effortTier) : speedHint(canon[0], canon[1]),
+      hint: isMachineAct ? speed : `${RUN_WORD[t]} · ${speed}`,
       pick: () => { if (on) return; setEffortMode(canon[0]); setEffortTier(canon[1]); },
     };
   });
+
+  // One line under CUSTOMIZE: what the sheet currently holds.
+  const optionsSummary = isRounds
+    ? `${fmtClock(timerTotal)} total · ${genSession ? `${genSession.moves.length} moves` : 'clock only'}`
+    : [
+      isMachineAct ? `${machineTitle} · ${program ? program.label : 'free run'}` : null,
+      program ? `${programMinutes(programById(programId))} min`
+        : hasGoal ? `${effGoalDistance} ${distanceUnit}`
+          : useDistanceGauge ? (isMachineAct ? null : 'Free run')
+            : `${displayStyleLabel} · ${Math.round(timerTotal / 60)} min`,
+      usesGps ? `Intervals ${chaseMode ? 'on' : 'off'}` : null,
+      callsSplits && halfCalls ? (distanceUnit === 'km' ? 'Half-km calls' : 'Half-mile calls') : null,
+      ghostPick ? '👻 Ghost' : null,
+    ].filter(Boolean).join(' · ');
 
   // Quick-start presets: apply the setup, then the effect below starts it.
   const runPreset = (id) => {
@@ -826,13 +846,8 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
     setPendingStart(true);
   };
 
-  const stat = (label, value, unit) => (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 1, padding: '5px 6px 6px 10px', minWidth: 0 }}>
-      <span style={{ font: `600 8px ${HEAD}`, letterSpacing: '0.14em', textTransform: 'uppercase', color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
-      <span style={{ font: `700 14px ${HEAD}`, color: '#fff', whiteSpace: 'nowrap' }}>{value}{unit && <span style={{ fontSize: 9, color: MUTED }}> {unit}</span>}</span>
-    </div>
-  );
   const chevron = <ChevronRight size={16} color="#7D7799" style={{ flexShrink: 0 }}/>;
+  const sectionHead = (text) => <div className="cm-label" style={{ flexShrink: 0, font: `600 10px ${HEAD}`, letterSpacing: '0.16em', color: MUTED }}>{text}</div>;
 
   const header = (
     <SetupHeader title="CARDIO" onBack={onBack} onHelp={() => { setOptionsOpen(false); setHelpOpen(true); }}/>
@@ -853,183 +868,55 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
       <span style={{ font: `700 11px ${HEAD}`, color: GOLD, letterSpacing: '0.1em', flexShrink: 0 }}>RETURN ▶</span>
     </button>
   );
-  // START is pinned above the tab bar (owner, 2026-12-01: the button never scrolls).
+  // START is pinned above the tab bar (owner, 2026-12-01: the button never
+  // scrolls), and takes the full width: there is no second step.
   const footer = (
     <div data-guide="cm-start">
       <GoldButton label={`START ${actLabel}`} icon="play" onClick={startCardio} height={50} style={{ fontSize: 19, letterSpacing: '0.2em', whiteSpace: 'nowrap' }}/>
     </div>
   );
 
-  // ── The display ───────────────────────────────────────────────────────────
-  // RUN: the GPS grid, the live-start screen with its four stats.
-  const mapDisplay = (
-    <div data-guide="cm-preview" className="cm-display" style={{ flex: '1 1 0', minHeight: 150, display: 'flex', flexDirection: 'column', borderRadius: 14, overflow: 'hidden', border: '1px solid rgba(157,108,255,0.45)', background: '#0B0916', boxShadow: '0 0 18px rgba(157,108,255,0.18)' }}>
-      <div style={{ position: 'relative', flex: 1, minHeight: 0 }}>
-        <svg viewBox="0 0 358 240" preserveAspectRatio="xMidYMid slice" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%' }} aria-hidden="true">
-          <path d="M-20 40 L380 22 M-20 104 L380 86 M-20 168 L380 152 M-20 228 L380 216 M48 -20 L76 260 M160 -20 L178 260 M282 -20 L272 260" stroke="rgba(255,255,255,.07)" strokeWidth="10" fill="none"/>
-          <path d="M-20 72 L380 56 M-20 136 L380 120 M-20 200 L380 186 M104 -20 L124 260 M220 -20 L228 260 M330 -20 L322 260" stroke="rgba(255,255,255,.04)" strokeWidth="4" fill="none"/>
-          <path d="M96 150 C 104 104, 132 74, 172 70 C 206 66, 220 52, 248 58 C 274 64, 282 100, 268 130 C 254 158, 206 166, 174 158 C 142 150, 120 168, 96 150" fill="none" stroke="#B794FF" strokeWidth="4" strokeLinecap="round" style={{ filter: 'drop-shadow(0 0 6px rgba(157,108,255,.9))' }}/>
-          <circle cx="96" cy="150" r="10" fill="rgba(61,123,255,.3)"/>
-          <circle cx="96" cy="150" r="5.5" fill="#3D7BFF" stroke="#FFFFFF" strokeWidth="2"/>
-        </svg>
-        <div style={{ position: 'absolute', left: 10, top: 10, display: 'flex', alignItems: 'center', gap: 6, height: 26, padding: '0 9px', borderRadius: 8, background: 'rgba(7,6,12,0.85)', border: '1px solid rgba(255,255,255,0.14)' }}>
-          <span style={{ font: `700 12px ${HEAD}`, letterSpacing: '0.08em', color: '#fff' }}>GPS</span>
-          <svg viewBox="0 0 14 10" width="14" height="10" aria-hidden="true"><path d="M1 9V7M5 9V5M9 9V3M13 9V1" stroke="#4ADE80" strokeWidth="2" strokeLinecap="round"/></svg>
+  // The banner takes the page's free height, so the selection below it reads
+  // as one block anchored to the bottom, with no hole in it or above it.
+  const banner = (
+    <div className="cm-banner" style={{ position: 'relative', flex: '1 1 76px', minHeight: 60, borderRadius: 10, overflow: 'hidden', background: '#07060C', border: '1px solid rgba(176,140,255,0.6)', boxShadow: '0 0 18px rgba(157,108,255,0.35)' }}>
+      <SafeImage src="/static/revamp/cardio-banner.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '70% 30%' }}/>
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(8,6,16,0.92) 0%, rgba(8,6,16,0.7) 45%, rgba(8,6,16,0) 75%)' }}/>
+      <div style={{ position: 'absolute', left: 14, right: 10, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5 }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 8, font: `700 19px ${HEAD}`, lineHeight: 1, letterSpacing: '0.06em', color: '#D2BCFF', textShadow: '0 0 14px rgba(157,108,255,0.5)' }}>
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="#C4A8FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M3 12h4l2-6 4 12 2-6h6"/></svg>PICK YOUR CARDIO
         </div>
-        {ghostPick && (
-          <div style={{ position: 'absolute', right: 10, top: 10, height: 26, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 0 6px', borderRadius: 14, background: 'rgba(157,108,255,0.22)', border: '1px solid rgba(196,168,255,0.6)', color: '#D2BCFF', font: `700 10px ${HEAD}`, letterSpacing: '0.14em', whiteSpace: 'nowrap' }}>
-            <span style={{ fontSize: 15, lineHeight: 1 }}>👻</span>GHOST · {fmtRunClock(ghostPick.totalSec)}
-          </div>
-        )}
-        <div style={{ position: 'absolute', left: 12, right: 12, bottom: 8, display: 'flex', alignItems: 'flex-end', justifyContent: 'space-between', gap: 8 }}>
-          <div style={{ minWidth: 0 }}>
-            <div style={{ font: `900 17px/1.1 'Orbitron',sans-serif`, letterSpacing: '0.04em', color: '#fff', whiteSpace: 'nowrap', textShadow: '0 1px 8px rgba(0,0,0,0.9)' }}>
-              {hasGoal ? `${effGoalDistance} ${distanceUnit.toUpperCase()}` : 'FREE RUN'}
-            </div>
-            <div style={{ font: `600 9.5px ${HEAD}`, letterSpacing: '0.14em', color: '#C9C2E2', marginTop: 3, whiteSpace: 'nowrap', textShadow: '0 1px 6px rgba(0,0,0,0.9)' }}>
-              {autoPace ? `TARGET ${autoPace.timeLabel} · ${autoPace.paceLabel}` : `TARGET ${fmtClock(effortPace)} /${distanceUnit}`}{chaseMode ? ' · CHASES ON' : ''}
-            </div>
-          </div>
-        </div>
+        <div className="cm-tagline" style={{ font: `600 9px ${HEAD}`, lineHeight: 1.35, letterSpacing: '0.12em', color: '#D9D4EC', textTransform: 'uppercase' }}>Build endurance · Burn calories · Fight conditioning</div>
       </div>
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, minmax(0, 1fr))', borderTop: '1px solid rgba(255,255,255,0.08)', flexShrink: 0 }}>
-        {stat('Time', '00:00')}
-        {stat('Distance', '0.00', distanceUnit)}
-        {stat('Pace', '--:--', `/${distanceUnit}`)}
-        {stat('Calories', '0')}
-      </div>
-    </div>
-  );
-
-  // MACHINE and ROUNDS: timed, so the display is the clock. The gold arc is
-  // the share of each round that is work (ROUNDS), or the whole ring.
-  const workShare = isRounds && (roundsCfg.workSec + roundsCfg.restSec) > 0 ? roundsCfg.workSec / (roundsCfg.workSec + roundsCfg.restSec) : 1;
-  const timed = isRounds ? {
-    kicker: 'TIMED · ROUNDS',
-    title: activeFormat.label,
-    value: fmtClock(timerTotal), caption: 'TOTAL',
-    line1: `${fmtClock(roundsCfg.workSec)} on · ${fmtClock(roundsCfg.restSec)} off · × ${roundsCfg.rounds}`,
-    line2: genSession ? `${genSession.moves.length} moves · the coach calls each` : 'Clock only · BUILD adds moves',
-  } : {
-    kicker: `TIMED · ${equipment?.icon || '⚙️'} ${machineName}`,
-    title: program ? program.label.toUpperCase() : style !== 'steady' ? displayStyleLabel.toUpperCase() : 'FREE RUN',
-    value: timerTotal > 0 ? fmtClock(timerTotal) : 'OPEN',
-    caption: program ? 'GUIDED' : hasGoal ? 'TARGET' : timerTotal > 0 ? 'TOTAL' : 'NO LIMIT',
-    line1: program ? `${programMinutes(programById(programId))} min · the announcer calls each change`
-      : effStartSpeed ? `Start at ${fmtSpeed(effStartSpeed)} ${speedUnitLabel(distanceUnit).toLowerCase()} · ${hasGoal ? `${effGoalDistance} ${distanceUnit}` : 'end it when you are done'}`
-        : consoleUnit ? 'Timed on screen · log your metres at the end' : 'Timed on screen',
-    line2: null,
-  };
-  const timerDisplay = (
-    <div data-guide="cm-preview" className="cm-display" style={{
-      flex: '1 1 0', minHeight: 150, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '10px 14px',
-      borderRadius: 14, border: '1px solid rgba(157,108,255,0.45)', background: 'radial-gradient(120% 90% at 50% 30%, #23164A 0%, #0D0A1A 70%)', boxShadow: '0 0 18px rgba(157,108,255,0.18)',
-    }}>
-      <div style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.18em', color: GOLD, whiteSpace: 'nowrap' }}>{timed.kicker}</div>
-      <div className="cm-ring" style={{ position: 'relative', width: 132, height: 132, flexShrink: 1, minHeight: 84, aspectRatio: '1 / 1' }}>
-        <svg viewBox="0 0 120 120" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', transform: 'rotate(-90deg)' }} aria-hidden="true">
-          <circle cx="60" cy="60" r="52" fill="none" stroke="rgba(157,108,255,0.22)" strokeWidth="7"/>
-          <circle cx="60" cy="60" r="52" fill="none" stroke={GOLD} strokeWidth="7" strokeLinecap="round"
-            strokeDasharray={`${(2 * Math.PI * 52 * workShare).toFixed(1)} ${(2 * Math.PI * 52).toFixed(1)}`}
-            style={{ filter: 'drop-shadow(0 0 6px rgba(242,190,69,0.55))' }}/>
-        </svg>
-        <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2 }}>
-          <span className="cm-ring-val" style={{ font: `900 26px 'Orbitron',sans-serif`, color: '#fff', letterSpacing: '0.02em' }}>{timed.value}</span>
-          <span style={{ font: `600 9px ${HEAD}`, letterSpacing: '0.18em', color: MUTED }}>{timed.caption}</span>
-        </div>
-      </div>
-      <div style={{ font: `700 14px ${HEAD}`, letterSpacing: '0.1em', color: '#fff', textAlign: 'center', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{timed.title}</div>
-      <div style={{ font: `500 12px/1.3 ${BODY}`, color: '#D6CDF2', textAlign: 'center', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{timed.line1}</div>
-      {timed.line2 && <div className="cm-line2" style={{ font: `500 11.5px/1.3 ${BODY}`, color: MUTED, textAlign: 'center', maxWidth: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{timed.line2}</div>}
-    </div>
-  );
-
-  // ── Toggles: at most three for this activity, then CUSTOMIZE ──────────────
-  const chipStyle = (on, onColor) => ({
-    flex: '1 1 0', minWidth: 0, height: 44, borderRadius: 10, cursor: 'pointer', padding: '0 4px',
-    display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1,
-    background: on ? `${onColor}1f` : '#110E1C', border: on ? `1.5px solid ${onColor}b3` : '1px solid rgba(255,255,255,0.1)', color: '#fff',
-  });
-  const chipText = (label, value, on, onColor) => (
-    <>
-      <span style={{ maxWidth: '100%', font: `600 8.5px ${HEAD}`, letterSpacing: '0.14em', color: on ? onColor : MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{label}</span>
-      <span style={{ maxWidth: '100%', font: `700 12px ${HEAD}`, letterSpacing: '0.06em', color: on ? '#fff' : '#E4DEF6', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{value}</span>
-    </>
-  );
-  const switchChip = ({ key, label, on, onToggle, aria, color = GOLD }) => (
-    <button key={key} type="button" role="switch" aria-checked={on ? 'true' : 'false'} aria-label={aria} className="cm-chip" onClick={onToggle} style={chipStyle(on, color)}>
-      {chipText(label, on ? 'ON' : 'OFF', on, color)}
-    </button>
-  );
-  const tapChip = ({ key, label, value, on = false, onClick, aria, guide, color = GOLD }) => (
-    <button key={key} type="button" className="cm-chip" data-guide={guide} onClick={onClick} aria-label={aria} style={chipStyle(on, color)}>
-      {chipText(label, value, on, color)}
-    </button>
-  );
-  const distanceChip = showDistanceRow && tapChip({
-    key: 'dist', label: 'DISTANCE', value: hasGoal ? `${effGoalDistance} ${distanceUnit}` : 'FREE', on: hasGoal,
-    onClick: () => setDistanceOpen(true), aria: hasGoal ? `Distance target ${effGoalDistance} ${distanceUnit}. Change it` : 'Distance target: free run. Set one',
-  });
-  const halfChip = callsSplits && switchChip({ key: 'half', label: halfShort, on: halfCalls, onToggle: () => setHalfCalls(v => !v), aria: `${halfShort} calls` });
-  const toggles = isRounds ? [
-    tapChip({
-      key: 'session', label: 'SESSION', value: genSession ? `${genSession.moves.length} MOVES` : '⟳ BUILD', on: !!genSession,
-      onClick: () => (genSession ? setOptionsOpen(true) : regenerate()), aria: genSession ? 'Session: edit the moves' : 'Build me a session',
-    }),
-    roundFormat === 'custom' && tapChip({ key: 'times', label: 'TIMINGS', value: fmtClock(cfgTargetSeconds(cfg)), onClick: () => setOptionsOpen(true), aria: 'Set the warm-up, work, rest and rounds' }),
-  ] : isMachineAct ? [
-    tapChip({
-      key: 'machine', label: machineName, value: program ? 'INTERVALS' : 'FREE RUN', on: !!program, color: VIOLET,
-      onClick: () => setMachineOpen(true), aria: `Machine: ${machineName}, ${program ? 'intervals' : 'free run'}. Change it`,
-    }),
-    distanceChip,
-    halfChip,
-    showTimeGoal && tapChip({ key: 'goal', label: 'GOAL', value: `${Math.round(effGoalTime / 60)} MIN`, onClick: () => setOptionsOpen(true), aria: 'Time goal. Open customize' }),
-  ] : [
-    switchChip({ key: 'chase', label: 'INTERVALS', on: chaseMode, onToggle: () => setChaseMode(v => !v), aria: 'Intervals: random sprint chases', color: '#ff8a4a' }),
-    distanceChip,
-    halfChip,
-  ];
-  const toggleRow = (
-    <div className="cm-toggles" data-guide="cm-goal" style={{ flexShrink: 0, display: 'flex', gap: 6 }}>
-      {toggles.filter(Boolean).slice(0, 3)}
-      <button type="button" className="cm-chip" data-guide="cm-options" aria-label="Customize" aria-haspopup="dialog" aria-expanded={optionsOpen ? 'true' : 'false'} onClick={() => setOptionsOpen(true)} style={{
-        flex: '0 0 auto', width: 52, height: 44, borderRadius: 10, cursor: 'pointer', padding: 0,
-        display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2,
-        background: '#110E1C', border: '1px solid rgba(157,108,255,0.45)', color: VIOLET_TEXT,
-      }}>
-        <SlidersHorizontal size={15} aria-hidden="true"/>
-        <span style={{ font: `600 7.5px ${HEAD}`, letterSpacing: '0.1em' }}>MORE</span>
-      </button>
     </div>
   );
 
   // ── The selection ─────────────────────────────────────────────────────────
+  // Three tiles in one row: icon over name over what it is.
   const activityRow = (
-    <div role="radiogroup" aria-label="Activity" data-guide="cm-method" style={{ flexShrink: 0, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
+    <div role="radiogroup" aria-label="Activity" data-guide="cm-method" style={{ flexShrink: 0, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
       {ACTS.map(a => {
         const on = act === a.id;
-        const sub = a.id === 'machine' && on ? machineName : a.sub;
+        const sub = a.id === 'machine' && on ? machineTitle : a.sub;
         return (
           <button key={a.id} type="button" role="radio" aria-checked={on ? 'true' : 'false'} className="cm-act" onClick={() => selectAct(a.id)} style={{
-            height: 54, display: 'flex', alignItems: 'center', gap: 7, cursor: 'pointer', textAlign: 'left', minWidth: 0,
+            height: 72, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 3, cursor: 'pointer', minWidth: 0,
             background: on ? 'rgba(157,108,255,0.2)' : '#110E1C', border: on ? '1.5px solid #9D6CFF' : '1px solid rgba(255,255,255,0.09)', borderRadius: 10,
-            color: on ? '#fff' : '#CFC9E4', boxShadow: on ? '0 0 14px rgba(157,108,255,0.4)' : 'none', padding: '0 8px',
+            color: on ? '#fff' : '#CFC9E4', boxShadow: on ? '0 0 14px rgba(157,108,255,0.4)' : 'none', padding: '0 6px',
           }}>
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="#C4A8FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">{a.icon}</svg>
-            <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
-              <span style={{ font: `700 12px ${HEAD}`, letterSpacing: '0.08em' }}>{a.label}</span>
-              <span className="cm-sub" style={{ font: `500 10.5px ${BODY}`, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</span>
-            </span>
+            <svg className="cm-act-icon" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="#C4A8FF" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }} aria-hidden="true">{a.icon}</svg>
+            <span style={{ font: `700 13px ${HEAD}`, letterSpacing: '0.1em', lineHeight: 1.1 }}>{a.label}</span>
+            <span className="cm-sub" style={{ maxWidth: '100%', font: `500 10.5px ${BODY}`, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{sub}</span>
           </button>
         );
       })}
     </div>
   );
   const optStyle = (on) => ({
-    minHeight: 48, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, cursor: 'pointer', minWidth: 0,
+    minHeight: 56, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 2, cursor: 'pointer', minWidth: 0,
     background: on ? 'rgba(253,224,71,0.12)' : '#110E1C', border: on ? `1.5px solid ${ARCADE.goldBorder}` : '1px solid rgba(255,255,255,0.09)', borderRadius: 10, padding: '0 4px',
   });
+  // EFFORT for RUN and MACHINE; ROUNDS has its format in the same place.
   const effortRow = isRounds ? (
     <div role="radiogroup" aria-label="Format" data-guide="cm-effort" style={{ flexShrink: 0, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
       {ROUND_FORMATS.map(f => {
@@ -1048,27 +935,38 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
       {effortChoices.map(c => (
         <button key={c.t} type="button" role="radio" aria-checked={c.on ? 'true' : 'false'} className="cm-opt cm-tier" onClick={c.pick} style={optStyle(c.on)}>
           <span style={{ font: `700 11px ${HEAD}`, letterSpacing: '0.12em', color: c.on ? GOLD : '#CFC9E4' }}>{TIER_LABEL[c.t]}</span>
-          <span style={{ font: `600 10px ${BODY}`, color: MUTED, whiteSpace: 'nowrap' }}>{c.hint}</span>
+          <span style={{ maxWidth: '100%', font: `600 10px ${BODY}`, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{c.hint}</span>
         </button>
       ))}
     </div>
   );
 
+  // CUSTOMIZE: one row, the rest of the setup in the sheet.
+  const customizeRow = (
+    <button type="button" className="cm-opt cm-custom" data-guide="cm-options" aria-label="Customize" aria-haspopup="dialog" aria-expanded={optionsOpen ? 'true' : 'false'} onClick={() => setOptionsOpen(true)} style={{
+      flexShrink: 0, minHeight: 46, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', borderRadius: 10, cursor: 'pointer', textAlign: 'left', width: '100%',
+      background: '#110E1C', border: '1px solid rgba(157,108,255,0.45)', color: '#fff',
+    }}>
+      <SlidersHorizontal size={16} color={VIOLET_TEXT} aria-hidden="true" style={{ flexShrink: 0 }}/>
+      <span style={{ font: `700 11px ${HEAD}`, letterSpacing: '0.14em', color: VIOLET_TEXT, flexShrink: 0 }}>CUSTOMIZE</span>
+      <span style={{ flex: 1, minWidth: 0, font: `500 12px ${BODY}`, color: '#D6CDF2', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'right' }}>{optionsSummary}</span>
+      {chevron}
+    </button>
+  );
+
   // Quick start: one tap sets up and starts.
   const presetRow = (
-    <div data-guide="cm-presets" style={{ flexShrink: 0, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 6 }}>
+    <div data-guide="cm-presets" style={{ flexShrink: 0, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
       {[
-        { id: 'outdoor', title: '3 MI RUN', sub: 'Outdoor · GPS', aria: 'Quick start: 3 mile outdoor run', img: '/static/revamp/cardio-banner.webp', pos: '78% 40%', border: 'rgba(61,123,255,0.5)' },
-        { id: 'treadmill', title: 'TREADMILL', sub: '20 min · guided', aria: 'Quick start: treadmill intervals, 20 minutes guided', img: '/static/fitmode/cardio-mode-banner.webp', pos: '12% 50%', border: 'rgba(157,108,255,0.45)' },
+        { id: 'treadmill', title: 'TREADMILL INTERVALS', sub: '20 min · guided', aria: 'Quick start: treadmill intervals, 20 minutes guided', img: '/static/fitmode/cardio-mode-banner.webp', pos: '12% 50%', border: 'rgba(157,108,255,0.45)' },
+        { id: 'outdoor', title: 'OUTDOOR RUN', sub: '3 mi · GPS', aria: 'Quick start: 3 mile outdoor run', img: '/static/revamp/cardio-banner.webp', pos: '78% 40%', border: 'rgba(61,123,255,0.5)' },
         { id: 'blast', title: 'CARDIO BLAST', sub: 'Tabata · 5 moves', aria: 'Quick start: cardio blast, Tabata with 5 moves', img: '/static/revamp/cardio-blast.webp', pos: '100% 0%', border: 'rgba(242,190,69,0.55)' },
       ].map(p => (
-        <button key={p.id} type="button" className="cm-preset" onClick={() => runPreset(p.id)} aria-label={p.aria} style={{ position: 'relative', height: 44, borderRadius: 10, overflow: 'hidden', border: `1px solid ${p.border}`, background: '#0B0916', cursor: 'pointer', padding: 0, textAlign: 'left' }}>
+        <button key={p.id} type="button" className="cm-preset" onClick={() => runPreset(p.id)} aria-label={p.aria} style={{ position: 'relative', height: 60, borderRadius: 10, overflow: 'hidden', border: `1px solid ${p.border}`, background: '#0B0916', cursor: 'pointer', padding: 0, textAlign: 'left' }}>
           <SafeImage src={p.img} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: p.pos }}/>
-          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(8,6,16,.94) 0%, rgba(8,6,16,.7) 100%)' }}/>
-          <div style={{ position: 'absolute', left: 8, right: 4, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 1 }}>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 4, font: `700 10px ${HEAD}`, letterSpacing: '0.06em', lineHeight: 1.1, color: '#fff', whiteSpace: 'nowrap' }}>
-              <svg viewBox="0 0 10 10" width="7" height="7" aria-hidden="true"><path d="M1 1L9 5L1 9Z" fill={GOLD}/></svg>{p.title}
-            </span>
+          <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(8,6,16,.1) 0%, rgba(8,6,16,.92) 70%)' }}/>
+          <div style={{ position: 'absolute', left: 8, right: 6, bottom: 6, display: 'flex', flexDirection: 'column', gap: 1 }}>
+            <span style={{ font: `700 10.5px ${HEAD}`, lineHeight: 1.1, color: '#fff' }}>{p.title}</span>
             <span style={{ font: `500 10px ${BODY}`, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{p.sub}</span>
           </div>
         </button>
@@ -1084,19 +982,85 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
       <div className="cm-stack" style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', gap: 8, padding: '8px 16px 4px' }}>
         {liveBanner}
         <ProgressionNudgeCard lane="cardio"/>
-        {presetRow}
-        {showMap ? mapDisplay : timerDisplay}
-        {toggleRow}
-        {activityRow}
-        {effortRow}
+        {banner}
+        {/* The selection, anchored to the bottom under the banner. */}
+        <div className="cm-select" style={{ flexShrink: 0, marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 8 }}>
+          {sectionHead('ACTIVITY')}
+          {activityRow}
+          {sectionHead(isRounds ? 'FORMAT' : 'EFFORT')}
+          {effortRow}
+          {customizeRow}
+          {sectionHead('QUICK START PRESETS')}
+          {presetRow}
+        </div>
       </div>
     </>
   );
 
+  // Rows at the top of the CUSTOMIZE sheet: what the old review step held.
+  const toggle = (on, color = GOLD) => (
+    <span aria-hidden="true" style={{ width: 36, height: 20, borderRadius: 99, flexShrink: 0, position: 'relative', background: on ? color : 'rgba(255,255,255,0.12)', transition: 'background .2s' }}>
+      <span style={{ position: 'absolute', top: 2, left: on ? 18 : 2, width: 16, height: 16, borderRadius: '50%', background: '#fff', transition: 'left .2s' }}/>
+    </span>
+  );
+  const rowBase = {
+    minHeight: 52, display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', cursor: 'pointer', textAlign: 'left', width: '100%',
+    background: 'transparent', border: 'none', borderTop: '1px solid rgba(255,255,255,0.07)', color: '#fff',
+  };
+  const rowTitle = (text, on, onColor = GOLD) => <span style={{ display: 'block', font: `700 11px ${HEAD}`, letterSpacing: '0.12em', color: on ? onColor : '#fff' }}>{text}</span>;
+  const rowSub = (text, wrap = false) => <span style={{ display: 'block', font: `500 11.5px ${BODY}`, color: MUTED, marginTop: 1, lineHeight: 1.25, ...(wrap ? null : { whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }) }}>{text}</span>;
+  // The distance and machine popups sit under the sheet, so the sheet steps
+  // aside while one is open and comes back when it closes.
+  const fromSheet = (open) => () => { sheetReturnRef.current = true; setOptionsOpen(false); open(true); };
+  const backToSheet = () => { if (sheetReturnRef.current) { sheetReturnRef.current = false; setOptionsOpen(true); } };
+  const sheetRows = !isRounds && (usesGps || isMachineAct || showDistanceRow || callsSplits) && (
+    <div style={{ flexShrink: 0, borderRadius: 14, background: '#140E26', border: '1px solid #2D2350', overflow: 'hidden', display: 'flex', flexDirection: 'column', marginBottom: 8 }}>
+      {usesGps && (
+        <button type="button" role="switch" aria-checked={chaseMode ? 'true' : 'false'} aria-label="Intervals: random sprint chases" className="cm-row" onClick={() => setChaseMode(v => !v)} style={{ ...rowBase, borderTop: 'none' }}>
+          <span style={{ fontSize: 16, lineHeight: 1 }}>⚡</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            {rowTitle('INTERVALS', chaseMode, '#ffd0b0')}
+            {rowSub(`Random sprint chases. Escape for +${chaseXp(effortTier).win} XP, caught costs ${chaseXp(effortTier).loss}.`, true)}
+          </span>
+          {toggle(chaseMode, '#ff8a4a')}
+        </button>
+      )}
+      {isMachineAct && (
+        <button type="button" className="cm-row" onClick={fromSheet(setMachineOpen)} aria-label={`Machine: ${machineName}, ${program ? 'intervals' : 'free run'}. Change it`} style={{ ...rowBase, borderTop: 'none' }}>
+          <span style={{ fontSize: 16, lineHeight: 1 }}>{equipment?.icon || '⚙️'}</span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', font: `700 11px ${HEAD}`, letterSpacing: '0.12em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{machineName} · {program ? 'INTERVALS' : 'FREE RUN'}</span>
+            {rowSub(program ? `${program.label} · ${programMinutes(programById(programId))} min · announcer-led` : 'Your pace. End it when you are done.')}
+          </span>
+          {chevron}
+        </button>
+      )}
+      {showDistanceRow && (
+        <button type="button" className="cm-row" onClick={fromSheet(setDistanceOpen)} aria-label={hasGoal ? `Distance target ${effGoalDistance} ${distanceUnit}. Change it` : 'Distance target: free run. Set one'} style={rowBase}>
+          <span style={{ font: `600 11px ${HEAD}`, letterSpacing: '0.16em', color: MUTED, width: 86, flexShrink: 0 }}>DISTANCE</span>
+          <span style={{ flex: 1, minWidth: 0, font: `600 15px ${BODY}`, color: hasGoal ? GOLD : '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{hasGoal ? `${effGoalDistance} ${distanceUnit}` : 'Free run · no target'}</span>
+          <span style={{ font: `700 9px ${HEAD}`, letterSpacing: '0.1em', color: '#C4A8FF', flexShrink: 0 }}>{hasGoal ? 'CHANGE' : 'SET'}</span>
+          {chevron}
+        </button>
+      )}
+      {callsSplits && (
+        <button type="button" role="switch" aria-checked={halfCalls ? 'true' : 'false'} aria-label={halfLabel} className="cm-row" onClick={() => setHalfCalls(v => !v)} style={rowBase}>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            {rowTitle(halfLabel, halfCalls)}
+            {rowSub(halfCalls ? `A split call every half ${distanceUnit === 'km' ? 'km' : 'mile'} too.` : `Split calls every ${distanceUnit === 'km' ? 'km' : 'mile'}.`)}
+          </span>
+          {toggle(halfCalls)}
+        </button>
+      )}
+    </div>
+  );
+
   // ── CUSTOMIZE sheet ───────────────────────────────────────────────────────
-  // Everything the old page kept under its CUSTOMIZE fold, unchanged.
+  // The review step's rows (INTERVALS, the machine, DISTANCE, HALF-MILE
+  // CALLS) on top, then everything the old page kept under its fold.
   const customize = (
     <div style={{ display: 'flex', flexDirection: 'column', paddingBottom: 4 }}>
+          {sheetRows}
           {/* What you are on: the equipment screen (outdoor or treadmill; or
               which machine, the ones the MACHINE popup does not list too). */}
           {hasEquipment && (
@@ -1112,13 +1076,6 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
               <span style={{ font: `700 9px ${HEAD}`, letterSpacing: '0.1em', color: '#C4A8FF', flexShrink: 0 }}>CHANGE</span>
               {chevron}
             </button>
-          )}
-          {/* What INTERVALS on the page does, and what it is worth. */}
-          {usesGps && (
-            <div style={{ font: `500 11.5px/1.35 ${BODY}`, color: MUTED, marginBottom: 8 }}>
-              <span style={{ font: `700 10px ${HEAD}`, letterSpacing: '0.12em', color: chaseMode ? '#ffd0b0' : '#fff' }}>INTERVALS {chaseMode ? 'ON' : 'OFF'} · </span>
-              Random sprint chases. Escape for +{chaseXp(effortTier).win} XP, caught costs {chaseXp(effortTier).loss}.
-            </div>
           )}
           {/* WHAT THIS EQUIPMENT GIVES YOU. The setup screen now changes with
               the equipment rather than looking identical for a park and a belt:
@@ -1264,7 +1221,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
           </div>
 
           {/* GOAL — the target pace card and the ghost, once a distance is set
-              from the DISTANCE chip on the page. */}
+              from the DISTANCE row above. */}
           {hasGoal && (
             <div>
               {autoPace && (
@@ -1413,9 +1370,9 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
           value={effGoalDistance || 0}
           unit={distanceUnit}
           onUnit={(u) => { setDistanceUnit(u); setCustomDistance(''); }}
-          onApply={(v) => { setGoalDistance(v); setCustomDistance(''); setDistanceOpen(false); }}
-          onClear={() => { setGoalDistance(null); setCustomDistance(''); setDistanceOpen(false); }}
-          onClose={() => setDistanceOpen(false)}
+          onApply={(v) => { setGoalDistance(v); setCustomDistance(''); setDistanceOpen(false); backToSheet(); }}
+          onClear={() => { setGoalDistance(null); setCustomDistance(''); setDistanceOpen(false); backToSheet(); }}
+          onClose={() => { setDistanceOpen(false); backToSheet(); }}
         />
       )}
       {machineOpen && (
@@ -1423,9 +1380,9 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
           machine={effMachine}
           mode={machineMode}
           programId={programId}
-          onApply={applyMachine}
-          onMore={() => { setMachineOpen(false); setCategoryId('machine'); setPickerGroup('machine'); }}
-          onClose={() => setMachineOpen(false)}
+          onApply={(m) => { applyMachine(m); backToSheet(); }}
+          onMore={() => { sheetReturnRef.current = false; setMachineOpen(false); setCategoryId('machine'); setPickerGroup('machine'); }}
+          onClose={() => { setMachineOpen(false); backToSheet(); }}
         />
       )}
       {helpOpen && <ScreenGuide steps={SCREEN_GUIDES.cardio_mode} onClose={() => setHelpOpen(false)}/>}
