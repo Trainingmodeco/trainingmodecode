@@ -12,7 +12,9 @@ import ScrollCue from './shared/ScrollCue';
 
 // The Level page: opened from Profile by tapping the avatar. It only lays out
 // what data/levelStory.js works out, so the words and the maths live in one
-// place (and one test suite). Orbitron and Rajdhani, purple and gold, with the
+// place (and one test suite). One screen, no page scroll: the avatar card on
+// top, four stat tiles two by two, then three tabs (AT YOUR LEVEL, NEXT UNLOCK,
+// DONE) with one panel at a time, and CHANGE AVATAR always in view. Orbitron and Rajdhani, purple and gold, with the
 // tier's own colour for the glow and the ladder.
 const GOLD = '#fde047';
 const ORB = "'Orbitron',sans-serif";
@@ -25,18 +27,6 @@ const NAME_SIZE = 'min(8.5px, calc((100vw - 76px) / 33.5))';
 
 // Text for screen readers only (the drawing it describes is aria-hidden).
 const SR_ONLY = { position: 'absolute', width: 1, height: 1, margin: -1, padding: 0, overflow: 'hidden', clip: 'rect(0 0 0 0)', whiteSpace: 'nowrap', border: 0 };
-
-// Each card is a named section with a real heading, so a screen reader can jump
-// between "THE LADDER", "WHAT LEVEL 3 MEANS", "WHAT YOU'VE DONE" and "NEXT".
-function Card({ label, accent = 'rgba(168,85,247,0.28)', children }) {
-  const id = useId();
-  return (
-    <section aria-labelledby={id} style={{ borderRadius: 14, border: `1px solid ${accent}`, background: 'rgba(8,2,18,0.8)', padding: '12px 14px 14px' }}>
-      <h2 id={id} style={{ margin: '0 0 8px', font: `700 9px ${ORB}`, color: '#c4a4d8', letterSpacing: '0.18em' }}>{label}</h2>
-      {children}
-    </section>
-  );
-}
 
 // The five visible tiers as a staircase: passed tiers ticked, the current one
 // lit with a marker above it, the rest dim. Little pips inside each step are
@@ -131,6 +121,48 @@ function Fact({ label, value }) {
   );
 }
 
+// A section inside a tab panel: a small heading and its lines, no box of its
+// own (the panel is the box). `jump` names it for the stat tile that opens it.
+function Part({ label, jump, color = '#c4a4d8', first, children }) {
+  const id = useId();
+  return (
+    <section aria-labelledby={id} data-jump={jump} style={{ marginTop: first ? 0 : 12, paddingTop: first ? 0 : 12, borderTop: first ? 'none' : '1px solid rgba(168,85,247,0.2)' }}>
+      <h2 id={id} style={{ margin: '0 0 6px', font: `700 9px ${ORB}`, color, letterSpacing: '0.16em' }}>{label}</h2>
+      {children}
+    </section>
+  );
+}
+
+// One of the four stat tiles: a label, the value and a small word after it.
+// A tap opens the tab that holds the whole story behind the number.
+function Tile({ tile, onOpen }) {
+  return (
+    <button type="button" data-tile={tile.key} onClick={() => onOpen(tile)} style={{
+      minWidth: 0, minHeight: 52, boxSizing: 'border-box', textAlign: 'left', cursor: 'pointer', padding: '7px 10px 7px 11px',
+      borderRadius: 12, border: '1px solid rgba(168,85,247,0.3)', background: 'rgba(12,2,24,0.82)',
+      display: 'flex', alignItems: 'center', gap: 6,
+    }}>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', font: `700 8.5px/1.25 ${ORB}`, color: '#9a90b8', letterSpacing: '0.08em' }}>{tile.label}</span>
+        <span style={{ display: 'flex', alignItems: 'baseline', gap: 5, marginTop: 3, minWidth: 0 }}>
+          <span style={{ font: `900 14px ${ORB}`, color: tile.color || '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{tile.value}</span>
+          {tile.sub && <span style={{ font: `700 11px ${RAJ}`, color: '#c4a4d8', whiteSpace: 'nowrap' }}>{tile.sub}</span>}
+        </span>
+      </span>
+      <span aria-hidden="true" style={{ font: `700 14px ${RAJ}`, color: '#a78bfa' }}>›</span>
+    </button>
+  );
+}
+
+const fmt = (n) => Math.round(Number(n) || 0).toLocaleString('en-US');
+
+// The three tabs. DONE is short for WHAT YOU'VE DONE, which its panel says in full.
+const TABS = [
+  { key: 'at', label: 'AT YOUR LEVEL' },
+  { key: 'next', label: 'NEXT UNLOCK' },
+  { key: 'done', label: 'DONE' },
+];
+
 export default function LevelView({ stats, name, sex, rusty = false, onBack, onHome, onChangeAvatar }) {
   const st = stats || { xp: 0, sessions: [] };
   // The week streak switch: the streak fact is the week streak.
@@ -147,115 +179,188 @@ export default function LevelView({ stats, name, sex, rusty = false, onBack, onH
   // Land on the page heading, so a keyboard or screen-reader user starts at the
   // top of the new page instead of on the page body.
   const headingRef = useRef(null);
-  const scrollRef = useRef(null);
+  const panelRef = useRef(null);
+  const tabRefs = useRef({});
+  const [tab, setTab] = useState('at');
+  // A tile names a part of a panel to bring into view once that panel shows.
+  const [jump, setJump] = useState(null);
+  const baseId = useId();
   useEffect(() => { try { headingRef.current?.focus({ preventScroll: true }); } catch { /* nothing to focus */ } }, []);
+  useEffect(() => {
+    const box = panelRef.current;
+    if (!box) return;
+    const target = jump ? box.querySelector(`[data-jump="${jump}"]`) : null;
+    const top = target ? Math.max(0, target.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop - 2) : 0;
+    try { box.scrollTo({ top }); } catch { box.scrollTop = top; }
+  }, [tab, jump]);
+
+  const pick = (key) => { setTab(key); setJump(null); };
+  // Arrow keys move along the tabs, as a tab list does.
+  const onTabKey = (e) => {
+    const i = TABS.findIndex((x) => x.key === tab);
+    let n = null;
+    if (e.key === 'ArrowRight') n = (i + 1) % TABS.length;
+    else if (e.key === 'ArrowLeft') n = (i + TABS.length - 1) % TABS.length;
+    else if (e.key === 'Home') n = 0;
+    else if (e.key === 'End') n = TABS.length - 1;
+    if (n == null) return;
+    e.preventDefault();
+    pick(TABS[n].key);
+    tabRefs.current[TABS[n].key]?.focus();
+  };
+
+  // The four stat tiles: each sums up a part of the page with the page's own
+  // words and numbers, and opens the tab that tells the rest.
+  const tiles = [
+    { key: 'ladder', label: 'THE LADDER', value: `${t.name.toUpperCase()}${t.secret ? ' ★' : ''}`, sub: `LVL ${t.levels}`, color: t.color, tab: 'next', jump: 'ladder' },
+    { key: 'means', label: story.levelTitle, value: `${fmt(story.xpInfo.levelFrom)}-${fmt(story.xpInfo.levelTo)}`, sub: 'XP', tab: 'at', jump: 'means' },
+    { key: 'next', label: story.nextTitle, value: `${fmt(nx.xpToNext)} XP`, sub: `to LEVEL ${fmt(nx.nextLevel)}`, color: GOLD, tab: 'next', jump: 'next' },
+    // XP is said whenever there is some, as the WHAT YOU'VE DONE facts do.
+    { key: 'sessions', label: 'SESSIONS', value: fmt(story.sessions), sub: story.sessions > 0 || story.xp > 0 ? `${fmt(story.xp)} XP` : null, tab: 'done', jump: null },
+  ];
+
+  const tabId = (k) => `${baseId}-tab-${k}`;
+  const panelId = (k) => `${baseId}-panel-${k}`;
+  const off = (k) => k !== tab;
 
   return (
     <PhoneFrame useBrandBg>
       <CornerHUD color="rgba(168,85,247,0.3)" size={24} inset={12}/>
-      {/* Same shell as the Profile overview: the page is one screen tall and
-          the content scrolls inside it, above the tab bar. */}
+      {/* Same shell as the Profile overview: the page is one screen tall,
+          above the tab bar. The avatar card, the tiles, the tabs and CHANGE
+          AVATAR keep their size; the tab panel takes what is left and scrolls
+          inside, with the shared ▾ MORE / ▴ UP pills, when it needs to. */}
       <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', height: '100dvh', boxSizing: 'border-box', paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))' }}>
         <TrainingHeader title="YOUR LEVEL" subtitle="Where you stand and what is next." onHome={onHome} showBack onBack={onBack}/>
 
-        {/* The page scrolls in this box, with the shared ▾ MORE / ▴ UP pills. */}
-        <div style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-        <div ref={scrollRef} className="no-scrollbar" data-screen="level" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: '14px 14px 22px' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 12 }}>
+        <div className="no-scrollbar" data-screen="level" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: '10px 14px 10px', display: 'flex', flexDirection: 'column', gap: 8 }}>
 
-            {/* Hero: the portrait with the tier's glow, the level and the XP bar */}
-            <section aria-label="Your level" style={{ position: 'relative', borderRadius: 16, overflow: 'hidden', border: `1.5px solid ${t.color}99`, background: `radial-gradient(ellipse at 50% 22%, ${t.color}3d, #0a0014 74%)`, padding: '18px 16px 14px', textAlign: 'center', boxShadow: `0 0 30px -12px ${t.color}` }}>
+          {/* The avatar card: portrait, name, level, rank, the promotion line and the XP bar */}
+          <section aria-label="Your level" style={{ flex: 'none', position: 'relative', borderRadius: 16, overflow: 'hidden', border: `1.5px solid ${t.color}99`, background: `radial-gradient(ellipse at 18% 30%, ${t.color}3d, #0a0014 74%)`, padding: '11px 12px 10px', boxShadow: `0 0 30px -12px ${t.color}` }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
               {/* The art is about 2:3 and the secret tiers carry a title along the
                   bottom edge, so the box follows the image instead of cropping it. */}
               {/* `rusty` (POWER switch, from Profile): the RUSTY look on the portrait only. */}
-              <div style={{ position: rusty ? 'relative' : undefined, width: 120, minHeight: 176, margin: '0 auto', borderRadius: 14, overflow: 'hidden', border: `2px solid ${t.color}`, background: '#0a0014', boxShadow: `0 0 34px -2px ${t.color}b3, 0 0 70px -10px ${t.color}80` }}>
+              <div style={{ position: rusty ? 'relative' : undefined, flexShrink: 0, width: 76, minHeight: 111, borderRadius: 11, overflow: 'hidden', border: `2px solid ${t.color}`, background: '#0a0014', boxShadow: `0 0 22px -2px ${t.color}b3` }}>
                 <RustyPortraitImage src={tierImage(t.id, avSex)} rusty={rusty} loading="eager" imgStyle={{ display: 'block', width: '100%', height: 'auto' }}/>
               </div>
-              <div style={{ font: `900 14px ${ORB}`, color: '#fff', letterSpacing: '0.05em', marginTop: 12, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{displayName}</div>
-              <h1 ref={headingRef} tabIndex={-1} style={{ margin: '2px 0 0', outline: 'none', font: `900 38px ${ORB}`, color: GOLD, letterSpacing: '0.02em', lineHeight: 1.1, textShadow: '0 0 24px rgba(253,224,71,0.55), 0 0 50px rgba(168,85,247,0.4)' }}>{story.headline}</h1>
-              <div style={{ display: 'inline-block', marginTop: 6, font: `800 10px ${ORB}`, color: t.color, letterSpacing: '0.1em', border: `1px solid ${t.color}99`, background: `${t.color}1a`, borderRadius: 99, padding: '4px 12px' }}>{story.tierLabel}{t.secret ? ' ★' : ''}</div>
-              <div style={{ height: 8, borderRadius: 99, background: 'rgba(255,255,255,0.08)', overflow: 'hidden', marginTop: 14 }}>
-                <div style={{ width: `${story.xpInfo.pct}%`, height: '100%', background: 'linear-gradient(90deg,#b06aff,#fde047)' }}/>
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div style={{ font: `900 12px ${ORB}`, color: '#fff', letterSpacing: '0.05em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{displayName}</div>
+                <h1 ref={headingRef} tabIndex={-1} style={{ margin: '1px 0 0', outline: 'none', font: `900 28px ${ORB}`, color: GOLD, letterSpacing: '0.02em', lineHeight: 1.1, whiteSpace: 'nowrap', textShadow: '0 0 20px rgba(253,224,71,0.5), 0 0 40px rgba(168,85,247,0.35)' }}>{story.headline}</h1>
+                <div style={{ display: 'inline-block', maxWidth: '100%', boxSizing: 'border-box', marginTop: 5, font: `800 9px ${ORB}`, color: t.color, letterSpacing: '0.1em', border: `1px solid ${t.color}99`, background: `${t.color}1a`, borderRadius: 99, padding: '4px 10px', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{story.tierLabel}{t.secret ? ' ★' : ''}</div>
+                {/* The promotion: the tier's own line for this level. */}
+                <p style={{ margin: '6px 0 0', display: 'flex', gap: 6, alignItems: 'flex-start', font: `700 12px/1.3 ${RAJ}`, color: '#fff7c2' }}>
+                  <span aria-hidden="true" style={{ flexShrink: 0, width: 15, height: 15, marginTop: 1, borderRadius: '50%', display: 'inline-flex', alignItems: 'center', justifyContent: 'center', font: `900 8px ${ORB}`, color: '#0a0014', background: `linear-gradient(135deg,${GOLD},#f59e0b)`, boxShadow: '0 0 8px rgba(253,224,71,0.45)' }}>★</span>
+                  <span>{story.promo}</span>
+                </p>
               </div>
-              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginTop: 5 }}>
-                <span style={{ font: `600 11px ${RAJ}`, color: '#9a90b8' }}>{story.xpInfo.intoLabel}</span>
-                <span style={{ font: `800 10px ${ORB}`, color: GOLD, letterSpacing: '0.04em' }}>{story.xpInfo.barLabel}</span>
-              </div>
-            </section>
+            </div>
+            <div style={{ height: 7, borderRadius: 99, background: 'rgba(255,255,255,0.08)', overflow: 'hidden', marginTop: 10 }}>
+              <div style={{ width: `${story.xpInfo.pct}%`, height: '100%', background: 'linear-gradient(90deg,#b06aff,#fde047)' }}/>
+            </div>
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'baseline', gap: 8, marginTop: 4 }}>
+              <span style={{ font: `600 11px ${RAJ}`, color: '#9a90b8' }}>{story.xpInfo.intoLabel}</span>
+              <span style={{ font: `800 9.5px ${ORB}`, color: GOLD, letterSpacing: '0.04em' }}>{story.xpInfo.barLabel}</span>
+            </div>
+          </section>
 
-            {/* The ladder */}
-            <Card label="THE LADDER">
-              <Ladder nodes={story.ladder}/>
-              <div style={{ font: `600 11px ${RAJ}`, color: '#9a90b8', marginTop: 10, textAlign: 'center' }}>{story.ladderNote}</div>
-            </Card>
-
-            {/* What this exact level means */}
-            <Card label={story.levelTitle} accent={`${t.color}66`}>
-              <p style={{ margin: 0, font: `600 14px/1.4 ${RAJ}`, color: '#f5e9ff' }}>
-                <span style={{ color: '#c4a4d8' }}>{story.levelLineParts[0]}</span>{' '}
-                <span style={{ fontWeight: 700 }}>{story.levelLineParts[1]}</span>
-              </p>
-            </Card>
-
-            {/* What the level does: Quick Mission and Combo Coach at this athlete's
-                level, and the next cutoff. The proof that the higher the level,
-                the harder the workouts. */}
-            <Card label={at.title} accent={`${t.color}66`}>
-              {at.rows.map((r, i) => <LevelRow key={r.key} row={r} first={i === 0}/>)}
-              <p style={{ margin: '10px 0 0', font: `600 11px/1.4 ${RAJ}`, color: '#9a90b8', textWrap: 'balance' }}>{at.note}</p>
-              <div data-at-level="next" style={{ marginTop: 10, paddingTop: 10, borderTop: '1px solid rgba(253,224,71,0.3)' }}>
-                <div style={{ font: `800 9px ${ORB}`, color: GOLD, letterSpacing: '0.16em', marginBottom: 4 }}>{at.nextTitle}</div>
-                <p style={{ margin: 0, font: `700 14px/1.4 ${RAJ}`, color: '#fff7c2', textWrap: 'balance' }}>{at.next.line}</p>
-              </div>
-            </Card>
-
-            {/* What the athlete has really done */}
-            <Card label={story.doneTitle}>
-              <p style={{ margin: 0, font: `700 14px/1.4 ${RAJ}`, color: '#f5e9ff' }}>{story.recap}</p>
-              {story.facts.length > 0 && (
-                <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 7, marginTop: 10 }}>
-                  {story.facts.map((f) => <Fact key={f.key} label={f.label} value={f.value}/>)}
-                </div>
-              )}
-              {story.split.length > 0 && (
-                <div style={{ marginTop: 12 }}>
-                  <div role="img" aria-label={story.split.map((x) => `${x.label} ${x.count}`).join(', ')} style={{ display: 'flex', height: 9, borderRadius: 99, overflow: 'hidden', gap: 2, background: 'rgba(255,255,255,0.05)' }}>
-                    {story.split.map((x) => <div key={x.key} style={{ flex: x.count, minWidth: 4, background: x.color }}/>)}
-                  </div>
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: 7 }}>
-                    {story.split.map((x) => (
-                      <span key={x.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, font: `700 11px ${RAJ}`, color: '#c4a4d8' }}>
-                        <span style={{ width: 8, height: 8, borderRadius: '50%', background: x.color }}/>{x.label} {x.count}
-                      </span>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </Card>
-
-            {/* The promotion */}
-            <section aria-label="Your promotion" style={{ display: 'flex', alignItems: 'center', gap: 12, borderRadius: 14, padding: '13px 14px', border: '1.5px solid rgba(253,224,71,0.55)', background: 'linear-gradient(90deg,rgba(253,224,71,0.16),rgba(176,106,255,0.08))', boxShadow: '0 0 18px -6px rgba(253,224,71,0.6)' }}>
-              <span aria-hidden="true" style={{ flexShrink: 0, width: 34, height: 34, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', font: `900 17px ${ORB}`, color: '#0a0014', background: `linear-gradient(135deg,${GOLD},#f59e0b)`, boxShadow: '0 0 14px rgba(253,224,71,0.5)' }}>★</span>
-              <p style={{ margin: 0, font: `700 15px/1.35 ${RAJ}`, color: '#fff7c2' }}>{story.promo}</p>
-            </section>
-
-            {/* What is next */}
-            <Card label={story.nextTitle}>
-              <div style={{ font: `900 19px ${ORB}`, color: GOLD, letterSpacing: '0.02em' }}>{nx.xpLine}</div>
-              <div style={{ font: `600 13px/1.4 ${RAJ}`, color: '#f5e9ff', marginTop: 5 }}>{nx.paceLine}</div>
-              <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, font: `600 13px/1.4 ${RAJ}`, color: '#c4a4d8', marginTop: 6 }}>
-                {nx.nextTier && <span aria-hidden="true" style={{ flexShrink: 0, width: 9, height: 9, borderRadius: '50%', marginTop: 5, background: nx.nextTier.color, boxShadow: `0 0 8px ${nx.nextTier.color}` }}/>}
-                <span>{nx.tierLine}</span>
-              </div>
-            </Card>
-
-            {/* Nothing is lost: the editor is one quiet tap away. */}
-            <button type="button" onClick={onChangeAvatar} style={{ alignSelf: 'center', minHeight: 40, padding: '0 18px', borderRadius: 11, cursor: 'pointer', background: 'transparent', border: '1px dashed rgba(168,85,247,0.4)', font: `800 10px ${ORB}`, color: '#c9a6ff', letterSpacing: '0.08em' }}>
-              ⚔️ CHANGE AVATAR
-            </button>
+          {/* The stat tiles, two by two */}
+          <div style={{ flex: 'none', display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 7 }}>
+            {tiles.map((x) => <Tile key={x.key} tile={x} onOpen={(tl) => { setTab(tl.tab); setJump(tl.jump); }}/>)}
           </div>
-        </div>
-        <ScrollCue scrollRef={scrollRef} watch={story.tier?.label} itemSelector={null}/>
+
+          {/* The tabs: one panel at a time */}
+          <div role="tablist" aria-label="About your level" onKeyDown={onTabKey} style={{ flex: 'none', display: 'flex', gap: 6 }}>
+            {TABS.map((x) => {
+              const on = x.key === tab;
+              return (
+                <button key={x.key} ref={(el) => { tabRefs.current[x.key] = el; }} type="button" role="tab" id={tabId(x.key)} aria-selected={on} aria-controls={panelId(x.key)} tabIndex={on ? 0 : -1}
+                  onClick={() => pick(x.key)} style={{
+                    flex: 1, minWidth: 0, minHeight: 44, padding: '0 4px', borderRadius: 10, cursor: 'pointer',
+                    border: on ? `1.5px solid ${GOLD}` : '1px solid rgba(168,85,247,0.3)',
+                    background: on ? 'rgba(253,224,71,0.1)' : 'rgba(12,2,24,0.82)',
+                    boxShadow: on ? '0 0 12px -4px rgba(253,224,71,0.6)' : 'none',
+                    font: `800 9px/1.2 ${ORB}`, letterSpacing: '0.06em', color: on ? GOLD : '#9a90b8',
+                  }}>{x.label}</button>
+              );
+            })}
+          </div>
+
+          {/* The panel box: takes the room that is left and scrolls inside. */}
+          <div style={{ position: 'relative', flex: '1 1 auto', minHeight: 132, display: 'flex', flexDirection: 'column', borderRadius: 14, border: `1px solid ${t.color}55`, background: 'rgba(8,2,18,0.82)', overflow: 'hidden' }}>
+            <div ref={panelRef} className="no-scrollbar" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', padding: '12px 14px 14px' }}>
+
+              {/* AT YOUR LEVEL: Quick Mission and Combo Coach at this athlete's
+                  level (the proof that the higher the level, the harder the
+                  workouts), then what this exact level means. */}
+              <div role="tabpanel" id={panelId('at')} aria-labelledby={tabId('at')} hidden={off('at')}>
+                <section aria-label={at.title}>
+                  <h2 style={SR_ONLY}>{at.title}</h2>
+                  {at.rows.map((r, i) => <LevelRow key={r.key} row={r} first={i === 0}/>)}
+                  <p style={{ margin: '8px 0 0', font: `600 11px/1.4 ${RAJ}`, color: '#9a90b8', textWrap: 'balance' }}>{at.note}</p>
+                </section>
+                <Part label={story.levelTitle} jump="means" color={t.color}>
+                  <p style={{ margin: 0, font: `600 14px/1.4 ${RAJ}`, color: '#f5e9ff' }}>
+                    <span style={{ color: '#c4a4d8' }}>{story.levelLineParts[0]}</span>{' '}
+                    <span style={{ fontWeight: 700 }}>{story.levelLineParts[1]}</span>
+                  </p>
+                </Part>
+              </div>
+
+              {/* NEXT UNLOCK: the next workout cutoff, the next level and tier,
+                  and the whole ladder. */}
+              <div role="tabpanel" id={panelId('next')} aria-labelledby={tabId('next')} hidden={off('next')}>
+                <section aria-label={at.nextTitle} data-at-level="next">
+                  <h2 style={SR_ONLY}>{at.nextTitle}</h2>
+                  <p style={{ margin: 0, font: `700 14px/1.4 ${RAJ}`, color: '#fff7c2', textWrap: 'balance' }}>{at.next.line}</p>
+                </section>
+                <Part label={story.nextTitle} jump="next" color={GOLD}>
+                  <div style={{ font: `900 16px ${ORB}`, color: GOLD, letterSpacing: '0.02em' }}>{nx.xpLine}</div>
+                  <div style={{ font: `600 13px/1.4 ${RAJ}`, color: '#f5e9ff', marginTop: 4 }}>{nx.paceLine}</div>
+                  <div style={{ display: 'flex', alignItems: 'flex-start', gap: 8, font: `600 13px/1.4 ${RAJ}`, color: '#c4a4d8', marginTop: 4 }}>
+                    {nx.nextTier && <span aria-hidden="true" style={{ flexShrink: 0, width: 9, height: 9, borderRadius: '50%', marginTop: 5, background: nx.nextTier.color, boxShadow: `0 0 8px ${nx.nextTier.color}` }}/>}
+                    <span>{nx.tierLine}</span>
+                  </div>
+                </Part>
+                <Part label="THE LADDER" jump="ladder">
+                  <Ladder nodes={story.ladder}/>
+                  <div style={{ font: `600 11px ${RAJ}`, color: '#9a90b8', marginTop: 10, textAlign: 'center' }}>{story.ladderNote}</div>
+                </Part>
+              </div>
+
+              {/* WHAT YOU'VE DONE: what the athlete has really done. */}
+              <div role="tabpanel" id={panelId('done')} aria-labelledby={tabId('done')} hidden={off('done')}>
+                <Part label={story.doneTitle} first>
+                  <p style={{ margin: 0, font: `700 14px/1.4 ${RAJ}`, color: '#f5e9ff' }}>{story.recap}</p>
+                  {story.facts.length > 0 && (
+                    <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 7, marginTop: 10 }}>
+                      {story.facts.map((f) => <Fact key={f.key} label={f.label} value={f.value}/>)}
+                    </div>
+                  )}
+                  {story.split.length > 0 && (
+                    <div style={{ marginTop: 12 }}>
+                      <div role="img" aria-label={story.split.map((x) => `${x.label} ${x.count}`).join(', ')} style={{ display: 'flex', height: 9, borderRadius: 99, overflow: 'hidden', gap: 2, background: 'rgba(255,255,255,0.05)' }}>
+                        {story.split.map((x) => <div key={x.key} style={{ flex: x.count, minWidth: 4, background: x.color }}/>)}
+                      </div>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginTop: 7 }}>
+                        {story.split.map((x) => (
+                          <span key={x.key} style={{ display: 'inline-flex', alignItems: 'center', gap: 5, font: `700 11px ${RAJ}`, color: '#c4a4d8' }}>
+                            <span style={{ width: 8, height: 8, borderRadius: '50%', background: x.color }}/>{x.label} {x.count}
+                          </span>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                </Part>
+              </div>
+            </div>
+            <ScrollCue scrollRef={panelRef} watch={`${tab}|${story.tier?.label}`} itemSelector={null}/>
+          </div>
+
+          {/* Nothing is lost: the editor is one quiet tap away, always in view. */}
+          <button type="button" onClick={onChangeAvatar} style={{ flex: 'none', alignSelf: 'center', minHeight: 44, padding: '0 20px', borderRadius: 11, cursor: 'pointer', background: 'transparent', border: '1px dashed rgba(168,85,247,0.45)', font: `800 10px ${ORB}`, color: '#c9a6ff', letterSpacing: '0.08em' }}>
+            ⚔️ CHANGE AVATAR
+          </button>
         </div>
       </div>
     </PhoneFrame>
