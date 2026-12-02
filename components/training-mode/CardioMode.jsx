@@ -807,7 +807,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
     const speed = on ? speedHint(curMode, effortTier) : speedHint(canon[0], canon[1]);
     return {
       t, on,
-      hint: isMachineAct ? speed : `${RUN_WORD[t]} · ${speed}`,
+      hint: isMachineAct ? speed : `${RUN_WORD[t]} · ${t === 'hard' ? speed.replace(' ', '+ ') : speed}`,
       pick: () => { if (on) return; setEffortMode(canon[0]); setEffortTier(canon[1]); },
     };
   });
@@ -879,7 +879,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   // The banner takes the page's free height, so the selection below it reads
   // as one block anchored to the bottom, with no hole in it or above it.
   const banner = (
-    <div className="cm-banner" style={{ position: 'relative', flex: '1 1 76px', minHeight: 60, borderRadius: 10, overflow: 'hidden', background: '#07060C', border: '1px solid rgba(176,140,255,0.6)', boxShadow: '0 0 18px rgba(157,108,255,0.35)' }}>
+    <div className="cm-banner" style={{ position: 'relative', flex: '1 1 76px', minHeight: 60, maxHeight: 250, borderRadius: 10, overflow: 'hidden', background: '#07060C', border: '1px solid rgba(176,140,255,0.6)', boxShadow: '0 0 18px rgba(157,108,255,0.35)' }}>
       <SafeImage src="/static/revamp/cardio-banner.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '70% 30%' }}/>
       <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(8,6,16,0.92) 0%, rgba(8,6,16,0.7) 45%, rgba(8,6,16,0) 75%)' }}/>
       <div style={{ position: 'absolute', left: 14, right: 10, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center', gap: 5 }}>
