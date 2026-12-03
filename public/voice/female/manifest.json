@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 34,
+ "version": 35,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -24937,8 +24937,12 @@
   "round 5 of 5": {
    "file": "round_5_of_5.mp3",
    "ms": 1560
+  },
+  "easy roadwork, bike, jog, or walk": {
+   "file": "easy_roadwork_bike_jog_or_walk__s.mp3",
+   "ms": 3216
   }
  },
- "count": 6234,
- "builtAt": "2026-12-03T02:56:54.403Z"
+ "count": 6235,
+ "builtAt": "2026-12-03T15:07:50.913Z"
 }

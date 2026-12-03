@@ -857,7 +857,7 @@
       "tier": "T2",
       "prescription": [
         {
-          "name": "Easy roadwork, bike, or walk-jog",
+          "name": "Easy roadwork: bike, jog, or walk.",
           "category": "conditioning",
           "sets": 1,
           "duration_sec": 480,

@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 35,
+ "version": 36,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -4818,7 +4818,7 @@
    "file": "anti_rotation_core.mp3",
    "ms": 1416
   },
-  "any number \u201cto the body\u201d is the same punch downstairs": {
+  "any number “to the body” is the same punch downstairs": {
    "file": "any_number_to_the_body_is_the_same_punch_downstairs.mp3",
    "ms": 3552
   },
@@ -5518,7 +5518,7 @@
    "file": "dips_or_bench_dips.mp3",
    "ms": 2424
   },
-  "dips stop when your elbows reach 90\u00b0": {
+  "dips stop when your elbows reach 90°": {
    "file": "dips_stop_when_your_elbows_reach_90.mp3",
    "ms": 3216
   },
@@ -10934,7 +10934,7 @@
    "file": "done_at_the_number.mp3",
    "ms": 864
   },
-  "don\u2019t decide": {
+  "don’t decide": {
    "file": "don_t_decide.mp3",
    "ms": 2064
   },
@@ -15706,15 +15706,15 @@
    "file": "you_answer.mp3",
    "ms": 624
   },
-  "\u00b0 jump squats": {
+  "° jump squats": {
    "file": "jump_squats_2.mp3",
    "ms": 864
   },
-  "\u00b0 tuck jumps": {
+  "° tuck jumps": {
    "file": "tuck_jumps_2.mp3",
    "ms": 840
   },
-  "\u00bc mile run": {
+  "¼ mile run": {
    "file": "mile_run_2.mp3",
    "ms": 1152
   },
@@ -25021,8 +25021,12 @@
   "round 5 of 5": {
    "file": "round_5_of_5.mp3",
    "ms": 1368
+  },
+  "easy roadwork, bike, jog, or walk": {
+   "file": "easy_roadwork_bike_jog_or_walk__s.mp3",
+   "ms": 2928
   }
  },
- "count": 6255,
- "builtAt": "2026-12-03T02:56:58.468Z"
+ "count": 6256,
+ "builtAt": "2026-12-03T15:07:50.987Z"
 }
