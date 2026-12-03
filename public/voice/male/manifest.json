@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 34,
+ "version": 35,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -60,7 +60,7 @@
   },
   "14": {
    "file": "14.mp3",
-   "ms": 1632
+   "ms": 1128
   },
   "15": {
    "file": "15.mp3",
@@ -3548,7 +3548,7 @@
   },
   "rounds": {
    "file": "rounds.mp3",
-   "ms": 1776
+   "ms": 768
   },
   "run it back": {
    "file": "run_it_back.mp3",
@@ -4818,7 +4818,7 @@
    "file": "anti_rotation_core.mp3",
    "ms": 1416
   },
-  "any number “to the body” is the same punch downstairs": {
+  "any number \u201cto the body\u201d is the same punch downstairs": {
    "file": "any_number_to_the_body_is_the_same_punch_downstairs.mp3",
    "ms": 3552
   },
@@ -5518,7 +5518,7 @@
    "file": "dips_or_bench_dips.mp3",
    "ms": 2424
   },
-  "dips stop when your elbows reach 90°": {
+  "dips stop when your elbows reach 90\u00b0": {
    "file": "dips_stop_when_your_elbows_reach_90.mp3",
    "ms": 3216
   },
@@ -10934,7 +10934,7 @@
    "file": "done_at_the_number.mp3",
    "ms": 864
   },
-  "don’t decide": {
+  "don\u2019t decide": {
    "file": "don_t_decide.mp3",
    "ms": 2064
   },
@@ -15706,15 +15706,15 @@
    "file": "you_answer.mp3",
    "ms": 624
   },
-  "° jump squats": {
+  "\u00b0 jump squats": {
    "file": "jump_squats_2.mp3",
    "ms": 864
   },
-  "° tuck jumps": {
+  "\u00b0 tuck jumps": {
    "file": "tuck_jumps_2.mp3",
    "ms": 840
   },
-  "¼ mile run": {
+  "\u00bc mile run": {
    "file": "mile_run_2.mp3",
    "ms": 1152
   },
@@ -24736,7 +24736,7 @@
   },
   "set 1 of 3": {
    "file": "set_1_of_3.mp3",
-   "ms": 1032
+   "ms": 1200
   },
   "set 2 of 3": {
    "file": "set_2_of_3.mp3",
