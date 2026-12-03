@@ -27,10 +27,10 @@ const range = (lo, hi, step = 1) => { const out = []; for (let v = lo; v <= hi +
 // (A generated Quick Mission does NOT deal from the library: it has its own
 // pools, swept further down.)
 export const libraryNameLines = (n) => [
-  `${n}. Set 1 of 3. 10 reps. On my count.`,
+  `${n}. Set 1 of 3. 10 reps, on my count.`,
   `${n}. Set 1 of 3. 10 reps. 2 minutes to complete, with 60 seconds rest. Get into position.`,
   `${n}. Set 1 of 3. 30 seconds. Get into position.`,
-  `${n}. Round 1 of 3. 10 reps. On my count.`,
+  `${n}. Round 1 of 3. 10 reps, on my count.`,
   `${n} complete.`,
   `Straight into ${n}. No rest.`,
   `Skipping to ${n}.`,

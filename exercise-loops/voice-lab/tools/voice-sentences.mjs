@@ -2,7 +2,7 @@
 // voice-sentences.mjs: voice-names.mjs for whole sentences (the natural-voice pilot): one take per sentence per voice, cut with plain.mjs
 // (--sentence when the key is a sentence key, i.e. has ', '), judged by the HANDOFF acceptance numbers, and re-asked only for the takes that fail.
 // names.json rows may carry `voices: ['male']` to record one voice only. Differences from voice-names.mjs: file names follow clipFileFor
-// (sentence keys end in __s.mp3); a sentence take may hold pauses up to 0.32 s; otherVoiceMs must be 0; the first and last 10 ms of the cut
+// (sentence keys end in __s.mp3, closing keys in __end.mp3); a sentence take may hold pauses up to 0.32 s; otherVoiceMs must be 0; the first and last 10 ms of the cut
 // file must be silent (peak under -40 dBFS); length 60 to 170 ms a letter.
 // (Original header follows.)
 // voice-names.mjs: record plain exercise names in both coach voices, take by take, and keep only the takes that pass the bank's numbers.
@@ -37,7 +37,11 @@ const flag = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : n
 const rdj = (f, d) => (fs.existsSync(f) ? JSON.parse(fs.readFileSync(f, 'utf8')) : d); const rdl = (f) => (fs.existsSync(f) ? fs.readFileSync(f, 'utf8').split('\n').filter(Boolean).map((l) => JSON.parse(l)) : []);
 const names = rdj(path.join(work, 'names.json'), []); const wants = (n, v) => !n.voices || n.voices.includes(v); const textOf = new Map(names.map((n) => [n.key, n.text]));
 const SOFT = argv.includes('--soft'); const VOICES = ['female', 'male']; const FEMALE_REF = 'ace2fa4f-5c6a-4739-9bc0-c91497d6f409'; const MALE_ID = 'f1e8226e-2248-4d5f-b43c-0a79e9949dbf';
-const MEDIAN = { female: 99.7, male: 96 }; const slug = (key) => `${key.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '') || 'x'}${isSentence(key) ? '__s' : ''}.mp3`; const letters = (key) => key.replace(/[^a-z0-9]/g, '').length;
+// Run with `node --import ./scripts/extensionless-loader-register.mjs` (clipFileFor lives in the app's ESM). A row of names.json may carry
+// `spoken` (the words as said, "set two of four") so the ms-per-letter check counts spoken letters, not the digits of a key like "set 2 of 4".
+const { clipFileFor } = await import(path.join(repo, 'components/training-mode/data/voicePhrases.js'));
+const spokenOf = new Map(names.map((n) => [n.key, n.spoken]));
+const MEDIAN = { female: 99.7, male: 96 }; const slug = (key) => clipFileFor(key); const letters = (key) => (spokenOf.get(key) || key).toLowerCase().replace(/[^a-z0-9]/g, '').length;
 const counts = (s) => Object.fromEntries(String(s || '').split(',').filter(Boolean).map((p) => p.split('=')).map(([v, n]) => [v, +n]));
 const reqsF = path.join(work, 'reqs.jsonl'), urlsF = path.join(work, 'urls.jsonl'), cutF = path.join(work, 'cut.jsonl'), dropF = path.join(work, 'dropped.jsonl');
 const append = (f, rows) => fs.appendFileSync(f, rows.map((r) => `${JSON.stringify(r)}\n`).join(''));
@@ -49,7 +53,8 @@ const judge = (voice, key, m) => {
   // a sentence take: one pause per comma is the sentence's own breath (plain.mjs --sentence cuts any over 0.32 s down to 0.30 s,
   // so the installed clip keeps the bank's 0.15 to 0.30 s); more pauses than commas, or one of 0.7 s or more, is a break in the take
   if (isSentence(key) ? (m.longestPause >= 0.7 || (m.longestPause >= 0.32 && m.pauses > (key.match(/,/g) || []).length)) : m.longestPause >= 0.2) why.push(`pause ${m.longestPause}s`); if (Math.abs(m.lufs + 16) > 0.5) why.push(`lufs ${m.lufs}`);
-  if (perLetter < 60) why.push(`too short (${perLetter.toFixed(0)} ms/letter)`); if (perLetter > 170) why.push(`too slow (${perLetter.toFixed(0)} ms/letter)`);
+  if (letters(key) <= 6) { if (m.ms > 1100) why.push(`too slow (${m.ms} ms for a short word)`); if (m.ms < 250) why.push(`too short (${m.ms} ms)`); } // a word of six letters or fewer: ms per letter means nothing
+  else { if (perLetter < 60) why.push(`too short (${perLetter.toFixed(0)} ms/letter)`); if (perLetter > 170) why.push(`too slow (${perLetter.toFixed(0)} ms/letter)`); }
   return { pass: !why.length, why, perLetter };
 };
 const state = () => {
