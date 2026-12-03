@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 37,
+ "version": 38,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -12,7 +12,7 @@
   },
   "2": {
    "file": "2.mp3",
-   "ms": 480
+   "ms": 507
   },
   "3": {
    "file": "3.mp3",
@@ -120,7 +120,7 @@
   },
   "29": {
    "file": "29.mp3",
-   "ms": 840
+   "ms": 1157
   },
   "30": {
    "file": "30.mp3",
@@ -132,7 +132,7 @@
   },
   "32": {
    "file": "32.mp3",
-   "ms": 792
+   "ms": 817
   },
   "33": {
    "file": "33.mp3",
@@ -180,7 +180,7 @@
   },
   "44": {
    "file": "44.mp3",
-   "ms": 1056
+   "ms": 1087
   },
   "45": {
    "file": "45.mp3",
@@ -188,7 +188,7 @@
   },
   "46": {
    "file": "46.mp3",
-   "ms": 1056
+   "ms": 967
   },
   "47": {
    "file": "47.mp3",
@@ -236,7 +236,7 @@
   },
   "58": {
    "file": "58.mp3",
-   "ms": 840
+   "ms": 1017
   },
   "59": {
    "file": "59.mp3",
@@ -284,7 +284,7 @@
   },
   "70": {
    "file": "70.mp3",
-   "ms": 744
+   "ms": 757
   },
   "71": {
    "file": "71.mp3",
@@ -324,7 +324,7 @@
   },
   "80": {
    "file": "80.mp3",
-   "ms": 552
+   "ms": 589
   },
   "81": {
    "file": "81.mp3",
@@ -484,7 +484,7 @@
   },
   "5000": {
    "file": "5000.mp3",
-   "ms": 936
+   "ms": 917
   },
   "6000": {
    "file": "6000.mp3",
@@ -500,7 +500,7 @@
   },
   "9000": {
    "file": "9000.mp3",
-   "ms": 1056
+   "ms": 1087
   },
   "body cross": {
    "file": "body_cross.mp3",
@@ -616,7 +616,7 @@
   },
   "mma": {
    "file": "mma.mp3",
-   "ms": 936
+   "ms": 767
   },
   "muay thai": {
    "file": "muay_thai.mp3",
@@ -3388,7 +3388,7 @@
   },
   "round": {
    "file": "round.mp3",
-   "ms": 696
+   "ms": 607
   },
   "second cadence": {
    "file": "second_cadence.mp3",
@@ -4592,7 +4592,7 @@
   },
   "1-2": {
    "file": "1_2.mp3",
-   "ms": 888
+   "ms": 747
   },
   "10 back": {
    "file": "10_back.mp3",
@@ -12448,7 +12448,7 @@
   },
   "light bag mma": {
    "file": "light_bag_mma.mp3",
-   "ms": 2136
+   "ms": 1807
   },
   "light bag thai": {
    "file": "light_bag_thai.mp3",
@@ -13352,7 +13352,7 @@
   },
   "pike shoulder taps": {
    "file": "pike_shoulder_taps.mp3",
-   "ms": 2016
+   "ms": 1227
   },
   "pistol squats": {
    "file": "pistol_squats.mp3",
@@ -13632,7 +13632,7 @@
   },
   "pushup pike mix": {
    "file": "pushup_pike_mix.mp3",
-   "ms": 1968
+   "ms": 1307
   },
   "pushups and plank": {
    "file": "pushups_and_plank.mp3",
@@ -13640,7 +13640,7 @@
   },
   "quality gate on": {
    "file": "quality_gate_on.mp3",
-   "ms": 1632
+   "ms": 1207
   },
   "quality is the gate": {
    "file": "quality_is_the_gate.mp3",
@@ -13728,7 +13728,7 @@
   },
   "read the phantom": {
    "file": "read_the_phantom.mp3",
-   "ms": 1920
+   "ms": 1317
   },
   "rear body kick": {
    "file": "rear_body_kick.mp3",
@@ -13752,7 +13752,7 @@
   },
   "rear knee basics": {
    "file": "rear_knee_basics.mp3",
-   "ms": 1752
+   "ms": 1357
   },
   "rear low kick": {
    "file": "rear_low_kick.mp3",
@@ -13812,7 +13812,7 @@
   },
   "recovery walk": {
    "file": "recovery_walk.mp3",
-   "ms": 1392
+   "ms": 1067
   },
   "reflex tennis ball drill": {
    "file": "reflex_tennis_ball_drill.mp3",
@@ -13916,7 +13916,7 @@
   },
   "reset root": {
    "file": "reset_root.mp3",
-   "ms": 1536
+   "ms": 857
   },
   "reset the guard": {
    "file": "reset_the_guard.mp3",
@@ -14004,7 +14004,7 @@
   },
   "roll from squat": {
    "file": "roll_from_squat.mp3",
-   "ms": 1872
+   "ms": 1287
   },
   "roll under": {
    "file": "roll_under.mp3",
@@ -14012,7 +14012,7 @@
   },
   "roll under return": {
    "file": "roll_under_return.mp3",
-   "ms": 1824
+   "ms": 1837
   },
   "rookie calls": {
    "file": "rookie_calls.mp3",
@@ -14024,7 +14024,7 @@
   },
   "rope climbs": {
    "file": "rope_climbs.mp3",
-   "ms": 1512
+   "ms": 967
   },
   "rope line": {
    "file": "rope_line.mp3",
@@ -14052,7 +14052,7 @@
   },
   "roundhouse by": {
    "file": "roundhouse_by.mp3",
-   "ms": 1704
+   "ms": 1237
   },
   "roundhouse kicks each side": {
    "file": "roundhouse_kicks_each_side.mp3",
@@ -14156,7 +14156,7 @@
   },
   "seconds bear crawl": {
    "file": "seconds_bear_crawl.mp3",
-   "ms": 1920
+   "ms": 1637
   },
   "seconds dead hang": {
    "file": "seconds_dead_hang.mp3",
@@ -14176,7 +14176,7 @@
   },
   "seconds hollow hold": {
    "file": "seconds_hollow_hold.mp3",
-   "ms": 1944
+   "ms": 1767
   },
   "seconds is your super": {
    "file": "seconds_is_your_super.mp3",
@@ -14204,7 +14204,7 @@
   },
   "see everything coming": {
    "file": "see_everything_coming.mp3",
-   "ms": 2400
+   "ms": 1217
   },
   "see you at the bell": {
    "file": "see_you_at_the_bell.mp3",
@@ -14288,7 +14288,7 @@
   },
   "shield up": {
    "file": "shield_up.mp3",
-   "ms": 1104
+   "ms": 807
   },
   "shield wall": {
    "file": "shield_wall.mp3",
@@ -14416,7 +14416,7 @@
   },
   "sit up punches": {
    "file": "sit_up_punches.mp3",
-   "ms": 1512
+   "ms": 1117
   },
   "sit up punches between rounds": {
    "file": "sit_up_punches_between_rounds.mp3",
@@ -14432,7 +14432,7 @@
   },
   "skater hops": {
    "file": "skater_hops.mp3",
-   "ms": 1464
+   "ms": 1027
   },
   "slam ball or burpees": {
    "file": "slam_ball_or_burpees.mp3",
@@ -14548,7 +14548,7 @@
   },
   "solve him": {
    "file": "solve_him.mp3",
-   "ms": 1392
+   "ms": 887
   },
   "spam strike": {
    "file": "spam_strike.mp3",
@@ -14580,7 +14580,7 @@
   },
   "speed round light": {
    "file": "speed_round_light.mp3",
-   "ms": 1848
+   "ms": 1137
   },
   "spinning attacks": {
    "file": "spinning_attacks.mp3",
@@ -14616,7 +14616,7 @@
   },
   "sprawl to counter": {
    "file": "sprawl_to_counter.mp3",
-   "ms": 2160
+   "ms": 1417
   },
   "spring back to your feet": {
    "file": "spring_back_to_your_feet.mp3",
@@ -14736,7 +14736,7 @@
   },
   "steady kick output": {
    "file": "steady_kick_output.mp3",
-   "ms": 1872
+   "ms": 1512
   },
   "steady output": {
    "file": "steady_output.mp3",
@@ -14760,7 +14760,7 @@
   },
   "step off left": {
    "file": "step_off_left.mp3",
-   "ms": 1872
+   "ms": 1257
   },
   "step off mid combination": {
    "file": "step_off_mid_combination.mp3",
@@ -14784,7 +14784,7 @@
   },
   "step through swing": {
    "file": "step_through_swing.mp3",
-   "ms": 2016
+   "ms": 1477
   },
   "step ups each leg": {
    "file": "step_ups_each_leg.mp3",
@@ -14824,7 +14824,7 @@
   },
   "straight blast": {
    "file": "straight_blast.mp3",
-   "ms": 1488
+   "ms": 1117
   },
   "straight chain punches": {
    "file": "straight_chain_punches.mp3",
@@ -14908,7 +14908,7 @@
   },
   "strike reset guard": {
    "file": "strike_reset_guard.mp3",
-   "ms": 2160
+   "ms": 1797
   },
   "strike the tire": {
    "file": "strike_the_tire.mp3",
@@ -15016,7 +15016,7 @@
   },
   "swing to brace": {
    "file": "swing_to_brace.mp3",
-   "ms": 1800
+   "ms": 1407
   },
   "swing to overhead brace": {
    "file": "swing_to_overhead_brace.mp3",
@@ -15136,7 +15136,7 @@
   },
   "teep & push": {
    "file": "teep_push.mp3",
-   "ms": 1320
+   "ms": 969
   },
   "teep and balance": {
    "file": "teep_and_balance.mp3",
@@ -15144,7 +15144,7 @@
   },
   "teep and move": {
    "file": "teep_and_move.mp3",
-   "ms": 1440
+   "ms": 769
   },
   "teep and push": {
    "file": "teep_and_push.mp3",
@@ -15160,7 +15160,7 @@
   },
   "teep for range": {
    "file": "teep_for_range.mp3",
-   "ms": 1776
+   "ms": 857
   },
   "teep kick counter control": {
    "file": "teep_kick_counter_control.mp3",
@@ -15184,7 +15184,7 @@
   },
   "teep to kick": {
    "file": "teep_to_kick.mp3",
-   "ms": 1656
+   "ms": 897
   },
   "teep to push them back": {
    "file": "teep_to_push_them_back.mp3",
@@ -15404,7 +15404,7 @@
   },
   "then full rest": {
    "file": "then_full_rest.mp3",
-   "ms": 1872
+   "ms": 1317
   },
   "then get off the line": {
    "file": "then_get_off_the_line.mp3",
@@ -15424,7 +15424,7 @@
   },
   "then power": {
    "file": "then_power.mp3",
-   "ms": 1272
+   "ms": 817
   },
   "then punch": {
    "file": "then_punch.mp3",
@@ -15440,7 +15440,7 @@
   },
   "then release": {
    "file": "then_release.mp3",
-   "ms": 1536
+   "ms": 897
   },
   "then reset": {
    "file": "then_reset.mp3",
@@ -15452,7 +15452,7 @@
   },
   "then return": {
    "file": "then_return.mp3",
-   "ms": 1440
+   "ms": 967
   },
   "then return the kick": {
    "file": "then_return_the_kick.mp3",
@@ -15652,7 +15652,7 @@
   },
   "walking lunges": {
    "file": "walking_lunges.mp3",
-   "ms": 1704
+   "ms": 1327
   },
   "wall ball throws or": {
    "file": "wall_ball_throws_or.mp3",
@@ -15736,7 +15736,7 @@
   },
   "then": {
    "file": "then.mp3",
-   "ms": 552
+   "ms": 527
   },
   "cardio mode": {
    "file": "cardio_mode.mp3",
@@ -16276,7 +16276,7 @@
   },
   "focus mitt flurries": {
    "file": "focus_mitt_flurries.mp3",
-   "ms": 2112
+   "ms": 1427
   },
   "landmine": {
    "file": "landmine.mp3",
@@ -16756,7 +16756,7 @@
   },
   "break their rhythm": {
    "file": "break_their_rhythm.mp3",
-   "ms": 2112
+   "ms": 1157
   },
   "don't stop working": {
    "file": "don_t_stop_working.mp3",
@@ -24944,5 +24944,5 @@
   }
  },
  "count": 6235,
- "builtAt": "2026-12-03T20:21:29.639Z"
+ "builtAt": "2026-12-03T21:56:11.743Z"
 }
