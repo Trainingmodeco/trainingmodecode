@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 33,
+ "version": 34,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -12,7 +12,7 @@
   },
   "2": {
    "file": "2.mp3",
-   "ms": 936
+   "ms": 480
   },
   "3": {
    "file": "3.mp3",
@@ -120,7 +120,7 @@
   },
   "29": {
    "file": "29.mp3",
-   "ms": 1368
+   "ms": 840
   },
   "30": {
    "file": "30.mp3",
@@ -132,7 +132,7 @@
   },
   "32": {
    "file": "32.mp3",
-   "ms": 1512
+   "ms": 792
   },
   "33": {
    "file": "33.mp3",
@@ -180,7 +180,7 @@
   },
   "44": {
    "file": "44.mp3",
-   "ms": 1560
+   "ms": 1056
   },
   "45": {
    "file": "45.mp3",
@@ -188,7 +188,7 @@
   },
   "46": {
    "file": "46.mp3",
-   "ms": 1752
+   "ms": 1056
   },
   "47": {
    "file": "47.mp3",
@@ -236,7 +236,7 @@
   },
   "58": {
    "file": "58.mp3",
-   "ms": 1392
+   "ms": 840
   },
   "59": {
    "file": "59.mp3",
@@ -244,7 +244,7 @@
   },
   "60": {
    "file": "60.mp3",
-   "ms": 744
+   "ms": 648
   },
   "61": {
    "file": "61.mp3",
@@ -284,7 +284,7 @@
   },
   "70": {
    "file": "70.mp3",
-   "ms": 1320
+   "ms": 744
   },
   "71": {
    "file": "71.mp3",
@@ -324,7 +324,7 @@
   },
   "80": {
    "file": "80.mp3",
-   "ms": 1056
+   "ms": 552
   },
   "81": {
    "file": "81.mp3",
@@ -484,7 +484,7 @@
   },
   "5000": {
    "file": "5000.mp3",
-   "ms": 1584
+   "ms": 936
   },
   "6000": {
    "file": "6000.mp3",
@@ -500,7 +500,7 @@
   },
   "9000": {
    "file": "9000.mp3",
-   "ms": 1656
+   "ms": 1056
   },
   "body cross": {
    "file": "body_cross.mp3",
@@ -616,7 +616,7 @@
   },
   "mma": {
    "file": "mma.mp3",
-   "ms": 1224
+   "ms": 936
   },
   "muay thai": {
    "file": "muay_thai.mp3",
@@ -3388,7 +3388,7 @@
   },
   "round": {
    "file": "round.mp3",
-   "ms": 1272
+   "ms": 696
   },
   "second cadence": {
    "file": "second_cadence.mp3",
@@ -4592,7 +4592,7 @@
   },
   "1-2": {
    "file": "1_2.mp3",
-   "ms": 1176
+   "ms": 888
   },
   "10 back": {
    "file": "10_back.mp3",
@@ -9576,7 +9576,7 @@
   },
   "straight into": {
    "file": "straight_into.mp3",
-   "ms": 1464
+   "ms": 888
   },
   "straight into the next move": {
    "file": "straight_into_the_next_move.mp3",
@@ -15736,7 +15736,7 @@
   },
   "then": {
    "file": "then.mp3",
-   "ms": 984
+   "ms": 552
   },
   "cardio mode": {
    "file": "cardio_mode.mp3",
@@ -24645,8 +24645,300 @@
   "box jump push up burpees": {
    "file": "box_jump_push_up_burpees.mp3",
    "ms": 1680
+  },
+  "set 1 of 2": {
+   "file": "set_1_of_2.mp3",
+   "ms": 1080
+  },
+  "set 2 of 2": {
+   "file": "set_2_of_2.mp3",
+   "ms": 1128
+  },
+  "set 1 of 3": {
+   "file": "set_1_of_3.mp3",
+   "ms": 1248
+  },
+  "set 2 of 3": {
+   "file": "set_2_of_3.mp3",
+   "ms": 1416
+  },
+  "set 3 of 3": {
+   "file": "set_3_of_3.mp3",
+   "ms": 1368
+  },
+  "set 1 of 4": {
+   "file": "set_1_of_4.mp3",
+   "ms": 1176
+  },
+  "set 2 of 4": {
+   "file": "set_2_of_4.mp3",
+   "ms": 1656
+  },
+  "set 3 of 4": {
+   "file": "set_3_of_4.mp3",
+   "ms": 1512
+  },
+  "set 4 of 4": {
+   "file": "set_4_of_4.mp3",
+   "ms": 1464
+  },
+  "set 1 of 5": {
+   "file": "set_1_of_5.mp3",
+   "ms": 1056
+  },
+  "set 2 of 5": {
+   "file": "set_2_of_5.mp3",
+   "ms": 1584
+  },
+  "set 3 of 5": {
+   "file": "set_3_of_5.mp3",
+   "ms": 1536
+  },
+  "set 4 of 5": {
+   "file": "set_4_of_5.mp3",
+   "ms": 1416
+  },
+  "set 5 of 5": {
+   "file": "set_5_of_5.mp3",
+   "ms": 1488
+  },
+  "set 1 of 6": {
+   "file": "set_1_of_6.mp3",
+   "ms": 1536
+  },
+  "set 2 of 6": {
+   "file": "set_2_of_6.mp3",
+   "ms": 1608
+  },
+  "set 3 of 6": {
+   "file": "set_3_of_6.mp3",
+   "ms": 1512
+  },
+  "set 4 of 6": {
+   "file": "set_4_of_6.mp3",
+   "ms": 1320
+  },
+  "set 5 of 6": {
+   "file": "set_5_of_6.mp3",
+   "ms": 1656
+  },
+  "set 6 of 6": {
+   "file": "set_6_of_6.mp3",
+   "ms": 1584
+  },
+  "5 reps, on my count": {
+   "file": "5_reps_on_my_count__s.mp3",
+   "ms": 1992
+  },
+  "6 reps, on my count": {
+   "file": "6_reps_on_my_count__s.mp3",
+   "ms": 1752
+  },
+  "7 reps, on my count": {
+   "file": "7_reps_on_my_count__s.mp3",
+   "ms": 1848
+  },
+  "8 reps, on my count": {
+   "file": "8_reps_on_my_count__s.mp3",
+   "ms": 1608
+  },
+  "9 reps, on my count": {
+   "file": "9_reps_on_my_count__s.mp3",
+   "ms": 1800
+  },
+  "10 reps, on my count": {
+   "file": "10_reps_on_my_count__s.mp3",
+   "ms": 1776
+  },
+  "11 reps, on my count": {
+   "file": "11_reps_on_my_count__s.mp3",
+   "ms": 2424
+  },
+  "12 reps, on my count": {
+   "file": "12_reps_on_my_count__s.mp3",
+   "ms": 1896
+  },
+  "13 reps, on my count": {
+   "file": "13_reps_on_my_count__s.mp3",
+   "ms": 2016
+  },
+  "14 reps, on my count": {
+   "file": "14_reps_on_my_count__s.mp3",
+   "ms": 2784
+  },
+  "15 reps, on my count": {
+   "file": "15_reps_on_my_count__s.mp3",
+   "ms": 2184
+  },
+  "16 reps, on my count": {
+   "file": "16_reps_on_my_count__s.mp3",
+   "ms": 1824
+  },
+  "17 reps, on my count": {
+   "file": "17_reps_on_my_count__s.mp3",
+   "ms": 2184
+  },
+  "18 reps, on my count": {
+   "file": "18_reps_on_my_count__s.mp3",
+   "ms": 2040
+  },
+  "19 reps, on my count": {
+   "file": "19_reps_on_my_count__s.mp3",
+   "ms": 2112
+  },
+  "20 reps, on my count": {
+   "file": "20_reps_on_my_count__s.mp3",
+   "ms": 1968
+  },
+  "21 reps, on my count": {
+   "file": "21_reps_on_my_count__s.mp3",
+   "ms": 1872
+  },
+  "22 reps, on my count": {
+   "file": "22_reps_on_my_count__s.mp3",
+   "ms": 2112
+  },
+  "23 reps, on my count": {
+   "file": "23_reps_on_my_count__s.mp3",
+   "ms": 2136
+  },
+  "24 reps, on my count": {
+   "file": "24_reps_on_my_count__s.mp3",
+   "ms": 1992
+  },
+  "25 reps, on my count": {
+   "file": "25_reps_on_my_count__s.mp3",
+   "ms": 2040
+  },
+  "26 reps, on my count": {
+   "file": "26_reps_on_my_count__s.mp3",
+   "ms": 2184
+  },
+  "27 reps, on my count": {
+   "file": "27_reps_on_my_count__s.mp3",
+   "ms": 2400
+  },
+  "28 reps, on my count": {
+   "file": "28_reps_on_my_count__s.mp3",
+   "ms": 2136
+  },
+  "29 reps, on my count": {
+   "file": "29_reps_on_my_count__s.mp3",
+   "ms": 2184
+  },
+  "30 reps, on my count": {
+   "file": "30_reps_on_my_count__s.mp3",
+   "ms": 1800
+  },
+  "40 reps, on my count": {
+   "file": "40_reps_on_my_count__s.mp3",
+   "ms": 2160
+  },
+  "50 reps, on my count": {
+   "file": "50_reps_on_my_count__s.mp3",
+   "ms": 1800
+  },
+  "60 seconds.": {
+   "file": "60_seconds__end.mp3",
+   "ms": 1440
+  },
+  "65 seconds.": {
+   "file": "65_seconds__end.mp3",
+   "ms": 1632
+  },
+  "70 seconds.": {
+   "file": "70_seconds__end.mp3",
+   "ms": 1464
+  },
+  "75 seconds.": {
+   "file": "75_seconds__end.mp3",
+   "ms": 1728
+  },
+  "80 seconds.": {
+   "file": "80_seconds__end.mp3",
+   "ms": 1128
+  },
+  "85 seconds.": {
+   "file": "85_seconds__end.mp3",
+   "ms": 1368
+  },
+  "90 seconds.": {
+   "file": "90_seconds__end.mp3",
+   "ms": 1224
+  },
+  "95 seconds.": {
+   "file": "95_seconds__end.mp3",
+   "ms": 1464
+  },
+  "100 seconds.": {
+   "file": "100_seconds__end.mp3",
+   "ms": 1512
+  },
+  "105 seconds.": {
+   "file": "105_seconds__end.mp3",
+   "ms": 1704
+  },
+  "110 seconds.": {
+   "file": "110_seconds__end.mp3",
+   "ms": 2016
+  },
+  "115 seconds.": {
+   "file": "115_seconds__end.mp3",
+   "ms": 1944
+  },
+  "round 1 of 2": {
+   "file": "round_1_of_2.mp3",
+   "ms": 1632
+  },
+  "round 2 of 2": {
+   "file": "round_2_of_2.mp3",
+   "ms": 1176
+  },
+  "round 1 of 3": {
+   "file": "round_1_of_3.mp3",
+   "ms": 1536
+  },
+  "round 2 of 3": {
+   "file": "round_2_of_3.mp3",
+   "ms": 1512
+  },
+  "round 3 of 3": {
+   "file": "round_3_of_3.mp3",
+   "ms": 1656
+  },
+  "round 1 of 4": {
+   "file": "round_1_of_4.mp3",
+   "ms": 1344
+  },
+  "round 2 of 4": {
+   "file": "round_2_of_4.mp3",
+   "ms": 1536
+  },
+  "round 3 of 4": {
+   "file": "round_3_of_4.mp3",
+   "ms": 1536
+  },
+  "round 4 of 4": {
+   "file": "round_4_of_4.mp3",
+   "ms": 1536
+  },
+  "round 1 of 5": {
+   "file": "round_1_of_5.mp3",
+   "ms": 1704
+  },
+  "round 2 of 5": {
+   "file": "round_2_of_5.mp3",
+   "ms": 1440
+  },
+  "round 4 of 5": {
+   "file": "round_4_of_5.mp3",
+   "ms": 1536
+  },
+  "round 5 of 5": {
+   "file": "round_5_of_5.mp3",
+   "ms": 1560
   }
  },
- "count": 6161,
- "builtAt": "2026-11-10T02:26:20.583Z"
+ "count": 6234,
+ "builtAt": "2026-12-03T02:56:54.403Z"
 }

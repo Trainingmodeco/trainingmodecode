@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 33,
+ "version": 34,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -72,7 +72,7 @@
   },
   "17": {
    "file": "17.mp3",
-   "ms": 1944
+   "ms": 1152
   },
   "18": {
    "file": "18.mp3",
@@ -236,7 +236,7 @@
   },
   "58": {
    "file": "58.mp3",
-   "ms": 2376
+   "ms": 768
   },
   "59": {
    "file": "59.mp3",
@@ -252,7 +252,7 @@
   },
   "62": {
    "file": "62.mp3",
-   "ms": 2400
+   "ms": 1008
   },
   "63": {
    "file": "63.mp3",
@@ -260,7 +260,7 @@
   },
   "64": {
    "file": "64.mp3",
-   "ms": 2112
+   "ms": 960
   },
   "65": {
    "file": "65.mp3",
@@ -316,7 +316,7 @@
   },
   "78": {
    "file": "78.mp3",
-   "ms": 1824
+   "ms": 936
   },
   "79": {
    "file": "79.mp3",
@@ -344,7 +344,7 @@
   },
   "85": {
    "file": "85.mp3",
-   "ms": 1992
+   "ms": 984
   },
   "86": {
    "file": "86.mp3",
@@ -376,7 +376,7 @@
   },
   "93": {
    "file": "93.mp3",
-   "ms": 2304
+   "ms": 936
   },
   "94": {
    "file": "94.mp3",
@@ -3396,7 +3396,7 @@
   },
   "reset": {
    "file": "reset.mp3",
-   "ms": 1128
+   "ms": 816
   },
   "reset between strikes": {
    "file": "reset_between_strikes.mp3",
@@ -3860,7 +3860,7 @@
   },
   "speedster": {
    "file": "speedster.mp3",
-   "ms": 1824
+   "ms": 720
   },
   "spinning back elbow": {
    "file": "spinning_back_elbow.mp3",
@@ -4080,7 +4080,7 @@
   },
   "still": {
    "file": "still.mp3",
-   "ms": 1776
+   "ms": 624
   },
   "still going": {
    "file": "still_going.mp3",
@@ -8812,7 +8812,7 @@
   },
   "superman": {
    "file": "superman.mp3",
-   "ms": 1896
+   "ms": 768
   },
   "superman holds": {
    "file": "superman_holds.mp3",
@@ -9268,7 +9268,7 @@
   },
   "uppercuts": {
    "file": "uppercuts.mp3",
-   "ms": 1896
+   "ms": 1128
   },
   "use in clinch range": {
    "file": "use_in_clinch_range.mp3",
@@ -9576,7 +9576,7 @@
   },
   "straight into": {
    "file": "straight_into.mp3",
-   "ms": 912
+   "ms": 1056
   },
   "straight into the next move": {
    "file": "straight_into_the_next_move.mp3",
@@ -24725,8 +24725,304 @@
   "wide grip bench press": {
    "file": "wide_grip_bench_press.mp3",
    "ms": 1704
+  },
+  "set 1 of 2": {
+   "file": "set_1_of_2.mp3",
+   "ms": 1344
+  },
+  "set 2 of 2": {
+   "file": "set_2_of_2.mp3",
+   "ms": 1176
+  },
+  "set 1 of 3": {
+   "file": "set_1_of_3.mp3",
+   "ms": 1032
+  },
+  "set 2 of 3": {
+   "file": "set_2_of_3.mp3",
+   "ms": 1224
+  },
+  "set 3 of 3": {
+   "file": "set_3_of_3.mp3",
+   "ms": 1368
+  },
+  "set 1 of 4": {
+   "file": "set_1_of_4.mp3",
+   "ms": 1176
+  },
+  "set 2 of 4": {
+   "file": "set_2_of_4.mp3",
+   "ms": 1296
+  },
+  "set 3 of 4": {
+   "file": "set_3_of_4.mp3",
+   "ms": 1608
+  },
+  "set 4 of 4": {
+   "file": "set_4_of_4.mp3",
+   "ms": 1176
+  },
+  "set 1 of 5": {
+   "file": "set_1_of_5.mp3",
+   "ms": 1704
+  },
+  "set 2 of 5": {
+   "file": "set_2_of_5.mp3",
+   "ms": 1512
+  },
+  "set 3 of 5": {
+   "file": "set_3_of_5.mp3",
+   "ms": 1512
+  },
+  "set 4 of 5": {
+   "file": "set_4_of_5.mp3",
+   "ms": 1248
+  },
+  "set 5 of 5": {
+   "file": "set_5_of_5.mp3",
+   "ms": 1368
+  },
+  "set 1 of 6": {
+   "file": "set_1_of_6.mp3",
+   "ms": 1416
+  },
+  "set 2 of 6": {
+   "file": "set_2_of_6.mp3",
+   "ms": 1536
+  },
+  "set 3 of 6": {
+   "file": "set_3_of_6.mp3",
+   "ms": 1728
+  },
+  "set 4 of 6": {
+   "file": "set_4_of_6.mp3",
+   "ms": 1584
+  },
+  "set 5 of 6": {
+   "file": "set_5_of_6.mp3",
+   "ms": 1296
+  },
+  "set 6 of 6": {
+   "file": "set_6_of_6.mp3",
+   "ms": 1416
+  },
+  "5 reps, on my count": {
+   "file": "5_reps_on_my_count__s.mp3",
+   "ms": 1824
+  },
+  "6 reps, on my count": {
+   "file": "6_reps_on_my_count__s.mp3",
+   "ms": 1800
+  },
+  "7 reps, on my count": {
+   "file": "7_reps_on_my_count__s.mp3",
+   "ms": 1920
+  },
+  "8 reps, on my count": {
+   "file": "8_reps_on_my_count__s.mp3",
+   "ms": 1824
+  },
+  "9 reps, on my count": {
+   "file": "9_reps_on_my_count__s.mp3",
+   "ms": 2064
+  },
+  "10 reps, on my count": {
+   "file": "10_reps_on_my_count__s.mp3",
+   "ms": 1680
+  },
+  "11 reps, on my count": {
+   "file": "11_reps_on_my_count__s.mp3",
+   "ms": 2112
+  },
+  "12 reps, on my count": {
+   "file": "12_reps_on_my_count__s.mp3",
+   "ms": 1944
+  },
+  "13 reps, on my count": {
+   "file": "13_reps_on_my_count__s.mp3",
+   "ms": 1896
+  },
+  "14 reps, on my count": {
+   "file": "14_reps_on_my_count__s.mp3",
+   "ms": 1944
+  },
+  "15 reps, on my count": {
+   "file": "15_reps_on_my_count__s.mp3",
+   "ms": 2232
+  },
+  "16 reps, on my count": {
+   "file": "16_reps_on_my_count__s.mp3",
+   "ms": 1944
+  },
+  "17 reps, on my count": {
+   "file": "17_reps_on_my_count__s.mp3",
+   "ms": 2472
+  },
+  "18 reps, on my count": {
+   "file": "18_reps_on_my_count__s.mp3",
+   "ms": 2208
+  },
+  "19 reps, on my count": {
+   "file": "19_reps_on_my_count__s.mp3",
+   "ms": 1800
+  },
+  "20 reps, on my count": {
+   "file": "20_reps_on_my_count__s.mp3",
+   "ms": 2016
+  },
+  "21 reps, on my count": {
+   "file": "21_reps_on_my_count__s.mp3",
+   "ms": 1944
+  },
+  "22 reps, on my count": {
+   "file": "22_reps_on_my_count__s.mp3",
+   "ms": 2472
+  },
+  "23 reps, on my count": {
+   "file": "23_reps_on_my_count__s.mp3",
+   "ms": 2088
+  },
+  "24 reps, on my count": {
+   "file": "24_reps_on_my_count__s.mp3",
+   "ms": 2112
+  },
+  "25 reps, on my count": {
+   "file": "25_reps_on_my_count__s.mp3",
+   "ms": 2064
+  },
+  "26 reps, on my count": {
+   "file": "26_reps_on_my_count__s.mp3",
+   "ms": 2376
+  },
+  "27 reps, on my count": {
+   "file": "27_reps_on_my_count__s.mp3",
+   "ms": 2424
+  },
+  "28 reps, on my count": {
+   "file": "28_reps_on_my_count__s.mp3",
+   "ms": 2304
+  },
+  "29 reps, on my count": {
+   "file": "29_reps_on_my_count__s.mp3",
+   "ms": 2616
+  },
+  "30 reps, on my count": {
+   "file": "30_reps_on_my_count__s.mp3",
+   "ms": 2208
+  },
+  "40 reps, on my count": {
+   "file": "40_reps_on_my_count__s.mp3",
+   "ms": 2088
+  },
+  "50 reps, on my count": {
+   "file": "50_reps_on_my_count__s.mp3",
+   "ms": 2232
+  },
+  "60 seconds.": {
+   "file": "60_seconds__end.mp3",
+   "ms": 1080
+  },
+  "65 seconds.": {
+   "file": "65_seconds__end.mp3",
+   "ms": 1584
+  },
+  "70 seconds.": {
+   "file": "70_seconds__end.mp3",
+   "ms": 1152
+  },
+  "75 seconds.": {
+   "file": "75_seconds__end.mp3",
+   "ms": 1776
+  },
+  "80 seconds.": {
+   "file": "80_seconds__end.mp3",
+   "ms": 1176
+  },
+  "85 seconds.": {
+   "file": "85_seconds__end.mp3",
+   "ms": 1440
+  },
+  "90 seconds.": {
+   "file": "90_seconds__end.mp3",
+   "ms": 1344
+  },
+  "95 seconds.": {
+   "file": "95_seconds__end.mp3",
+   "ms": 1200
+  },
+  "100 seconds.": {
+   "file": "100_seconds__end.mp3",
+   "ms": 1512
+  },
+  "105 seconds.": {
+   "file": "105_seconds__end.mp3",
+   "ms": 1584
+  },
+  "110 seconds.": {
+   "file": "110_seconds__end.mp3",
+   "ms": 1680
+  },
+  "115 seconds.": {
+   "file": "115_seconds__end.mp3",
+   "ms": 1824
+  },
+  "round 1 of 2": {
+   "file": "round_1_of_2.mp3",
+   "ms": 1224
+  },
+  "round 2 of 2": {
+   "file": "round_2_of_2.mp3",
+   "ms": 1224
+  },
+  "round 1 of 3": {
+   "file": "round_1_of_3.mp3",
+   "ms": 1272
+  },
+  "round 2 of 3": {
+   "file": "round_2_of_3.mp3",
+   "ms": 1272
+  },
+  "round 3 of 3": {
+   "file": "round_3_of_3.mp3",
+   "ms": 1536
+  },
+  "round 1 of 4": {
+   "file": "round_1_of_4.mp3",
+   "ms": 1536
+  },
+  "round 2 of 4": {
+   "file": "round_2_of_4.mp3",
+   "ms": 1512
+  },
+  "round 3 of 4": {
+   "file": "round_3_of_4.mp3",
+   "ms": 1080
+  },
+  "round 4 of 4": {
+   "file": "round_4_of_4.mp3",
+   "ms": 1368
+  },
+  "round 1 of 5": {
+   "file": "round_1_of_5.mp3",
+   "ms": 1584
+  },
+  "round 2 of 5": {
+   "file": "round_2_of_5.mp3",
+   "ms": 1752
+  },
+  "round 3 of 5": {
+   "file": "round_3_of_5.mp3",
+   "ms": 1632
+  },
+  "round 4 of 5": {
+   "file": "round_4_of_5.mp3",
+   "ms": 1464
+  },
+  "round 5 of 5": {
+   "file": "round_5_of_5.mp3",
+   "ms": 1368
   }
  },
- "count": 6181,
- "builtAt": "2026-11-10T04:15:52.553Z"
+ "count": 6255,
+ "builtAt": "2026-12-03T02:56:58.468Z"
 }
