@@ -4,7 +4,8 @@
 // Uses <voice>-pack.json (the clips picked on 2026-12-03) so the sample is the same one the test was planned with; each clip is
 // followed by 0.35 s of silence. Paths are relative to the repo root, so it runs the same on Windows, macOS or Linux (needs ffmpeg).
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
-const here = path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1'));
+import { fileURLToPath } from 'node:url';
+const here = path.dirname(fileURLToPath(import.meta.url));
 const repo = path.resolve(here, '..', '..', '..');
 for (const v of ['female', 'male']) {
   const pick = JSON.parse(fs.readFileSync(path.join(here, `${v}-pack.json`), 'utf8'));
