@@ -39,7 +39,7 @@ const names = rdj(path.join(work, 'names.json'), []); const wants = (n, v) => !n
 const SOFT = argv.includes('--soft'); const VOICES = ['female', 'male']; const FEMALE_REF = 'ace2fa4f-5c6a-4739-9bc0-c91497d6f409'; const MALE_ID = 'f1e8226e-2248-4d5f-b43c-0a79e9949dbf';
 // Run with `node --import ./scripts/extensionless-loader-register.mjs` (clipFileFor lives in the app's ESM). A row of names.json may carry
 // `spoken` (the words as said, "set two of four") so the ms-per-letter check counts spoken letters, not the digits of a key like "set 2 of 4".
-const { clipFileFor } = await import(path.join(repo, 'components/training-mode/data/voicePhrases.js'));
+const { clipFileFor } = await import((await import('node:url')).pathToFileURL(path.join(repo, 'components/training-mode/data/voicePhrases.js')).href);
 const spokenOf = new Map(names.map((n) => [n.key, n.spoken]));
 const MEDIAN = { female: 99.7, male: 96 }; const slug = (key) => clipFileFor(key); const letters = (key) => (spokenOf.get(key) || key).toLowerCase().replace(/[^a-z0-9]/g, '').length;
 const counts = (s) => Object.fromEntries(String(s || '').split(',').filter(Boolean).map((p) => p.split('=')).map(([v, n]) => [v, +n]));

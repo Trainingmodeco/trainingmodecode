@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 37,
+ "version": 38,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -2460,7 +2460,7 @@
   },
   "kick then move": {
    "file": "kick_then_move.mp3",
-   "ms": 1407
+   "ms": 1147
   },
   "kick to exit": {
    "file": "kick_to_exit.mp3",
@@ -5056,7 +5056,7 @@
   },
   "burnout push ups": {
    "file": "burnout_push_ups.mp3",
-   "ms": 2328
+   "ms": 1229
   },
   "burpee to pull up": {
    "file": "burpee_to_pull_up.mp3",
@@ -5168,7 +5168,7 @@
   },
   "clean and jerks": {
    "file": "clean_and_jerks.mp3",
-   "ms": 1917
+   "ms": 1077
   },
   "clean and press": {
    "file": "clean_and_press.mp3",
@@ -7568,7 +7568,7 @@
   },
   "practice 10 sprawls": {
    "file": "practice_10_sprawls.mp3",
-   "ms": 2424
+   "ms": 1532
   },
   "practice 10 steps forward": {
    "file": "practice_10_steps_forward.mp3",
@@ -10716,7 +10716,7 @@
   },
   "cuban cross turn": {
    "file": "cuban_cross_turn.mp3",
-   "ms": 1992
+   "ms": 1417
   },
   "cut": {
    "file": "cut.mp3",
@@ -11504,7 +11504,7 @@
   },
   "footwork wave": {
    "file": "footwork_wave.mp3",
-   "ms": 1752
+   "ms": 1187
   },
   "for time": {
    "file": "for_time.mp3",
@@ -12252,7 +12252,7 @@
   },
   "km run walk": {
    "file": "km_run_walk.mp3",
-   "ms": 1824
+   "ms": 1207
   },
   "knee and elbow": {
    "file": "knee_and_elbow.mp3",
@@ -13452,7 +13452,7 @@
   },
   "power jab cross": {
    "file": "power_jab_cross.mp3",
-   "ms": 2712
+   "ms": 1369
   },
   "power round": {
    "file": "power_round.mp3",
@@ -25028,5 +25028,5 @@
   }
  },
  "count": 6256,
- "builtAt": "2026-12-03T15:07:50.987Z"
+ "builtAt": "2026-12-03T20:21:30.456Z"
 }
