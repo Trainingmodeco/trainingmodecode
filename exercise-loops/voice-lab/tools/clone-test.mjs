@@ -6,14 +6,15 @@
 //        [--voice-id <id>]   reuse a voice already cloned (skips the upload)
 //   Writes <out>/<id>-<voice>-<tag>.mp3 (44.1 kHz, set to -16 LUFS like the bank) and <out>/<voice>-clone.json ({voice_id, chars, lines}).
 //
-// The API key is never in this file: the environment's network secret for api.elevenlabs.io is added by the proxy, so the header below is
-// a placeholder. Cost is by characters, printed per line. Needs the owner's confirmation that they have the right to clone both voices.
+// The API key is never in this file: it comes from ELEVENLABS_API_KEY, or in a cloud session from the environment's network secret for
+// api.elevenlabs.io, which the proxy adds in place of the placeholder. Cost is by characters, printed per line. Needs the owner's confirmation that they have the right to clone both voices.
 import fs from 'node:fs'; import path from 'node:path'; import { execFileSync } from 'node:child_process';
 const argv = process.argv.slice(2); const flag = (n, d = null) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : d; };
 const voice = flag('--voice'); const sample = flag('--sample'); const linesF = flag('--lines'); const out = flag('--out'); const model = flag('--model', 'eleven_multilingual_v2'); const tag = flag('--tag', 'C');
 if (!voice || !linesF || !out || (!sample && !flag('--voice-id'))) { process.stderr.write('usage: clone-test.mjs --voice female|male --sample <mp3> --lines <json> --out <dir> [--model m] [--voice-id id] [--tag C]\n'); process.exit(1); }
 fs.mkdirSync(out, { recursive: true });
-const HOST = 'https://api.elevenlabs.io'; const KEY = ['-H', 'xi-api-key: placeholder'];
+// On a laptop, set ELEVENLABS_API_KEY in the shell (never in a file); in a cloud session the proxy adds the key and the placeholder is replaced.
+const HOST = 'https://api.elevenlabs.io'; const KEY = ['-H', `xi-api-key: ${process.env.ELEVENLABS_API_KEY || 'placeholder'}`];
 const curl = (args) => execFileSync('curl', ['-sS', '--fail-with-body', '--max-time', '120', ...KEY, ...args], { maxBuffer: 1e8 });
 let voiceId = flag('--voice-id');
 if (!voiceId) {
