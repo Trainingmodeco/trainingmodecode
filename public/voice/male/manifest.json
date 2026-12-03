@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 39,
+ "version": 40,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -25025,8 +25025,116 @@
   "easy roadwork, bike, jog, or walk": {
    "file": "easy_roadwork_bike_jog_or_walk__s.mp3",
    "ms": 2928
+  },
+  "defense first, return fire": {
+   "file": "defense_first_return_fire__s.mp3",
+   "ms": 2007
+  },
+  "boxing conditioning": {
+   "file": "boxing_conditioning.mp3",
+   "ms": 1387
+  },
+  "kickboxing or muay thai conditioning": {
+   "file": "kickboxing_or_muay_thai_conditioning.mp3",
+   "ms": 2729
+  },
+  "mma conditioning": {
+   "file": "mma_conditioning.mp3",
+   "ms": 1529
+  },
+  "up next, push up variation": {
+   "file": "up_next_push_up_variation__s.mp3",
+   "ms": 2389
+  },
+  "up next, shadowbox rounds": {
+   "file": "up_next_shadowbox_rounds__s.mp3",
+   "ms": 2489
+  },
+  "up next, shadowboxing with light dumbbells": {
+   "file": "up_next_shadowboxing_with_light_dumbbells__s.mp3",
+   "ms": 3259
+  },
+  "up next, speed bag work": {
+   "file": "up_next_speed_bag_work__s.mp3",
+   "ms": 2409
+  },
+  "up next, plyometric push up to punch": {
+   "file": "up_next_plyometric_push_up_to_punch__s.mp3",
+   "ms": 2749
+  },
+  "up next, heavy bag power punch intervals": {
+   "file": "up_next_heavy_bag_power_punch_intervals__s.mp3",
+   "ms": 3099
+  },
+  "up next, short combo + burpee": {
+   "file": "up_next_short_combo_burpee__s.mp3",
+   "ms": 2469
+  },
+  "up next, speed straights": {
+   "file": "up_next_speed_straights__s.mp3",
+   "ms": 1749
+  },
+  "up next, sprints": {
+   "file": "up_next_sprints__s.mp3",
+   "ms": 1719
+  },
+  "up next, russian twist": {
+   "file": "up_next_russian_twist__s.mp3",
+   "ms": 1809
+  },
+  "up next, burpee to shadowbox combo": {
+   "file": "up_next_burpee_to_shadowbox_combo__s.mp3",
+   "ms": 3039
+  },
+  "up next, speed combos": {
+   "file": "up_next_speed_combos__s.mp3",
+   "ms": 2069
+  },
+  "up next, jumping bulgarian lunge": {
+   "file": "up_next_jumping_bulgarian_lunge__s.mp3",
+   "ms": 2909
+  },
+  "up next, bodyweight dips": {
+   "file": "up_next_bodyweight_dips__s.mp3",
+   "ms": 2069
+  },
+  "up next, body saw planks": {
+   "file": "up_next_body_saw_planks__s.mp3",
+   "ms": 2049
+  },
+  "up next, shadowbox + burpee": {
+   "file": "up_next_shadowbox_burpee__s.mp3",
+   "ms": 2639
+  },
+  "up next, focus mitt flurries": {
+   "file": "up_next_focus_mitt_flurries__s.mp3",
+   "ms": 2379
+  },
+  "up next, jump rope double unders": {
+   "file": "up_next_jump_rope_double_unders__s.mp3",
+   "ms": 2419
+  },
+  "up next, shadowbox, hands only": {
+   "file": "up_next_shadowbox_hands_only__s.mp3",
+   "ms": 3459
+  },
+  "up next, agility ladder drills": {
+   "file": "up_next_agility_ladder_drills__s.mp3",
+   "ms": 2589
+  },
+  "up next, rope ducking": {
+   "file": "up_next_rope_ducking__s.mp3",
+   "ms": 1849
+  },
+  "up next, skater jumps": {
+   "file": "up_next_skater_jumps__s.mp3",
+   "ms": 2169
+  },
+  "up next, t drill sprints": {
+   "file": "up_next_t_drill_sprints__s.mp3",
+   "ms": 1829
   }
  },
- "count": 6256,
- "builtAt": "2026-12-03T21:56:22.515Z"
+ "count": 6283,
+ "builtAt": "2026-12-03T23:20:04.369Z"
 }
