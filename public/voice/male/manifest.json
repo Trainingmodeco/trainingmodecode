@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 43,
+ "version": 44,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -25573,8 +25573,108 @@
   "next, cooldown shoulder mobility": {
    "file": "next_cooldown_shoulder_mobility__s.mp3",
    "ms": 2379
+  },
+  "next, med ball rotational throw": {
+   "file": "next_med_ball_rotational_throw__s.mp3",
+   "ms": 2449
+  },
+  "next, med ball scoop or overhead slam": {
+   "file": "next_med_ball_scoop_or_overhead_slam__s.mp3",
+   "ms": 3049
+  },
+  "next, low box or tuck jumps": {
+   "file": "next_low_box_or_tuck_jumps__s.mp3",
+   "ms": 2659
+  },
+  "next, shadowbox rounds between sprints": {
+   "file": "next_shadowbox_rounds_between_sprints__s.mp3",
+   "ms": 3109
+  },
+  "next, light aerobic jog block": {
+   "file": "next_light_aerobic_jog_block__s.mp3",
+   "ms": 2257
+  },
+  "next, core finisher": {
+   "file": "next_core_finisher__s.mp3",
+   "ms": 1689
+  },
+  "next, heavy ish squat or step up": {
+   "file": "next_heavy_ish_squat_or_step_up__s.mp3",
+   "ms": 2799
+  },
+  "next, loaded or hard push": {
+   "file": "next_loaded_or_hard_push__s.mp3",
+   "ms": 2389
+  },
+  "next, hip hinge to target": {
+   "file": "next_hip_hinge_to_target__s.mp3",
+   "ms": 2049
+  },
+  "next, easy full body movement flow": {
+   "file": "next_easy_full_body_movement_flow__s.mp3",
+   "ms": 2709
+  },
+  "next, shoulder + rotator cuff care": {
+   "file": "next_shoulder_rotator_cuff_care__s.mp3",
+   "ms": 2779
+  },
+  "next, wrist or forearm mobility": {
+   "file": "next_wrist_or_forearm_mobility__s.mp3",
+   "ms": 2459
+  },
+  "next, hip or ankle mobility": {
+   "file": "next_hip_or_ankle_mobility__s.mp3",
+   "ms": 2349
+  },
+  "next, down regulation breathing + stretch": {
+   "file": "next_down_regulation_breathing_stretch__s.mp3",
+   "ms": 3199
+  },
+  "next, hollow body hold": {
+   "file": "next_hollow_body_hold__s.mp3",
+   "ms": 2079
+  },
+  "next, medicine ball slams or bodyweight throws": {
+   "file": "next_medicine_ball_slams_or_bodyweight_throws__s.mp3",
+   "ms": 3499
+  },
+  "next, medicine ball chest or rotational throws": {
+   "file": "next_medicine_ball_chest_or_rotational_throws__s.mp3",
+   "ms": 3599
+  },
+  "next, explosive push up variations": {
+   "file": "next_explosive_push_up_variations__s.mp3",
+   "ms": 3079
+  },
+  "next, hip drive work": {
+   "file": "next_hip_drive_work__s.mp3",
+   "ms": 1519
+  },
+  "next, core anti rotation": {
+   "file": "next_core_anti_rotation__s.mp3",
+   "ms": 2309
+  },
+  "next, wrist and forearm strengthening": {
+   "file": "next_wrist_and_forearm_strengthening__s.mp3",
+   "ms": 2549
+  },
+  "next, deep squat & horse stance holds": {
+   "file": "next_deep_squat_horse_stance_holds__s.mp3",
+   "ms": 3159
+  },
+  "next, single leg balance and control": {
+   "file": "next_single_leg_balance_and_control__s.mp3",
+   "ms": 2787
+  },
+  "next, hip mobility flow": {
+   "file": "next_hip_mobility_flow__s.mp3",
+   "ms": 2109
+  },
+  "next, isometric wall sits": {
+   "file": "next_isometric_wall_sits__s.mp3",
+   "ms": 2009
   }
  },
- "count": 6393,
- "builtAt": "2026-12-04T03:37:29.258Z"
+ "count": 6418,
+ "builtAt": "2026-12-04T04:11:07.224Z"
 }
