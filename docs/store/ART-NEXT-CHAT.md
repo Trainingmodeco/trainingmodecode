@@ -1,5 +1,7 @@
 # Art hand-off: finish the replacement art and keep the new look (2026-12-04)
 
+> **Status 2026-12-04 (later):** the owner decided no more new images are needed: they like the current ones, and the only thing that had to change was a name on a picture (DEMON BACK -> DEMON'S HEIR, done by compositing). Keep this file only as a reference if that changes.
+
 ## Paste this into the new chat
 
 > Read CLAUDE.md, then docs/store/ART-NEXT-CHAT.md, and do the job it describes.

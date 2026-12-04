@@ -18,10 +18,9 @@ Use the cheapest model that does each job (CLAUDE.md). Ship only by PR into `app
    SUPERSONIC / The Blue Blur / Supersonic -> TOP SPEED / Full Speed / Top Speed, "gotta go fast" -> "full speed ahead", campaign name -> SPEED DEMON - SPEED PROTOCOL.
    "Gravity Chamber" is spoken (the Gravity campaign is open), so it got a new plain clip in both voices (bank v34).
    Art (original, purple and gold, made with GPT Image 2, `docs/store/ART-REPLACED.md` lists every file): the Demon's Heir and Vigilante banners, the Blue Blur,
-   Hyperbolic Gravity, Dark Knight and Struggler posters. **The owner chose to keep the OLD One Hundred, The Destroyer, Flow State, Shoto and Warrior Queen designs** (they look like
+   Hyperbolic Gravity, Dark Knight and Struggler posters. **The owner chose to keep the OLD One Hundred, The Destroyer, Flow State, Shoto, Warrior Queen and Demon Back designs** (Demon Back only needed its lettering changed to DEMON'S HEIR) (they look like
    Saitama, Vegeta, Goku, Ryu/Ken/Akuma and Wonder Woman): their banners were edited for the lettering only (ONE HUNDRED, THE DESTROYER, FLOW STATE), the artwork is unchanged. Residual risk with stores and rights holders is theirs;
    my original replacements are kept in git history (`df9b7063`) if they change their mind.
-   Wide announcement images for the five gated campaigns are in `public/static/series/wide/` (stored, not wired: only concept drops announce today).
    **Still open (the owner has not asked for them yet):** the marketing website's saga cards (`website/assets/arcade/sagas/*.webp`, spiky-haired silhouettes in the same gold
    frame as the old posters), the remaining silhouette posters (`the-wall-crawler`, `the-dragon`, `grappler-protocol`, `hero-hunter`, `the-contender`, `demon-back`, `warrior-queen`,
    `night-vigilante`), stage names that echo franchises in the Grappler (Underground Arena, The Ogre, Strongest Teen, One-Punch Power), Destroyer (Ego Unleashed), Vigilante, Struggler
