@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 44,
+ "version": 45,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -25673,8 +25673,132 @@
   "next, isometric wall sits": {
    "file": "next_isometric_wall_sits__s.mp3",
    "ms": 2009
+  },
+  "next, core rotation": {
+   "file": "next_core_rotation__s.mp3",
+   "ms": 1619
+  },
+  "next, dead hangs and towel hangs": {
+   "file": "next_dead_hangs_and_towel_hangs__s.mp3",
+   "ms": 2529
+  },
+  "next, plate pinches or grip trainer crushes": {
+   "file": "next_plate_pinches_or_grip_trainer_crushes__s.mp3",
+   "ms": 2989
+  },
+  "next, farmer holds or suitcase carries": {
+   "file": "next_farmer_holds_or_suitcase_carries__s.mp3",
+   "ms": 3929
+  },
+  "next, forearm and hand mobility": {
+   "file": "next_forearm_and_hand_mobility__s.mp3",
+   "ms": 2799
+  },
+  "next, rotational core and neck strengthening": {
+   "file": "next_rotational_core_and_neck_strengthening__s.mp3",
+   "ms": 3269
+  },
+  "next, mobility flow": {
+   "file": "next_mobility_flow__s.mp3",
+   "ms": 2047
+  },
+  "next, squat pattern to a target": {
+   "file": "next_squat_pattern_to_a_target__s.mp3",
+   "ms": 2339
+  },
+  "next, deadlift or hip hinge to target": {
+   "file": "next_deadlift_or_hip_hinge_to_target__s.mp3",
+   "ms": 2917
+  },
+  "next, overhead or floor press": {
+   "file": "next_overhead_or_floor_press__s.mp3",
+   "ms": 2479
+  },
+  "next, dips": {
+   "file": "next_dips__s.mp3",
+   "ms": 1269
+  },
+  "next, core circuit under load": {
+   "file": "next_core_circuit_under_load__s.mp3",
+   "ms": 2249
+  },
+  "next, hardest pull progression to target": {
+   "file": "next_hardest_pull_progression_to_target__s.mp3",
+   "ms": 3299
+  },
+  "next, hardest push progression to target": {
+   "file": "next_hardest_push_progression_to_target__s.mp3",
+   "ms": 3179
+  },
+  "next, explosive broad jumps": {
+   "file": "next_explosive_broad_jumps__s.mp3",
+   "ms": 2689
+  },
+  "next, heavy carries": {
+   "file": "next_heavy_carries__s.mp3",
+   "ms": 1909
+  },
+  "next, core peak circuit": {
+   "file": "next_core_peak_circuit__s.mp3",
+   "ms": 1729
+  },
+  "next, capped conditioning finisher": {
+   "file": "next_capped_conditioning_finisher__s.mp3",
+   "ms": 2359
+  },
+  "up next, row": {
+   "file": "up_next_row__s.mp3",
+   "ms": 1089
+  },
+  "switch, dips": {
+   "file": "switch_dips__s.mp3",
+   "ms": 1607
+  },
+  "up next, dips": {
+   "file": "up_next_dips__s.mp3",
+   "ms": 1579
+  },
+  "next, inchworms": {
+   "file": "next_inchworms__s.mp3",
+   "ms": 1769
+  },
+  "switch, inchworms": {
+   "file": "switch_inchworms__s.mp3",
+   "ms": 1617
+  },
+  "up next, inchworms": {
+   "file": "up_next_inchworms__s.mp3",
+   "ms": 1789
+  },
+  "next, skater hops": {
+   "file": "next_skater_hops__s.mp3",
+   "ms": 2019
+  },
+  "switch, skater hops": {
+   "file": "switch_skater_hops__s.mp3",
+   "ms": 2187
+  },
+  "up next, skater hops": {
+   "file": "up_next_skater_hops__s.mp3",
+   "ms": 1949
+  },
+  "switch, tuck jumps": {
+   "file": "switch_tuck_jumps__s.mp3",
+   "ms": 1697
+  },
+  "up next, tuck jumps": {
+   "file": "up_next_tuck_jumps__s.mp3",
+   "ms": 1729
+  },
+  "next, hollow hold": {
+   "file": "next_hollow_hold__s.mp3",
+   "ms": 1679
+  },
+  "switch, hollow hold": {
+   "file": "switch_hollow_hold__s.mp3",
+   "ms": 1977
   }
  },
- "count": 6418,
- "builtAt": "2026-12-04T04:11:07.224Z"
+ "count": 6449,
+ "builtAt": "2026-12-04T05:46:30.833Z"
 }
