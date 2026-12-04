@@ -5,6 +5,7 @@ import { getCurrentUser, onAuthChange, signInWithGoogle, signOut, userProfile } 
 import { refreshEntitlement, clearEntitlementCache } from './data/entitlements';
 import { clearBoardCopies } from './data/scoreBoardCloud';
 import { onSyncState, syncNow } from './data/cloudSync';
+import DeleteAccountSheet from './DeleteAccountSheet';
 
 // Account card for the Profile screen. Signed out → "Continue with Google";
 // signed in → the athlete's Google identity + sign out. Sign-in is optional —
@@ -41,6 +42,7 @@ export default function AccountCard() {
   const [ready, setReady] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sync, setSync] = useState({ status: 'idle', at: null });
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -83,6 +85,7 @@ export default function AccountCard() {
 
   if (p) {
     return (
+      <>
       <div style={card}>
         <div style={{ width: 34, height: 34, borderRadius: '50%', overflow: 'hidden', flexShrink: 0, border: '1.5px solid rgba(253,224,71,0.5)', background: 'rgba(168,85,247,0.15)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {p.avatarUrl
@@ -113,6 +116,16 @@ export default function AccountCard() {
         </div>
         <button onClick={() => { clearEntitlementCache(); clearBoardCopies(); signOut(); }} style={{ flexShrink: 0, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 8, padding: '7px 11px', cursor: 'pointer', font: "700 8px 'Orbitron',sans-serif", color: '#f87171', letterSpacing: '0.08em' }}>SIGN OUT</button>
       </div>
+      <button onClick={() => setDeleting(true)} aria-label="Delete my account" style={{ display: 'block', width: '100%', minHeight: 44, background: 'none', border: 'none', cursor: 'pointer', font: "700 10px 'Orbitron',sans-serif", letterSpacing: '0.08em', color: 'rgba(252,165,165,0.8)' }}>
+        DELETE ACCOUNT
+      </button>
+      {deleting && (
+        <DeleteAccountSheet
+          onClose={() => setDeleting(false)}
+          onFinished={() => { setDeleting(false); clearEntitlementCache(); clearBoardCopies(); signOut(); }}
+        />
+      )}
+      </>
     );
   }
 

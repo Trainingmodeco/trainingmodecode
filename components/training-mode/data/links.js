@@ -14,6 +14,9 @@ const SHARE_TARGET = process.env.EXPO_PUBLIC_SHARE_TARGET || 'app';
 export const SHARE_URL = SHARE_TARGET === 'site' ? 'https://trainingmode.co/?src=qr' : 'https://apptrainingmode.com/?src=qr';
 
 export const PRIVACY_URL = 'https://apptrainingmode.com/privacy.html';
+// The other two pages the app stores ask for (public/terms.html, public/support.html).
+export const TERMS_URL = 'https://apptrainingmode.com/terms.html';
+export const SUPPORT_URL = 'https://apptrainingmode.com/support.html';
 export const WAITLIST_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfcnxvfMVlaPoUQZJ3MkRA-Fgo_6QQIzNC40CLPOTckMuZUsQ/viewform?usp=header';
 export const BETA_FEEDBACK_FORM_URL = 'https://docs.google.com/forms/d/e/1FAIpQLSfS54mSuzUJPFGbCDj6zfYHWVTKv1-NVI90Nl-I-BGOmq2lNg/viewform?usp=header';
 

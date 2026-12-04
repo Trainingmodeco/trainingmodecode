@@ -18,7 +18,7 @@ import { getAudioSettings, saveAudioSettings, externalDuckingSupported } from '.
 import { loadReminderSettings, saveReminderSettings, requestNotificationPermission, getNotificationPermissionStatus } from './data/reminderEngine';
 import { planText } from './data/comboStreak';
 import { loadGamePlan, saveGamePlan } from './data/gamePlan';
-import { PRIVACY_URL, INSTAGRAM_URL, MARKETING_SITE_URL, openExternalUrl } from './data/links';
+import { PRIVACY_URL, TERMS_URL, SUPPORT_URL, INSTAGRAM_URL, MARKETING_SITE_URL, openExternalUrl } from './data/links';
 import { GOALS, LEVELS, DISCIPLINE_CHOICES } from './data/profileOptions';
 import { loadProfile } from './data/userProfile';
 import { sharesGhosts, removeMyPoolGhosts } from './data/ghostCloud';
@@ -484,14 +484,18 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, coachSty
             {/* Legal */}
             <div style={{ paddingTop: 6 }}>
               <SectionLabel text="LEGAL"/>
-              <button onClick={() => openExternalUrl(PRIVACY_URL)} style={{
-                width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                padding: '12px 14px', borderRadius: 12, cursor: 'pointer',
-                background: 'rgba(8,2,18,0.6)', border: '1px solid rgba(168,85,247,0.25)',
-              }}>
-                <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 11, color: '#fff', letterSpacing: '0.04em' }}>PRIVACY POLICY</span>
-                <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 14, color: '#b06aff' }}>↗</span>
-              </button>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+                {[['PRIVACY POLICY', PRIVACY_URL], ['TERMS OF USE', TERMS_URL], ['SUPPORT', SUPPORT_URL]].map(([label, url]) => (
+                  <button key={label} onClick={() => openExternalUrl(url)} style={{
+                    width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                    padding: '12px 14px', borderRadius: 12, cursor: 'pointer',
+                    background: 'rgba(8,2,18,0.6)', border: '1px solid rgba(168,85,247,0.25)',
+                  }}>
+                    <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 11, color: '#fff', letterSpacing: '0.04em' }}>{label}</span>
+                    <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 14, color: '#b06aff' }}>↗</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>

@@ -23,6 +23,20 @@
   to = "/404.html"
   status = 404
 
+# The legal and help pages answer at clean addresses too (store listings link to them).
+[[redirects]]
+  from = "/privacy"
+  to = "/privacy.html"
+  status = 200
+[[redirects]]
+  from = "/terms"
+  to = "/terms.html"
+  status = 200
+[[redirects]]
+  from = "/support"
+  to = "/support.html"
+  status = 200
+
 # Single-page app: everything renders from index.html. Netlify serves real
 # files first, so this only catches paths that aren't actual assets (e.g. a
 # refresh on a deep link) instead of 404ing.
