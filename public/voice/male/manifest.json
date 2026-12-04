@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 40,
+ "version": 41,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -25133,8 +25133,92 @@
   "up next, t drill sprints": {
    "file": "up_next_t_drill_sprints__s.mp3",
    "ms": 1829
+  },
+  "up next, sandbag bear hug carries": {
+   "file": "up_next_sandbag_bear_hug_carries__s.mp3",
+   "ms": 2939
+  },
+  "up next, round based bag work": {
+   "file": "up_next_round_based_bag_work__s.mp3",
+   "ms": 2509
+  },
+  "up next, hang clean": {
+   "file": "up_next_hang_clean__s.mp3",
+   "ms": 1939
+  },
+  "up next, farmer's carries": {
+   "file": "up_next_farmer_s_carries__s.mp3",
+   "ms": 2049
+  },
+  "up next, cable woodchoppers": {
+   "file": "up_next_cable_woodchoppers__s.mp3",
+   "ms": 2249
+  },
+  "up next, trap bar deadlift": {
+   "file": "up_next_trap_bar_deadlift__s.mp3",
+   "ms": 2359
+  },
+  "up next, resistance band roundhouse kicks": {
+   "file": "up_next_resistance_band_roundhouse_kicks__s.mp3",
+   "ms": 3219
+  },
+  "up next, heavy bag kick burnouts": {
+   "file": "up_next_heavy_bag_kick_burnouts__s.mp3",
+   "ms": 2679
+  },
+  "up next, speed kicks": {
+   "file": "up_next_speed_kicks__s.mp3",
+   "ms": 1679
+  },
+  "up next, shadowbox, kicks only": {
+   "file": "up_next_shadowbox_kicks_only__s.mp3",
+   "ms": 3139
+  },
+  "up next, shadowbox, elbows only": {
+   "file": "up_next_shadowbox_elbows_only__s.mp3",
+   "ms": 2489
+  },
+  "up next, medicine ball rotational throw": {
+   "file": "up_next_medicine_ball_rotational_throw__s.mp3",
+   "ms": 2947
+  },
+  "up next, shadowbox, knees only": {
+   "file": "up_next_shadowbox_knees_only__s.mp3",
+   "ms": 3329
+  },
+  "up next, weighted kicks": {
+   "file": "up_next_weighted_kicks__s.mp3",
+   "ms": 2347
+  },
+  "up next, shadowbox + sprawl": {
+   "file": "up_next_shadowbox_sprawl__s.mp3",
+   "ms": 2149
+  },
+  "up next, dummy slams": {
+   "file": "up_next_dummy_slams__s.mp3",
+   "ms": 1809
+  },
+  "up next, dummy carries": {
+   "file": "up_next_dummy_carries__s.mp3",
+   "ms": 1979
+  },
+  "up next, zercher carries": {
+   "file": "up_next_zercher_carries__s.mp3",
+   "ms": 2189
+  },
+  "up next, bag takedown drills": {
+   "file": "up_next_bag_takedown_drills__s.mp3",
+   "ms": 1989
+  },
+  "up next, airdyne or assault bike tabata": {
+   "file": "up_next_airdyne_or_assault_bike_tabata__s.mp3",
+   "ms": 2939
+  },
+  "up next, medicine ball rotational throw against wall": {
+   "file": "up_next_medicine_ball_rotational_throw_against_wall__s.mp3",
+   "ms": 4099
   }
  },
- "count": 6283,
- "builtAt": "2026-12-03T23:20:04.369Z"
+ "count": 6304,
+ "builtAt": "2026-12-04T00:36:59.516Z"
 }
