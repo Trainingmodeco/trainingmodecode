@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 42,
+ "version": 43,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -25501,8 +25501,80 @@
   "next, slow lowering rows": {
    "file": "next_slow_lowering_rows__s.mp3",
    "ms": 2019
+  },
+  "next, plank": {
+   "file": "next_plank__s.mp3",
+   "ms": 979
+  },
+  "next, wall sit": {
+   "file": "next_wall_sit__s.mp3",
+   "ms": 1709
+  },
+  "next, horse stance hold to target": {
+   "file": "next_horse_stance_hold_to_target__s.mp3",
+   "ms": 2649
+  },
+  "next, mixed tempo rows": {
+   "file": "next_mixed_tempo_rows__s.mp3",
+   "ms": 2239
+  },
+  "next, squat hold": {
+   "file": "next_squat_hold__s.mp3",
+   "ms": 1829
+  },
+  "next, horse stance": {
+   "file": "next_horse_stance__s.mp3",
+   "ms": 1529
+  },
+  "next, full mobility flow": {
+   "file": "next_full_mobility_flow__s.mp3",
+   "ms": 2159
+  },
+  "next, deep breathing or down regulation": {
+   "file": "next_deep_breathing_or_down_regulation__s.mp3",
+   "ms": 3359
+  },
+  "next, gentle stretch": {
+   "file": "next_gentle_stretch__s.mp3",
+   "ms": 1939
+  },
+  "next, hollow body hold + plank": {
+   "file": "next_hollow_body_hold_plank__s.mp3",
+   "ms": 3039
+  },
+  "next, pogo hops + ankle hops": {
+   "file": "next_pogo_hops_ankle_hops__s.mp3",
+   "ms": 2849
+  },
+  "next, line hops": {
+   "file": "next_line_hops__s.mp3",
+   "ms": 1909
+  },
+  "next, squat jumps": {
+   "file": "next_squat_jumps__s.mp3",
+   "ms": 1969
+  },
+  "next, shadowbox flow round": {
+   "file": "next_shadowbox_flow_round__s.mp3",
+   "ms": 2249
+  },
+  "next, broad jumps": {
+   "file": "next_broad_jumps__s.mp3",
+   "ms": 2109
+  },
+  "next, sprint intervals": {
+   "file": "next_sprint_intervals__s.mp3",
+   "ms": 1779
+  },
+  "next, split squat or lunge strength": {
+   "file": "next_split_squat_or_lunge_strength__s.mp3",
+   "ms": 2539
+  },
+  "next, cooldown shoulder mobility": {
+   "file": "next_cooldown_shoulder_mobility__s.mp3",
+   "ms": 2379
   }
  },
- "count": 6375,
- "builtAt": "2026-12-04T03:06:21.341Z"
+ "count": 6393,
+ "builtAt": "2026-12-04T03:37:29.258Z"
 }

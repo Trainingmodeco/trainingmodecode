@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 41,
+ "version": 42,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -25409,8 +25409,80 @@
   "next, plank": {
    "file": "next_plank__s.mp3",
    "ms": 1389
+  },
+  "next, wall sit": {
+   "file": "next_wall_sit__s.mp3",
+   "ms": 1597
+  },
+  "next, horse stance hold to target": {
+   "file": "next_horse_stance_hold_to_target__s.mp3",
+   "ms": 2897
+  },
+  "next, mixed tempo rows": {
+   "file": "next_mixed_tempo_rows__s.mp3",
+   "ms": 2396
+  },
+  "next, squat hold": {
+   "file": "next_squat_hold__s.mp3",
+   "ms": 1837
+  },
+  "next, horse stance": {
+   "file": "next_horse_stance__s.mp3",
+   "ms": 1747
+  },
+  "next, full mobility flow": {
+   "file": "next_full_mobility_flow__s.mp3",
+   "ms": 2147
+  },
+  "next, short easy plank": {
+   "file": "next_short_easy_plank__s.mp3",
+   "ms": 2327
+  },
+  "next, deep breathing or down regulation": {
+   "file": "next_deep_breathing_or_down_regulation__s.mp3",
+   "ms": 3067
+  },
+  "next, gentle stretch": {
+   "file": "next_gentle_stretch__s.mp3",
+   "ms": 1777
+  },
+  "next, hollow body hold + plank": {
+   "file": "next_hollow_body_hold_plank__s.mp3",
+   "ms": 3237
+  },
+  "next, line hops": {
+   "file": "next_line_hops__s.mp3",
+   "ms": 1307
+  },
+  "next, squat jumps": {
+   "file": "next_squat_jumps__s.mp3",
+   "ms": 1797
+  },
+  "next, shadowbox flow round": {
+   "file": "next_shadowbox_flow_round__s.mp3",
+   "ms": 2507
+  },
+  "next, broad jumps": {
+   "file": "next_broad_jumps__s.mp3",
+   "ms": 1767
+  },
+  "next, sprint intervals": {
+   "file": "next_sprint_intervals__s.mp3",
+   "ms": 1988
+  },
+  "next, cooldown shoulder mobility": {
+   "file": "next_cooldown_shoulder_mobility__s.mp3",
+   "ms": 2237
+  },
+  "next, med ball chest pass": {
+   "file": "next_med_ball_chest_pass__s.mp3",
+   "ms": 2637
+  },
+  "next, med ball rotational throw": {
+   "file": "next_med_ball_rotational_throw__s.mp3",
+   "ms": 2869
   }
  },
- "count": 6352,
- "builtAt": "2026-12-04T03:06:08.378Z"
+ "count": 6370,
+ "builtAt": "2026-12-04T03:37:13.647Z"
 }
