@@ -56,44 +56,44 @@
     "sha1": "42a5c1ae2242a2feff55c3720f1994d676b1d20f"
   },
   "banners/arcade/demon-back-protocol.png": {
-    "size": 434044,
-    "sha1": "e3b98e199dd7f01caa3efcb0fbd8e7ba28019eb8"
+    "size": 162568,
+    "sha1": "29e11bae59046399b6292bd86082b567075ecea3"
   },
   "banners/arcade/demon-back-protocol.webp": {
-    "size": 67744,
-    "sha1": "ef14addad0edeb050dc87d93d184810bce90a575"
+    "size": 56634,
+    "sha1": "7991c2a47628cf61687693763b4e3616593c7a9e"
   },
   "banners/arcade/destroyer-protocol.png": {
-    "size": 483294,
-    "sha1": "4efea67d4608464f5ef0192ad927cd8be4cb3f62"
+    "size": 161017,
+    "sha1": "c385d4e0e74ee4b0476b98c538e808e3aaf64649"
   },
   "banners/arcade/destroyer-protocol.webp": {
-    "size": 74098,
-    "sha1": "637f68d0d4aba89998939ca7dbf9692cc2ecc28c"
+    "size": 65818,
+    "sha1": "6c49db6f7dec0daaf4665447a2a7a5e39e56152c"
   },
   "banners/arcade/one-punch-regiment.png": {
-    "size": 387589,
-    "sha1": "b0c8690087a5853dcca6bc440ef9decd7e84263c"
+    "size": 167231,
+    "sha1": "5bf4148d42e7a1d2936d943fc3dc162dfa74cba9"
   },
   "banners/arcade/one-punch-regiment.webp": {
-    "size": 63648,
-    "sha1": "94f245dbb9d1b1a9ba694bc34c55ebbd424220df"
+    "size": 66270,
+    "sha1": "438947e8c9bb48462c6fdee21da11af486bc3530"
   },
   "banners/arcade/ultra-instinct-banner.png": {
-    "size": 619504,
-    "sha1": "a68f8ecc26b32f72bf4e9ce5e5913dfef62ea7a5"
+    "size": 190795,
+    "sha1": "dad6191ecdde672cb5597c8e897952c38535b9d1"
   },
   "banners/arcade/ultra-instinct-banner.webp": {
-    "size": 88004,
-    "sha1": "3df41d2264a946bd561b58b006a2c834d6ad17d4"
+    "size": 72898,
+    "sha1": "aba6d47b01e472eaa6e17801927bcf9fbe0ea30e"
   },
   "banners/arcade/vigilante-protocol.png": {
-    "size": 421941,
-    "sha1": "f8f183c06eb0838905403a576840e1a642f74a80"
+    "size": 150466,
+    "sha1": "29aaa78a253ca3943689be2918d23925ac360e13"
   },
   "banners/arcade/vigilante-protocol.webp": {
-    "size": 56886,
-    "sha1": "354957ae0acd1d1931c46b098457091f9bfa145e"
+    "size": 51362,
+    "sha1": "7ecba79c05e90d1d51a2933a758cbf81d7326c1f"
   },
   "banners/combat-conditioning.png": {
     "size": 332056,
@@ -556,52 +556,52 @@
     "sha1": "543d1dc53e3f9ea452f19a884510418f7654b0ac"
   },
   "static/concepts/one-hundred/card.webp": {
-    "size": 234868,
-    "sha1": "b2fb2567b0dc2613d2452d16c37d39a8a0935def"
+    "size": 192474,
+    "sha1": "13454597b9fb39d8b5a3320bed6afa32039e9730"
   },
   "static/concepts/one-hundred/poster.webp": {
-    "size": 220158,
-    "sha1": "3543024880a3acae56ca8fc111fe010618ed0733"
+    "size": 192474,
+    "sha1": "13454597b9fb39d8b5a3320bed6afa32039e9730"
   },
   "static/concepts/one-hundred/wide.webp": {
-    "size": 225876,
-    "sha1": "c84113698dd69ff61b9b6acb08b0f999dbdbb1ba"
+    "size": 145224,
+    "sha1": "f71a96e9d113bce7c6b4468c4ee3debf1bff9c72"
   },
   "static/concepts/shoto/card.webp": {
-    "size": 88988,
-    "sha1": "a557f8a74642a22be40419b3e8c9ce05c8d8b299"
+    "size": 75794,
+    "sha1": "e627619d58fb41d629f6247a1d53d16cbb5b5128"
   },
   "static/concepts/shoto/poster.webp": {
-    "size": 186402,
-    "sha1": "f12c6c2c66ae45bd03b116cd7ec5a708db346bea"
+    "size": 208434,
+    "sha1": "a232e812b226b7345071e5334fd795f6d39db958"
   },
   "static/concepts/shoto/wide.webp": {
-    "size": 168676,
-    "sha1": "b5842bb0d3101e1d36bcabb1229c8e0ccbb011b9"
+    "size": 217430,
+    "sha1": "7773bde3b4de876e1db80d6b485cead179d5682e"
   },
   "static/concepts/ultra-ego/card.webp": {
-    "size": 204878,
-    "sha1": "bd99ff0906a50b3aba4adf8f667f17bd829e8b63"
+    "size": 242492,
+    "sha1": "5ed57a2a830b608d59bac463812482ac9672902b"
   },
   "static/concepts/ultra-ego/poster.webp": {
-    "size": 213364,
-    "sha1": "3d9313b21645e15cc43038e22f1459af43ef9d82"
+    "size": 242492,
+    "sha1": "5ed57a2a830b608d59bac463812482ac9672902b"
   },
   "static/concepts/ultra-ego/wide.webp": {
-    "size": 228210,
-    "sha1": "df66abc1ce082b17749967308c7e0c5434e2cae6"
+    "size": 245336,
+    "sha1": "45716d283a0da1e7f9c6fcb8c165b9b551287e69"
   },
   "static/concepts/warrior-queen/card.webp": {
-    "size": 164390,
-    "sha1": "36943daaaf043a5ea3e8c7fb31f09f026750bf89"
+    "size": 166296,
+    "sha1": "997fd58702404c2e3fed6680f6b3bc2570076405"
   },
   "static/concepts/warrior-queen/poster.webp": {
-    "size": 164390,
-    "sha1": "36943daaaf043a5ea3e8c7fb31f09f026750bf89"
+    "size": 166296,
+    "sha1": "997fd58702404c2e3fed6680f6b3bc2570076405"
   },
   "static/concepts/warrior-queen/wide.webp": {
-    "size": 210096,
-    "sha1": "e22d232000c0342fc6c913b1e2c93df95c6b5174"
+    "size": 187286,
+    "sha1": "a18cf16bc37f89087865a99e6f7463cf514d96dc"
   },
   "static/discipline/boxing.webp": {
     "size": 7430,
@@ -1596,44 +1596,44 @@
     "sha1": "f34ecb7522e4d2ae0fc2c342a327fa82b67d6d38"
   },
   "static/series/dark-knight.png": {
-    "size": 484299,
-    "sha1": "e2121e235fa16f3312a66096218e6d9a99a6ea00"
+    "size": 136020,
+    "sha1": "929214e40778c3e2d0067a211f4ffcfb9aa09241"
   },
   "static/series/dark-knight.webp": {
-    "size": 52766,
-    "sha1": "921d64129bab6758f9997c7d2fb71040dcaff70b"
+    "size": 47396,
+    "sha1": "963c9874c1d02acc1fe3c3c4fee69cbeb9c46689"
   },
   "static/series/demon-back.png": {
-    "size": 469858,
-    "sha1": "45716c29b3f071d9a73e824126267a8c994d7e17"
+    "size": 148616,
+    "sha1": "4e14d092f686257bf1770953f2fbca6a88b67fe0"
   },
   "static/series/demon-back.webp": {
-    "size": 62230,
-    "sha1": "a551e32a3942437eee3172da80c248505b46db08"
+    "size": 52386,
+    "sha1": "5a6d5113b99e73aa30a0f000a8a83ef52e9a682b"
   },
   "static/series/one-punch.png": {
-    "size": 442434,
-    "sha1": "b81468e7a28b0bd0ddfdf225d04828719cde0852"
+    "size": 153760,
+    "sha1": "837b0da3fdbca1e52ba263238f1763f6f641053c"
   },
   "static/series/one-punch.webp": {
-    "size": 58624,
-    "sha1": "8b85d5e75ad8c737cd5744eb19316f75cde9ab3b"
+    "size": 61404,
+    "sha1": "db1b865e69509998258dd595ec7430225b49ddc6"
   },
   "static/series/posters/blue-blur.png": {
-    "size": 623669,
-    "sha1": "4698c5cc959550ad966d0131c8a7f70ff3b89c81"
+    "size": 389454,
+    "sha1": "bed2a93efcf9c7d734512f8700307f3ba9a502fb"
   },
   "static/series/posters/blue-blur.webp": {
-    "size": 308194,
-    "sha1": "234168ae23d1b59df85ba49bc9a503a82ed221b8"
+    "size": 102740,
+    "sha1": "0b5b652805266838aea0d61d3a1d3f4daca06bf9"
   },
   "static/series/posters/dark-knight.png": {
-    "size": 551965,
-    "sha1": "41f98937d4c3b232649f66693ab687555fd87cc3"
+    "size": 177907,
+    "sha1": "d2207f482b3fefe9bc460f5c7eca4a2c77b46355"
   },
   "static/series/posters/dark-knight.webp": {
-    "size": 63796,
-    "sha1": "885483d215893d8886606c859a82b2c04298f2f1"
+    "size": 58234,
+    "sha1": "f485fda1f194227d997e0732f5d74ae0e40cbf14"
   },
   "static/series/posters/demon-back.png": {
     "size": 671896,
@@ -1660,36 +1660,36 @@
     "sha1": "aa91409da8f90dc9f9211edb8daa0d177c1708cd"
   },
   "static/series/posters/hyperbolic-gravity.png": {
-    "size": 613021,
-    "sha1": "c5f7a80de079bfb0afb57f13b0a7aba43c80d523"
+    "size": 491593,
+    "sha1": "340aa537134e98be4aa47b623a9058630462bac3"
   },
   "static/series/posters/hyperbolic-gravity.webp": {
-    "size": 249488,
-    "sha1": "5b973bbf205be66be4f88cf52a581be12f160489"
+    "size": 162582,
+    "sha1": "5708ec30053a447a6f403d8caefe982c6a2399be"
   },
   "static/series/posters/night-vigilante.webp": {
     "size": 219360,
     "sha1": "085917317455217c0ff19bcf87aff7552c58ffb4"
   },
   "static/series/posters/one-punch.png": {
-    "size": 556200,
-    "sha1": "8ea2c1c3bf71f8663d478fdbfdf6398fc29c6f64"
+    "size": 480265,
+    "sha1": "02f09880d43480c406230c5110aa561d3febd0be"
   },
   "static/series/posters/one-punch.webp": {
-    "size": 205960,
-    "sha1": "f65a448717511e6d7f89226638aabec9d8ad7d26"
+    "size": 162778,
+    "sha1": "59cf56dd521bebcbec8c70f232ed15638c71b2f8"
   },
   "static/series/posters/shoto.webp": {
-    "size": 286066,
-    "sha1": "2b6fc1d3ee7d07103a706bbc12d5002550836c90"
+    "size": 114764,
+    "sha1": "f63a953c62430ac7859993872da977a0f32aa99c"
   },
   "static/series/posters/struggler-protocol.png": {
-    "size": 571731,
-    "sha1": "a161e7c7c87adb1daa31def1ccbd2301ac43c6f3"
+    "size": 446282,
+    "sha1": "f584b0eff7310300bcef6469b5159d78cb1aa52d"
   },
   "static/series/posters/struggler-protocol.webp": {
-    "size": 230998,
-    "sha1": "91d0ff21577f4b81e920e11938b63d204bfe2665"
+    "size": 153298,
+    "sha1": "24bce44e3e817fbd6984a61b5965ef299ae2d331"
   },
   "static/series/posters/the-contender.png": {
     "size": 595330,
@@ -1716,20 +1716,20 @@
     "sha1": "29b68148dac2ad872799de876ab58fb7c9ccf549"
   },
   "static/series/posters/ultra-ego.png": {
-    "size": 543952,
-    "sha1": "fcb5764c321a3a7a7217758d15f46cf2cd3ecb1c"
+    "size": 423127,
+    "sha1": "485f195ff113734b045c85ac74d7d222e1fe29a7"
   },
   "static/series/posters/ultra-ego.webp": {
-    "size": 199420,
-    "sha1": "0af2f47e1e35770ad0a21f15f033ecccd155a295"
+    "size": 135222,
+    "sha1": "4d2fe3c707e93d803e4ad3a6db6133475e2ce687"
   },
   "static/series/posters/ultra-instinct.png": {
-    "size": 536871,
-    "sha1": "3c3f877926a5071cdb210208abd9129b4c60d0ce"
+    "size": 387955,
+    "sha1": "2c595b8fc258ddb77f907452be87ccb0d5c32375"
   },
   "static/series/posters/ultra-instinct.webp": {
-    "size": 173730,
-    "sha1": "a7dfbaf2f9e07eaba56e645b00d92dac6c09c5eb"
+    "size": 113314,
+    "sha1": "c2eedcb261453046aea26ab3e18a614ee985a967"
   },
   "static/series/posters/warrior-queen.webp": {
     "size": 308810,
@@ -1816,12 +1816,12 @@
     "sha1": "a32efb0bbb7636bb6b37d102260e0e1a13000d39"
   },
   "static/series/ultra-instinct.png": {
-    "size": 591905,
-    "sha1": "fc6b85c595adbc2b9de71512eb243401d2981ae7"
+    "size": 174920,
+    "sha1": "2d2f44624a110b5d80938f6ef288d19bd045dfe9"
   },
   "static/series/ultra-instinct.webp": {
-    "size": 82904,
-    "sha1": "428ca03dea789971ea7445bb25ed99af73f72269"
+    "size": 67906,
+    "sha1": "16abf3caf402ea224b92fb361568430bdd937e15"
   },
   "static/share-card-template.png": {
     "size": 652933,

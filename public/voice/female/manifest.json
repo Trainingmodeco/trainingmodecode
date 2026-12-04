@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 33,
+ "version": 34,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -24645,6 +24645,10 @@
   "box jump push up burpees": {
    "file": "box_jump_push_up_burpees.mp3",
    "ms": 1680
+  },
+  "gravity chamber": {
+   "file": "gravity_chamber.mp3",
+   "ms": 1416
   }
  },
  "count": 6161,

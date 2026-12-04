@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 33,
+ "version": 34,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -24725,6 +24725,10 @@
   "wide grip bench press": {
    "file": "wide_grip_bench_press.mp3",
    "ms": 1704
+  },
+  "gravity chamber": {
+   "file": "gravity_chamber.mp3",
+   "ms": 1128
   }
  },
  "count": 6181,
