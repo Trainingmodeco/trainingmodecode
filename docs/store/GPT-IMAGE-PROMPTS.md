@@ -42,6 +42,19 @@ Reply "ready" and wait for the first scene.
 Not on the list on purpose: One Hundred, The Destroyer, Flow State, Shoto and Warrior Queen stay as the owner has them (their old designs). Scenes 1 and 2 are the ones most likely to need replacing; 4 to 8 can stay
 if the current silhouette is judged fine (the Claude chat that installs them can look first).
 
+## 2b. Demon's Heir: go back to the old banner with new lettering (only if the owner picks the old look)
+
+Attach `docs/store/art-refs/old-demon-back-banner.png` (the old banner, lettering DEMON BACK PROTOCOL) and send:
+
+```
+Edit the attached image. Keep the artwork exactly as it is: the same muscular back, the two glowing faces, the purple lightning, the colours and the composition,
+in the same position and scale. Change ONLY the gold title lettering on the right: replace it with the words DEMON'S and HEIR on two lines (DEMON'S above HEIR),
+in the same bold metallic-gold block lettering style, beveled with glossy highlights, same position, size and glow. Remove every other word or letter.
+Do not add any other text, logos or watermarks. Keep the wide shape (about 2.3 to 1).
+```
+
+The same art then also serves as `static/series/demon-back` (760x332). The in-app poster (`posters/demon-back`) and the website card are the old demon-faces art already.
+
 ## 3. After the images come back
 
 Hand the PNGs (named as above) to the Claude chat. It installs each with `node scripts/art-install.mjs <file.png> static/series/posters/<name>` (crops to the old size, keeps png and webp),
