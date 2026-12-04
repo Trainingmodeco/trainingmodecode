@@ -693,7 +693,7 @@ export default function HomeDashboard({
             <span className="hm-sheen"/>
             <span className="hm-camp-text" style={{ position: 'relative', flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 3 }}>
               <span className="hm-camp-pill" style={{ alignSelf: 'flex-start', padding: '3px 8px', borderRadius: 99, background: '#ff8a3a', color: '#2a0034', font: "800 8.5px 'Orbitron',sans-serif", letterSpacing: '0.14em' }}>◆ NEW CAMPAIGN</span>
-              <span className="hm-camp-title" style={{ font: "900 22px/1 'Orbitron',sans-serif", letterSpacing: '0.04em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{banner.entry.concept.title}</span>
+              <span className="hm-camp-title" style={{ font: `900 ${banner.entry.concept.title.length > 14 ? 17 : 22}px/1 'Orbitron',sans-serif`, letterSpacing: '0.04em', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{banner.entry.concept.title}</span>
               <span className="hm-camp-line" style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.06em', color: '#f3e6d0', textShadow: '0 1px 6px rgba(0,0,0,.9)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Fit · Fight · Arcade · {banner.done} of 3 done</span>
             </span>
             <span style={{ position: 'relative', flexShrink: 0, font: "900 10px 'Orbitron',sans-serif", letterSpacing: '0.14em', color: '#F2BE45', textShadow: '0 0 6px #000, 0 1px 3px #000' }}>PLAY ▶</span>
