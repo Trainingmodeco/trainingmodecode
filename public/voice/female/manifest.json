@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 45,
+ "version": 46,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -25781,8 +25781,112 @@
   "switch, squat to front kick": {
    "file": "switch_squat_to_front_kick__s.mp3",
    "ms": 2387
+  },
+  "up next, squat to front kick": {
+   "file": "up_next_squat_to_front_kick__s.mp3",
+   "ms": 2044
+  },
+  "switch, sprawl to jab cross": {
+   "file": "switch_sprawl_to_jab_cross__s.mp3",
+   "ms": 3257
+  },
+  "up next, sprawl to jab cross": {
+   "file": "up_next_sprawl_to_jab_cross__s.mp3",
+   "ms": 2099
+  },
+  "next, elbow strikes": {
+   "file": "next_elbow_strikes__s.mp3",
+   "ms": 1587
+  },
+  "switch, elbow strikes": {
+   "file": "switch_elbow_strikes__s.mp3",
+   "ms": 1927
+  },
+  "up next, elbow strikes": {
+   "file": "up_next_elbow_strikes__s.mp3",
+   "ms": 2149
+  },
+  "switch, slip and rip": {
+   "file": "switch_slip_and_rip__s.mp3",
+   "ms": 1907
+  },
+  "up next, slip and rip": {
+   "file": "up_next_slip_and_rip__s.mp3",
+   "ms": 1789
+  },
+  "speed punches": {
+   "file": "speed_punches.mp3",
+   "ms": 1237
+  },
+  "next, speed punches": {
+   "file": "next_speed_punches__s.mp3",
+   "ms": 1927
+  },
+  "switch, speed punches": {
+   "file": "switch_speed_punches__s.mp3",
+   "ms": 2137
+  },
+  "up next, speed punches": {
+   "file": "up_next_speed_punches__s.mp3",
+   "ms": 1851
+  },
+  "next, dumbbell press": {
+   "file": "next_dumbbell_press__s.mp3",
+   "ms": 1717
+  },
+  "next, shoulder press": {
+   "file": "next_shoulder_press__s.mp3",
+   "ms": 1767
+  },
+  "switch, shoulder press": {
+   "file": "switch_shoulder_press__s.mp3",
+   "ms": 1827
+  },
+  "up next, shoulder press": {
+   "file": "up_next_shoulder_press__s.mp3",
+   "ms": 2199
+  },
+  "next, bicep curls": {
+   "file": "next_bicep_curls__s.mp3",
+   "ms": 1907
+  },
+  "up next, bicep curls": {
+   "file": "up_next_bicep_curls__s.mp3",
+   "ms": 1949
+  },
+  "next, triceps extensions": {
+   "file": "next_triceps_extensions__s.mp3",
+   "ms": 2017
+  },
+  "switch, triceps extensions": {
+   "file": "switch_triceps_extensions__s.mp3",
+   "ms": 2131
+  },
+  "up next, triceps extensions": {
+   "file": "up_next_triceps_extensions__s.mp3",
+   "ms": 2579
+  },
+  "next, floor press": {
+   "file": "next_floor_press__s.mp3",
+   "ms": 1377
+  },
+  "switch, floor press": {
+   "file": "switch_floor_press__s.mp3",
+   "ms": 1907
+  },
+  "up next, floor press": {
+   "file": "up_next_floor_press__s.mp3",
+   "ms": 1759
+  },
+  "next, chest flys": {
+   "file": "next_chest_flys__s.mp3",
+   "ms": 1757
+  },
+  "switch, chest flys": {
+   "file": "switch_chest_flys__s.mp3",
+   "ms": 1937
   }
  },
- "count": 6445,
- "builtAt": "2026-12-04T21:29:44.807Z"
+ "count": 6471,
+ "builtAt": "2026-12-04T22:13:43.664Z"
 }
