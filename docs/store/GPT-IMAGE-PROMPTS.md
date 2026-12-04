@@ -32,14 +32,14 @@ Reply "ready" and wait for the first scene.
 |---|---|---|---|
 | 1 | `the-wall-crawler.png` | Web Climber | `Scene: a hooded free-runner in a mid-air rooftop leap between two glass towers of a violet-lit night city, wrapped hands, glowing violet eyes, diagonal lines of light tracing the jump, drifting chalk dust. No spider, no web, no mask.` |
 | 2 | `the-dragon.png` | Dragon | `Scene: a martial artist in a low flowing water stance, short plain hair, bare head, a long ribbon of violet water curling around the body and forming a serpent-like dragon head of light above, gold eyes, a moonlit lake below. No headband, no beard, no energy-blast pose.` |
-| 3 | `warrior-queen.png` | Warrior Queen | `Scene: a powerful woman with a long braid lifting a heavy loaded barbell overhead on a cliff above the sea at sunset, a golden halo ring behind her, gold wrist wraps. No tiara, no star, no shield, no lasso, no bracers.` |
+| 3 | `warrior-queen.png` | Warrior Queen | (skip: the owner keeps the old Warrior Queen) |
 | 4 | `grappler-protocol.png` | The Grappler | `Scene: a stocky wrestler in a low stance with open hands about to shoot for a takedown, mat lines glowing violet underfoot, gold chalk dust, a blurred second silhouette behind as the opponent.` |
 | 5 | `hero-hunter.png` | Martial Monster | `Scene: a hulking athlete mid-evolution, shoulders and arms growing ridged plates of purple energy like armour, cracked evolution rings expanding around, glowing eyes. Not any recognisable creature.` |
 | 6 | `the-contender.png` | The Contender | `Scene: a boxer in guard under a spotlight cone, violet ring ropes drawn as glowing lines, a bell spark at the top, a spray of sweat.` |
 | 7 | `demon-back.png` | Demon's Heir | `Scene: a muscular athlete seen from behind, wide back, arms flared out, a crown of horn-shaped violet smoke behind the head, a pull-up bar overhead, gold chalk dust.` |
 | 8 | `night-vigilante.png` | The Vigilante | `Scene: a hooded cloaked figure standing on a gothic rooftop seen from behind under a huge violet moon, drifting violet embers. No ears, no emblem.` |
 
-Not on the list on purpose: One Hundred, The Destroyer, Flow State and Shoto stay as the owner has them (their old designs). Scenes 1, 2 and 3 are the ones most likely to need replacing; 4 to 8 can stay
+Not on the list on purpose: One Hundred, The Destroyer, Flow State, Shoto and Warrior Queen stay as the owner has them (their old designs). Scenes 1 and 2 are the ones most likely to need replacing; 4 to 8 can stay
 if the current silhouette is judged fine (the Claude chat that installs them can look first).
 
 ## 3. After the images come back

@@ -21,7 +21,7 @@ The app keeps the OLD art for these four (restored from git; see `docs/store/ART
 | **Shoto** | Martial artist, dark navy uniform with gold trim, black belt, barefoot, short hair, kata stance, cyan and violet wind. The tall card is three original fighters. No headband, no red gloves, no white gi. | poster `3d69994e-dc9d-4e86-a4db-8ea81779f9ce`, wide `aa4a4260-6647-4dc0-88be-89665401fa8c`, tall card `5f1a70a0-9558-441b-a3eb-3c6334c445ec`, silhouette `0c3de735-452f-4abf-9d71-7f1c977d20e9` |
 
 Also done and installed (do not redo): the five arcade banners, the four series banners, and the Blue Blur (speed `95d050f8-dbb1-4ee7-b8d8-26781213571d`), Hyperbolic Gravity
-(`96b5ab55-b389-47c4-995b-0eadf4619652`), Dark Knight, Struggler (`de6975bf-210c-4f18-b80f-ed17929e153e`), One Punch, Ultra Instinct and Ultra Ego posters, and the Warrior Queen concept set.
+(`96b5ab55-b389-47c4-995b-0eadf4619652`), Dark Knight, Struggler (`de6975bf-210c-4f18-b80f-ed17929e153e`), One Punch, Ultra Instinct and Ultra Ego posters, (the new Warrior Queen set was not installed: the owner keeps the old one).
 `docs/store/ART-REPLACED.md` lists every file.
 
 **Style anchor (reuse word for word):** "Illustrated video-game key art, near-black violet background, glowing neon purple energy, polished metallic gold highlights, high contrast, dramatic rim lighting.
@@ -43,7 +43,7 @@ Look at each at full size. **Replace it if** it shows a known look (spiky hair, 
 | `the-contender` | The Contender | probably keep |
 | `demon-back` | Demon's Heir | probably keep (abstract muscular back) |
 | `night-vigilante` | The Vigilante (webp only) | probably keep |
-| `warrior-queen` | Warrior Queen concept (webp only) | replace (gold ring, shield and bracers) |
+| `warrior-queen` | Warrior Queen concept (webp only) | keep: the owner keeps the old Warrior Queen |
 
 ## C. The marketing website's saga cards (`website/assets/arcade/sagas/`, webp, 13 cards x 2 sizes: `name.webp` 560x840 and `name-sm.webp` 380x570)
 

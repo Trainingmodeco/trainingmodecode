@@ -19,14 +19,13 @@ formats, so no code changed; `assets.lock.json` was refreshed with `npm run lock
 | `static/series/posters/hyperbolic-gravity` | 768x1152 | an athlete squatting under a gravity beam and floating plates |
 | `static/series/posters/dark-knight` | 407x760 | THE VIGILANTE |
 | `static/series/posters/struggler-protocol` | 768x1152 | a lone warrior dragging an iron slab-sword |
-| `static/concepts/warrior-queen/{poster,card,wide}` | 760x1140, 1200x675 | a braided athlete in gold wraps on a sunset cliff |
 
-## Kept on purpose: the old One Hundred, The Destroyer, Flow State and Shoto designs (owner's decision, 2026-12-04)
+## Kept on purpose: the old One Hundred, The Destroyer, Flow State, Shoto and Warrior Queen designs (owner's decision, 2026-12-04)
 
-Restored from git: the three concept sets One Hundred, Shoto and The Destroyer (poster, card, wide), and the One Punch, Ultra Instinct, Ultra Ego and Shoto posters in `static/series/posters/`.
-Flow State's concept set was never replaced. On the four banners and two series images that had franchise words baked in, only the lettering was edited (GPT Image 2 edit, artwork unchanged).
+Restored from git: the four concept sets One Hundred, Shoto, The Destroyer and Warrior Queen (poster, card, wide), and the One Punch, Ultra Instinct, Ultra Ego and Shoto posters in `static/series/posters/`.
+Flow State's concept set was never replaced. The Warrior Queen look-alike (gold ring, shield and bracers) is kept too, so this round's new Warrior Queen set stays in git history only. On the four banners and two series images that had franchise words baked in, only the lettering was edited (GPT Image 2 edit, artwork unchanged).
 **Risk, said once:** those old designs still look like Saitama, Vegeta, Goku (Ultra Instinct) and Ryu / Ken / Akuma. An app-store reviewer or the rights holders can still object to them; removing the
-baked-in franchise words only removes the most obvious part. My original versions of the four sets stay in git history (commit `df9b7063`) and in Higgsfield (job ids in `docs/store/ART-NEXT-CHAT.md`),
+baked-in franchise words only removes the most obvious part. My original versions of these sets stay in git history (commit `df9b7063`) and in Higgsfield (job ids in `docs/store/ART-NEXT-CHAT.md`),
 so they can be swapped in any time: `git checkout df9b7063 -- public/static/concepts/one-hundred` (and the same for the others).
 
 Not replaced yet: see `docs/store/LAUNCH-ROADMAP.md`, Tier 1 item 3 ("Still open").
