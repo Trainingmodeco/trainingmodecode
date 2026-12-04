@@ -56,12 +56,12 @@
     "sha1": "42a5c1ae2242a2feff55c3720f1994d676b1d20f"
   },
   "banners/arcade/demon-back-protocol.png": {
-    "size": 162568,
-    "sha1": "29e11bae59046399b6292bd86082b567075ecea3"
+    "size": 161828,
+    "sha1": "f2f038edaefb2946b160e31de8913d94af180a0c"
   },
   "banners/arcade/demon-back-protocol.webp": {
-    "size": 56634,
-    "sha1": "7991c2a47628cf61687693763b4e3616593c7a9e"
+    "size": 55934,
+    "sha1": "bab5f7f6a1f9fd9814dd5ddb79f21072c7c6c8ea"
   },
   "banners/arcade/destroyer-protocol.png": {
     "size": 169064,
@@ -88,12 +88,12 @@
     "sha1": "cc88ae64a49f6198fa435d5a44b13f277ff30289"
   },
   "banners/arcade/vigilante-protocol.png": {
-    "size": 150466,
-    "sha1": "29aaa78a253ca3943689be2918d23925ac360e13"
+    "size": 149951,
+    "sha1": "9a14a1c2c045c8bf78052e12847dc7036c086d26"
   },
   "banners/arcade/vigilante-protocol.webp": {
-    "size": 51362,
-    "sha1": "7ecba79c05e90d1d51a2933a758cbf81d7326c1f"
+    "size": 51440,
+    "sha1": "12c230c26be10bd3bf2d0c1b3d18e63546a73b23"
   },
   "banners/combat-conditioning.png": {
     "size": 332056,
@@ -1596,20 +1596,20 @@
     "sha1": "f34ecb7522e4d2ae0fc2c342a327fa82b67d6d38"
   },
   "static/series/dark-knight.png": {
-    "size": 136020,
-    "sha1": "929214e40778c3e2d0067a211f4ffcfb9aa09241"
+    "size": 136967,
+    "sha1": "b0788cea0c098721a1d790adbafcfd260f1da419"
   },
   "static/series/dark-knight.webp": {
-    "size": 47396,
-    "sha1": "963c9874c1d02acc1fe3c3c4fee69cbeb9c46689"
+    "size": 47242,
+    "sha1": "2e5259c067f4d3181a7ea5ff8611cde1ded144ab"
   },
   "static/series/demon-back.png": {
-    "size": 148616,
-    "sha1": "4e14d092f686257bf1770953f2fbca6a88b67fe0"
+    "size": 147844,
+    "sha1": "05f07484e8168aea248dd00b4a6f313224668c2f"
   },
   "static/series/demon-back.webp": {
-    "size": 52386,
-    "sha1": "5a6d5113b99e73aa30a0f000a8a83ef52e9a682b"
+    "size": 51924,
+    "sha1": "5866ba940900501c6234a1bff16fee13b7ba43d4"
   },
   "static/series/one-punch.png": {
     "size": 129908,
@@ -1628,12 +1628,12 @@
     "sha1": "0b5b652805266838aea0d61d3a1d3f4daca06bf9"
   },
   "static/series/posters/dark-knight.png": {
-    "size": 177907,
-    "sha1": "d2207f482b3fefe9bc460f5c7eca4a2c77b46355"
+    "size": 170254,
+    "sha1": "af3ee5d392538b8b034034f6626edfef0239366a"
   },
   "static/series/posters/dark-knight.webp": {
-    "size": 58234,
-    "sha1": "f485fda1f194227d997e0732f5d74ae0e40cbf14"
+    "size": 54780,
+    "sha1": "30122c27425316c2880f770b66e22e1eb888fcc1"
   },
   "static/series/posters/demon-back.png": {
     "size": 671896,
