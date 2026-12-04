@@ -2,15 +2,15 @@
 
 Use with ChatGPT's image generation (GPT Image 2). Attach both reference images in the first message:
 
-- `docs/store/art-refs/ref-1-approved-characters.jpg`: the four approved designs. Top left **One Hundred**, top right **The Destroyer**, bottom left **Flow State**, bottom right **Shoto**.
-  These are final and are only a reference for the look. GPT must not redraw, change or copy them.
+- `docs/store/art-refs/ref-1-approved-characters.jpg`: the four original designs made earlier (top left One Hundred, top right The Destroyer, bottom left Flow State, bottom right Shoto).
+  The app itself keeps the OLD One Hundred, Destroyer, Flow State and Shoto art; these are only a look reference. GPT must not redraw, change or copy them.
 - `docs/store/art-refs/ref-2-silhouette-poster-style.jpg`: the approved silhouette-poster style (One Hundred, Destroyer, Flow State, Shoto, the speed runner and the gravity squat).
 
 ## 1. First message (paste this, with the two images attached)
 
 ```
 I am attaching two reference images for my fitness app's arcade.
-Image 1 shows four finished, approved designs: One Hundred (top left), The Destroyer (top right), Flow State (bottom left), Shoto (bottom right).
+Image 1 shows four finished designs made earlier for this app: One Hundred (top left), The Destroyer (top right), Flow State (bottom left), Shoto (bottom right).
 Do not redraw, change, copy or mirror those four characters. They are only my reference for the look.
 Image 2 shows the approved silhouette-poster style.
 
@@ -20,7 +20,7 @@ highlights, thin gold circuit-line frame around the edges, high contrast, dramat
 For every scene I send next: one image per message, portrait 2:3 (1024 x 1536), PNG. A dark silhouette figure (shape and rim light only, no face detail)
 in the style of Image 2, with the thin gold circuit-line frame like Image 2. No text, no letters, no numbers, no logos, no watermark.
 The character must be an original anonymous athlete who does not resemble any existing character from games, anime, comics or film,
-and does not resemble the four approved characters either.
+and does not resemble the four reference characters either.
 Avoid: spiky hair, headbands, red gloves, capes, bat shapes, spider shapes or webs, eye masks, giant black swords, tiaras, stars, shield-and-bracer outfits.
 
 Reply "ready" and wait for the first scene.
@@ -39,7 +39,7 @@ Reply "ready" and wait for the first scene.
 | 7 | `demon-back.png` | Demon's Heir | `Scene: a muscular athlete seen from behind, wide back, arms flared out, a crown of horn-shaped violet smoke behind the head, a pull-up bar overhead, gold chalk dust.` |
 | 8 | `night-vigilante.png` | The Vigilante | `Scene: a hooded cloaked figure standing on a gothic rooftop seen from behind under a huge violet moon, drifting violet embers. No ears, no emblem.` |
 
-Not on the list on purpose: the owner keeps One Hundred, The Destroyer, Flow State and Shoto as they are now. Scenes 1, 2 and 3 are the ones most likely to need replacing; 4 to 8 can stay
+Not on the list on purpose: One Hundred, The Destroyer, Flow State and Shoto stay as the owner has them (their old designs). Scenes 1, 2 and 3 are the ones most likely to need replacing; 4 to 8 can stay
 if the current silhouette is judged fine (the Claude chat that installs them can look first).
 
 ## 3. After the images come back

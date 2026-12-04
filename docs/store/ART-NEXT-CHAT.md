@@ -3,14 +3,14 @@
 ## Paste this into the new chat
 
 > Read CLAUDE.md, then docs/store/ART-NEXT-CHAT.md, and do the job it describes.
-> Short version: the owner approved the new original art for **One Hundred, The Destroyer, Flow State and Shoto**. Keep those exactly, do not regenerate them.
+> Short version: the owner keeps the OLD One Hundred, The Destroyer, Flow State and Shoto designs (only their banner lettering was fixed). Do not touch those four. My original versions of them are alternates, usable as a look reference only.
 > Replace the rest of the franchise-like art (list B and C in the file) in the same purple-and-gold look, with the owner's Higgsfield GPT Image 2.
 > Start from branch `claude/fight-mode-improvements-se9gas` (it has the new art; use `app` instead once the "Names and art" PR has merged).
 > Cheapest model that does each job (Sonnet to judge images, scripts for the rest), stop at 20 credits left, show me a contact sheet before anything ships, and do not open a PR until I say so.
 
-## What is final (do not redo, use as the look reference)
+## The four kept designs, and my original alternates (look reference only, not installed)
 
-These were made with `gpt_image_2_6`, quality high, 1k. Pass a job id as a reference to keep a character:
+The app keeps the OLD art for these four (restored from git; see `docs/store/ART-REPLACED.md`). The rows below are my original alternates, made with `gpt_image_2_6`, quality high, 1k. Pass a job id as a reference to keep a character:
 `medias: [{ value: '<job id>', role: 'image_references' }]` (if a job id no longer resolves, upload the file from `public/` with `media_upload`).
 
 | Design | What it is | Job ids (Higgsfield) |
@@ -54,9 +54,9 @@ Recommended: **reuse the app posters** (new and kept) resized into the two card 
 
 | Website card | App poster |
 |---|---|
-| `one-hundred` | `one-punch` (new) |
-| `destroyer` | `ultra-ego` (new) |
-| `flow-state` | `ultra-instinct` (new) |
+| `one-hundred` | keep as is (old design) |
+| `destroyer` | keep as is (old design) |
+| `flow-state` | keep as is (old design) |
 | `speed-demon` | `blue-blur` (new) |
 | `gravity-chamber` | `hyperbolic-gravity` (new) |
 | `struggler` | `struggler-protocol` (new) |

@@ -64,28 +64,28 @@
     "sha1": "7991c2a47628cf61687693763b4e3616593c7a9e"
   },
   "banners/arcade/destroyer-protocol.png": {
-    "size": 161017,
-    "sha1": "c385d4e0e74ee4b0476b98c538e808e3aaf64649"
+    "size": 169064,
+    "sha1": "8fd145d6b0871c811600fa0e5b2533760bd42186"
   },
   "banners/arcade/destroyer-protocol.webp": {
-    "size": 65818,
-    "sha1": "6c49db6f7dec0daaf4665447a2a7a5e39e56152c"
+    "size": 66702,
+    "sha1": "7427e5a597e4f4fd12d3fc83878e29a9e8b3afe9"
   },
   "banners/arcade/one-punch-regiment.png": {
-    "size": 167231,
-    "sha1": "5bf4148d42e7a1d2936d943fc3dc162dfa74cba9"
+    "size": 142043,
+    "sha1": "27f103c55c9e9d5d4941303f9c04eb172d33094b"
   },
   "banners/arcade/one-punch-regiment.webp": {
-    "size": 66270,
-    "sha1": "438947e8c9bb48462c6fdee21da11af486bc3530"
+    "size": 55364,
+    "sha1": "da1ebbea63a6dd3679eba8a626e6870723f9bea9"
   },
   "banners/arcade/ultra-instinct-banner.png": {
-    "size": 190795,
-    "sha1": "dad6191ecdde672cb5597c8e897952c38535b9d1"
+    "size": 191431,
+    "sha1": "ec8c47399b5c7350a648b1fc6274f4acf244a055"
   },
   "banners/arcade/ultra-instinct-banner.webp": {
-    "size": 72898,
-    "sha1": "aba6d47b01e472eaa6e17801927bcf9fbe0ea30e"
+    "size": 80338,
+    "sha1": "cc88ae64a49f6198fa435d5a44b13f277ff30289"
   },
   "banners/arcade/vigilante-protocol.png": {
     "size": 150466,
@@ -556,40 +556,40 @@
     "sha1": "543d1dc53e3f9ea452f19a884510418f7654b0ac"
   },
   "static/concepts/one-hundred/card.webp": {
-    "size": 192474,
-    "sha1": "13454597b9fb39d8b5a3320bed6afa32039e9730"
+    "size": 234868,
+    "sha1": "b2fb2567b0dc2613d2452d16c37d39a8a0935def"
   },
   "static/concepts/one-hundred/poster.webp": {
-    "size": 192474,
-    "sha1": "13454597b9fb39d8b5a3320bed6afa32039e9730"
+    "size": 220158,
+    "sha1": "3543024880a3acae56ca8fc111fe010618ed0733"
   },
   "static/concepts/one-hundred/wide.webp": {
-    "size": 145224,
-    "sha1": "f71a96e9d113bce7c6b4468c4ee3debf1bff9c72"
+    "size": 225876,
+    "sha1": "c84113698dd69ff61b9b6acb08b0f999dbdbb1ba"
   },
   "static/concepts/shoto/card.webp": {
-    "size": 75794,
-    "sha1": "e627619d58fb41d629f6247a1d53d16cbb5b5128"
+    "size": 88988,
+    "sha1": "a557f8a74642a22be40419b3e8c9ce05c8d8b299"
   },
   "static/concepts/shoto/poster.webp": {
-    "size": 208434,
-    "sha1": "a232e812b226b7345071e5334fd795f6d39db958"
+    "size": 186402,
+    "sha1": "f12c6c2c66ae45bd03b116cd7ec5a708db346bea"
   },
   "static/concepts/shoto/wide.webp": {
-    "size": 217430,
-    "sha1": "7773bde3b4de876e1db80d6b485cead179d5682e"
+    "size": 168676,
+    "sha1": "b5842bb0d3101e1d36bcabb1229c8e0ccbb011b9"
   },
   "static/concepts/ultra-ego/card.webp": {
-    "size": 242492,
-    "sha1": "5ed57a2a830b608d59bac463812482ac9672902b"
+    "size": 204878,
+    "sha1": "bd99ff0906a50b3aba4adf8f667f17bd829e8b63"
   },
   "static/concepts/ultra-ego/poster.webp": {
-    "size": 242492,
-    "sha1": "5ed57a2a830b608d59bac463812482ac9672902b"
+    "size": 213364,
+    "sha1": "3d9313b21645e15cc43038e22f1459af43ef9d82"
   },
   "static/concepts/ultra-ego/wide.webp": {
-    "size": 245336,
-    "sha1": "45716d283a0da1e7f9c6fcb8c165b9b551287e69"
+    "size": 228210,
+    "sha1": "df66abc1ce082b17749967308c7e0c5434e2cae6"
   },
   "static/concepts/warrior-queen/card.webp": {
     "size": 166296,
@@ -1612,12 +1612,12 @@
     "sha1": "5a6d5113b99e73aa30a0f000a8a83ef52e9a682b"
   },
   "static/series/one-punch.png": {
-    "size": 153760,
-    "sha1": "837b0da3fdbca1e52ba263238f1763f6f641053c"
+    "size": 129908,
+    "sha1": "fc03a0c29f05a5599e97337c445939272196fa0b"
   },
   "static/series/one-punch.webp": {
-    "size": 61404,
-    "sha1": "db1b865e69509998258dd595ec7430225b49ddc6"
+    "size": 50922,
+    "sha1": "715e30922106cc6765cebc46ba0da6ea71de57f0"
   },
   "static/series/posters/blue-blur.png": {
     "size": 389454,
@@ -1672,16 +1672,16 @@
     "sha1": "085917317455217c0ff19bcf87aff7552c58ffb4"
   },
   "static/series/posters/one-punch.png": {
-    "size": 480265,
-    "sha1": "02f09880d43480c406230c5110aa561d3febd0be"
+    "size": 556200,
+    "sha1": "8ea2c1c3bf71f8663d478fdbfdf6398fc29c6f64"
   },
   "static/series/posters/one-punch.webp": {
-    "size": 162778,
-    "sha1": "59cf56dd521bebcbec8c70f232ed15638c71b2f8"
+    "size": 205960,
+    "sha1": "f65a448717511e6d7f89226638aabec9d8ad7d26"
   },
   "static/series/posters/shoto.webp": {
-    "size": 114764,
-    "sha1": "f63a953c62430ac7859993872da977a0f32aa99c"
+    "size": 286066,
+    "sha1": "2b6fc1d3ee7d07103a706bbc12d5002550836c90"
   },
   "static/series/posters/struggler-protocol.png": {
     "size": 446282,
@@ -1716,20 +1716,20 @@
     "sha1": "29b68148dac2ad872799de876ab58fb7c9ccf549"
   },
   "static/series/posters/ultra-ego.png": {
-    "size": 423127,
-    "sha1": "485f195ff113734b045c85ac74d7d222e1fe29a7"
+    "size": 543952,
+    "sha1": "fcb5764c321a3a7a7217758d15f46cf2cd3ecb1c"
   },
   "static/series/posters/ultra-ego.webp": {
-    "size": 135222,
-    "sha1": "4d2fe3c707e93d803e4ad3a6db6133475e2ce687"
+    "size": 199420,
+    "sha1": "0af2f47e1e35770ad0a21f15f033ecccd155a295"
   },
   "static/series/posters/ultra-instinct.png": {
-    "size": 387955,
-    "sha1": "2c595b8fc258ddb77f907452be87ccb0d5c32375"
+    "size": 536871,
+    "sha1": "3c3f877926a5071cdb210208abd9129b4c60d0ce"
   },
   "static/series/posters/ultra-instinct.webp": {
-    "size": 113314,
-    "sha1": "c2eedcb261453046aea26ab3e18a614ee985a967"
+    "size": 173730,
+    "sha1": "a7dfbaf2f9e07eaba56e645b00d92dac6c09c5eb"
   },
   "static/series/posters/warrior-queen.webp": {
     "size": 308810,
@@ -1816,12 +1816,12 @@
     "sha1": "a32efb0bbb7636bb6b37d102260e0e1a13000d39"
   },
   "static/series/ultra-instinct.png": {
-    "size": 174920,
-    "sha1": "2d2f44624a110b5d80938f6ef288d19bd045dfe9"
+    "size": 163106,
+    "sha1": "95e5ce7906d7236051086876e9e393ba740a50c8"
   },
   "static/series/ultra-instinct.webp": {
-    "size": 67906,
-    "sha1": "16abf3caf402ea224b92fb361568430bdd937e15"
+    "size": 78550,
+    "sha1": "5631128ba23b38f331f1f3c99d17afe2f7194055"
   },
   "static/share-card-template.png": {
     "size": 652933,
