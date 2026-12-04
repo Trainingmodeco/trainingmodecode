@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 41,
+ "version": 42,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -25217,8 +25217,292 @@
   "up next, medicine ball rotational throw against wall": {
    "file": "up_next_medicine_ball_rotational_throw_against_wall__s.mp3",
    "ms": 4099
+  },
+  "up next, pallof press": {
+   "file": "up_next_pallof_press__s.mp3",
+   "ms": 1769
+  },
+  "up next, dead hangs": {
+   "file": "up_next_dead_hangs__s.mp3",
+   "ms": 1599
+  },
+  "up next, plate pinches": {
+   "file": "up_next_plate_pinches__s.mp3",
+   "ms": 2159
+  },
+  "up next, partner neck ties": {
+   "file": "up_next_partner_neck_ties__s.mp3",
+   "ms": 2239
+  },
+  "up next, mirror drill": {
+   "file": "up_next_mirror_drill__s.mp3",
+   "ms": 1669
+  },
+  "up next, pivot & circle drills": {
+   "file": "up_next_pivot_circle_drills__s.mp3",
+   "ms": 2569
+  },
+  "up next, reactive lateral shuffle to sprint": {
+   "file": "up_next_reactive_lateral_shuffle_to_sprint__s.mp3",
+   "ms": 3839
+  },
+  "up next, lateral bound to stick": {
+   "file": "up_next_lateral_bound_to_stick__s.mp3",
+   "ms": 2349
+  },
+  "up next, plyo push up to box": {
+   "file": "up_next_plyo_push_up_to_box__s.mp3",
+   "ms": 2347
+  },
+  "up next, cable machine teep or push kicks": {
+   "file": "up_next_cable_machine_teep_or_push_kicks__s.mp3",
+   "ms": 3069
+  },
+  "one bag or shadow, pivot to face the next opponent": {
+   "file": "one_bag_or_shadow_pivot_to_face_the_next_opponent__s.mp3",
+   "ms": 3077
+  },
+  "up next, multiple opponents": {
+   "file": "up_next_multiple_opponents__s.mp3",
+   "ms": 2279
+  },
+  "squat hold": {
+   "file": "squat_hold.mp3",
+   "ms": 977
+  },
+  "shadowbox flow round": {
+   "file": "shadowbox_flow_round.mp3",
+   "ms": 1917
+  },
+  "mobility flow": {
+   "file": "mobility_flow.mp3",
+   "ms": 1369
+  },
+  "targets, not amrap": {
+   "file": "targets_not_amrap__s.mp3",
+   "ms": 1957
+  },
+  "next, neck activation": {
+   "file": "next_neck_activation__s.mp3",
+   "ms": 2289
+  },
+  "next, y w t shoulder sequence": {
+   "file": "next_y_w_t_shoulder_sequence__s.mp3",
+   "ms": 2149
+  },
+  "next, front plank": {
+   "file": "next_front_plank__s.mp3",
+   "ms": 2229
+  },
+  "next, hip and ankle mobility": {
+   "file": "next_hip_and_ankle_mobility__s.mp3",
+   "ms": 2299
+  },
+  "next, pull up or band assisted pull up": {
+   "file": "next_pull_up_or_band_assisted_pull_up__s.mp3",
+   "ms": 2437
+  },
+  "next, inverted row": {
+   "file": "next_inverted_row__s.mp3",
+   "ms": 1879
+  },
+  "next, typewriter push up progression": {
+   "file": "next_typewriter_push_up_progression__s.mp3",
+   "ms": 2489
+  },
+  "next, heel elevated goblet squat": {
+   "file": "next_heel_elevated_goblet_squat__s.mp3",
+   "ms": 2614
+  },
+  "next, reverse lunge": {
+   "file": "next_reverse_lunge__s.mp3",
+   "ms": 2179
+  },
+  "next, kettlebell swing progression": {
+   "file": "next_kettlebell_swing_progression__s.mp3",
+   "ms": 2567
+  },
+  "next, farmer hold or towel grip hold": {
+   "file": "next_farmer_hold_or_towel_grip_hold__s.mp3",
+   "ms": 3519
+  },
+  "next, dead bug core drill": {
+   "file": "next_dead_bug_core_drill__s.mp3",
+   "ms": 2269
+  },
+  "next, stability plank": {
+   "file": "next_stability_plank__s.mp3",
+   "ms": 2279
+  },
+  "next, medicine ball chest throw": {
+   "file": "next_medicine_ball_chest_throw__s.mp3",
+   "ms": 2449
+  },
+  "next, sumo deadlift or kettlebell deadlift": {
+   "file": "next_sumo_deadlift_or_kettlebell_deadlift__s.mp3",
+   "ms": 3317
+  },
+  "next, pallof press": {
+   "file": "next_pallof_press__s.mp3",
+   "ms": 1699
+  },
+  "next, loaded carry": {
+   "file": "next_loaded_carry__s.mp3",
+   "ms": 1657
+  },
+  "next, neck isometric series": {
+   "file": "next_neck_isometric_series__s.mp3",
+   "ms": 2329
+  },
+  "next, easy roadwork, bike, jog, or walk": {
+   "file": "next_easy_roadwork_bike_jog_or_walk__s.mp3",
+   "ms": 4147
+  },
+  "next, jump rope": {
+   "file": "next_jump_rope__s.mp3",
+   "ms": 1439
+  },
+  "next, pull up or row variation": {
+   "file": "next_pull_up_or_row_variation__s.mp3",
+   "ms": 2479
+  },
+  "next, core circuit": {
+   "file": "next_core_circuit__s.mp3",
+   "ms": 1379
+  },
+  "next, neck mobility and isometrics": {
+   "file": "next_neck_mobility_and_isometrics__s.mp3",
+   "ms": 2919
+  },
+  "next, shoulder stability": {
+   "file": "next_shoulder_stability__s.mp3",
+   "ms": 2129
+  },
+  "next, rotational core work": {
+   "file": "next_rotational_core_work__s.mp3",
+   "ms": 2129
+  },
+  "next, light roadwork": {
+   "file": "next_light_roadwork__s.mp3",
+   "ms": 1779
+  },
+  "next, mobility sequence": {
+   "file": "next_mobility_sequence__s.mp3",
+   "ms": 2189
+  },
+  "next, military press": {
+   "file": "next_military_press__s.mp3",
+   "ms": 1929
+  },
+  "next, shrug variation": {
+   "file": "next_shrug_variation__s.mp3",
+   "ms": 1869
+  },
+  "next, pull up or pulldown": {
+   "file": "next_pull_up_or_pulldown__s.mp3",
+   "ms": 2339
+  },
+  "next, bent over row": {
+   "file": "next_bent_over_row__s.mp3",
+   "ms": 1819
+  },
+  "next, goblet or front squat": {
+   "file": "next_goblet_or_front_squat__s.mp3",
+   "ms": 2049
+  },
+  "next, high repetition bodyweight finisher": {
+   "file": "next_high_repetition_bodyweight_finisher__s.mp3",
+   "ms": 3099
+  },
+  "next, ladder or line drills": {
+   "file": "next_ladder_or_line_drills__s.mp3",
+   "ms": 2269
+  },
+  "next, cone direction changes": {
+   "file": "next_cone_direction_changes__s.mp3",
+   "ms": 2297
+  },
+  "next, short sprint intervals": {
+   "file": "next_short_sprint_intervals__s.mp3",
+   "ms": 2569
+  },
+  "next, low volume jump training": {
+   "file": "next_low_volume_jump_training__s.mp3",
+   "ms": 2509
+  },
+  "next, medicine ball rotational throw": {
+   "file": "next_medicine_ball_rotational_throw__s.mp3",
+   "ms": 3149
+  },
+  "next, archer pull up progression": {
+   "file": "next_archer_pull_up_progression__s.mp3",
+   "ms": 2479
+  },
+  "next, loaded carries": {
+   "file": "next_loaded_carries__s.mp3",
+   "ms": 1589
+  },
+  "next, neck isometrics": {
+   "file": "next_neck_isometrics__s.mp3",
+   "ms": 2097
+  },
+  "next, short conditioning intervals": {
+   "file": "next_short_conditioning_intervals__s.mp3",
+   "ms": 2469
+  },
+  "next, walk, light jog, or easy bike": {
+   "file": "next_walk_light_jog_or_easy_bike__s.mp3",
+   "ms": 3539
+  },
+  "next, light jump rope": {
+   "file": "next_light_jump_rope__s.mp3",
+   "ms": 2119
+  },
+  "next, mobility": {
+   "file": "next_mobility__s.mp3",
+   "ms": 1479
+  },
+  "next, light core activation": {
+   "file": "next_light_core_activation__s.mp3",
+   "ms": 2259
+  },
+  "next, breathing drills": {
+   "file": "next_breathing_drills__s.mp3",
+   "ms": 2039
+  },
+  "next, short low volume power activation": {
+   "file": "next_short_low_volume_power_activation__s.mp3",
+   "ms": 3187
+  },
+  "next, inverted or band rows": {
+   "file": "next_inverted_or_band_rows__s.mp3",
+   "ms": 2709
+  },
+  "next, plank to target": {
+   "file": "next_plank_to_target__s.mp3",
+   "ms": 1899
+  },
+  "next, cooldown breathing": {
+   "file": "next_cooldown_breathing__s.mp3",
+   "ms": 1862
+  },
+  "next, breathing cooldown": {
+   "file": "next_breathing_cooldown__s.mp3",
+   "ms": 1589
+  },
+  "next, wall sit to target": {
+   "file": "next_wall_sit_to_target__s.mp3",
+   "ms": 1947
+  },
+  "next, squat hold to target": {
+   "file": "next_squat_hold_to_target__s.mp3",
+   "ms": 2689
+  },
+  "next, slow lowering rows": {
+   "file": "next_slow_lowering_rows__s.mp3",
+   "ms": 2019
   }
  },
- "count": 6304,
- "builtAt": "2026-12-04T00:36:59.516Z"
+ "count": 6375,
+ "builtAt": "2026-12-04T03:06:21.341Z"
 }
