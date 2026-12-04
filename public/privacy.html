@@ -95,7 +95,7 @@
   <header id="top">
     <p class="eyebrow">Training Mode</p>
     <h1>Privacy Policy</h1>
-    <p class="meta">Last updated: September 28, 2026</p>
+    <p class="meta">Last updated: December 4, 2026</p>
   </header>
 
   <p>
@@ -120,6 +120,12 @@
       is uploaded to our servers.
     </li>
     <li>
+      <strong>Location (only during a GPS run).</strong> If you start a GPS run, the app asks your
+      browser or phone for your location while the run is on, to measure distance and pace and to draw
+      your route. The route is saved on your device in your run history. It is not part of the progress
+      backup, and we do not upload it.
+    </li>
+    <li>
       <strong>Progress backup (only if you sign in).</strong> When you are signed in, the app keeps
       a copy of that training data in your account so you can restore it on a new phone or after
       clearing your browser. Only your account can read or change this copy.
@@ -139,7 +145,7 @@
       analytics to understand how many people use each feature. These figures are anonymous and are
       not used to identify or profile individual users. The analytics can also tell us, without
       naming you, whether your browser could save the app's data (yes or no), whether it was
-      opened inside another app's browser, and whether the app is installed on your Home Screen.
+      opened inside another app's browser, and whether the app is installed on your Home Screen. The same tool counts crashes: the error message, the page and the app version, never your name, email or training data.
     </li>
     <li>
       <strong>One small functional cookie.</strong> When you finish setting up, the app sets a
@@ -202,6 +208,8 @@
     <li><strong>Supabase</strong> &mdash; stores your account record and, if you sign in, your progress backup and the ghosts you share.</li>
     <li><strong>Stripe</strong> &mdash; processes subscription payments.</li>
     <li><strong>Netlify</strong> &mdash; hosts and delivers the app.</li>
+    <li><strong>Plausible</strong> &mdash; cookieless usage and crash counts.</li>
+    <li><strong>Sentry</strong> &mdash; detailed crash reports, only if switched on for a release. They carry the error and the page, not your account.</li>
   </ul>
   <p>
     Each provider handles data under its own privacy policy and only to the extent needed to
@@ -221,11 +229,26 @@
       ghosts. Turning it off removes the ghosts you have already shared.
     </li>
     <li>
-      <strong>Access or delete your account data.</strong> Email us and we will help you access or
-      permanently delete the account information associated with your sign-in. Deleting your
-      account also deletes your progress backup, your shared ghosts, and your haunt codes.
+      <strong>Delete your account yourself.</strong> Open Profile, find your account card and tap
+      <strong>DELETE ACCOUNT</strong>. This permanently deletes, right away, your account, your progress
+      backup, your Pro record, the ghosts you shared, your haunt codes and your world score board entries
+      from our servers. If you have a subscription that renews, cancel it first (Profile &rarr; Manage subscription)
+      so you are not charged again; the app will remind you. Training data saved on your device stays there
+      until you clear it. You can also email us to access, correct or delete your data.
     </li>
   </ul>
+
+  <h2>How long we keep it, and your rights</h2>
+  <p>
+    We keep your account data until you delete your account. Anonymous shared ghosts are offered for up to
+    60 days, and haunt codes stop working after 7 days (see above). We do not sell your personal information,
+    we do not share it for advertising, and the app does not track you across other apps or websites.
+  </p>
+  <p>
+    Wherever you live, you can ask us what we hold about you, ask us to correct it or delete it, and ask us to stop
+    using it. If the law of your country or state (for example in the European Economic Area, the United Kingdom or
+    California) gives you more rights, we honour them. Use DELETE ACCOUNT in the app or email us.
+  </p>
 
   <h2>Children</h2>
   <p>
@@ -250,6 +273,8 @@
     <nav>
       <a href="/">&lsaquo; BACK TO APP</a>
       <a href="#top">&uarr; TOP OF PAGE</a>
+      <a href="/terms.html">TERMS</a>
+      <a href="/support.html">SUPPORT</a>
       <a href="mailto:trainingmode.co@gmail.com">CONTACT</a>
     </nav>
     &copy; 2026 Training Mode &middot; apptrainingmode.com
