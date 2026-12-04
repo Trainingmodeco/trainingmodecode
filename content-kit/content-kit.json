@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30",
+  "generatedAt": "2026-12-04",
   "source": "npm run content:kit (scripts/content-kit.mjs) — do not edit by hand",
   "brand": {
     "name": "Training Mode",
@@ -254,7 +254,7 @@
       "start": "2026-10-23",
       "end": "2027-01-25",
       "featuredEnd": "2026-11-30",
-      "status": "live",
+      "status": "catch-up",
       "reward": {
         "title": "SHOTO MASTER",
         "xp": 500
@@ -1741,7 +1741,7 @@
     },
     {
       "id": "gravity-chamber-protocol",
-      "title": "The Gravity Chamber",
+      "title": "Gravity Chamber",
       "subtitle": "Tempo Protocol",
       "playable": true,
       "status": "open",
@@ -1840,7 +1840,7 @@
     },
     {
       "id": "struggler-protocol",
-      "title": "The Struggler",
+      "title": "Struggler",
       "subtitle": "Greatsword Protocol",
       "playable": false,
       "status": "locked",
@@ -1924,8 +1924,8 @@
       "status": "locked",
       "retires": null,
       "stages": [
-        "Rolling Hills — Warm-Up & Form",
-        "Loop-de-Loop — Land, Stabilize & Build the Base",
+        "Open Fields — Warm-Up & Form",
+        "The Loop Track — Land, Stabilize & Build the Base",
         "The Factory Line — First Hops",
         "Night Circuit — Off the Line",
         "Skyline Heights — Quick Feet",
@@ -1933,7 +1933,7 @@
         "The Airship — Top Speed",
         "The Caverns — Free Runner & Speed Combine",
         "The Shoreline — Recovery Zone",
-        "Final Zone — The Blue Blur"
+        "Final Stretch — Full Speed"
       ],
       "poster": {
         "path": "/static/series/posters/blue-blur.png",
@@ -1942,7 +1942,7 @@
     },
     {
       "id": "demon-back-protocol",
-      "title": "The Demon's Son",
+      "title": "Demon's Heir",
       "subtitle": "Hybrid Strength + Combat",
       "playable": false,
       "status": "locked",
@@ -1994,7 +1994,7 @@
     },
     {
       "id": "the-dragon",
-      "title": "The Dragon",
+      "title": "Dragon",
       "subtitle": "Formless Water Protocol",
       "playable": false,
       "status": "coming soon",

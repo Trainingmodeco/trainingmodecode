@@ -1,6 +1,6 @@
 {
   "campaign_id": "ARC_BLUEBLUR",
-  "name": "THE BLUE BLUR — SPEED PROTOCOL",
+  "name": "SPEED DEMON — SPEED PROTOCOL",
   "type": "fit_only",
   "stage_count": 10,
   "paths_available": [
@@ -61,7 +61,7 @@
       "rest": "moderate, but full recovery is preserved for max-effort reps"
     },
     "hard": {
-      "label": "SUPERSONIC",
+      "label": "TOP SPEED",
       "plyo_foot_contact_cap": 80,
       "plyo_set_reps": [
         8,
@@ -216,12 +216,12 @@
     },
     {
       "id": "ACH_SN_BLUR",
-      "name": "The Blue Blur",
+      "name": "Full Speed",
       "trigger": "Complete Stage 10"
     },
     {
       "id": "ACH_SN_MASTER",
-      "name": "Supersonic",
+      "name": "Top Speed",
       "trigger": "Clear all 10 stages"
     }
   ],
@@ -252,13 +252,13 @@
   },
   "final_stage": {
     "stage_id": "ARC_BLUEBLUR_STG12",
-    "name": "Final Zone — The Blue Blur",
+    "name": "Final Stretch — Full Speed",
     "rule": "The finale — a quality speed gauntlet: full warm-up gate, then acceleration -> one capped max-velocity sprint set (full recovery) -> an agility circuit -> a small capped plyo finisher. Hit clean, fast reps and STOP at the cap. Never to exhaustion or failure. Enter rested (Stage 11 was the deload).",
-    "outcome": "FINAL CLEAR -> victory screen + The Blue Blur / Supersonic achievements."
+    "outcome": "FINAL CLEAR -> victory screen + Full Speed / Top Speed achievements."
   },
   "art": {
     "banner": "/assets/series/sonic.png",
     "stage_badges": "reuse /assets/stages/s1-s12",
-    "art_note": "Placeholder — a blue-blur / speed-lines banner would suit; swap before launch. Keep original theming (avoid trademarked character art)."
+    "art_note": "Placeholder — a speed-lines banner would suit; swap before launch. Keep original theming (avoid trademarked character art)."
   }
 }

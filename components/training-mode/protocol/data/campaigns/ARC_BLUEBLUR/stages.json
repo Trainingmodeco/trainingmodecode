@@ -2,7 +2,7 @@
   {
     "stage_id": "ARC_BLUEBLUR_STG01",
     "campaign_id": "ARC_BLUEBLUR",
-    "title": "Rolling Hills — Warm-Up & Form",
+    "title": "Open Fields — Warm-Up & Form",
     "stage_number": 1,
     "speed": "Ready",
     "pillar": "warmup_running_form",
@@ -61,7 +61,7 @@
   {
     "stage_id": "ARC_BLUEBLUR_STG02",
     "campaign_id": "ARC_BLUEBLUR",
-    "title": "Loop-de-Loop — Land, Stabilize & Build the Base",
+    "title": "The Loop Track — Land, Stabilize & Build the Base",
     "stage_number": 2,
     "speed": "Grounded",
     "pillar": "landing_ankle",
@@ -552,9 +552,9 @@
   {
     "stage_id": "ARC_BLUEBLUR_STG10",
     "campaign_id": "ARC_BLUEBLUR",
-    "title": "Final Zone — The Blue Blur",
+    "title": "Final Stretch — Full Speed",
     "stage_number": 10,
-    "speed": "Supersonic",
+    "speed": "Top Speed",
     "pillar": "finale",
     "final": true,
     "purpose": "The finale — a quality speed gauntlet: full warm-up gate, then acceleration, one capped max-velocity sprint set (full recovery), an agility circuit, and a small capped plyo finisher. Fast, clean, capped — never to exhaustion.",

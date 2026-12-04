@@ -11,14 +11,21 @@ Use the cheapest model that does each job (CLAUDE.md). Ship only by PR into `app
    a renewing subscription must be cancelled first), `data/accountDeletion.js`, `DeleteAccountSheet.jsx`, `npm run test:account` (29 checks, fake Supabase).
    It has NOT been run against the live database (no test account was deleted): do one real delete with a throwaway Google account after the deploy.
    Needs the two Netlify variables the Stripe webhook already uses (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY).
-3. **Names and art (IP): NOT DONE, waiting for the owner.** Text: the open campaigns "The Grappler" (Underground Arena, The Ogre, Strongest Teen, One-Punch Power),
-   "The Gravity Chamber" (10x to 1000x Gravity), "The Destroyer" (Ego Unleashed) and the gated Vigilante, Demon's Son, Speed Demon (Sonic zone names, "gotta go fast"
-   in `protocol/data/voice-packs.json`), Dragon (Bruce Lee) and Struggler (Berserk) campaigns echo franchises. Names also live in `protocol/data/campaigns/*`, `data/arcadeCampaignSeries.js`,
-   `data/pathStars.js` and their tests. Stage names of OPEN campaigns are spoken: renaming them needs new coach clips in both voices (CLAUDE.md).
-   **Art is the bigger risk:** the banners in `public/banners/arcade/` and `public/static/series/*.webp` have the franchise names baked into the picture
-   ("ULTRA EGO STYLE", "ONE PUNCH REGIMENT", "ULTRA INSTINCT", "DARK KNIGHT PROTOCOL", "DEMON BACK PROTOCOL") and recognisable characters; the concept posters in
-   `public/static/concepts/*/` show a Saitama-like (one-hundred), a Ryu-like (shoto), a Vegeta-like (ultra-ego) and a Wonder-Woman-like (warrior-queen) figure.
-   The silhouette posters in `public/static/series/posters/` are less clear but `dark-knight`, `blue-blur` and `hyperbolic-gravity` need a look. Replace with original art and new names.
+3. **Names and art (IP): DONE for the names and the art the owner named (2026-12-04), one list still open.**
+   Names (display strings only, ids unchanged so saved progress still matches): "The Demon's Son" -> **Demon's Heir** (title, badge, description),
+   "The Gravity Chamber" -> **Gravity Chamber**, "The Struggler" -> **Struggler**, "The Dragon" -> **Dragon**; the Speed campaign (Sonic-like) lost its
+   zone names and catchphrase: Rolling Hills -> Open Fields, Loop-de-Loop -> The Loop Track, Final Zone - The Blue Blur -> Final Stretch - Full Speed,
+   SUPERSONIC / The Blue Blur / Supersonic -> TOP SPEED / Full Speed / Top Speed, "gotta go fast" -> "full speed ahead", campaign name -> SPEED DEMON - SPEED PROTOCOL.
+   "Gravity Chamber" is spoken (the Gravity campaign is open), so it got a new plain clip in both voices (bank v34).
+   Art (original, purple and gold, made with GPT Image 2, `docs/store/ART-REPLACED.md` lists every file): the Demon's Heir and Vigilante banners, the Blue Blur,
+   Hyperbolic Gravity, Dark Knight and Struggler posters. **The owner chose to keep the OLD One Hundred, The Destroyer, Flow State, Shoto and Warrior Queen designs** (they look like
+   Saitama, Vegeta, Goku, Ryu/Ken/Akuma and Wonder Woman): their banners were edited for the lettering only (ONE HUNDRED, THE DESTROYER, FLOW STATE), the artwork is unchanged. Residual risk with stores and rights holders is theirs;
+   my original replacements are kept in git history (`df9b7063`) if they change their mind.
+   **Still open (the owner has not asked for them yet):** the marketing website's saga cards (`website/assets/arcade/sagas/*.webp`, spiky-haired silhouettes in the same gold
+   frame as the old posters), the remaining silhouette posters (`the-wall-crawler`, `the-dragon`, `grappler-protocol`, `hero-hunter`, `the-contender`, `demon-back`, `warrior-queen`,
+   `night-vigilante`), stage names that echo franchises in the Grappler (Underground Arena, The Ogre, Strongest Teen, One-Punch Power), Destroyer (Ego Unleashed), Vigilante, Struggler
+   (The Sword Bigger Than Himself, Trial of the Fury Armor) and Martial Monster ("one-punch" in a reward line), and the code comments that name the franchises (not shown to athletes).
+   Stage names of OPEN campaigns are spoken: renaming them needs new coach clips in both voices (CLAUDE.md).
 
 ## Tier 2 (days)
 Payments live on the web (SETUP-MONETIZATION.md steps, then flip `PAYWALL_ENABLED`); Sign in with Apple or email sign-in (Apple requires it next to Google sign-in);

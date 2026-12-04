@@ -1,6 +1,6 @@
 {
   "campaign_id": "ARC_STRUGGLER",
-  "name": "THE STRUGGLER — GREATSWORD PROTOCOL",
+  "name": "STRUGGLER — GREATSWORD PROTOCOL",
   "type": "fit_fight",
   "combat_style": "Two-handed power weapon-work + hybrid striking (greatsword-analog: sledgehammer, steel mace, heavy swings)",
   "stage_count": 10,
@@ -140,7 +140,7 @@
       ]
     },
     "normal": {
-      "label": "THE STRUGGLER",
+      "label": "STRUGGLER",
       "fit": {
         "working_sets": [
           3,

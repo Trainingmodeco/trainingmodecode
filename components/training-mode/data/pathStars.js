@@ -228,8 +228,8 @@ export function nextUpFrom(last, find) {
 
 // The row's words: eyebrow, title, and the label a screen reader says. The
 // row's badge shows the stage or level number, so the title is the stage's
-// name alone, without the tagline after a dash ("Loop-de-Loop — Land,
-// Stabilize & Build the Base" reads "Loop-de-Loop"): the longest name keeps to
+// name alone, without the tagline after a dash ("The Loop Track — Land,
+// Stabilize & Build the Base" reads "The Loop Track"): the longest name keeps to
 // two lines at 360 px. The label says the number and the whole title.
 export function nextUpCopy(n) {
   if (!n) return null;
