@@ -28,5 +28,19 @@ Flow State's concept set was never replaced. The Warrior Queen look-alike (gold 
 baked-in franchise words only removes the most obvious part. My original versions of these sets stay in git history (commit `df9b7063`) and in Higgsfield (job ids in `docs/store/ART-NEXT-CHAT.md`),
 so they can be swapped in any time: `git checkout df9b7063 -- public/static/concepts/one-hundred` (and the same for the others).
 
+## Wide announcement images for the five gated campaigns (2026-12-04)
+
+`public/static/series/wide/<campaign id>.webp`, 1200x802 (the size of a concept's `art.wide`), one per gated campaign. Nothing in the app reads them yet: the Home banner and the Fit tab only take the wide image of a
+concept drop, so they are stored for the day a campaign is announced (wire them then). Layout they were drawn for: the Home banner is a short strip with the title on the left under a dark fade, the picture cropped
+`cover` at 60% / 30%, so the subject sits in the right 55% with its head about a third of the way down and the left 40% is dark space.
+
+| File | Look |
+|---|---|
+| `struggler-protocol.webp` | the lone slab-sword warrior walking under a violet moon (matches the new Struggler poster) |
+| `vigilante-protocol.webp` | the hooded cloaked figure on a gothic parapet, skyline and violet moon (matches the Vigilante banner and Dark Knight poster; made at medium quality, the last credit) |
+| `demon-back-protocol.webp` | the muscular athlete from behind on a pull-up bar, horns of violet smoke (matches the Demon's Heir banner) |
+| `blue-blur-protocol.webp` | the ponytailed sprinter in speed rings (Speed Demon, matches its new poster) |
+| `flow-state-protocol.webp` | a copy of the Flow State concept's own wide image (the old design the owner kept): it already had one, so nothing new was drawn |
+
 Not replaced yet: see `docs/store/LAUNCH-ROADMAP.md`, Tier 1 item 3 ("Still open").
 The owner listens and looks before this ships: it goes to `app` only by PR with green CI.

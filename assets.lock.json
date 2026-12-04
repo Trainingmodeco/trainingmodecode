@@ -1823,6 +1823,26 @@
     "size": 78550,
     "sha1": "5631128ba23b38f331f1f3c99d17afe2f7194055"
   },
+  "static/series/wide/blue-blur-protocol.webp": {
+    "size": 92856,
+    "sha1": "48e5b7b89d58f4dddeb074e669cd4abe5cb63b8a"
+  },
+  "static/series/wide/demon-back-protocol.webp": {
+    "size": 93568,
+    "sha1": "32b16e853a12f6a348c531f81474d2d192bdaf01"
+  },
+  "static/series/wide/flow-state-protocol.webp": {
+    "size": 209980,
+    "sha1": "90ce758d917c77843059a3167601658d1e57f83d"
+  },
+  "static/series/wide/struggler-protocol.webp": {
+    "size": 114894,
+    "sha1": "aaa8f69901e3886ebbb80c6fee67ed835cb6e7b6"
+  },
+  "static/series/wide/vigilante-protocol.webp": {
+    "size": 119776,
+    "sha1": "b7c7abc5eebfe490cb604cf1a6e107d065f8511a"
+  },
   "static/share-card-template.png": {
     "size": 652933,
     "sha1": "6c8b7673314d49e56c4448c39b723ffbb3ad2f70"
