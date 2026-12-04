@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 44,
+ "version": 45,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -1132,7 +1132,7 @@
   },
   "clap push ups": {
    "file": "clap_push_ups.mp3",
-   "ms": 1392
+   "ms": 1057
   },
   "don't slow down now": {
    "file": "don_t_slow_down_now.mp3",
@@ -1380,7 +1380,7 @@
   },
   "defend first": {
    "file": "defend_first.mp3",
-   "ms": 1488
+   "ms": 1117
   },
   "defense first": {
    "file": "defense_first.mp3",
@@ -1816,7 +1816,7 @@
   },
   "body kick focus": {
    "file": "body_kick_focus.mp3",
-   "ms": 1752
+   "ms": 1287
   },
   "body kick round": {
    "file": "body_kick_round.mp3",
@@ -5364,7 +5364,7 @@
   },
   "core engaged": {
    "file": "core_engaged.mp3",
-   "ms": 1584
+   "ms": 1537
   },
   "core finisher": {
    "file": "core_finisher.mp3",
@@ -7480,7 +7480,7 @@
   },
   "plate goblet squats": {
    "file": "plate_goblet_squats.mp3",
-   "ms": 2112
+   "ms": 1677
   },
   "plate ground to overheads": {
    "file": "plate_ground_to_overheads.mp3",
@@ -12244,7 +12244,7 @@
   },
   "kickup and balance": {
    "file": "kickup_and_balance.mp3",
-   "ms": 2160
+   "ms": 1152
   },
   "km run": {
    "file": "km_run.mp3",
@@ -12504,7 +12504,7 @@
   },
   "loaded and slow": {
    "file": "loaded_and_slow.mp3",
-   "ms": 1536
+   "ms": 1457
   },
   "loaded carries or backpack": {
    "file": "loaded_carries_or_backpack.mp3",
@@ -12772,7 +12772,7 @@
   },
   "minute jab only": {
    "file": "minute_jab_only.mp3",
-   "ms": 1728
+   "ms": 1697
   },
   "minute jump rope or jumping jacks": {
    "file": "minute_jump_rope_or_jumping_jacks.mp3",
@@ -13452,7 +13452,7 @@
   },
   "power jab cross": {
    "file": "power_jab_cross.mp3",
-   "ms": 1560
+   "ms": 1337
   },
   "power round": {
    "file": "power_round.mp3",
@@ -25701,8 +25701,88 @@
   "up next, hollow hold": {
    "file": "up_next_hollow_hold__s.mp3",
    "ms": 1919
+  },
+  "up next, plank x arm shuffles": {
+   "file": "up_next_plank_x_arm_shuffles__s.mp3",
+   "ms": 2379
+  },
+  "up next, step up x knee": {
+   "file": "up_next_step_up_x_knee__s.mp3",
+   "ms": 2259
+  },
+  "up next, check x roundhouse drill": {
+   "file": "up_next_check_x_roundhouse_drill__s.mp3",
+   "ms": 2459
+  },
+  "squat hold": {
+   "file": "squat_hold.mp3",
+   "ms": 957
+  },
+  "next, loaded or hard push": {
+   "file": "next_loaded_or_hard_push__s.mp3",
+   "ms": 2157
+  },
+  "up next, plyometric push up to punch": {
+   "file": "up_next_plyometric_push_up_to_punch__s.mp3",
+   "ms": 2579
+  },
+  "up next, heavy bag power punch intervals": {
+   "file": "up_next_heavy_bag_power_punch_intervals__s.mp3",
+   "ms": 2849
+  },
+  "next, rows": {
+   "file": "next_rows__s.mp3",
+   "ms": 1357
+  },
+  "next, pogo hops + ankle hops": {
+   "file": "next_pogo_hops_ankle_hops__s.mp3",
+   "ms": 2237
+  },
+  "next, split squat or lunge strength": {
+   "file": "next_split_squat_or_lunge_strength__s.mp3",
+   "ms": 2707
+  },
+  "next, tuck jumps": {
+   "file": "next_tuck_jumps__s.mp3",
+   "ms": 1679
+  },
+  "next, plank jacks": {
+   "file": "next_plank_jacks__s.mp3",
+   "ms": 2048
+  },
+  "switch, plank jacks": {
+   "file": "switch_plank_jacks__s.mp3",
+   "ms": 1787
+  },
+  "up next, plank jacks": {
+   "file": "up_next_plank_jacks__s.mp3",
+   "ms": 1889
+  },
+  "shadowbox sprint": {
+   "file": "shadowbox_sprint.mp3",
+   "ms": 1607
+  },
+  "next, shadowbox sprint": {
+   "file": "next_shadowbox_sprint__s.mp3",
+   "ms": 2062
+  },
+  "switch, shadowbox sprint": {
+   "file": "switch_shadowbox_sprint__s.mp3",
+   "ms": 2417
+  },
+  "up next, shadowbox sprint": {
+   "file": "up_next_shadowbox_sprint__s.mp3",
+   "ms": 2249
+  },
+  "squat to front kick": {
+   "file": "squat_to_front_kick.mp3",
+   "ms": 1207
+  },
+  "switch, squat to front kick": {
+   "file": "switch_squat_to_front_kick__s.mp3",
+   "ms": 2387
   }
  },
- "count": 6425,
- "builtAt": "2026-12-04T05:46:06.497Z"
+ "count": 6445,
+ "builtAt": "2026-12-04T21:29:44.807Z"
 }

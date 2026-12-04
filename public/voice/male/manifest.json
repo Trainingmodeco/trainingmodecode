@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 45,
+ "version": 46,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -9784,7 +9784,7 @@
   },
   "bag flurry": {
    "file": "bag_flurry.mp3",
-   "ms": 1416
+   "ms": 939
   },
   "bag pressure round": {
    "file": "bag_pressure_round.mp3",
@@ -10496,7 +10496,7 @@
   },
   "composed finish": {
    "file": "composed_finish.mp3",
-   "ms": 2304
+   "ms": 1187
   },
   "composed pace": {
    "file": "composed_pace.mp3",
@@ -12120,7 +12120,7 @@
   },
   "jab and step": {
    "file": "jab_and_step.mp3",
-   "ms": 1536
+   "ms": 927
   },
   "jab cross combos": {
    "file": "jab_cross_combos.mp3",
@@ -25797,8 +25797,76 @@
   "switch, hollow hold": {
    "file": "switch_hollow_hold__s.mp3",
    "ms": 1977
+  },
+  "up next, plank x arm shuffles": {
+   "file": "up_next_plank_x_arm_shuffles__s.mp3",
+   "ms": 2769
+  },
+  "up next, step up x knee": {
+   "file": "up_next_step_up_x_knee__s.mp3",
+   "ms": 2059
+  },
+  "up next, check x roundhouse drill": {
+   "file": "up_next_check_x_roundhouse_drill__s.mp3",
+   "ms": 2569
+  },
+  "next, short easy plank": {
+   "file": "next_short_easy_plank__s.mp3",
+   "ms": 1909
+  },
+  "next, tuck jumps": {
+   "file": "next_tuck_jumps__s.mp3",
+   "ms": 1819
+  },
+  "next, med ball chest pass": {
+   "file": "next_med_ball_chest_pass__s.mp3",
+   "ms": 2399
+  },
+  "up next, hollow hold": {
+   "file": "up_next_hollow_hold__s.mp3",
+   "ms": 1937
+  },
+  "next, plank jacks": {
+   "file": "next_plank_jacks__s.mp3",
+   "ms": 1919
+  },
+  "switch, plank jacks": {
+   "file": "switch_plank_jacks__s.mp3",
+   "ms": 1987
+  },
+  "up next, plank jacks": {
+   "file": "up_next_plank_jacks__s.mp3",
+   "ms": 1919
+  },
+  "shadowbox sprint": {
+   "file": "shadowbox_sprint.mp3",
+   "ms": 1687
+  },
+  "next, shadowbox sprint": {
+   "file": "next_shadowbox_sprint__s.mp3",
+   "ms": 1979
+  },
+  "switch, shadowbox sprint": {
+   "file": "switch_shadowbox_sprint__s.mp3",
+   "ms": 2247
+  },
+  "up next, shadowbox sprint": {
+   "file": "up_next_shadowbox_sprint__s.mp3",
+   "ms": 2649
+  },
+  "squat to front kick": {
+   "file": "squat_to_front_kick.mp3",
+   "ms": 1547
+  },
+  "next, squat to front kick": {
+   "file": "next_squat_to_front_kick__s.mp3",
+   "ms": 1829
+  },
+  "switch, squat to front kick": {
+   "file": "switch_squat_to_front_kick__s.mp3",
+   "ms": 2147
   }
  },
- "count": 6449,
- "builtAt": "2026-12-04T05:46:30.833Z"
+ "count": 6466,
+ "builtAt": "2026-12-04T21:30:09.695Z"
 }
