@@ -2644,7 +2644,7 @@
   },
   "punch kick reset": {
    "file": "punch_kick_reset.mp3",
-   "ms": 2160
+   "ms": 1747
   },
   "punch light": {
    "file": "punch_light.mp3",
@@ -12252,7 +12252,7 @@
   },
   "km run walk": {
    "file": "km_run_walk.mp3",
-   "ms": 2016
+   "ms": 1677
   },
   "knee and elbow": {
    "file": "knee_and_elbow.mp3",
@@ -27185,8 +27185,16 @@
   "sliding leg curls complete": {
    "file": "sliding_leg_curls_complete.mp3",
    "ms": 2037
+  },
+  "light dumbbell good mornings complete": {
+   "file": "light_dumbbell_good_mornings_complete.mp3",
+   "ms": 2017
+  },
+  "band curls complete": {
+   "file": "band_curls_complete.mp3",
+   "ms": 2197
   }
  },
- "count": 6796,
- "builtAt": "2026-12-05T12:52:54.277Z"
+ "count": 6798,
+ "builtAt": "2026-12-05T13:01:35.476Z"
 }

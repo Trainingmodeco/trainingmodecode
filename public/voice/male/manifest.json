@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 60,
+ "version": 61,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -27277,8 +27277,12 @@
   "straight into bodyweight good mornings": {
    "file": "straight_into_bodyweight_good_mornings.mp3",
    "ms": 2699
+  },
+  "straight into light dumbbell hip thrust": {
+   "file": "straight_into_light_dumbbell_hip_thrust.mp3",
+   "ms": 2369
   }
  },
- "count": 6819,
- "builtAt": "2026-12-05T12:52:54.752Z"
+ "count": 6820,
+ "builtAt": "2026-12-05T13:01:35.622Z"
 }
