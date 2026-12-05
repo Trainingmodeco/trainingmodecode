@@ -1,6 +1,6 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY, getAccessToken, getCurrentUser, onAuthChange } from './authClient';
 import { migrateArcadeIds } from './arcadeIdMigration';
-import { hashSnapshot, hasRealProgress, planAccount, planCloud } from './syncPlan';
+import { CLOCK_EXEMPT_KEYS, clockHash, hashSnapshot, hasRealProgress, planAccount, planCloud } from './syncPlan';
 
 // ── Cloud progress sync ──────────────────────────────────────────────────────
 // The app is local-first and stays that way: every screen reads localStorage and
@@ -38,6 +38,8 @@ const RESTORE_FLAG = 'tm_sync_restored';   // sessionStorage, stops reload loops
 const SWITCH_FLAG = 'tm_sync_switched';    // sessionStorage: user id we reloaded for after a switch
 const STASH_INDEX_KEY = 'tm_sync_stashes'; // [{ owner, at, hasProgress }]
 const STASH_PREFIX = 'tm_sync_stash_';
+// tm_sync_meta.lastHash is clockHash (the snapshot without CLOCK_EXEMPT_KEYS).
+const HASH_KIND = 'progress';
 export const MAX_STASHES = 3;
 
 // Everything that represents the athlete's actual progress or their settings.
@@ -135,6 +137,9 @@ function applySnapshot(data) {
     // Only write keys the cloud actually has; a key missing there must not wipe
     // local-only progress made before this device ever synced.
     if (typeof v === 'string') { try { localStorage.setItem(k, v); } catch { /* quota */ } }
+    // A derived pick the cloud does not hold was made here from the phone's
+    // old progress: drop it, so the screen picks again from what was adopted.
+    else if (CLOCK_EXEMPT_KEYS.includes(k)) { try { localStorage.removeItem(k); } catch { /* quota */ } }
   }
   // The snapshot may have been written by a device that has not taken the
   // arcade-id rename yet, so it can carry legacy campaign / series / stage ids.
@@ -261,7 +266,7 @@ export function restoreStash(owner) {
   writeMeta({
     ownerId: s.owner === 'guest' ? undefined : s.owner,
     changedAt: Number.isFinite(s.changedAt) ? s.changedAt : Date.now(),
-    lastHash: hashSnapshot(collectSnapshot()),
+    lastHash: clockHash(collectSnapshot()), hashKind: HASH_KIND,
     lastPushedHash: undefined,
   });
   try { window.dispatchEvent(new Event('storage')); } catch { /* noop */ }
@@ -376,7 +381,7 @@ function settleAccount(userId) {
     ownerId: userId,
     // A clean first run is older than anything: the account's row wins.
     changedAt: step === 'stash_and_restore_stash' && Number.isFinite(own.changedAt) ? own.changedAt : 0,
-    lastHash: hashSnapshot(collectSnapshot()),
+    lastHash: clockHash(collectSnapshot()), hashKind: HASH_KIND,
     lastPushedHash: undefined, lastPushedAt: undefined, lastPulledAt: undefined,
   });
   return true;
@@ -415,7 +420,17 @@ async function runSync({ reason = 'manual', keepalive = false } = {}) {
 
     const snap = collectSnapshot();
     const hash = hashSnapshot(snap);
-    if (hash !== readMeta().lastHash) writeMeta({ changedAt: Date.now(), lastHash: hash });
+    // The change clock follows the progress, not a pick a screen derived from
+    // it (syncPlan CLOCK_EXEMPT_KEYS): those still go up with the snapshot.
+    const progressHash = clockHash(snap);
+    const before = readMeta();
+    // A lastHash stored before the clock left those keys out is a full hash:
+    // the same progress then must not read as a change (an app update alone
+    // would make a stale phone look newest).
+    const sameAsBefore = before.lastHash === progressHash
+      || (before.hashKind !== HASH_KIND && before.lastHash === hash);
+    if (!sameAsBefore) writeMeta({ changedAt: Date.now(), lastHash: progressHash, hashKind: HASH_KIND });
+    else if (before.lastHash !== progressHash || before.hashKind !== HASH_KIND) writeMeta({ lastHash: progressHash, hashKind: HASH_KIND });
     const meta = readMeta();
     // First run on this device: treat "now" as the change time so a device that
     // has been training offline doesn't look older than an untouched cloud row.
@@ -434,10 +449,11 @@ async function runSync({ reason = 'manual', keepalive = false } = {}) {
       // Keep the phone's copy first, under the account it belongs to.
       writeStash(user.id, snap, localChangedAt);
       applySnapshot(cloudSnap);
-      const after = hashSnapshot(collectSnapshot());
+      const adopted = collectSnapshot();
+      const after = hashSnapshot(adopted);
       // Never store a zero/NaN clock — that would make this device look
       // infinitely stale and re-adopt the cloud copy on every future sync.
-      writeMeta({ changedAt: cloud.changedAt || Date.now(), lastHash: after, lastPushedHash: after === cloud.hash ? after : undefined, lastPulledAt: Date.now() });
+      writeMeta({ changedAt: cloud.changedAt || Date.now(), lastHash: clockHash(adopted), hashKind: HASH_KIND, lastPushedHash: after === cloud.hash ? after : undefined, lastPulledAt: Date.now() });
       setState({ status: 'synced', at: Date.now(), restoredXp: xpOf(cloudSnap) });
       if (switched) reloadOnce(SWITCH_FLAG, user.id, reason);
       else reloadOnce(RESTORE_FLAG, '1', reason);

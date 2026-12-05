@@ -82,8 +82,9 @@ export function fightTimerXp(roundsCompleted, totalRounds, { justTrain = false }
 
 // `xp` is the settled amount from data/fightSessionXp (outcome engine
 // applied); without it the flat rate is banked.
-// `justTrain` and `arcade` mark the row with where it started (Home's
-// favourites, data/favorites); neither changes the XP of an arcade row.
+// `justTrain` and `arcade` mark the row with where it started, and `from`
+// names it on every row (Home's favourites, data/favorites: a row with none
+// was written before the stamp and its start is unknown). Neither changes the XP.
 export function addFightFocusSession(roundsCompleted, totalRounds, { justTrain = false, xp, unverified = false, arcade = false } = {}) {
   const stats = loadStats();
   const xpEarned = typeof xp === 'number' ? xp : fightTimerXp(roundsCompleted, totalRounds, { justTrain });
@@ -98,6 +99,7 @@ export function addFightFocusSession(roundsCompleted, totalRounds, { justTrain =
     ...(unverified ? { unverified: true } : {}),
     ...(justTrain ? { justTrain: true } : {}),
     ...(arcade ? { arcade: true } : {}),
+    from: arcade ? 'arcade' : justTrain ? 'justTrain' : 'fightFocus',
   });
   saveStats(stats);
   return xpEarned;
@@ -153,7 +155,8 @@ export function addComboCoachSession(roundsCompleted, totalRounds, { xp, unverif
 }
 
 // `meta` (optional): { program: true } for a program day, { arcade: true }
-// for an arcade block, where it started (Home's favourites, data/favorites).
+// for an arcade block, where it started; `from` names it on every row (Home's
+// favourites, data/favorites).
 export function addFitModeSession(exercisesCompleted, totalExercises, difficulty, meta) {
   const stats = loadStats();
   const full = exercisesCompleted === totalExercises && totalExercises > 0;
@@ -170,6 +173,7 @@ export function addFitModeSession(exercisesCompleted, totalExercises, difficulty
     xpEarned,
     ...(meta?.program ? { program: true } : {}),
     ...(meta?.arcade ? { arcade: true } : {}),
+    from: meta?.arcade ? 'arcade' : meta?.program ? 'programs' : 'buildWorkout',
   });
   saveStats(stats);
   return xpEarned;

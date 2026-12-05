@@ -34,9 +34,17 @@ export const candidate = (id) => BY_ID[id] || null;
 // The row as it always was: also the row of a brand-new athlete.
 export const DEFAULT_FAVORITES = ['quickMission', 'justTrain', 'combatConditioning'];
 
+// A 'Fight Focus' or 'Fit Mode' row names where it started (`from`, or the
+// earlier justTrain / program / arcade tags). One with neither was written
+// before the tags existed: it could be Just Train, a program day or an arcade
+// block as well, so its start is UNKNOWN.
+export const UNKNOWN = 'unknown';
+const TAGGED = { 'Fight Focus': ['fightFocus', 'justTrain', 'arcade'], 'Fit Mode': ['buildWorkout', 'programs', 'arcade'] };
+
 /**
- * Which shortcut a recorded session counts for, or null (a bonus row, a Start
- * Here lesson, a tape, or a type this does not know).
+ * Which shortcut a recorded session counts for: an id, UNKNOWN (an untagged
+ * Fight Focus or Fit Mode row from before the tags), or null (a bonus row, a
+ * Start Here lesson, a tape, or a type this does not know).
  * A row of tm_cardio_sessions (no `type`, a cardioType or methodLabel) is cardio.
  */
 export function favoriteFor(row) {
@@ -44,12 +52,13 @@ export function favoriteFor(row) {
   switch (row.type) {
     case 'Quick Mission': return 'quickMission';
     case 'Fight Focus':
-      if (row.arcade) return 'arcade';
-      return row.justTrain ? 'justTrain' : 'fightFocus';
-    case 'Combo Coach': return 'comboCoach';
     case 'Fit Mode':
+      if (TAGGED[row.type].includes(row.from)) return row.from;
       if (row.arcade) return 'arcade';
-      return row.program ? 'programs' : 'buildWorkout';
+      if (row.justTrain && row.type === 'Fight Focus') return 'justTrain';
+      if (row.program && row.type === 'Fit Mode') return 'programs';
+      return UNKNOWN;
+    case 'Combo Coach': return 'comboCoach';
     case 'Combat Conditioning': return 'combatConditioning';
     case 'Practice': return 'practice';
     case 'Cardio': return 'cardio';
@@ -75,7 +84,11 @@ export function weekStart(now = Date.now()) {
 /** The week's key: its Monday, YYYY-MM-DD local. */
 export const weekKey = (now = Date.now()) => isoDay(weekStart(now));
 
-/** Sessions per shortcut in [from, to). */
+/**
+ * Sessions per shortcut in [from, to). Rows of an unknown start are counted
+ * under UNKNOWN (not a shortcut): resolveFavorites does not pick from a week
+ * that has any.
+ */
 export function countsBetween(sessions, from, to) {
   const counts = {};
   const a = +from, b = +to;
@@ -139,15 +152,19 @@ export function parseStored(raw) {
 
 /**
  * This week's row. `stored` is the saved pick (or null). The same week: the
- * saved ids, untouched. A new week: picked from last week's counts. `save` is
- * the record to store, or null when nothing needs writing (the same week, or a
- * brand-new athlete with nothing to remember yet).
+ * saved ids, untouched. A new week: picked from last week's counts. A week
+ * holding rows of an unknown start (written before the tags) is not read at
+ * all: it keeps the saved row, or the defaults, since a part-known week would
+ * hide what was used most. `save` is the record to store, or null when nothing
+ * needs writing (the same week, or a brand-new athlete with nothing to
+ * remember yet).
  */
 export function resolveFavorites({ sessions, stored, now = Date.now(), defaults = DEFAULT_FAVORITES }) {
   const key = weekKey(now);
   const prev = parseStored(stored);
   if (prev && prev.weekKey === key) return { ids: prev.ids, save: null };
-  const ids = pickFavorites(lastWeekCounts(sessions, now), defaults, prev ? prev.ids : null);
+  const counts = lastWeekCounts(sessions, now);
+  const ids = pickFavorites(counts[UNKNOWN] ? {} : counts, defaults, prev ? prev.ids : null);
   const hasHistory = !!prev || (Array.isArray(sessions) && sessions.some((s) => favoriteFor(s)));
   return { ids, save: hasHistory ? { weekKey: key, ids } : null };
 }

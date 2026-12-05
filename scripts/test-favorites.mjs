@@ -43,11 +43,15 @@ const D = F.DEFAULT_FAVORITES;
 console.log('mapper');
 check('Quick Mission', F.favoriteFor({ type: 'Quick Mission' }) === 'quickMission');
 check('Quick Mission solo', F.favoriteFor({ type: 'Quick Mission', mode: 'solo' }) === 'quickMission');
-check('Fight Focus', F.favoriteFor({ type: 'Fight Focus' }) === 'fightFocus');
+check('Fight Focus', F.favoriteFor({ type: 'Fight Focus', from: 'fightFocus' }) === 'fightFocus');
+check('a row names its start (from)', F.favoriteFor({ type: 'Fight Focus', from: 'justTrain' }) === 'justTrain' && F.favoriteFor({ type: 'Fit Mode', from: 'programs' }) === 'programs' && F.favoriteFor({ type: 'Fit Mode', from: 'arcade' }) === 'arcade');
+check('a from that does not fit the type is not trusted', F.favoriteFor({ type: 'Fit Mode', from: 'justTrain' }) === F.UNKNOWN && F.favoriteFor({ type: 'Fight Focus', from: 'programs' }) === F.UNKNOWN);
+check('an untagged Fight Focus or Fit Mode row (before the tags): start unknown', F.favoriteFor({ type: 'Fight Focus' }) === F.UNKNOWN && F.favoriteFor({ type: 'Fit Mode' }) === F.UNKNOWN);
+check('UNKNOWN is not a shortcut', !F.candidate(F.UNKNOWN));
 check('Just Train row', F.favoriteFor({ type: 'Fight Focus', justTrain: true }) === 'justTrain');
 check('arcade fight block', F.favoriteFor({ type: 'Fight Focus', arcade: true }) === 'arcade');
 check('Combo Coach', F.favoriteFor({ type: 'Combo Coach' }) === 'comboCoach');
-check('Fit Mode built workout', F.favoriteFor({ type: 'Fit Mode' }) === 'buildWorkout');
+check('Fit Mode built workout', F.favoriteFor({ type: 'Fit Mode', from: 'buildWorkout' }) === 'buildWorkout');
 check('Fit Mode program day', F.favoriteFor({ type: 'Fit Mode', program: true }) === 'programs');
 check('arcade fit block', F.favoriteFor({ type: 'Fit Mode', arcade: true }) === 'arcade');
 check('Combat Conditioning', F.favoriteFor({ type: 'Combat Conditioning' }) === 'combatConditioning');
@@ -69,7 +73,7 @@ console.log('the owner\'s examples');
   check('the pick is saved under this week', r.save && r.save.weekKey === THIS_MON && eq(r.save.ids, r.ids));
 }
 {
-  const sessions = [...many(3, 'Fight Focus', LAST_MON), ...many(3, 'Combo Coach', LAST_WED), ...many(2, 'Cardio', LAST_SUN)];
+  const sessions = [...many(3, 'Fight Focus', LAST_MON, { from: 'fightFocus' }), ...many(3, 'Combo Coach', LAST_WED), ...many(2, 'Cardio', LAST_SUN)];
   const r = F.resolveFavorites({ sessions, stored: null, now: NOW });
   check('Fight Focus + Combo Coach + Cardio gives those three', eq([...r.ids].sort(), ['cardio', 'comboCoach', 'fightFocus']), JSON.stringify(r.ids));
   check('most used first, a tie in the CANDIDATES order', eq(r.ids, ['fightFocus', 'comboCoach', 'cardio']), JSON.stringify(r.ids));
@@ -126,6 +130,28 @@ console.log('a week off, a brand-new athlete');
 }
 check('a stored pick with junk ids is ignored', F.parseStored({ weekKey: THIS_MON, ids: ['cardio', 'nope', 'cardio'] }) === null && F.parseStored('not json') === null);
 
+console.log('rows from before the tags');
+{
+  // The reviewer's case: 4 program days and 3 Just Train rounds, all logged
+  // before rows named their start. Read as tagged they would give BUILD
+  // WORKOUT and FIGHT FOCUS, neither of which the athlete used.
+  const legacy = [...many(4, 'Fit Mode', LAST_MON), ...many(3, 'Fight Focus', LAST_WED)];
+  const r = F.resolveFavorites({ sessions: legacy, stored: null, now: NOW });
+  check('a week of untagged rows: the defaults, not a wrong guess', eq(r.ids, D), JSON.stringify(r.ids));
+  check('and it is remembered under this week', r.save && r.save.weekKey === THIS_MON);
+  check('no untagged row ever counts as FIGHT FOCUS or BUILD WORKOUT', !r.ids.includes('fightFocus') && !r.ids.includes('buildWorkout'));
+  const mixed = [...legacy, ...many(2, 'Combo Coach', LAST_SUN)];
+  const r2 = F.resolveFavorites({ sessions: mixed, stored: null, now: NOW });
+  check('a part-known week is not read either (2 Combo Coach would hide 7 unknown)', eq(r2.ids, D), JSON.stringify(r2.ids));
+  const prev = { weekKey: LAST_MON, ids: ['cardio', 'practice', 'arcade'] };
+  const r3 = F.resolveFavorites({ sessions: mixed, stored: prev, now: NOW });
+  check('with a saved row, an untagged week keeps it', eq(r3.ids, prev.ids) && r3.save?.weekKey === THIS_MON);
+  const arcade = [...many(4, 'Fight Focus', LAST_WED, { arcade: true }), ...many(3, 'Fit Mode', LAST_WED, { arcade: true })];
+  check('rows with the first tags (arcade, justTrain, program) still count', eq(F.resolveFavorites({ sessions: [...arcade, ...many(2, 'Fit Mode', LAST_SUN, { program: true })], stored: null, now: NOW }).ids, ['arcade', 'programs', 'quickMission']));
+  const next = F.resolveFavorites({ sessions: [...legacy, ...many(3, 'Fight Focus', THIS_MON, { from: 'justTrain' }), ...many(2, 'Fit Mode', THIS_THU, { from: 'programs' })], stored: JSON.stringify(r.save), now: at('2026-12-07', 9).getTime() });
+  check('the next week, all tagged, is picked as usual', eq(next.ids, ['justTrain', 'programs', 'quickMission']), JSON.stringify(next.ids));
+}
+
 console.log('never mid-week');
 {
   const stored = JSON.stringify({ weekKey: THIS_MON, ids: ['arcade', 'practice', 'programs'] });
@@ -148,8 +174,10 @@ console.log('rows the app records');
   U.addFitModeSession(5, 5, 'Normal', { program: true });
   U.addFitModeSession(5, 5, 'Normal');
   U.addFitModeSession(3, 3, undefined, { arcade: true });
-  const got = U.loadStats().sessions.slice(before).map(F.favoriteFor);
+  const rows = U.loadStats().sessions.slice(before);
+  const got = rows.map(F.favoriteFor);
   check('Just Train, Fight Focus, arcade, program, built workout, arcade', eq(got, ['justTrain', 'fightFocus', 'arcade', 'programs', 'buildWorkout', 'arcade']), JSON.stringify(got));
+  check('every row names where it started (from)', eq(rows.map((x) => x.from), got), JSON.stringify(rows.map((x) => x.from)));
   const xp = U.loadStats().sessions.map((s) => s.xpEarned);
   store.clear();
   U.addFightFocusSession(3, 3, { justTrain: true }); U.addFightFocusSession(3, 3); U.addFightFocusSession(2, 2);

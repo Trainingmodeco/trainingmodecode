@@ -29,6 +29,20 @@ export function hashSnapshot(snap) {
   return `${s.length}:${h}`;
 }
 
+// Synced keys a screen DERIVES from the rest and may write on its own, with no
+// training (Home's favourites pick, written on the first Home of a week). A
+// change to one alone must not move the device's change clock: a stale phone
+// that writes one before its first sync would look newest and push its old
+// progress over the account's newer row. They still sync with the snapshot.
+export const CLOCK_EXEMPT_KEYS = Object.freeze(['tm_home_favorites_v1']);
+
+// The fingerprint the change clock follows: the snapshot without those keys.
+export function clockHash(snap) {
+  const out = {};
+  for (const k of Object.keys(snap || {})) if (!CLOCK_EXEMPT_KEYS.includes(k)) out[k] = snap[k];
+  return hashSnapshot(out);
+}
+
 // Real training on it: some XP or at least one session.
 export function hasRealProgress(snap) {
   if (!snap || !snap.tm_user_stats) return false;

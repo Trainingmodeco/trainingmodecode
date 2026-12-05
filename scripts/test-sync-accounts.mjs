@@ -347,6 +347,50 @@ localStorage.setItem(`tm_sync_stash_${A}`, JSON.stringify(st));
 user = A; await sync();
 check('a restored stash with legacy ids is migrated too', JSON.parse(localStorage.getItem('tm_arcade_v2')).ARC_BLUEBLUR === 2);
 
+section('a pick a screen derives (Home favourites) does not move the change clock');
+check('the clock fingerprint leaves out the derived keys',
+  P.clockHash({ tm_user_stats: 'x', tm_home_favorites_v1: 'p' }) === P.clockHash({ tm_user_stats: 'x' })
+  && P.clockHash({ tm_user_stats: 'x' }) !== P.clockHash({ tm_user_stats: 'y' }));
+check('and they are synced keys', P.CLOCK_EXEMPT_KEYS.every((k) => S.SYNC_KEYS.includes(k)));
+reset();
+user = A; train(2, 'a'); await sync();
+const clock0 = meta().changedAt;
+localStorage.setItem('tm_home_favorites_v1', JSON.stringify({ weekKey: '2026-11-30', ids: ['cardio', 'practice', 'arcade'] }));
+await sync();
+check('a favourites-only change: changedAt stays', meta().changedAt === clock0, `${meta().changedAt} vs ${clock0}`);
+check('and the pick still goes up with the snapshot', String(cloud.get(A)?.data?.tm_home_favorites_v1 || '').includes('cardio'));
+check('and the row\'s clock is not moved by it', Date.parse(cloud.get(A).client_changed_at) === clock0);
+train(1, 'a'); await sync();
+check('real training still moves it', meta().changedAt > clock0);
+
+// The reviewer's case: a stale tablet writes its pick on the first Home of a
+// new week, before its first sync. It must take the account's newer row, not
+// push its old progress over it.
+reset();
+const phoneA = makePhone(), tablet = makePhone();
+onPhone(phoneA); user = A; train(2, 'a'); await sync();
+onPhone(tablet); user = A; await sync();                 // last week: the tablet has the 2
+check('the tablet starts level with the account', sessions() === 2);
+tick(5 * 86_400_000);
+onPhone(phoneA); train(5, 'a'); await sync();            // a week of training on the phone
+tick(86_400_000);
+onPhone(tablet);
+localStorage.setItem('tm_home_favorites_v1', JSON.stringify({ weekKey: '2026-12-07', ids: ['quickMission', 'justTrain', 'combatConditioning'] }));
+await sync();
+check('the stale tablet adopts the account\'s row', sessions() === 7);
+check('the phone\'s week is still in the cloud', cloudSessions(A) === 7);
+check('the tablet\'s stale pick is dropped (the cloud held none), to be picked again', localStorage.getItem('tm_home_favorites_v1') === null);
+
+// An app update: lastHash was a full fingerprint before the clock left the
+// derived keys out. The same progress must not read as a change.
+reset();
+user = A; train(2, 'a'); await sync();
+const m0 = meta();
+localStorage.setItem('tm_sync_meta', JSON.stringify({ ...m0, lastHash: P.hashSnapshot(S.collectSnapshot()), hashKind: undefined }));
+await sync();
+check('an older meta with the same progress keeps its clock', meta().changedAt === m0.changedAt && meta().hashKind === 'progress');
+check('and it now holds the clock fingerprint', meta().lastHash === P.clockHash(S.collectSnapshot()));
+
 section('the screens reload once after an account switch');
 reset();
 await new Promise((res) => setTimeout(res, 500));   // reloads queued by earlier sections
