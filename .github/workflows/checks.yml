@@ -115,6 +115,11 @@ jobs:
       - name: Account deletion tests
         run: npm run -s test:account
 
+      # Progress follows the account, not the phone: another account signing in on this phone gets none of the
+      # last one's progress and never uploads it; switching back restores it. Fake phones and a fake Supabase.
+      - name: Account sync tests
+        run: npm run -s test:sync
+
       - name: Combat Conditioning audit
         run: npm run -s audit:cc
 
