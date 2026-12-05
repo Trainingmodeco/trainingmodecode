@@ -76,6 +76,19 @@ if (existsSync(indexPath)) {
     const headTags = '<link rel="manifest" href="/manifest.json" /><meta name="theme-color" content="#080012" /><link rel="apple-touch-icon" href="/static/brand/icon-192.png" />';
     html = html.replace('</head>', `${headTags}</head>`);
   }
+  // Fonts: the three the Home screen draws with first (Orbitron 900 titles, Chakra Petch 700
+  // labels, Rajdhani 500 body: measured on the built app, the other weights stay unused there)
+  // start downloading with the HTML, not after the bundle has run and injected the @font-face
+  // rules (components/training-mode/Styles.js), so the text does not flash from the fallback
+  // face. A font preload needs the crossorigin attribute even on the same origin. The other
+  // 12 weights load when a screen uses them.
+  if (!html.includes('rel="preload" as="font"')) {
+    const fontPreloads = ['orbitron-latin-900', 'chakra-petch-latin-700', 'rajdhani-latin-500']
+      .filter((f) => existsSync(join(distDir, 'fonts', `${f}-normal.woff2`)))
+      .map((f) => `<link rel="preload" as="font" type="font/woff2" href="/fonts/${f}-normal.woff2" crossorigin />`)
+      .join('');
+    if (fontPreloads) html = html.replace('</head>', `${fontPreloads}</head>`);
+  }
   if (!html.includes('tm-self-heal')) {
     // Last-resort recovery for a client that still hits a stale-chunk /
     // mixed-build error ("Requiring unknown module", failed dynamic import):

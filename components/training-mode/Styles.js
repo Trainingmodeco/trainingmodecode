@@ -22,8 +22,26 @@ export const C = {
 export const BOTTOM_NAV_SAFE_PADDING = 'calc(160px + env(safe-area-inset-bottom, 0px))';
 export const BOTTOM_NAV_CTA_PADDING = 'calc(180px + env(safe-area-inset-bottom, 0px))';
 
+// The app's fonts are served from /fonts (public/fonts, latin subset, SIL OFL 1.1,
+// see public/fonts/LICENSES.txt) instead of Google Fonts: no third-party request
+// (nothing about the player is sent to Google), and the service worker can keep
+// them for offline. Same families and weights the Google import had.
+const FONT_FILES = {
+  'Press Start 2P': { 'press-start-2p': [400] },
+  Orbitron: { orbitron: [700, 900] },
+  Rajdhani: { rajdhani: [400, 500, 600, 700] },
+  'Chakra Petch': { 'chakra-petch': [400, 500, 600, 700] },
+  Barlow: { barlow: [400, 500, 600, 700] },
+};
+const FONT_LATIN_RANGE = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD';
+export const FONT_FACE_CSS = Object.entries(FONT_FILES).flatMap(([family, files]) =>
+  Object.entries(files).flatMap(([file, weights]) => weights.map((w) =>
+    `@font-face{font-family:'${family}';font-style:normal;font-weight:${w};font-display:swap;src:url('/fonts/${file}-latin-${w}-normal.woff2') format('woff2');unicode-range:${FONT_LATIN_RANGE};}`,
+  )),
+).join('\n');
+
 export const STYLE = `
-@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Orbitron:wght@700;900&family=Rajdhani:wght@400;500;600;700&family=Chakra+Petch:wght@400;500;600;700&family=Barlow:wght@400;500;600;700&display=swap');
+${FONT_FACE_CSS}
 
 html, body, #root, #__next {
   min-height: 100%;
