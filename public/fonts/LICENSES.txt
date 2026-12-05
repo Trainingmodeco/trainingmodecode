@@ -1,0 +1,25 @@
+Fonts served from this folder
+=============================
+
+These are the latin, latin-ext and vietnamese subsets (woff2) of five open fonts, taken
+unchanged from the @fontsource packages (version 5.3.0). Each family is licensed under the SIL Open
+Font License, Version 1.1. The licence allows use, embedding and redistribution
+with an app, provided this notice travels with the files and the fonts are not
+sold on their own.
+
+Orbitron (orbitron-*)
+  Copyright 2018 The Orbitron Project Authors (https://github.com/theleagueof/orbitron)
+
+Rajdhani (rajdhani-*)
+  Copyright (c) 2014 Indian Type Foundry (info@indiantypefoundry.com)
+
+Chakra Petch (chakra-petch-*)
+  Copyright 2018 The Chakra Petch Project Authors (https://github.com/m4rc1e/Chakra-Petch.git)
+
+Barlow (barlow-*)
+  Copyright 2017 The Barlow Project Authors (https://github.com/jpt/barlow)
+
+Press Start 2P (press-start-2p-*)
+  Copyright 2012 The Press Start 2P Project Authors (cody@zone38.net), with Reserved Font Name "Press Start 2P"
+
+SIL Open Font License, Version 1.1: https://openfontlicense.org/open-font-license-official-text/

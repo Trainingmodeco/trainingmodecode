@@ -9,14 +9,9 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true,
-      "infoPlist": {
-        "NSCameraUsageDescription": "Training Mode uses the camera so you can import workout screenshots and photos."
-      }
+      "supportsTablet": true
     },
-    "android": {
-      "permissions": ["CAMERA"]
-    },
+    "android": {},
     "web": {
       "bundler": "metro",
       "output": "single",

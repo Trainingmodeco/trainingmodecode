@@ -29,7 +29,11 @@ Use the cheapest model that does each job (CLAUDE.md). Ship only by PR into `app
 
 ## Tier 2 (days)
 Payments live on the web (SETUP-MONETIZATION.md steps, then flip `PAYWALL_ENABLED`); Sign in with Apple or email sign-in (Apple requires it next to Google sign-in);
-unlock the 5 gated campaigns (playtest, sign-off, badge art); bundle size and self-hosted fonts; the 3 held library moves; remove the unused CAMERA permission from `app.json`.
+unlock the 5 gated campaigns (playtest, sign-off, badge art); the 3 held library moves.
+**Done in the small-fixes PR (2026-12-05):** the unused CAMERA permission and its iOS usage text are gone from `app.json` (the app never uses the camera; the microphone for Strike Lab is a separate browser permission);
+the fonts are self-hosted (`public/fonts`, 36 woff2 files: latin, latin-ext and vietnamese subsets as Google served them, SIL OFL 1.1, notices in `LICENSES.txt`; `npm run test:fonts` checks them) instead of loaded from Google Fonts, so the app makes no third-party font request, the files cache for a year and the five Home fonts preload;
+the production bundle carries only the 73 icons the app uses instead of all 1,747 (`metro.config.js`, `scripts/lucide-subset.cjs`, checked by `npm run test:lucide`): all JavaScript 7,074 KB to 5,023 KB, gzipped 1,524 KB to 1,320 KB.
+**Bigger bundle trims, not done (each needs its own change and test):** load the protocol campaign JSON and the voice planner data only when a screen needs them (the main bundle is still about 4.8 MB; 5.8 MB of the 10 MB of source is the app's own components), and split the Training Arcade and Fit Mode into their own chunks.
 
 ## Tier 3: the wrap for mobile
 - **Owner first: create the store accounts** (none exist yet). Apple Developer Program, $99 a year, enrol at developer.apple.com/programs/enroll as an individual
