@@ -35,7 +35,7 @@ const QUICK_TOUR_BODY = 'Three one-tap shortcuts: Quick Mission, Just Train and 
 // switch, retention feature 1, swaps the one phrase: see full_intro_weeks).
 const XP_DAY_STREAK = 'Train daily to grow your 🔥 streak.';
 const XP_WEEK_STREAK = 'Hit your weekly target to grow your 🔥 week streak.';
-const XP_TOUR_BODY = `Workouts earn XP, and XP raises your level. ${XP_DAY_STREAK}`;
+const XP_TOUR_BODY = `Workouts earn XP. XP raises your level. ${XP_DAY_STREAK}`;
 
 // A page's own steps, opened from its hub tile. Each reuses the page's
 // existing "?" anchors. Not here, on purpose: TRAINING CAMP (its first visit
@@ -43,7 +43,7 @@ const XP_TOUR_BODY = `Workouts earn XP, and XP raises your level. ${XP_DAY_STREA
 // change with the workout-card switch, and its page deals a mission on open).
 export const PAGE_TOURS = {
   practice: { screen: 'practice', hub: 'fight_hub', steps: [
-    { target: 'pm-upnext', title: 'UP NEXT', body: 'Your next move. DRILL IT runs a short drill; CUES shows how it is done.' },
+    { target: 'pm-upnext', title: 'UP NEXT', body: 'Your next move. DRILL IT runs a short drill. CUES shows how it is done.' },
     { target: 'pm-group', title: 'EVERY MOVE', body: 'Every move of your discipline, in order. Tap one to watch and learn it.' },
     { target: 'pm-combo', title: 'COMBO COACH', body: 'Learned a few? This takes your moves into Combo Coach.' },
   ] },
@@ -120,7 +120,7 @@ const fitSide = ({ concept = false } = {}) => [
   ...pageSteps('build_workout', true),
   { screen: FIT, target: 'fit-programs', tap: 'in', title: '📋 PROGRAMS', body: 'Follow a plan day by day. It remembers which day is next.' },
   ...pageSteps('programs', true),
-  { screen: FIT, target: 'fit-cardio', tap: 'in', title: '❤ CARDIO', body: 'Runs, machines and rounds, with pace coaching and a target you set.' },
+  { screen: FIT, target: 'fit-cardio', tap: 'in', title: '❤ CARDIO', body: 'Runs, machines or fight rounds, with pace coaching.' },
   ...pageSteps('cardio', true),
   ...(concept ? [{ screen: FIT, target: 'fit-concept', title: '🎮 CONCEPT PROGRAMS', body: 'Train like your favourite game or anime hero: Fit, Fight and Arcade workouts.' }] : []),
 ];
@@ -167,7 +167,7 @@ export const SCREEN_GUIDES = {
     { target: 'home-level', title: 'LEVEL · RANK · STREAK', body: 'Workouts add XP. A full bar means a new level. 🔥 counts days in a row.' },
     { target: 'home-continue', title: 'CONTINUE', body: 'Your paused or last workout. START runs it again. New here? It picks one for you.' },
     { target: 'home-modes', title: 'FIT OR FIGHT', body: 'FIT MODE builds strength and cardio. FIGHT MODE builds striking skill. Tap one to open it.' },
-    { target: 'home-arcade', title: 'TRAINING ARCADE', body: 'Real workouts played as a game. Tap to pick a saga or jump to your next stage.' },
+    { target: 'home-arcade', title: 'TRAINING ARCADE', body: 'Real workouts as a game. Tap to pick a saga or jump to your next stage.' },
     { target: 'home-quick', title: 'QUICK ACCESS', body: QUICK_TOUR_BODY },
     GHOST_DEMO,
     { target: 'nav-tabs', title: 'THE FOUR TABS', body: 'HOME: today\'s pick. TRAIN: every workout. PROGRESS: stats and trophies. PROFILE: you and settings.' },
@@ -178,7 +178,7 @@ export const SCREEN_GUIDES = {
   profile: [
     { target: null, title: '👤 YOUR PROFILE', body: 'Your fighter, your account and your settings. Here is what each button does.' },
     { target: 'pr-avatar', title: 'YOUR FIGHTER', body: 'Your avatar grows as you level up, from Rookie to Champion. Tap to see your level.' },
-    { target: 'pr-stats', title: 'YOUR STATS', body: 'Your body details and setup answers. Tap a row to change it. Your goal shapes Home\'s pick.' },
+    { target: 'pr-stats', title: 'YOUR STATS', body: 'Your body details and answers. Tap a row to change it. Your goal shapes Home\'s pick.' },
     { target: 'pr-google', title: '🔐 GOOGLE SIGN-IN', body: 'Optional. Sign in with Google to save your progress to your account.' },
     { target: 'pr-pro', title: '👑 GO PRO', body: 'Opens the Pro page with plans and prices. Browsing never charges you. You always confirm first.' },
     { target: 'pr-settings', title: '⚙ SETTINGS', body: 'Weight units, sound and voice, and how strikes are called. All your settings live here.' },
@@ -261,10 +261,10 @@ export const SCREEN_GUIDES = {
     { screen: 'arcade', target: 'ar-carousel', title: 'CHOOSE YOUR SAGA', body: 'Swipe to browse sagas. Tap a card to open its stage ladder.' },
     { screen: 'arcade', target: 'ar-player', title: 'YOUR PLAYER BAR', body: 'Your arcade progress lives here: XP, badges and your active challenge.' },
     { screen: 'arcade', target: 'ar-code', title: '⚔️ CHALLENGE CODES', body: 'Got a code? Paste it to race that run. Clear a stage to make your own.' },
-    { screen: 'arcade', target: null, title: 'HOW A STAGE WORKS', body: 'Every stage is a real workout. Each rep chips down its HP bar. Next, a real ladder.' },
+    { screen: 'arcade', target: null, title: 'HOW A STAGE WORKS', body: 'Every stage is a real workout. Each rep chips down its HP bar. Now, the ladder.' },
     { screen: 'arcade_series', target: 'arc-stage', title: '▶ ENTER A STAGE', body: 'Tap a stage to see its workout and star goals. ENTER STAGE starts it.' },
     { screen: 'arcade_series', target: 'arc-stars', title: '★ STAR RANKS', body: 'Finish fast for ★ to ★★★. The fastest fighters earn MYTHIC. Your best time is saved.' },
-    { screen: 'arcade_series', target: 'arc-boss', title: '👑 THE BOSS', body: 'The last stage is the boss, at the top. Beat it for a trophy and double XP.' },
+    { screen: 'arcade_series', target: 'arc-boss', title: '👑 THE BOSS', body: 'The last stage is the boss. Beat it for a trophy and double XP.' },
     { screen: 'arcade_series', target: 'arc-boss', title: '🔔 ANSWERING THE BELL', body: 'A boss fight starts with one tap. There is no menu or back button.' },
   ],
 
@@ -308,7 +308,7 @@ export const SCREEN_GUIDES = {
   fit_workout: [
     { target: null, title: '📋 YOUR WORKOUT', body: 'Your workout, built for you. Change anything, then tap START. Nothing counts until you start.' },
     { target: 'fw-legend', title: '↕ ↔ ⇄ ⛓ THE FOUR GESTURES', body: 'HOLD a row to move it. SWIPE to remove. TAP ⇄ to swap. DOUBLE-TAP ⛓ to link.' },
-    { target: 'fw-row', title: 'TAP THE NAME', body: 'Tap a name for a demo, cues, common mistakes and easier or harder versions.' },
+    { target: 'fw-row', title: 'TAP THE NAME', body: 'Tap a name for a demo, cues, mistakes and easier versions.' },
     { target: 'fw-row', title: 'LAST TIME · YOUR HISTORY', body: 'A line under each move shows last time and today\'s target. Tap it for your history.' },
     { target: 'fw-row', title: 'REMOVE & PUT BACK', body: 'Swiped one by mistake? Tap the gold UNDO. It waits until you move another row.' },
     { target: 'fw-legend', title: '⛓ SUPERSETS & CIRCUITS', body: 'Double-tap ⛓, then tap another move. Two is a SUPERSET, three or more a CIRCUIT.' },
@@ -431,7 +431,7 @@ export const SCREEN_GUIDES = {
   ],
 
   quick_mission_active: [
-    { target: null, title: '⏱️ QUICK MISSION', body: 'The coach leads each exercise. During the brief, AT YOUR PACE INSTEAD restarts it without the coach.' },
+    { target: null, title: '⏱️ QUICK MISSION', body: 'The coach leads. In the brief, AT YOUR PACE INSTEAD restarts it without the coach.' },
     { target: 'qma-title', title: 'MISSION TITLE', body: 'Your mission\'s name, so you know which session this is.' },
     { target: 'qma-status', title: 'ROUND, TYPE & DIFFICULTY', body: 'Your round, workout type and difficulty, as set on the last screen.' },
     { target: 'qma-volume', title: '🔊 SOUND', body: 'Tap for the volume mixer. Voice and music have their own sliders.' },
@@ -491,7 +491,7 @@ SCREEN_GUIDES.training_camp_stars = [
   {
     target: null,
     title: '★ LEVEL STARS',
-    body: 'Up to 3 stars per level. ★ clear. ★★ all rounds verified. ★★★ every round to the bell.',
+    body: 'Up to 3 stars a level. ★ a clear. ★★ every round verified. ★★★ every round to the bell.',
   },
 ];
 
@@ -528,8 +528,8 @@ SCREEN_GUIDES.full_intro_weeks = SCREEN_GUIDES.full_intro.map((s) => {
 export const arcadeHowTo = (series) => [
   { target: null, title: String(series?.title || 'SAGA').toUpperCase(), body: 'Climb the stages, then beat the boss. Here is how it works.' },
   { target: 'arc-ladder', center: true, title: '🪜 THE LADDER', body: 'Climb stage by stage. Clear one to unlock the next.' },
-  { target: 'arc-stage', title: '📋 STAGE', body: 'Tap a stage node to open its mission briefing, then ENTER STAGE to set it up.' },
-  ...(series?.v2Campaign ? [{ target: 'ht-select', screen: 'select', title: '⚙ PATH & DIFFICULTY', body: 'Pick your PATH (FIT, FIGHT or FULL ARC) and DIFFICULTY, then START.' }] : []),
+  { target: 'arc-stage', title: '📋 STAGE', body: 'Tap a stage to open its mission briefing, then ENTER STAGE to set it up.' },
+  ...(series?.v2Campaign ? [{ target: 'ht-select', screen: 'select', title: '⚙ PATH & DIFFICULTY', body: 'Pick a PATH: FIT, FIGHT or FULL ARC. Pick a DIFFICULTY. Then START.' }] : []),
   { target: 'ht-timer', screen: 'timer', title: '⏱️ THE TIMER', body: 'Work and rest rounds run here, with live coach calls. WORK is push, REST is breathe.' },
   { target: 'ht-volume', screen: 'timer', title: '🔊 VOLUME', body: 'Tap the speaker (top-right) to raise or lower the coach cues mid-round.' },
   { target: 'ht-controls', screen: 'timer', title: '🎛 CONTROLS', body: 'PAUSE / RESUME · SKIP to jump a round · END to stop the session early.' },

@@ -149,6 +149,12 @@ jobs:
       - name: Guide demo tests
         run: npm run -s test:guide-demos
 
+      # The guides' copy (the owner, 2026-12-05: "too wordy"): every step of every guide, the derived
+      # forms included, has a title of 4 words or fewer and a body of 16 or fewer, plain words, no
+      # semicolon, no long dash, no list of five. Names the guide and the step that breaks a rule.
+      - name: Guide copy tests
+        run: npm run -s test:guide-copy
+
       # The exercise loops the app serves (public/static/exercise-loops): every
       # file is in the lookup list and every list entry has its file, the
       # name key matches the build script's, and the folder stays within budget.

@@ -403,8 +403,11 @@ check('87 a blocked localStorage never throws', !threw);
 
 // ── 88 · the guides ──────────────────────────────────────────────────────────
 const stepFor = (key, target) => (G.SCREEN_GUIDES[key] || []).find(s => s.target === target);
-check('88 the guides say MAX OUT: the library, the guided ring, Build Workout', /MAX OUT: max reps on each move, then switch\./.test(stepFor('quick_mission_setup_v2', 'qm-library')?.body || '')
-  && /On a MAX set the ring says MAX\. Do clean reps until your form breaks, then tap DONE and enter your reps\./.test(stepFor('quick_mission_active', 'qma-ring')?.body || '')
+// A guide step is at most 16 words (test-guide-copy), so the library's and the ring's MAX OUT lines are
+// steps of their own on the same anchor: read every step that lights it.
+const stepsText = (key, target) => (G.SCREEN_GUIDES[key] || []).filter(s => s.target === target).map(s => s.body).join(' ');
+check('88 the guides say MAX OUT: the library, the guided ring, Build Workout', /MAX OUT: max reps on each move, then switch\./.test(stepsText('quick_mission_setup_v2', 'qm-library'))
+  && /On a MAX set, do clean reps until form breaks\. Tap DONE, then enter your reps\./.test(stepsText('quick_mission_active', 'qma-ring'))
   && stepFor('workout_builder', 'wb-maxout')?.body === 'MAX OUT: five max-rep workouts. Your gear and difficulty pick the list and the level.');
 
 // ── 89 · a swap never moves the plan, the XP or breaks a cap ─────────────────

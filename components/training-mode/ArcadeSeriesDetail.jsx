@@ -18,6 +18,7 @@ import ProGateOverlay from './shared/ProGateOverlay';
 import { hasSeenIntro, markIntroSeen } from './data/arcadeCampaignProgress';
 import { loadParq } from './data/parq';
 import ScreenGuide from './shared/ScreenGuide';
+import { arcadeHowTo } from './shared/screenGuides';
 import GuidePreview from './shared/GuidePreview';
 import { HelpButton } from './shared/WorkoutHelpPanel';
 import ChallengeShareModal from './shared/ChallengeShareModal';
@@ -378,21 +379,12 @@ function StageLadder({ series, progress, arcadeSettings, onHome, onBack, onStart
   }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 2.10 — the how-to walkthrough (same spotlight engine as Training Camp's ⓘ).
-  // The campaign description sits centred first, then each function lights up on
-  // its own: the ladder and a stage node are spotlighted in place, then the guide
+  // The saga's name sits centred first (the steps live in shared/screenGuides.js:
+  // arcadeHowTo), then each function lights up on its own: the ladder and a stage node are spotlighted in place, then the guide
   // CHANGES SCREEN — it shows the real path/difficulty modal, then the timer page
   // (timer, volume, controls, back) via a non-interactive replica — and returns to
   // the ladder when done. `screen` tells onGuideStep which replica to swap in.
-  const howToSteps = [
-    { target: null, title: series.title.toUpperCase(), body: series.description },
-    { target: 'arc-ladder', center: true, title: '🪜 THE LADDER', body: 'Climb the campaign stage by stage. Clear a stage to unlock the next one up the ladder.' },
-    { target: 'arc-stage', title: '📋 STAGE', body: 'Tap a stage node to open its mission briefing, then ENTER STAGE to set it up.' },
-    ...(series.v2Campaign ? [{ target: 'ht-select', screen: 'select', title: '⚙ PATH & DIFFICULTY', body: 'Now pick your PATH — FIT, FIGHT or FULL ARC — and your DIFFICULTY (EASY / NORMAL / HARD), then START.' }] : []),
-    { target: 'ht-timer', screen: 'timer', title: '⏱️ THE TIMER', body: 'This is the training page. Work and rest rounds run here with live coach calls — WORK = push, REST = breathe.' },
-    { target: 'ht-volume', screen: 'timer', title: '🔊 VOLUME', body: 'Tap the speaker (top-right) to raise or lower the coach cues mid-round.' },
-    { target: 'ht-controls', screen: 'timer', title: '🎛 CONTROLS', body: 'PAUSE / RESUME · SKIP to jump a round · END to stop the session early.' },
-    { target: 'ht-back', screen: 'timer', title: '‹ BACK', body: 'The back chevron leaves the session and returns you here to the ladder any time.' },
-  ];
+  const howToSteps = arcadeHowTo(series);
 
   // Drive the walkthrough: swap in the replica the current step points at (or
   // clear it, so the ladder steps show the real ladder underneath).

@@ -160,22 +160,22 @@ const walk = (steps, tapIn) => {
   check('5 with favourites off, it names the three fixed tiles', /Quick Mission, Just Train and Combat Conditioning/.test(plain.body));
 }
 
-// ── 6 · the new short style ─────────────────────────────────────────────────
-// Every new or changed step: a body of 16 words or fewer, a title of 4 words or
-// fewer (an emoji does not count). Steps not touched in this pass are listed;
-// a later pass rewrites them.
+// ── 6 · the short style ─────────────────────────────────────────────────────
+// Every step of the tours and the hub guides: a body of 16 words or fewer, a
+// title of 4 words or fewer (an emoji does not count). The first pass left a
+// list of untouched steps out; the copy pass (scripts/test-guide-copy.mjs, which
+// holds EVERY guide to this and to the plain-words rules) rewrote them, so no
+// step is exempt here any more.
 {
-  const UNTOUCHED = new Set(['▶ START HERE', '▶ TODAY\'S BOUT', 'WHERE THINGS LIVE', '❓ LOST? TAP THIS ICON', '🕹 TRAINING ARCADE — THE GAME', 'THE CAMPAIGN SHELF', 'THE STAGE LADDER', '⚡ XP, LEVELS & REWARDS']);
   const words = (t) => String(t).replace(/[^\p{L}\p{N}'’+\-—:,.?!→ ]/gu, ' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
   const long = [];
   const look = (k, s) => {
-    if (UNTOUCHED.has(s.title)) return;
     if (words(s.body) > 16) long.push(`${k} "${s.title}" body ${words(s.body)}`);
     if (words(s.title) > 4) long.push(`${k} "${s.title}" title ${words(s.title)}`);
   };
   for (const [k, steps] of Object.entries({ ...tours, ...hubs })) steps.forEach((s) => look(k, s));
   look('profile', G.SCREEN_GUIDES.profile[G.SCREEN_GUIDES.profile.length - 1]);
-  check('6 every new or changed step: title 4 words or fewer, body 16 words or fewer', !long.length, [...new Set(long)].slice(0, 8).join('; '));
+  check('6 every step of the tours and hub guides: title 4 words or fewer, body 16 words or fewer', !long.length, [...new Set(long)].slice(0, 8).join('; '));
   check('6 the word count ignores emoji', words('🎮 GAME LINK') === 2);
 }
 
