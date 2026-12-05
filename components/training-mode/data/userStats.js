@@ -441,6 +441,13 @@ export function getLevel(xp) {
   return Math.floor(xp / XP_PER_LEVEL) + 1;
 }
 
+// The least XP that still shows this level: level N starts at (N - 1) × 500.
+// Anything that takes XP away (a declined ghost challenge) stops here, so a
+// level never drops.
+export function levelFloorXp(xp) {
+  return (getLevel(Math.max(0, Number(xp) || 0)) - 1) * XP_PER_LEVEL;
+}
+
 export function getLevelProgress(xp) {
   const currentLevelXp = xp % XP_PER_LEVEL;
   return { current: currentLevelXp, needed: XP_PER_LEVEL };

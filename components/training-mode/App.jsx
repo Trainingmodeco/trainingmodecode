@@ -53,7 +53,7 @@ import HauntWelcome from './HauntWelcome';
 import { shouldShowIntro, markIntroShown, shouldShowWeekly, markWeeklyShown } from './data/practiceInvite';
 import GhostChallenge from './GhostChallenge';
 import Comeback from './Comeback';
-import { maybeOfferChallenge, declineChallenge, settleChallenge, getActiveChallenge, hauntFromLocation, takeHaunt, unseenHaunt, markChallengeSeen, prefetchStranger } from './data/ghostChallenges';
+import { maybeOfferChallenge, declineChallenge, settleChallenge, getActiveChallenge, hauntFromLocation, takeHaunt, unseenHaunt, markChallengeSeen, prefetchStranger, acceptChallenge, settleAbandoned } from './data/ghostChallenges';
 import { dueComeback, markComebackShown, remindComebackNextWeek } from './data/comeback';
 import { getLastBattle } from './data/ghostBattles';
 import { retentionOn } from './data/retentionFlags';
@@ -363,6 +363,9 @@ export default function App() {
   // A short code (?h=HX7K2Q) is looked up on the server first, so this is
   // async. Also keeps a stranger's ghost on hand for the next challenge.
   useEffect(() => {
+    // A ghost race started on an earlier open and never finished counts as a
+    // loss once it can no longer be resumed (ghost stakes switch only).
+    settleAbandoned();
     hauntFromLocation().then((g) => {
       if (!g) {
         // A newcomer who reloads before battling or setting up gets the
@@ -1358,8 +1361,13 @@ export default function App() {
       // A win over the live ghost challenge settles it (the battle itself was
       // resolved by the timer at the final bell).
       const battle = c.ghost ? getLastBattle() : null;
-      const challengeWin = battle?.ghost?.ghostId && battle.ghost.ghostId === c.ghost.ghostId
-        ? settleChallenge('fight', c.ghost, battle.result?.outcome) : null;
+      // With ghost stakes on, a race against the challenge ghost that ended any
+      // other way (END before the bell) is settled as a quit; off, this is
+      // exactly the old call (a non-win returns null).
+      const battleHere = battle?.ghost?.ghostId && battle.ghost.ghostId === c.ghost.ghostId;
+      const challengeWin = battleHere
+        ? settleChallenge('fight', c.ghost, battle.result?.outcome, { at: battle.at })
+        : c.ghost ? settleChallenge('fight', c.ghost, 'quit') : null;
       setSession({ rounds, cfg: c, completedRounds: completed, sessionSource: 'fightFocus', integrityResult, fightStats: { thrown: fs.thrown || 0, motionUsed: !!fs.motionUsed, rush: fs.rush || null, cleanRounds: fs.cleanRounds || 0, cleanRoundXp: fs.cleanRoundXp || 0, strongFinish: fs.strongFinish || null }, challengeWin, ...(board ? { board } : {}) });
       routeAfterXp(beforeLevel, 'summary');
     },
@@ -1614,6 +1622,7 @@ export default function App() {
           gender={(() => { const p = loadProfile() || {}; const pref = String(p.avatarPreference || '').toLowerCase(); return pref === 'female' || pref === 'male' ? pref : String(p.sex || '').toLowerCase() === 'female' ? 'female' : 'male'; })()}
           onAccept={() => {
             const ch = ghostView.challenge;
+            acceptChallenge();
             setGhostView(null);
             if (ch.kind === 'cardio') {
               actions.goCardioMode({ ghost: 'best', unit: ch.run.unit, goal: ch.run.goal, surface: ch.run.surface });

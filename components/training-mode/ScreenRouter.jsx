@@ -16,6 +16,7 @@ import SessionSummary from './SessionSummary';
 import { resolveOutcome } from './shared/sessionOutcome';
 import GhostVsScreen from './shared/GhostVsScreen';
 import GhostResultScreen from './shared/GhostResultScreen';
+import { markRaceStarted } from './data/ghostChallenges';
 import { getLastBattle, getMyBestGhost, getLastRecordedGhost } from './data/ghostBattles';
 import MissionComplete from './shared/MissionComplete';
 import { retentionOn } from './data/retentionFlags';
@@ -630,7 +631,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
       return (
         <GhostVsScreen
           ghost={cfg.ghost}
-          onAccept={() => setVsAccepted(true)}
+          onAccept={() => { markRaceStarted('fight', cfg.ghost); setVsAccepted(true); }}
           onBack={() => goSetup(disc)}
         />
       );

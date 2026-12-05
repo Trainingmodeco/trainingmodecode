@@ -14,6 +14,7 @@ import RunPlayer from './RunPlayer';
 import { loadLiveRun, liveRunElapsedSec } from './data/liveRun';
 import { computeRunTargets, metersPerUnit, fmtClock as fmtRunClock } from './data/runCoach';
 import { getRunGhost, ghostArt } from './data/runGhosts';
+import { markRaceStarted } from './data/ghostChallenges';
 import SafeImage from './SafeImage';
 import { unlockAudio } from './data/audioEngine';
 import CardioSummary from './CardioSummary';
@@ -527,6 +528,8 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
     unlockAudio();
     // Home's Continue card offers this setup again next time.
     onStarted?.(setupSnapRef.current);
+    // Racing the live ghost challenge's run starts its race (ghost stakes).
+    if (ghostPick) markRaceStarted('cardio', { unit: distanceUnit, goal: effGoalDistance, surface });
     if (usesGps && (typeof navigator === 'undefined' || !navigator.geolocation)) { setPhase('gps'); return; }
     setPhase('player');
   };

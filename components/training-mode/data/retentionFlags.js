@@ -15,9 +15,12 @@
 //   favorites — Home's three shortcut tiles follow what the athlete trained
 //              most last week (data/favorites), picked once a week. Off: the
 //              row is QUICK MISSION, JUST TRAIN, COMBAT CONDITIONING as before
+//   ghostStakes — a ghost challenge has stakes (data/ghostChallenges STAKES):
+//              taking the fight pays even on a loss, declining costs a little.
+//              Off: the reveal, the bonus and NOT NOW exactly as before
 import { isOwnerPreview } from './concepts';
 
-const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: false, favorites: false };
+const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: false, favorites: false, ghostStakes: false };
 
 // `tm_preview_off` (a comma list of keys) holds one switch off inside the
 // owner preview: the smoke test keeps the old Quick Mission page under the
