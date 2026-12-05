@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 57,
+ "version": 58,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -27025,8 +27025,176 @@
   "bear crawls complete": {
    "file": "bear_crawls_complete.mp3",
    "ms": 1489
+  },
+  "weighted plank complete": {
+   "file": "weighted_plank_complete.mp3",
+   "ms": 1639
+  },
+  "straight into dolphin push ups": {
+   "file": "straight_into_dolphin_push_ups.mp3",
+   "ms": 2137
+  },
+  "dolphin push ups complete": {
+   "file": "dolphin_push_ups_complete.mp3",
+   "ms": 1619
+  },
+  "straight into pike push ups": {
+   "file": "straight_into_pike_push_ups.mp3",
+   "ms": 1957
+  },
+  "pike push ups complete": {
+   "file": "pike_push_ups_complete.mp3",
+   "ms": 1579
+  },
+  "straight into crab walk": {
+   "file": "straight_into_crab_walk.mp3",
+   "ms": 1537
+  },
+  "crab walk complete": {
+   "file": "crab_walk_complete.mp3",
+   "ms": 1549
+  },
+  "superman hold": {
+   "file": "superman_hold.mp3",
+   "ms": 1127
+  },
+  "straight into superman hold": {
+   "file": "straight_into_superman_hold.mp3",
+   "ms": 1907
+  },
+  "superman hold complete": {
+   "file": "superman_hold_complete.mp3",
+   "ms": 1557
+  },
+  "straight into side lying neck raises": {
+   "file": "straight_into_side_lying_neck_raises.mp3",
+   "ms": 3237
+  },
+  "side lying neck raises complete": {
+   "file": "side_lying_neck_raises_complete.mp3",
+   "ms": 1927
+  },
+  "straight into prone neck extension": {
+   "file": "straight_into_prone_neck_extension.mp3",
+   "ms": 2067
+  },
+  "prone neck extension complete": {
+   "file": "prone_neck_extension_complete.mp3",
+   "ms": 2147
+  },
+  "straight into extended straight arm push ups": {
+   "file": "straight_into_extended_straight_arm_push_ups.mp3",
+   "ms": 3377
+  },
+  "extended straight arm push ups complete": {
+   "file": "extended_straight_arm_push_ups_complete.mp3",
+   "ms": 2729
+  },
+  "straight into reverse snow angels": {
+   "file": "straight_into_reverse_snow_angels.mp3",
+   "ms": 2187
+  },
+  "reverse snow angels complete": {
+   "file": "reverse_snow_angels_complete.mp3",
+   "ms": 2259
+  },
+  "straight into donkey kicks": {
+   "file": "straight_into_donkey_kicks.mp3",
+   "ms": 1457
+  },
+  "donkey kicks complete": {
+   "file": "donkey_kicks_complete.mp3",
+   "ms": 1487
+  },
+  "straight into clamshells": {
+   "file": "straight_into_clamshells.mp3",
+   "ms": 1567
+  },
+  "clamshells complete": {
+   "file": "clamshells_complete.mp3",
+   "ms": 1739
+  },
+  "straight into frog pumps": {
+   "file": "straight_into_frog_pumps.mp3",
+   "ms": 1677
+  },
+  "frog pumps complete": {
+   "file": "frog_pumps_complete.mp3",
+   "ms": 1697
+  },
+  "straight into standing glute kickbacks": {
+   "file": "straight_into_standing_glute_kickbacks.mp3",
+   "ms": 2847
+  },
+  "standing glute kickbacks complete": {
+   "file": "standing_glute_kickbacks_complete.mp3",
+   "ms": 2477
+  },
+  "straight into bent over rear delt raises": {
+   "file": "straight_into_bent_over_rear_delt_raises.mp3",
+   "ms": 2552
+  },
+  "bent over rear delt raises complete": {
+   "file": "bent_over_rear_delt_raises_complete.mp3",
+   "ms": 2219
+  },
+  "straight into sissy squats": {
+   "file": "straight_into_sissy_squats.mp3",
+   "ms": 1987
+  },
+  "sissy squats complete": {
+   "file": "sissy_squats_complete.mp3",
+   "ms": 1647
+  },
+  "straight into rear delt flyes": {
+   "file": "straight_into_rear_delt_flyes.mp3",
+   "ms": 2287
+  },
+  "rear delt flyes complete": {
+   "file": "rear_delt_flyes_complete.mp3",
+   "ms": 1737
+  },
+  "straight into maltese push ups": {
+   "file": "straight_into_maltese_push_ups.mp3",
+   "ms": 2417
+  },
+  "maltese push ups complete": {
+   "file": "maltese_push_ups_complete.mp3",
+   "ms": 1797
+  },
+  "straight into cross legged wall sit": {
+   "file": "straight_into_cross_legged_wall_sit.mp3",
+   "ms": 2127
+  },
+  "cross legged wall sit complete": {
+   "file": "cross_legged_wall_sit_complete.mp3",
+   "ms": 1809
+  },
+  "straight into handstand shoulder taps": {
+   "file": "straight_into_handstand_shoulder_taps.mp3",
+   "ms": 2567
+  },
+  "handstand shoulder taps complete": {
+   "file": "handstand_shoulder_taps_complete.mp3",
+   "ms": 2167
+  },
+  "next, hook": {
+   "file": "next_hook__s.mp3",
+   "ms": 1359
+  },
+  "next, hip hinge": {
+   "file": "next_hip_hinge__s.mp3",
+   "ms": 1529
+  },
+  "next, caterpillar walks": {
+   "file": "next_caterpillar_walks__s.mp3",
+   "ms": 2199
+  },
+  "up next, punch to roundhouse kick": {
+   "file": "up_next_punch_to_roundhouse_kick__s.mp3",
+   "ms": 2429
   }
  },
- "count": 6756,
- "builtAt": "2026-12-05T05:57:03.920Z"
+ "count": 6798,
+ "builtAt": "2026-12-05T06:39:44.794Z"
 }
