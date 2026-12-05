@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 46,
+ "version": 47,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -25885,8 +25885,84 @@
   "switch, chest flys": {
    "file": "switch_chest_flys__s.mp3",
    "ms": 1937
+  },
+  "straight into chin up hold": {
+   "file": "straight_into_chin_up_hold.mp3",
+   "ms": 1747
+  },
+  "chin up hold complete": {
+   "file": "chin_up_hold_complete.mp3",
+   "ms": 1292
+  },
+  "straight into weighted single leg glute bridges": {
+   "file": "straight_into_weighted_single_leg_glute_bridges.mp3",
+   "ms": 2807
+  },
+  "weighted single leg glute bridges complete": {
+   "file": "weighted_single_leg_glute_bridges_complete.mp3",
+   "ms": 2777
+  },
+  "straight into bodyweight curls": {
+   "file": "straight_into_bodyweight_curls.mp3",
+   "ms": 2247
+  },
+  "bodyweight curls complete": {
+   "file": "bodyweight_curls_complete.mp3",
+   "ms": 1877
+  },
+  "straight into nordic curl negatives": {
+   "file": "straight_into_nordic_curl_negatives.mp3",
+   "ms": 2647
+  },
+  "nordic curl negatives complete": {
+   "file": "nordic_curl_negatives_complete.mp3",
+   "ms": 1897
+  },
+  "straight into bench dips": {
+   "file": "straight_into_bench_dips.mp3",
+   "ms": 1787
+  },
+  "bench dips complete": {
+   "file": "bench_dips_complete.mp3",
+   "ms": 1087
+  },
+  "straight into superman banana rolls": {
+   "file": "straight_into_superman_banana_rolls.mp3",
+   "ms": 2587
+  },
+  "superman banana rolls complete": {
+   "file": "superman_banana_rolls_complete.mp3",
+   "ms": 2337
+  },
+  "straight into resistance towel curls": {
+   "file": "straight_into_resistance_towel_curls.mp3",
+   "ms": 2800
+  },
+  "resistance towel curls complete": {
+   "file": "resistance_towel_curls_complete.mp3",
+   "ms": 2057
+  },
+  "straight into mountain climbers": {
+   "file": "straight_into_mountain_climbers.mp3",
+   "ms": 2217
+  },
+  "mountain climbers complete": {
+   "file": "mountain_climbers_complete.mp3",
+   "ms": 1707
+  },
+  "straight into isometric towel curls": {
+   "file": "straight_into_isometric_towel_curls.mp3",
+   "ms": 3267
+  },
+  "isometric towel curls complete": {
+   "file": "isometric_towel_curls_complete.mp3",
+   "ms": 2239
+  },
+  "straight into burpees": {
+   "file": "straight_into_burpees.mp3",
+   "ms": 1987
   }
  },
- "count": 6471,
- "builtAt": "2026-12-04T22:13:43.664Z"
+ "count": 6490,
+ "builtAt": "2026-12-05T00:03:41.135Z"
 }
