@@ -1,5 +1,7 @@
 # Prompts for GPT Image 2 (ChatGPT): finish the replacement art in the approved look (2026-12-04)
 
+> **Status 2026-12-04 (later):** the owner decided no more new images are needed: they like the current ones, and the only thing that had to change was a name on a picture (DEMON BACK -> DEMON'S HEIR, done by compositing). Keep this file only as a reference if that changes.
+
 Use with ChatGPT's image generation (GPT Image 2). Attach both reference images in the first message:
 
 - `docs/store/art-refs/ref-1-approved-characters.jpg`: the four original designs made earlier (top left One Hundred, top right The Destroyer, bottom left Flow State, bottom right Shoto).

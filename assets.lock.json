@@ -56,12 +56,12 @@
     "sha1": "42a5c1ae2242a2feff55c3720f1994d676b1d20f"
   },
   "banners/arcade/demon-back-protocol.png": {
-    "size": 161828,
-    "sha1": "f2f038edaefb2946b160e31de8913d94af180a0c"
+    "size": 129385,
+    "sha1": "e77ccd66c3593bae7f06aaed41e1a3da9b4e7bcb"
   },
   "banners/arcade/demon-back-protocol.webp": {
-    "size": 55934,
-    "sha1": "bab5f7f6a1f9fd9814dd5ddb79f21072c7c6c8ea"
+    "size": 55036,
+    "sha1": "2f20eec6855959ba6d61506d8e341397bdb12597"
   },
   "banners/arcade/destroyer-protocol.png": {
     "size": 169064,
@@ -1604,12 +1604,12 @@
     "sha1": "2e5259c067f4d3181a7ea5ff8611cde1ded144ab"
   },
   "static/series/demon-back.png": {
-    "size": 147844,
-    "sha1": "05f07484e8168aea248dd00b4a6f313224668c2f"
+    "size": 119540,
+    "sha1": "61916468639a9af115cb21575ea24c1c1b9d3b7d"
   },
   "static/series/demon-back.webp": {
-    "size": 51924,
-    "sha1": "5866ba940900501c6234a1bff16fee13b7ba43d4"
+    "size": 49712,
+    "sha1": "9ff1b1621412a1b122b993a2b66f513ea518d797"
   },
   "static/series/one-punch.png": {
     "size": 129908,
