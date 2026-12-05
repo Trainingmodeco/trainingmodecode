@@ -231,7 +231,7 @@ if (!fs.existsSync(path.join(DIST, 'index.html')) || !fs.existsSync(CHROME)) {
         check(`6 ${W}px ${kind}: the guide card is on screen, under the example, and the example fits the width`,
           box && box.tipTop >= box.exBottom && box.tipBottom <= box.vh && box.exLeft >= 0 && box.exRight <= box.vw, JSON.stringify(box));
       }
-      const next = page.getByRole('button', { name: /NEXT/ });
+      const next = page.getByRole('button', { name: /^NEXT ›$/ });
       if (!(await next.count())) break;
       await next.first().click(); await page.waitForTimeout(350);
     }

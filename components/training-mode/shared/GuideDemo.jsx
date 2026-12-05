@@ -80,8 +80,8 @@ export default function GuideDemo({ kind, sex }) {
     <OverlayPortal>
       <div aria-hidden data-guide-demo={kind} style={{
         position: 'fixed', inset: 0, zIndex: 1150, pointerEvents: 'none',
-        // Near-solid: inside the spotlight the screen under it must not show through.
-        background: 'rgba(5,0,12,0.97)',
+        // Solid: inside the spotlight the screen under it must not show through.
+        background: '#05000c',
       }}>
         {/* The spotlight's target: the example and its tag, nothing else. */}
         <div data-guide="guide-demo" style={{
