@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 50,
+ "version": 51,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -26137,8 +26137,152 @@
   "a stalled dumbbell goes down to your sides, never over your face": {
    "file": "a_stalled_dumbbell_goes_down_to_your_sides_never_over_your_face__s.mp3",
    "ms": 3987
+  },
+  "straight into light romanian deadlift": {
+   "file": "straight_into_light_romanian_deadlift.mp3",
+   "ms": 2687
+  },
+  "light romanian deadlift complete": {
+   "file": "light_romanian_deadlift_complete.mp3",
+   "ms": 2397
+  },
+  "straight into incline push ups": {
+   "file": "straight_into_incline_push_ups.mp3",
+   "ms": 2287
+  },
+  "incline push ups complete": {
+   "file": "incline_push_ups_complete.mp3",
+   "ms": 1987
+  },
+  "straight into dumbbell flyes": {
+   "file": "straight_into_dumbbell_flyes.mp3",
+   "ms": 2237
+  },
+  "dumbbell flyes complete": {
+   "file": "dumbbell_flyes_complete.mp3",
+   "ms": 1767
+  },
+  "straight into wall push ups": {
+   "file": "straight_into_wall_push_ups.mp3",
+   "ms": 1907
+  },
+  "wall push ups complete": {
+   "file": "wall_push_ups_complete.mp3",
+   "ms": 1847
+  },
+  "straight into knee push ups": {
+   "file": "straight_into_knee_push_ups.mp3",
+   "ms": 1747
+  },
+  "knee push ups complete": {
+   "file": "knee_push_ups_complete.mp3",
+   "ms": 1667
+  },
+  "zercher good mornings complete": {
+   "file": "zercher_good_mornings_complete.mp3",
+   "ms": 1737
+  },
+  "straight into stiff leg deadlifts": {
+   "file": "straight_into_stiff_leg_deadlifts.mp3",
+   "ms": 2177
+  },
+  "stiff leg deadlifts complete": {
+   "file": "stiff_leg_deadlifts_complete.mp3",
+   "ms": 2007
+  },
+  "straight into elevated single leg hip bridge": {
+   "file": "straight_into_elevated_single_leg_hip_bridge.mp3",
+   "ms": 3267
+  },
+  "elevated single leg hip bridge complete": {
+   "file": "elevated_single_leg_hip_bridge_complete.mp3",
+   "ms": 2827
+  },
+  "straight into handstand hold": {
+   "file": "straight_into_handstand_hold.mp3",
+   "ms": 2267
+  },
+  "handstand hold complete": {
+   "file": "handstand_hold_complete.mp3",
+   "ms": 1907
+  },
+  "straight into single leg glute bridges": {
+   "file": "straight_into_single_leg_glute_bridges.mp3",
+   "ms": 2987
+  },
+  "single leg glute bridges complete": {
+   "file": "single_leg_glute_bridges_complete.mp3",
+   "ms": 2407
+  },
+  "straight into ab rollouts": {
+   "file": "straight_into_ab_rollouts.mp3",
+   "ms": 1897
+  },
+  "ab rollouts complete": {
+   "file": "ab_rollouts_complete.mp3",
+   "ms": 1747
+  },
+  "straight into elevated hip bridges": {
+   "file": "straight_into_elevated_hip_bridges.mp3",
+   "ms": 2217
+  },
+  "elevated hip bridges complete": {
+   "file": "elevated_hip_bridges_complete.mp3",
+   "ms": 2185
+  },
+  "straight into barbell torque": {
+   "file": "straight_into_barbell_torque.mp3",
+   "ms": 1567
+  },
+  "barbell torque complete": {
+   "file": "barbell_torque_complete.mp3",
+   "ms": 1579
+  },
+  "straight into glute bridges": {
+   "file": "straight_into_glute_bridges.mp3",
+   "ms": 1697
+  },
+  "glute bridges complete": {
+   "file": "glute_bridges_complete.mp3",
+   "ms": 1807
+  },
+  "straight into single leg hip thrusts": {
+   "file": "straight_into_single_leg_hip_thrusts.mp3",
+   "ms": 2087
+  },
+  "single leg hip thrusts complete": {
+   "file": "single_leg_hip_thrusts_complete.mp3",
+   "ms": 1967
+  },
+  "straight into light dumbbell row": {
+   "file": "straight_into_light_dumbbell_row.mp3",
+   "ms": 1777
+  },
+  "light dumbbell row complete": {
+   "file": "light_dumbbell_row_complete.mp3",
+   "ms": 1927
+  },
+  "straight into wall sit": {
+   "file": "straight_into_wall_sit.mp3",
+   "ms": 1447
+  },
+  "wall sit complete": {
+   "file": "wall_sit_complete.mp3",
+   "ms": 1457
+  },
+  "straight into supported dumbbell row": {
+   "file": "straight_into_supported_dumbbell_row.mp3",
+   "ms": 2467
+  },
+  "supported dumbbell row complete": {
+   "file": "supported_dumbbell_row_complete.mp3",
+   "ms": 2007
+  },
+  "straight into light goblet squat": {
+   "file": "straight_into_light_goblet_squat.mp3",
+   "ms": 1777
   }
  },
- "count": 6534,
- "builtAt": "2026-12-05T02:39:46.571Z"
+ "count": 6570,
+ "builtAt": "2026-12-05T03:19:19.393Z"
 }
