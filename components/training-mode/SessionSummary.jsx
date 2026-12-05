@@ -18,7 +18,7 @@ const GOLD = '#fde047';
 // again and the way home, for the near-miss panel (MissionComplete).
 // board (the world score board, switch `scores`): App's finish for this
 // session ({ board, value, level, handle } or { reason }), or none.
-export default function SessionSummary({ discipline, rounds, cfg, completedRounds, integrityResult, fightStats, onAgain, onBack, onHome, extraActions = [], retry = null, board = null }) {
+export default function SessionSummary({ discipline, rounds, cfg, completedRounds, integrityResult, fightStats, onAgain, onBack, onHome, extraActions = [], retry = null, board = null, challenge = null }) {
   const completed = typeof completedRounds === 'number' ? completedRounds : rounds.length;
   const totalPlanned = cfg.rounds || rounds.length;
   // Item 9 — the engine decides how this ended, not a round count. A session
@@ -45,7 +45,13 @@ export default function SessionSummary({ discipline, rounds, cfg, completedRound
   const [conceptStars] = useState(() => (retentionOn('path') && cfg.conceptKind === 'arcade'
     ? conceptSessionStars(cfg, { completed, total: totalPlanned, outcome: verdict.outcome, refused, xp })
     : null));
-  const note = copy.note ? <div style={{ font: "600 10.5px 'Rajdhani',sans-serif", color: '#c9a6ff', textAlign: 'center' }}>{copy.note}</div> : null;
+  // Ghost stakes: an END before the final bell against the challenge ghost
+  // still pays for fighting it; say so here (no battle screen for a quit).
+  const ghostLine = challenge?.stakes && challenge.lost && challenge.xp
+    ? <div style={{ font: "800 10px 'Orbitron',sans-serif", color: GOLD, letterSpacing: '0.08em', textAlign: 'center' }}>{`👻 CHALLENGE · +${challenge.xp} XP FOR FIGHTING`}</div>
+    : null;
+  const copyNote = copy.note ? <div style={{ font: "600 10.5px 'Rajdhani',sans-serif", color: '#c9a6ff', textAlign: 'center' }}>{copy.note}</div> : null;
+  const note = ghostLine && copyNote ? <>{ghostLine}<div style={{ marginTop: 6 }}>{copyNote}</div></> : (ghostLine || copyNote);
   const displayRounds = rounds.slice(0, completed);
   const totalMin = Math.round((completed * cfg.roundMin * 60 + Math.max(0, completed - 1) * cfg.restSec) / 60);
   // Just Train runs on the Fight Focus timer but is its own thing to the

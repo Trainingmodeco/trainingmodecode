@@ -22,6 +22,7 @@ import { BossHpBar } from './shared/BossFinale';
 import { BossSlam } from './shared/AnswerTheBell';
 import { packOpts, packLine } from './data/voicePacks';
 import { recordGhostFromSession, finishGhostBattle, ghostCountAtTime } from './data/ghostBattles';
+import { markRaceStarted, fightRaceBegun } from './data/ghostChallenges';
 import VoiceMixer from './shared/VoiceMixer';
 import useMiniPlayer from './hooks/useMiniPlayer';
 import FloatOnLeave from './shared/FloatOnLeave';
@@ -292,6 +293,17 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
   const roundStartThrownRef = useRef(0);
   const perRoundStrikesRef = useRef([]);
   const [ghostVerdict, setGhostVerdict] = useState(null);
+  // Ghost stakes: a race against the live challenge counts as started only
+  // after real fighting — a minute into round 1 after the countdown, or
+  // round 1 done. The VS screen, the warm-up and the countdown are not a
+  // start (a no-op unless this ghost is the challenge and stakes are on).
+  const raceMarkedRef = useRef(false);
+  useEffect(() => {
+    if (!ghost || raceMarkedRef.current) return;
+    if (!fightRaceBegun({ roundIdx, phase, countdown, roundSec, remaining })) return;
+    raceMarkedRef.current = true;
+    markRaceStarted('fight', ghost);
+  }, [ghost, roundIdx, phase, countdown, remaining, roundSec]);
 
   // Spec 27 B2 — bodyweight FINISHER at session end (cfg.finishers, difficulty-
   // scaled from the fight module). After the final bell, run each capped burst
@@ -356,6 +368,8 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
   const endNow = useCallback((integrityResult) => {
     let ghostDelay = 1500;
     if (ghost) {
+      // A race fought to the final bell has started, however short its rounds.
+      markRaceStarted('fight', ghost);
       const { result, headline } = finishGhostBattle(ghost, {
         totalStrikes: thrownRef.current,
         bestRound: Math.max(0, ...perRoundStrikesRef.current),
@@ -375,7 +389,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
     // instead of cutting it, and the graceful stop lets it run on into the
     // summary rather than cutting it at 1.5 s (voice audit FIGHT-05).
     later(() => { if (cfg.voiceOn) speakAsync((flavored && packLine(packId, 'done')) || getCoachCopy('fightComplete'), { ...vOpts, priority: 3 }); }, 400);
-    later(() => { stopVoiceSession({ graceful: true }); onEnd(rounds, cfg, cfg.rounds, integrityResult, { thrown: thrownRef.current, motionUsed: motionRef.current, ...verdictStats() }); }, ghostDelay);
+    later(() => { stopVoiceSession({ graceful: true }); onEnd(rounds, cfg, cfg.rounds, integrityResult, { thrown: thrownRef.current, motionUsed: motionRef.current, ...verdictStats(), ...(ghost ? { ghostBattled: true } : {}) }); }, ghostDelay);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [ghost, cfg, vOpts, flavored, packId, rounds, onEnd]);
 

@@ -1364,11 +1364,14 @@ export default function App() {
       // With ghost stakes on, a race against the challenge ghost that ended any
       // other way (END before the bell) is settled as a quit; off, this is
       // exactly the old call (a non-win returns null).
-      const battleHere = battle?.ghost?.ghostId && battle.ghost.ghostId === c.ghost.ghostId;
+      // Only a race fought to the final bell left a battle of its own
+      // (fs.ghostBattled): an END before the bell must not pick up an older
+      // battle of the same ghost.
+      const battleHere = !!(fs.ghostBattled && battle?.ghost?.ghostId && battle.ghost.ghostId === c.ghost.ghostId);
       const challengeWin = battleHere
         ? settleChallenge('fight', c.ghost, battle.result?.outcome, { at: battle.at })
         : c.ghost ? settleChallenge('fight', c.ghost, 'quit') : null;
-      setSession({ rounds, cfg: c, completedRounds: completed, sessionSource: 'fightFocus', integrityResult, fightStats: { thrown: fs.thrown || 0, motionUsed: !!fs.motionUsed, rush: fs.rush || null, cleanRounds: fs.cleanRounds || 0, cleanRoundXp: fs.cleanRoundXp || 0, strongFinish: fs.strongFinish || null }, challengeWin, ...(board ? { board } : {}) });
+      setSession({ rounds, cfg: c, completedRounds: completed, sessionSource: 'fightFocus', integrityResult, fightStats: { thrown: fs.thrown || 0, motionUsed: !!fs.motionUsed, rush: fs.rush || null, cleanRounds: fs.cleanRounds || 0, cleanRoundXp: fs.cleanRoundXp || 0, strongFinish: fs.strongFinish || null }, challengeWin, ghostBattled: battleHere, ...(board ? { board } : {}) });
       routeAfterXp(beforeLevel, 'summary');
     },
     goComboActive: (c) => { rememberSession('combo', c, c?.discipline || disc); trackSessionStart('comboCoach', c?.ownLevel ? { level: String(c.difficulty || '').toUpperCase(), own: c.ownLevel } : undefined); beginBoardRun('cc', c, c?.discipline || disc); freshStart('combo_active'); setComboCfg(c); setScreen('combo_active'); },

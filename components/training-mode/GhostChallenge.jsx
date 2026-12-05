@@ -95,6 +95,9 @@ const SHARE_ICONS = {
   SHARE: 'M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
 };
 
+// Below this window height the stakes modal drops the ghost art.
+const SHORT_SCREEN = 560;
+
 export default function GhostChallenge({ view = 'challenge', challenge, ghost, xpLine, gender = 'male', onAccept, onDecline, onClose }) {
   const haunt = view === 'haunt';
   const fight = haunt || challenge?.kind === 'fight';
@@ -118,6 +121,16 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
   // Read once per mount (data/retentionFlags).
   const [stakesMode] = useState(() => !haunt && stakesOn());
   const [stakes] = useState(() => (stakesMode ? stakesFor(challenge) : null));
+  // The stakes modal has no close button, so its two answers must always be
+  // reachable: on a short screen (landscape, a small window, big text) the
+  // art goes and the sheet scrolls rather than clipping DECLINE.
+  const [shortScreen, setShortScreen] = useState(() => typeof window !== 'undefined' && window.innerHeight < SHORT_SCREEN);
+  useEffect(() => {
+    if (!stakesMode || typeof window === 'undefined') return undefined;
+    const onResize = () => setShortScreen(window.innerHeight < SHORT_SCREEN);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [stakesMode]);
   const who = stakesMode ? challenger(challenge) : null;
   // One answer only: a second tap on either button does nothing.
   const [answered, setAnswered] = useState(false);
@@ -142,7 +155,8 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
 
   return createPortal(
     <div role={stakesMode ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={haunt ? 'Haunt a friend' : stakesMode ? `Ghost challenge from ${who.name}` : d.title} style={{
-      position: 'fixed', inset: 0, maxWidth: 440, margin: '0 auto', zIndex: 900, overflow: 'hidden', boxSizing: 'border-box',
+      position: 'fixed', inset: 0, maxWidth: 440, margin: '0 auto', zIndex: 900, boxSizing: 'border-box',
+      ...(stakesMode ? { overflowX: 'hidden', overflowY: 'auto', overscrollBehavior: 'contain' } : { overflow: 'hidden' }),
       padding: '14px 20px calc(18px + env(safe-area-inset-bottom, 0px))', color: '#fff', fontFamily: 'Barlow, system-ui, sans-serif',
       background: `radial-gradient(90% 50% at 50% 30%, ${fight ? 'rgba(36,88,224,.35)' : 'rgba(107,61,240,.35)'} 0%, #07060C 70%), #07060C`,
       display: 'flex', flexDirection: 'column', gap: 14,
@@ -156,12 +170,12 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
         }}><X size={16}/></button>}
       </header>
 
-      <div style={{ position: 'relative', flex: '0 1 auto', height: haunt ? 250 : stakesMode ? 240 : 330, minHeight: stakesMode ? 90 : 140, display: 'flex', justifyContent: 'center' }}>
+      {!(stakesMode && shortScreen) && <div style={{ position: 'relative', flex: '0 1 auto', height: haunt ? 250 : stakesMode ? 240 : 330, minHeight: stakesMode ? 90 : 140, display: 'flex', justifyContent: 'center' }}>
         <SafeImage className="gc-art" src={`/static/revamp/ghost-${gender === 'female' ? 'female' : 'male'}.webp`} alt="Ghost" style={{
           height: '100%', width: 'auto', objectFit: 'contain',
           filter: `drop-shadow(0 0 28px ${fight ? 'rgba(61,123,255,.55)' : 'rgba(157,108,255,.6)'})`,
         }}/>
-      </div>
+      </div>}
 
       {stakesMode ? (
         <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center', flexShrink: 0 }}>

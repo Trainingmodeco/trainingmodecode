@@ -24,10 +24,12 @@
 //     the athlete's level (levels never drop) and never below 0. The ghost
 //     still stays until beaten.
 // The participation award is paid once per challenge (a loss, then a win,
-// pays it once). A race is "started" when the VS screen is accepted (fight)
-// or the run starts against the ghost (cardio); a started race nobody
-// finished (the app closed) counts as a loss on the next open, once it is
-// too old to resume (settleAbandoned).
+// pays it once). A race is "started" only after real effort: a minute of
+// fighting after the countdown, or round 1 done (FightFocusTimer), or a
+// minute on the run clock (CardioMode). The VS screen, the START tap, the
+// warm-up and the countdown are not a start. A started race nobody finished
+// (the app closed) counts as a loss on the next open, once it is too old to
+// resume (settleAbandoned), paid at the taper of the day it was raced.
 
 import { getMyBestGhost, exportGhostCode, importGhostCode, importGhostObject } from './ghostBattles';
 import { fetchHaunt, fetchStrangerGhost, cleanHauntCode, HAUNT_CODE_RE } from './ghostCloud';
@@ -58,6 +60,8 @@ export const STAKES = {
   // ages after which the app stops offering to resume it (App.jsx paused
   // sessions, data/liveRun).
   abandonAfter: { fight: 90 * 60 * 1000, cardio: 12 * 60 * 60 * 1000 },
+  // Seconds of real racing before a race counts as started.
+  startAfterSec: 60,
 };
 export const stakesOn = () => retentionOn('ghostStakes');
 
@@ -216,22 +220,37 @@ const sameRace = (ch, kind, match) => (kind === 'fight'
   ? !!(match?.ghostId && match.ghostId === ch.ghost?.ghostId)
   : !!(match && ch.run && match.unit === ch.run.unit && Number(match.goal) === Number(ch.run.goal) && (match.surface || 'gps') === (ch.run.surface || 'gps')));
 
-// The race against THE challenge ghost has begun (fight: the VS screen's
-// accept; cardio: the run starts). Returns true when it was the challenge.
+// The race against THE challenge ghost has begun: STAKES.startAfterSec of
+// real racing (see the header). Returns true when it was the challenge. A
+// second call for a race already open (a resumed session) keeps its start.
 export function markRaceStarted(kind, match, now = Date.now()) {
   if (!stakesOn()) return false;
   const s = load();
   const ch = s.active;
   if (!ch || ch.kind !== kind || !sameRace(ch, kind, match)) return false;
+  if (ch.raceOpen && ch.startedAt) return true;
   s.active = { ...ch, startedAt: now, raceOpen: true };
   save(s);
   return true;
 }
 
-// Pay the participation award once per challenge. Mutates ch.
-function payParticipation(ch, now) {
+// Has real racing begun? A fight: a minute into round 1 after the countdown,
+// or round 1 over (a rest, or a later round). A run: a minute on the run
+// clock while it is running. FightFocusTimer and CardioMode call
+// markRaceStarted the first time these turn true.
+export function fightRaceBegun({ roundIdx = 0, phase, countdown, roundSec = 0, remaining = 0 } = {}) {
+  return roundIdx > 0 || phase === 'rest'
+    || (phase === 'round' && countdown === null && roundSec - remaining >= STAKES.startAfterSec);
+}
+export function runRaceBegun(st) {
+  return !!st?.running && (Number(st.elapsedSec) || 0) >= STAKES.startAfterSec;
+}
+
+// Pay the participation award once per challenge, at the taper of `at` (the
+// day the race was raced). Mutates ch.
+function payParticipation(ch, at) {
   if (ch.participationPaid) return 0;
-  const amount = participationFor(ch, now);
+  const amount = participationFor(ch, at);
   ch.participationPaid = true;
   ch.participation = amount;
   return amount ? addBonusXp(amount) : 0;
@@ -247,8 +266,11 @@ export function settleAbandoned(now = Date.now()) {
   if (!ch || !ch.raceOpen || !ch.startedAt) return 0;
   if (now - ch.startedAt < (STAKES.abandonAfter[ch.kind] || STAKES.abandonAfter.fight)) return 0;
   const next = { ...ch, raceOpen: false };
-  const xp = payParticipation(next, now);
+  // The taper of the day it was raced, not of the day the app reopened.
+  const xp = payParticipation(next, ch.startedAt);
   s.active = next;
+  // Home says what was paid, once (consumeGhostNudge).
+  if (xp) { s.toast = 'raced'; s.toastXp = xp; }
   save(s);
   trackEvent('ghost_challenge_lost', { kind: ch.kind, from: ch.from, xp, abandoned: true });
   return xp;
@@ -258,6 +280,13 @@ export function settleAbandoned(now = Date.now()) {
 // the last full-bonus day and the last half-bonus day.
 export function consumeGhostNudge(now = Date.now()) {
   const s = load();
+  if (s.toast === 'raced') {
+    const xp = s.toastXp || 0;
+    s.toast = null;
+    s.toastXp = null;
+    save(s);
+    if (xp) return { text: `+${xp} XP · FOR RACING THE GHOST`, auto: true };
+  }
   if (s.toast === 'declined') {
     s.toast = null;
     save(s);

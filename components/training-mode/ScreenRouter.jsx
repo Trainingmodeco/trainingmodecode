@@ -16,7 +16,6 @@ import SessionSummary from './SessionSummary';
 import { resolveOutcome } from './shared/sessionOutcome';
 import GhostVsScreen from './shared/GhostVsScreen';
 import GhostResultScreen from './shared/GhostResultScreen';
-import { markRaceStarted } from './data/ghostChallenges';
 import { getLastBattle, getMyBestGhost, getLastRecordedGhost } from './data/ghostBattles';
 import MissionComplete from './shared/MissionComplete';
 import { retentionOn } from './data/retentionFlags';
@@ -631,7 +630,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
       return (
         <GhostVsScreen
           ghost={cfg.ghost}
-          onAccept={() => { markRaceStarted('fight', cfg.ghost); setVsAccepted(true); }}
+          onAccept={() => setVsAccepted(true)}
           onBack={() => goSetup(disc)}
         />
       );
@@ -654,7 +653,11 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
     // The battle is matched by session, not just "the last one ever recorded",
     // so an old battle can't reappear on an unrelated summary.
     const battle = session.cfg?.ghost ? getLastBattle() : null;
-    const battleIsThisSession = battle?.ghost?.ghostId
+    // A session that ended before the final bell left no battle of its own
+    // (session.ghostBattled false), so an older battle of the same ghost is
+    // never shown in its place.
+    const battleIsThisSession = session.ghostBattled !== false
+      && battle?.ghost?.ghostId
       && battle.ghost.ghostId === session.cfg?.ghost?.ghostId
       && !ghostResultSeen;
     // Item 11 — second entry point: after a plain session, offer to race the
@@ -694,6 +697,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
           integrityResult={session.integrityResult}
           fightStats={session.fightStats}
           board={session.board || null}
+          challenge={session.challengeWin}
           onAgain={handleRetry}
           onBack={goFightHub}
           onHome={goHome}
