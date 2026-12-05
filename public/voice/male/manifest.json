@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 62,
+ "version": 63,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -28049,8 +28049,36 @@
   "crab walks complete": {
    "file": "crab_walks_complete.mp3",
    "ms": 1559
+  },
+  "straight into pull ups with weight between legs": {
+   "file": "straight_into_pull_ups_with_weight_between_legs.mp3",
+   "ms": 3159
+  },
+  "jumping jack squats complete": {
+   "file": "jumping_jack_squats_complete.mp3",
+   "ms": 2019
+  },
+  "kettlebell hip thrusts complete": {
+   "file": "kettlebell_hip_thrusts_complete.mp3",
+   "ms": 2419
+  },
+  "straight into bicep curl 21 seconds": {
+   "file": "straight_into_bicep_curl_21_seconds.mp3",
+   "ms": 3009
+  },
+  "bicep curl 21 seconds complete": {
+   "file": "bicep_curl_21_seconds_complete.mp3",
+   "ms": 2869
+  },
+  "bodyweight triceps extensions complete": {
+   "file": "bodyweight_triceps_extensions_complete.mp3",
+   "ms": 3507
+  },
+  "assisted pull ups complete": {
+   "file": "assisted_pull_ups_complete.mp3",
+   "ms": 1699
   }
  },
- "count": 7012,
- "builtAt": "2026-12-05T19:31:04.546Z"
+ "count": 7019,
+ "builtAt": "2026-12-05T20:23:17.448Z"
 }

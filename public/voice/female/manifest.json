@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 61,
+ "version": 62,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -27905,8 +27905,88 @@
   "crab walks complete": {
    "file": "crab_walks_complete.mp3",
    "ms": 1787
+  },
+  "straight into banded glute bridges": {
+   "file": "straight_into_banded_glute_bridges.mp3",
+   "ms": 2977
+  },
+  "decline pike push ups complete": {
+   "file": "decline_pike_push_ups_complete.mp3",
+   "ms": 2247
+  },
+  "pull up hold complete": {
+   "file": "pull_up_hold_complete.mp3",
+   "ms": 1887
+  },
+  "straight into boxing squat bounces": {
+   "file": "straight_into_boxing_squat_bounces.mp3",
+   "ms": 2147
+  },
+  "straight into side shuffles to touch downs": {
+   "file": "straight_into_side_shuffles_to_touch_downs.mp3",
+   "ms": 3537
+  },
+  "straight into bicep curl 21 seconds": {
+   "file": "straight_into_bicep_curl_21_seconds.mp3",
+   "ms": 2997
+  },
+  "bicep curl 21 seconds complete": {
+   "file": "bicep_curl_21_seconds_complete.mp3",
+   "ms": 2879
+  },
+  "squat tuck jumps": {
+   "file": "squat_tuck_jumps.mp3",
+   "ms": 1987
+  },
+  "straight into dumbbell skull crushers": {
+   "file": "straight_into_dumbbell_skull_crushers.mp3",
+   "ms": 2437
+  },
+  "straight into bicep curl with static hold": {
+   "file": "straight_into_bicep_curl_with_static_hold.mp3",
+   "ms": 3097
+  },
+  "bicep curl with static hold complete": {
+   "file": "bicep_curl_with_static_hold_complete.mp3",
+   "ms": 2493
+  },
+  "alt one leg wall sit complete": {
+   "file": "alt_one_leg_wall_sit_complete.mp3",
+   "ms": 2949
+  },
+  "straight into kettlebell halos to transverse swings": {
+   "file": "straight_into_kettlebell_halos_to_transverse_swings.mp3",
+   "ms": 3627
+  },
+  "kettlebell halos to transverse swings complete": {
+   "file": "kettlebell_halos_to_transverse_swings_complete.mp3",
+   "ms": 3297
+  },
+  "water splash squats complete": {
+   "file": "water_splash_squats_complete.mp3",
+   "ms": 3047
+  },
+  "barbell overhead press complete": {
+   "file": "barbell_overhead_press_complete.mp3",
+   "ms": 2717
+  },
+  "close grip barbell rows complete": {
+   "file": "close_grip_barbell_rows_complete.mp3",
+   "ms": 2677
+  },
+  "hollow body hold complete": {
+   "file": "hollow_body_hold_complete.mp3",
+   "ms": 2007
+  },
+  "falling tower complete": {
+   "file": "falling_tower_complete.mp3",
+   "ms": 2357
+  },
+  "assisted pull ups complete": {
+   "file": "assisted_pull_ups_complete.mp3",
+   "ms": 2049
   }
  },
- "count": 6976,
- "builtAt": "2026-12-05T19:30:44.781Z"
+ "count": 6996,
+ "builtAt": "2026-12-05T20:23:16.530Z"
 }
