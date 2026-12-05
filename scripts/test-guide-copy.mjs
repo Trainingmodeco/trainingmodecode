@@ -15,7 +15,15 @@
 // intro tour with favourites and ghost stakes on, every page tour, and the
 // arcade ladder's how-to. A guide written anywhere else in components/ (a
 // `{ target, title, body }` literal outside shared/screenGuides.js) fails too:
-// it would dodge all of this.
+// it would dodge all of this. The first-run cards of HowItWorksGuide.jsx are
+// the one text of that kind left outside: the component is not mounted (the
+// spotlight tour replaced it, 2026-07), so check 4 fails if anything imports it.
+//
+// Short is not the same as true: check 5 holds the "leave the app" lines to
+// what the pause watcher really does (the session pauses on hide unless the
+// floating window is up), so a shortened line cannot lose its condition. Check
+// 6 does the same for the camp's star rule (the third star on a split level
+// needs Session 2 four to eight hours after Session 1: data/campStars).
 //
 // Run with `npm run test:guide-copy`.
 import fs from 'node:fs';
@@ -131,6 +139,82 @@ check('1 the arcade ladder how-to has its steps', guides['arcade ladder how-to (
   };
   walk(path.join(ROOT, 'components'));
   check('4 no step script lives outside shared/screenGuides.js', !found.length, found.join(', '));
+}
+
+// ── 4b · the first-run cards are not mounted ────────────────────────────────
+// components/training-mode/HowItWorksGuide.jsx holds four cards of long copy
+// (long dashes, "&", an arrow). Design 33 replaced them with the spotlight
+// tour (the "full_intro" script, covered above), and nothing imports the
+// component. If something does, its text reaches athletes outside these rules:
+// move the words into shared/screenGuides.js (or hold them to the same limits).
+{
+  const importers = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) { if (!/node_modules|dist|\.git|\.expo/.test(e.name)) walk(p); continue; }
+      if (!/\.(jsx?|tsx?|mjs)$/.test(e.name) || p.endsWith('HowItWorksGuide.jsx') || p === fileURLToPath(import.meta.url)) continue;
+      if (/HowItWorksGuide/.test(fs.readFileSync(p, 'utf8'))) importers.push(path.relative(ROOT, p));
+    }
+  };
+  for (const d of ['components', 'app']) if (fs.existsSync(path.join(ROOT, d))) walk(path.join(ROOT, d));
+  check('4b HowItWorksGuide is not mounted anywhere (its cards are outside the copy rules)', !importers.length, importers.join(', '));
+}
+
+// ── 5 · the "leave the app" lines tell the truth ────────────────────────────
+// shared/lifecycleGuards.createHiddenPauseWatcher pauses a running session when
+// the page is hidden, and leaves it alone only while the floating window
+// (picture in picture) is up. A line that says "Nothing pauses" with no
+// condition is wrong on a phone that cannot open the window, and it contradicts
+// the next step. The three live sessions say it the same way.
+{
+  const { createHiddenPauseWatcher } = await import('../components/training-mode/shared/lifecycleGuards.js');
+  const hide = (pictureInPictureElement) => {
+    let paused = 0;
+    const w = createHiddenPauseWatcher({
+      doc: { hidden: true, pictureInPictureElement }, isRunning: () => true, pause: () => { paused += 1; },
+      setTimer: (fn) => { fn(); return 0; }, clearTimer: () => {},
+    });
+    w.check();
+    return paused;
+  };
+  check('5 the real watcher: hidden with no floating window pauses, with one it does not', hide(null) === 1 && hide({}) === 0);
+
+  const allSteps = Object.entries(guides).flatMap(([name, steps]) => steps.map((s) => ({ name, ...s })));
+  check('5 no guide says "Nothing pauses" (it only holds while the window is up)', !allSteps.some((s) => /nothing pauses/i.test(s.body)), allSteps.filter((s) => /nothing pauses/i.test(s.body)).map((s) => s.name).join(', '));
+  for (const k of ['fit_guided', 'combat_conditioning_active', 'quick_mission_active']) {
+    const steps = G.SCREEN_GUIDES[k] || [];
+    const window = steps.filter((s) => /floating window/i.test(s.body) && /running/i.test(s.body));
+    const pause = steps.filter((s) => /leaving the app pauses/i.test(s.body));
+    check(`5 ${k}: the floating window keeps the clock "on supported phones"`, window.length === 1 && /on supported phones/.test(window[0].body), window.map((s) => s.body).join(' | '));
+    check(`5 ${k}: leaving the app pauses "unless the floating window is up"`, pause.length === 1 && /unless the floating window is up/.test(pause[0].body), pause.map((s) => s.body).join(' | '));
+  }
+}
+
+// ── 6 · the camp's star rule keeps its condition ────────────────────────────
+// data/campStars: from level 4 a level is split in two sessions, and the third
+// star needs Session 2 four to eight hours after Session 1 (S2_GAP_MIN_MS and
+// S2_GAP_MAX_MS) as well as every round to the bell. "★★★ every round to the
+// bell" alone sent an athlete who did both sessions back to back to two stars
+// with no word of why (the review of 2026-12-05). The step names the rule's own
+// gap, and WHY SPLIT THEM? gives the gap as advice, not as a rule for clearing.
+{
+  const { S2_GAP_MIN_MS, S2_GAP_MAX_MS } = await import('../components/training-mode/data/campStars.js');
+  const HOUR = 3600000;
+  const WORD = { 1: 'one', 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine', 10: 'ten', 12: 'twelve' };
+  const lo = S2_GAP_MIN_MS / HOUR, hi = S2_GAP_MAX_MS / HOUR;
+  check('6 the gap in the rule is whole hours the guide can spell (4 and 8)', Number.isInteger(lo) && Number.isInteger(hi) && !!WORD[lo] && !!WORD[hi], `${lo}..${hi}`);
+
+  const stars = G.SCREEN_GUIDES.training_camp_stars || [];
+  const split = stars.filter((s) => /split level/i.test(s.body));
+  check('6 the camp\'s star guide has a step for the third star on a split level, with the rule\'s gap',
+    split.length === 1 && /^★★★ on a split level/.test(split[0].body) && split[0].body.includes(`Session 2 ${WORD[lo]} to ${WORD[hi]} hours after Session 1`), split.map((s) => s.body).join(' | '));
+  check('6 that step comes after LEVEL STARS and is the last of the guide',
+    stars.findIndex((s) => s.title === '★ LEVEL STARS') === stars.length - 2 && stars.at(-1) === split[0]);
+
+  const why = G.SCREEN_GUIDES.training_camp.find((s) => s.title === 'WHY SPLIT THEM?');
+  check('6 WHY SPLIT THEM? gives the gap as advice ("apart"), not as a rule for clearing the level',
+    !!why && why.body.includes(`${lo} to ${hi} hours apart`) && !/\bwait\b|\bmust\b|\bneed/i.test(why.body), why?.body);
 }
 
 console.log(`\n${pass} passed, ${fail} failed`);

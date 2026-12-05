@@ -183,7 +183,10 @@ check('the carry keeps the count, clamped to the rounds', readCarry({ cut: 2 }, 
 
 section('the guide');
 const g = SCREEN_GUIDES.training_camp_stars;
-check('the camp\'s guide with stars: the same steps, then LEVEL STARS', g.length === SCREEN_GUIDES.training_camp.length + 1 && g.at(-1).title === '★ LEVEL STARS' && g.at(-1).target === null);
+const tail = g.slice(SCREEN_GUIDES.training_camp.length);
+check('the camp\'s guide with stars: the same steps, then LEVEL STARS and SPLIT LEVELS', g.length === SCREEN_GUIDES.training_camp.length + 2
+  && tail.map((s) => s.title).join('|') === '★ LEVEL STARS|★★★ SPLIT LEVELS' && tail.every((s) => s.target === null), tail.map((s) => s.title).join('|'));
+// The words of the split-level step are held to the rule's gap in test-guide-copy (check 6, run by CI).
 
 section('the health check: the first time and after a long break');
 const NOW = new Date(2026, 10, 19, 10, 0, 0).getTime();

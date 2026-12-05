@@ -238,7 +238,7 @@ export const SCREEN_GUIDES = {
     { target: 'tc-current', title: 'THE CAMP RAMP', body: 'Levels 1 to 6 build basics, then volume. The gold ring is where you are.' },
     { target: 'tc-current', title: 'PEAK, THEN FIGHT', body: 'Levels 7 to 9 are hardest. 10 and 11 ease off. 12 is the title fight.' },
     { target: 'tc-pips4', title: 'TWO SESSIONS A DAY', body: 'From level 4, each level has two sessions: S1 is skill, S2 is conditioning.' },
-    { target: 'tc-pips4', title: 'WHY SPLIT THEM?', body: 'Skill first, while fresh. Wait 4 to 8 hours. Clear the level when both are done ✓✓.' },
+    { target: 'tc-pips4', title: 'WHY SPLIT THEM?', body: 'Skill first, while fresh. Best 4 to 8 hours apart. Both done ✓✓ clears the level.' },
     { target: 'tc-difficulty', campModal: true, title: 'PICK YOUR DIFFICULTY', body: 'Choose EASY, NORMAL or HARD. A clean easy session beats a sloppy hard one.' },
     { target: 'tc-archetype', campModal: true, title: '🥊 FIGHTING STYLE', body: 'Pressure, counter or well-rounded. It shapes your combos and footwork. Switch any time.' },
     { target: 'tc-readiness', campSheet: true, title: 'READINESS CHECK', body: 'A quick check before every session. Feeling rough? You get an easier one that still counts.' },
@@ -327,8 +327,8 @@ export const SCREEN_GUIDES = {
     { target: 'fg-name', title: 'TAP THE NAME MID-SET', body: 'Forgot the form? Tap the name for cues and a demo. Your set waits.' },
     { target: 'fg-display', title: 'THE COUNT', body: 'The coach counts reps aloud, or seconds on holds. Done early? Tap SET DONE.' },
     { target: 'fg-adjust', title: 'ADJUST · SETS, REPS, REST', body: 'Tap the gold pill between sets to change sets, reps or rest.' },
-    { target: 'fg-controls', title: 'CLOCK KEEPS RUNNING', body: 'Leave the app and a small floating window shows your set, on supported phones. Nothing pauses.' },
-    { target: 'fg-controls', title: 'REWIND AND PAUSE', body: '⟲ replays the last set. ⏸ pauses everything. Leaving the app pauses too.' },
+    { target: 'fg-controls', title: 'CLOCK KEEPS RUNNING', body: 'Leave the app and a floating window keeps your set running, on supported phones.' },
+    { target: 'fg-controls', title: 'REWIND AND PAUSE', body: '⟲ replays the last set. ⏸ pauses everything. Leaving the app pauses, unless the floating window is up.' },
     { target: 'fg-controls', title: 'SKIP', body: 'SKIP SET jumps ahead. SKIP EXERCISE moves on, and UNDO brings it back.' },
     { target: 'fg-controls', title: '■ STOP', body: 'STOP asks first, then ends the session. What you finished still counts.' },
     { target: 'fg-map', title: '≡ THE WORKOUT MAP', body: 'Swipe this tab up, or tap it. The workout pauses. Tap any exercise to start it.' },
@@ -420,11 +420,11 @@ export const SCREEN_GUIDES = {
     { target: 'cca-title', title: 'SESSION TITLE', body: 'Your circuit\'s name, so you know which one you are running.' },
     { target: 'cca-status', title: 'STYLE, DISCIPLINE & ROUND', body: 'Your circuit style and difficulty, plus which round you are on.' },
     { target: 'cca-volume', title: '🔊 SOUND', body: 'Tap for the volume mixer. Voice and music have their own sliders.' },
-    { target: 'cca-volume', title: 'CLOCK KEEPS RUNNING', body: 'Leave the app and a small floating window shows your round, on supported phones. Nothing pauses.' },
+    { target: 'cca-volume', title: 'CLOCK KEEPS RUNNING', body: 'Leave the app and a floating window keeps your round running, on supported phones.' },
     { target: 'cca-ring', title: 'THE TIMER', body: 'The ring counts down each work or rest period. Red is WORK, blue is REST.' },
     { target: 'cca-drillcard', title: 'DRILL CARD', body: 'The current drill and its tip. Red text is a safety note. Read it first.' },
     { target: 'cca-rewind', title: '⟲ REWIND', body: 'Goes back to redo the previous drill.' },
-    { target: 'cca-pause', title: '⏸ PLAY / PAUSE', body: 'Pauses the timer and coach. Leaving the app pauses too.' },
+    { target: 'cca-pause', title: '⏸ PLAY / PAUSE', body: 'Pauses the timer and coach. Leaving the app pauses too, unless the floating window is up.' },
     { target: 'cca-skip', title: '⏭ SKIP', body: 'Jumps to the next drill or round.' },
     { target: 'cca-stop', title: '■ STOP', body: 'Ends the session after you confirm. Drills you finished still count.' },
     { target: 'cca-back', title: '‹ BACK BUTTON', body: 'The top-left arrow works like STOP. It asks first.' },
@@ -435,12 +435,12 @@ export const SCREEN_GUIDES = {
     { target: 'qma-title', title: 'MISSION TITLE', body: 'Your mission\'s name, so you know which session this is.' },
     { target: 'qma-status', title: 'ROUND, TYPE & DIFFICULTY', body: 'Your round, workout type and difficulty, as set on the last screen.' },
     { target: 'qma-volume', title: '🔊 SOUND', body: 'Tap for the volume mixer. Voice and music have their own sliders.' },
-    { target: 'qma-volume', title: 'CLOCK KEEPS RUNNING', body: 'Leave the app and a small floating window shows your round, on supported phones. Nothing pauses.' },
+    { target: 'qma-volume', title: 'CLOCK KEEPS RUNNING', body: 'Leave the app and a floating window keeps your round running, on supported phones.' },
     { target: 'qma-ring', title: 'THE TIMER', body: 'The ring counts down work and rest. Gold is WORK, blue is REST.' },
     { target: 'qma-ring', title: 'MAX SETS', body: 'On a MAX set, do clean reps until form breaks. Tap DONE, then enter your reps.' },
     { target: 'qma-exercisecard', title: 'EXERCISE CARD', body: 'Your current exercise, or the next one during rest. It flags a FINISHER.' },
     { target: 'qma-rewind', title: '⟲ REWIND', body: 'Goes back to redo the previous exercise.' },
-    { target: 'qma-pause', title: '⏸ PLAY / PAUSE', body: 'Pauses the timer and coach. Leaving the app pauses too.' },
+    { target: 'qma-pause', title: '⏸ PLAY / PAUSE', body: 'Pauses the timer and coach. Leaving the app pauses too, unless the floating window is up.' },
     { target: 'qma-skip', title: '⏭ SKIP', body: 'Jumps to the next exercise or round.' },
     { target: 'qma-stop', title: '■ STOP', body: 'Ends the mission after you confirm. Exercises you finished still count.' },
     { target: 'qma-back', title: '‹ BACK BUTTON', body: 'The top-left arrow works like STOP. It asks first.' },
@@ -483,15 +483,23 @@ const withPower = (steps) => {
 SCREEN_GUIDES.home_power = withPower(SCREEN_GUIDES.home);
 SCREEN_GUIDES.home_weeks_power = withPower(SCREEN_GUIDES.home_weeks);
 
-// Training Camp with the path's stars (data/retentionFlags `path`): one
-// centred step after the belt's, the owner's star rule in plain words
-// (data/campStars). Switch off: the camp's guide as before.
+// Training Camp with the path's stars (data/retentionFlags `path`): two
+// centred steps after the belt's, the owner's star rule in plain words
+// (data/campStars): the stars, then the one extra condition of a split level
+// (level 4 up: Session 2 four to eight hours after Session 1, data/campStars
+// S2_GAP_MIN_MS and S2_GAP_MAX_MS; test-camp-stars checks the words against
+// them). Switch off: the camp's guide as before.
 SCREEN_GUIDES.training_camp_stars = [
   ...SCREEN_GUIDES.training_camp,
   {
     target: null,
     title: '★ LEVEL STARS',
     body: 'Up to 3 stars a level. ★ a clear. ★★ every round verified. ★★★ every round to the bell.',
+  },
+  {
+    target: null,
+    title: '★★★ SPLIT LEVELS',
+    body: '★★★ on a split level: Session 2 four to eight hours after Session 1.',
   },
 ];
 
