@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 59,
+ "version": 60,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -27193,8 +27193,12 @@
   "band curls complete": {
    "file": "band_curls_complete.mp3",
    "ms": 2197
+  },
+  "straight into zercher good mornings": {
+   "file": "straight_into_zercher_good_mornings.mp3",
+   "ms": 2347
   }
  },
- "count": 6798,
- "builtAt": "2026-12-05T13:01:35.476Z"
+ "count": 6799,
+ "builtAt": "2026-12-05T13:33:09.400Z"
 }
