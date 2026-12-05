@@ -76,14 +76,14 @@ if (existsSync(indexPath)) {
     const headTags = '<link rel="manifest" href="/manifest.json" /><meta name="theme-color" content="#080012" /><link rel="apple-touch-icon" href="/static/brand/icon-192.png" />';
     html = html.replace('</head>', `${headTags}</head>`);
   }
-  // Fonts: the three the Home screen draws with first (Orbitron 900 titles, Chakra Petch 700
-  // labels, Rajdhani 500 body: measured on the built app, the other weights stay unused there)
-  // start downloading with the HTML, not after the bundle has run and injected the @font-face
-  // rules (components/training-mode/Styles.js), so the text does not flash from the fallback
-  // face. A font preload needs the crossorigin attribute even on the same origin. The other
-  // 12 weights load when a screen uses them.
+  // Fonts: the five faces the Home screen draws with (measured on the built app: Orbitron 700 and
+  // 900 for titles, Chakra Petch 600 and 700 for labels, Rajdhani 500 for body text; about 40 KB)
+  // start downloading with the HTML, not after the bundle has run and injected the @font-face rules
+  // (components/training-mode/Styles.js), so the text does not flash from the fallback face. A font
+  // preload needs the crossorigin attribute even on the same origin. The other weights and the
+  // accent subsets load when a screen uses them. scripts/test-fonts.mjs checks these files exist.
   if (!html.includes('rel="preload" as="font"')) {
-    const fontPreloads = ['orbitron-latin-900', 'chakra-petch-latin-700', 'rajdhani-latin-500']
+    const fontPreloads = ['orbitron-latin-900', 'orbitron-latin-700', 'chakra-petch-latin-700', 'chakra-petch-latin-600', 'rajdhani-latin-500']
       .filter((f) => existsSync(join(distDir, 'fonts', `${f}-normal.woff2`)))
       .map((f) => `<link rel="preload" as="font" type="font/woff2" href="/fonts/${f}-normal.woff2" crossorigin />`)
       .join('');

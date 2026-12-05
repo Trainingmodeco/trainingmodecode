@@ -5,8 +5,9 @@
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
-const root = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const { scan, subsetSource, barrelMap } = require('./lucide-subset.cjs');
 
 let fail = 0;
@@ -24,7 +25,7 @@ let src = ''; try { src = subsetSource(root, names); } catch (e) { ok(false, `su
 const exported = [...src.matchAll(/export \{ (?:default as )?(\w+)(?: as \w+)? \}/g)].map((m) => m[1]);
 ok(exported.length === names.length && names.every((n) => exported.includes(n)), `subset exports exactly the ${names.length} used icons`);
 ok(!/icons\/index|lucide-react\.mjs/.test(src), 'subset never imports the full barrel or the icon index');
-for (const m of src.matchAll(/from "([^"]+)"/g)) { if (!fs.existsSync(m[1])) ok(false, `subset path exists: ${m[1]}`); }
+for (const m of src.matchAll(/from ("(?:[^"\\]|\\.)*")/g)) { const p = JSON.parse(m[1]); if (!fs.existsSync(p)) ok(false, `subset path exists: ${p}`); }
 
 if (fail) { console.error(`\n${fail} check(s) failed`); process.exit(1); }
 console.log('\nlucide subset checks passed');

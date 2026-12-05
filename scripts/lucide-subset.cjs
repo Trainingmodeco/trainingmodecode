@@ -33,14 +33,16 @@ function scan(root) {
     if (!src.includes('lucide-react')) continue;
     const rel = path.relative(root, file);
     files++;
-    const re = /import\s+(?:type\s+)?([^;]*?)\s+from\s+['"]lucide-react['"]/gs;
+    const re = /import\s+(type\s+)?([^;]*?)\s+from\s+['"]lucide-react['"]/gs;
     let m; let matched = 0;
     while ((m = re.exec(src))) {
       matched++;
-      const body = m[1];
+      if (m[1]) continue; // `import type { X }` is erased at compile time, never reaches the bundle
+      const body = m[2];
       if (/\*\s*as\b/.test(body) || !/\{/.test(body)) { problems.push(`${rel}: only named imports from lucide-react are supported (found: import ${body.trim().slice(0, 40)})`); continue; }
       for (const part of body.replace(/[{}]/g, '').split(',')) {
-        const name = part.trim().replace(/^type\s+/, '').split(/\s+as\s+/)[0].trim();
+        if (/^\s*type\s+\w/.test(part)) continue; // `{ type X }` specifier: also erased
+        const name = part.trim().split(/\s+as\s+/)[0].trim();
         if (name) names.add(name);
       }
     }

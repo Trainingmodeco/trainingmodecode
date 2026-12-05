@@ -136,6 +136,11 @@ jobs:
       - name: Icon subset
         run: npm run -s test:lucide
 
+      # The self-hosted fonts: every @font-face names a real woff2 in public/fonts, no
+      # stray files, nothing served from Google, the preloaded files exist.
+      - name: Fonts
+        run: npm run -s test:fonts
+
       # Also checks every referenced image exists and matches assets.lock.json.
       - name: Web build
         run: npm run -s build:web
