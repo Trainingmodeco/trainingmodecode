@@ -520,7 +520,7 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
       setPhase('intro');
       setDisplay(0);
       if (plan.kind === 'reps') {
-        say(`${ex.name}. ${unit}. ${plan.reps} reps. On my count.`);
+        say(`${ex.name}. ${unit}. ${plan.reps} reps, on my count.`);
         await delay(2600);
         if (versionRef.current !== version) return;
         setPhase('active');

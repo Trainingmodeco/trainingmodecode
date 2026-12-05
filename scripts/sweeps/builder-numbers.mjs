@@ -21,7 +21,7 @@
 // Lines built, each as the player builds it (the helper below is copied with its line):
 //   :433  `Set complete. Rest ${sayWindow(restMax)}.`
 //   :418  `Round ${round} complete. Rest ${sayWindow(restMax)}.` (round 1 to the one before the last)
-//   :482  `${name}. ${unit}. ${reps} reps. On my count.` for a bodyweight move, with
+//   :482  `${name}. ${unit}. ${reps} reps, on my count.` for a bodyweight move, with
 //         unit `Set s of T` (:472) or `Round r of R`, and :496 the rep count String(i)
 //   :519  `${name}. ${unit}. ${reps} reps. ${window} to complete, with ${rest} rest. Get into position.`
 //         for a weighted move from its second set on (set 1 says "Load N. Get ready. Lift."
@@ -66,12 +66,12 @@ export default async () => {
 
   // ── set and round counts ───────────────────────────────────────────────
   const unitLines = [];
-  for (let T = 1; T <= 8; T++) for (let s = 1; s <= T; s++) unitLines.push(`${name}. Set ${s} of ${T}. 10 reps. On my count.`);
-  for (let R = 1; R <= 8; R++) for (let r = 1; r <= R; r++) unitLines.push(`${name}. Round ${r} of ${R}. 10 reps. On my count.`);
+  for (let T = 1; T <= 8; T++) for (let s = 1; s <= T; s++) unitLines.push(`${name}. Set ${s} of ${T}. 10 reps, on my count.`);
+  for (let R = 1; R <= 8; R++) for (let r = 1; r <= R; r++) unitLines.push(`${name}. Round ${r} of ${R}. 10 reps, on my count.`);
 
   // ── bodyweight reps, and the count aloud ───────────────────────────────
   const repLines = [];
-  for (const n of range(1, 60)) repLines.push(`${name}. Set 1 of 3. ${n} reps. On my count.`);
+  for (const n of range(1, 60)) repLines.push(`${name}. Set 1 of 3. ${n} reps, on my count.`);
   for (const n of range(1, 60)) repLines.push(String(n)); // :496, speakAsync(String(i)) for every rep of the set
 
   // ── weighted set ────────────────────────────────────────────────────────

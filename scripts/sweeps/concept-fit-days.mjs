@@ -67,7 +67,7 @@ export default async () => {
 
   // One line per spoken call of one exercise at one unit of work.
   const introLine = (ex, plan, unit) => {
-    if (plan.kind === 'reps') return `${ex.name}. ${unit}. ${plan.reps} reps. On my count.`; // :482
+    if (plan.kind === 'reps') return `${ex.name}. ${unit}. ${plan.reps} reps, on my count.`; // :482
     if (plan.kind === 'weighted') return `${ex.name}. ${unit}. ${plan.reps} reps. ${sayWindow(plan.windowSec)} to complete, with ${sayWindow(restOf(ex))} rest. Get into position.`; // :519
     return `${ex.name}. ${unit}. ${plan.seconds} seconds. Get into position.`; // :538
   };

@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 34,
+ "version": 60,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -12,7 +12,7 @@
   },
   "2": {
    "file": "2.mp3",
-   "ms": 936
+   "ms": 507
   },
   "3": {
    "file": "3.mp3",
@@ -76,7 +76,7 @@
   },
   "18": {
    "file": "18.mp3",
-   "ms": 696
+   "ms": 662
   },
   "19": {
    "file": "19.mp3",
@@ -84,7 +84,7 @@
   },
   "20": {
    "file": "20.mp3",
-   "ms": 768
+   "ms": 722
   },
   "21": {
    "file": "21.mp3",
@@ -96,7 +96,7 @@
   },
   "23": {
    "file": "23.mp3",
-   "ms": 696
+   "ms": 657
   },
   "24": {
    "file": "24.mp3",
@@ -120,7 +120,7 @@
   },
   "29": {
    "file": "29.mp3",
-   "ms": 1368
+   "ms": 1157
   },
   "30": {
    "file": "30.mp3",
@@ -132,7 +132,7 @@
   },
   "32": {
    "file": "32.mp3",
-   "ms": 1512
+   "ms": 817
   },
   "33": {
    "file": "33.mp3",
@@ -180,7 +180,7 @@
   },
   "44": {
    "file": "44.mp3",
-   "ms": 1560
+   "ms": 1087
   },
   "45": {
    "file": "45.mp3",
@@ -188,7 +188,7 @@
   },
   "46": {
    "file": "46.mp3",
-   "ms": 1752
+   "ms": 967
   },
   "47": {
    "file": "47.mp3",
@@ -236,7 +236,7 @@
   },
   "58": {
    "file": "58.mp3",
-   "ms": 1392
+   "ms": 1017
   },
   "59": {
    "file": "59.mp3",
@@ -244,7 +244,7 @@
   },
   "60": {
    "file": "60.mp3",
-   "ms": 744
+   "ms": 648
   },
   "61": {
    "file": "61.mp3",
@@ -284,7 +284,7 @@
   },
   "70": {
    "file": "70.mp3",
-   "ms": 1320
+   "ms": 757
   },
   "71": {
    "file": "71.mp3",
@@ -324,11 +324,11 @@
   },
   "80": {
    "file": "80.mp3",
-   "ms": 1056
+   "ms": 589
   },
   "81": {
    "file": "81.mp3",
-   "ms": 1224
+   "ms": 1177
   },
   "82": {
    "file": "82.mp3",
@@ -336,11 +336,11 @@
   },
   "83": {
    "file": "83.mp3",
-   "ms": 1008
+   "ms": 967
   },
   "84": {
    "file": "84.mp3",
-   "ms": 936
+   "ms": 888
   },
   "85": {
    "file": "85.mp3",
@@ -420,7 +420,7 @@
   },
   "240": {
    "file": "240.mp3",
-   "ms": 1248
+   "ms": 1207
   },
   "300": {
    "file": "300.mp3",
@@ -432,7 +432,7 @@
   },
   "400": {
    "file": "400.mp3",
-   "ms": 864
+   "ms": 827
   },
   "480": {
    "file": "480.mp3",
@@ -440,7 +440,7 @@
   },
   "500": {
    "file": "500.mp3",
-   "ms": 1488
+   "ms": 1457
   },
   "600": {
    "file": "600.mp3",
@@ -456,7 +456,7 @@
   },
   "800": {
    "file": "800.mp3",
-   "ms": 312
+   "ms": 277
   },
   "900": {
    "file": "900.mp3",
@@ -484,7 +484,7 @@
   },
   "5000": {
    "file": "5000.mp3",
-   "ms": 1584
+   "ms": 917
   },
   "6000": {
    "file": "6000.mp3",
@@ -500,27 +500,27 @@
   },
   "9000": {
    "file": "9000.mp3",
-   "ms": 1656
+   "ms": 1087
   },
   "body cross": {
    "file": "body_cross.mp3",
-   "ms": 888
+   "ms": 877
   },
   "body hook": {
    "file": "body_hook.mp3",
-   "ms": 552
+   "ms": 537
   },
   "body jab": {
    "file": "body_jab.mp3",
-   "ms": 912
+   "ms": 892
   },
   "body kick": {
    "file": "body_kick.mp3",
-   "ms": 912
+   "ms": 902
   },
   "boxing": {
    "file": "boxing.mp3",
-   "ms": 1248
+   "ms": 1232
   },
   "check": {
    "file": "check.mp3",
@@ -540,7 +540,7 @@
   },
   "double jab": {
    "file": "double_jab.mp3",
-   "ms": 864
+   "ms": 842
   },
   "double teep": {
    "file": "double_teep.mp3",
@@ -552,35 +552,35 @@
   },
   "exit": {
    "file": "exit.mp3",
-   "ms": 528
+   "ms": 527
   },
   "fake shot": {
    "file": "fake_shot.mp3",
-   "ms": 720
+   "ms": 712
   },
   "feint": {
    "file": "feint.mp3",
-   "ms": 480
+   "ms": 467
   },
   "feint shot": {
    "file": "feint_shot.mp3",
-   "ms": 1128
+   "ms": 1112
   },
   "flying knee": {
    "file": "flying_knee.mp3",
-   "ms": 1032
+   "ms": 1022
   },
   "go": {
    "file": "go.mp3",
-   "ms": 384
+   "ms": 382
   },
   "head cross": {
    "file": "head_cross.mp3",
-   "ms": 792
+   "ms": 772
   },
   "high kick": {
    "file": "high_kick.mp3",
-   "ms": 528
+   "ms": 512
   },
   "hook": {
    "file": "hook.mp3",
@@ -588,7 +588,7 @@
   },
   "jab": {
    "file": "jab.mp3",
-   "ms": 432
+   "ms": 412
   },
   "kick": {
    "file": "kick.mp3",
@@ -600,7 +600,7 @@
   },
   "knee": {
    "file": "knee.mp3",
-   "ms": 456
+   "ms": 442
   },
   "lead uppercut": {
    "file": "lead_uppercut.mp3",
@@ -608,7 +608,7 @@
   },
   "level change": {
    "file": "level_change.mp3",
-   "ms": 984
+   "ms": 972
   },
   "low kick": {
    "file": "low_kick.mp3",
@@ -616,7 +616,7 @@
   },
   "mma": {
    "file": "mma.mp3",
-   "ms": 1224
+   "ms": 767
   },
   "muay thai": {
    "file": "muay_thai.mp3",
@@ -624,7 +624,7 @@
   },
   "overhand": {
    "file": "overhand.mp3",
-   "ms": 696
+   "ms": 692
   },
   "parry": {
    "file": "parry.mp3",
@@ -632,15 +632,15 @@
   },
   "pivot": {
    "file": "pivot.mp3",
-   "ms": 504
+   "ms": 497
   },
   "rear knee": {
    "file": "rear_knee.mp3",
-   "ms": 600
+   "ms": 582
   },
   "rear roundhouse": {
    "file": "rear_roundhouse.mp3",
-   "ms": 1296
+   "ms": 1292
   },
   "roll": {
    "file": "roll.mp3",
@@ -652,7 +652,7 @@
   },
   "roundhouse": {
    "file": "roundhouse.mp3",
-   "ms": 840
+   "ms": 832
   },
   "slip": {
    "file": "slip.mp3",
@@ -684,11 +684,11 @@
   },
   "uppercut": {
    "file": "uppercut.mp3",
-   "ms": 696
+   "ms": 692
   },
   "begin": {
    "file": "begin.mp3",
-   "ms": 576
+   "ms": 537
   },
   "complete": {
    "file": "complete.mp3",
@@ -820,15 +820,15 @@
   },
   "up next": {
    "file": "up_next.mp3",
-   "ms": 1464
+   "ms": 720
   },
   "x p": {
    "file": "x_p.mp3",
-   "ms": 768
+   "ms": 737
   },
   "axe kick": {
    "file": "axe_kick.mp3",
-   "ms": 864
+   "ms": 837
   },
   "bolo punch": {
    "file": "bolo_punch.mp3",
@@ -896,7 +896,7 @@
   },
   "oblique kick": {
    "file": "oblique_kick.mp3",
-   "ms": 1368
+   "ms": 1337
   },
   "pass": {
    "file": "pass.mp3",
@@ -988,7 +988,7 @@
   },
   "1 second cadence": {
    "file": "1_second_cadence.mp3",
-   "ms": 2112
+   "ms": 1717
   },
   "1.25 second cadence": {
    "file": "1_25_second_cadence.mp3",
@@ -1068,7 +1068,7 @@
   },
   "on switch": {
    "file": "on_switch.mp3",
-   "ms": 936
+   "ms": 888
   },
   "one bag or shadow": {
    "file": "one_bag_or_shadow.mp3",
@@ -1084,7 +1084,7 @@
   },
   "slow speed": {
    "file": "slow_speed.mp3",
-   "ms": 2904
+   "ms": 1197
   },
   "switch": {
    "file": "switch.mp3",
@@ -1108,11 +1108,11 @@
   },
   "alternate legs": {
    "file": "alternate_legs.mp3",
-   "ms": 1320
+   "ms": 1277
   },
   "back pedal": {
    "file": "back_pedal.mp3",
-   "ms": 720
+   "ms": 677
   },
   "broad jump": {
    "file": "broad_jump.mp3",
@@ -1120,7 +1120,7 @@
   },
   "burpee tuck jumps": {
    "file": "burpee_tuck_jumps.mp3",
-   "ms": 1824
+   "ms": 1357
   },
   "burpees": {
    "file": "burpees.mp3",
@@ -1132,7 +1132,7 @@
   },
   "clap push ups": {
    "file": "clap_push_ups.mp3",
-   "ms": 1392
+   "ms": 1057
   },
   "don't slow down now": {
    "file": "don_t_slow_down_now.mp3",
@@ -1144,7 +1144,7 @@
   },
   "empty the tank": {
    "file": "empty_the_tank.mp3",
-   "ms": 1056
+   "ms": 1008
   },
   "fast feet": {
    "file": "fast_feet.mp3",
@@ -1200,7 +1200,7 @@
   },
   "machine gun kicks": {
    "file": "machine_gun_kicks.mp3",
-   "ms": 2136
+   "ms": 1507
   },
   "mountain climbers": {
    "file": "mountain_climbers.mp3",
@@ -1292,7 +1292,7 @@
   },
   "up downs": {
    "file": "up_downs.mp3",
-   "ms": 912
+   "ms": 877
   },
   "breathe": {
    "file": "breathe.mp3",
@@ -1348,7 +1348,7 @@
   },
   "breathe and work": {
    "file": "breathe_and_work.mp3",
-   "ms": 1656
+   "ms": 1087
   },
   "breathe through the combo": {
    "file": "breathe_through_the_combo.mp3",
@@ -1380,7 +1380,7 @@
   },
   "defend first": {
    "file": "defend_first.mp3",
-   "ms": 1488
+   "ms": 1117
   },
   "defense first": {
    "file": "defense_first.mp3",
@@ -1400,11 +1400,11 @@
   },
   "every range matters": {
    "file": "every_range_matters.mp3",
-   "ms": 1656
+   "ms": 1608
   },
   "feet": {
    "file": "feet.mp3",
-   "ms": 1056
+   "ms": 1047
   },
   "finish the round like you": {
    "file": "finish_the_round_like_you.mp3",
@@ -1412,7 +1412,7 @@
   },
   "fire back": {
    "file": "fire_back.mp3",
-   "ms": 1176
+   "ms": 877
   },
   "ground": {
    "file": "ground.mp3",
@@ -1536,15 +1536,15 @@
   },
   "own the distance": {
    "file": "own_the_distance.mp3",
-   "ms": 1464
+   "ms": 1427
   },
   "own the round": {
    "file": "own_the_round.mp3",
-   "ms": 1128
+   "ms": 1097
   },
   "own the transitions": {
    "file": "own_the_transitions.mp3",
-   "ms": 1920
+   "ms": 1877
   },
   "power comes from control": {
    "file": "power_comes_from_control.mp3",
@@ -1688,11 +1688,11 @@
   },
   "at your own pace": {
    "file": "at_your_own_pace.mp3",
-   "ms": 1008
+   "ms": 963
   },
   "bounce on your feet": {
    "file": "bounce_on_your_feet.mp3",
-   "ms": 1176
+   "ms": 1147
   },
   "easy pace": {
    "file": "easy_pace.mp3",
@@ -1772,11 +1772,11 @@
   },
   "and fire": {
    "file": "and_fire.mp3",
-   "ms": 1344
+   "ms": 1307
   },
   "angles": {
    "file": "angles.mp3",
-   "ms": 840
+   "ms": 807
   },
   "as they step in": {
    "file": "as_they_step_in.mp3",
@@ -1784,15 +1784,15 @@
   },
   "attack": {
    "file": "attack.mp3",
-   "ms": 696
+   "ms": 667
   },
   "attack the base": {
    "file": "attack_the_base.mp3",
-   "ms": 1104
+   "ms": 1067
   },
   "back up fast": {
    "file": "back_up_fast.mp3",
-   "ms": 1896
+   "ms": 1067
   },
   "balance after kicks": {
    "file": "balance_after_kicks.mp3",
@@ -1816,7 +1816,7 @@
   },
   "body kick focus": {
    "file": "body_kick_focus.mp3",
-   "ms": 1752
+   "ms": 1287
   },
   "body kick round": {
    "file": "body_kick_round.mp3",
@@ -1824,7 +1824,7 @@
   },
   "bodywork round": {
    "file": "bodywork_round.mp3",
-   "ms": 1392
+   "ms": 1357
   },
   "boxing to level change": {
    "file": "boxing_to_level_change.mp3",
@@ -1836,7 +1836,7 @@
   },
   "chamber high": {
    "file": "chamber_high.mp3",
-   "ms": 1440
+   "ms": 1227
   },
   "check then counter before they reset": {
    "file": "check_then_counter_before_they_reset.mp3",
@@ -1848,7 +1848,7 @@
   },
   "chest heavy": {
    "file": "chest_heavy.mp3",
-   "ms": 1056
+   "ms": 1022
   },
   "chest up": {
    "file": "chest_up.mp3",
@@ -1868,7 +1868,7 @@
   },
   "clinch break strikes": {
    "file": "clinch_break_strikes.mp3",
-   "ms": 2208
+   "ms": 1687
   },
   "clinch entry": {
    "file": "clinch_entry.mp3",
@@ -1888,7 +1888,7 @@
   },
   "combos forward": {
    "file": "combos_forward.mp3",
-   "ms": 1560
+   "ms": 997
   },
   "come back with hands": {
    "file": "come_back_with_hands.mp3",
@@ -2024,7 +2024,7 @@
   },
   "elbow after punch": {
    "file": "elbow_after_punch.mp3",
-   "ms": 2064
+   "ms": 1589
   },
   "elbow and move": {
    "file": "elbow_and_move.mp3",
@@ -2036,11 +2036,11 @@
   },
   "elbow entry setup": {
    "file": "elbow_entry_setup.mp3",
-   "ms": 1776
+   "ms": 1737
   },
   "elbow is the finisher": {
    "file": "elbow_is_the_finisher.mp3",
-   "ms": 1512
+   "ms": 1467
   },
   "elbow on the break": {
    "file": "elbow_on_the_break.mp3",
@@ -2060,11 +2060,11 @@
   },
   "exit on the angle": {
    "file": "exit_on_the_angle.mp3",
-   "ms": 1392
+   "ms": 1347
   },
   "eyes up": {
    "file": "eyes_up.mp3",
-   "ms": 624
+   "ms": 597
   },
   "fast switch or straight off the lead": {
    "file": "fast_switch_or_straight_off_the_lead.mp3",
@@ -2084,7 +2084,7 @@
   },
   "feint to overhand": {
    "file": "feint_to_overhand.mp3",
-   "ms": 2064
+   "ms": 1367
   },
   "finish with a kick": {
    "file": "finish_with_a_kick.mp3",
@@ -2104,7 +2104,7 @@
   },
   "footwork and reset": {
    "file": "footwork_and_reset.mp3",
-   "ms": 1944
+   "ms": 1917
   },
   "forward burst": {
    "file": "forward_burst.mp3",
@@ -2224,7 +2224,7 @@
   },
   "hips down": {
    "file": "hips_down.mp3",
-   "ms": 1368
+   "ms": 867
   },
   "hips down hard": {
    "file": "hips_down_hard.mp3",
@@ -2240,7 +2240,7 @@
   },
   "hips ready": {
    "file": "hips_ready.mp3",
-   "ms": 1176
+   "ms": 637
   },
   "hook fundamentals": {
    "file": "hook_fundamentals.mp3",
@@ -2248,7 +2248,7 @@
   },
   "hop and sweep or push off": {
    "file": "hop_and_sweep_or_push_off.mp3",
-   "ms": 2016
+   "ms": 1968
   },
   "if they catch": {
    "file": "if_they_catch.mp3",
@@ -2268,7 +2268,7 @@
   },
   "jab control": {
    "file": "jab_control.mp3",
-   "ms": 1416
+   "ms": 1077
   },
   "jab discipline": {
    "file": "jab_discipline.mp3",
@@ -2348,7 +2348,7 @@
   },
   "kick then move": {
    "file": "kick_then_move.mp3",
-   "ms": 1776
+   "ms": 1117
   },
   "kick to exit": {
    "file": "kick_to_exit.mp3",
@@ -2420,7 +2420,7 @@
   },
   "level change reps": {
    "file": "level_change_reps.mp3",
-   "ms": 1824
+   "ms": 1476
   },
   "light feet": {
    "file": "light_feet.mp3",
@@ -2504,7 +2504,7 @@
   },
   "mma guard awareness": {
    "file": "mma_guard_awareness.mp3",
-   "ms": 2520
+   "ms": 1637
   },
   "move first": {
    "file": "move_first.mp3",
@@ -2572,7 +2572,7 @@
   },
   "one step": {
    "file": "one_step.mp3",
-   "ms": 1128
+   "ms": 757
   },
   "one two kick": {
    "file": "one_two_kick.mp3",
@@ -2584,19 +2584,19 @@
   },
   "outside kickboxing": {
    "file": "outside_kickboxing.mp3",
-   "ms": 1344
+   "ms": 1307
   },
   "overhand entry": {
    "file": "overhand_entry.mp3",
-   "ms": 1176
+   "ms": 1137
   },
   "overwhelm them": {
    "file": "overwhelm_them.mp3",
-   "ms": 960
+   "ms": 927
   },
   "own the range": {
    "file": "own_the_range.mp3",
-   "ms": 1128
+   "ms": 1087
   },
   "pivot after combo": {
    "file": "pivot_after_combo.mp3",
@@ -2608,7 +2608,7 @@
   },
   "plus five": {
    "file": "plus_five.mp3",
-   "ms": 1464
+   "ms": 807
   },
   "pop back up": {
    "file": "pop_back_up.mp3",
@@ -2644,7 +2644,7 @@
   },
   "punch kick reset": {
    "file": "punch_kick_reset.mp3",
-   "ms": 2160
+   "ms": 1747
   },
   "punch light": {
    "file": "punch_light.mp3",
@@ -2756,7 +2756,7 @@
   },
   "roundhouse form": {
    "file": "roundhouse_form.mp3",
-   "ms": 1656
+   "ms": 1367
   },
   "roundhouse power": {
    "file": "roundhouse_power.mp3",
@@ -2776,11 +2776,11 @@
   },
   "sell the punch": {
    "file": "sell_the_punch.mp3",
-   "ms": 936
+   "ms": 918
   },
   "sharp exhale": {
    "file": "sharp_exhale.mp3",
-   "ms": 1704
+   "ms": 1127
   },
   "shin meets shin": {
    "file": "shin_meets_shin.mp3",
@@ -2788,7 +2788,7 @@
   },
   "shoot low": {
    "file": "shoot_low.mp3",
-   "ms": 1296
+   "ms": 917
   },
   "short arc": {
    "file": "short_arc.mp3",
@@ -2796,7 +2796,7 @@
   },
   "show level change": {
    "file": "show_level_change.mp3",
-   "ms": 2160
+   "ms": 1257
   },
   "show the jab": {
    "file": "show_the_jab.mp3",
@@ -2900,7 +2900,7 @@
   },
   "step knee timing": {
    "file": "step_knee_timing.mp3",
-   "ms": 2112
+   "ms": 1257
   },
   "step out": {
    "file": "step_out.mp3",
@@ -2908,7 +2908,7 @@
   },
   "step through": {
    "file": "step_through.mp3",
-   "ms": 1560
+   "ms": 917
   },
   "step with the punch": {
    "file": "step_with_the_punch.mp3",
@@ -2948,7 +2948,7 @@
   },
   "switch step basics": {
    "file": "switch_step_basics.mp3",
-   "ms": 2136
+   "ms": 1617
   },
   "switch your feet": {
    "file": "switch_your_feet.mp3",
@@ -2992,7 +2992,7 @@
   },
   "then shoot": {
    "file": "then_shoot.mp3",
-   "ms": 1416
+   "ms": 867
   },
   "then take it back": {
    "file": "then_take_it_back.mp3",
@@ -3048,11 +3048,11 @@
   },
   "underhook positioning": {
    "file": "underhook_positioning.mp3",
-   "ms": 1416
+   "ms": 1377
   },
   "unload when they are trapped": {
    "file": "unload_when_they_are_trapped.mp3",
-   "ms": 2136
+   "ms": 2097
   },
   "walk them down": {
    "file": "walk_them_down.mp3",
@@ -3128,15 +3128,15 @@
   },
   "effortless": {
    "file": "effortless.mp3",
-   "ms": 864
+   "ms": 832
   },
   "empty your mind": {
    "file": "empty_your_mind.mp3",
-   "ms": 1296
+   "ms": 1257
   },
   "endure": {
    "file": "endure.mp3",
-   "ms": 840
+   "ms": 797
   },
   "fast hands": {
    "file": "fast_hands.mp3",
@@ -3164,7 +3164,7 @@
   },
   "it's done": {
    "file": "it_s_done.mp3",
-   "ms": 624
+   "ms": 577
   },
   "keep going": {
    "file": "keep_going.mp3",
@@ -3236,7 +3236,7 @@
   },
   "standard met": {
    "file": "standard_met.mp3",
-   "ms": 1512
+   "ms": 987
   },
   "stay relaxed": {
    "file": "stay_relaxed.mp3",
@@ -3300,7 +3300,7 @@
   },
   "eight": {
    "file": "eight.mp3",
-   "ms": 528
+   "ms": 497
   },
   "five": {
    "file": "five.mp3",
@@ -3352,7 +3352,7 @@
   },
   "1.75": {
    "file": "1_75.mp3",
-   "ms": 1464
+   "ms": 1417
   },
   "2.25": {
    "file": "2_25.mp3",
@@ -3360,7 +3360,7 @@
   },
   "2.5": {
    "file": "2_5.mp3",
-   "ms": 1248
+   "ms": 1217
   },
   "2.75": {
    "file": "2_75.mp3",
@@ -3384,11 +3384,11 @@
   },
   "elbow at": {
    "file": "elbow_at.mp3",
-   "ms": 1296
+   "ms": 1248
   },
   "round": {
    "file": "round.mp3",
-   "ms": 1272
+   "ms": 607
   },
   "second cadence": {
    "file": "second_cadence.mp3",
@@ -3412,7 +3412,7 @@
   },
   "ab rollouts": {
    "file": "ab_rollouts.mp3",
-   "ms": 1872
+   "ms": 1837
   },
   "adductor plank": {
    "file": "adductor_plank.mp3",
@@ -3436,7 +3436,7 @@
   },
   "alligator push ups": {
    "file": "alligator_push_ups.mp3",
-   "ms": 1632
+   "ms": 1597
   },
   "alt one leg wall sit": {
    "file": "alt_one_leg_wall_sit.mp3",
@@ -3444,55 +3444,55 @@
   },
   "alternating dumbbell press": {
    "file": "alternating_dumbbell_press.mp3",
-   "ms": 1776
+   "ms": 1737
   },
   "alternating hammer curl to press": {
    "file": "alternating_hammer_curl_to_press.mp3",
-   "ms": 2016
+   "ms": 1968
   },
   "alternating reverse lunge with hop": {
    "file": "alternating_reverse_lunge_with_hop.mp3",
-   "ms": 2832
+   "ms": 2787
   },
   "alternating single leg push ups": {
    "file": "alternating_single_leg_push_ups.mp3",
-   "ms": 1896
+   "ms": 1848
   },
   "alternating toe taps": {
    "file": "alternating_toe_taps.mp3",
-   "ms": 3144
+   "ms": 1869
   },
   "archer inverted rows": {
    "file": "archer_inverted_rows.mp3",
-   "ms": 1776
+   "ms": 1747
   },
   "archer pull ups": {
    "file": "archer_pull_ups.mp3",
-   "ms": 1464
+   "ms": 1417
   },
   "archer push ups": {
    "file": "archer_push_ups.mp3",
-   "ms": 1416
+   "ms": 1377
   },
   "archer push ups (focusing on one arm": {
    "file": "archer_push_ups_focusing_on_one_arm.mp3",
-   "ms": 3456
+   "ms": 3427
   },
   "arm haulers": {
    "file": "arm_haulers.mp3",
-   "ms": 1224
+   "ms": 1197
   },
   "arms": {
    "file": "arms.mp3",
-   "ms": 720
+   "ms": 677
   },
   "arms or back": {
    "file": "arms_or_back.mp3",
-   "ms": 2040
+   "ms": 1147
   },
   "arms or shoulders": {
    "file": "arms_or_shoulders.mp3",
-   "ms": 1824
+   "ms": 1777
   },
   "arnold press": {
    "file": "arnold_press.mp3",
@@ -3500,7 +3500,7 @@
   },
   "around the world pull ups": {
    "file": "around_the_world_pull_ups.mp3",
-   "ms": 2088
+   "ms": 2057
   },
   "around the world push ups": {
    "file": "around_the_world_push_ups.mp3",
@@ -3516,15 +3516,15 @@
   },
   "aztec push ups": {
    "file": "aztec_push_ups.mp3",
-   "ms": 1536
+   "ms": 1497
   },
   "back lever push up": {
    "file": "back_lever_push_up.mp3",
-   "ms": 1224
+   "ms": 1202
   },
   "balance and quick steps": {
    "file": "balance_and_quick_steps.mp3",
-   "ms": 2400
+   "ms": 2357
   },
   "balance drill": {
    "file": "balance_drill.mp3",
@@ -3572,7 +3572,7 @@
   },
   "barbell overhead triceps extension": {
    "file": "barbell_overhead_triceps_extension.mp3",
-   "ms": 2808
+   "ms": 2768
   },
   "barbell reverse lunges": {
    "file": "barbell_reverse_lunges.mp3",
@@ -3600,7 +3600,7 @@
   },
   "battle ropes x jump lunge": {
    "file": "battle_ropes_x_jump_lunge.mp3",
-   "ms": 2784
+   "ms": 2771
   },
   "bear crawls": {
    "file": "bear_crawls.mp3",
@@ -3612,11 +3612,11 @@
   },
   "bench dips": {
    "file": "bench_dips.mp3",
-   "ms": 1056
+   "ms": 1027
   },
   "bench or step triceps dips": {
    "file": "bench_or_step_triceps_dips.mp3",
-   "ms": 2688
+   "ms": 2660
   },
   "bent over rear delt raises": {
    "file": "bent_over_rear_delt_raises.mp3",
@@ -3632,15 +3632,15 @@
   },
   "bicep curl with static hold": {
    "file": "bicep_curl_with_static_hold.mp3",
-   "ms": 1848
+   "ms": 1807
   },
   "bicycle crunches": {
    "file": "bicycle_crunches.mp3",
-   "ms": 1584
+   "ms": 1557
   },
   "bike sprints": {
    "file": "bike_sprints.mp3",
-   "ms": 936
+   "ms": 907
   },
   "bird dogs": {
    "file": "bird_dogs.mp3",
@@ -3648,11 +3648,11 @@
   },
   "boat pose": {
    "file": "boat_pose.mp3",
-   "ms": 1008
+   "ms": 977
   },
   "body saw planks": {
    "file": "body_saw_planks.mp3",
-   "ms": 1968
+   "ms": 1927
   },
   "bodyweight curls": {
    "file": "bodyweight_curls.mp3",
@@ -3676,7 +3676,7 @@
   },
   "box jumps": {
    "file": "box_jumps.mp3",
-   "ms": 864
+   "ms": 837
   },
   "box jumps + burpees": {
    "file": "box_jumps_burpees.mp3",
@@ -3684,7 +3684,7 @@
   },
   "boxing round circuit": {
    "file": "boxing_round_circuit.mp3",
-   "ms": 2088
+   "ms": 1837
   },
   "boxing shoulder gas tank": {
    "file": "boxing_shoulder_gas_tank.mp3",
@@ -3712,7 +3712,7 @@
   },
   "butt kicks": {
    "file": "butt_kicks.mp3",
-   "ms": 864
+   "ms": 832
   },
   "cable bicep curl with straight bar": {
    "file": "cable_bicep_curl_with_straight_bar.mp3",
@@ -3728,7 +3728,7 @@
   },
   "cable crunches": {
    "file": "cable_crunches.mp3",
-   "ms": 2856
+   "ms": 2813
   },
   "cable curl drop set": {
    "file": "cable_curl_drop_set.mp3",
@@ -3868,7 +3868,7 @@
   },
   "elbows only": {
    "file": "elbows_only.mp3",
-   "ms": 1536
+   "ms": 1507
   },
   "elevated hip bridges": {
    "file": "elevated_hip_bridges.mp3",
@@ -3880,15 +3880,15 @@
   },
   "elliptical sprint": {
    "file": "elliptical_sprint.mp3",
-   "ms": 1656
+   "ms": 1617
   },
   "endurance punching": {
    "file": "endurance_punching.mp3",
-   "ms": 1416
+   "ms": 1387
   },
   "explosive push ups": {
    "file": "explosive_push_ups.mp3",
-   "ms": 1512
+   "ms": 1467
   },
   "falling tower": {
    "file": "falling_tower.mp3",
@@ -3988,7 +3988,7 @@
   },
   "in and out abs": {
    "file": "in_and_out_abs.mp3",
-   "ms": 1272
+   "ms": 1226
   },
   "in and outs": {
    "file": "in_and_outs.mp3",
@@ -4012,7 +4012,7 @@
   },
   "jump lunges": {
    "file": "jump_lunges.mp3",
-   "ms": 1440
+   "ms": 987
   },
   "jump rope double unders": {
    "file": "jump_rope_double_unders.mp3",
@@ -4116,7 +4116,7 @@
   },
   "knees only": {
    "file": "knees_only.mp3",
-   "ms": 1272
+   "ms": 897
   },
   "last one": {
    "file": "last_one.mp3",
@@ -4200,7 +4200,7 @@
   },
   "mma grind circuit": {
    "file": "mma_grind_circuit.mp3",
-   "ms": 2064
+   "ms": 1687
   },
   "mma sprawl & slam circuit": {
    "file": "mma_sprawl_slam_circuit.mp3",
@@ -4220,15 +4220,15 @@
   },
   "oblique v ups": {
    "file": "oblique_v_ups.mp3",
-   "ms": 2040
+   "ms": 1997
   },
   "on my count": {
    "file": "on_my_count.mp3",
-   "ms": 744
+   "ms": 717
   },
   "overhead dumbbell extension": {
    "file": "overhead_dumbbell_extension.mp3",
-   "ms": 2016
+   "ms": 1987
   },
   "pallof press": {
    "file": "pallof_press.mp3",
@@ -4248,7 +4248,7 @@
   },
   "plank up downs": {
    "file": "plank_up_downs.mp3",
-   "ms": 1752
+   "ms": 1047
   },
   "plank x arm shuffles": {
    "file": "plank_x_arm_shuffles.mp3",
@@ -4280,7 +4280,7 @@
   },
   "racked front lunge": {
    "file": "racked_front_lunge.mp3",
-   "ms": 2184
+   "ms": 1307
   },
   "racked reverse lunge": {
    "file": "racked_reverse_lunge.mp3",
@@ -4356,7 +4356,7 @@
   },
   "shadowbox + burpee": {
    "file": "shadowbox_burpee.mp3",
-   "ms": 2088
+   "ms": 2047
   },
   "shadowbox + sprawl": {
    "file": "shadowbox_sprawl.mp3",
@@ -4592,7 +4592,7 @@
   },
   "1-2": {
    "file": "1_2.mp3",
-   "ms": 1176
+   "ms": 747
   },
   "10 back": {
    "file": "10_back.mp3",
@@ -4600,7 +4600,7 @@
   },
   "10 per side": {
    "file": "10_per_side.mp3",
-   "ms": 240
+   "ms": 213
   },
   "100 push ups": {
    "file": "100_push_ups.mp3",
@@ -4664,7 +4664,7 @@
   },
   "a marches": {
    "file": "a_marches.mp3",
-   "ms": 888
+   "ms": 857
   },
   "a skips": {
    "file": "a_skips.mp3",
@@ -4672,7 +4672,7 @@
   },
   "a skips or dribble drills": {
    "file": "a_skips_or_dribble_drills.mp3",
-   "ms": 1776
+   "ms": 1747
   },
   "a stalled dumbbell goes down to your sides": {
    "file": "a_stalled_dumbbell_goes_down_to_your_sides.mp3",
@@ -4688,11 +4688,11 @@
   },
   "absorb with your gloves": {
    "file": "absorb_with_your_gloves.mp3",
-   "ms": 1296
+   "ms": 1267
   },
   "acceleration starts": {
    "file": "acceleration_starts.mp3",
-   "ms": 1680
+   "ms": 1632
   },
   "across the body and open": {
    "file": "across_the_body_and_open.mp3",
@@ -4700,11 +4700,11 @@
   },
   "adapt to each style": {
    "file": "adapt_to_each_style.mp3",
-   "ms": 1272
+   "ms": 1237
   },
   "add a small step forward with the jab": {
    "file": "add_a_small_step_forward_with_the_jab.mp3",
-   "ms": 1920
+   "ms": 1887
   },
   "add lateral movement": {
    "file": "add_lateral_movement.mp3",
@@ -4712,7 +4712,7 @@
   },
   "adding back work to prevent imbalance": {
    "file": "adding_back_work_to_prevent_imbalance.mp3",
-   "ms": 2400
+   "ms": 2357
   },
   "advanced calisthenic or weighted strength target": {
    "file": "advanced_calisthenic_or_weighted_strength_target.mp3",
@@ -4724,7 +4724,7 @@
   },
   "agility circuit": {
    "file": "agility_circuit.mp3",
-   "ms": 1440
+   "ms": 1397
   },
   "agility ladder rhythm drills": {
    "file": "agility_ladder_rhythm_drills.mp3",
@@ -4740,43 +4740,43 @@
   },
   "ali shuffle": {
    "file": "ali_shuffle.mp3",
-   "ms": 1344
+   "ms": 959
   },
   "alternating kettlebell swings": {
    "file": "alternating_kettlebell_swings.mp3",
-   "ms": 1992
+   "ms": 1957
   },
   "alternating low kicks": {
    "file": "alternating_low_kicks.mp3",
-   "ms": 1512
+   "ms": 1477
   },
   "alternating push ups off the medicine ball": {
    "file": "alternating_push_ups_off_the_medicine_ball.mp3",
-   "ms": 3168
+   "ms": 3127
   },
   "alternating roundhouse kicks": {
    "file": "alternating_roundhouse_kicks.mp3",
-   "ms": 2184
+   "ms": 2147
   },
   "always circle away from opponent\\": {
    "file": "always_circle_away_from_opponent.mp3",
-   "ms": 2232
+   "ms": 2187
   },
   "always return to guard after every slip": {
    "file": "always_return_to_guard_after_every_slip.mp3",
-   "ms": 2736
+   "ms": 2697
   },
   "american swings": {
    "file": "american_swings.mp3",
-   "ms": 1464
+   "ms": 1442
   },
   "and 40 minutes of cardio": {
    "file": "and_40_minutes_of_cardio.mp3",
-   "ms": 1896
+   "ms": 1848
   },
   "and a 10 kilometer run": {
    "file": "and_a_10_kilometer_run.mp3",
-   "ms": 1728
+   "ms": 1697
   },
   "and a 20 kilometer run": {
    "file": "and_a_20_kilometer_run.mp3",
@@ -4784,7 +4784,7 @@
   },
   "and keep cycling": {
    "file": "and_keep_cycling.mp3",
-   "ms": 1104
+   "ms": 1062
   },
   "and round again": {
    "file": "and_round_again.mp3",
@@ -4792,11 +4792,11 @@
   },
   "and sit ups": {
    "file": "and_sit_ups.mp3",
-   "ms": 2064
+   "ms": 919
   },
   "angle in": {
    "file": "angle_in.mp3",
-   "ms": 912
+   "ms": 867
   },
   "ankle hops": {
    "file": "ankle_hops.mp3",
@@ -4804,7 +4804,7 @@
   },
   "ankle stability + light eccentric hamstring": {
    "file": "ankle_stability_light_eccentric_hamstring.mp3",
-   "ms": 3552
+   "ms": 3517
   },
   "answer the bell": {
    "file": "answer_the_bell.mp3",
@@ -4816,15 +4816,15 @@
   },
   "anti rotation core": {
    "file": "anti_rotation_core.mp3",
-   "ms": 1776
+   "ms": 1728
   },
   "any number “to the body” is the same punch downstairs": {
    "file": "any_number_to_the_body_is_the_same_punch_downstairs.mp3",
-   "ms": 3240
+   "ms": 3207
   },
   "archer pull up progression": {
    "file": "archer_pull_up_progression.mp3",
-   "ms": 1800
+   "ms": 1757
   },
   "arm swings": {
    "file": "arm_swings.mp3",
@@ -4832,19 +4832,19 @@
   },
   "as many as you can": {
    "file": "as_many_as_you_can.mp3",
-   "ms": 1440
+   "ms": 1407
   },
   "as many rounds as you can": {
    "file": "as_many_rounds_as_you_can.mp3",
-   "ms": 1512
+   "ms": 1477
   },
   "back foot first": {
    "file": "back_foot_first.mp3",
-   "ms": 984
+   "ms": 937
   },
   "back foot follows": {
    "file": "back_foot_follows.mp3",
-   "ms": 1272
+   "ms": 1237
   },
   "back heel lifts": {
    "file": "back_heel_lifts.mp3",
@@ -4856,11 +4856,11 @@
   },
   "back to": {
    "file": "back_to.mp3",
-   "ms": 408
+   "ms": 363
   },
   "backpack dead bugs": {
    "file": "backpack_dead_bugs.mp3",
-   "ms": 1464
+   "ms": 1437
   },
   "backpack deadlifts": {
    "file": "backpack_deadlifts.mp3",
@@ -4868,11 +4868,11 @@
   },
   "backpack devil presses": {
    "file": "backpack_devil_presses.mp3",
-   "ms": 1992
+   "ms": 1957
   },
   "backpack halos": {
    "file": "backpack_halos.mp3",
-   "ms": 1392
+   "ms": 1347
   },
   "backpack pull throughs": {
    "file": "backpack_pull_throughs.mp3",
@@ -4892,7 +4892,7 @@
   },
   "band pull aparts + face pulls": {
    "file": "band_pull_aparts_face_pulls.mp3",
-   "ms": 3072
+   "ms": 3030
   },
   "bar down": {
    "file": "bar_down.mp3",
@@ -4904,11 +4904,11 @@
   },
   "bar fight": {
    "file": "bar_fight.mp3",
-   "ms": 1320
+   "ms": 839
   },
   "barbell push outs to shoulder press": {
    "file": "barbell_push_outs_to_shoulder_press.mp3",
-   "ms": 1848
+   "ms": 1801
   },
   "barbell uppercuts": {
    "file": "barbell_uppercuts.mp3",
@@ -4928,15 +4928,15 @@
   },
   "bench squats": {
    "file": "bench_squats.mp3",
-   "ms": 1464
+   "ms": 1437
   },
   "bend knees": {
    "file": "bend_knees.mp3",
-   "ms": 1032
+   "ms": 1004
   },
   "bend the knees not the back": {
    "file": "bend_the_knees_not_the_back.mp3",
-   "ms": 1488
+   "ms": 1457
   },
   "bend the knees to level change": {
    "file": "bend_the_knees_to_level_change.mp3",
@@ -4944,7 +4944,7 @@
   },
   "bent knee bench dips": {
    "file": "bent_knee_bench_dips.mp3",
-   "ms": 2544
+   "ms": 2496
   },
   "bent over row": {
    "file": "bent_over_row.mp3",
@@ -4956,7 +4956,7 @@
   },
   "bent row or band row": {
    "file": "bent_row_or_band_row.mp3",
-   "ms": 2496
+   "ms": 2472
   },
   "bent row volume": {
    "file": "bent_row_volume.mp3",
@@ -4964,7 +4964,7 @@
   },
   "best of three": {
    "file": "best_of_three.mp3",
-   "ms": 840
+   "ms": 807
   },
   "big circles": {
    "file": "big_circles.mp3",
@@ -4996,7 +4996,7 @@
   },
   "boss rush": {
    "file": "boss_rush.mp3",
-   "ms": 1392
+   "ms": 917
   },
   "both directions": {
    "file": "both_directions.mp3",
@@ -5004,7 +5004,7 @@
   },
   "both hands": {
    "file": "both_hands.mp3",
-   "ms": 888
+   "ms": 857
   },
   "both sides": {
    "file": "both_sides.mp3",
@@ -5016,7 +5016,7 @@
   },
   "bounce + shadow": {
    "file": "bounce_shadow.mp3",
-   "ms": 1824
+   "ms": 1797
   },
   "box jumps or tuck jumps": {
    "file": "box_jumps_or_tuck_jumps.mp3",
@@ -5052,11 +5052,11 @@
   },
   "bumper plates if you have them": {
    "file": "bumper_plates_if_you_have_them.mp3",
-   "ms": 1344
+   "ms": 1317
   },
   "burnout push ups": {
    "file": "burnout_push_ups.mp3",
-   "ms": 1608
+   "ms": 1347
   },
   "burpee to pull up": {
    "file": "burpee_to_pull_up.mp3",
@@ -5168,7 +5168,7 @@
   },
   "clean and jerks": {
    "file": "clean_and_jerks.mp3",
-   "ms": 1656
+   "ms": 1437
   },
   "clean and press": {
    "file": "clean_and_press.mp3",
@@ -5176,7 +5176,7 @@
   },
   "clean and presses": {
    "file": "clean_and_presses.mp3",
-   "ms": 1968
+   "ms": 1357
   },
   "clean the bar up or take it from a rack": {
    "file": "clean_the_bar_up_or_take_it_from_a_rack.mp3",
@@ -5320,7 +5320,7 @@
   },
   "cooldown + mobility": {
    "file": "cooldown_mobility.mp3",
-   "ms": 2304
+   "ms": 1947
   },
   "cooldown breathing": {
    "file": "cooldown_breathing.mp3",
@@ -5364,7 +5364,7 @@
   },
   "core engaged": {
    "file": "core_engaged.mp3",
-   "ms": 1584
+   "ms": 1537
   },
   "core finisher": {
    "file": "core_finisher.mp3",
@@ -5432,7 +5432,7 @@
   },
   "dead hang": {
    "file": "dead_hang.mp3",
-   "ms": 1176
+   "ms": 697
   },
   "dead hang challenge": {
    "file": "dead_hang_challenge.mp3",
@@ -5512,7 +5512,7 @@
   },
   "dips and squats": {
    "file": "dips_and_squats.mp3",
-   "ms": 1848
+   "ms": 1039
   },
   "dips or bench dips": {
    "file": "dips_or_bench_dips.mp3",
@@ -5584,7 +5584,7 @@
   },
   "drive hip forward": {
    "file": "drive_hip_forward.mp3",
-   "ms": 2136
+   "ms": 1062
   },
   "drive off the back foot": {
    "file": "drive_off_the_back_foot.mp3",
@@ -5664,7 +5664,7 @@
   },
   "dumbbell cleans": {
    "file": "dumbbell_cleans.mp3",
-   "ms": 1632
+   "ms": 1327
   },
   "dumbbell floor presses": {
    "file": "dumbbell_floor_presses.mp3",
@@ -5704,7 +5704,7 @@
   },
   "dumbbell rows": {
    "file": "dumbbell_rows.mp3",
-   "ms": 1536
+   "ms": 1107
   },
   "dumbbell shoulder presses": {
    "file": "dumbbell_shoulder_presses.mp3",
@@ -5732,7 +5732,7 @@
   },
   "easy": {
    "file": "easy.mp3",
-   "ms": 600
+   "ms": 567
   },
   "easy conversational jog or brisk walk": {
    "file": "easy_conversational_jog_or_brisk_walk.mp3",
@@ -5760,7 +5760,7 @@
   },
   "eight dips": {
    "file": "eight_dips.mp3",
-   "ms": 1344
+   "ms": 959
   },
   "elbow at shoulder height": {
    "file": "elbow_at_shoulder_height.mp3",
@@ -5776,15 +5776,15 @@
   },
   "elbows are for very close range only": {
    "file": "elbows_are_for_very_close_range_only.mp3",
-   "ms": 2280
+   "ms": 2237
   },
   "elbows tucked and ready": {
    "file": "elbows_tucked_and_ready.mp3",
-   "ms": 2616
+   "ms": 2587
   },
   "end in stance": {
    "file": "end_in_stance.mp3",
-   "ms": 1704
+   "ms": 1657
   },
   "escaped": {
    "file": "escaped.mp3",
@@ -5792,11 +5792,11 @@
   },
   "every minute": {
    "file": "every_minute.mp3",
-   "ms": 1008
+   "ms": 967
   },
   "every rep counts": {
    "file": "every_rep_counts.mp3",
-   "ms": 1872
+   "ms": 1049
   },
   "every round": {
    "file": "every_round.mp3",
@@ -5804,15 +5804,15 @@
   },
   "exercise": {
    "file": "exercise.mp3",
-   "ms": 1104
+   "ms": 1057
   },
   "exercise complete": {
    "file": "exercise_complete.mp3",
-   "ms": 1464
+   "ms": 1437
   },
   "exit away from counter": {
    "file": "exit_away_from_counter.mp3",
-   "ms": 1464
+   "ms": 1437
   },
   "exit to an angle": {
    "file": "exit_to_an_angle.mp3",
@@ -5824,7 +5824,7 @@
   },
   "explosive broad jumps": {
    "file": "explosive_broad_jumps.mp3",
-   "ms": 1968
+   "ms": 1937
   },
   "explosive front presses": {
    "file": "explosive_front_presses.mp3",
@@ -5832,7 +5832,7 @@
   },
   "explosive front squats": {
    "file": "explosive_front_squats.mp3",
-   "ms": 2112
+   "ms": 2077
   },
   "explosive jump target": {
    "file": "explosive_jump_target.mp3",
@@ -5840,7 +5840,7 @@
   },
   "explosive overhead presses": {
    "file": "explosive_overhead_presses.mp3",
-   "ms": 2328
+   "ms": 2297
   },
   "explosive pull ups": {
    "file": "explosive_pull_ups.mp3",
@@ -5852,7 +5852,7 @@
   },
   "explosive push ups off an uneven platform": {
    "file": "explosive_push_ups_off_an_uneven_platform.mp3",
-   "ms": 3936
+   "ms": 3907
   },
   "explosive shadowboxing": {
    "file": "explosive_shadowboxing.mp3",
@@ -5860,7 +5860,7 @@
   },
   "explosive step ups": {
    "file": "explosive_step_ups.mp3",
-   "ms": 2040
+   "ms": 2007
   },
   "extend lead hand straight": {
    "file": "extend_lead_hand_straight.mp3",
@@ -5880,7 +5880,7 @@
   },
   "eyes forward": {
    "file": "eyes_forward.mp3",
-   "ms": 960
+   "ms": 916
   },
   "eyes stay on opponent": {
    "file": "eyes_stay_on_opponent.mp3",
@@ -6128,7 +6128,7 @@
   },
   "grip max hold": {
    "file": "grip_max_hold.mp3",
-   "ms": 1896
+   "ms": 1217
   },
   "grip max hold for time": {
    "file": "grip_max_hold_for_time.mp3",
@@ -6364,7 +6364,7 @@
   },
   "hip and ankle mobility": {
    "file": "hip_and_ankle_mobility.mp3",
-   "ms": 1296
+   "ms": 1267
   },
   "hip behind it": {
    "file": "hip_behind_it.mp3",
@@ -6372,7 +6372,7 @@
   },
   "hip drive work": {
    "file": "hip_drive_work.mp3",
-   "ms": 1416
+   "ms": 1177
   },
   "hip drives through": {
    "file": "hip_drives_through.mp3",
@@ -6468,7 +6468,7 @@
   },
   "ickey shuffle": {
    "file": "ickey_shuffle.mp3",
-   "ms": 1320
+   "ms": 1287
   },
   "if it slides": {
    "file": "if_it_slides.mp3",
@@ -6520,11 +6520,11 @@
   },
   "iron clock": {
    "file": "iron_clock.mp3",
-   "ms": 888
+   "ms": 847
   },
   "isometric wall sits": {
    "file": "isometric_wall_sits.mp3",
-   "ms": 1896
+   "ms": 1867
   },
   "joystick angle squats": {
    "file": "joystick_angle_squats.mp3",
@@ -6536,7 +6536,7 @@
   },
   "jump rope intervals": {
    "file": "jump_rope_intervals.mp3",
-   "ms": 1992
+   "ms": 1317
   },
   "jump squats and lunges": {
    "file": "jump_squats_and_lunges.mp3",
@@ -6636,7 +6636,7 @@
   },
   "kettlebell dead bugs": {
    "file": "kettlebell_dead_bugs.mp3",
-   "ms": 2184
+   "ms": 1588
   },
   "kettlebell deadlifts": {
    "file": "kettlebell_deadlifts.mp3",
@@ -6720,7 +6720,7 @@
   },
   "l sit or core hold for time": {
    "file": "l_sit_or_core_hold_for_time.mp3",
-   "ms": 2976
+   "ms": 2947
   },
   "l sit progression or bent knee hold": {
    "file": "l_sit_progression_or_bent_knee_hold.mp3",
@@ -6728,7 +6728,7 @@
   },
   "l sit to v up": {
    "file": "l_sit_to_v_up.mp3",
-   "ms": 1464
+   "ms": 1417
   },
   "lacrosse ball + mobility": {
    "file": "lacrosse_ball_mobility.mp3",
@@ -6760,7 +6760,7 @@
   },
   "land balanced": {
    "file": "land_balanced.mp3",
-   "ms": 1584
+   "ms": 1287
   },
   "land balls to heel": {
    "file": "land_balls_to_heel.mp3",
@@ -6832,7 +6832,7 @@
   },
   "left arm": {
    "file": "left_arm.mp3",
-   "ms": 1176
+   "ms": 757
   },
   "leg swings": {
    "file": "leg_swings.mp3",
@@ -7296,7 +7296,7 @@
   },
   "on the minute": {
    "file": "on_the_minute.mp3",
-   "ms": 864
+   "ms": 837
   },
   "one arm dumbbell swings": {
    "file": "one_arm_dumbbell_swings.mp3",
@@ -7340,11 +7340,11 @@
   },
   "only at a height you can nail": {
    "file": "only_at_a_height_you_can_nail.mp3",
-   "ms": 1488
+   "ms": 1457
   },
   "open the hips": {
    "file": "open_the_hips.mp3",
-   "ms": 984
+   "ms": 957
   },
   "or easy bike": {
    "file": "or_easy_bike.mp3",
@@ -7352,15 +7352,15 @@
   },
   "or walk jog": {
    "file": "or_walk_jog.mp3",
-   "ms": 1944
+   "ms": 1917
   },
   "overhead or floor press": {
    "file": "overhead_or_floor_press.mp3",
-   "ms": 1992
+   "ms": 1954
   },
   "overhead or floor press to target": {
    "file": "overhead_or_floor_press_to_target.mp3",
-   "ms": 2904
+   "ms": 2857
   },
   "overtime twelve": {
    "file": "overtime_twelve.mp3",
@@ -7368,11 +7368,11 @@
   },
   "overtime twenty": {
    "file": "overtime_twenty.mp3",
-   "ms": 1464
+   "ms": 1418
   },
   "palm down": {
    "file": "palm_down.mp3",
-   "ms": 1392
+   "ms": 857
   },
   "palm facing you": {
    "file": "palm_facing_you.mp3",
@@ -7416,7 +7416,7 @@
   },
   "pivot away": {
    "file": "pivot_away.mp3",
-   "ms": 1368
+   "ms": 887
   },
   "pivot lead foot": {
    "file": "pivot_lead_foot.mp3",
@@ -7480,7 +7480,7 @@
   },
   "plate goblet squats": {
    "file": "plate_goblet_squats.mp3",
-   "ms": 2112
+   "ms": 1677
   },
   "plate ground to overheads": {
    "file": "plate_ground_to_overheads.mp3",
@@ -7544,7 +7544,7 @@
   },
   "practice 10 jab cross combos": {
    "file": "practice_10_jab_cross_combos.mp3",
-   "ms": 2976
+   "ms": 2950
   },
   "practice 10 lead teeps": {
    "file": "practice_10_lead_teeps.mp3",
@@ -7568,7 +7568,7 @@
   },
   "practice 10 sprawls": {
    "file": "practice_10_sprawls.mp3",
-   "ms": 2040
+   "ms": 1737
   },
   "practice 10 steps forward": {
    "file": "practice_10_steps_forward.mp3",
@@ -7716,7 +7716,7 @@
   },
   "push forward": {
    "file": "push_forward.mp3",
-   "ms": 1416
+   "ms": 1007
   },
   "push jerks": {
    "file": "push_jerks.mp3",
@@ -7824,7 +7824,7 @@
   },
   "rear teep": {
    "file": "rear_teep.mp3",
-   "ms": 1152
+   "ms": 747
   },
   "rear teeps": {
    "file": "rear_teeps.mp3",
@@ -7968,7 +7968,7 @@
   },
   "rotate and dip": {
    "file": "rotate_and_dip.mp3",
-   "ms": 1584
+   "ms": 1057
   },
   "rotate hip and shoulder": {
    "file": "rotate_hip_and_shoulder.mp3",
@@ -8212,7 +8212,7 @@
   },
   "single arm wall ball throw to sprawl": {
    "file": "single_arm_wall_ball_throw_to_sprawl.mp3",
-   "ms": 3264
+   "ms": 3222
   },
   "single leg balance": {
    "file": "single_leg_balance.mp3",
@@ -8252,7 +8252,7 @@
   },
   "slash horizontally across": {
    "file": "slash_horizontally_across.mp3",
-   "ms": 2856
+   "ms": 1887
   },
   "slash level across the face": {
    "file": "slash_level_across_the_face.mp3",
@@ -8304,7 +8304,7 @@
   },
   "slow lowering rows": {
    "file": "slow_lowering_rows.mp3",
-   "ms": 2064
+   "ms": 2007
   },
   "slow lowering squats": {
    "file": "slow_lowering_squats.mp3",
@@ -8340,7 +8340,7 @@
   },
   "snap and return": {
    "file": "snap_and_return.mp3",
-   "ms": 1896
+   "ms": 1792
   },
   "snap back immediately": {
    "file": "snap_back_immediately.mp3",
@@ -8376,7 +8376,7 @@
   },
   "speed punches on the heavy bag": {
    "file": "speed_punches_on_the_heavy_bag.mp3",
-   "ms": 4920
+   "ms": 4887
   },
   "split squat or lunge strength": {
    "file": "split_squat_or_lunge_strength.mp3",
@@ -8408,7 +8408,7 @@
   },
   "sprint set": {
    "file": "sprint_set.mp3",
-   "ms": 1656
+   "ms": 947
   },
   "squat hold to target": {
    "file": "squat_hold_to_target.mp3",
@@ -8456,7 +8456,7 @@
   },
   "stage 1": {
    "file": "stage_1.mp3",
-   "ms": 1920
+   "ms": 1267
   },
   "stage 2": {
    "file": "stage_2.mp3",
@@ -8464,7 +8464,7 @@
   },
   "stage 3": {
    "file": "stage_3.mp3",
-   "ms": 1464
+   "ms": 957
   },
   "stage 4": {
    "file": "stage_4.mp3",
@@ -8512,7 +8512,7 @@
   },
   "standard push ups": {
    "file": "standard_push_ups.mp3",
-   "ms": 1320
+   "ms": 1282
   },
   "standard squats": {
    "file": "standard_squats.mp3",
@@ -8584,11 +8584,11 @@
   },
   "stay light": {
    "file": "stay_light.mp3",
-   "ms": 960
+   "ms": 932
   },
   "stay mobile": {
    "file": "stay_mobile.mp3",
-   "ms": 1584
+   "ms": 787
   },
   "stay on the balls of your feet": {
    "file": "stay_on_the_balls_of_your_feet.mp3",
@@ -8632,7 +8632,7 @@
   },
   "step drag pattern": {
    "file": "step_drag_pattern.mp3",
-   "ms": 1896
+   "ms": 1397
   },
   "step forward": {
    "file": "step_forward.mp3",
@@ -8676,7 +8676,7 @@
   },
   "step jab": {
    "file": "step_jab.mp3",
-   "ms": 1056
+   "ms": 857
   },
   "step lead foot forward": {
    "file": "step_lead_foot_forward.mp3",
@@ -8748,7 +8748,7 @@
   },
   "stop two short": {
    "file": "stop_two_short.mp3",
-   "ms": 1584
+   "ms": 1002
   },
   "stop two short on the bar": {
    "file": "stop_two_short_on_the_bar.mp3",
@@ -8952,7 +8952,7 @@
   },
   "ten push ups": {
    "file": "ten_push_ups.mp3",
-   "ms": 1776
+   "ms": 947
   },
   "ten seconds": {
    "file": "ten_seconds.mp3",
@@ -9004,7 +9004,7 @@
   },
   "then 1-2": {
    "file": "then_1_2.mp3",
-   "ms": 1992
+   "ms": 1377
   },
   "then 1-2-3": {
    "file": "then_1_2_3.mp3",
@@ -9032,7 +9032,7 @@
   },
   "then switch": {
    "file": "then_switch.mp3",
-   "ms": 1536
+   "ms": 1007
   },
   "these keep opponents at your range": {
    "file": "these_keep_opponents_at_your_range.mp3",
@@ -9196,7 +9196,7 @@
   },
   "turbo button": {
    "file": "turbo_button.mp3",
-   "ms": 1584
+   "ms": 1107
   },
   "turkish get up": {
    "file": "turkish_get_up.mp3",
@@ -9260,15 +9260,15 @@
   },
   "up": {
    "file": "up.mp3",
-   "ms": 312
+   "ms": 277
   },
   "upper lower dips": {
    "file": "upper_lower_dips.mp3",
-   "ms": 1776
+   "ms": 1728
   },
   "uppercuts": {
    "file": "uppercuts.mp3",
-   "ms": 744
+   "ms": 701
   },
   "use in clinch range": {
    "file": "use_in_clinch_range.mp3",
@@ -9312,7 +9312,7 @@
   },
   "v ups": {
    "file": "v_ups.mp3",
-   "ms": 1296
+   "ms": 877
   },
   "variations by round": {
    "file": "variations_by_round.mp3",
@@ -9484,7 +9484,7 @@
   },
   "x p banked": {
    "file": "x_p_banked.mp3",
-   "ms": 864
+   "ms": 835
   },
   "x p gone": {
    "file": "x_p_gone.mp3",
@@ -9548,7 +9548,7 @@
   },
   "load": {
    "file": "load.mp3",
-   "ms": 552
+   "ms": 517
   },
   "no rest": {
    "file": "no_rest.mp3",
@@ -9576,7 +9576,7 @@
   },
   "straight into": {
    "file": "straight_into.mp3",
-   "ms": 1464
+   "ms": 888
   },
   "straight into the next move": {
    "file": "straight_into_the_next_move.mp3",
@@ -9608,7 +9608,7 @@
   },
   "a clean reset every time": {
    "file": "a_clean_reset_every_time.mp3",
-   "ms": 1824
+   "ms": 1787
   },
   "a lead straight with the hip behind it": {
    "file": "a_lead_straight_with_the_hip_behind_it.mp3",
@@ -9620,27 +9620,27 @@
   },
   "accuracy over power": {
    "file": "accuracy_over_power.mp3",
-   "ms": 1824
+   "ms": 1797
   },
   "accuracy shadowboxing": {
    "file": "accuracy_shadowboxing.mp3",
-   "ms": 1800
+   "ms": 1767
   },
   "action": {
    "file": "action.mp3",
-   "ms": 624
+   "ms": 577
   },
   "activation": {
    "file": "activation.mp3",
-   "ms": 984
+   "ms": 947
   },
   "activation only": {
    "file": "activation_only.mp3",
-   "ms": 1584
+   "ms": 1557
   },
   "add the legs": {
    "file": "add_the_legs.mp3",
-   "ms": 1368
+   "ms": 977
   },
   "advance": {
    "file": "advance.mp3",
@@ -9648,19 +9648,19 @@
   },
   "advance lunge combo": {
    "file": "advance_lunge_combo.mp3",
-   "ms": 2112
+   "ms": 2068
   },
   "aerobic tempo": {
    "file": "aerobic_tempo.mp3",
-   "ms": 1464
+   "ms": 1277
   },
   "aggressive but controlled": {
    "file": "aggressive_but_controlled.mp3",
-   "ms": 1896
+   "ms": 1857
   },
   "aggressive shadow round": {
    "file": "aggressive_shadow_round.mp3",
-   "ms": 2016
+   "ms": 1968
   },
   "all around every tool": {
    "file": "all_around_every_tool.mp3",
@@ -9668,15 +9668,15 @@
   },
   "all four dashes": {
    "file": "all_four_dashes.mp3",
-   "ms": 1392
+   "ms": 1347
   },
   "all out sprints": {
    "file": "all_out_sprints.mp3",
-   "ms": 1608
+   "ms": 1567
   },
   "alternating dumbbell snatch": {
    "file": "alternating_dumbbell_snatch.mp3",
-   "ms": 1872
+   "ms": 1837
   },
   "alternating hammer strikes": {
    "file": "alternating_hammer_strikes.mp3",
@@ -9684,15 +9684,15 @@
   },
   "alternating squat to press": {
    "file": "alternating_squat_to_press.mp3",
-   "ms": 2208
+   "ms": 2177
   },
   "alternating teeps": {
    "file": "alternating_teeps.mp3",
-   "ms": 1320
+   "ms": 1277
   },
   "and rep": {
    "file": "and_rep.mp3",
-   "ms": 1104
+   "ms": 619
   },
   "angle change power combo": {
    "file": "angle_change_power_combo.mp3",
@@ -9700,15 +9700,15 @@
   },
   "angle exit after every clean combination": {
    "file": "angle_exit_after_every_clean_combination.mp3",
-   "ms": 3432
+   "ms": 3387
   },
   "angle off": {
    "file": "angle_off.mp3",
-   "ms": 1080
+   "ms": 1037
   },
   "angle off after every combination": {
    "file": "angle_off_after_every_combination.mp3",
-   "ms": 2904
+   "ms": 2857
   },
   "angle off after every combo": {
    "file": "angle_off_after_every_combo.mp3",
@@ -9716,11 +9716,11 @@
   },
   "angle out": {
    "file": "angle_out.mp3",
-   "ms": 1320
+   "ms": 797
   },
   "angle strike counters": {
    "file": "angle_strike_counters.mp3",
-   "ms": 1992
+   "ms": 1952
   },
   "answer every alarm": {
    "file": "answer_every_alarm.mp3",
@@ -9732,15 +9732,15 @@
   },
   "appel lunge tempo": {
    "file": "appel_lunge_tempo.mp3",
-   "ms": 2040
+   "ms": 1992
   },
   "armbar motion": {
    "file": "armbar_motion.mp3",
-   "ms": 1368
+   "ms": 1337
   },
   "arnold presses": {
    "file": "arnold_presses.mp3",
-   "ms": 1296
+   "ms": 1248
   },
   "as fast as you can": {
    "file": "as_fast_as_you_can.mp3",
@@ -9748,15 +9748,15 @@
   },
   "assisted hang shifts": {
    "file": "assisted_hang_shifts.mp3",
-   "ms": 1488
+   "ms": 1457
   },
   "at pace": {
    "file": "at_pace.mp3",
-   "ms": 936
+   "ms": 888
   },
   "awakening": {
    "file": "awakening.mp3",
-   "ms": 792
+   "ms": 747
   },
   "back": {
    "file": "back.mp3",
@@ -9764,7 +9764,7 @@
   },
   "back take motion": {
    "file": "back_take_motion.mp3",
-   "ms": 1608
+   "ms": 1577
   },
   "backpack clean to press": {
    "file": "backpack_clean_to_press.mp3",
@@ -9772,7 +9772,7 @@
   },
   "backpack squats": {
    "file": "backpack_squats.mp3",
-   "ms": 1392
+   "ms": 1357
   },
   "backpack swings": {
    "file": "backpack_swings.mp3",
@@ -9788,7 +9788,7 @@
   },
   "bag pressure round": {
    "file": "bag_pressure_round.mp3",
-   "ms": 1992
+   "ms": 1419
   },
   "bag work eight limbs": {
    "file": "bag_work_eight_limbs.mp3",
@@ -9796,11 +9796,11 @@
   },
   "balance on the return": {
    "file": "balance_on_the_return.mp3",
-   "ms": 1224
+   "ms": 1177
   },
   "balance strikes": {
    "file": "balance_strikes.mp3",
-   "ms": 1608
+   "ms": 1567
   },
   "balanced return": {
    "file": "balanced_return.mp3",
@@ -9812,11 +9812,11 @@
   },
   "ball throw to squat": {
    "file": "ball_throw_to_squat.mp3",
-   "ms": 1464
+   "ms": 1437
   },
   "band assisted pull ups": {
    "file": "band_assisted_pull_ups.mp3",
-   "ms": 1824
+   "ms": 1787
   },
   "band off": {
    "file": "band_off.mp3",
@@ -9828,7 +9828,7 @@
   },
   "base up fast": {
    "file": "base_up_fast.mp3",
-   "ms": 1800
+   "ms": 1007
   },
   "basic get up": {
    "file": "basic_get_up.mp3",
@@ -9840,11 +9840,11 @@
   },
   "basic slip": {
    "file": "basic_slip.mp3",
-   "ms": 768
+   "ms": 722
   },
   "basic switch kick": {
    "file": "basic_switch_kick.mp3",
-   "ms": 1272
+   "ms": 1237
   },
   "bench step overs": {
    "file": "bench_step_overs.mp3",
@@ -9876,7 +9876,7 @@
   },
   "block and return": {
    "file": "block_and_return.mp3",
-   "ms": 1848
+   "ms": 1237
   },
   "block first": {
    "file": "block_first.mp3",
@@ -9904,7 +9904,7 @@
   },
   "body attack pressure": {
    "file": "body_attack_pressure.mp3",
-   "ms": 1848
+   "ms": 1817
   },
   "body awareness flow": {
    "file": "body_awareness_flow.mp3",
@@ -9916,7 +9916,7 @@
   },
   "body first": {
    "file": "body_first.mp3",
-   "ms": 768
+   "ms": 726
   },
   "body head": {
    "file": "body_head.mp3",
@@ -9928,7 +9928,7 @@
   },
   "body head combo": {
    "file": "body_head_combo.mp3",
-   "ms": 1680
+   "ms": 1077
   },
   "body head combos": {
    "file": "body_head_combos.mp3",
@@ -9944,7 +9944,7 @@
   },
   "body jab mix": {
    "file": "body_jab_mix.mp3",
-   "ms": 1392
+   "ms": 1362
   },
   "body kick pressure": {
    "file": "body_kick_pressure.mp3",
@@ -9960,11 +9960,11 @@
   },
   "body shots": {
    "file": "body_shots.mp3",
-   "ms": 888
+   "ms": 857
   },
   "body straight": {
    "file": "body_straight.mp3",
-   "ms": 1416
+   "ms": 867
   },
   "body then head": {
    "file": "body_then_head.mp3",
@@ -9988,7 +9988,7 @@
   },
   "bodyweight to the final bell": {
    "file": "bodyweight_to_the_final_bell.mp3",
-   "ms": 1608
+   "ms": 1567
   },
   "boss": {
    "file": "boss.mp3",
@@ -10040,7 +10040,7 @@
   },
   "braced stance hold": {
    "file": "braced_stance_hold.mp3",
-   "ms": 2016
+   "ms": 1657
   },
   "bracer storm": {
    "file": "bracer_storm.mp3",
@@ -10052,7 +10052,7 @@
   },
   "breathe and flush": {
    "file": "breathe_and_flush.mp3",
-   "ms": 2016
+   "ms": 1212
   },
   "breathe and reset": {
    "file": "breathe_and_reset.mp3",
@@ -10120,7 +10120,7 @@
   },
   "burpees between rounds": {
    "file": "burpees_between_rounds.mp3",
-   "ms": 1440
+   "ms": 1412
   },
   "burpees to the bell": {
    "file": "burpees_to_the_bell.mp3",
@@ -10180,7 +10180,7 @@
   },
   "cartwheel escape low": {
    "file": "cartwheel_escape_low.mp3",
-   "ms": 2160
+   "ms": 1737
   },
   "catch": {
    "file": "catch.mp3",
@@ -10192,7 +10192,7 @@
   },
   "catch and release": {
    "file": "catch_and_release.mp3",
-   "ms": 1776
+   "ms": 1197
   },
   "catch and return": {
    "file": "catch_and_return.mp3",
@@ -10280,7 +10280,7 @@
   },
   "chest down": {
    "file": "chest_down.mp3",
-   "ms": 1416
+   "ms": 827
   },
   "chest to chest": {
    "file": "chest_to_chest.mp3",
@@ -10388,7 +10388,7 @@
   },
   "clinch knee grind": {
    "file": "clinch_knee_grind.mp3",
-   "ms": 1944
+   "ms": 1427
   },
   "clinch knees": {
    "file": "clinch_knees.mp3",
@@ -10496,7 +10496,7 @@
   },
   "composed finish": {
    "file": "composed_finish.mp3",
-   "ms": 1632
+   "ms": 1327
   },
   "composed pace": {
    "file": "composed_pace.mp3",
@@ -10716,7 +10716,7 @@
   },
   "cuban cross turn": {
    "file": "cuban_cross_turn.mp3",
-   "ms": 1896
+   "ms": 1257
   },
   "cut": {
    "file": "cut.mp3",
@@ -10772,7 +10772,7 @@
   },
   "dash in": {
    "file": "dash_in.mp3",
-   "ms": 1320
+   "ms": 977
   },
   "dash in behind the jab": {
    "file": "dash_in_behind_the_jab.mp3",
@@ -10792,7 +10792,7 @@
   },
   "dash right": {
    "file": "dash_right.mp3",
-   "ms": 1728
+   "ms": 837
   },
   "day one": {
    "file": "day_one.mp3",
@@ -11100,7 +11100,7 @@
   },
   "elbow pressure": {
    "file": "elbow_pressure.mp3",
-   "ms": 960
+   "ms": 927
   },
   "elbows": {
    "file": "elbows.mp3",
@@ -11108,7 +11108,7 @@
   },
   "elbows and knees": {
    "file": "elbows_and_knees.mp3",
-   "ms": 2088
+   "ms": 2048
   },
   "elbows each side": {
    "file": "elbows_each_side.mp3",
@@ -11124,11 +11124,11 @@
   },
   "empty it": {
    "file": "empty_it.mp3",
-   "ms": 696
+   "ms": 662
   },
   "empty mind": {
    "file": "empty_mind.mp3",
-   "ms": 1368
+   "ms": 1327
   },
   "en garde": {
    "file": "en_garde.mp3",
@@ -11148,7 +11148,7 @@
   },
   "enter": {
    "file": "enter.mp3",
-   "ms": 600
+   "ms": 557
   },
   "evade": {
    "file": "evade.mp3",
@@ -11160,15 +11160,15 @@
   },
   "every minute ends in a ten second rush": {
    "file": "every_minute_ends_in_a_ten_second_rush.mp3",
-   "ms": 2520
+   "ms": 2487
   },
   "every rep clean": {
    "file": "every_rep_clean.mp3",
-   "ms": 1584
+   "ms": 1269
   },
   "every strike and maneuver": {
    "file": "every_strike_and_maneuver.mp3",
-   "ms": 1992
+   "ms": 1947
   },
   "every strike intentional": {
    "file": "every_strike_intentional.mp3",
@@ -11176,7 +11176,7 @@
   },
   "every swing carries your whole body": {
    "file": "every_swing_carries_your_whole_body.mp3",
-   "ms": 2016
+   "ms": 1968
   },
   "every third with a counter": {
    "file": "every_third_with_a_counter.mp3",
@@ -11184,11 +11184,11 @@
   },
   "everything goes through the straight": {
    "file": "everything_goes_through_the_straight.mp3",
-   "ms": 1464
+   "ms": 1417
   },
   "everything integrated freestyle": {
    "file": "everything_integrated_freestyle.mp3",
-   "ms": 2376
+   "ms": 2328
   },
   "everything planted": {
    "file": "everything_planted.mp3",
@@ -11204,11 +11204,11 @@
   },
   "exhale on every strike": {
    "file": "exhale_on_every_strike.mp3",
-   "ms": 2568
+   "ms": 2537
   },
   "explode": {
    "file": "explode.mp3",
-   "ms": 888
+   "ms": 847
   },
   "explode again": {
    "file": "explode_again.mp3",
@@ -11236,19 +11236,19 @@
   },
   "explosive scramble up": {
    "file": "explosive_scramble_up.mp3",
-   "ms": 1608
+   "ms": 1572
   },
   "explosive swing absolute stop": {
    "file": "explosive_swing_absolute_stop.mp3",
-   "ms": 2736
+   "ms": 2707
   },
   "eyes on the ball": {
    "file": "eyes_on_the_ball.mp3",
-   "ms": 888
+   "ms": 857
   },
   "eyes on the chest": {
    "file": "eyes_on_the_chest.mp3",
-   "ms": 984
+   "ms": 939
   },
   "face your opponent": {
    "file": "face_your_opponent.mp3",
@@ -11308,7 +11308,7 @@
   },
   "faster each round": {
    "file": "faster_each_round.mp3",
-   "ms": 1944
+   "ms": 1247
   },
   "feet fly": {
    "file": "feet_fly.mp3",
@@ -11328,7 +11328,7 @@
   },
   "feint first": {
    "file": "feint_first.mp3",
-   "ms": 1464
+   "ms": 1327
   },
   "feint it": {
    "file": "feint_it.mp3",
@@ -11396,7 +11396,7 @@
   },
   "finish the round": {
    "file": "finish_the_round.mp3",
-   "ms": 1944
+   "ms": 1107
   },
   "finish the station": {
    "file": "finish_the_station.mp3",
@@ -11504,7 +11504,7 @@
   },
   "footwork wave": {
    "file": "footwork_wave.mp3",
-   "ms": 1488
+   "ms": 1887
   },
   "for time": {
    "file": "for_time.mp3",
@@ -11668,7 +11668,7 @@
   },
   "game plan thai": {
    "file": "game_plan_thai.mp3",
-   "ms": 1776
+   "ms": 1227
   },
   "game plan walkthrough": {
    "file": "game_plan_walkthrough.mp3",
@@ -11715,8 +11715,8 @@
    "ms": 480
   },
   "ground & pound": {
-   "file": "ground_pound_2.mp3",
-   "ms": 1632
+   "file": "ground_pound.mp3",
+   "ms": 1167
   },
   "ground and pound": {
    "file": "ground_and_pound.mp3",
@@ -11756,7 +11756,7 @@
   },
   "guard retention legs": {
    "file": "guard_retention_legs.mp3",
-   "ms": 2088
+   "ms": 1707
   },
   "guard the centre": {
    "file": "guard_the_centre.mp3",
@@ -11904,7 +11904,7 @@
   },
   "high clinch density": {
    "file": "high_clinch_density.mp3",
-   "ms": 2112
+   "ms": 1807
   },
   "high cut": {
    "file": "high_cut.mp3",
@@ -11968,7 +11968,7 @@
   },
   "hip turns": {
    "file": "hip_turns.mp3",
-   "ms": 1320
+   "ms": 807
   },
   "hips + structure": {
    "file": "hips_structure.mp3",
@@ -11984,7 +11984,7 @@
   },
   "hips out": {
    "file": "hips_out.mp3",
-   "ms": 1344
+   "ms": 1027
   },
   "hips stay quiet": {
    "file": "hips_stay_quiet.mp3",
@@ -12056,7 +12056,7 @@
   },
   "hooks body": {
    "file": "hooks_body.mp3",
-   "ms": 1248
+   "ms": 892
   },
   "hooks body shots": {
    "file": "hooks_body_shots.mp3",
@@ -12076,11 +12076,11 @@
   },
   "in and out": {
    "file": "in_and_out.mp3",
-   "ms": 1776
+   "ms": 1139
   },
   "in balance": {
    "file": "in_balance.mp3",
-   "ms": 960
+   "ms": 917
   },
   "in control": {
    "file": "in_control.mp3",
@@ -12088,7 +12088,7 @@
   },
   "incline archer push ups": {
    "file": "incline_archer_push_ups.mp3",
-   "ms": 2040
+   "ms": 1997
   },
   "instant hands": {
    "file": "instant_hands.mp3",
@@ -12100,11 +12100,11 @@
   },
   "iron body": {
    "file": "iron_body.mp3",
-   "ms": 888
+   "ms": 847
   },
   "iron cage": {
    "file": "iron_cage.mp3",
-   "ms": 1056
+   "ms": 1008
   },
   "iron core": {
    "file": "iron_core.mp3",
@@ -12112,7 +12112,7 @@
   },
   "iron elbows": {
    "file": "iron_elbows.mp3",
-   "ms": 1464
+   "ms": 1417
   },
   "is it still clean": {
    "file": "is_it_still_clean.mp3",
@@ -12168,7 +12168,7 @@
   },
   "jab variations": {
    "file": "jab_variations.mp3",
-   "ms": 1752
+   "ms": 1317
   },
   "jabs": {
    "file": "jabs.mp3",
@@ -12188,7 +12188,7 @@
   },
   "jug snatch": {
    "file": "jug_snatch.mp3",
-   "ms": 1416
+   "ms": 1077
   },
   "jump knee": {
    "file": "jump_knee.mp3",
@@ -12244,7 +12244,7 @@
   },
   "kickup and balance": {
    "file": "kickup_and_balance.mp3",
-   "ms": 2160
+   "ms": 1152
   },
   "km run": {
    "file": "km_run.mp3",
@@ -12252,7 +12252,7 @@
   },
   "km run walk": {
    "file": "km_run_walk.mp3",
-   "ms": 2016
+   "ms": 1677
   },
   "knee and elbow": {
    "file": "knee_and_elbow.mp3",
@@ -12320,7 +12320,7 @@
   },
   "l step and pivot only": {
    "file": "l_step_and_pivot_only.mp3",
-   "ms": 2016
+   "ms": 1968
   },
   "land braced": {
    "file": "land_braced.mp3",
@@ -12448,7 +12448,7 @@
   },
   "light bag mma": {
    "file": "light_bag_mma.mp3",
-   "ms": 2136
+   "ms": 1807
   },
   "light bag thai": {
    "file": "light_bag_thai.mp3",
@@ -12504,7 +12504,7 @@
   },
   "loaded and slow": {
    "file": "loaded_and_slow.mp3",
-   "ms": 1536
+   "ms": 1457
   },
   "loaded carries or backpack": {
    "file": "loaded_carries_or_backpack.mp3",
@@ -12556,7 +12556,7 @@
   },
   "low volume power": {
    "file": "low_volume_power.mp3",
-   "ms": 2136
+   "ms": 1387
   },
   "lunge": {
    "file": "lunge.mp3",
@@ -12588,11 +12588,11 @@
   },
   "m hill or incline run": {
    "file": "m_hill_or_incline_run.mp3",
-   "ms": 2352
+   "ms": 2307
   },
   "m hill walk": {
    "file": "m_hill_walk.mp3",
-   "ms": 936
+   "ms": 888
   },
   "m light farmer carry": {
    "file": "m_light_farmer_carry.mp3",
@@ -12600,7 +12600,7 @@
   },
   "m run": {
    "file": "m_run.mp3",
-   "ms": 1704
+   "ms": 1656
   },
   "m run walk": {
    "file": "m_run_walk.mp3",
@@ -12724,7 +12724,7 @@
   },
   "minute clinch knees": {
    "file": "minute_clinch_knees.mp3",
-   "ms": 2040
+   "ms": 1562
   },
   "minute combo chains": {
    "file": "minute_combo_chains.mp3",
@@ -12772,7 +12772,7 @@
   },
   "minute jab only": {
    "file": "minute_jab_only.mp3",
-   "ms": 1728
+   "ms": 1697
   },
   "minute jump rope or jumping jacks": {
    "file": "minute_jump_rope_or_jumping_jacks.mp3",
@@ -12964,7 +12964,7 @@
   },
   "muscle ups": {
    "file": "muscle_ups.mp3",
-   "ms": 1320
+   "ms": 917
   },
   "neck curls": {
    "file": "neck_curls.mp3",
@@ -13044,7 +13044,7 @@
   },
   "night run": {
    "file": "night_run.mp3",
-   "ms": 744
+   "ms": 707
   },
   "night shift": {
    "file": "night_shift.mp3",
@@ -13132,7 +13132,7 @@
   },
   "not thought": {
    "file": "not_thought.mp3",
-   "ms": 1296
+   "ms": 817
   },
   "now everything is fast": {
    "file": "now_everything_is_fast.mp3",
@@ -13140,11 +13140,11 @@
   },
   "off balance drag": {
    "file": "off_balance_drag.mp3",
-   "ms": 1128
+   "ms": 1097
   },
   "olympian games": {
    "file": "olympian_games.mp3",
-   "ms": 1464
+   "ms": 1417
   },
   "one combination": {
    "file": "one_combination.mp3",
@@ -13200,23 +13200,23 @@
   },
   "out": {
    "file": "out.mp3",
-   "ms": 552
+   "ms": 517
   },
   "output only counts while technique holds": {
    "file": "output_only_counts_while_technique_holds.mp3",
-   "ms": 3312
+   "ms": 3267
   },
   "output up": {
    "file": "output_up.mp3",
-   "ms": 888
+   "ms": 857
   },
   "over and over": {
    "file": "over_and_over.mp3",
-   "ms": 1224
+   "ms": 1177
   },
   "over one shoulder": {
    "file": "over_one_shoulder.mp3",
-   "ms": 1056
+   "ms": 1027
   },
   "overhand body rip": {
    "file": "overhand_body_rip.mp3",
@@ -13224,31 +13224,31 @@
   },
   "overhead brace": {
    "file": "overhead_brace.mp3",
-   "ms": 1656
+   "ms": 1349
   },
   "overhead swing slow": {
    "file": "overhead_swing_slow.mp3",
-   "ms": 1968
+   "ms": 1927
   },
   "own every inch of the rep": {
    "file": "own_every_inch_of_the_rep.mp3",
-   "ms": 1296
+   "ms": 1248
   },
   "own the centre before you punch down it": {
    "file": "own_the_centre_before_you_punch_down_it.mp3",
-   "ms": 2280
+   "ms": 2247
   },
   "own the swing": {
    "file": "own_the_swing.mp3",
-   "ms": 1248
+   "ms": 1207
   },
   "own your bodyweight": {
    "file": "own_your_bodyweight.mp3",
-   "ms": 1080
+   "ms": 1039
   },
   "ox": {
    "file": "ox.mp3",
-   "ms": 576
+   "ms": 547
   },
   "pace stays": {
    "file": "pace_stays.mp3",
@@ -13288,7 +13288,7 @@
   },
   "perfect form": {
    "file": "perfect_form.mp3",
-   "ms": 1584
+   "ms": 1017
   },
   "perfect form every rep": {
    "file": "perfect_form_every_rep.mp3",
@@ -13352,7 +13352,7 @@
   },
   "pike shoulder taps": {
    "file": "pike_shoulder_taps.mp3",
-   "ms": 2016
+   "ms": 1227
   },
   "pistol squats": {
    "file": "pistol_squats.mp3",
@@ -13380,7 +13380,7 @@
   },
   "planted jab cross": {
    "file": "planted_jab_cross.mp3",
-   "ms": 2040
+   "ms": 1767
   },
   "plow": {
    "file": "plow.mp3",
@@ -13392,7 +13392,7 @@
   },
   "point forward": {
    "file": "point_forward.mp3",
-   "ms": 1464
+   "ms": 937
   },
   "posture": {
    "file": "posture.mp3",
@@ -13452,7 +13452,7 @@
   },
   "power jab cross": {
    "file": "power_jab_cross.mp3",
-   "ms": 1560
+   "ms": 1337
   },
   "power round": {
    "file": "power_round.mp3",
@@ -13572,7 +13572,7 @@
   },
   "pull ups or": {
    "file": "pull_ups_or.mp3",
-   "ms": 1368
+   "ms": 1127
   },
   "pummel inside position": {
    "file": "pummel_inside_position.mp3",
@@ -13632,7 +13632,7 @@
   },
   "pushup pike mix": {
    "file": "pushup_pike_mix.mp3",
-   "ms": 1968
+   "ms": 1307
   },
   "pushups and plank": {
    "file": "pushups_and_plank.mp3",
@@ -13640,7 +13640,7 @@
   },
   "quality gate on": {
    "file": "quality_gate_on.mp3",
-   "ms": 1632
+   "ms": 1207
   },
   "quality is the gate": {
    "file": "quality_is_the_gate.mp3",
@@ -13728,7 +13728,7 @@
   },
   "read the phantom": {
    "file": "read_the_phantom.mp3",
-   "ms": 1920
+   "ms": 1317
   },
   "rear body kick": {
    "file": "rear_body_kick.mp3",
@@ -13752,7 +13752,7 @@
   },
   "rear knee basics": {
    "file": "rear_knee_basics.mp3",
-   "ms": 1752
+   "ms": 1357
   },
   "rear low kick": {
    "file": "rear_low_kick.mp3",
@@ -13812,7 +13812,7 @@
   },
   "recovery walk": {
    "file": "recovery_walk.mp3",
-   "ms": 1392
+   "ms": 1067
   },
   "reflex tennis ball drill": {
    "file": "reflex_tennis_ball_drill.mp3",
@@ -13916,7 +13916,7 @@
   },
   "reset root": {
    "file": "reset_root.mp3",
-   "ms": 1536
+   "ms": 857
   },
   "reset the guard": {
    "file": "reset_the_guard.mp3",
@@ -14004,7 +14004,7 @@
   },
   "roll from squat": {
    "file": "roll_from_squat.mp3",
-   "ms": 1872
+   "ms": 1287
   },
   "roll under": {
    "file": "roll_under.mp3",
@@ -14012,7 +14012,7 @@
   },
   "roll under return": {
    "file": "roll_under_return.mp3",
-   "ms": 1824
+   "ms": 1837
   },
   "rookie calls": {
    "file": "rookie_calls.mp3",
@@ -14024,7 +14024,7 @@
   },
   "rope climbs": {
    "file": "rope_climbs.mp3",
-   "ms": 1512
+   "ms": 967
   },
   "rope line": {
    "file": "rope_line.mp3",
@@ -14052,7 +14052,7 @@
   },
   "roundhouse by": {
    "file": "roundhouse_by.mp3",
-   "ms": 1704
+   "ms": 1237
   },
   "roundhouse kicks each side": {
    "file": "roundhouse_kicks_each_side.mp3",
@@ -14156,7 +14156,7 @@
   },
   "seconds bear crawl": {
    "file": "seconds_bear_crawl.mp3",
-   "ms": 1920
+   "ms": 1637
   },
   "seconds dead hang": {
    "file": "seconds_dead_hang.mp3",
@@ -14176,11 +14176,11 @@
   },
   "seconds hollow hold": {
    "file": "seconds_hollow_hold.mp3",
-   "ms": 1944
+   "ms": 1767
   },
   "seconds is your super": {
    "file": "seconds_is_your_super.mp3",
-   "ms": 1368
+   "ms": 1357
   },
   "seconds l sit": {
    "file": "seconds_l_sit.mp3",
@@ -14204,7 +14204,7 @@
   },
   "see everything coming": {
    "file": "see_everything_coming.mp3",
-   "ms": 2400
+   "ms": 1217
   },
   "see you at the bell": {
    "file": "see_you_at_the_bell.mp3",
@@ -14224,7 +14224,7 @@
   },
   "setup into lower strike": {
    "file": "setup_into_lower_strike.mp3",
-   "ms": 1920
+   "ms": 1878
   },
   "setup into upper strike": {
    "file": "setup_into_upper_strike.mp3",
@@ -14288,7 +14288,7 @@
   },
   "shield up": {
    "file": "shield_up.mp3",
-   "ms": 1104
+   "ms": 807
   },
   "shield wall": {
    "file": "shield_wall.mp3",
@@ -14416,7 +14416,7 @@
   },
   "sit up punches": {
    "file": "sit_up_punches.mp3",
-   "ms": 1512
+   "ms": 1117
   },
   "sit up punches between rounds": {
    "file": "sit_up_punches_between_rounds.mp3",
@@ -14432,7 +14432,7 @@
   },
   "skater hops": {
    "file": "skater_hops.mp3",
-   "ms": 1464
+   "ms": 1027
   },
   "slam ball or burpees": {
    "file": "slam_ball_or_burpees.mp3",
@@ -14456,7 +14456,7 @@
   },
   "slip and reset": {
    "file": "slip_and_reset.mp3",
-   "ms": 1728
+   "ms": 1467
   },
   "slip and return": {
    "file": "slip_and_return.mp3",
@@ -14548,7 +14548,7 @@
   },
   "solve him": {
    "file": "solve_him.mp3",
-   "ms": 1392
+   "ms": 887
   },
   "spam strike": {
    "file": "spam_strike.mp3",
@@ -14580,7 +14580,7 @@
   },
   "speed round light": {
    "file": "speed_round_light.mp3",
-   "ms": 1848
+   "ms": 1137
   },
   "spinning attacks": {
    "file": "spinning_attacks.mp3",
@@ -14596,7 +14596,7 @@
   },
   "spinning backfist out of the pivot": {
    "file": "spinning_backfist_out_of_the_pivot.mp3",
-   "ms": 2208
+   "ms": 2167
   },
   "spinning flame": {
    "file": "spinning_flame.mp3",
@@ -14616,7 +14616,7 @@
   },
   "sprawl to counter": {
    "file": "sprawl_to_counter.mp3",
-   "ms": 2160
+   "ms": 1417
   },
   "spring back to your feet": {
    "file": "spring_back_to_your_feet.mp3",
@@ -14736,7 +14736,7 @@
   },
   "steady kick output": {
    "file": "steady_kick_output.mp3",
-   "ms": 1872
+   "ms": 1512
   },
   "steady output": {
    "file": "steady_output.mp3",
@@ -14760,7 +14760,7 @@
   },
   "step off left": {
    "file": "step_off_left.mp3",
-   "ms": 1872
+   "ms": 1257
   },
   "step off mid combination": {
    "file": "step_off_mid_combination.mp3",
@@ -14784,7 +14784,7 @@
   },
   "step through swing": {
    "file": "step_through_swing.mp3",
-   "ms": 2016
+   "ms": 1477
   },
   "step ups each leg": {
    "file": "step_ups_each_leg.mp3",
@@ -14824,7 +14824,7 @@
   },
   "straight blast": {
    "file": "straight_blast.mp3",
-   "ms": 1488
+   "ms": 1117
   },
   "straight chain punches": {
    "file": "straight_chain_punches.mp3",
@@ -14908,7 +14908,7 @@
   },
   "strike reset guard": {
    "file": "strike_reset_guard.mp3",
-   "ms": 2160
+   "ms": 1797
   },
   "strike the tire": {
    "file": "strike_the_tire.mp3",
@@ -15016,7 +15016,7 @@
   },
   "swing to brace": {
    "file": "swing_to_brace.mp3",
-   "ms": 1800
+   "ms": 1407
   },
   "swing to overhead brace": {
    "file": "swing_to_overhead_brace.mp3",
@@ -15096,7 +15096,7 @@
   },
   "tank emptier": {
    "file": "tank_emptier.mp3",
-   "ms": 1056
+   "ms": 1047
   },
   "tap finish when the last rep is done": {
    "file": "tap_finish_when_the_last_rep_is_done.mp3",
@@ -15136,7 +15136,7 @@
   },
   "teep & push": {
    "file": "teep_push.mp3",
-   "ms": 1320
+   "ms": 969
   },
   "teep and balance": {
    "file": "teep_and_balance.mp3",
@@ -15144,7 +15144,7 @@
   },
   "teep and move": {
    "file": "teep_and_move.mp3",
-   "ms": 1440
+   "ms": 769
   },
   "teep and push": {
    "file": "teep_and_push.mp3",
@@ -15160,7 +15160,7 @@
   },
   "teep for range": {
    "file": "teep_for_range.mp3",
-   "ms": 1776
+   "ms": 857
   },
   "teep kick counter control": {
    "file": "teep_kick_counter_control.mp3",
@@ -15184,7 +15184,7 @@
   },
   "teep to kick": {
    "file": "teep_to_kick.mp3",
-   "ms": 1656
+   "ms": 897
   },
   "teep to push them back": {
    "file": "teep_to_push_them_back.mp3",
@@ -15404,7 +15404,7 @@
   },
   "then full rest": {
    "file": "then_full_rest.mp3",
-   "ms": 1872
+   "ms": 1317
   },
   "then get off the line": {
    "file": "then_get_off_the_line.mp3",
@@ -15424,7 +15424,7 @@
   },
   "then power": {
    "file": "then_power.mp3",
-   "ms": 1272
+   "ms": 817
   },
   "then punch": {
    "file": "then_punch.mp3",
@@ -15440,7 +15440,7 @@
   },
   "then release": {
    "file": "then_release.mp3",
-   "ms": 1536
+   "ms": 897
   },
   "then reset": {
    "file": "then_reset.mp3",
@@ -15452,7 +15452,7 @@
   },
   "then return": {
    "file": "then_return.mp3",
-   "ms": 1440
+   "ms": 967
   },
   "then return the kick": {
    "file": "then_return_the_kick.mp3",
@@ -15600,7 +15600,7 @@
   },
   "two swing combo reset": {
    "file": "two_swing_combo_reset.mp3",
-   "ms": 2520
+   "ms": 2482
   },
   "typewriter push ups": {
    "file": "typewriter_push_ups.mp3",
@@ -15612,11 +15612,11 @@
   },
   "unclench the jaw": {
    "file": "unclench_the_jaw.mp3",
-   "ms": 1392
+   "ms": 1357
   },
   "underhook": {
    "file": "underhook.mp3",
-   "ms": 648
+   "ms": 612
   },
   "underhook wall exit": {
    "file": "underhook_wall_exit.mp3",
@@ -15624,15 +15624,15 @@
   },
   "unloaded": {
    "file": "unloaded.mp3",
-   "ms": 1224
+   "ms": 1187
   },
   "unstable position offense": {
    "file": "unstable_position_offense.mp3",
-   "ms": 1920
+   "ms": 1887
   },
   "up in base": {
    "file": "up_in_base.mp3",
-   "ms": 864
+   "ms": 837
   },
   "visualize": {
    "file": "visualize.mp3",
@@ -15652,7 +15652,7 @@
   },
   "walking lunges": {
    "file": "walking_lunges.mp3",
-   "ms": 1704
+   "ms": 1327
   },
   "wall ball throws or": {
    "file": "wall_ball_throws_or.mp3",
@@ -15736,7 +15736,7 @@
   },
   "then": {
    "file": "then.mp3",
-   "ms": 984
+   "ms": 527
   },
   "cardio mode": {
    "file": "cardio_mode.mp3",
@@ -15756,7 +15756,7 @@
   },
   "end it when you are done": {
    "file": "end_it_when_you_are_done.mp3",
-   "ms": 1128
+   "ms": 1097
   },
   "target pace": {
    "file": "target_pace.mp3",
@@ -15764,7 +15764,7 @@
   },
   "elite time": {
    "file": "elite_time.mp3",
-   "ms": 912
+   "ms": 872
   },
   "treadmill": {
    "file": "treadmill.mp3",
@@ -15776,7 +15776,7 @@
   },
   "elliptical": {
    "file": "elliptical.mp3",
-   "ms": 1056
+   "ms": 1027
   },
   "stair climber": {
    "file": "stair_climber.mp3",
@@ -15832,7 +15832,7 @@
   },
   "and a half kilometers": {
    "file": "and_a_half_kilometers.mp3",
-   "ms": 1512
+   "ms": 1477
   },
   "a tenth of a mile": {
    "file": "a_tenth_of_a_mile.mp3",
@@ -15844,11 +15844,11 @@
   },
   "a quarter mile": {
    "file": "a_quarter_mile.mp3",
-   "ms": 936
+   "ms": 907
   },
   "a quarter kilometer": {
    "file": "a_quarter_kilometer.mp3",
-   "ms": 1032
+   "ms": 987
   },
   "1 second": {
    "file": "1_second.mp3",
@@ -15864,7 +15864,7 @@
   },
   "hours": {
    "file": "hours.mp3",
-   "ms": 744
+   "ms": 697
   },
   "pace": {
    "file": "pace.mp3",
@@ -15872,7 +15872,7 @@
   },
   "average pace": {
    "file": "average_pace.mp3",
-   "ms": 1032
+   "ms": 994
   },
   "per mile": {
    "file": "per_mile.mp3",
@@ -15884,7 +15884,7 @@
   },
   "oh": {
    "file": "oh.mp3",
-   "ms": 480
+   "ms": 437
   },
   "so far": {
    "file": "so_far.mp3",
@@ -15892,11 +15892,11 @@
   },
   "steady": {
    "file": "steady.mp3",
-   "ms": 576
+   "ms": 558
   },
   "ahead of target": {
    "file": "ahead_of_target.mp3",
-   "ms": 1008
+   "ms": 977
   },
   "behind target": {
    "file": "behind_target.mp3",
@@ -15916,11 +15916,11 @@
   },
   "ahead of your target pace": {
    "file": "ahead_of_your_target_pace.mp3",
-   "ms": 1560
+   "ms": 1527
   },
   "under your target pace": {
    "file": "under_your_target_pace.mp3",
-   "ms": 1344
+   "ms": 1297
   },
   "right on pace": {
    "file": "right_on_pace.mp3",
@@ -15936,7 +15936,7 @@
   },
   "under target by": {
    "file": "under_target_by.mp3",
-   "ms": 1416
+   "ms": 1377
   },
   "over target": {
    "file": "over_target.mp3",
@@ -15956,11 +15956,11 @@
   },
   "beat it": {
    "file": "beat_it.mp3",
-   "ms": 600
+   "ms": 557
   },
   "ahead of your ghost": {
    "file": "ahead_of_your_ghost.mp3",
-   "ms": 1320
+   "ms": 1287
   },
   "behind your ghost": {
    "file": "behind_your_ghost.mp3",
@@ -15988,7 +15988,7 @@
   },
   "a warrior": {
    "file": "a_warrior.mp3",
-   "ms": 816
+   "ms": 787
   },
   "you are beating your ghost": {
    "file": "you_are_beating_your_ghost.mp3",
@@ -16004,7 +16004,7 @@
   },
   "ahead of your ghost by": {
    "file": "ahead_of_your_ghost_by.mp3",
-   "ms": 1584
+   "ms": 1547
   },
   "do not let it back in": {
    "file": "do_not_let_it_back_in.mp3",
@@ -16048,7 +16048,7 @@
   },
   "ahead": {
    "file": "ahead.mp3",
-   "ms": 624
+   "ms": 587
   },
   "close the gap": {
    "file": "close_the_gap.mp3",
@@ -16132,7 +16132,7 @@
   },
   "x p given up": {
    "file": "x_p_given_up.mp3",
-   "ms": 1824
+   "ms": 1797
   },
   "treadmill intervals": {
    "file": "treadmill_intervals.mp3",
@@ -16140,7 +16140,7 @@
   },
   "bike intervals": {
    "file": "bike_intervals.mp3",
-   "ms": 1152
+   "ms": 1147
   },
   "rower intervals": {
    "file": "rower_intervals.mp3",
@@ -16240,7 +16240,7 @@
   },
   "intervals": {
    "file": "intervals.mp3",
-   "ms": 720
+   "ms": 687
   },
   "interval": {
    "file": "interval.mp3",
@@ -16248,11 +16248,11 @@
   },
   "battle rope waves": {
    "file": "battle_rope_waves.mp3",
-   "ms": 1272
+   "ms": 1257
   },
   "battle rope slams": {
    "file": "battle_rope_slams.mp3",
-   "ms": 1104
+   "ms": 1096
   },
   "hurdle jumps": {
    "file": "hurdle_jumps.mp3",
@@ -16264,7 +16264,7 @@
   },
   "bag takedown drills": {
    "file": "bag_takedown_drills.mp3",
-   "ms": 1416
+   "ms": 1377
   },
   "cable machine teep or push kicks": {
    "file": "cable_machine_teep_or_push_kicks.mp3",
@@ -16276,7 +16276,7 @@
   },
   "focus mitt flurries": {
    "file": "focus_mitt_flurries.mp3",
-   "ms": 2112
+   "ms": 1427
   },
   "landmine": {
    "file": "landmine.mp3",
@@ -16384,7 +16384,7 @@
   },
   "a little slow": {
    "file": "a_little_slow.mp3",
-   "ms": 816
+   "ms": 802
   },
   "find the target pace and hold it": {
    "file": "find_the_target_pace_and_hold_it.mp3",
@@ -16428,7 +16428,7 @@
   },
   "on target": {
    "file": "on_target.mp3",
-   "ms": 816
+   "ms": 798
   },
   "smooth and steady": {
    "file": "smooth_and_steady.mp3",
@@ -16444,7 +16444,7 @@
   },
   "ahead of pace": {
    "file": "ahead_of_pace.mp3",
-   "ms": 1104
+   "ms": 1068
   },
   "settle in and hold it": {
    "file": "settle_in_and_hold_it.mp3",
@@ -16524,7 +16524,7 @@
   },
   "aim for around thirty": {
    "file": "aim_for_around_thirty.mp3",
-   "ms": 1296
+   "ms": 1292
   },
   "your feet are slow": {
    "file": "your_feet_are_slow.mp3",
@@ -16740,7 +16740,7 @@
   },
   "exit clean": {
    "file": "exit_clean.mp3",
-   "ms": 1128
+   "ms": 1087
   },
   "don't rush it": {
    "file": "don_t_rush_it.mp3",
@@ -16756,7 +16756,7 @@
   },
   "break their rhythm": {
    "file": "break_their_rhythm.mp3",
-   "ms": 2112
+   "ms": 1157
   },
   "don't stop working": {
    "file": "don_t_stop_working.mp3",
@@ -16772,7 +16772,7 @@
   },
   "8 minutes,": {
    "file": "8_minutes__mid.mp3",
-   "ms": 744
+   "ms": 722
   },
   "1 second per mile.": {
    "file": "1_second_per_mile__end.mp3",
@@ -16796,7 +16796,7 @@
   },
   "under target,": {
    "file": "under_target__mid.mp3",
-   "ms": 840
+   "ms": 832
   },
   "23 seconds.": {
    "file": "23_seconds__end.mp3",
@@ -16812,7 +16812,7 @@
   },
   "over target,": {
    "file": "over_target__mid.mp3",
-   "ms": 816
+   "ms": 817
   },
   "34 seconds.": {
    "file": "34_seconds__end.mp3",
@@ -16908,7 +16908,7 @@
   },
   "11 seconds per mile.": {
    "file": "11_seconds_per_mile__end.mp3",
-   "ms": 1560
+   "ms": 1547
   },
   "4 seconds.": {
    "file": "4_seconds__end.mp3",
@@ -16992,7 +16992,7 @@
   },
   "18 seconds per mile.": {
    "file": "18_seconds_per_mile__end.mp3",
-   "ms": 1488
+   "ms": 1472
   },
   "22 seconds.": {
    "file": "22_seconds__end.mp3",
@@ -17016,7 +17016,7 @@
   },
   "20 seconds per mile.": {
    "file": "20_seconds_per_mile__end.mp3",
-   "ms": 936
+   "ms": 913
   },
   "44 seconds.": {
    "file": "44_seconds__end.mp3",
@@ -17056,7 +17056,7 @@
   },
   "18 seconds.": {
    "file": "18_seconds__end.mp3",
-   "ms": 864
+   "ms": 859
   },
   "51 minutes,": {
    "file": "51_minutes__mid.mp3",
@@ -17488,7 +17488,7 @@
   },
   "average pace,": {
    "file": "average_pace__mid.mp3",
-   "ms": 888
+   "ms": 877
   },
   "1 second per kilometer.": {
    "file": "1_second_per_kilometer__end.mp3",
@@ -17520,7 +17520,7 @@
   },
   "8 seconds per kilometer.": {
    "file": "8_seconds_per_kilometer__end.mp3",
-   "ms": 1320
+   "ms": 1307
   },
   "10 seconds per kilometer.": {
    "file": "10_seconds_per_kilometer__end.mp3",
@@ -17556,7 +17556,7 @@
   },
   "18 seconds per kilometer.": {
    "file": "18_seconds_per_kilometer__end.mp3",
-   "ms": 1920
+   "ms": 1907
   },
   "19 seconds per kilometer.": {
    "file": "19_seconds_per_kilometer__end.mp3",
@@ -17792,7 +17792,7 @@
   },
   "11 minutes per mile.": {
    "file": "11_minutes_per_mile__end.mp3",
-   "ms": 1464
+   "ms": 1457
   },
   "9 minutes.": {
    "file": "9_minutes__end.mp3",
@@ -17848,7 +17848,7 @@
   },
   "18 minutes per mile.": {
    "file": "18_minutes_per_mile__end.mp3",
-   "ms": 1368
+   "ms": 1357
   },
   "16 minutes.": {
    "file": "16_minutes__end.mp3",
@@ -17868,7 +17868,7 @@
   },
   "18 minutes.": {
    "file": "18_minutes__end.mp3",
-   "ms": 984
+   "ms": 987
   },
   "21 minutes per mile.": {
    "file": "21_minutes_per_mile__end.mp3",
@@ -18080,7 +18080,7 @@
   },
   "elite time,": {
    "file": "elite_time__mid.mp3",
-   "ms": 816
+   "ms": 802
   },
   "1 hour,": {
    "file": "1_hour__mid.mp3",
@@ -18136,7 +18136,7 @@
   },
   "8 minutes per kilometer.": {
    "file": "8_minutes_per_kilometer__end.mp3",
-   "ms": 1440
+   "ms": 1432
   },
   "8 hours,": {
    "file": "8_hours__mid.mp3",
@@ -18160,11 +18160,11 @@
   },
   "11 minutes per kilometer.": {
    "file": "11_minutes_per_kilometer__end.mp3",
-   "ms": 1440
+   "ms": 1437
   },
   "11 hours,": {
    "file": "11_hours__mid.mp3",
-   "ms": 1128
+   "ms": 1117
   },
   "12 minutes per kilometer.": {
    "file": "12_minutes_per_kilometer__end.mp3",
@@ -18244,7 +18244,7 @@
   },
   "8 hours.": {
    "file": "8_hours__end.mp3",
-   "ms": 1128
+   "ms": 1117
   },
   "9 hours.": {
    "file": "9_hours__end.mp3",
@@ -18296,7 +18296,7 @@
   },
   "8 miles.": {
    "file": "8_miles__end.mp3",
-   "ms": 840
+   "ms": 822
   },
   "9 miles.": {
    "file": "9_miles__end.mp3",
@@ -18396,7 +18396,7 @@
   },
   "2 and a half miles.": {
    "file": "2_and_a_half_miles__end.mp3",
-   "ms": 1224
+   "ms": 1217
   },
   "3 and a half miles.": {
    "file": "3_and_a_half_miles__end.mp3",
@@ -18468,11 +18468,11 @@
   },
   "a quarter mile.": {
    "file": "a_quarter_mile__end.mp3",
-   "ms": 984
+   "ms": 982
   },
   "a tenth of a mile.": {
    "file": "a_tenth_of_a_mile__end.mp3",
-   "ms": 1080
+   "ms": 1062
   },
   "one kilometer.": {
    "file": "one_kilometer__end.mp3",
@@ -18480,7 +18480,7 @@
   },
   "2 kilometers.": {
    "file": "2_kilometers__end.mp3",
-   "ms": 720
+   "ms": 707
   },
   "3 kilometers.": {
    "file": "3_kilometers__end.mp3",
@@ -18504,7 +18504,7 @@
   },
   "8 kilometers.": {
    "file": "8_kilometers__end.mp3",
-   "ms": 984
+   "ms": 983
   },
   "9 kilometers.": {
    "file": "9_kilometers__end.mp3",
@@ -18544,7 +18544,7 @@
   },
   "18 kilometers.": {
    "file": "18_kilometers__end.mp3",
-   "ms": 1176
+   "ms": 1177
   },
   "19 kilometers.": {
    "file": "19_kilometers__end.mp3",
@@ -18708,7 +18708,7 @@
   },
   "8 and a half kilometers.": {
    "file": "8_and_a_half_kilometers__end.mp3",
-   "ms": 1488
+   "ms": 1477
   },
   "9 and a half kilometers.": {
    "file": "9_and_a_half_kilometers__end.mp3",
@@ -18744,7 +18744,7 @@
   },
   "18 and a half kilometers.": {
    "file": "18_and_a_half_kilometers__end.mp3",
-   "ms": 1488
+   "ms": 1472
   },
   "19 and a half kilometers.": {
    "file": "19_and_a_half_kilometers__end.mp3",
@@ -18788,7 +18788,7 @@
   },
   "a tenth of a kilometer.": {
    "file": "a_tenth_of_a_kilometer__end.mp3",
-   "ms": 1176
+   "ms": 1177
   },
   "0 point 2 miles.": {
    "file": "0_point_2_miles__end.mp3",
@@ -18956,11 +18956,11 @@
   },
   "5 point 3 miles.": {
    "file": "5_point_3_miles__end.mp3",
-   "ms": 1608
+   "ms": 1577
   },
   "5 point 4 miles.": {
    "file": "5_point_4_miles__end.mp3",
-   "ms": 1392
+   "ms": 1352
   },
   "5 point 6 miles.": {
    "file": "5_point_6_miles__end.mp3",
@@ -18972,7 +18972,7 @@
   },
   "5 point 8 miles.": {
    "file": "5_point_8_miles__end.mp3",
-   "ms": 1344
+   "ms": 1307
   },
   "5 point 9 miles.": {
    "file": "5_point_9_miles__end.mp3",
@@ -19036,11 +19036,11 @@
   },
   "8 point 2 miles.": {
    "file": "8_point_2_miles__end.mp3",
-   "ms": 1344
+   "ms": 1342
   },
   "8 point 3 miles.": {
    "file": "8_point_3_miles__end.mp3",
-   "ms": 1368
+   "ms": 1359
   },
   "8 point 4 miles.": {
    "file": "8_point_4_miles__end.mp3",
@@ -19056,7 +19056,7 @@
   },
   "8 point 8 miles.": {
    "file": "8_point_8_miles__end.mp3",
-   "ms": 1392
+   "ms": 1382
   },
   "8 point 9 miles.": {
    "file": "8_point_9_miles__end.mp3",
@@ -19188,7 +19188,7 @@
   },
   "11 point 3 kilometers.": {
    "file": "11_point_3_kilometers__end.mp3",
-   "ms": 1872
+   "ms": 1852
   },
   "11 point 4 kilometers.": {
    "file": "11_point_4_kilometers__end.mp3",
@@ -19196,19 +19196,19 @@
   },
   "11 point 6 kilometers.": {
    "file": "11_point_6_kilometers__end.mp3",
-   "ms": 1752
+   "ms": 1741
   },
   "11 point 7 kilometers.": {
    "file": "11_point_7_kilometers__end.mp3",
-   "ms": 1656
+   "ms": 1642
   },
   "11 point 8 kilometers.": {
    "file": "11_point_8_kilometers__end.mp3",
-   "ms": 1536
+   "ms": 1524
   },
   "11 point 9 kilometers.": {
    "file": "11_point_9_kilometers__end.mp3",
-   "ms": 1512
+   "ms": 1497
   },
   "12 point 1 kilometers.": {
    "file": "12_point_1_kilometers__end.mp3",
@@ -19484,27 +19484,27 @@
   },
   "8 point 3 kilometers.": {
    "file": "8_point_3_kilometers__end.mp3",
-   "ms": 1536
+   "ms": 1537
   },
   "8 point 4 kilometers.": {
    "file": "8_point_4_kilometers__end.mp3",
-   "ms": 1536
+   "ms": 1532
   },
   "8 point 6 kilometers.": {
    "file": "8_point_6_kilometers__end.mp3",
-   "ms": 1536
+   "ms": 1522
   },
   "8 point 7 kilometers.": {
    "file": "8_point_7_kilometers__end.mp3",
-   "ms": 1416
+   "ms": 1407
   },
   "8 point 8 kilometers.": {
    "file": "8_point_8_kilometers__end.mp3",
-   "ms": 1392
+   "ms": 1387
   },
   "8 point 9 kilometers.": {
    "file": "8_point_9_kilometers__end.mp3",
-   "ms": 1512
+   "ms": 1497
   },
   "9 point 1 kilometers.": {
    "file": "9_point_1_kilometers__end.mp3",
@@ -19536,7 +19536,7 @@
   },
   "all out coming.": {
    "file": "all_out_coming__end.mp3",
-   "ms": 888
+   "ms": 887
   },
   "speed,": {
    "file": "speed__mid.mp3",
@@ -19612,7 +19612,7 @@
   },
   "8 percent.": {
    "file": "8_percent__end.mp3",
-   "ms": 696
+   "ms": 675
   },
   "run coming.": {
    "file": "run_coming__end.mp3",
@@ -19636,7 +19636,7 @@
   },
   "8 mph.": {
    "file": "8_mph__end.mp3",
-   "ms": 1248
+   "ms": 1242
   },
   "strong strokes coming.": {
    "file": "strong_strokes_coming__end.mp3",
@@ -19652,7 +19652,7 @@
   },
   "8 kph.": {
    "file": "8_kph__end.mp3",
-   "ms": 1344
+   "ms": 1347
   },
   "9 mph.": {
    "file": "9_mph__end.mp3",
@@ -19676,7 +19676,7 @@
   },
   "18 point 5 kph.": {
    "file": "18_point_5_kph__end.mp3",
-   "ms": 2256
+   "ms": 2257
   },
   "5 point 4 mph.": {
    "file": "5_point_4_mph__end.mp3",
@@ -19700,11 +19700,11 @@
   },
   "8 point 7 kph.": {
    "file": "8_point_7_kph__end.mp3",
-   "ms": 1728
+   "ms": 1717
   },
   "11 point 9 kph.": {
    "file": "11_point_9_kph__end.mp3",
-   "ms": 1776
+   "ms": 1767
   },
   "12 point 8 kph.": {
    "file": "12_point_8_kph__end.mp3",
@@ -19888,7 +19888,7 @@
   },
   "5 point 6 kilometers.": {
    "file": "5_point_6_kilometers__end.mp3",
-   "ms": 1776
+   "ms": 1748
   },
   "6 point 7 kilometers.": {
    "file": "6_point_7_kilometers__end.mp3",
@@ -19940,7 +19940,7 @@
   },
   "11 point 5 kph.": {
    "file": "11_point_5_kph__end.mp3",
-   "ms": 2448
+   "ms": 2432
   },
   "12 point 2 kph.": {
    "file": "12_point_2_kph__end.mp3",
@@ -19952,11 +19952,11 @@
   },
   "8 point 4 mph.": {
    "file": "8_point_4_mph__end.mp3",
-   "ms": 2064
+   "ms": 2052
   },
   "8 point 6 mph.": {
    "file": "8_point_6_mph__end.mp3",
-   "ms": 2016
+   "ms": 1998
   },
   "12 kph.": {
    "file": "12_kph__end.mp3",
@@ -20048,7 +20048,7 @@
   },
   "8 chases.": {
    "file": "8_chases__end.mp3",
-   "ms": 1176
+   "ms": 1162
   },
   "8 escapes.": {
    "file": "8_escapes__end.mp3",
@@ -20176,7 +20176,7 @@
   },
   "18 rounds.": {
    "file": "18_rounds__end.mp3",
-   "ms": 1272
+   "ms": 1262
   },
   "4 minutes work,": {
    "file": "4_minutes_work__mid.mp3",
@@ -20256,7 +20256,7 @@
   },
   "8 rounds.": {
    "file": "8_rounds__end.mp3",
-   "ms": 888
+   "ms": 882
   },
   "9 rounds.": {
    "file": "9_rounds__end.mp3",
@@ -20400,11 +20400,11 @@
   },
   "80 meters.": {
    "file": "80_meters__end.mp3",
-   "ms": 1200
+   "ms": 1182
   },
   "800 meters.": {
    "file": "800_meters__end.mp3",
-   "ms": 1344
+   "ms": 1327
   },
   "90 meters.": {
    "file": "90_meters__end.mp3",
@@ -20464,11 +20464,11 @@
   },
   "a tenth of a kilometer to go.": {
    "file": "a_tenth_of_a_kilometer_to_go__end.mp3",
-   "ms": 1512
+   "ms": 1502
   },
   "a tenth of a mile to go.": {
    "file": "a_tenth_of_a_mile_to_go__end.mp3",
-   "ms": 1272
+   "ms": 1256
   },
   "half a kilometer to go.": {
    "file": "half_a_kilometer_to_go__end.mp3",
@@ -20496,7 +20496,7 @@
   },
   "banked,": {
    "file": "banked__mid.mp3",
-   "ms": 552
+   "ms": 542
   },
   "lost,": {
    "file": "lost__mid.mp3",
@@ -20552,7 +20552,7 @@
   },
   "eyes up, chest tall": {
    "file": "eyes_up_chest_tall__s.mp3",
-   "ms": 2040
+   "ms": 2032
   },
   "slight lean from the ankles, not the waist": {
    "file": "slight_lean_from_the_ankles_not_the_waist__s.mp3",
@@ -20624,11 +20624,11 @@
   },
   "escapes": {
    "file": "escapes.mp3",
-   "ms": 768
+   "ms": 757
   },
   "escape": {
    "file": "escape.mp3",
-   "ms": 456
+   "ms": 449
   },
   "0 seconds per kilometer.": {
    "file": "0_seconds_per_kilometer__end.mp3",
@@ -20720,7 +20720,7 @@
   },
   "8 x p.": {
    "file": "8_x_p__end.mp3",
-   "ms": 1344
+   "ms": 1337
   },
   "1 2 3 4 combo sprints on heavy bag.": {
    "file": "1_2_3_4_combo_sprints_on_heavy_bag__end.mp3",
@@ -20976,7 +20976,7 @@
   },
   "banded glute bridges": {
    "file": "banded_glute_bridges.mp3",
-   "ms": 1776
+   "ms": 1747
   },
   "band lateral walks": {
    "file": "band_lateral_walks.mp3",
@@ -21004,7 +21004,7 @@
   },
   "elbow strikes": {
    "file": "elbow_strikes.mp3",
-   "ms": 1224
+   "ms": 1197
   },
   "slip and rip": {
    "file": "slip_and_rip.mp3",
@@ -21052,7 +21052,7 @@
   },
   "amrap": {
    "file": "amrap.mp3",
-   "ms": 672
+   "ms": 637
   },
   "1 press": {
    "file": "1_press.mp3",
@@ -21212,7 +21212,7 @@
   },
   "17 sets": {
    "file": "17_sets.mp3",
-   "ms": 1632
+   "ms": 1584
   },
   "18 sets": {
    "file": "18_sets.mp3",
@@ -21380,7 +21380,7 @@
   },
   "burpees with a push up": {
    "file": "burpees_with_a_push_up.mp3",
-   "ms": 1224
+   "ms": 1177
   },
   "burpees with a single leg hop": {
    "file": "burpees_with_a_single_leg_hop.mp3",
@@ -21424,7 +21424,7 @@
   },
   "barbell deadlifts": {
    "file": "barbell_deadlifts.mp3",
-   "ms": 1392
+   "ms": 1357
   },
   "dumbbell clean and press": {
    "file": "dumbbell_clean_and_press.mp3",
@@ -21484,7 +21484,7 @@
   },
   "uneven platform explosive push ups": {
    "file": "uneven_platform_explosive_push_ups.mp3",
-   "ms": 2568
+   "ms": 2537
   },
   "tennis ball wall bounce": {
    "file": "tennis_ball_wall_bounce.mp3",
@@ -21548,7 +21548,7 @@
   },
   "backpack push out to press": {
    "file": "backpack_push_out_to_press.mp3",
-   "ms": 1824
+   "ms": 1777
   },
   "bulgarian split squat": {
    "file": "bulgarian_split_squat.mp3",
@@ -21580,7 +21580,7 @@
   },
   "assisted sissy squats": {
    "file": "assisted_sissy_squats.mp3",
-   "ms": 1704
+   "ms": 1667
   },
   "assisted pistol squats": {
    "file": "assisted_pistol_squats.mp3",
@@ -21624,7 +21624,7 @@
   },
   "banded glute kickbacks": {
    "file": "banded_glute_kickbacks.mp3",
-   "ms": 1800
+   "ms": 1757
   },
   "barbell hip thrusts": {
    "file": "barbell_hip_thrusts.mp3",
@@ -21700,7 +21700,7 @@
   },
   "band assisted bar dips": {
    "file": "band_assisted_bar_dips.mp3",
-   "ms": 1752
+   "ms": 1717
   },
   "hanging tuck raises": {
    "file": "hanging_tuck_raises.mp3",
@@ -21768,7 +21768,7 @@
   },
   "backpack romanian deadlift": {
    "file": "backpack_romanian_deadlift.mp3",
-   "ms": 1944
+   "ms": 1897
   },
   "stair climb": {
    "file": "stair_climb.mp3",
@@ -21788,7 +21788,7 @@
   },
   "assisted single arm hang": {
    "file": "assisted_single_arm_hang.mp3",
-   "ms": 1728
+   "ms": 1687
   },
   "lateral bar shuffle": {
    "file": "lateral_bar_shuffle.mp3",
@@ -21860,7 +21860,7 @@
   },
   "angles and chains": {
    "file": "angles_and_chains.mp3",
-   "ms": 1416
+   "ms": 1377
   },
   "cut an angle after every combination": {
    "file": "cut_an_angle_after_every_combination.mp3",
@@ -22004,7 +22004,7 @@
   },
   "every combination ends with a kick": {
    "file": "every_combination_ends_with_a_kick.mp3",
-   "ms": 2328
+   "ms": 2287
   },
   "imagine the clinch": {
    "file": "imagine_the_clinch.mp3",
@@ -22016,7 +22016,7 @@
   },
   "all of it, as fast and as hard as you can for the full three minutes": {
    "file": "all_of_it_as_fast_and_as_hard_as_you_can_for_the_full_three_minutes__s.mp3",
-   "ms": 3552
+   "ms": 3517
   },
   "slip and roll": {
    "file": "slip_and_roll.mp3",
@@ -22060,7 +22060,7 @@
   },
   "every exchange ends with you": {
    "file": "every_exchange_ends_with_you.mp3",
-   "ms": 2184
+   "ms": 2147
   },
   "forward only": {
    "file": "forward_only.mp3",
@@ -22096,7 +22096,7 @@
   },
   "battle ropes or fast shadowboxing hands, thirty on, thirty easy": {
    "file": "battle_ropes_or_fast_shadowboxing_hands_thirty_on_thirty_easy__s.mp3",
-   "ms": 4872
+   "ms": 4837
   },
   "last stand": {
    "file": "last_stand.mp3",
@@ -22140,7 +22140,7 @@
   },
   "angle after the combination": {
    "file": "angle_after_the_combination.mp3",
-   "ms": 1656
+   "ms": 1617
   },
   "throw, then leave the line before they can answer": {
    "file": "throw_then_leave_the_line_before_they_can_answer__s.mp3",
@@ -22152,7 +22152,7 @@
   },
   "angle strikes": {
    "file": "angle_strikes.mp3",
-   "ms": 1032
+   "ms": 997
   },
   "step off, strike from the new angle": {
    "file": "step_off_strike_from_the_new_angle__s.mp3",
@@ -22184,7 +22184,7 @@
   },
   "angle counters": {
    "file": "angle_counters.mp3",
-   "ms": 1200
+   "ms": 1157
   },
   "make them miss, take the angle, punish": {
    "file": "make_them_miss_take_the_angle_punish__s.mp3",
@@ -22296,7 +22296,7 @@
   },
   "bend the knees to go to the body, not the waist": {
    "file": "bend_the_knees_to_go_to_the_body_not_the_waist__s.mp3",
-   "ms": 2928
+   "ms": 2887
   },
   "come back up behind a punch": {
    "file": "come_back_up_behind_a_punch.mp3",
@@ -22328,7 +22328,7 @@
   },
   "a single straight": {
    "file": "a_single_straight.mp3",
-   "ms": 1176
+   "ms": 1147
   },
   "every call": {
    "file": "every_call.mp3",
@@ -22336,7 +22336,7 @@
   },
   "imagine the jab coming": {
    "file": "imagine_the_jab_coming.mp3",
-   "ms": 1560
+   "ms": 1517
   },
   "slip and hit the bag in the same beat": {
    "file": "slip_and_hit_the_bag_in_the_same_beat.mp3",
@@ -22376,7 +22376,7 @@
   },
   "all out pressure": {
    "file": "all_out_pressure.mp3",
-   "ms": 1080
+   "ms": 1037
   },
   "every combination ends with the straight": {
    "file": "every_combination_ends_with_the_straight.mp3",
@@ -22420,7 +22420,7 @@
   },
   "every kick at full power": {
    "file": "every_kick_at_full_power.mp3",
-   "ms": 1920
+   "ms": 1877
   },
   "see the field": {
    "file": "see_the_field.mp3",
@@ -22432,7 +22432,7 @@
   },
   "eyes up, see everyone": {
    "file": "eyes_up_see_everyone__s.mp3",
-   "ms": 1488
+   "ms": 1457
   },
   "pull in and finish": {
    "file": "pull_in_and_finish.mp3",
@@ -22716,7 +22716,7 @@
   },
   "underground arena": {
    "file": "underground_arena.mp3",
-   "ms": 1440
+   "ms": 1407
   },
   "the karate prodigy": {
    "file": "the_karate_prodigy.mp3",
@@ -22828,7 +22828,7 @@
   },
   "bob and weave": {
    "file": "bob_and_weave.mp3",
-   "ms": 1200
+   "ms": 1157
   },
   "double bob and weave": {
    "file": "double_bob_and_weave.mp3",
@@ -22848,7 +22848,7 @@
   },
   "bob and weave, parry": {
    "file": "bob_and_weave_parry__s.mp3",
-   "ms": 2136
+   "ms": 2097
   },
   "step and jab": {
    "file": "step_and_jab.mp3",
@@ -23020,7 +23020,7 @@
   },
   "double machine gun kick": {
    "file": "double_machine_gun_kick.mp3",
-   "ms": 1728
+   "ms": 1687
   },
   "lead shuffle knee": {
    "file": "lead_shuffle_knee.mp3",
@@ -23096,7 +23096,7 @@
   },
   "angle exit": {
    "file": "angle_exit.mp3",
-   "ms": 1128
+   "ms": 1097
   },
   "double angle exit": {
    "file": "double_angle_exit.mp3",
@@ -23132,7 +23132,7 @@
   },
   "basic shoot entry": {
    "file": "basic_shoot_entry.mp3",
-   "ms": 1752
+   "ms": 1707
   },
   "double basic shoot entry": {
    "file": "double_basic_shoot_entry.mp3",
@@ -23140,7 +23140,7 @@
   },
   "overhand, basic shoot entry": {
    "file": "overhand_basic_shoot_entry__s.mp3",
-   "ms": 2448
+   "ms": 2419
   },
   "sprawl, basic shoot entry": {
    "file": "sprawl_basic_shoot_entry__s.mp3",
@@ -23200,7 +23200,7 @@
   },
   "angle exit, cage awareness": {
    "file": "angle_exit_cage_awareness__s.mp3",
-   "ms": 2376
+   "ms": 2331
   },
   "clinch walk, cage awareness": {
    "file": "clinch_walk_cage_awareness__s.mp3",
@@ -23216,7 +23216,7 @@
   },
   "angle exit, level change entry": {
    "file": "angle_exit_level_change_entry__s.mp3",
-   "ms": 2616
+   "ms": 2612
   },
   "clinch walk, level change entry": {
    "file": "clinch_walk_level_change_entry__s.mp3",
@@ -23472,7 +23472,7 @@
   },
   "back balance work": {
    "file": "back_balance_work.mp3",
-   "ms": 1128
+   "ms": 1087
   },
   "4 workouts": {
    "file": "4_workouts.mp3",
@@ -23496,7 +23496,7 @@
   },
   "eyes up, see the room": {
    "file": "eyes_up_see_the_room__s.mp3",
-   "ms": 1584
+   "ms": 1557
   },
   "mile": {
    "file": "mile.mp3",
@@ -23524,7 +23524,7 @@
   },
   "iron cross push ups": {
    "file": "iron_cross_push_ups.mp3",
-   "ms": 1776
+   "ms": 1747
   },
   "knuckle push ups": {
    "file": "knuckle_push_ups.mp3",
@@ -23544,11 +23544,11 @@
   },
   "uneven one arm push ups": {
    "file": "uneven_one_arm_push_ups.mp3",
-   "ms": 2184
+   "ms": 2157
   },
   "uneven push ups": {
    "file": "uneven_push_ups.mp3",
-   "ms": 1464
+   "ms": 1427
   },
   "alternating arm dead hangs": {
    "file": "alternating_arm_dead_hangs.mp3",
@@ -23556,7 +23556,7 @@
   },
   "archer over pull ups": {
    "file": "archer_over_pull_ups.mp3",
-   "ms": 1512
+   "ms": 1482
   },
   "close grip cable rows": {
    "file": "close_grip_cable_rows.mp3",
@@ -23660,7 +23660,7 @@
   },
   "elevated bench dip to tricep extension": {
    "file": "elevated_bench_dip_to_tricep_extension.mp3",
-   "ms": 2592
+   "ms": 2547
   },
   "explosive tricep extensions": {
    "file": "explosive_tricep_extensions.mp3",
@@ -23728,7 +23728,7 @@
   },
   "alternating kettlebell swing to squat": {
    "file": "alternating_kettlebell_swing_to_squat.mp3",
-   "ms": 2544
+   "ms": 2497
   },
   "barbell cross arm front squats": {
    "file": "barbell_cross_arm_front_squats.mp3",
@@ -23792,7 +23792,7 @@
   },
   "overhead squats": {
    "file": "overhead_squats.mp3",
-   "ms": 1392
+   "ms": 1357
   },
   "prison squats": {
    "file": "prison_squats.mp3",
@@ -23848,7 +23848,7 @@
   },
   "alternating kettlebell clean and press": {
    "file": "alternating_kettlebell_clean_and_press.mp3",
-   "ms": 2616
+   "ms": 2577
   },
   "barbell cleans": {
    "file": "barbell_cleans.mp3",
@@ -23896,7 +23896,7 @@
   },
   "around the world chin ups": {
    "file": "around_the_world_chin_ups.mp3",
-   "ms": 1992
+   "ms": 1947
   },
   "kettlebell alternating bent over rows": {
    "file": "kettlebell_alternating_bent_over_rows.mp3",
@@ -23976,19 +23976,19 @@
   },
   "isolated tricep rows": {
    "file": "isolated_tricep_rows.mp3",
-   "ms": 1848
+   "ms": 1807
   },
   "alternating arm level push ups": {
    "file": "alternating_arm_level_push_ups.mp3",
-   "ms": 2400
+   "ms": 2367
   },
   "alternating level change push ups": {
    "file": "alternating_level_change_push_ups.mp3",
-   "ms": 2832
+   "ms": 2787
   },
   "arm march push ups": {
    "file": "arm_march_push_ups.mp3",
-   "ms": 1680
+   "ms": 1647
   },
   "high push ups": {
    "file": "high_push_ups.mp3",
@@ -24084,11 +24084,11 @@
   },
   "alternating dumbbell punches to the sky": {
    "file": "alternating_dumbbell_punches_to_the_sky.mp3",
-   "ms": 2472
+   "ms": 2437
   },
   "alternating dumbbell punches to the sky complete": {
    "file": "alternating_dumbbell_punches_to_the_sky_complete.mp3",
-   "ms": 2496
+   "ms": 2448
   },
   "back to alternating dumbbell punches to the sky": {
    "file": "back_to_alternating_dumbbell_punches_to_the_sky.mp3",
@@ -24096,11 +24096,11 @@
   },
   "back to bulgarian jump lunges with high knee": {
    "file": "back_to_bulgarian_jump_lunges_with_high_knee.mp3",
-   "ms": 2376
+   "ms": 2337
   },
   "back to close grip lat pulldowns": {
    "file": "back_to_close_grip_lat_pulldowns.mp3",
-   "ms": 2856
+   "ms": 2808
   },
   "back to crossed leg crunches": {
    "file": "back_to_crossed_leg_crunches.mp3",
@@ -24108,11 +24108,11 @@
   },
   "back to lat pulldowns": {
    "file": "back_to_lat_pulldowns.mp3",
-   "ms": 1416
+   "ms": 1383
   },
   "back to single arm lat pulldowns": {
    "file": "back_to_single_arm_lat_pulldowns.mp3",
-   "ms": 2256
+   "ms": 2227
   },
   "back to squat to fake thai roundhouse": {
    "file": "back_to_squat_to_fake_thai_roundhouse.mp3",
@@ -24120,7 +24120,7 @@
   },
   "back to stienborn squat": {
    "file": "back_to_stienborn_squat.mp3",
-   "ms": 1704
+   "ms": 1657
   },
   "back to wide grip lat pulldowns": {
    "file": "back_to_wide_grip_lat_pulldowns.mp3",
@@ -24284,7 +24284,7 @@
   },
   "if you need more rest, pause before the next session": {
    "file": "if_you_need_more_rest_pause_before_the_next_session__s.mp3",
-   "ms": 3024
+   "ms": 2977
   },
   "ready, go": {
    "file": "ready_go__s.mp3",
@@ -24304,7 +24304,7 @@
   },
   "hands set up the kick": {
    "file": "hands_set_up_the_kick.mp3",
-   "ms": 1392
+   "ms": 1416
   },
   "same combination, as fast as you can": {
    "file": "same_combination_as_fast_as_you_can__s.mp3",
@@ -24316,7 +24316,7 @@
   },
   "breathe, reset, stay sharp": {
    "file": "breathe_reset_stay_sharp__s.mp3",
-   "ms": 2688
+   "ms": 2376
   },
   "jab, breathe, reset": {
    "file": "jab_breathe_reset__s.mp3",
@@ -24352,7 +24352,7 @@
   },
   "both hands, left arm, right arm, and keep cycling": {
    "file": "both_hands_left_arm_right_arm_and_keep_cycling__s.mp3",
-   "ms": 3672
+   "ms": 3627
   },
   "when your grip starts to open, park the bell between your feet": {
    "file": "when_your_grip_starts_to_open_park_the_bell_between_your_feet__s.mp3",
@@ -24380,7 +24380,7 @@
   },
   "alternating medicine ball pivot throws": {
    "file": "alternating_medicine_ball_pivot_throws.mp3",
-   "ms": 2592
+   "ms": 2547
   },
   "barbell bridge floor press": {
    "file": "barbell_bridge_floor_press.mp3",
@@ -24444,19 +24444,19 @@
   },
   "elevated inchworms": {
    "file": "elevated_inchworms.mp3",
-   "ms": 1584
+   "ms": 1547
   },
   "elevated mountain climbers": {
    "file": "elevated_mountain_climbers.mp3",
-   "ms": 1872
+   "ms": 1827
   },
   "elevated pike tuck ins": {
    "file": "elevated_pike_tuck_ins.mp3",
-   "ms": 1560
+   "ms": 1527
   },
   "elevated plank side tucks": {
    "file": "elevated_plank_side_tucks.mp3",
-   "ms": 2112
+   "ms": 2067
   },
   "elevated side plank": {
    "file": "elevated_side_plank.mp3",
@@ -24468,11 +24468,11 @@
   },
   "isolateral incline press machine": {
    "file": "isolateral_incline_press_machine.mp3",
-   "ms": 2472
+   "ms": 2427
   },
   "isolateral shoulder press machine": {
    "file": "isolateral_shoulder_press_machine.mp3",
-   "ms": 2544
+   "ms": 2517
   },
   "jack push ups": {
    "file": "jack_push_ups.mp3",
@@ -24508,7 +24508,7 @@
   },
   "mma wall climbs": {
    "file": "mma_wall_climbs.mp3",
-   "ms": 1872
+   "ms": 1827
   },
   "planche push ups": {
    "file": "planche_push_ups.mp3",
@@ -24644,13 +24644,2561 @@
   },
   "box jump push up burpees": {
    "file": "box_jump_push_up_burpees.mp3",
-   "ms": 1680
+   "ms": 1645
+  },
+  "set 1 of 2": {
+   "file": "set_1_of_2.mp3",
+   "ms": 1080
+  },
+  "set 2 of 2": {
+   "file": "set_2_of_2.mp3",
+   "ms": 1128
+  },
+  "set 1 of 3": {
+   "file": "set_1_of_3.mp3",
+   "ms": 1248
+  },
+  "set 2 of 3": {
+   "file": "set_2_of_3.mp3",
+   "ms": 1416
+  },
+  "set 3 of 3": {
+   "file": "set_3_of_3.mp3",
+   "ms": 1368
+  },
+  "set 1 of 4": {
+   "file": "set_1_of_4.mp3",
+   "ms": 1176
+  },
+  "set 2 of 4": {
+   "file": "set_2_of_4.mp3",
+   "ms": 1656
+  },
+  "set 3 of 4": {
+   "file": "set_3_of_4.mp3",
+   "ms": 1512
+  },
+  "set 4 of 4": {
+   "file": "set_4_of_4.mp3",
+   "ms": 1464
+  },
+  "set 1 of 5": {
+   "file": "set_1_of_5.mp3",
+   "ms": 1056
+  },
+  "set 2 of 5": {
+   "file": "set_2_of_5.mp3",
+   "ms": 1584
+  },
+  "set 3 of 5": {
+   "file": "set_3_of_5.mp3",
+   "ms": 1536
+  },
+  "set 4 of 5": {
+   "file": "set_4_of_5.mp3",
+   "ms": 1416
+  },
+  "set 5 of 5": {
+   "file": "set_5_of_5.mp3",
+   "ms": 1488
+  },
+  "set 1 of 6": {
+   "file": "set_1_of_6.mp3",
+   "ms": 1536
+  },
+  "set 2 of 6": {
+   "file": "set_2_of_6.mp3",
+   "ms": 1608
+  },
+  "set 3 of 6": {
+   "file": "set_3_of_6.mp3",
+   "ms": 1512
+  },
+  "set 4 of 6": {
+   "file": "set_4_of_6.mp3",
+   "ms": 1320
+  },
+  "set 5 of 6": {
+   "file": "set_5_of_6.mp3",
+   "ms": 1656
+  },
+  "set 6 of 6": {
+   "file": "set_6_of_6.mp3",
+   "ms": 1584
+  },
+  "5 reps, on my count": {
+   "file": "5_reps_on_my_count__s.mp3",
+   "ms": 1992
+  },
+  "6 reps, on my count": {
+   "file": "6_reps_on_my_count__s.mp3",
+   "ms": 1752
+  },
+  "7 reps, on my count": {
+   "file": "7_reps_on_my_count__s.mp3",
+   "ms": 1848
+  },
+  "8 reps, on my count": {
+   "file": "8_reps_on_my_count__s.mp3",
+   "ms": 1608
+  },
+  "9 reps, on my count": {
+   "file": "9_reps_on_my_count__s.mp3",
+   "ms": 1800
+  },
+  "10 reps, on my count": {
+   "file": "10_reps_on_my_count__s.mp3",
+   "ms": 1776
+  },
+  "11 reps, on my count": {
+   "file": "11_reps_on_my_count__s.mp3",
+   "ms": 2424
+  },
+  "12 reps, on my count": {
+   "file": "12_reps_on_my_count__s.mp3",
+   "ms": 1896
+  },
+  "13 reps, on my count": {
+   "file": "13_reps_on_my_count__s.mp3",
+   "ms": 2016
+  },
+  "14 reps, on my count": {
+   "file": "14_reps_on_my_count__s.mp3",
+   "ms": 2784
+  },
+  "15 reps, on my count": {
+   "file": "15_reps_on_my_count__s.mp3",
+   "ms": 2184
+  },
+  "16 reps, on my count": {
+   "file": "16_reps_on_my_count__s.mp3",
+   "ms": 1824
+  },
+  "17 reps, on my count": {
+   "file": "17_reps_on_my_count__s.mp3",
+   "ms": 2184
+  },
+  "18 reps, on my count": {
+   "file": "18_reps_on_my_count__s.mp3",
+   "ms": 2040
+  },
+  "19 reps, on my count": {
+   "file": "19_reps_on_my_count__s.mp3",
+   "ms": 2112
+  },
+  "20 reps, on my count": {
+   "file": "20_reps_on_my_count__s.mp3",
+   "ms": 1968
+  },
+  "21 reps, on my count": {
+   "file": "21_reps_on_my_count__s.mp3",
+   "ms": 1872
+  },
+  "22 reps, on my count": {
+   "file": "22_reps_on_my_count__s.mp3",
+   "ms": 2112
+  },
+  "23 reps, on my count": {
+   "file": "23_reps_on_my_count__s.mp3",
+   "ms": 2136
+  },
+  "24 reps, on my count": {
+   "file": "24_reps_on_my_count__s.mp3",
+   "ms": 1992
+  },
+  "25 reps, on my count": {
+   "file": "25_reps_on_my_count__s.mp3",
+   "ms": 2040
+  },
+  "26 reps, on my count": {
+   "file": "26_reps_on_my_count__s.mp3",
+   "ms": 2184
+  },
+  "27 reps, on my count": {
+   "file": "27_reps_on_my_count__s.mp3",
+   "ms": 2400
+  },
+  "28 reps, on my count": {
+   "file": "28_reps_on_my_count__s.mp3",
+   "ms": 2136
+  },
+  "29 reps, on my count": {
+   "file": "29_reps_on_my_count__s.mp3",
+   "ms": 2184
+  },
+  "30 reps, on my count": {
+   "file": "30_reps_on_my_count__s.mp3",
+   "ms": 1800
+  },
+  "40 reps, on my count": {
+   "file": "40_reps_on_my_count__s.mp3",
+   "ms": 2160
+  },
+  "50 reps, on my count": {
+   "file": "50_reps_on_my_count__s.mp3",
+   "ms": 1800
+  },
+  "60 seconds.": {
+   "file": "60_seconds__end.mp3",
+   "ms": 1440
+  },
+  "65 seconds.": {
+   "file": "65_seconds__end.mp3",
+   "ms": 1632
+  },
+  "70 seconds.": {
+   "file": "70_seconds__end.mp3",
+   "ms": 1464
+  },
+  "75 seconds.": {
+   "file": "75_seconds__end.mp3",
+   "ms": 1728
+  },
+  "80 seconds.": {
+   "file": "80_seconds__end.mp3",
+   "ms": 1128
+  },
+  "85 seconds.": {
+   "file": "85_seconds__end.mp3",
+   "ms": 1368
+  },
+  "90 seconds.": {
+   "file": "90_seconds__end.mp3",
+   "ms": 1224
+  },
+  "95 seconds.": {
+   "file": "95_seconds__end.mp3",
+   "ms": 1464
+  },
+  "100 seconds.": {
+   "file": "100_seconds__end.mp3",
+   "ms": 1512
+  },
+  "105 seconds.": {
+   "file": "105_seconds__end.mp3",
+   "ms": 1704
+  },
+  "110 seconds.": {
+   "file": "110_seconds__end.mp3",
+   "ms": 2016
+  },
+  "115 seconds.": {
+   "file": "115_seconds__end.mp3",
+   "ms": 1944
+  },
+  "round 1 of 2": {
+   "file": "round_1_of_2.mp3",
+   "ms": 1632
+  },
+  "round 2 of 2": {
+   "file": "round_2_of_2.mp3",
+   "ms": 1176
+  },
+  "round 1 of 3": {
+   "file": "round_1_of_3.mp3",
+   "ms": 1536
+  },
+  "round 2 of 3": {
+   "file": "round_2_of_3.mp3",
+   "ms": 1512
+  },
+  "round 3 of 3": {
+   "file": "round_3_of_3.mp3",
+   "ms": 1656
+  },
+  "round 1 of 4": {
+   "file": "round_1_of_4.mp3",
+   "ms": 1344
+  },
+  "round 2 of 4": {
+   "file": "round_2_of_4.mp3",
+   "ms": 1536
+  },
+  "round 3 of 4": {
+   "file": "round_3_of_4.mp3",
+   "ms": 1536
+  },
+  "round 4 of 4": {
+   "file": "round_4_of_4.mp3",
+   "ms": 1536
+  },
+  "round 1 of 5": {
+   "file": "round_1_of_5.mp3",
+   "ms": 1704
+  },
+  "round 2 of 5": {
+   "file": "round_2_of_5.mp3",
+   "ms": 1440
+  },
+  "round 4 of 5": {
+   "file": "round_4_of_5.mp3",
+   "ms": 1536
+  },
+  "round 5 of 5": {
+   "file": "round_5_of_5.mp3",
+   "ms": 1560
+  },
+  "easy roadwork, bike, jog, or walk": {
+   "file": "easy_roadwork_bike_jog_or_walk__s.mp3",
+   "ms": 3216
+  },
+  "defense first, return fire": {
+   "file": "defense_first_return_fire__s.mp3",
+   "ms": 2437
+  },
+  "boxing conditioning": {
+   "file": "boxing_conditioning.mp3",
+   "ms": 1347
+  },
+  "kickboxing or muay thai conditioning": {
+   "file": "kickboxing_or_muay_thai_conditioning.mp3",
+   "ms": 2637
+  },
+  "mma conditioning": {
+   "file": "mma_conditioning.mp3",
+   "ms": 1317
+  },
+  "up next, push up variation": {
+   "file": "up_next_push_up_variation__s.mp3",
+   "ms": 2109
+  },
+  "up next, shadowbox rounds": {
+   "file": "up_next_shadowbox_rounds__s.mp3",
+   "ms": 1997
+  },
+  "up next, shadowboxing with light dumbbells": {
+   "file": "up_next_shadowboxing_with_light_dumbbells__s.mp3",
+   "ms": 3199
+  },
+  "up next, speed bag work": {
+   "file": "up_next_speed_bag_work__s.mp3",
+   "ms": 1957
+  },
+  "up next, short combo + burpee": {
+   "file": "up_next_short_combo_burpee__s.mp3",
+   "ms": 2787
+  },
+  "up next, speed straights": {
+   "file": "up_next_speed_straights__s.mp3",
+   "ms": 1827
+  },
+  "up next, sprints": {
+   "file": "up_next_sprints__s.mp3",
+   "ms": 1749
+  },
+  "up next, russian twist": {
+   "file": "up_next_russian_twist__s.mp3",
+   "ms": 2049
+  },
+  "up next, burpee to shadowbox combo": {
+   "file": "up_next_burpee_to_shadowbox_combo__s.mp3",
+   "ms": 3039
+  },
+  "up next, speed combos": {
+   "file": "up_next_speed_combos__s.mp3",
+   "ms": 2159
+  },
+  "up next, jumping bulgarian lunge": {
+   "file": "up_next_jumping_bulgarian_lunge__s.mp3",
+   "ms": 2735
+  },
+  "up next, bodyweight dips": {
+   "file": "up_next_bodyweight_dips__s.mp3",
+   "ms": 1509
+  },
+  "up next, body saw planks": {
+   "file": "up_next_body_saw_planks__s.mp3",
+   "ms": 2359
+  },
+  "up next, shadowbox + burpee": {
+   "file": "up_next_shadowbox_burpee__s.mp3",
+   "ms": 2689
+  },
+  "up next, focus mitt flurries": {
+   "file": "up_next_focus_mitt_flurries__s.mp3",
+   "ms": 2309
+  },
+  "up next, jump rope double unders": {
+   "file": "up_next_jump_rope_double_unders__s.mp3",
+   "ms": 2589
+  },
+  "up next, shadowbox, hands only": {
+   "file": "up_next_shadowbox_hands_only__s.mp3",
+   "ms": 2889
+  },
+  "up next, agility ladder drills": {
+   "file": "up_next_agility_ladder_drills__s.mp3",
+   "ms": 2719
+  },
+  "up next, rope ducking": {
+   "file": "up_next_rope_ducking__s.mp3",
+   "ms": 1809
+  },
+  "up next, skater jumps": {
+   "file": "up_next_skater_jumps__s.mp3",
+   "ms": 1809
+  },
+  "up next, t drill sprints": {
+   "file": "up_next_t_drill_sprints__s.mp3",
+   "ms": 2059
+  },
+  "up next, sandbag bear hug carries": {
+   "file": "up_next_sandbag_bear_hug_carries__s.mp3",
+   "ms": 3249
+  },
+  "up next, round based bag work": {
+   "file": "up_next_round_based_bag_work__s.mp3",
+   "ms": 2779
+  },
+  "up next, hang clean": {
+   "file": "up_next_hang_clean__s.mp3",
+   "ms": 1999
+  },
+  "up next, farmer's carries": {
+   "file": "up_next_farmer_s_carries__s.mp3",
+   "ms": 1909
+  },
+  "up next, cable woodchoppers": {
+   "file": "up_next_cable_woodchoppers__s.mp3",
+   "ms": 2329
+  },
+  "up next, trap bar deadlift": {
+   "file": "up_next_trap_bar_deadlift__s.mp3",
+   "ms": 2692
+  },
+  "up next, resistance band roundhouse kicks": {
+   "file": "up_next_resistance_band_roundhouse_kicks__s.mp3",
+   "ms": 3309
+  },
+  "up next, heavy bag kick burnouts": {
+   "file": "up_next_heavy_bag_kick_burnouts__s.mp3",
+   "ms": 2189
+  },
+  "up next, speed kicks": {
+   "file": "up_next_speed_kicks__s.mp3",
+   "ms": 2099
+  },
+  "up next, shadowbox, kicks only": {
+   "file": "up_next_shadowbox_kicks_only__s.mp3",
+   "ms": 2959
+  },
+  "up next, shadowbox, elbows only": {
+   "file": "up_next_shadowbox_elbows_only__s.mp3",
+   "ms": 2849
+  },
+  "up next, medicine ball rotational throw": {
+   "file": "up_next_medicine_ball_rotational_throw__s.mp3",
+   "ms": 3309
+  },
+  "up next, shadowbox, knees only": {
+   "file": "up_next_shadowbox_knees_only__s.mp3",
+   "ms": 3184
+  },
+  "up next, weighted kicks": {
+   "file": "up_next_weighted_kicks__s.mp3",
+   "ms": 1889
+  },
+  "up next, shadowbox + sprawl": {
+   "file": "up_next_shadowbox_sprawl__s.mp3",
+   "ms": 2267
+  },
+  "up next, dummy slams": {
+   "file": "up_next_dummy_slams__s.mp3",
+   "ms": 2079
+  },
+  "up next, dummy carries": {
+   "file": "up_next_dummy_carries__s.mp3",
+   "ms": 1929
+  },
+  "up next, zercher carries": {
+   "file": "up_next_zercher_carries__s.mp3",
+   "ms": 2149
+  },
+  "up next, bag takedown drills": {
+   "file": "up_next_bag_takedown_drills__s.mp3",
+   "ms": 1809
+  },
+  "up next, airdyne or assault bike tabata": {
+   "file": "up_next_airdyne_or_assault_bike_tabata__s.mp3",
+   "ms": 3299
+  },
+  "up next, medicine ball rotational throw against wall": {
+   "file": "up_next_medicine_ball_rotational_throw_against_wall__s.mp3",
+   "ms": 3589
+  },
+  "up next, pallof press": {
+   "file": "up_next_pallof_press__s.mp3",
+   "ms": 2149
+  },
+  "up next, dead hangs": {
+   "file": "up_next_dead_hangs__s.mp3",
+   "ms": 1889
+  },
+  "up next, plate pinches": {
+   "file": "up_next_plate_pinches__s.mp3",
+   "ms": 2049
+  },
+  "up next, partner neck ties": {
+   "file": "up_next_partner_neck_ties__s.mp3",
+   "ms": 2374
+  },
+  "up next, mirror drill": {
+   "file": "up_next_mirror_drill__s.mp3",
+   "ms": 1699
+  },
+  "up next, pivot & circle drills": {
+   "file": "up_next_pivot_circle_drills__s.mp3",
+   "ms": 2739
+  },
+  "up next, reactive lateral shuffle to sprint": {
+   "file": "up_next_reactive_lateral_shuffle_to_sprint__s.mp3",
+   "ms": 3579
+  },
+  "up next, lateral bound to stick": {
+   "file": "up_next_lateral_bound_to_stick__s.mp3",
+   "ms": 2579
+  },
+  "up next, plyo push up to box": {
+   "file": "up_next_plyo_push_up_to_box__s.mp3",
+   "ms": 2237
+  },
+  "up next, cable machine teep or push kicks": {
+   "file": "up_next_cable_machine_teep_or_push_kicks__s.mp3",
+   "ms": 3537
+  },
+  "one bag or shadow, pivot to face the next opponent": {
+   "file": "one_bag_or_shadow_pivot_to_face_the_next_opponent__s.mp3",
+   "ms": 3087
+  },
+  "up next, multiple opponents": {
+   "file": "up_next_multiple_opponents__s.mp3",
+   "ms": 2279
+  },
+  "shadowbox flow round": {
+   "file": "shadowbox_flow_round.mp3",
+   "ms": 1667
+  },
+  "mobility flow": {
+   "file": "mobility_flow.mp3",
+   "ms": 1117
+  },
+  "targets, not amrap": {
+   "file": "targets_not_amrap__s.mp3",
+   "ms": 1652
+  },
+  "next, neck activation": {
+   "file": "next_neck_activation__s.mp3",
+   "ms": 1767
+  },
+  "next, y w t shoulder sequence": {
+   "file": "next_y_w_t_shoulder_sequence__s.mp3",
+   "ms": 2927
+  },
+  "next, front plank": {
+   "file": "next_front_plank__s.mp3",
+   "ms": 1417
+  },
+  "next, hip and ankle mobility": {
+   "file": "next_hip_and_ankle_mobility__s.mp3",
+   "ms": 2087
+  },
+  "next, pull up or band assisted pull up": {
+   "file": "next_pull_up_or_band_assisted_pull_up__s.mp3",
+   "ms": 2277
+  },
+  "next, inverted row": {
+   "file": "next_inverted_row__s.mp3",
+   "ms": 1837
+  },
+  "next, typewriter push up progression": {
+   "file": "next_typewriter_push_up_progression__s.mp3",
+   "ms": 2487
+  },
+  "next, heel elevated goblet squat": {
+   "file": "next_heel_elevated_goblet_squat__s.mp3",
+   "ms": 2383
+  },
+  "next, reverse lunge": {
+   "file": "next_reverse_lunge__s.mp3",
+   "ms": 1907
+  },
+  "next, kettlebell swing progression": {
+   "file": "next_kettlebell_swing_progression__s.mp3",
+   "ms": 2497
+  },
+  "next, farmer hold or towel grip hold": {
+   "file": "next_farmer_hold_or_towel_grip_hold__s.mp3",
+   "ms": 3277
+  },
+  "next, dead bug core drill": {
+   "file": "next_dead_bug_core_drill__s.mp3",
+   "ms": 2397
+  },
+  "next, stability plank": {
+   "file": "next_stability_plank__s.mp3",
+   "ms": 1897
+  },
+  "next, medicine ball chest throw": {
+   "file": "next_medicine_ball_chest_throw__s.mp3",
+   "ms": 2357
+  },
+  "next, sumo deadlift or kettlebell deadlift": {
+   "file": "next_sumo_deadlift_or_kettlebell_deadlift__s.mp3",
+   "ms": 3407
+  },
+  "next, pallof press": {
+   "file": "next_pallof_press__s.mp3",
+   "ms": 1817
+  },
+  "next, loaded carry": {
+   "file": "next_loaded_carry__s.mp3",
+   "ms": 1617
+  },
+  "next, neck isometric series": {
+   "file": "next_neck_isometric_series__s.mp3",
+   "ms": 2627
+  },
+  "next, easy roadwork, bike, jog, or walk": {
+   "file": "next_easy_roadwork_bike_jog_or_walk__s.mp3",
+   "ms": 3537
+  },
+  "next, jump rope": {
+   "file": "next_jump_rope__s.mp3",
+   "ms": 1157
+  },
+  "next, pull up or row variation": {
+   "file": "next_pull_up_or_row_variation__s.mp3",
+   "ms": 2357
+  },
+  "next, core circuit": {
+   "file": "next_core_circuit__s.mp3",
+   "ms": 1837
+  },
+  "next, neck mobility and isometrics": {
+   "file": "next_neck_mobility_and_isometrics__s.mp3",
+   "ms": 2907
+  },
+  "next, shoulder stability": {
+   "file": "next_shoulder_stability__s.mp3",
+   "ms": 1967
+  },
+  "next, rotational core work": {
+   "file": "next_rotational_core_work__s.mp3",
+   "ms": 2317
+  },
+  "next, light roadwork": {
+   "file": "next_light_roadwork__s.mp3",
+   "ms": 1969
+  },
+  "next, mobility sequence": {
+   "file": "next_mobility_sequence__s.mp3",
+   "ms": 2117
+  },
+  "next, military press": {
+   "file": "next_military_press__s.mp3",
+   "ms": 1947
+  },
+  "next, shrug variation": {
+   "file": "next_shrug_variation__s.mp3",
+   "ms": 1907
+  },
+  "next, pull up or pulldown": {
+   "file": "next_pull_up_or_pulldown__s.mp3",
+   "ms": 2197
+  },
+  "next, bent over row": {
+   "file": "next_bent_over_row__s.mp3",
+   "ms": 1847
+  },
+  "next, goblet or front squat": {
+   "file": "next_goblet_or_front_squat__s.mp3",
+   "ms": 2227
+  },
+  "next, high repetition bodyweight finisher": {
+   "file": "next_high_repetition_bodyweight_finisher__s.mp3",
+   "ms": 2581
+  },
+  "next, ladder or line drills": {
+   "file": "next_ladder_or_line_drills__s.mp3",
+   "ms": 2367
+  },
+  "next, cone direction changes": {
+   "file": "next_cone_direction_changes__s.mp3",
+   "ms": 2437
+  },
+  "next, short sprint intervals": {
+   "file": "next_short_sprint_intervals__s.mp3",
+   "ms": 2587
+  },
+  "next, low volume jump training": {
+   "file": "next_low_volume_jump_training__s.mp3",
+   "ms": 2567
+  },
+  "next, medicine ball rotational throw": {
+   "file": "next_medicine_ball_rotational_throw__s.mp3",
+   "ms": 2817
+  },
+  "next, archer pull up progression": {
+   "file": "next_archer_pull_up_progression__s.mp3",
+   "ms": 2169
+  },
+  "next, loaded carries": {
+   "file": "next_loaded_carries__s.mp3",
+   "ms": 1807
+  },
+  "next, neck isometrics": {
+   "file": "next_neck_isometrics__s.mp3",
+   "ms": 2132
+  },
+  "next, short conditioning intervals": {
+   "file": "next_short_conditioning_intervals__s.mp3",
+   "ms": 2417
+  },
+  "next, walk, light jog, or easy bike": {
+   "file": "next_walk_light_jog_or_easy_bike__s.mp3",
+   "ms": 3202
+  },
+  "next, light jump rope": {
+   "file": "next_light_jump_rope__s.mp3",
+   "ms": 1697
+  },
+  "next, mobility": {
+   "file": "next_mobility__s.mp3",
+   "ms": 1357
+  },
+  "next, light core activation": {
+   "file": "next_light_core_activation__s.mp3",
+   "ms": 2317
+  },
+  "next, breathing drills": {
+   "file": "next_breathing_drills__s.mp3",
+   "ms": 1897
+  },
+  "next, short low volume power activation": {
+   "file": "next_short_low_volume_power_activation__s.mp3",
+   "ms": 3007
+  },
+  "next, inverted or band rows": {
+   "file": "next_inverted_or_band_rows__s.mp3",
+   "ms": 2717
+  },
+  "next, plank to target": {
+   "file": "next_plank_to_target__s.mp3",
+   "ms": 1912
+  },
+  "next, cooldown breathing": {
+   "file": "next_cooldown_breathing__s.mp3",
+   "ms": 1947
+  },
+  "next, breathing cooldown": {
+   "file": "next_breathing_cooldown__s.mp3",
+   "ms": 1847
+  },
+  "next, wall sit to target": {
+   "file": "next_wall_sit_to_target__s.mp3",
+   "ms": 2027
+  },
+  "next, squat hold to target": {
+   "file": "next_squat_hold_to_target__s.mp3",
+   "ms": 2117
+  },
+  "next, slow lowering rows": {
+   "file": "next_slow_lowering_rows__s.mp3",
+   "ms": 2297
+  },
+  "next, plank": {
+   "file": "next_plank__s.mp3",
+   "ms": 1389
+  },
+  "next, wall sit": {
+   "file": "next_wall_sit__s.mp3",
+   "ms": 1597
+  },
+  "next, horse stance hold to target": {
+   "file": "next_horse_stance_hold_to_target__s.mp3",
+   "ms": 2897
+  },
+  "next, mixed tempo rows": {
+   "file": "next_mixed_tempo_rows__s.mp3",
+   "ms": 2396
+  },
+  "next, squat hold": {
+   "file": "next_squat_hold__s.mp3",
+   "ms": 1837
+  },
+  "next, horse stance": {
+   "file": "next_horse_stance__s.mp3",
+   "ms": 1747
+  },
+  "next, full mobility flow": {
+   "file": "next_full_mobility_flow__s.mp3",
+   "ms": 2147
+  },
+  "next, short easy plank": {
+   "file": "next_short_easy_plank__s.mp3",
+   "ms": 2327
+  },
+  "next, deep breathing or down regulation": {
+   "file": "next_deep_breathing_or_down_regulation__s.mp3",
+   "ms": 3067
+  },
+  "next, gentle stretch": {
+   "file": "next_gentle_stretch__s.mp3",
+   "ms": 1777
+  },
+  "next, hollow body hold + plank": {
+   "file": "next_hollow_body_hold_plank__s.mp3",
+   "ms": 3237
+  },
+  "next, line hops": {
+   "file": "next_line_hops__s.mp3",
+   "ms": 1307
+  },
+  "next, squat jumps": {
+   "file": "next_squat_jumps__s.mp3",
+   "ms": 1797
+  },
+  "next, shadowbox flow round": {
+   "file": "next_shadowbox_flow_round__s.mp3",
+   "ms": 2507
+  },
+  "next, broad jumps": {
+   "file": "next_broad_jumps__s.mp3",
+   "ms": 1767
+  },
+  "next, sprint intervals": {
+   "file": "next_sprint_intervals__s.mp3",
+   "ms": 1988
+  },
+  "next, cooldown shoulder mobility": {
+   "file": "next_cooldown_shoulder_mobility__s.mp3",
+   "ms": 2237
+  },
+  "next, med ball chest pass": {
+   "file": "next_med_ball_chest_pass__s.mp3",
+   "ms": 2637
+  },
+  "next, med ball rotational throw": {
+   "file": "next_med_ball_rotational_throw__s.mp3",
+   "ms": 2869
+  },
+  "next, med ball scoop or overhead slam": {
+   "file": "next_med_ball_scoop_or_overhead_slam__s.mp3",
+   "ms": 3507
+  },
+  "next, low box or tuck jumps": {
+   "file": "next_low_box_or_tuck_jumps__s.mp3",
+   "ms": 2977
+  },
+  "next, shadowbox rounds between sprints": {
+   "file": "next_shadowbox_rounds_between_sprints__s.mp3",
+   "ms": 3297
+  },
+  "next, light aerobic jog block": {
+   "file": "next_light_aerobic_jog_block__s.mp3",
+   "ms": 2407
+  },
+  "next, core finisher": {
+   "file": "next_core_finisher__s.mp3",
+   "ms": 1939
+  },
+  "next, heavy ish squat or step up": {
+   "file": "next_heavy_ish_squat_or_step_up__s.mp3",
+   "ms": 2477
+  },
+  "next, hip hinge to target": {
+   "file": "next_hip_hinge_to_target__s.mp3",
+   "ms": 2037
+  },
+  "next, easy full body movement flow": {
+   "file": "next_easy_full_body_movement_flow__s.mp3",
+   "ms": 3257
+  },
+  "next, shoulder + rotator cuff care": {
+   "file": "next_shoulder_rotator_cuff_care__s.mp3",
+   "ms": 2999
+  },
+  "next, wrist or forearm mobility": {
+   "file": "next_wrist_or_forearm_mobility__s.mp3",
+   "ms": 2397
+  },
+  "next, hip or ankle mobility": {
+   "file": "next_hip_or_ankle_mobility__s.mp3",
+   "ms": 2557
+  },
+  "next, down regulation breathing + stretch": {
+   "file": "next_down_regulation_breathing_stretch__s.mp3",
+   "ms": 3297
+  },
+  "next, hollow body hold": {
+   "file": "next_hollow_body_hold__s.mp3",
+   "ms": 2037
+  },
+  "next, medicine ball slams or bodyweight throws": {
+   "file": "next_medicine_ball_slams_or_bodyweight_throws__s.mp3",
+   "ms": 3247
+  },
+  "next, medicine ball chest or rotational throws": {
+   "file": "next_medicine_ball_chest_or_rotational_throws__s.mp3",
+   "ms": 3477
+  },
+  "next, explosive push up variations": {
+   "file": "next_explosive_push_up_variations__s.mp3",
+   "ms": 2927
+  },
+  "next, hip drive work": {
+   "file": "next_hip_drive_work__s.mp3",
+   "ms": 1597
+  },
+  "next, core anti rotation": {
+   "file": "next_core_anti_rotation__s.mp3",
+   "ms": 1987
+  },
+  "next, wrist and forearm strengthening": {
+   "file": "next_wrist_and_forearm_strengthening__s.mp3",
+   "ms": 2527
+  },
+  "next, deep squat & horse stance holds": {
+   "file": "next_deep_squat_horse_stance_holds__s.mp3",
+   "ms": 3157
+  },
+  "next, single leg balance and control": {
+   "file": "next_single_leg_balance_and_control__s.mp3",
+   "ms": 3097
+  },
+  "next, hip mobility flow": {
+   "file": "next_hip_mobility_flow__s.mp3",
+   "ms": 2077
+  },
+  "next, isometric wall sits": {
+   "file": "next_isometric_wall_sits__s.mp3",
+   "ms": 2367
+  },
+  "next, core rotation": {
+   "file": "next_core_rotation__s.mp3",
+   "ms": 1947
+  },
+  "next, dead hangs and towel hangs": {
+   "file": "next_dead_hangs_and_towel_hangs__s.mp3",
+   "ms": 2347
+  },
+  "next, plate pinches or grip trainer crushes": {
+   "file": "next_plate_pinches_or_grip_trainer_crushes__s.mp3",
+   "ms": 3604
+  },
+  "next, farmer holds or suitcase carries": {
+   "file": "next_farmer_holds_or_suitcase_carries__s.mp3",
+   "ms": 3067
+  },
+  "next, forearm and hand mobility": {
+   "file": "next_forearm_and_hand_mobility__s.mp3",
+   "ms": 2567
+  },
+  "next, rotational core and neck strengthening": {
+   "file": "next_rotational_core_and_neck_strengthening__s.mp3",
+   "ms": 3107
+  },
+  "next, mobility flow": {
+   "file": "next_mobility_flow__s.mp3",
+   "ms": 2037
+  },
+  "next, squat pattern to a target": {
+   "file": "next_squat_pattern_to_a_target__s.mp3",
+   "ms": 2187
+  },
+  "next, deadlift or hip hinge to target": {
+   "file": "next_deadlift_or_hip_hinge_to_target__s.mp3",
+   "ms": 2587
+  },
+  "next, overhead or floor press": {
+   "file": "next_overhead_or_floor_press__s.mp3",
+   "ms": 2717
+  },
+  "next, dips": {
+   "file": "next_dips__s.mp3",
+   "ms": 1197
+  },
+  "next, core circuit under load": {
+   "file": "next_core_circuit_under_load__s.mp3",
+   "ms": 2447
+  },
+  "next, hardest pull progression to target": {
+   "file": "next_hardest_pull_progression_to_target__s.mp3",
+   "ms": 2677
+  },
+  "next, hardest push progression to target": {
+   "file": "next_hardest_push_progression_to_target__s.mp3",
+   "ms": 2367
+  },
+  "next, explosive broad jumps": {
+   "file": "next_explosive_broad_jumps__s.mp3",
+   "ms": 2467
+  },
+  "next, heavy carries": {
+   "file": "next_heavy_carries__s.mp3",
+   "ms": 1777
+  },
+  "next, core peak circuit": {
+   "file": "next_core_peak_circuit__s.mp3",
+   "ms": 1937
+  },
+  "next, capped conditioning finisher": {
+   "file": "next_capped_conditioning_finisher__s.mp3",
+   "ms": 2457
+  },
+  "up next, row": {
+   "file": "up_next_row__s.mp3",
+   "ms": 1459
+  },
+  "switch, dips": {
+   "file": "switch_dips__s.mp3",
+   "ms": 1397
+  },
+  "up next, dips": {
+   "file": "up_next_dips__s.mp3",
+   "ms": 1529
+  },
+  "next, inchworms": {
+   "file": "next_inchworms__s.mp3",
+   "ms": 1647
+  },
+  "switch, inchworms": {
+   "file": "switch_inchworms__s.mp3",
+   "ms": 1616
+  },
+  "up next, inchworms": {
+   "file": "up_next_inchworms__s.mp3",
+   "ms": 1869
+  },
+  "next, skater hops": {
+   "file": "next_skater_hops__s.mp3",
+   "ms": 1877
+  },
+  "switch, skater hops": {
+   "file": "switch_skater_hops__s.mp3",
+   "ms": 2175
+  },
+  "up next, skater hops": {
+   "file": "up_next_skater_hops__s.mp3",
+   "ms": 2109
+  },
+  "switch, tuck jumps": {
+   "file": "switch_tuck_jumps__s.mp3",
+   "ms": 1657
+  },
+  "up next, tuck jumps": {
+   "file": "up_next_tuck_jumps__s.mp3",
+   "ms": 1554
+  },
+  "next, hollow hold": {
+   "file": "next_hollow_hold__s.mp3",
+   "ms": 1777
+  },
+  "switch, hollow hold": {
+   "file": "switch_hollow_hold__s.mp3",
+   "ms": 1687
+  },
+  "up next, hollow hold": {
+   "file": "up_next_hollow_hold__s.mp3",
+   "ms": 1919
+  },
+  "up next, plank x arm shuffles": {
+   "file": "up_next_plank_x_arm_shuffles__s.mp3",
+   "ms": 2379
+  },
+  "up next, step up x knee": {
+   "file": "up_next_step_up_x_knee__s.mp3",
+   "ms": 2259
+  },
+  "up next, check x roundhouse drill": {
+   "file": "up_next_check_x_roundhouse_drill__s.mp3",
+   "ms": 2459
+  },
+  "squat hold": {
+   "file": "squat_hold.mp3",
+   "ms": 957
+  },
+  "next, loaded or hard push": {
+   "file": "next_loaded_or_hard_push__s.mp3",
+   "ms": 2157
+  },
+  "up next, plyometric push up to punch": {
+   "file": "up_next_plyometric_push_up_to_punch__s.mp3",
+   "ms": 2579
+  },
+  "up next, heavy bag power punch intervals": {
+   "file": "up_next_heavy_bag_power_punch_intervals__s.mp3",
+   "ms": 2849
+  },
+  "next, rows": {
+   "file": "next_rows__s.mp3",
+   "ms": 1357
+  },
+  "next, pogo hops + ankle hops": {
+   "file": "next_pogo_hops_ankle_hops__s.mp3",
+   "ms": 2237
+  },
+  "next, split squat or lunge strength": {
+   "file": "next_split_squat_or_lunge_strength__s.mp3",
+   "ms": 2707
+  },
+  "next, tuck jumps": {
+   "file": "next_tuck_jumps__s.mp3",
+   "ms": 1679
+  },
+  "next, plank jacks": {
+   "file": "next_plank_jacks__s.mp3",
+   "ms": 2048
+  },
+  "switch, plank jacks": {
+   "file": "switch_plank_jacks__s.mp3",
+   "ms": 1787
+  },
+  "up next, plank jacks": {
+   "file": "up_next_plank_jacks__s.mp3",
+   "ms": 1889
+  },
+  "shadowbox sprint": {
+   "file": "shadowbox_sprint.mp3",
+   "ms": 1607
+  },
+  "next, shadowbox sprint": {
+   "file": "next_shadowbox_sprint__s.mp3",
+   "ms": 2062
+  },
+  "switch, shadowbox sprint": {
+   "file": "switch_shadowbox_sprint__s.mp3",
+   "ms": 2417
+  },
+  "up next, shadowbox sprint": {
+   "file": "up_next_shadowbox_sprint__s.mp3",
+   "ms": 2249
+  },
+  "squat to front kick": {
+   "file": "squat_to_front_kick.mp3",
+   "ms": 1207
+  },
+  "switch, squat to front kick": {
+   "file": "switch_squat_to_front_kick__s.mp3",
+   "ms": 2387
+  },
+  "up next, squat to front kick": {
+   "file": "up_next_squat_to_front_kick__s.mp3",
+   "ms": 2044
+  },
+  "switch, sprawl to jab cross": {
+   "file": "switch_sprawl_to_jab_cross__s.mp3",
+   "ms": 3257
+  },
+  "up next, sprawl to jab cross": {
+   "file": "up_next_sprawl_to_jab_cross__s.mp3",
+   "ms": 2099
+  },
+  "next, elbow strikes": {
+   "file": "next_elbow_strikes__s.mp3",
+   "ms": 1587
+  },
+  "switch, elbow strikes": {
+   "file": "switch_elbow_strikes__s.mp3",
+   "ms": 1927
+  },
+  "up next, elbow strikes": {
+   "file": "up_next_elbow_strikes__s.mp3",
+   "ms": 2149
+  },
+  "switch, slip and rip": {
+   "file": "switch_slip_and_rip__s.mp3",
+   "ms": 1907
+  },
+  "up next, slip and rip": {
+   "file": "up_next_slip_and_rip__s.mp3",
+   "ms": 1789
+  },
+  "speed punches": {
+   "file": "speed_punches.mp3",
+   "ms": 1237
+  },
+  "next, speed punches": {
+   "file": "next_speed_punches__s.mp3",
+   "ms": 1927
+  },
+  "switch, speed punches": {
+   "file": "switch_speed_punches__s.mp3",
+   "ms": 2137
+  },
+  "up next, speed punches": {
+   "file": "up_next_speed_punches__s.mp3",
+   "ms": 1851
+  },
+  "next, dumbbell press": {
+   "file": "next_dumbbell_press__s.mp3",
+   "ms": 1717
+  },
+  "next, shoulder press": {
+   "file": "next_shoulder_press__s.mp3",
+   "ms": 1767
+  },
+  "switch, shoulder press": {
+   "file": "switch_shoulder_press__s.mp3",
+   "ms": 1827
+  },
+  "up next, shoulder press": {
+   "file": "up_next_shoulder_press__s.mp3",
+   "ms": 2199
+  },
+  "next, bicep curls": {
+   "file": "next_bicep_curls__s.mp3",
+   "ms": 1907
+  },
+  "up next, bicep curls": {
+   "file": "up_next_bicep_curls__s.mp3",
+   "ms": 1949
+  },
+  "next, triceps extensions": {
+   "file": "next_triceps_extensions__s.mp3",
+   "ms": 2017
+  },
+  "switch, triceps extensions": {
+   "file": "switch_triceps_extensions__s.mp3",
+   "ms": 2131
+  },
+  "up next, triceps extensions": {
+   "file": "up_next_triceps_extensions__s.mp3",
+   "ms": 2579
+  },
+  "next, floor press": {
+   "file": "next_floor_press__s.mp3",
+   "ms": 1377
+  },
+  "switch, floor press": {
+   "file": "switch_floor_press__s.mp3",
+   "ms": 1907
+  },
+  "up next, floor press": {
+   "file": "up_next_floor_press__s.mp3",
+   "ms": 1759
+  },
+  "next, chest flys": {
+   "file": "next_chest_flys__s.mp3",
+   "ms": 1757
+  },
+  "switch, chest flys": {
+   "file": "switch_chest_flys__s.mp3",
+   "ms": 1937
+  },
+  "straight into chin up hold": {
+   "file": "straight_into_chin_up_hold.mp3",
+   "ms": 1747
+  },
+  "chin up hold complete": {
+   "file": "chin_up_hold_complete.mp3",
+   "ms": 1292
+  },
+  "straight into weighted single leg glute bridges": {
+   "file": "straight_into_weighted_single_leg_glute_bridges.mp3",
+   "ms": 2807
+  },
+  "weighted single leg glute bridges complete": {
+   "file": "weighted_single_leg_glute_bridges_complete.mp3",
+   "ms": 2777
+  },
+  "straight into bodyweight curls": {
+   "file": "straight_into_bodyweight_curls.mp3",
+   "ms": 2247
+  },
+  "bodyweight curls complete": {
+   "file": "bodyweight_curls_complete.mp3",
+   "ms": 1877
+  },
+  "straight into nordic curl negatives": {
+   "file": "straight_into_nordic_curl_negatives.mp3",
+   "ms": 2647
+  },
+  "nordic curl negatives complete": {
+   "file": "nordic_curl_negatives_complete.mp3",
+   "ms": 1897
+  },
+  "straight into bench dips": {
+   "file": "straight_into_bench_dips.mp3",
+   "ms": 1787
+  },
+  "bench dips complete": {
+   "file": "bench_dips_complete.mp3",
+   "ms": 1087
+  },
+  "straight into superman banana rolls": {
+   "file": "straight_into_superman_banana_rolls.mp3",
+   "ms": 2587
+  },
+  "superman banana rolls complete": {
+   "file": "superman_banana_rolls_complete.mp3",
+   "ms": 2337
+  },
+  "straight into resistance towel curls": {
+   "file": "straight_into_resistance_towel_curls.mp3",
+   "ms": 2800
+  },
+  "resistance towel curls complete": {
+   "file": "resistance_towel_curls_complete.mp3",
+   "ms": 2057
+  },
+  "straight into mountain climbers": {
+   "file": "straight_into_mountain_climbers.mp3",
+   "ms": 2217
+  },
+  "mountain climbers complete": {
+   "file": "mountain_climbers_complete.mp3",
+   "ms": 1707
+  },
+  "straight into isometric towel curls": {
+   "file": "straight_into_isometric_towel_curls.mp3",
+   "ms": 3267
+  },
+  "isometric towel curls complete": {
+   "file": "isometric_towel_curls_complete.mp3",
+   "ms": 2239
+  },
+  "straight into burpees": {
+   "file": "straight_into_burpees.mp3",
+   "ms": 1987
+  },
+  "burpees complete": {
+   "file": "burpees_complete.mp3",
+   "ms": 1437
+  },
+  "straight into fast feet shuffle": {
+   "file": "straight_into_fast_feet_shuffle.mp3",
+   "ms": 1847
+  },
+  "fast feet shuffle complete": {
+   "file": "fast_feet_shuffle_complete.mp3",
+   "ms": 1587
+  },
+  "straight into bodyweight good mornings": {
+   "file": "straight_into_bodyweight_good_mornings.mp3",
+   "ms": 2067
+  },
+  "bodyweight good mornings complete": {
+   "file": "bodyweight_good_mornings_complete.mp3",
+   "ms": 1807
+  },
+  "straight into lying hamstring bridge": {
+   "file": "straight_into_lying_hamstring_bridge.mp3",
+   "ms": 2797
+  },
+  "lying hamstring bridge complete": {
+   "file": "lying_hamstring_bridge_complete.mp3",
+   "ms": 2207
+  },
+  "straight into squat jumps": {
+   "file": "straight_into_squat_jumps.mp3",
+   "ms": 1647
+  },
+  "squat jumps complete": {
+   "file": "squat_jumps_complete.mp3",
+   "ms": 1907
+  },
+  "straight into high knees": {
+   "file": "straight_into_high_knees.mp3",
+   "ms": 1597
+  },
+  "high knees complete": {
+   "file": "high_knees_complete.mp3",
+   "ms": 1907
+  },
+  "straight into skater hops": {
+   "file": "straight_into_skater_hops.mp3",
+   "ms": 2127
+  },
+  "skater hops complete": {
+   "file": "skater_hops_complete.mp3",
+   "ms": 1457
+  },
+  "straight into plank to down dog": {
+   "file": "straight_into_plank_to_down_dog.mp3",
+   "ms": 2079
+  },
+  "plank to down dog complete": {
+   "file": "plank_to_down_dog_complete.mp3",
+   "ms": 1517
+  },
+  "straight into jumping jacks": {
+   "file": "straight_into_jumping_jacks.mp3",
+   "ms": 1777
+  },
+  "jumping jacks complete": {
+   "file": "jumping_jacks_complete.mp3",
+   "ms": 1317
+  },
+  "straight into jump rope": {
+   "file": "straight_into_jump_rope.mp3",
+   "ms": 1547
+  },
+  "straight into arm circles": {
+   "file": "straight_into_arm_circles.mp3",
+   "ms": 1797
+  },
+  "arm circles complete": {
+   "file": "arm_circles_complete.mp3",
+   "ms": 1819
+  },
+  "glute ham developer raises complete": {
+   "file": "glute_ham_developer_raises_complete.mp3",
+   "ms": 2297
+  },
+  "straight into glute bridge hold": {
+   "file": "straight_into_glute_bridge_hold.mp3",
+   "ms": 2367
+  },
+  "glute bridge hold complete": {
+   "file": "glute_bridge_hold_complete.mp3",
+   "ms": 1737
+  },
+  "straight into assisted wall handstand push up": {
+   "file": "straight_into_assisted_wall_handstand_push_up.mp3",
+   "ms": 2997
+  },
+  "straight into seated light shoulder press": {
+   "file": "straight_into_seated_light_shoulder_press.mp3",
+   "ms": 2997
   },
   "gravity chamber": {
    "file": "gravity_chamber.mp3",
    "ms": 1416
+  },
+  "up next, chest flys": {
+   "file": "up_next_chest_flys__s.mp3",
+   "ms": 1919
+  },
+  "next, dumbbell rows": {
+   "file": "next_dumbbell_rows__s.mp3",
+   "ms": 1867
+  },
+  "switch, dumbbell rows": {
+   "file": "switch_dumbbell_rows__s.mp3",
+   "ms": 2005
+  },
+  "up next, dumbbell rows": {
+   "file": "up_next_dumbbell_rows__s.mp3",
+   "ms": 1869
+  },
+  "next, shuttle runs": {
+   "file": "next_shuttle_runs__s.mp3",
+   "ms": 1877
+  },
+  "switch, shuttle runs": {
+   "file": "switch_shuttle_runs__s.mp3",
+   "ms": 1947
+  },
+  "up next, shuttle runs": {
+   "file": "up_next_shuttle_runs__s.mp3",
+   "ms": 1709
+  },
+  "next, superman pulls": {
+   "file": "next_superman_pulls__s.mp3",
+   "ms": 2241
+  },
+  "switch, superman pulls": {
+   "file": "switch_superman_pulls__s.mp3",
+   "ms": 2162
+  },
+  "up next, superman pulls": {
+   "file": "up_next_superman_pulls__s.mp3",
+   "ms": 2087
+  },
+  "one bell, three hundred reps": {
+   "file": "one_bell_three_hundred_reps__s.mp3",
+   "ms": 2157
+  },
+  "ten of each move, every round": {
+   "file": "ten_of_each_move_every_round__s.mp3",
+   "ms": 2217
+  },
+  "three minute rounds, one minute of rest": {
+   "file": "three_minute_rounds_one_minute_of_rest__s.mp3",
+   "ms": 2437
+  },
+  "three minute rounds, like a real fight": {
+   "file": "three_minute_rounds_like_a_real_fight__s.mp3",
+   "ms": 2517
+  },
+  "swapped in, row": {
+   "file": "swapped_in_row__s.mp3",
+   "ms": 1657
+  },
+  "three of each, down the lifts and back up": {
+   "file": "three_of_each_down_the_lifts_and_back_up__s.mp3",
+   "ms": 2697
+  },
+  "five of each, down the lifts and back up": {
+   "file": "five_of_each_down_the_lifts_and_back_up__s.mp3",
+   "ms": 2337
+  },
+  "a stalled dumbbell goes down to your sides, never over your face": {
+   "file": "a_stalled_dumbbell_goes_down_to_your_sides_never_over_your_face__s.mp3",
+   "ms": 3987
+  },
+  "straight into light romanian deadlift": {
+   "file": "straight_into_light_romanian_deadlift.mp3",
+   "ms": 2687
+  },
+  "light romanian deadlift complete": {
+   "file": "light_romanian_deadlift_complete.mp3",
+   "ms": 2397
+  },
+  "straight into incline push ups": {
+   "file": "straight_into_incline_push_ups.mp3",
+   "ms": 2287
+  },
+  "incline push ups complete": {
+   "file": "incline_push_ups_complete.mp3",
+   "ms": 1987
+  },
+  "straight into dumbbell flyes": {
+   "file": "straight_into_dumbbell_flyes.mp3",
+   "ms": 2237
+  },
+  "dumbbell flyes complete": {
+   "file": "dumbbell_flyes_complete.mp3",
+   "ms": 1767
+  },
+  "straight into wall push ups": {
+   "file": "straight_into_wall_push_ups.mp3",
+   "ms": 1907
+  },
+  "wall push ups complete": {
+   "file": "wall_push_ups_complete.mp3",
+   "ms": 1847
+  },
+  "straight into knee push ups": {
+   "file": "straight_into_knee_push_ups.mp3",
+   "ms": 1747
+  },
+  "knee push ups complete": {
+   "file": "knee_push_ups_complete.mp3",
+   "ms": 1667
+  },
+  "zercher good mornings complete": {
+   "file": "zercher_good_mornings_complete.mp3",
+   "ms": 1737
+  },
+  "straight into stiff leg deadlifts": {
+   "file": "straight_into_stiff_leg_deadlifts.mp3",
+   "ms": 2177
+  },
+  "stiff leg deadlifts complete": {
+   "file": "stiff_leg_deadlifts_complete.mp3",
+   "ms": 2007
+  },
+  "straight into elevated single leg hip bridge": {
+   "file": "straight_into_elevated_single_leg_hip_bridge.mp3",
+   "ms": 3267
+  },
+  "elevated single leg hip bridge complete": {
+   "file": "elevated_single_leg_hip_bridge_complete.mp3",
+   "ms": 2827
+  },
+  "straight into handstand hold": {
+   "file": "straight_into_handstand_hold.mp3",
+   "ms": 2267
+  },
+  "handstand hold complete": {
+   "file": "handstand_hold_complete.mp3",
+   "ms": 1907
+  },
+  "straight into single leg glute bridges": {
+   "file": "straight_into_single_leg_glute_bridges.mp3",
+   "ms": 2987
+  },
+  "single leg glute bridges complete": {
+   "file": "single_leg_glute_bridges_complete.mp3",
+   "ms": 2407
+  },
+  "straight into ab rollouts": {
+   "file": "straight_into_ab_rollouts.mp3",
+   "ms": 1897
+  },
+  "ab rollouts complete": {
+   "file": "ab_rollouts_complete.mp3",
+   "ms": 1747
+  },
+  "straight into elevated hip bridges": {
+   "file": "straight_into_elevated_hip_bridges.mp3",
+   "ms": 2217
+  },
+  "elevated hip bridges complete": {
+   "file": "elevated_hip_bridges_complete.mp3",
+   "ms": 2185
+  },
+  "straight into barbell torque": {
+   "file": "straight_into_barbell_torque.mp3",
+   "ms": 1567
+  },
+  "barbell torque complete": {
+   "file": "barbell_torque_complete.mp3",
+   "ms": 1579
+  },
+  "straight into glute bridges": {
+   "file": "straight_into_glute_bridges.mp3",
+   "ms": 1697
+  },
+  "glute bridges complete": {
+   "file": "glute_bridges_complete.mp3",
+   "ms": 1807
+  },
+  "straight into single leg hip thrusts": {
+   "file": "straight_into_single_leg_hip_thrusts.mp3",
+   "ms": 2087
+  },
+  "single leg hip thrusts complete": {
+   "file": "single_leg_hip_thrusts_complete.mp3",
+   "ms": 1967
+  },
+  "straight into light dumbbell row": {
+   "file": "straight_into_light_dumbbell_row.mp3",
+   "ms": 1777
+  },
+  "light dumbbell row complete": {
+   "file": "light_dumbbell_row_complete.mp3",
+   "ms": 1927
+  },
+  "straight into wall sit": {
+   "file": "straight_into_wall_sit.mp3",
+   "ms": 1447
+  },
+  "wall sit complete": {
+   "file": "wall_sit_complete.mp3",
+   "ms": 1457
+  },
+  "straight into supported dumbbell row": {
+   "file": "straight_into_supported_dumbbell_row.mp3",
+   "ms": 2467
+  },
+  "supported dumbbell row complete": {
+   "file": "supported_dumbbell_row_complete.mp3",
+   "ms": 2007
+  },
+  "straight into light goblet squat": {
+   "file": "straight_into_light_goblet_squat.mp3",
+   "ms": 1777
+  },
+  "switch, dumbbell press": {
+   "file": "switch_dumbbell_press__s.mp3",
+   "ms": 1927
+  },
+  "up next, dumbbell press": {
+   "file": "up_next_dumbbell_press__s.mp3",
+   "ms": 2049
+  },
+  "four fast bar drills, then set the bar down and shadowbox": {
+   "file": "four_fast_bar_drills_then_set_the_bar_down_and_shadowbox__s.mp3",
+   "ms": 3697
+  },
+  "switch, both hands": {
+   "file": "switch_both_hands__s.mp3",
+   "ms": 1417
+  },
+  "switch, left arm": {
+   "file": "switch_left_arm__s.mp3",
+   "ms": 1727
+  },
+  "switch, right arm": {
+   "file": "switch_right_arm__s.mp3",
+   "ms": 1767
+  },
+  "next, the amrap": {
+   "file": "next_the_amrap__s.mp3",
+   "ms": 2037
+  },
+  "next, the left arm complex": {
+   "file": "next_the_left_arm_complex__s.mp3",
+   "ms": 1937
+  },
+  "next, the right arm complex": {
+   "file": "next_the_right_arm_complex__s.mp3",
+   "ms": 2359
+  },
+  "next, the double bell complex": {
+   "file": "next_the_double_bell_complex__s.mp3",
+   "ms": 2277
+  },
+  "next, shadowbox combos": {
+   "file": "next_shadowbox_combos__s.mp3",
+   "ms": 2227
+  },
+  "next, lunge to teeps": {
+   "file": "next_lunge_to_teeps__s.mp3",
+   "ms": 1747
+  },
+  "next, one twos": {
+   "file": "next_one_twos__s.mp3",
+   "ms": 1667
+  },
+  "next, lunge to knee drives": {
+   "file": "next_lunge_to_knee_drives__s.mp3",
+   "ms": 2327
+  },
+  "next, lunge to teeps with a hold": {
+   "file": "next_lunge_to_teeps_with_a_hold__s.mp3",
+   "ms": 2167
+  },
+  "next, seated one twos": {
+   "file": "next_seated_one_twos__s.mp3",
+   "ms": 2209
+  },
+  "next, one twos with a slip": {
+   "file": "next_one_twos_with_a_slip__s.mp3",
+   "ms": 2057
+  },
+  "next, one twos on the bag": {
+   "file": "next_one_twos_on_the_bag__s.mp3",
+   "ms": 2187
+  },
+  "next, knee drives": {
+   "file": "next_knee_drives__s.mp3",
+   "ms": 1817
+  },
+  "next, half arc wipers": {
+   "file": "next_half_arc_wipers__s.mp3",
+   "ms": 1767
+  },
+  "next, seated wipers": {
+   "file": "next_seated_wipers__s.mp3",
+   "ms": 1567
+  },
+  "next, speed punches on the bag": {
+   "file": "next_speed_punches_on_the_bag__s.mp3",
+   "ms": 2337
+  },
+  "next, roundhouse kicks": {
+   "file": "next_roundhouse_kicks__s.mp3",
+   "ms": 2037
+  },
+  "next, low kicks": {
+   "file": "next_low_kicks__s.mp3",
+   "ms": 1467
+  },
+  "next, dive bombers": {
+   "file": "next_dive_bombers__s.mp3",
+   "ms": 1687
+  },
+  "next, the complex": {
+   "file": "next_the_complex__s.mp3",
+   "ms": 1831
+  },
+  "next, swings": {
+   "file": "next_swings__s.mp3",
+   "ms": 1617
+  },
+  "next, slow climbers": {
+   "file": "next_slow_climbers__s.mp3",
+   "ms": 1929
+  },
+  "next, bar down": {
+   "file": "next_bar_down__s.mp3",
+   "ms": 1867
+  },
+  "next, push presses": {
+   "file": "next_push_presses__s.mp3",
+   "ms": 1967
+  },
+  "next, both hands": {
+   "file": "next_both_hands__s.mp3",
+   "ms": 1817
+  },
+  "next, left arm": {
+   "file": "next_left_arm__s.mp3",
+   "ms": 1627
+  },
+  "next, right arm": {
+   "file": "next_right_arm__s.mp3",
+   "ms": 1487
+  },
+  "next, dead stop rows": {
+   "file": "next_dead_stop_rows__s.mp3",
+   "ms": 2107
+  },
+  "next, floor presses": {
+   "file": "next_floor_presses__s.mp3",
+   "ms": 1867
+  },
+  "next, pull throughs": {
+   "file": "next_pull_throughs__s.mp3",
+   "ms": 1677
+  },
+  "up next, the right arm complex": {
+   "file": "up_next_the_right_arm_complex__s.mp3",
+   "ms": 2349
+  },
+  "up next, the left arm complex": {
+   "file": "up_next_the_left_arm_complex__s.mp3",
+   "ms": 2415
+  },
+  "up next, shadowbox combos": {
+   "file": "up_next_shadowbox_combos__s.mp3",
+   "ms": 2249
+  },
+  "up next, the complex": {
+   "file": "up_next_the_complex__s.mp3",
+   "ms": 1807
+  },
+  "up next, one twos": {
+   "file": "up_next_one_twos__s.mp3",
+   "ms": 2199
+  },
+  "light goblet squat complete": {
+   "file": "light_goblet_squat_complete.mp3",
+   "ms": 2247
+  },
+  "straight into supported split squat": {
+   "file": "straight_into_supported_split_squat.mp3",
+   "ms": 2517
+  },
+  "supported split squat complete": {
+   "file": "supported_split_squat_complete.mp3",
+   "ms": 2307
+  },
+  "straight into dumbbell floor press": {
+   "file": "straight_into_dumbbell_floor_press.mp3",
+   "ms": 2027
+  },
+  "dumbbell floor press complete": {
+   "file": "dumbbell_floor_press_complete.mp3",
+   "ms": 2107
+  },
+  "straight into light dumbbell floor press": {
+   "file": "straight_into_light_dumbbell_floor_press.mp3",
+   "ms": 2267
+  },
+  "light dumbbell floor press complete": {
+   "file": "light_dumbbell_floor_press_complete.mp3",
+   "ms": 2667
+  },
+  "light dumbbell chest press complete": {
+   "file": "light_dumbbell_chest_press_complete.mp3",
+   "ms": 1867
+  },
+  "straight into hamstring walkouts": {
+   "file": "straight_into_hamstring_walkouts.mp3",
+   "ms": 2387
+  },
+  "hamstring walkouts complete": {
+   "file": "hamstring_walkouts_complete.mp3",
+   "ms": 1967
+  },
+  "straight into bird dogs": {
+   "file": "straight_into_bird_dogs.mp3",
+   "ms": 1737
+  },
+  "bird dogs complete": {
+   "file": "bird_dogs_complete.mp3",
+   "ms": 1267
+  },
+  "straight into knee plank hold": {
+   "file": "straight_into_knee_plank_hold.mp3",
+   "ms": 1637
+  },
+  "knee plank hold complete": {
+   "file": "knee_plank_hold_complete.mp3",
+   "ms": 1727
+  },
+  "straight into elevated mountain climbers": {
+   "file": "straight_into_elevated_mountain_climbers.mp3",
+   "ms": 2777
+  },
+  "elevated mountain climbers complete": {
+   "file": "elevated_mountain_climbers_complete.mp3",
+   "ms": 2097
+  },
+  "straight into sliding leg curls": {
+   "file": "straight_into_sliding_leg_curls.mp3",
+   "ms": 2057
+  },
+  "straight into dead bugs": {
+   "file": "straight_into_dead_bugs.mp3",
+   "ms": 1827
+  },
+  "dead bugs complete": {
+   "file": "dead_bugs_complete.mp3",
+   "ms": 1327
+  },
+  "straight into seated light curls": {
+   "file": "straight_into_seated_light_curls.mp3",
+   "ms": 2722
+  },
+  "seated light curls complete": {
+   "file": "seated_light_curls_complete.mp3",
+   "ms": 2084
+  },
+  "straight into band curls": {
+   "file": "straight_into_band_curls.mp3",
+   "ms": 1647
+  },
+  "straight into light dumbbell curls": {
+   "file": "straight_into_light_dumbbell_curls.mp3",
+   "ms": 1907
+  },
+  "light dumbbell curls complete": {
+   "file": "light_dumbbell_curls_complete.mp3",
+   "ms": 2237
+  },
+  "straight into decline diamond push ups": {
+   "file": "straight_into_decline_diamond_push_ups.mp3",
+   "ms": 2177
+  },
+  "decline diamond push ups complete": {
+   "file": "decline_diamond_push_ups_complete.mp3",
+   "ms": 2267
+  },
+  "straight into band pull aparts": {
+   "file": "straight_into_band_pull_aparts.mp3",
+   "ms": 1817
+  },
+  "band pull aparts complete": {
+   "file": "band_pull_aparts_complete.mp3",
+   "ms": 1969
+  },
+  "straight into single arm bench dips": {
+   "file": "straight_into_single_arm_bench_dips.mp3",
+   "ms": 2987
+  },
+  "single arm bench dips complete": {
+   "file": "single_arm_bench_dips_complete.mp3",
+   "ms": 2277
+  },
+  "straight into tricep bench walk outs to tiger push ups": {
+   "file": "straight_into_tricep_bench_walk_outs_to_tiger_push_ups.mp3",
+   "ms": 3727
+  },
+  "tricep bench walk outs to tiger push ups complete": {
+   "file": "tricep_bench_walk_outs_to_tiger_push_ups_complete.mp3",
+   "ms": 3057
+  },
+  "straight into dumbbell shrugs": {
+   "file": "straight_into_dumbbell_shrugs.mp3",
+   "ms": 2407
+  },
+  "dumbbell shrugs complete": {
+   "file": "dumbbell_shrugs_complete.mp3",
+   "ms": 1887
+  },
+  "straight into wall triceps extensions": {
+   "file": "straight_into_wall_triceps_extensions.mp3",
+   "ms": 3057
+  },
+  "wall triceps extensions complete": {
+   "file": "wall_triceps_extensions_complete.mp3",
+   "ms": 2347
+  },
+  "straight into three level wall triceps extensions": {
+   "file": "straight_into_three_level_wall_triceps_extensions.mp3",
+   "ms": 3387
+  },
+  "up next, lunge to teeps": {
+   "file": "up_next_lunge_to_teeps__s.mp3",
+   "ms": 2269
+  },
+  "up next, lunge to knee drives": {
+   "file": "up_next_lunge_to_knee_drives__s.mp3",
+   "ms": 2247
+  },
+  "up next, lunge to teeps with a hold": {
+   "file": "up_next_lunge_to_teeps_with_a_hold__s.mp3",
+   "ms": 2589
+  },
+  "up next, seated one twos": {
+   "file": "up_next_seated_one_twos__s.mp3",
+   "ms": 2581
+  },
+  "up next, one twos on the bag": {
+   "file": "up_next_one_twos_on_the_bag__s.mp3",
+   "ms": 2259
+  },
+  "up next, knee drives": {
+   "file": "up_next_knee_drives__s.mp3",
+   "ms": 1899
+  },
+  "up next, half arc wipers": {
+   "file": "up_next_half_arc_wipers__s.mp3",
+   "ms": 2069
+  },
+  "up next, seated wipers": {
+   "file": "up_next_seated_wipers__s.mp3",
+   "ms": 2219
+  },
+  "up next, speed punches on the bag": {
+   "file": "up_next_speed_punches_on_the_bag__s.mp3",
+   "ms": 2599
+  },
+  "up next, roundhouse kicks": {
+   "file": "up_next_roundhouse_kicks__s.mp3",
+   "ms": 1746
+  },
+  "up next, low kicks": {
+   "file": "up_next_low_kicks__s.mp3",
+   "ms": 1579
+  },
+  "up next, dive bombers": {
+   "file": "up_next_dive_bombers__s.mp3",
+   "ms": 2079
+  },
+  "up next, swings": {
+   "file": "up_next_swings__s.mp3",
+   "ms": 1609
+  },
+  "up next, slow climbers": {
+   "file": "up_next_slow_climbers__s.mp3",
+   "ms": 1627
+  },
+  "up next, bar down": {
+   "file": "up_next_bar_down__s.mp3",
+   "ms": 1549
+  },
+  "up next, strict presses": {
+   "file": "up_next_strict_presses__s.mp3",
+   "ms": 2309
+  },
+  "one minute": {
+   "file": "one_minute.mp3",
+   "ms": 1267
+  },
+  "up next, ground and pound": {
+   "file": "up_next_ground_and_pound__s.mp3",
+   "ms": 1719
+  },
+  "next, ground and pound": {
+   "file": "next_ground_and_pound__s.mp3",
+   "ms": 2037
+  },
+  "up next, squat jumps": {
+   "file": "up_next_squat_jumps__s.mp3",
+   "ms": 1999
+  },
+  "up next, jab": {
+   "file": "up_next_jab__s.mp3",
+   "ms": 1207
+  },
+  "up next, sumo squat": {
+   "file": "up_next_sumo_squat__s.mp3",
+   "ms": 1939
+  },
+  "up next, cross": {
+   "file": "up_next_cross__s.mp3",
+   "ms": 1417
+  },
+  "up next, plank": {
+   "file": "up_next_plank__s.mp3",
+   "ms": 1469
+  },
+  "up next, front kick": {
+   "file": "up_next_front_kick__s.mp3",
+   "ms": 1849
+  },
+  "up next, tricep dips": {
+   "file": "up_next_tricep_dips__s.mp3",
+   "ms": 1979
+  },
+  "up next, freestyle shadowboxing": {
+   "file": "up_next_freestyle_shadowboxing__s.mp3",
+   "ms": 2499
+  },
+  "next, sumo squat": {
+   "file": "next_sumo_squat__s.mp3",
+   "ms": 1937
+  },
+  "next, cross": {
+   "file": "next_cross__s.mp3",
+   "ms": 1377
+  },
+  "next, tricep dips": {
+   "file": "next_tricep_dips__s.mp3",
+   "ms": 1747
+  },
+  "next, freestyle shadowboxing": {
+   "file": "next_freestyle_shadowboxing__s.mp3",
+   "ms": 2237
+  },
+  "up next, hook": {
+   "file": "up_next_hook__s.mp3",
+   "ms": 1217
+  },
+  "up next, uppercut": {
+   "file": "up_next_uppercut__s.mp3",
+   "ms": 1819
+  },
+  "up next, caterpillar walks": {
+   "file": "up_next_caterpillar_walks__s.mp3",
+   "ms": 1829
+  },
+  "three level wall triceps extensions complete": {
+   "file": "three_level_wall_triceps_extensions_complete.mp3",
+   "ms": 3127
+  },
+  "straight into aztec push ups": {
+   "file": "straight_into_aztec_push_ups.mp3",
+   "ms": 1967
+  },
+  "aztec push ups complete": {
+   "file": "aztec_push_ups_complete.mp3",
+   "ms": 1879
+  },
+  "straight into scapular push ups": {
+   "file": "straight_into_scapular_push_ups.mp3",
+   "ms": 1907
+  },
+  "scapular push ups complete": {
+   "file": "scapular_push_ups_complete.mp3",
+   "ms": 2037
+  },
+  "straight into light dumbbell lateral raise": {
+   "file": "straight_into_light_dumbbell_lateral_raise.mp3",
+   "ms": 2807
+  },
+  "light dumbbell lateral raise complete": {
+   "file": "light_dumbbell_lateral_raise_complete.mp3",
+   "ms": 2207
+  },
+  "straight into shoulder taps": {
+   "file": "straight_into_shoulder_taps.mp3",
+   "ms": 1917
+  },
+  "shoulder taps complete": {
+   "file": "shoulder_taps_complete.mp3",
+   "ms": 1707
+  },
+  "straight into light dumbbell kickbacks": {
+   "file": "straight_into_light_dumbbell_kickbacks.mp3",
+   "ms": 2437
+  },
+  "light dumbbell kickbacks complete": {
+   "file": "light_dumbbell_kickbacks_complete.mp3",
+   "ms": 2087
+  },
+  "straight into light overhead dumbbell extension": {
+   "file": "straight_into_light_overhead_dumbbell_extension.mp3",
+   "ms": 3197
+  },
+  "light overhead dumbbell extension complete": {
+   "file": "light_overhead_dumbbell_extension_complete.mp3",
+   "ms": 2790
+  },
+  "straight into wall arm raises": {
+   "file": "straight_into_wall_arm_raises.mp3",
+   "ms": 2007
+  },
+  "wall arm raises complete": {
+   "file": "wall_arm_raises_complete.mp3",
+   "ms": 1917
+  },
+  "straight into dumbbell kickbacks": {
+   "file": "straight_into_dumbbell_kickbacks.mp3",
+   "ms": 2012
+  },
+  "dumbbell kickbacks complete": {
+   "file": "dumbbell_kickbacks_complete.mp3",
+   "ms": 1927
+  },
+  "straight into kettlebell around the legs": {
+   "file": "straight_into_kettlebell_around_the_legs.mp3",
+   "ms": 2257
+  },
+  "kettlebell around the legs complete": {
+   "file": "kettlebell_around_the_legs_complete.mp3",
+   "ms": 1977
+  },
+  "straight into kettlebell around the world and leg": {
+   "file": "straight_into_kettlebell_around_the_world_and_leg.mp3",
+   "ms": 3367
+  },
+  "kettlebell around the world and leg complete": {
+   "file": "kettlebell_around_the_world_and_leg_complete.mp3",
+   "ms": 2877
+  },
+  "straight into light step ups": {
+   "file": "straight_into_light_step_ups.mp3",
+   "ms": 1677
+  },
+  "light step ups complete": {
+   "file": "light_step_ups_complete.mp3",
+   "ms": 1857
+  },
+  "straight into v ups": {
+   "file": "straight_into_v_ups.mp3",
+   "ms": 1417
+  },
+  "v ups complete": {
+   "file": "v_ups_complete.mp3",
+   "ms": 1337
+  },
+  "straight into kettlebell deadlifts": {
+   "file": "straight_into_kettlebell_deadlifts.mp3",
+   "ms": 2207
+  },
+  "kettlebell deadlifts complete": {
+   "file": "kettlebell_deadlifts_complete.mp3",
+   "ms": 1967
+  },
+  "straight into light dumbbell hip thrust": {
+   "file": "straight_into_light_dumbbell_hip_thrust.mp3",
+   "ms": 2327
+  },
+  "light dumbbell hip thrust complete": {
+   "file": "light_dumbbell_hip_thrust_complete.mp3",
+   "ms": 2157
+  },
+  "straight into alternating medicine ball pivot throws": {
+   "file": "straight_into_alternating_medicine_ball_pivot_throws.mp3",
+   "ms": 3517
+  },
+  "alternating medicine ball pivot throws complete": {
+   "file": "alternating_medicine_ball_pivot_throws_complete.mp3",
+   "ms": 2869
+  },
+  "straight into medicine ball side throws": {
+   "file": "straight_into_medicine_ball_side_throws.mp3",
+   "ms": 2217
+  },
+  "medicine ball side throws complete": {
+   "file": "medicine_ball_side_throws_complete.mp3",
+   "ms": 2347
+  },
+  "straight into weighted plank": {
+   "file": "straight_into_weighted_plank.mp3",
+   "ms": 1787
+  },
+  "weighted plank complete": {
+   "file": "weighted_plank_complete.mp3",
+   "ms": 1887
+  },
+  "straight into bear crawls": {
+   "file": "straight_into_bear_crawls.mp3",
+   "ms": 1997
+  },
+  "bear crawls complete": {
+   "file": "bear_crawls_complete.mp3",
+   "ms": 1527
+  },
+  "straight into dolphin push ups": {
+   "file": "straight_into_dolphin_push_ups.mp3",
+   "ms": 2047
+  },
+  "dolphin push ups complete": {
+   "file": "dolphin_push_ups_complete.mp3",
+   "ms": 1817
+  },
+  "straight into pike push ups": {
+   "file": "straight_into_pike_push_ups.mp3",
+   "ms": 1797
+  },
+  "pike push ups complete": {
+   "file": "pike_push_ups_complete.mp3",
+   "ms": 1907
+  },
+  "straight into crab walk": {
+   "file": "straight_into_crab_walk.mp3",
+   "ms": 1467
+  },
+  "crab walk complete": {
+   "file": "crab_walk_complete.mp3",
+   "ms": 999
+  },
+  "superman hold": {
+   "file": "superman_hold.mp3",
+   "ms": 1467
+  },
+  "straight into superman hold": {
+   "file": "straight_into_superman_hold.mp3",
+   "ms": 2277
+  },
+  "superman hold complete": {
+   "file": "superman_hold_complete.mp3",
+   "ms": 1877
+  },
+  "straight into side lying neck raises": {
+   "file": "straight_into_side_lying_neck_raises.mp3",
+   "ms": 2487
+  },
+  "side lying neck raises complete": {
+   "file": "side_lying_neck_raises_complete.mp3",
+   "ms": 2527
+  },
+  "straight into prone neck extension": {
+   "file": "straight_into_prone_neck_extension.mp3",
+   "ms": 2157
+  },
+  "prone neck extension complete": {
+   "file": "prone_neck_extension_complete.mp3",
+   "ms": 2247
+  },
+  "straight into extended straight arm push ups": {
+   "file": "straight_into_extended_straight_arm_push_ups.mp3",
+   "ms": 3047
+  },
+  "extended straight arm push ups complete": {
+   "file": "extended_straight_arm_push_ups_complete.mp3",
+   "ms": 2629
+  },
+  "straight into reverse snow angels": {
+   "file": "straight_into_reverse_snow_angels.mp3",
+   "ms": 2437
+  },
+  "reverse snow angels complete": {
+   "file": "reverse_snow_angels_complete.mp3",
+   "ms": 2137
+  },
+  "straight into donkey kicks": {
+   "file": "straight_into_donkey_kicks.mp3",
+   "ms": 1877
+  },
+  "donkey kicks complete": {
+   "file": "donkey_kicks_complete.mp3",
+   "ms": 1377
+  },
+  "straight into clamshells": {
+   "file": "straight_into_clamshells.mp3",
+   "ms": 2037
+  },
+  "clamshells complete": {
+   "file": "clamshells_complete.mp3",
+   "ms": 1537
+  },
+  "straight into frog pumps": {
+   "file": "straight_into_frog_pumps.mp3",
+   "ms": 1887
+  },
+  "frog pumps complete": {
+   "file": "frog_pumps_complete.mp3",
+   "ms": 1337
+  },
+  "straight into standing glute kickbacks": {
+   "file": "straight_into_standing_glute_kickbacks.mp3",
+   "ms": 2137
+  },
+  "standing glute kickbacks complete": {
+   "file": "standing_glute_kickbacks_complete.mp3",
+   "ms": 2547
+  },
+  "straight into bent over rear delt raises": {
+   "file": "straight_into_bent_over_rear_delt_raises.mp3",
+   "ms": 2307
+  },
+  "bent over rear delt raises complete": {
+   "file": "bent_over_rear_delt_raises_complete.mp3",
+   "ms": 2047
+  },
+  "straight into sissy squats": {
+   "file": "straight_into_sissy_squats.mp3",
+   "ms": 1557
+  },
+  "sissy squats complete": {
+   "file": "sissy_squats_complete.mp3",
+   "ms": 1687
+  },
+  "straight into rear delt flyes": {
+   "file": "straight_into_rear_delt_flyes.mp3",
+   "ms": 2067
+  },
+  "rear delt flyes complete": {
+   "file": "rear_delt_flyes_complete.mp3",
+   "ms": 2027
+  },
+  "straight into maltese push ups": {
+   "file": "straight_into_maltese_push_ups.mp3",
+   "ms": 2077
+  },
+  "maltese push ups complete": {
+   "file": "maltese_push_ups_complete.mp3",
+   "ms": 1857
+  },
+  "straight into cross legged wall sit": {
+   "file": "straight_into_cross_legged_wall_sit.mp3",
+   "ms": 2717
+  },
+  "cross legged wall sit complete": {
+   "file": "cross_legged_wall_sit_complete.mp3",
+   "ms": 1987
+  },
+  "straight into handstand shoulder taps": {
+   "file": "straight_into_handstand_shoulder_taps.mp3",
+   "ms": 2547
+  },
+  "handstand shoulder taps complete": {
+   "file": "handstand_shoulder_taps_complete.mp3",
+   "ms": 2317
+  },
+  "next, hook": {
+   "file": "next_hook__s.mp3",
+   "ms": 1347
+  },
+  "next, uppercut": {
+   "file": "next_uppercut__s.mp3",
+   "ms": 1307
+  },
+  "next, caterpillar walks": {
+   "file": "next_caterpillar_walks__s.mp3",
+   "ms": 1937
+  },
+  "punch to roundhouse kick": {
+   "file": "punch_to_roundhouse_kick.mp3",
+   "ms": 1396
+  },
+  "up next, punch to roundhouse kick": {
+   "file": "up_next_punch_to_roundhouse_kick__s.mp3",
+   "ms": 2179
+  },
+  "up next, slow bodyweight rows": {
+   "file": "up_next_slow_bodyweight_rows__s.mp3",
+   "ms": 2069
+  },
+  "next, punch to roundhouse kick": {
+   "file": "next_punch_to_roundhouse_kick__s.mp3",
+   "ms": 2537
+  },
+  "next, slow bodyweight rows": {
+   "file": "next_slow_bodyweight_rows__s.mp3",
+   "ms": 2652
+  },
+  "up next, frog tucks": {
+   "file": "up_next_frog_tucks__s.mp3",
+   "ms": 1709
+  },
+  "next, frog tucks": {
+   "file": "next_frog_tucks__s.mp3",
+   "ms": 1707
+  },
+  "up next, plank tuck crunch": {
+   "file": "up_next_plank_tuck_crunch__s.mp3",
+   "ms": 1857
+  },
+  "next, plank tuck crunch": {
+   "file": "next_plank_tuck_crunch__s.mp3",
+   "ms": 2347
+  },
+  "up next, sprint": {
+   "file": "up_next_sprint__s.mp3",
+   "ms": 1709
+  },
+  "next, plank and jab cross": {
+   "file": "next_plank_and_jab_cross__s.mp3",
+   "ms": 2649
+  },
+  "next, sprint": {
+   "file": "next_sprint__s.mp3",
+   "ms": 1527
+  },
+  "up next, jump rope": {
+   "file": "up_next_jump_rope__s.mp3",
+   "ms": 1479
+  },
+  "up next, frog jumps": {
+   "file": "up_next_frog_jumps__s.mp3",
+   "ms": 1997
+  },
+  "up next, broad jumps": {
+   "file": "up_next_broad_jumps__s.mp3",
+   "ms": 2142
+  },
+  "up next, wall walks": {
+   "file": "up_next_wall_walks__s.mp3",
+   "ms": 1739
+  },
+  "next, squat to front kick": {
+   "file": "next_squat_to_front_kick__s.mp3",
+   "ms": 2067
+  },
+  "sprawl to jab cross": {
+   "file": "sprawl_to_jab_cross.mp3",
+   "ms": 1827
+  },
+  "next, sprawl to jab cross": {
+   "file": "next_sprawl_to_jab_cross__s.mp3",
+   "ms": 2917
+  },
+  "next, slip and rip": {
+   "file": "next_slip_and_rip__s.mp3",
+   "ms": 1757
+  },
+  "switch, bicep curls": {
+   "file": "switch_bicep_curls__s.mp3",
+   "ms": 2287
+  },
+  "next, strict presses": {
+   "file": "next_strict_presses__s.mp3",
+   "ms": 2567
+  },
+  "up next, one twos with a slip": {
+   "file": "up_next_one_twos_with_a_slip__s.mp3",
+   "ms": 2229
+  },
+  "up next, push presses": {
+   "file": "up_next_push_presses__s.mp3",
+   "ms": 1797
+  },
+  "next, jab": {
+   "file": "next_jab__s.mp3",
+   "ms": 1267
+  },
+  "next, front kick": {
+   "file": "next_front_kick__s.mp3",
+   "ms": 2027
+  },
+  "up next, hip hinge": {
+   "file": "up_next_hip_hinge__s.mp3",
+   "ms": 1961
+  },
+  "next, hip hinge": {
+   "file": "next_hip_hinge__s.mp3",
+   "ms": 1437
+  },
+  "up next, depth landings": {
+   "file": "up_next_depth_landings__s.mp3",
+   "ms": 1769
+  },
+  "up next, plank and jab cross": {
+   "file": "up_next_plank_and_jab_cross__s.mp3",
+   "ms": 2449
+  },
+  "jump rope complete": {
+   "file": "jump_rope_complete.mp3",
+   "ms": 1217
+  },
+  "straight into glute ham developer raises": {
+   "file": "straight_into_glute_ham_developer_raises.mp3",
+   "ms": 2827
+  },
+  "assisted wall handstand push up complete": {
+   "file": "assisted_wall_handstand_push_up_complete.mp3",
+   "ms": 2437
+  },
+  "seated light shoulder press complete": {
+   "file": "seated_light_shoulder_press_complete.mp3",
+   "ms": 2247
+  },
+  "straight into light dumbbell good mornings": {
+   "file": "straight_into_light_dumbbell_good_mornings.mp3",
+   "ms": 2567
+  },
+  "straight into light dumbbell chest press": {
+   "file": "straight_into_light_dumbbell_chest_press.mp3",
+   "ms": 2647
+  },
+  "sliding leg curls complete": {
+   "file": "sliding_leg_curls_complete.mp3",
+   "ms": 2037
+  },
+  "light dumbbell good mornings complete": {
+   "file": "light_dumbbell_good_mornings_complete.mp3",
+   "ms": 2017
+  },
+  "band curls complete": {
+   "file": "band_curls_complete.mp3",
+   "ms": 2197
+  },
+  "straight into zercher good mornings": {
+   "file": "straight_into_zercher_good_mornings.mp3",
+   "ms": 2347
   }
  },
- "count": 6161,
- "builtAt": "2026-11-10T02:26:20.583Z"
+ "count": 6799,
+ "builtAt": "2026-12-05T13:33:09.400Z"
 }
