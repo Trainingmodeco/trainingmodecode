@@ -25,6 +25,7 @@ import { getActiveChallenge, consumeGhostNudge, GHOST_CHANGE_EVENT } from './dat
 import HomeModePicker from './shared/HomeModePicker';
 import { arcadeBannerFor, comingSoonPosterDue, loadProgress as loadConceptProgress, status as conceptStatus } from './data/concepts';
 import { retentionOn } from './data/retentionFlags';
+import { resolveFavorites, candidate, FAVORITES_KEY } from './data/favorites';
 import { loadWeekStreak, takeHomeNotice, markWeekMoments } from './data/weekStreakStore';
 import { noticeCopy, localIso, MAX_FREEZES } from './data/weekStreak';
 import { todaysBout, holdBout, pickTodaysBout, boutMeta, armTodaysBout } from './data/dailyMission';
@@ -208,6 +209,7 @@ export default function HomeDashboard({
   onHome, onFightMode, onFitMode, onTrain, profile,
   onPractice, onFightFocus, onQuickMission, onStartQuickMission, onFitSetup, onComboCoach, onJustTrain, onPrograms,
   onStartHere, onCombatConditioning, onTrainingArcade, onReplayLast, onOpenGhost,
+  onCardioMode, onTrainingCamp,
   pausedSession, onResume, onDiscardPaused,
   pausedAlt, onResumeAlt, onDiscardAlt, onOpenConcept, onNextUp,
   rustyTurn = false, onRustyDone, appPopupOpen = false,
@@ -217,6 +219,19 @@ export default function HomeDashboard({
   // POWER, RUSTY and REVIVE (data/power), behind their own switch.
   const [powerOn] = useState(() => retentionOn('power'));
   const [stats, setStats] = useState(() => loadStats());
+  // Home's shortcut row follows what the athlete trains most (data/favorites),
+  // behind its switch. Picked once per mount: a new week picks from last
+  // week's sessions; the same week keeps the stored pick (never mid-week).
+  const [favorites] = useState(() => {
+    if (!retentionOn('favorites')) return null;
+    let stored = null;
+    try { stored = localStorage.getItem(FAVORITES_KEY); } catch { /* blocked */ }
+    return resolveFavorites({ sessions: stats.sessions, stored, now: Date.now() });
+  });
+  useEffect(() => {
+    if (!favorites?.save) return;
+    try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites.save)); } catch { /* quota */ }
+  }, [favorites]);
   const [helpOpen, setHelpOpen] = useState(false);
   // COMING SOON's announcement poster, open after a tap on the banner.
   const [soonPoster, setSoonPoster] = useState(null);
@@ -361,6 +376,11 @@ export default function HomeDashboard({
   const tier = getCurrentTier(stats);
   const combo = weeksOn ? null : syncCombo();
   const disc = profile?.discipline || 'Boxing';
+  // The picked shortcuts, each started by the same handler as its own entry.
+  const favoriteGo = { onQuickMission, onJustTrain, onCombatConditioning, onCardioMode, onFightFocus, onComboCoach, onPractice, onPrograms, onFitSetup, onTrainingCamp, onTrainingArcade };
+  const favoriteTiles = (favorites?.ids || []).map(candidate).filter(Boolean).map((c) => ({
+    key: c.id, label: c.label, go: () => (c.disc ? favoriteGo[c.go]?.(disc) : favoriteGo[c.go]?.()),
+  }));
 
   // Today's pick — the fallback when there is nothing to continue. The same
   // pick the setup questionnaire promised (data/recommendations firstPick):
@@ -759,11 +779,11 @@ export default function HomeDashboard({
 
         {/* Quick Access: three shortcuts (no heading). */}
         <div data-guide="home-quick" className="hm-quick hm-quick-grid">
-          {[
+          {(favorites ? favoriteTiles : [
             { key: 'qm', label: 'QUICK MISSION', go: onQuickMission },
             { key: 'jt', label: 'JUST TRAIN', go: () => onJustTrain?.(disc) },
             { key: 'cc', label: 'COMBAT CONDITIONING', go: onCombatConditioning },
-          ].map(t => (
+          ]).map(t => (
             <button key={t.key} type="button" className="hm-tile hm-quick-tile" onClick={t.go} style={{
               borderRadius: 14, background: '#0E0B18', border: '1px solid rgba(255,255,255,0.08)', cursor: 'pointer',
               display: 'flex', alignItems: 'center', justifyContent: 'center', padding: '0 6px', color: '#fff',
@@ -816,7 +836,7 @@ export default function HomeDashboard({
           onClose={() => { const st = soonPoster; setSoonPoster(null); openSoon(st); }}
         />
       )}
-      {helpOpen && <ScreenGuide steps={homeGuide({ weeks: weeksOn, power: powerOn })} onClose={() => setHelpOpen(false)}/>}
+      {helpOpen && <ScreenGuide steps={homeGuide({ weeks: weeksOn, power: powerOn, favorites: !!favorites })} onClose={() => setHelpOpen(false)}/>}
       {rustyPop && !appPopupOpen && !helpOpen && (
         <RustyPopup
           sex={sex} tierId={tier?.id} daysSince={rustyPop.daysSince}

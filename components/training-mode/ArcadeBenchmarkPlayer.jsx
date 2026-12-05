@@ -426,7 +426,7 @@ export default function ArcadeBenchmarkPlayer({ series, stage, arcadeSettings, o
     }
 
     markBlockComplete(series.id, stage.id, 'fit');
-    addFitModeSession(3, 3);
+    addFitModeSession(3, 3, undefined, { arcade: true });
 
     const rank = hitAll100 ? getCurrentRank(elapsedSeconds, tiers) : null;
     const xpToAward = rank ? (rank.points || stage?.basePoints || 100) : (stage?.rewards?.xp || 200);

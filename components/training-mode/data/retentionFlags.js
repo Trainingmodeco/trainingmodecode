@@ -12,9 +12,12 @@
 //   scores   — the game-over world score board (tickets at START, the submit
 //              at FINISH, the end screen's HIGH SCORES card, Profile's row);
 //              off: no ticket, no network call, nothing new on any screen
+//   favorites — Home's three shortcut tiles follow what the athlete trained
+//              most last week (data/favorites), picked once a week. Off: the
+//              row is QUICK MISSION, JUST TRAIN, COMBAT CONDITIONING as before
 import { isOwnerPreview } from './concepts';
 
-const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: false };
+const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: false, favorites: false };
 
 // `tm_preview_off` (a comma list of keys) holds one switch off inside the
 // owner preview: the smoke test keeps the old Quick Mission page under the

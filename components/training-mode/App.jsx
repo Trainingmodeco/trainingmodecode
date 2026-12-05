@@ -24,7 +24,7 @@ import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data
 import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES } from './shared/screenGuides';
+import { SCREEN_GUIDES, withFavorites } from './shared/screenGuides';
 import FeedbackChip from './shared/FeedbackChip';
 import { bankOnce } from './shared/lifecycleGuards';
 // Already in the main bundle via HomeDashboard's Continue Challenge card, so
@@ -242,6 +242,7 @@ function stashPausedSession(snap) {
 export default function App() {
   // Retention feature 1 (weekly streak + daily mission), behind its switch.
   const [weeksOn] = useState(() => retentionOn('weeks'));
+  const [favoritesOn] = useState(() => retentionOn('favorites'));
   // POWER, RUSTY and REVIVE (data/power), behind their own switch: the RUSTY
   // pop-up takes a turn in the open's one-interstitial queue (goAfterSplash)
   // and Home shows it (its REVIVE is Home's top START).
@@ -737,7 +738,9 @@ export default function App() {
   const markTourDone = () => { safeSetItem(TOUR_KEY, 'true'); };
   const startFullIntro = () => { setScreen('home'); setPathTour('full_intro'); };
   // With the week streak on, the tour's Home steps name TODAY'S BOUT and the week streak.
-  const tourSteps = pathTour === 'full_intro' && weeksOn ? SCREEN_GUIDES.full_intro_weeks : SCREEN_GUIDES[pathTour];
+  const tourBase = pathTour === 'full_intro' && weeksOn ? SCREEN_GUIDES.full_intro_weeks : SCREEN_GUIDES[pathTour];
+  // With Home's favourites on, the shortcut step says the row follows what you train.
+  const tourSteps = pathTour === 'full_intro' && favoritesOn && tourBase ? withFavorites(tourBase) : tourBase;
   // Practice Mode's welcome poster, for new learners, once — the last step
   // of first-run setup (after the walkthrough, so the two never overlap).
   const maybePracticeIntro = () => {
@@ -1406,7 +1409,7 @@ export default function App() {
     goFitComplete: (c, done, total) => {
       const beforeLevel = getLevel(loadStats().xp);
       endSessionFor(screen); setResumeData(null);
-      addFitModeSession(done, total, c?.difficulty);
+      addFitModeSession(done, total, c?.difficulty, (c?.programId || fitCfg?.programId) ? { program: true } : undefined);
       if (dayCounts(done, total)) completeProgramDay(c?.programId ? c : fitCfg);
       recordConceptSession(c?.conceptId ? c : fitCfg, done, total);
       tryCompleteDailyMission('fitMode');

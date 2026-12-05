@@ -61,6 +61,8 @@ export const SYNC_KEYS = [
   'tm_daily_mission_v2', 'tm_week_moments_v1', 'tm_retry_log_v1', 'tm_power_moments_v1',
   // the Fit workout card (switch fitCard): saved workouts, recent card runs, CHECK-OFF
   'tm_fit_card_v1',
+  // Home's shortcut row (switch favorites): this week's picks, so they follow the account
+  'tm_home_favorites_v1',
   'tm_audio_settings', 'tm_reminder_settings', 'tm_notification_prefs',
   // first-run milestones (so a restored device doesn't re-onboard)
   'tm_starthere_completed', 'trainingModeOnboardingComplete', 'trainingModeTourComplete',

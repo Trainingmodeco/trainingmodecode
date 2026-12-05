@@ -120,6 +120,11 @@ jobs:
       - name: Account sync tests
         run: npm run -s test:sync
 
+      # Home's shortcut row (switch favorites) follows what the athlete trained most last week, picked
+      # once a week: the owner's examples, ties, week edges, a week off, a new athlete, switch off.
+      - name: Home favourites tests
+        run: npm run -s test:favorites
+
       - name: Combat Conditioning audit
         run: npm run -s audit:cc
 

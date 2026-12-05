@@ -82,7 +82,9 @@ export function fightTimerXp(roundsCompleted, totalRounds, { justTrain = false }
 
 // `xp` is the settled amount from data/fightSessionXp (outcome engine
 // applied); without it the flat rate is banked.
-export function addFightFocusSession(roundsCompleted, totalRounds, { justTrain = false, xp, unverified = false } = {}) {
+// `justTrain` and `arcade` mark the row with where it started (Home's
+// favourites, data/favorites); neither changes the XP of an arcade row.
+export function addFightFocusSession(roundsCompleted, totalRounds, { justTrain = false, xp, unverified = false, arcade = false } = {}) {
   const stats = loadStats();
   const xpEarned = typeof xp === 'number' ? xp : fightTimerXp(roundsCompleted, totalRounds, { justTrain });
   stats.xp += xpEarned;
@@ -94,6 +96,8 @@ export function addFightFocusSession(roundsCompleted, totalRounds, { justTrain =
     totalCount: totalRounds,
     xpEarned,
     ...(unverified ? { unverified: true } : {}),
+    ...(justTrain ? { justTrain: true } : {}),
+    ...(arcade ? { arcade: true } : {}),
   });
   saveStats(stats);
   return xpEarned;
@@ -148,7 +152,9 @@ export function addComboCoachSession(roundsCompleted, totalRounds, { xp, unverif
   return xpEarned;
 }
 
-export function addFitModeSession(exercisesCompleted, totalExercises, difficulty) {
+// `meta` (optional): { program: true } for a program day, { arcade: true }
+// for an arcade block, where it started (Home's favourites, data/favorites).
+export function addFitModeSession(exercisesCompleted, totalExercises, difficulty, meta) {
   const stats = loadStats();
   const full = exercisesCompleted === totalExercises && totalExercises > 0;
   const xpEarned = (exercisesCompleted * XP_PER_FIT_EXERCISE) +
@@ -162,6 +168,8 @@ export function addFitModeSession(exercisesCompleted, totalExercises, difficulty
     completedCount: exercisesCompleted,
     totalCount: totalExercises,
     xpEarned,
+    ...(meta?.program ? { program: true } : {}),
+    ...(meta?.arcade ? { arcade: true } : {}),
   });
   saveStats(stats);
   return xpEarned;

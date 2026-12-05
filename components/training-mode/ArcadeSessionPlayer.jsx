@@ -335,8 +335,8 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
     if (taskIdx + 1 >= tasks.length) {
       if (isBenchmark) setBenchmarkActive(false);
       markBlockComplete(series.id, stage.id, currentBlock);
-      if (currentBlock === 'fit') addFitModeSession(tasks.length, tasks.length);
-      else addFightFocusSession(tasks.length, tasks.length);
+      if (currentBlock === 'fit') addFitModeSession(tasks.length, tasks.length, undefined, { arcade: true });
+      else addFightFocusSession(tasks.length, tasks.length, { arcade: true });
 
       if (secondBlock && currentBlock === firstBlock) {
         setBlockComplete(true);

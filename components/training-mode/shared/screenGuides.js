@@ -366,11 +366,19 @@ SCREEN_GUIDES.training_camp_stars = [
   },
 ];
 
+// Home's shortcut row with the favourites switch on (data/favorites): the
+// three tiles follow what the athlete trains most, so the step says only that.
+export const FAVORITES_QUICK_BODY = 'Shortcuts to what you trained most last week.';
+export const withFavorites = (steps) => steps.map((s) => (s.target === 'home-quick'
+  ? { ...s, body: s.screen ? `${FAVORITES_QUICK_BODY} That's the tour — go train.` : FAVORITES_QUICK_BODY }
+  : s));
+
 // Home's "?" for the switches that are on (each switch off: as before).
-export const homeGuide = ({ weeks = false, power = false } = {}) => (
-  weeks ? (power ? SCREEN_GUIDES.home_weeks_power : SCREEN_GUIDES.home_weeks)
-    : (power ? SCREEN_GUIDES.home_power : SCREEN_GUIDES.home)
-);
+export const homeGuide = ({ weeks = false, power = false, favorites = false } = {}) => {
+  const steps = weeks ? (power ? SCREEN_GUIDES.home_weeks_power : SCREEN_GUIDES.home_weeks)
+    : (power ? SCREEN_GUIDES.home_power : SCREEN_GUIDES.home);
+  return favorites ? withFavorites(steps) : steps;
+};
 SCREEN_GUIDES.full_intro_weeks = SCREEN_GUIDES.full_intro.map((s) => {
   if (s.screen === 'home' && s.target === 'home-continue') {
     return { ...s, title: '▶ TODAY\'S BOUT', body: 'This card holds today\'s bout: a workout picked for you, and once you have trained, the last session you ran one day and something new the next. Finish it from START and you earn +25 XP, once a day; then the card says so until tomorrow\'s bout. If you only ever press one thing, make it START (once this tour is closed).' };
