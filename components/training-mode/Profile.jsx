@@ -18,7 +18,7 @@ import { getAudioSettings, saveAudioSettings, externalDuckingSupported } from '.
 import { loadReminderSettings, saveReminderSettings, requestNotificationPermission, getNotificationPermissionStatus } from './data/reminderEngine';
 import { planText } from './data/comboStreak';
 import { loadGamePlan, saveGamePlan } from './data/gamePlan';
-import { PRIVACY_URL, INSTAGRAM_URL, MARKETING_SITE_URL, openExternalUrl } from './data/links';
+import { PRIVACY_URL, TERMS_URL, SUPPORT_URL, INSTAGRAM_URL, MARKETING_SITE_URL, openExternalUrl } from './data/links';
 import { GOALS, LEVELS, DISCIPLINE_CHOICES } from './data/profileOptions';
 import { loadProfile } from './data/userProfile';
 import { sharesGhosts, removeMyPoolGhosts } from './data/ghostCloud';
@@ -26,7 +26,8 @@ import LevelView from './LevelView';
 import VoiceCheck from './shared/VoiceCheck';
 import { retentionOn } from './data/retentionFlags';
 import { setWeekTarget, chosenWeekTarget, loadWeekStreak, saveGamePlanKeepingTarget, weekStreakCount } from './data/weekStreakStore';
-import WeekTargetRow from './retention/ui/WeekTargetRow';
+import { OneUpMeter, WEEK_TARGET_HINT, weekTargetNote, oneUpNote } from './retention/ui/WeekTargetRow';
+import { WEEK_TARGETS } from './data/weekStreak';
 import { loadPower } from './data/powerStore';
 import { RustyPortraitImage } from './retention/ui/RustyLook';
 import BoardProfile, { BoardProfileRow } from './retention/ui/BoardProfile';
@@ -107,18 +108,16 @@ function SectionLabel({ text }) {
   );
 }
 
-// `compact`: Edit profile's TRAINING step, so a row of choices fits one line
-// more often (same 34px height, tighter type and sides).
-function PillRow({ opts, val, onPick, wrap = false, compact = false }) {
+function PillRow({ opts, val, onPick, wrap = false }) {
   return (
-    <div style={{ display: 'flex', gap: compact ? 6 : 7, flexWrap: wrap ? 'wrap' : 'nowrap', marginBottom: 4 }}>
+    <div style={{ display: 'flex', gap: 7, flexWrap: wrap ? 'wrap' : 'nowrap', marginBottom: 4 }}>
       {opts.map(o => {
         const active = o === val;
         return (
           <button key={o} onClick={() => onPick(o)} style={{
-            padding: compact ? '7px 10px' : '7px 14px', borderRadius: 20, minHeight: 34,
-            fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: compact ? 9 : 10,
-            letterSpacing: compact ? '0.04em' : '0.06em', transition: 'all 0.18s',
+            padding: '7px 14px', borderRadius: 20, minHeight: 34,
+            fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 10,
+            letterSpacing: '0.06em', transition: 'all 0.18s',
             background: active ? 'rgba(168,85,247,0.12)' : 'rgba(12,2,24,0.7)',
             color: active ? C.neon : '#9a90b8',
             border: active ? '1.5px solid rgba(168,85,247,0.65)' : '1.5px solid rgba(255,255,255,0.07)',
@@ -133,6 +132,157 @@ function PillRow({ opts, val, onPick, wrap = false, compact = false }) {
   );
 }
 
+
+// Edit profile's TRAINING step (owner, 2026-12-03: "Make this slimmer. Make
+// the days and time sliders."; controls fill about three quarters of the step,
+// the rest left empty above SAVE PROFILE). Its sizes follow the phone's height
+// (--ep-seg, --ep-gap, --ep-sl on .ep-train): tight on a 740px phone, a little
+// roomier on an 844px one, so the step reads the same on both.
+//
+// One choice from a few is a joined segmented grid (`cols` per row): one box,
+// thin dividers. A segment is drawn 38px tall on a short phone; an invisible
+// strip above and below its outer edge keeps every tap target 44px.
+// opts: [{ id, label, aria? }]; `inline` puts a short label at the left.
+const segCSS = `
+.ep-train { --ep-seg: clamp(38px, calc(38px + (100vh - 740px) * 0.06), 46px);
+  --ep-gap: clamp(9px, calc(12px + (100vh - 740px) * 0.11), 26px);
+  --ep-sl: clamp(44px, calc(44px + (100vh - 740px) * 0.07), 54px);
+  display: flex; flex-direction: column; gap: var(--ep-gap); }
+.ep-head { font: 600 9px 'Orbitron',sans-serif; letter-spacing: .18em; color: ${C.muted}; margin-bottom: 4px; line-height: 11px; }
+.ep-seg { display: grid; border-radius: 10px; background: rgba(168,85,247,0.2); border: 1px solid rgba(168,85,247,0.2); gap: 1px; }
+.ep-opt { position: relative; min-width: 0; min-height: var(--ep-seg); padding: 2px 4px; border: none; cursor: pointer; background: rgba(12,2,24,0.88);
+  color: #b8aed2; font: 700 9px 'Orbitron',sans-serif; letter-spacing: .03em; line-height: 1.2; text-align: center;
+  display: flex; align-items: center; justify-content: center;
+  -webkit-tap-highlight-color: transparent; transition: background .18s ease, color .18s ease, box-shadow .18s ease; }
+.ep-opt::before { content: ''; position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.ep-opt.xt::before { top: min(0px, calc((var(--ep-seg) - 44px) / 2)); }
+.ep-opt.xb::before { bottom: min(0px, calc((var(--ep-seg) - 44px) / 2)); }
+.ep-opt.xt.x2::before { top: min(0px, calc(var(--ep-seg) - 44px)); }
+.ep-opt.xb.x2::before { bottom: min(0px, calc(var(--ep-seg) - 44px)); }
+.ep-opt:hover:not(.on) { color: #fff; background: rgba(28,10,50,0.95); }
+.ep-opt:focus-visible { outline: 2px solid #5FE3FF; outline-offset: -2px; z-index: 1; }
+.ep-opt.on { background: #2a1248; color: #fff; box-shadow: inset 0 0 0 1.5px rgba(176,106,255,0.85); z-index: 1; }
+.ep-row { display: flex; align-items: center; gap: 8px; }
+.ep-row > span { flex: 0 0 52px; font: 600 8.5px 'Orbitron',sans-serif; letter-spacing: .14em; color: ${C.muted}; line-height: 1.3; }
+.ep-row > .ep-seg { flex: 1; min-width: 0; }
+@media (max-width: 370px) { .ep-opt { font-size: 8.5px; letter-spacing: .02em; } }
+.ep-sl { display: grid; grid-template-columns: 96px minmax(0, 1fr); align-items: center; column-gap: 6px; }
+.ep-sl-head { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ep-sl-head > span { font: 600 8.5px 'Orbitron',sans-serif; letter-spacing: .14em; color: ${C.muted}; line-height: 1.3; }
+.ep-sl-head > b { font: 600 11px 'Rajdhani',sans-serif; color: #E2D8F6; white-space: nowrap; line-height: 1.1; }
+.ep-sl-head > b > i { font: 900 18px 'Orbitron',sans-serif; font-style: normal; color: #fde047; letter-spacing: .02em; }
+.ep-slider { position: relative; height: var(--ep-sl); cursor: pointer; touch-action: pan-y; outline: none; border-radius: 10px;
+  -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
+.ep-slider:focus-visible { box-shadow: 0 0 0 2px #5FE3FF; }
+.ep-sl-in { position: absolute; left: 12px; right: 12px; top: 0; bottom: 0; }
+.ep-sl-rail { position: absolute; left: -2px; right: -2px; top: calc(50% - 6px); height: 6px; border-radius: 3px; background: rgba(168,85,247,0.3); }
+.ep-sl-fill { position: absolute; left: -2px; top: calc(50% - 6px); height: 6px; border-radius: 3px; background: linear-gradient(90deg,#b06aff,#fde047); }
+.ep-sl-tick { position: absolute; top: calc(50% - 5px); width: 4px; height: 4px; margin-left: -2px; border-radius: 50%; background: rgba(226,216,246,0.45); }
+.ep-sl-tick.in { background: rgba(26,13,0,0.55); }
+.ep-sl-num { position: absolute; top: calc(50% + 5px); transform: translateX(-50%); font: 700 8px 'Orbitron',sans-serif; color: #8a80a8; white-space: nowrap; }
+.ep-sl-num.on { color: #fde047; }
+.ep-sl-rec { position: absolute; bottom: calc(50% + 13px); transform: translateX(-50%); font: 800 6.5px 'Orbitron',sans-serif; letter-spacing: .1em; color: #8fe8ac; }
+.ep-sl-thumb { position: absolute; top: calc(50% - 3px); width: 20px; height: 20px; border-radius: 50%; transform: translate(-50%, -50%);
+  background: radial-gradient(circle at 35% 30%, #FFF3A8, #FACC15 70%); border: 2px solid #1A0D00;
+  box-shadow: 0 0 0 1px rgba(253,224,71,.7), 0 0 12px rgba(253,224,71,.55); transition: left .12s ease, transform .12s ease; pointer-events: none; }
+.ep-slider.drag .ep-sl-thumb { transform: translate(-50%, -50%) scale(1.18); transition: transform .12s ease; }
+.ep-slider.drag .ep-sl-fill { transition: none; }
+.ep-sl-fill { transition: width .12s ease; }
+`;
+
+function Segmented({ label, opts, value, onPick, cols = opts.length, inline }) {
+  const rows = Math.ceil(opts.length / cols);
+  const corner = (i) => {
+    const r = Math.floor(i / cols), c = i % cols, last = opts.length - 1, R = 9;
+    return {
+      borderTopLeftRadius: r === 0 && c === 0 ? R : 0,
+      borderTopRightRadius: r === 0 && (c === cols - 1 || i === last) ? R : 0,
+      borderBottomLeftRadius: r === rows - 1 && c === 0 ? R : 0,
+      borderBottomRightRadius: i === last ? R : 0,
+    };
+  };
+  const group = (
+    <div role="radiogroup" aria-label={label} className="ep-seg"
+      style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}>
+      {opts.map((o, i) => {
+        const on = o.id === value;
+        const r = Math.floor(i / cols);
+        const ext = `${r === 0 ? ' xt' : ''}${r === rows - 1 ? ' xb' : ''}${rows > 1 ? ' x2' : ''}`;
+        return (
+          <button key={o.id} type="button" role="radio" aria-checked={on ? 'true' : 'false'} aria-label={o.aria}
+            className={`ep-opt${on ? ' on' : ''}${ext}`} style={corner(i)} onClick={() => onPick(o.id)}>
+            <span>{o.label}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+  if (!inline) return group;
+  return <div className="ep-row"><span aria-hidden="true">{inline}</span>{group}</div>;
+}
+
+// A stepped slider (TRAINING step: days per week, minutes): it snaps to the
+// given values only, evenly spaced, and calls onPick with one of them, the same
+// call the old buttons made. Tap or drag anywhere on its 44px-tall track, or
+// use the arrow keys (Home / End, Page Up / Down too). The chosen value shows
+// big at the left, under its label; `rec` marks the recommended stop.
+//   values: [n...]; tick(n): the stop's label; big(n) / unit(n): the value as
+//   shown; say(n): aria-valuetext.
+function StepSlider({ label, head, values, value, onPick, tick = String, big = String, unit, say, rec }) {
+  const inRef = useRef(null);
+  const [drag, setDrag] = useState(false);
+  const n = values.length;
+  let idx = values.indexOf(value);
+  if (idx < 0) idx = values.reduce((b, v, i) => (Math.abs(v - value) < Math.abs(values[b] - value) ? i : b), 0);
+  const cur = values[idx];
+  const pct = (i) => (n > 1 ? (i / (n - 1)) * 100 : 0);
+  const go = (i) => { const j = Math.max(0, Math.min(n - 1, i)); if (values[j] !== value) onPick(values[j]); };
+  const at = (x) => {
+    const r = inRef.current?.getBoundingClientRect();
+    if (!r || !r.width) return;
+    go(Math.round(((x - r.left) / r.width) * (n - 1)));
+  };
+  const onKey = (e) => {
+    const step = { ArrowRight: 1, ArrowUp: 1, ArrowLeft: -1, ArrowDown: -1, PageUp: 2, PageDown: -2 }[e.key];
+    if (step) { e.preventDefault(); go(idx + step); }
+    else if (e.key === 'Home') { e.preventDefault(); go(0); }
+    else if (e.key === 'End') { e.preventDefault(); go(n - 1); }
+  };
+  return (
+    <div className="ep-sl">
+      <div className="ep-sl-head" aria-hidden="true">
+        <span>{head}</span>
+        <b><i>{big(cur)}</i> {unit(cur)}</b>
+      </div>
+      <div
+        role="slider" tabIndex={0} aria-label={label} aria-orientation="horizontal"
+        aria-valuemin={values[0]} aria-valuemax={values[n - 1]} aria-valuenow={cur} aria-valuetext={say(cur)}
+        className={`ep-slider${drag ? ' drag' : ''}`} onKeyDown={onKey}
+        onPointerDown={(e) => {
+          if (e.button != null && e.button > 0) return;
+          try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* no capture */ }
+          e.currentTarget.focus({ preventScroll: true });
+          setDrag(true); at(e.clientX);
+        }}
+        onPointerMove={(e) => { if (drag) at(e.clientX); }}
+        onPointerUp={() => setDrag(false)} onPointerCancel={() => setDrag(false)} onLostPointerCapture={() => setDrag(false)}
+      >
+        <div className="ep-sl-in" ref={inRef}>
+          <div className="ep-sl-rail"/>
+          <div className="ep-sl-fill" style={{ width: `calc(${pct(idx)}% + 2px)` }}/>
+          {values.map((v, i) => (
+            <span key={v} aria-hidden="true">
+              <span className={`ep-sl-tick${i <= idx ? ' in' : ''}`} style={{ left: `${pct(i)}%` }}/>
+              <span className={`ep-sl-num${i === idx ? ' on' : ''}`} style={{ left: `${pct(i)}%` }}>{tick(v)}</span>
+              {v === rec && <span className="ep-sl-rec" style={{ left: `${pct(i)}%` }}>REC</span>}
+            </span>
+          ))}
+          <div className="ep-sl-thumb" style={{ left: `${pct(idx)}%` }}/>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, coachStyle, setCoachStyle, encouragement, setEncouragement, callStyle, setCallStyle, weightUnit, setWeightUnit, audioSettings, updateAudio, persistProfile }) {
   const [saved, setSaved] = useState(false);
@@ -334,14 +484,18 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, coachSty
             {/* Legal */}
             <div style={{ paddingTop: 6 }}>
               <SectionLabel text="LEGAL"/>
-              <button onClick={() => openExternalUrl(PRIVACY_URL)} style={{
-                width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                padding: '12px 14px', borderRadius: 12, cursor: 'pointer',
-                background: 'rgba(8,2,18,0.6)', border: '1px solid rgba(168,85,247,0.25)',
-              }}>
-                <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 11, color: '#fff', letterSpacing: '0.04em' }}>PRIVACY POLICY</span>
-                <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 14, color: '#b06aff' }}>↗</span>
-              </button>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+                {[['PRIVACY POLICY', PRIVACY_URL], ['TERMS OF USE', TERMS_URL], ['SUPPORT', SUPPORT_URL]].map(([label, url]) => (
+                  <button key={label} onClick={() => openExternalUrl(url)} style={{
+                    width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                    padding: '12px 14px', borderRadius: 12, cursor: 'pointer',
+                    background: 'rgba(8,2,18,0.6)', border: '1px solid rgba(168,85,247,0.25)',
+                  }}>
+                    <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 11, color: '#fff', letterSpacing: '0.04em' }}>{label}</span>
+                    <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 14, color: '#b06aff' }}>↗</span>
+                  </button>
+                ))}
+              </div>
             </div>
           </div>
         </div>
@@ -364,6 +518,14 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
   const editBodyRef = useRef(null);
   const openEditor = (from = 'overview') => { editorFrom.current = from; setEditStep(0); setProfileView('main'); };
   useEffect(() => { if (editBodyRef.current) editBodyRef.current.scrollTop = 0; }, [editStep]);
+  // The Game Plan's TIME & MORE (TRAINING step): the preferred time and the
+  // notes. Opening it scrolls them into view inside the step's own box.
+  const [planMore, setPlanMore] = useState(false);
+  const planMoreRef = useRef(null);
+  useEffect(() => {
+    const box = editBodyRef.current;
+    if (planMore && box && planMoreRef.current) box.scrollTo?.({ top: box.scrollHeight, behavior: 'smooth' });
+  }, [planMore]);
   useEffect(() => {
     if (profileView === 'overview' && focusPortrait.current) {
       focusPortrait.current = false;
@@ -786,93 +948,78 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
         )}
 
         {editStep === 1 && (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+        <div className="ep-train">
+          <style>{segCSS}</style>
           {/* Experience */}
           <div>
-            <SectionLabel text="EXPERIENCE"/>
-            <PillRow opts={LEVELS.map(l => l.id.toUpperCase())} val={experience.toUpperCase()} onPick={v => setExperience(LEVELS.find(l => l.id.toUpperCase() === v)?.id || '')} wrap compact/>
+            <div className="ep-head">EXPERIENCE</div>
+            <Segmented label="Experience" value={LEVELS.find(l => l.id.toUpperCase() === experience.toUpperCase())?.id}
+              opts={LEVELS.map(l => ({ id: l.id, label: l.id.toUpperCase() }))} onPick={setExperience}/>
           </div>
 
-          {/* Primary Goal */}
+          {/* Primary Goal: one joined 3 x 2 grid. */}
           <div>
-            <SectionLabel text="PRIMARY GOAL"/>
-            <PillRow opts={GOALS.map(g => g.toUpperCase())} val={goal.toUpperCase()} onPick={v => setGoal(GOALS.find(g => g.toUpperCase() === v) || '')} wrap compact/>
+            <div className="ep-head">PRIMARY GOAL</div>
+            <Segmented label="Primary goal" cols={3} value={GOALS.find(g => g.toUpperCase() === goal.toUpperCase())}
+              opts={GOALS.map(g => ({ id: g, label: g.toUpperCase() }))} onPick={setGoal}/>
           </div>
 
           {/* Discipline — the tab Fight Mode, Practice and Combat
               Conditioning open on (the same as switching it there). */}
           <div>
-            <SectionLabel text="DISCIPLINE"/>
-            <PillRow
-              opts={DISCIPLINE_CHOICES.map(d => d.toUpperCase())}
-              val={discipline.toUpperCase()}
-              onPick={v => setDiscipline(DISCIPLINE_CHOICES.find(d => d.toUpperCase() === v) || '')}
-              wrap
-              compact
-            />
+            <div className="ep-head">DISCIPLINE</div>
+            <Segmented label="Discipline" value={DISCIPLINE_CHOICES.find(d => d.toUpperCase() === discipline.toUpperCase())}
+              opts={DISCIPLINE_CHOICES.map(d => ({ id: d, label: d.toUpperCase() }))} onPick={setDiscipline}/>
           </div>
+
         {/* Spec 26 — Game Plan questionnaire (free tier): stated schedule +
-            window drive the Today's Bout pick. Answers save instantly. */}
-        <div style={{ padding: '10px 13px', borderRadius: 12, background: 'rgba(12,2,24,0.85)', border: '1px solid rgba(45,212,191,0.18)' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 4 }}>
-            <span style={{ fontSize: 12 }}>🗓</span>
-            <span style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 9, color: C.muted, letterSpacing: '0.18em', fontWeight: 600 }}>GAME PLAN</span>
+            window drive the Today's Bout pick. Answers save instantly. A
+            section like the three above: its head carries the 1UPs and the
+            TIME & MORE toggle; the two answers that matter every week (days,
+            minutes) are sliders, the preferred time and the notes fold under it. */}
+        <div data-ui="game-plan">
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 11 }}>
+            <span className="ep-head" style={{ marginBottom: 0, whiteSpace: 'nowrap' }}>GAME PLAN</span>
+            {weeksOn && <OneUpMeter freezes={weekTarget.week.freezes} nextFreezeIn={weekTarget.week.nextFreezeIn}/>}
+            <button type="button" aria-expanded={planMore ? 'true' : 'false'} aria-controls="ep-plan-more" onClick={() => setPlanMore(v => !v)}
+              style={{ flexShrink: 0, minHeight: 44, margin: '-16px -8px -16px auto', padding: '0 8px', background: 'none', border: 'none', cursor: 'pointer', position: 'relative', zIndex: 1,
+                fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 8.5, letterSpacing: '0.12em', color: '#c9a6ff', whiteSpace: 'nowrap' }}>
+              {planMore ? 'LESS' : 'TIME & MORE'} <span aria-hidden="true">{planMore ? '▴' : '▾'}</span>
+            </button>
           </div>
-          <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 10, color: C.muted, marginBottom: 8 }}>
-            Tell it the time you actually have — Today&apos;s Bout picks a session that fits.
-          </div>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
             {weeksOn ? (
-              <WeekTargetRow
-                value={weekTarget.chosen} current={weekTarget.week.thisWeek.target} onPick={pickWeekTarget}
-                freezes={weekTarget.week.freezes} nextFreezeIn={weekTarget.week.nextFreezeIn}
-              />
+              <div data-retention="week-target">
+                <StepSlider label="Days per week" head="DAYS" values={WEEK_TARGETS} value={weekTarget.chosen} onPick={pickWeekTarget} rec={4}
+                  unit={() => 'days / week'} say={n => `${n} days per week${n === 4 ? ', recommended' : ''}`}/>
+                {weekTarget.chosen !== weekTarget.week.thisWeek.target && (
+                  <div style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: '#fde047', margin: '-2px 0 2px', lineHeight: 1.3 }}>
+                    {weekTargetNote(weekTarget.chosen, weekTarget.week.thisWeek.target)}
+                  </div>
+                )}
+              </div>
             ) : (
-              <div>
-                <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: C.muted, display: 'block', marginBottom: 4 }}>Days per week</span>
-                <div style={{ display: 'flex', gap: 5 }}>
-                  {[2, 3, 4, 5, 6, 7].map(n => (
-                    <button key={n} onClick={() => updateGamePlan('daysPerWeek', n)} style={{
-                      flex: 1, minHeight: 30, padding: '5px 0', borderRadius: 7, border: 'none', cursor: 'pointer',
-                      fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10,
-                      background: gamePlan.daysPerWeek === n ? '#2dd4bf' : 'rgba(255,255,255,0.06)',
-                      color: gamePlan.daysPerWeek === n ? '#041210' : C.muted,
-                    }}>{n}</button>
-                  ))}
-                </div>
-              </div>
+              <StepSlider label="Days per week" head="DAYS" values={[2, 3, 4, 5, 6, 7]} value={gamePlan.daysPerWeek} onPick={n => updateGamePlan('daysPerWeek', n)}
+                unit={() => 'days / week'} say={n => `${n} days per week`}/>
             )}
-            <div>
-              <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: C.muted, display: 'block', marginBottom: 4 }}>Minutes you can usually give</span>
-              <div style={{ display: 'flex', gap: 5 }}>
-                {[10, 20, 30, 45].map(n => (
-                  <button key={n} onClick={() => updateGamePlan('sessionMinutes', n)} style={{
-                    flex: 1, minHeight: 30, padding: '5px 0', borderRadius: 7, border: 'none', cursor: 'pointer',
-                    fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10,
-                    background: gamePlan.sessionMinutes === n ? '#2dd4bf' : 'rgba(255,255,255,0.06)',
-                    color: gamePlan.sessionMinutes === n ? '#041210' : C.muted,
-                  }}>{n === 45 ? '45+' : n}</button>
-                ))}
-              </div>
-            </div>
-            <div>
-              <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: C.muted, display: 'block', marginBottom: 4 }}>Preferred time (seeds your reminder cue)</span>
-              <div style={{ display: 'flex', gap: 5 }}>
-                {[['morning', 'AM'], ['midday', 'MIDDAY'], ['evening', 'PM'], ['varies', 'VARIES']].map(([k, lbl]) => (
-                  <button key={k} onClick={() => updateGamePlan('preferredTime', k)} style={{
-                    flex: 1, minHeight: 30, padding: '5px 0', borderRadius: 7, border: 'none', cursor: 'pointer',
-                    fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 8.5,
-                    background: gamePlan.preferredTime === k ? '#2dd4bf' : 'rgba(255,255,255,0.06)',
-                    color: gamePlan.preferredTime === k ? '#041210' : C.muted,
-                  }}>{lbl}</button>
-                ))}
-              </div>
-            </div>
-            {gamePlan.setup && (
-              <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 10.5, fontWeight: 600, color: '#8fe8ac', lineHeight: 1.35 }}>
-                {weeksOn
-                  ? `✓ Game Plan active — ${weekTarget.chosen} days/week, ~${gamePlan.sessionMinutes} min sessions. Rest days never break your streak.`
-                  : <>✓ Game Plan active — {gamePlan.daysPerWeek} days/week, ~{gamePlan.sessionMinutes} min sessions. Rest days never break your combo.</>}
+            <StepSlider label="Minutes you can usually give" head="MINUTES" values={[10, 20, 30, 45]} value={gamePlan.sessionMinutes} onPick={n => updateGamePlan('sessionMinutes', n)}
+              tick={n => (n === 45 ? '45+' : String(n))} big={n => (n === 45 ? '45+' : String(n))} unit={() => 'min'}
+              say={n => (n === 45 ? '45 or more minutes' : `${n} minutes`)}/>
+            {planMore && (
+              <div id="ep-plan-more" ref={planMoreRef} style={{ display: 'flex', flexDirection: 'column', gap: 6, marginTop: 4 }}>
+                <Segmented label="Preferred time (seeds your reminder cue)" inline="TIME" value={gamePlan.preferredTime} onPick={k => updateGamePlan('preferredTime', k)}
+                  opts={[['morning', 'AM'], ['midday', 'MIDDAY'], ['evening', 'PM'], ['varies', 'VARIES']].map(([id, label]) => ({ id, label }))}/>
+                <div style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 500, fontSize: 11, color: C.faint, lineHeight: 1.4, display: 'flex', flexDirection: 'column', gap: 3 }}>
+                  <span>Tell it the time you actually have — Today&apos;s Bout picks a session that fits. The time seeds your reminder cue.</span>
+                  {weeksOn && <span>{WEEK_TARGET_HINT} 1UP: {oneUpNote(weekTarget.week.nextFreezeIn)}</span>}
+                </div>
+                {gamePlan.setup && (
+                  <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 11, fontWeight: 600, color: '#8fe8ac', lineHeight: 1.35 }}>
+                    {weeksOn
+                      ? `✓ Game Plan active — ${weekTarget.chosen} days/week, ~${gamePlan.sessionMinutes} min sessions. Rest days never break your streak.`
+                      : <>✓ Game Plan active — {gamePlan.daysPerWeek} days/week, ~{gamePlan.sessionMinutes} min sessions. Rest days never break your combo.</>}
+                  </div>
+                )}
               </div>
             )}
           </div>
@@ -1163,7 +1310,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
         </div>
         )}
         </div>
-        <ScrollCue scrollRef={editBodyRef} watch={`${editStep}:${reminderSettings.enabled ? 1 : 0}:${gamePlan.setup ? 1 : 0}`}/>
+        <ScrollCue scrollRef={editBodyRef} watch={`${editStep}:${reminderSettings.enabled ? 1 : 0}:${gamePlan.setup ? 1 : 0}:${planMore ? 1 : 0}`}/>
         </div>
 
         {/* Save Button: pinned above the tab bar on every step. */}

@@ -42,7 +42,7 @@
 
     { "id": "hype", "name": "Speed Hype", "persona": "A fast, upbeat announcer — high energy, quick, fun.",
       "tts_hints": { "rate": "fast", "pitch": "high", "energy": "hype", "style": "fast, bright, upbeat announcer" },
-      "sample_lines": { "start": "Let's GO — gotta go fast!", "hype": "Quick feet — yes!", "rest": "Catch your breath, speedster.", "done": "Zone cleared! Nice pace." } },
+      "sample_lines": { "start": "Let's GO — full speed ahead!", "hype": "Quick feet — yes!", "rest": "Catch your breath, speedster.", "done": "Zone cleared! Nice pace." } },
 
     { "id": "destroyer", "name": "The Destroyer", "persona": "A powerful, cocky-confident presence — big energy, commanding.",
       "tts_hints": { "rate": "normal", "pitch": "low", "energy": "intense", "style": "booming, confident, commanding" },

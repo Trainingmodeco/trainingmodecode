@@ -297,7 +297,7 @@ const DEMON_BACK_STAGES = [
         { id: 'dbf-g4', type: 'rounds', title: 'Defensive Burnout', instructions: 'Slip, roll, pivot. Stay moving the entire round.', rounds: 1, durationSeconds: 120, restSeconds: 0, equipment: 'None' },
       ],
     },
-    rewards: { xp: 500, badge: "Demon's Son Badge", title: 'Back Breaker' },
+    rewards: { xp: 500, badge: "Demon's Heir Badge", title: 'Back Breaker' },
   },
 ];
 
@@ -885,9 +885,9 @@ export const TRAINING_ARCADE_SERIES = [
   },
   {
     id: 'demon-back-protocol',
-    title: "The Demon's Son",
+    title: "Demon's Heir",
     subtitle: 'Hybrid Strength + Combat',
-    description: 'A hybrid strength and combat-conditioning workout series inspired by extreme anime-style training. Build pulling strength, grip, back endurance, core durability, and fight-ready conditioning.',
+    description: 'A hybrid strength and combat-conditioning workout series built on heavy pulling and fight conditioning. Build pulling strength, grip, back endurance, core durability, and fight-ready conditioning.',
     status: 'active',
     isActive: true,
     isImported: true,
@@ -901,7 +901,7 @@ export const TRAINING_ARCADE_SERIES = [
     sourceWorkout: null,
     phases: [],
     statRewards: { strength: 4, grip: 3, endurance: 3 },
-    rewards: { badge: "Demon's Son Badge", title: 'Back Breaker', statBoost: 'Strength + Endurance' },
+    rewards: { badge: "Demon's Heir Badge", title: 'Back Breaker', statBoost: 'Strength + Endurance' },
     stages: DEMON_BACK_STAGES,
   },
   {
@@ -1011,7 +1011,7 @@ export const TRAINING_ARCADE_SERIES = [
   },
   {
     id: 'gravity-chamber-protocol',
-    title: 'The Gravity Chamber',
+    title: 'Gravity Chamber',
     subtitle: 'Tempo-based time-under-tension training',
     description: 'Slow eccentric and controlled concentric training designed to create fatigue through time under tension.',
     status: 'comingSoon',
@@ -1097,7 +1097,7 @@ export const TRAINING_ARCADE_SERIES = [
   },
   {
     id: 'the-dragon',
-    title: 'The Dragon',
+    title: 'Dragon',
     subtitle: 'Formless Water Protocol',
     description: 'Original martial-arts-inspired series — explosive speed, flow, mobility, and striking power. Be formless; be fast.',
     status: 'comingSoon',

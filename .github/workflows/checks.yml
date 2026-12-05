@@ -110,6 +110,11 @@ jobs:
       - name: Entitlement tests
         run: npm run -s test:entitlements
 
+      # Delete my account (Apple and Google both require it): the server function and the app's call, against a fake
+      # Supabase. A renewing subscription must be cancelled first; the id deleted is always the token holder's.
+      - name: Account deletion tests
+        run: npm run -s test:account
+
       - name: Combat Conditioning audit
         run: npm run -s audit:cc
 

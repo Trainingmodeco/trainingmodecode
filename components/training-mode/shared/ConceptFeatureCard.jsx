@@ -41,16 +41,27 @@ export default function ConceptFeatureCard({ mode = 'home', onOpen, style, entry
       <div style={hub
         ? { position: 'absolute', left: 14, right: 14, top: 0, bottom: 0, display: 'flex', flexDirection: 'column', justifyContent: 'center' }
         : { position: 'absolute', left: 14, top: 11, right: 14 }}>
-        <span style={{ display: 'inline-block', alignSelf: hub ? 'flex-start' : undefined, padding: '4px 9px', borderRadius: 99, background: ring, color: fight ? '#03122e' : '#2a0034', font: `800 8.5px ${H}`, letterSpacing: '0.14em' }}>
-          ◆ {mode === 'home' ? 'NEW DROP' : 'CONCEPT PROGRAM'}
-        </span>
+        {/* On the Fit and Fight hubs the ENDS / START block sits on the pill's row (top right), not bottom right: a long title
+            ("THE DESTROYER · FIGHT") ran into it on a phone. Home keeps its START at the bottom right. */}
+        <div style={mode === 'home' ? undefined : { display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: 8 }}>
+          <span style={{ display: 'inline-block', alignSelf: hub ? 'flex-start' : undefined, padding: '4px 9px', borderRadius: 99, background: ring, color: fight ? '#03122e' : '#2a0034', font: `800 8.5px ${H}`, letterSpacing: '0.14em' }}>
+            ◆ {mode === 'home' ? 'NEW DROP' : 'CONCEPT PROGRAM'}
+          </span>
+          {mode !== 'home' && (
+            <div style={{ textAlign: 'right', flexShrink: 0, marginTop: 1, textShadow: '0 0 4px #000, 0 1px 3px #000' }}>
+              <div style={{ font: `800 7.5px ${H}`, letterSpacing: '0.14em', color: '#cfc3e8' }}>ENDS {fmtEnd(entry)}</div>
+              <div style={{ font: `900 10px ${H}`, letterSpacing: '0.14em', color: GOLD }}>{cta}</div>
+            </div>
+          )}
+        </div>
         <div style={{ font: `900 ${mode === 'home' ? 20 : 19}px ${H}`, lineHeight: hub ? 1.15 : undefined, letterSpacing: '0.04em', marginTop: 4 }}>{title}</div>
-        <div style={{ font: `600 12px ${B}`, color: fight ? '#cfe0ff' : '#f0d6ff', marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', paddingRight: 70 }}>{sub}</div>
+        <div style={{ font: `600 12px ${B}`, color: fight ? '#cfe0ff' : '#f0d6ff', marginTop: 1, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', paddingRight: mode === 'home' ? 70 : 0 }}>{sub}</div>
       </div>
-      <div style={{ position: 'absolute', right: 12, bottom: 10, textAlign: 'right' }}>
-        {mode !== 'home' && <div style={{ font: `800 7.5px ${H}`, letterSpacing: '0.14em', color: '#cfc3e8' }}>ENDS {fmtEnd(entry)}</div>}
-        <div style={{ font: `900 10px ${H}`, letterSpacing: '0.14em', color: GOLD }}>{cta}</div>
-      </div>
+      {mode === 'home' && (
+        <div style={{ position: 'absolute', right: 12, bottom: 10, textAlign: 'right' }}>
+          <div style={{ font: `900 10px ${H}`, letterSpacing: '0.14em', color: GOLD }}>{cta}</div>
+        </div>
+      )}
     </button>
   );
 }

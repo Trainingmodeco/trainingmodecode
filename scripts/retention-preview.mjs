@@ -619,7 +619,7 @@ const STATES = [
       tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 2, thisWeek: Math.min(2, todayIdx) }), 2000),
       tm_game_plan_v1: JSON.stringify({ setup: true, hurdle: 'time', daysPerWeek: 5, sessionMinutes: 20, preferredTime: 'varies', restDays: [], weekTargets: [{ from: '', days: 4 }, { from: iso(monday(-1)), days: 5 }] }),
     }),
-    open: profileEditor, check: ['[data-retention="week-target"]'], expect: /Keeps your streak[\s\S]*1UP \d OF 2/, absent: /FREEZE|❄|1UPS/,
+    open: profileEditor, check: ['[data-retention="week-target"]'], expect: /GAME PLAN[\s\S]*1UP \d OF 2[\s\S]*DAYS[\s\S]*MINUTES/, absent: /FREEZE|❄|1UPS/,
   },
   {
     name: 'f1-gallery',

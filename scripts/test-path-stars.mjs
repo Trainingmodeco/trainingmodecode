@@ -210,8 +210,8 @@ check('a Fight Focus last session: hidden', P.nextUpFrom({ kind: 'timer', cfg: {
 let nu = P.nextUpFrom({ kind: 'arcade', cfg: { seriesId: 'one-punch-protocol', stageNumber: 2 } }, find());
 check('arcade: the saga\'s current node (stage 3)', nu?.kind === 'arcade' && nu.seriesId === 'one-punch-protocol' && nu.number === 3, JSON.stringify(nu));
 check('… copy: the name alone (the badge has the number), the label says both', eq(P.nextUpCopy(nu), { eyebrow: `NEXT UP · ${OP.title.toUpperCase()}`, title: 'Pull Balance Foundation', label: `Next up in ${OP.title}: Stage 3, Pull Balance Foundation. Start` }), JSON.stringify(P.nextUpCopy(nu)));
-const dashed = P.nextUpCopy({ kind: 'arcade', saga: 'The Climb', number: 4, title: 'Loop-de-Loop — Land, Stabilize & Build the Base' });
-check('… a title with a tagline: the name alone on the row, the whole title in the label', dashed.title === 'Loop-de-Loop' && dashed.label === 'Next up in The Climb: Stage 4, Loop-de-Loop — Land, Stabilize & Build the Base. Start', JSON.stringify(dashed));
+const dashed = P.nextUpCopy({ kind: 'arcade', saga: 'The Climb', number: 4, title: 'The Loop Track — Land, Stabilize & Build the Base' });
+check('… a title with a tagline: the name alone on the row, the whole title in the label', dashed.title === 'The Loop Track' && dashed.label === 'Next up in The Climb: Stage 4, The Loop Track — Land, Stabilize & Build the Base. Start', JSON.stringify(dashed));
 // Folded into Home's Continue card (the last session is that saga or camp).
 check('folded into Continue: "Stage 3 · Pull Balance Foundation", the label says the whole', eq(P.nextUpLine(nu), { parts: ['Stage 3', 'Pull Balance Foundation'], label: `Next up in ${OP.title}: Stage 3, Pull Balance Foundation. Continue` }), JSON.stringify(P.nextUpLine(nu)));
 check('… a saga\'s boss reads "Boss · name"; a node with no name just "Stage n"', eq(P.nextUpLine({ kind: 'arcade', saga: 'X', number: 10, title: 'The Hundred', boss: true }).parts, ['Boss', 'The Hundred'])
