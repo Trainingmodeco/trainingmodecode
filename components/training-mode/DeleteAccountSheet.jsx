@@ -10,7 +10,9 @@ import { openExternalUrl } from './data/links';
 // create an account can also delete it from inside the app. The server side is netlify/functions/delete-account.js.
 //
 //   onClose     the athlete backed out (nothing was deleted)
-//   onFinished  the account is gone: the caller signs out and clears the phone's copies of the account
+//   onDeleted   the server has deleted the account (called at once, before the
+//               "Account deleted" sheet, so a killed app still untags the phone)
+//   onFinished  the athlete closed that sheet: the caller signs out and clears the phone's copies
 const RED = '#ef4444';
 
 const body = { font: "500 13px/1.45 'Rajdhani',sans-serif", color: C.text, margin: 0 };
@@ -19,7 +21,7 @@ const btn = (bg, fg, border) => ({
   font: "800 11px 'Orbitron',sans-serif", letterSpacing: '0.06em', cursor: 'pointer', padding: '0 10px',
 });
 
-export default function DeleteAccountSheet({ onClose, onFinished }) {
+export default function DeleteAccountSheet({ onClose, onDeleted, onFinished }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null); // { code, message }
   const [done, setDone] = useState(false);
@@ -30,7 +32,10 @@ export default function DeleteAccountSheet({ onClose, onFinished }) {
     setBusy(true); setError(null);
     const r = await deleteMyAccount();
     setBusy(false);
-    if (r.ok) setDone(true); else setError(r);
+    if (r.ok) {
+      try { onDeleted?.(); } catch { /* never hide the result */ }
+      setDone(true);
+    } else setError(r);
   };
 
   if (done) {

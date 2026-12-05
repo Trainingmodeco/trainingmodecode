@@ -32,8 +32,14 @@ function onPhone(phone) {
   globalThis.window.localStorage = phone.ls;
   globalThis.window.sessionStorage = phone.ss;
 }
+// Events reach listeners (userStats drops its cache on 'storage'); `events`
+// records every type dispatched.
+const listenersOf = new Map();
+const events = [];
 globalThis.window = {
-  addEventListener() {}, removeEventListener() {}, dispatchEvent() { return true; },
+  addEventListener(t, fn) { if (!listenersOf.has(t)) listenersOf.set(t, new Set()); listenersOf.get(t).add(fn); },
+  removeEventListener(t, fn) { listenersOf.get(t)?.delete(fn); },
+  dispatchEvent(e) { events.push(e.type); for (const fn of listenersOf.get(e.type) || []) fn(e); return true; },
   location: { reload() { reloads++; } },
 };
 globalThis.Event = globalThis.Event || class { constructor(t) { this.type = t; } };
@@ -71,6 +77,7 @@ globalThis.fetch = async (url, init = {}) => {
 
 const P = await import('../components/training-mode/data/syncPlan.js');
 const S = await import('../components/training-mode/data/cloudSync.js');
+const U = await import('../components/training-mode/data/userStats.js');
 let user = null;   // the signed-in account id, or null
 S.__setCloudSyncDeps({
   getCurrentUser: async () => (user ? { id: user } : null),
@@ -120,6 +127,12 @@ check('same account: nothing moves', P.planAccount({ ownerId: A, userId: A }) ==
 check('another account with no stash: stash and reset', P.planAccount({ ownerId: A, userId: B, stash: null }) === 'stash_and_reset');
 check('another account whose stash is empty: stash and reset', P.planAccount({ ownerId: A, userId: B, stash: { hasProgress: false } }) === 'stash_and_reset');
 check('another account with its own stash: stash and restore it', P.planAccount({ ownerId: A, userId: B, stash: { hasProgress: true } }) === 'stash_and_restore_stash');
+check('guest progress, but the user has its own stash here: stash the guest copy, restore its own',
+  P.planAccount({ ownerId: undefined, userId: A, stash: { hasProgress: true, hash: 'S' }, localHash: 'G' }) === 'stash_guest_and_restore_stash');
+check('guest progress that IS the user\'s stash: just tag it',
+  P.planAccount({ ownerId: undefined, userId: A, stash: { hasProgress: true, hash: 'S' }, localHash: 'S' }) === 'tag');
+check('guest progress, the user\'s stash has no training: tag',
+  P.planAccount({ ownerId: undefined, userId: A, stash: { hasProgress: false, hash: 'S' }, localHash: 'G' }) === 'tag');
 
 section('planner: phone against the account\'s row');
 const L = (changedAt, hasProgress = true, hash = 'L') => ({ hash, changedAt, hasProgress });
@@ -130,6 +143,14 @@ check('row newer within the margin: push (clock skew)', P.planCloud({ local: L(1
 check('phone newer: push', P.planCloud({ local: L(20_000), cloud: L(10_000, true, 'C') }) === 'push');
 check('fresh phone, row with training: adopt even when the phone clock is newer', P.planCloud({ local: L(20_000, false), cloud: L(10_000, true, 'C') }) === 'adopt_cloud');
 check('both without training, phone newer: push', P.planCloud({ local: L(20_000, false), cloud: L(10_000, false, 'C') }) === 'push');
+check('already uploaded this copy, row changed elsewhere (older clock): noop', P.planCloud({ local: L(20_000), cloud: L(10_000, true, 'C'), lastPushedHash: 'L' }) === 'noop');
+check('a new copy since the last upload: push', P.planCloud({ local: L(20_000), cloud: L(10_000, true, 'C'), lastPushedHash: 'old' }) === 'push');
+const R = (changedAt, sessions, hash) => ({ hash, changedAt, hasProgress: sessions > 0, sessions, xp: sessions * 100 });
+check('first look: a newer phone with less training adopts the row', P.planCloud({ local: R(90_000, 1, 'L'), cloud: R(10_000, 82, 'C'), needsPull: true }) === 'adopt_cloud');
+check('first look: a phone with more training pushes', P.planCloud({ local: R(9_000, 85, 'L'), cloud: R(10_000, 83, 'C'), needsPull: true }) === 'push');
+check('first look: the same training, the row wins', P.planCloud({ local: R(90_000, 5, 'L'), cloud: R(10_000, 5, 'C'), needsPull: true }) === 'adopt_cloud');
+check('first look, the row has no training: clocks as usual', P.planCloud({ local: R(90_000, 1, 'L'), cloud: R(10_000, 0, 'C'), needsPull: true }) === 'push');
+check('first look ignores an earlier upload', P.planCloud({ local: R(90_000, 1, 'L'), cloud: R(10_000, 82, 'C'), needsPull: true, lastPushedHash: 'L' }) === 'adopt_cloud');
 
 section('planner: both steps (every combination)');
 const owners = [undefined, A, B];
@@ -144,15 +165,22 @@ for (const ownerId of owners) for (const stash of stashes) for (const cl of clou
   // A different owner's progress is never pushed or kept: every plan for it
   // stashes first.
   if (other && !r.action.startsWith('stash_')) bad.push(['other-owner not stashed', ownerId, stash, cl, local, r]);
-  // Same owner or guest never stashes-and-resets.
-  if (!other && r.action.startsWith('stash_')) bad.push(['own progress stashed', ownerId, stash, cl, local, r]);
+  // Same owner never stashes. Guest progress is stashed only when the user
+  // has its own copy with training here, and then that copy comes back.
+  const guestWithOwn = !ownerId && stash && stash.hasProgress && stash.hash !== local.hash;
+  if (!other && !guestWithOwn && r.action.startsWith('stash_')) bad.push(['own progress stashed', ownerId, stash, cl, local, r]);
+  if (guestWithOwn && r.account !== 'stash_guest_and_restore_stash') bad.push(['guest not stashed', stash, local, r]);
   // An account with no row is always pushed to (once online).
   if (cl === null && r.cloud !== 'push') bad.push(['no row not pushed', r]);
-  if (cl === undefined && !['offline', 'stash_and_reset', 'stash_and_restore_stash'].includes(r.action)) bad.push(['offline action', r]);
+  if (cl === undefined && !['offline', 'stash_and_reset', 'stash_and_restore_stash', 'stash_guest_and_restore_stash'].includes(r.action)) bad.push(['offline action', r]);
+  // A first look never pushes over a row with more (or the same) training.
+  if (cl && cl.hasProgress && r.cloud === 'push' && r.account !== 'none') bad.push(['pushed over a row on a first look', r]);
 }
 check(`all ${combos} combinations keep the rules`, bad.length === 0, JSON.stringify(bad.slice(0, 2)));
-check('switch back, own stash newer than the row: restore the stash (then push)',
-  P.planSync({ ownerId: B, userId: A, local: L(1), stash: { hash: 'S', changedAt: 50_000, hasProgress: true }, cloud: L(40_000, true, 'C') }).action === 'stash_and_restore_stash');
+check('switch back, own stash with more training than the row: restore the stash (then push)',
+  P.planSync({ ownerId: B, userId: A, local: L(1), stash: R(50_000, 85, 'S'), cloud: R(40_000, 83, 'C') }).action === 'stash_and_restore_stash');
+check('switch back, own stash newer but with less training than the row: adopt the row',
+  P.planSync({ ownerId: B, userId: A, local: L(1), stash: R(50_000, 3, 'S'), cloud: R(40_000, 83, 'C') }).action === 'stash_and_adopt_cloud');
 check('switch back, row newer than the stash: adopt the row',
   P.planSync({ ownerId: B, userId: A, local: L(1), stash: { hash: 'S', changedAt: 50_000, hasProgress: true }, cloud: L(60_000, true, 'C') }).action === 'stash_and_adopt_cloud');
 check('new account with a row: stash and adopt the row',
@@ -343,6 +371,7 @@ await signOut(); user = B; await sync(); await signOut();
 // A's stash carries legacy ids (from an old build) and is newer than the row.
 const st = S.readStash(A);
 st.snap.tm_arcade_v2 = JSON.stringify({ ARC_SONIC: 2 }); st.changedAt = clock;
+st.snap.tm_user_stats = JSON.stringify({ xp: 200, sessions: [{ id: 'a0' }, { id: 'a1' }] });   // and more training than the row
 localStorage.setItem(`tm_sync_stash_${A}`, JSON.stringify(st));
 user = A; await sync();
 check('a restored stash with legacy ids is migrated too', JSON.parse(localStorage.getItem('tm_arcade_v2')).ARC_BLUEBLUR === 2);
@@ -402,6 +431,147 @@ check('one reload after the switch', reloads === 1, `reloads=${reloads}`);
 await S.syncNow({ reason: 'auth' });
 await new Promise((res) => setTimeout(res, 500));
 check('no reload loop', reloads === 1);
+
+// ── 3. the review of 2026-12-05 ─────────────────────────────────────────────
+const wait = (ms) => new Promise((res) => setTimeout(res, ms));
+
+section('delete account, then an account with history signs back in');
+reset();
+user = A; onboard('Owner'); train(82, 'a'); await sync(); await signOut();
+user = B; await sync(); train(1, 'b'); await sync();
+S.forgetAccountOwner(B); cloud.delete(B);            // B deletes the account
+user = null; tick();
+user = A; await sync();
+check('A gets its own 82 sessions back, not the deleted account\'s 1', sessions() === 82, `sessions=${sessions()}`);
+check('A\'s cloud row is untouched (82)', cloudSessions(A) === 82, `cloud=${cloudSessions(A)}`);
+check('nothing of B was uploaded to A', uploadsOf(A).every((p) => !String(p.data.tm_user_stats || '').includes('"b0"')));
+check('the deleted account\'s training is kept as the guest stash', S.readStash('guest') && JSON.parse(S.readStash('guest').snap.tm_user_stats).sessions.length === 1);
+train(1, 'a'); await sync();
+check('and A carries on from 82', cloudSessions(A) === 83);
+
+section('a fresh phone with one guest session, then an account with history');
+reset();
+user = A; train(82, 'a'); await sync(); await signOut();
+onPhone(makePhone());
+train(1, 'g');
+user = A; await sync();
+check('the row\'s 82 come back, not the guest session pushed over them', sessions() === 82 && cloudSessions(A) === 82, `phone=${sessions()} cloud=${cloudSessions(A)}`);
+check('the guest session is kept in a stash on the phone', JSON.parse(S.readStash(A).snap.tm_user_stats).sessions.length === 1);
+
+section('a first look with more training on the phone keeps the row it replaces');
+reset();
+user = A; train(3, 'a'); await sync(); await signOut();
+onPhone(makePhone());
+train(5, 'g');
+user = A; await sync();
+check('the phone\'s 5 go up', cloudSessions(A) === 5);
+check('the row\'s 3 are kept on the phone', JSON.parse(S.readStash(A).snap.tm_user_stats).sessions.length === 3);
+
+section('switch with the network down, train, then the network comes back');
+reset();
+user = A; train(3, 'a'); await sync(); await signOut();
+cloud.set(B, { data: { tm_user_stats: JSON.stringify({ xp: 5000, sessions: Array.from({ length: 50 }, (_, i) => ({ id: `b${i}` })) }) }, client_changed_at: new Date(clock - 86_400_000).toISOString() });
+user = B; net = 'down';
+await sync();
+check('offline switch: a clean phone, the pull still owed', sessions() === 0 && meta().needsPull === B);
+train(2, 'n');
+await sync();
+check('still offline: nothing uploaded', uploadsOf(B).length === 0);
+net = 'ok';
+await sync();
+check('back online: B\'s 50 sessions are restored, not overwritten', sessions() === 50 && cloudSessions(B) === 50, `phone=${sessions()} cloud=${cloudSessions(B)}`);
+check('the 2 trained offline are kept on the phone', JSON.parse(S.readStash(B).snap.tm_user_stats).sessions.length === 2);
+check('the pull is no longer owed', meta().needsPull === undefined);
+train(1, 'b'); await sync();
+check('then B trains and backs up as usual', cloudSessions(B) === 51);
+
+section('two phones, each with a key the other lacks: no tug of war');
+reset();
+const tw1 = makePhone(), tw2 = makePhone();
+onPhone(tw1); user = A; train(2, 'a'); await sync();
+onPhone(tw2); await sync();
+onPhone(tw1); localStorage.setItem('tm_weight_log', JSON.stringify([{ kg: 80 }])); tick(); await sync();
+onPhone(tw2); localStorage.setItem('tm_custom_combos', JSON.stringify([{ name: 'mine' }])); tick(); await sync();
+const postsAt = posts.length;
+const rows = [];
+for (let i = 0; i < 12; i++) {
+  onPhone(tw1); await sync(); rows.push(P.hashSnapshot(cloud.get(A).data));
+  onPhone(tw2); await sync(); rows.push(P.hashSnapshot(cloud.get(A).data));
+}
+const idleUploads = posts.length - postsAt;
+check('24 idle syncs upload at most twice', idleUploads <= 2, `uploads=${idleUploads}`);
+check('the row settles (the last 10 reads the same)', new Set(rows.slice(-10)).size === 1);
+check('and it holds both phones\' keys', !!cloud.get(A).data.tm_weight_log && !!cloud.get(A).data.tm_custom_combos);
+
+section('progress kept only on the phone follows the account too');
+reset();
+user = A; train(4, 'a');
+const localKeys = {
+  tm_run_log_v1: JSON.stringify([{ id: 'run-a', route: [[51.5, -0.1]] }]),
+  tm_run_ghosts_v1: JSON.stringify({ g: 1 }), tm_run_week_goal_v1: '20000',
+  tm_current_program: 'ppl', tm_last_session_v1: JSON.stringify({ title: 'A day' }),
+  tm_bout_arm_v1: JSON.stringify({ date: '2026-12-01' }),
+  trainingModePausedSession: JSON.stringify({ xp: 300 }),
+};
+for (const [k, v] of Object.entries(localKeys)) localStorage.setItem(k, v);
+localStorage.setItem('tm_concepts_v1', JSON.stringify({ shoto: { started: true } }));
+await sync();
+check('concept progress is backed up now', String(cloud.get(A).data.tm_concepts_v1 || '').includes('started'));
+check('the run log is not uploaded', !cloud.get(A).data.tm_run_log_v1);
+check('every account-local key is listed', Object.keys(localKeys).every((k) => S.ACCOUNT_LOCAL_KEYS.includes(k)));
+await signOut();
+user = B; await sync();
+check('B sees none of A\'s runs, program, Continue, bout arm or paused workout', Object.keys(localKeys).every((k) => localStorage.getItem(k) === null));
+check('B sees none of A\'s concept progress', localStorage.getItem('tm_concepts_v1') === null);
+localStorage.setItem('tm_run_log_v1', JSON.stringify([{ id: 'run-b' }]));
+train(1, 'b'); await sync(); await signOut();
+user = A; await sync();
+check('back on A: all of them come back', Object.entries(localKeys).every(([k, v]) => localStorage.getItem(k) === v));
+check('back on A: concept progress comes back', String(localStorage.getItem('tm_concepts_v1')).includes('started'));
+check('B\'s run stays in B\'s stash', String(S.readStash(B).local?.tm_run_log_v1 || '').includes('run-b'));
+
+section('delete account untags the phone when the server says so, not on DONE');
+const fs = await import('node:fs');
+const sheet = fs.readFileSync(new URL('../components/training-mode/DeleteAccountSheet.jsx', import.meta.url), 'utf8');
+const card = fs.readFileSync(new URL('../components/training-mode/AccountCard.jsx', import.meta.url), 'utf8');
+const okAt = sheet.indexOf('if (r.ok)');
+check('the sheet calls onDeleted as soon as the delete succeeds, before the done sheet', okAt > 0 && sheet.indexOf('onDeleted', okAt) > okAt && sheet.indexOf('onDeleted', okAt) < sheet.indexOf('setDone(true)', okAt));
+check('the card untags in onDeleted, not in onFinished', /onDeleted=\{\(\) => forgetAccountOwner\(p\.id\)\}/.test(card) && !/onFinished=\{[^\n]*forgetAccountOwner/.test(card));
+reset();
+user = A; train(6, 'a'); await sync();
+S.forgetAccountOwner(A);          // the server said ok; the app is then killed before DONE
+user = C;                         // the same person, a new user id
+await sync();
+check('the next sign-in still adopts the history', sessions() === 6 && meta().ownerId === C && cloudSessions(C) === 6);
+
+section('caches drop the old account at the swap, and a skipped reload is still owed');
+reset();
+await wait(500);
+user = A; train(3, 'a'); await sync();
+check('userStats has A cached', U.loadStats().sessions.length === 3);
+await signOut();
+reloads = 0; events.length = 0;
+user = B; await S.syncNow({ reason: 'unload' });   // page hidden during the sign-in
+check('the swap announces itself at once', events.includes('storage'));
+check('userStats no longer returns A\'s sessions', U.loadStats().sessions.length === 0);
+await wait(500);
+check('no reload while the page is going away', reloads === 0);
+check('the reload is recorded as owed', meta().pendingReload === B);
+await S.syncNow({ reason: 'visible' });
+await wait(500);
+check('it happens on the next sync', reloads === 1 && meta().pendingReload === undefined);
+await S.syncNow({ reason: 'visible' });
+await wait(500);
+check('once only', reloads === 1);
+// sessionStorage unavailable: the reload must not depend on it.
+reset(); await wait(500);
+user = A; train(1, 'a'); await sync(); await signOut();
+const broken = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); }, removeItem() { throw new Error('denied'); } };
+globalThis.sessionStorage = broken; globalThis.window.sessionStorage = broken;
+reloads = 0;
+user = B; await S.syncNow({ reason: 'auth' });
+await wait(500);
+check('with sessionStorage blocked the switch still reloads once', reloads === 1 && meta().pendingReload === undefined);
 
 console.log(`\nsync accounts: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

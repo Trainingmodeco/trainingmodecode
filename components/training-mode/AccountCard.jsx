@@ -134,9 +134,11 @@ export default function AccountCard() {
       {deleting && (
         <DeleteAccountSheet
           onClose={() => setDeleting(false)}
-          // The account is gone; the training on the phone stays as guest
-          // progress (no owner), so the next sign-in adopts it.
-          onFinished={() => { setDeleting(false); forgetAccountOwner(p.id); clearEntitlementCache(); clearBoardCopies(); signOut(); }}
+          // The account is gone: untag the phone at once (not on DONE, which a
+          // killed app never reaches). Its training stays as guest progress
+          // (no owner), so the next sign-in adopts it.
+          onDeleted={() => forgetAccountOwner(p.id)}
+          onFinished={() => { setDeleting(false); clearEntitlementCache(); clearBoardCopies(); signOut(); }}
         />
       )}
       </>

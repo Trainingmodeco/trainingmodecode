@@ -26,6 +26,15 @@ import { CLOCK_EXEMPT_KEYS, clockHash, hashSnapshot, hasRealProgress, planAccoun
 //    copy goes to a stash on the phone (tm_sync_stash_<id>, at most 3), and the
 //    new account starts from its own stash or a clean first run, then its own
 //    cloud row. The decisions live in data/syncPlan.js (pure, tested).
+//  • Some of an athlete's progress never leaves the phone (ACCOUNT_LOCAL_KEYS:
+//    the run log with its GPS routes, a paused workout, Home's Continue). It
+//    still belongs to the account: it goes into the stash and off the screen
+//    on a switch like the synced keys, and comes back with the stash.
+//  • Until the phone has read an account's row once after taking it on
+//    (meta.needsPull), the copy with more training wins, never the newer
+//    clock, and a row with training is never pushed over without a stash of it.
+//  • After a switch the screens must reload (modules cache what they read).
+//    meta.pendingReload records that a reload is owed until it happens.
 //  • Onboarding: the first-run flags are synced keys, so a brand-new account
 //    on this phone starts clean and is onboarded (its profile is empty too); a
 //    returning athlete gets the flags back from their stash or cloud row and is
@@ -35,7 +44,6 @@ const ENDPOINT = `${SUPABASE_URL}/rest/v1/progress_snapshots`;
 const META_KEY = 'tm_sync_meta';
 const BACKUP_KEY = 'tm_sync_backup';
 const RESTORE_FLAG = 'tm_sync_restored';   // sessionStorage, stops reload loops
-const SWITCH_FLAG = 'tm_sync_switched';    // sessionStorage: user id we reloaded for after a switch
 const STASH_INDEX_KEY = 'tm_sync_stashes'; // [{ owner, at, hasProgress }]
 const STASH_PREFIX = 'tm_sync_stash_';
 // tm_sync_meta.lastHash is clockHash (the snapshot without CLOCK_EXEMPT_KEYS).
@@ -65,10 +73,21 @@ export const SYNC_KEYS = [
   'tm_fit_card_v1',
   // Home's shortcut row (switch favorites): this week's picks, so they follow the account
   'tm_home_favorites_v1',
+  // concept drops: campaign progress, claimed rewards, the started state that opens the Vault
+  'tm_concepts_v1',
   'tm_audio_settings', 'tm_reminder_settings', 'tm_notification_prefs',
   // first-run milestones (so a restored device doesn't re-onboard)
   'tm_starthere_completed', 'trainingModeOnboardingComplete', 'trainingModeTourComplete',
   'trainingModeStartHereFirstLessonComplete',
+];
+
+// The athlete's own, but kept on the phone only (too large, or device-bound):
+// never uploaded, yet stashed and cleared with the account on a switch so the
+// next account never sees them.
+export const ACCOUNT_LOCAL_KEYS = [
+  'tm_run_log_v1', 'tm_run_ghosts_v1', 'tm_run_week_goal_v1',   // outdoor runs (GPS routes)
+  'tm_current_program', 'tm_last_session_v1', 'tm_bout_arm_v1',
+  'trainingModePausedSession',                                  // a paused workout to RESUME
 ];
 
 const isBrowser = typeof window !== 'undefined' && typeof localStorage !== 'undefined';
@@ -116,6 +135,16 @@ export function collectSnapshot() {
   return out;
 }
 
+function collectLocal() {
+  if (!isBrowser) return {};
+  const out = {};
+  for (const k of ACCOUNT_LOCAL_KEYS) {
+    const v = localStorage.getItem(k);
+    if (v !== null) out[k] = v;
+  }
+  return out;
+}
+
 function xpOf(snap) {
   try { return JSON.parse(snap.tm_user_stats || '{}').xp || 0; } catch { return 0; }
 }
@@ -148,18 +177,29 @@ function applySnapshot(data) {
   try { migrateArcadeIds(); } catch { /* never block a restore */ }
 }
 
-// Another account's progress: every synced key is replaced, so nothing of the
-// previous account is left behind. Device-only keys are untouched.
-function replaceSnapshot(data) {
+// Another account's progress: every synced key and every account-local key is
+// replaced, so nothing of the previous account is left behind. Device-only
+// keys (permissions, the device id) are untouched.
+function replaceSnapshot(data, local = null) {
   if (!isBrowser) return;
-  for (const k of SYNC_KEYS) {
-    const v = data ? data[k] : undefined;
-    try {
-      if (typeof v === 'string') localStorage.setItem(k, v);
-      else localStorage.removeItem(k);
-    } catch { /* quota */ }
-  }
+  const put = (keys, src) => {
+    for (const k of keys) {
+      const v = src ? src[k] : undefined;
+      try {
+        if (typeof v === 'string') localStorage.setItem(k, v);
+        else localStorage.removeItem(k);
+      } catch { /* quota */ }
+    }
+  };
+  put(SYNC_KEYS, data);
+  put(ACCOUNT_LOCAL_KEYS, local);
   try { migrateArcadeIds(); } catch { /* never block a restore */ }
+}
+
+// Tell every module that caches what it read (userStats and others) that the
+// stored progress changed under it.
+function announceSwap() {
+  try { window.dispatchEvent(new Event('storage')); } catch { /* noop */ }
 }
 
 export function restoreLocalBackup() {
@@ -189,7 +229,7 @@ function stashVictim(index) {
   return sorted[0];
 }
 
-/** The stash kept for an account ({ owner, at, changedAt, snap }), or null. */
+/** The stash kept for an account ({ owner, at, changedAt, snap, local? }), or null. */
 export function readStash(owner) {
   if (!isBrowser) return null;
   try {
@@ -198,13 +238,17 @@ export function readStash(owner) {
   } catch { return null; }
 }
 
-/** Keep a snapshot for an account. Returns true when it is safely stored. */
-export function writeStash(owner, snap, changedAt) {
+/**
+ * Keep a snapshot for an account (and its account-local keys, `local`).
+ * Returns true when it is safely stored.
+ */
+export function writeStash(owner, snap, changedAt, local = null) {
   if (!isBrowser) return false;
-  if (!snap || !Object.keys(snap).length) return true;   // nothing to keep
+  const hasLocal = !!local && Object.keys(local).length > 0;
+  if ((!snap || !Object.keys(snap).length) && !hasLocal) return true;   // nothing to keep
   const id = stashOwner(owner);
   const at = Date.now();
-  const body = JSON.stringify({ owner: id, at, changedAt: Number.isFinite(changedAt) ? changedAt : at, snap });
+  const body = JSON.stringify({ owner: id, at, changedAt: Number.isFinite(changedAt) ? changedAt : at, snap: snap || {}, ...(hasLocal ? { local } : {}) });
   let index = readStashIndex();
   const others = () => index.filter((e) => e.owner !== id);
   const drop = (victim) => {
@@ -260,16 +304,16 @@ export function restoreStash(owner) {
   const curOwner = stashOwner(meta.ownerId);
   if (curOwner !== s.owner) {
     const cur = collectSnapshot();
-    if (!writeStash(curOwner, cur, clockOf(meta, Date.now())) && hasRealProgress(cur)) return false;
+    if (!writeStash(curOwner, cur, clockOf(meta, Date.now()), collectLocal()) && hasRealProgress(cur)) return false;
   }
-  replaceSnapshot(s.snap);
+  replaceSnapshot(s.snap, s.local);
   writeMeta({
     ownerId: s.owner === 'guest' ? undefined : s.owner,
     changedAt: Number.isFinite(s.changedAt) ? s.changedAt : Date.now(),
     lastHash: clockHash(collectSnapshot()), hashKind: HASH_KIND,
     lastPushedHash: undefined,
   });
-  try { window.dispatchEvent(new Event('storage')); } catch { /* noop */ }
+  announceSwap();
   return true;
 }
 
@@ -355,35 +399,65 @@ function reloadOnce(flagKey, flagValue, reason) {
   setTimeout(() => { try { window.location.reload(); } catch { /* noop */ } }, 400);
 }
 
+// A reload owed by an account switch (meta.pendingReload). Skipped while the
+// page is going away; the next sync or return to the app does it. The marker is
+// cleared first, so a reload can never loop; if it cannot be cleared, no reload.
+function reloadIfOwed(reason) {
+  if (!isBrowser || !readMeta().pendingReload) return;
+  if (reason === 'unload' || reason === 'signout') return;
+  writeMeta({ pendingReload: undefined });
+  if (readMeta().pendingReload) return;
+  try {
+    announceSwap();
+    window.dispatchEvent(new CustomEvent('training-mode-stats-updated', { detail: { restored: true } }));
+  } catch { /* noop */ }
+  setTimeout(() => { try { window.location.reload(); } catch { /* noop */ } }, 400);
+}
+
 // Step 1, no network needed: make sure the phone holds THIS account's progress.
-// Returns true when the phone's progress was swapped for another account's.
+// Returns true when the phone's progress was swapped for another copy.
 function settleAccount(userId) {
   const meta = readMeta();
   const own = readStash(userId);
-  const step = planAccount({ ownerId: meta.ownerId, userId, stash: own ? { hasProgress: hasRealProgress(own.snap) } : null });
+  const cur = collectSnapshot();
+  const step = planAccount({
+    ownerId: meta.ownerId, userId,
+    stash: own ? { hasProgress: hasRealProgress(own.snap), hash: hashSnapshot(own.snap) } : null,
+    localHash: hashSnapshot(cur),
+  });
   if (step === 'none') return false;
   if (step === 'tag') {
     // Guest progress (or an install signed in before owners were tracked)
     // becomes this account's. Nothing moves. Whatever was "already pushed"
-    // was pushed to an unknown account, so forget it.
-    writeMeta({ ownerId: userId, lastPushedHash: undefined, deletedOwner: undefined });
+    // was pushed to an unknown account, so forget it; and the account's row
+    // has not been read yet, so it must not be pushed over on clocks alone.
+    writeMeta({ ownerId: userId, lastPushedHash: undefined, deletedOwner: undefined, needsPull: userId });
     return false;
   }
-  // A different account: keep the previous owner's progress first.
-  const cur = collectSnapshot();
-  const kept = writeStash(meta.ownerId, cur, clockOf(meta, Date.now()));
-  if (!kept && hasRealProgress(cur) && hashSnapshot(cur) !== meta.lastPushedHash) {
+  // Keep the copy on the phone first: the previous owner's, or the guest's.
+  const curOwner = step === 'stash_guest_and_restore_stash' ? 'guest' : meta.ownerId;
+  const kept = writeStash(curOwner, cur, clockOf(meta, Date.now()), collectLocal());
+  const cloudHasIt = step !== 'stash_guest_and_restore_stash' && hashSnapshot(cur) === meta.lastPushedHash;
+  if (!kept && hasRealProgress(cur) && !cloudHasIt) {
     // No room to keep it and its cloud copy is not current: never lose it.
     throw new Error('switch_blocked');
   }
-  replaceSnapshot(step === 'stash_and_restore_stash' ? own.snap : null);
+  const restore = step === 'stash_and_restore_stash' || step === 'stash_guest_and_restore_stash';
+  replaceSnapshot(restore ? own.snap : null, restore ? own.local : null);
   writeMeta({
     ownerId: userId,
     // A clean first run is older than anything: the account's row wins.
-    changedAt: step === 'stash_and_restore_stash' && Number.isFinite(own.changedAt) ? own.changedAt : 0,
+    changedAt: restore && Number.isFinite(own.changedAt) ? own.changedAt : 0,
     lastHash: clockHash(collectSnapshot()), hashKind: HASH_KIND,
     lastPushedHash: undefined, lastPushedAt: undefined, lastPulledAt: undefined,
+    deletedOwner: undefined,
+    // Until this account's row has been read once, never push over it.
+    needsPull: userId,
+    // The screens still show the old copy: a reload is owed until it happens.
+    pendingReload: userId,
   });
+  // Caches drop the old copy now, before any screen can save over it.
+  announceSwap();
   return true;
 }
 
@@ -401,7 +475,7 @@ export function syncNow(opts = {}) {
 async function runSync({ reason = 'manual', keepalive = false } = {}) {
   let user = null;
   try { user = await deps.getCurrentUser(); } catch { user = null; }
-  if (!user || readMeta().deletedOwner === user.id) { setState({ status: 'idle', error: null }); return state; }
+  if (!user || readMeta().deletedOwner === user.id) { setState({ status: 'idle', error: null }); reloadIfOwed(reason); return state; }
 
   setState({ status: 'syncing', error: null });
   let switched = false;
@@ -411,7 +485,7 @@ async function runSync({ reason = 'manual', keepalive = false } = {}) {
 
     if (typeof navigator !== 'undefined' && navigator.onLine === false) {
       setState({ status: 'offline' });
-      if (switched) reloadOnce(SWITCH_FLAG, user.id, reason);
+      reloadIfOwed(reason);
       return state;
     }
 
@@ -442,35 +516,47 @@ async function runSync({ reason = 'manual', keepalive = false } = {}) {
       hash: hashSnapshot(cloudSnap),
       changedAt: Date.parse(row.client_changed_at || row.updated_at || 0) || 0,
       hasProgress: hasRealProgress(cloudSnap),
+      sessions: sessionsOf(cloudSnap), xp: xpOf(cloudSnap),
     } : null;
-    const step = planCloud({ local: { hash, changedAt: localChangedAt, hasProgress: hasRealProgress(snap) }, cloud });
+    const needsPull = meta.needsPull === user.id;
+    const step = planCloud({
+      local: { hash, changedAt: localChangedAt, hasProgress: hasRealProgress(snap), sessions: sessionsOf(snap), xp: xpOf(snap) },
+      cloud, lastPushedHash: meta.lastPushedHash, needsPull,
+    });
 
     if (step === 'adopt_cloud') {
       // Keep the phone's copy first, under the account it belongs to.
-      writeStash(user.id, snap, localChangedAt);
-      applySnapshot(cloudSnap);
+      writeStash(user.id, snap, localChangedAt, collectLocal());
+      // On a first look the phone's copy is not this account's history (a
+      // guest copy, a reset phone): take the row whole, nothing mixed in.
+      if (needsPull) replaceSnapshot(cloudSnap, collectLocal());
+      else applySnapshot(cloudSnap);
       const adopted = collectSnapshot();
       const after = hashSnapshot(adopted);
       // Never store a zero/NaN clock — that would make this device look
       // infinitely stale and re-adopt the cloud copy on every future sync.
-      writeMeta({ changedAt: cloud.changedAt || Date.now(), lastHash: clockHash(adopted), hashKind: HASH_KIND, lastPushedHash: after === cloud.hash ? after : undefined, lastPulledAt: Date.now() });
+      writeMeta({ changedAt: cloud.changedAt || Date.now(), lastHash: clockHash(adopted), hashKind: HASH_KIND, lastPushedHash: after === cloud.hash ? after : undefined, lastPulledAt: Date.now(), needsPull: undefined });
       setState({ status: 'synced', at: Date.now(), restoredXp: xpOf(cloudSnap) });
-      if (switched) reloadOnce(SWITCH_FLAG, user.id, reason);
+      // After a switch the reload is owed already; otherwise one per session.
+      if (readMeta().pendingReload) reloadIfOwed(reason);
       else reloadOnce(RESTORE_FLAG, '1', reason);
       return state;
     }
     if (step === 'push') {
+      // A first look that pushes over a row with training keeps the row here.
+      if (needsPull && cloud && cloud.hasProgress) writeStash(user.id, cloudSnap, cloud.changedAt);
       await pushRow(headers, user.id, snap, localChangedAt, keepalive);
-      writeMeta({ lastPushedHash: hash, lastPushedAt: Date.now() });
+      writeMeta({ lastPushedHash: hash, lastPushedAt: Date.now(), needsPull: undefined });
     } else {
-      writeMeta({ lastPushedHash: hash });
+      // noop: the row holds exactly this, or this phone already uploaded it.
+      writeMeta({ ...(cloud && cloud.hash === hash ? { lastPushedHash: hash } : {}), needsPull: undefined });
     }
     setState({ status: 'synced', at: Date.now() });
-    if (switched) reloadOnce(SWITCH_FLAG, user.id, reason);
+    reloadIfOwed(reason);
     return state;
   } catch (e) {
     setState({ status: 'error', error: String(e?.message || e) });
-    if (switched) reloadOnce(SWITCH_FLAG, user.id, reason);
+    reloadIfOwed(reason);
     return state;
   }
 }
@@ -526,7 +612,7 @@ export function startCloudSync() {
   // Sign-in is the moment a restore matters most; sign-out just goes quiet.
   const unsubAuth = deps.onAuthChange((user) => {
     if (user) syncNow({ reason: 'auth' });
-    else { try { sessionStorage.removeItem(RESTORE_FLAG); sessionStorage.removeItem(SWITCH_FLAG); } catch { /* noop */ } setState({ status: 'idle', at: null, error: null }); }
+    else { try { sessionStorage.removeItem(RESTORE_FLAG); } catch { /* noop */ } setState({ status: 'idle', at: null, error: null }); }
   });
 
   // Catch-all for long sessions where nothing else fires.
