@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 53,
+ "version": 54,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -26593,8 +26593,144 @@
   "straight into three level wall triceps extensions": {
    "file": "straight_into_three_level_wall_triceps_extensions.mp3",
    "ms": 3387
+  },
+  "up next, lunge to teeps": {
+   "file": "up_next_lunge_to_teeps__s.mp3",
+   "ms": 2269
+  },
+  "up next, lunge to knee drives": {
+   "file": "up_next_lunge_to_knee_drives__s.mp3",
+   "ms": 2247
+  },
+  "up next, lunge to teeps with a hold": {
+   "file": "up_next_lunge_to_teeps_with_a_hold__s.mp3",
+   "ms": 2589
+  },
+  "up next, seated one twos": {
+   "file": "up_next_seated_one_twos__s.mp3",
+   "ms": 2581
+  },
+  "up next, one twos on the bag": {
+   "file": "up_next_one_twos_on_the_bag__s.mp3",
+   "ms": 2259
+  },
+  "up next, knee drives": {
+   "file": "up_next_knee_drives__s.mp3",
+   "ms": 1899
+  },
+  "up next, half arc wipers": {
+   "file": "up_next_half_arc_wipers__s.mp3",
+   "ms": 2069
+  },
+  "up next, seated wipers": {
+   "file": "up_next_seated_wipers__s.mp3",
+   "ms": 2219
+  },
+  "up next, speed punches on the bag": {
+   "file": "up_next_speed_punches_on_the_bag__s.mp3",
+   "ms": 2599
+  },
+  "up next, roundhouse kicks": {
+   "file": "up_next_roundhouse_kicks__s.mp3",
+   "ms": 1746
+  },
+  "up next, low kicks": {
+   "file": "up_next_low_kicks__s.mp3",
+   "ms": 1579
+  },
+  "up next, dive bombers": {
+   "file": "up_next_dive_bombers__s.mp3",
+   "ms": 2079
+  },
+  "up next, swings": {
+   "file": "up_next_swings__s.mp3",
+   "ms": 1609
+  },
+  "up next, slow climbers": {
+   "file": "up_next_slow_climbers__s.mp3",
+   "ms": 1627
+  },
+  "up next, bar down": {
+   "file": "up_next_bar_down__s.mp3",
+   "ms": 1549
+  },
+  "up next, strict presses": {
+   "file": "up_next_strict_presses__s.mp3",
+   "ms": 2309
+  },
+  "one minute": {
+   "file": "one_minute.mp3",
+   "ms": 1267
+  },
+  "up next, ground and pound": {
+   "file": "up_next_ground_and_pound__s.mp3",
+   "ms": 1719
+  },
+  "next, ground and pound": {
+   "file": "next_ground_and_pound__s.mp3",
+   "ms": 2037
+  },
+  "up next, squat jumps": {
+   "file": "up_next_squat_jumps__s.mp3",
+   "ms": 1999
+  },
+  "up next, jab": {
+   "file": "up_next_jab__s.mp3",
+   "ms": 1207
+  },
+  "up next, sumo squat": {
+   "file": "up_next_sumo_squat__s.mp3",
+   "ms": 1939
+  },
+  "up next, cross": {
+   "file": "up_next_cross__s.mp3",
+   "ms": 1417
+  },
+  "up next, plank": {
+   "file": "up_next_plank__s.mp3",
+   "ms": 1469
+  },
+  "up next, front kick": {
+   "file": "up_next_front_kick__s.mp3",
+   "ms": 1849
+  },
+  "up next, tricep dips": {
+   "file": "up_next_tricep_dips__s.mp3",
+   "ms": 1979
+  },
+  "up next, freestyle shadowboxing": {
+   "file": "up_next_freestyle_shadowboxing__s.mp3",
+   "ms": 2499
+  },
+  "next, sumo squat": {
+   "file": "next_sumo_squat__s.mp3",
+   "ms": 1937
+  },
+  "next, cross": {
+   "file": "next_cross__s.mp3",
+   "ms": 1377
+  },
+  "next, tricep dips": {
+   "file": "next_tricep_dips__s.mp3",
+   "ms": 1747
+  },
+  "next, freestyle shadowboxing": {
+   "file": "next_freestyle_shadowboxing__s.mp3",
+   "ms": 2237
+  },
+  "up next, hook": {
+   "file": "up_next_hook__s.mp3",
+   "ms": 1217
+  },
+  "up next, uppercut": {
+   "file": "up_next_uppercut__s.mp3",
+   "ms": 1819
+  },
+  "up next, caterpillar walks": {
+   "file": "up_next_caterpillar_walks__s.mp3",
+   "ms": 1829
   }
  },
- "count": 6648,
- "builtAt": "2026-12-05T04:39:09.826Z"
+ "count": 6682,
+ "builtAt": "2026-12-05T05:16:38.815Z"
 }

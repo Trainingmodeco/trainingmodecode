@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 55,
+ "version": 56,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -26713,8 +26713,168 @@
   "straight into wall triceps extensions": {
    "file": "straight_into_wall_triceps_extensions.mp3",
    "ms": 3027
+  },
+  "up next, one twos": {
+   "file": "up_next_one_twos__s.mp3",
+   "ms": 1519
+  },
+  "up next, lunge to teeps": {
+   "file": "up_next_lunge_to_teeps__s.mp3",
+   "ms": 2029
+  },
+  "up next, lunge to knee drives": {
+   "file": "up_next_lunge_to_knee_drives__s.mp3",
+   "ms": 2309
+  },
+  "up next, lunge to teeps with a hold": {
+   "file": "up_next_lunge_to_teeps_with_a_hold__s.mp3",
+   "ms": 2709
+  },
+  "up next, seated one twos": {
+   "file": "up_next_seated_one_twos__s.mp3",
+   "ms": 2439
+  },
+  "up next, one twos with a slip": {
+   "file": "up_next_one_twos_with_a_slip__s.mp3",
+   "ms": 2029
+  },
+  "up next, one twos on the bag": {
+   "file": "up_next_one_twos_on_the_bag__s.mp3",
+   "ms": 2399
+  },
+  "up next, knee drives": {
+   "file": "up_next_knee_drives__s.mp3",
+   "ms": 1849
+  },
+  "up next, half arc wipers": {
+   "file": "up_next_half_arc_wipers__s.mp3",
+   "ms": 2049
+  },
+  "up next, seated wipers": {
+   "file": "up_next_seated_wipers__s.mp3",
+   "ms": 1999
+  },
+  "up next, speed punches on the bag": {
+   "file": "up_next_speed_punches_on_the_bag__s.mp3",
+   "ms": 2839
+  },
+  "up next, roundhouse kicks": {
+   "file": "up_next_roundhouse_kicks__s.mp3",
+   "ms": 2109
+  },
+  "up next, low kicks": {
+   "file": "up_next_low_kicks__s.mp3",
+   "ms": 1669
+  },
+  "up next, dive bombers": {
+   "file": "up_next_dive_bombers__s.mp3",
+   "ms": 2109
+  },
+  "up next, swings": {
+   "file": "up_next_swings__s.mp3",
+   "ms": 1489
+  },
+  "up next, slow climbers": {
+   "file": "up_next_slow_climbers__s.mp3",
+   "ms": 1887
+  },
+  "up next, bar down": {
+   "file": "up_next_bar_down__s.mp3",
+   "ms": 1449
+  },
+  "up next, push presses": {
+   "file": "up_next_push_presses__s.mp3",
+   "ms": 1789
+  },
+  "up next, strict presses": {
+   "file": "up_next_strict_presses__s.mp3",
+   "ms": 1819
+  },
+  "one minute": {
+   "file": "one_minute.mp3",
+   "ms": 847
+  },
+  "up next, ground and pound": {
+   "file": "up_next_ground_and_pound__s.mp3",
+   "ms": 1959
+  },
+  "next, ground and pound": {
+   "file": "next_ground_and_pound__s.mp3",
+   "ms": 1987
+  },
+  "up next, squat jumps": {
+   "file": "up_next_squat_jumps__s.mp3",
+   "ms": 1989
+  },
+  "up next, jab": {
+   "file": "up_next_jab__s.mp3",
+   "ms": 1389
+  },
+  "up next, sumo squat": {
+   "file": "up_next_sumo_squat__s.mp3",
+   "ms": 1789
+  },
+  "up next, cross": {
+   "file": "up_next_cross__s.mp3",
+   "ms": 1419
+  },
+  "up next, plank": {
+   "file": "up_next_plank__s.mp3",
+   "ms": 1189
+  },
+  "up next, front kick": {
+   "file": "up_next_front_kick__s.mp3",
+   "ms": 1819
+  },
+  "up next, tricep dips": {
+   "file": "up_next_tricep_dips__s.mp3",
+   "ms": 1709
+  },
+  "up next, freestyle shadowboxing": {
+   "file": "up_next_freestyle_shadowboxing__s.mp3",
+   "ms": 2639
+  },
+  "next, jab": {
+   "file": "next_jab__s.mp3",
+   "ms": 1149
+  },
+  "next, sumo squat": {
+   "file": "next_sumo_squat__s.mp3",
+   "ms": 2219
+  },
+  "next, cross": {
+   "file": "next_cross__s.mp3",
+   "ms": 1329
+  },
+  "next, front kick": {
+   "file": "next_front_kick__s.mp3",
+   "ms": 1679
+  },
+  "next, tricep dips": {
+   "file": "next_tricep_dips__s.mp3",
+   "ms": 1909
+  },
+  "next, freestyle shadowboxing": {
+   "file": "next_freestyle_shadowboxing__s.mp3",
+   "ms": 2509
+  },
+  "up next, hook": {
+   "file": "up_next_hook__s.mp3",
+   "ms": 1449
+  },
+  "up next, hip hinge": {
+   "file": "up_next_hip_hinge__s.mp3",
+   "ms": 1929
+  },
+  "up next, uppercut": {
+   "file": "up_next_uppercut__s.mp3",
+   "ms": 1639
+  },
+  "up next, caterpillar walks": {
+   "file": "up_next_caterpillar_walks__s.mp3",
+   "ms": 2049
   }
  },
- "count": 6678,
- "builtAt": "2026-12-05T04:39:21.355Z"
+ "count": 6718,
+ "builtAt": "2026-12-05T05:17:10.044Z"
 }
