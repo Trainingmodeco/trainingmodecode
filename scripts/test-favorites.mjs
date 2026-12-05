@@ -205,7 +205,8 @@ check('the stored pick is synced with the account', SYNC_KEYS.includes(F.FAVORIT
   check('guide, switch on: every other step unchanged', on.length === off.length && on.every((s, i) => s.target === 'home-quick' || s === off[i]));
   check('guide with weeks and power on too', q(G.homeGuide({ weeks: true, power: true, favorites: true })).body === G.FAVORITES_QUICK_BODY);
   const tour = G.withFavorites(G.SCREEN_GUIDES.full_intro).find((s) => s.target === 'home-quick');
-  check('the intro tour\'s step names the row too, and still ends the tour', tour.body.startsWith(G.FAVORITES_QUICK_BODY) && /go train/.test(tour.body));
+  // GAME LINK is the tour's last step now (the owner, 2026-12-05), so Quick Access no longer closes it.
+  check('the intro tour\'s step names the row too', tour.body === G.FAVORITES_QUICK_BODY);
 }
 {
   const home = src('HomeDashboard.jsx');

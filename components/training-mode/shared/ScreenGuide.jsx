@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import OverlayPortal from './OverlayPortal';
+import { forwardIndex } from './guideFlow';
 
 // Screen guide — the ⓘ button's spotlight walkthrough. Same coach-mark
 // mechanics as the first-run FeatureTour, but scoped to the CURRENT screen:
@@ -9,6 +10,19 @@ import OverlayPortal from './OverlayPortal';
 //
 // Steps: [{ target: 'data-guide value' | null, title, body }]
 // A null target renders a centered intro card over a full dim.
+//
+// Optional step props (2026-12-05, the owner's "show, don't tell" pass):
+//   tap: true   the lit element takes a tap, and the tap does what NEXT does
+//               (a host step `screen` then switches the tab or opens the page).
+//               The guide catches the tap itself, so a tap in a guide never
+//               starts a session or changes a setting.
+//   tap: 'in'   the tap opens the look-inside steps that follow it (marked
+//               `detour: true`); NEXT walks past them to the next step.
+//   detour: true  a look-inside step, reached only by tapping in. NEXT inside
+//               one walks on through it and then back out to the main steps.
+// BACK retraces the steps actually taken (a history), so it returns out of a
+// look-inside the way it came, and through a tab switch the other way.
+// forwardIndex (shared/guideFlow.js) is the one rule for NEXT and the tap.
 const GOLD = '#fde047';
 
 const GUIDE_STYLES = `
@@ -56,9 +70,18 @@ export default function ScreenGuide({ steps, onClose, centerTip = false, onStep 
     notifiedRef.current = i;
     onStep?.(i, steps[i]);
   };
-  const go = (d) => {
+  // The steps actually taken, for BACK (see forwardIndex above).
+  const histRef = useRef([]);
+  const go = (d, enter = false) => {
     dirRef.current = d;
-    const n = Math.min(steps.length - 1, Math.max(0, step + d));
+    let n;
+    if (d > 0) {
+      n = forwardIndex(steps, step, enter);
+      if (n == null) return;
+      histRef.current.push(step);
+    } else {
+      n = histRef.current.length ? histRef.current.pop() : Math.max(0, step - 1);
+    }
     notify(n);
     setStep(n);
   };
@@ -95,7 +118,17 @@ export default function ScreenGuide({ steps, onClose, centerTip = false, onStep 
         // 6s before giving up: cross-screen steps land on lazy-loaded screens
         // (Arcade, the stage ladder) that show LOADING… while their chunk
         // fetches — a 2s budget skipped those steps on slow connections.
-        if (tries > 60) { setStep(s => Math.min(steps.length - 1, Math.max(0, s + dirRef.current))); return; }
+        if (tries > 60) {
+          // Skip in the direction of travel: forward past it (into a
+          // look-inside only if one was being entered), back along the history.
+          if (dirRef.current > 0) {
+            const n = forwardIndex(steps, step, !!steps[step]?.detour);
+            if (n != null) { histRef.current.push(step); setStep(n); }
+          } else {
+            setStep(histRef.current.length ? histRef.current.pop() : Math.max(0, step - 1));
+          }
+          return;
+        }
         setTimeout(measure, 100);
         return;
       }
@@ -170,7 +203,20 @@ export default function ScreenGuide({ steps, onClose, centerTip = false, onStep 
   const rawBottom = hole ? vh - hole.top + 14 : 0;
   const maxBottom = Math.max(EDGE, vh - EDGE - tipH);
   const tipBottom = (hole && !centered && !below) ? Math.min(rawBottom, maxBottom) : undefined;
-  const isLast = step === steps.length - 1;
+  const isLast = forwardIndex(steps, step) == null;
+  // A tappable step: the lit element answers a tap (see the header).
+  const tappable = !!(cfg.tap && hole);
+  const long = steps.length > 16 || steps.some((x) => x.detour);
+  // The counter counts the main steps; inside a look-inside it counts that page's steps.
+  const counter = (() => {
+    if (!cfg.detour) {
+      const main = steps.filter((x) => !x.detour);
+      return `${main.indexOf(cfg) + 1} / ${main.length}`;
+    }
+    let a = step; while (steps[a - 1]?.detour) a -= 1;
+    let b = step; while (steps[b + 1]?.detour) b += 1;
+    return `INSIDE · ${step - a + 1} / ${b - a + 1}`;
+  })();
 
   // PORTALLED to document.body: PhoneFrame's `isolation: isolate` opens a
   // stacking context, so any z-index inside the frame — however large — can
@@ -205,8 +251,21 @@ export default function ScreenGuide({ steps, onClose, centerTip = false, onStep 
         }} />
       )}
 
+      {/* The lit element's tap, caught here: it advances the guide the way
+          NEXT does (or opens the look-inside), never the element's own action. */}
+      {tappable && (
+        <button
+          type="button" aria-label={`Tap ${String(cfg.title).replace(/^[^A-Za-z0-9]+/, '')}`}
+          onClick={() => go(1, cfg.tap === 'in')}
+          style={{
+            position: 'fixed', top: hole.top, left: hole.left, width: hole.width, height: hole.height,
+            background: 'transparent', border: 0, padding: 0, cursor: 'pointer', borderRadius: 14,
+          }}
+        />
+      )}
+
       {/* Tooltip / intro card */}
-      <div ref={tipRef} style={{
+      <div ref={tipRef} data-step-target={cfg.target || ''} style={{
         position: 'fixed', width: TIP_W,
         // Centred cards centre on the APP COLUMN, not the window, so they line
         // up with the frame on desktop instead of drifting off it.
@@ -246,9 +305,19 @@ export default function ScreenGuide({ steps, onClose, centerTip = false, onStep 
         <div style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 12, color: '#e7ddf7', lineHeight: 1.45, margin: '6px 0 10px' }}>
           {cfg.body}
         </div>
+        {tappable && !isLast && (
+          <div data-guide-hint="" style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 8.5, color: GOLD, letterSpacing: '0.1em', margin: '-4px 0 9px', opacity: 0.85 }}>
+            {cfg.tap === 'in' ? '👆 TAP IT TO LOOK INSIDE · NEXT SKIPS' : '👆 TAP IT, OR PRESS NEXT'}
+          </div>
+        )}
 
         {/* Dots on their own row, then BACK / NEXT below them so the buttons
             never crowd the dots. Long tours get smaller dots so the row fits. */}
+        {long ? (
+          <div style={{ textAlign: 'center', marginBottom: 8, fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 8.5, letterSpacing: '0.12em', color: 'rgba(255,255,255,0.55)' }}>
+            {counter}
+          </div>
+        ) : (
         <div style={{ display: 'flex', justifyContent: 'center', gap: steps.length > 10 ? 3 : 5, marginBottom: 8 }}>
           {steps.map((_, i) => {
             const d = steps.length > 10 ? 4 : 5;
@@ -261,6 +330,7 @@ export default function ScreenGuide({ steps, onClose, centerTip = false, onStep 
             );
           })}
         </div>
+        )}
 
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8 }}>
           {/* Re-read the previous step without losing the guide. Hidden on the

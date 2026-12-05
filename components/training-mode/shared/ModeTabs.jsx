@@ -68,7 +68,7 @@ export default function ModeTabs({ active, onFit, onFight, style, subs = null })
   return (
     <>
       <style>{modeTabsCSS}</style>
-      <nav className="mt" aria-label="Training mode" style={style}>
+      <nav className="mt" aria-label="Training mode" data-guide="mode-tabs" style={style}>
         {tab('fit', 'FIT MODE', onFit)}
         {tab('fight', 'FIGHT MODE', onFight)}
       </nav>

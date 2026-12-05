@@ -24,7 +24,8 @@ import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data
 import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES, withFavorites } from './shared/screenGuides';
+import { SCREEN_GUIDES, withFavorites, hubGuide } from './shared/screenGuides';
+import { scrollGuideTarget } from './shared/hubScroll';
 import FeedbackChip from './shared/FeedbackChip';
 import { bankOnce } from './shared/lifecycleGuards';
 // Already in the main bundle via HomeDashboard's Continue Challenge card, so
@@ -46,7 +47,7 @@ import { resolveQuickMissionRun, missionRunsAtYourPace, isGeneratedMission } fro
 import { loadShelfPrefs } from './data/loadoutMissions';
 import PracticeInvite from './PracticeInvite';
 import ConceptDropPopup from './shared/ConceptDropPopup';
-import { duePopup as dueConceptPopup, markPopupSeen as markConceptPopupSeen, recordConceptSession, setOwnerPreview, entryFor as conceptEntryFor, stageCfg as conceptStageCfg } from './data/concepts';
+import { duePopup as dueConceptPopup, markPopupSeen as markConceptPopupSeen, recordConceptSession, setOwnerPreview, entryFor as conceptEntryFor, stageCfg as conceptStageCfg, featuredEntry } from './data/concepts';
 import { tapesEnabled, pendingTape } from './data/tapes';
 import { conceptSaga } from './data/concepts/saga';
 import HauntWelcome from './HauntWelcome';
@@ -744,6 +745,12 @@ export default function App() {
   const tourBase = pathTour === 'full_intro' && weeksOn ? SCREEN_GUIDES.full_intro_weeks : SCREEN_GUIDES[pathTour];
   // With Home's favourites on, the shortcut step says the row follows what you train.
   const tourSteps = pathTour === 'full_intro' && favoritesOn && tourBase ? withFavorites(tourBase) : tourBase;
+  // The hubs' own "?" (hub_fit / hub_fight): both tabs and their pages, read
+  // when it opens; a concept step only while that drop's card is on the hub.
+  const [hubTour, setHubTour] = useState(null);
+  const guideSteps = hubTour && pathTour === hubTour.key ? hubTour.steps : tourSteps;
+  // The step on screen, so closing the guide on a page goes back to its hub.
+  const pathTourStepRef = useRef(null);
   // Practice Mode's welcome poster, for new learners, once — the last step
   // of first-run setup (after the walkthrough, so the two never overlap).
   const maybePracticeIntro = () => {
@@ -759,6 +766,11 @@ export default function App() {
       trackEvent(finished ? 'feature_tour_complete' : 'feature_tour_skipped');
       setScreen('home');
       maybePracticeIntro();
+    } else if (key === 'hub_fit' || key === 'hub_fight') {
+      // Closed on a page it opened: back to that page's hub, on the same tab.
+      const back = pathTourStepRef.current?.back;
+      setHubTour(null);
+      if (back) setScreen(back);
     } else if (key === 'arcade_saga_select') {
       // Per spec: however the arcade guide ends, land back on the saga page.
       setScreen('arcade');
@@ -819,6 +831,11 @@ export default function App() {
     goHome:        () => { pauseCurrentSession(); setScreen('home'); },
     goProgress:    () => { pauseCurrentSession(); setScreen('progress'); },
     startArcadeGuide: () => setPathTour('arcade_saga_select'),
+    startHubGuide: (start) => {
+      const live = !!featuredEntry();
+      setHubTour({ key: `hub_${start}`, steps: hubGuide(start, { fitConcept: live, fightConcept: live }) });
+      setPathTour(`hub_${start}`);
+    },
     goFightHub:    () => setScreen('fight_hub'),
     // 3c — backing out of a live builder/quick-mission session PAUSES it (the
     // app's normal resume flow picks it up) instead of silently abandoning it.
@@ -1699,10 +1716,14 @@ export default function App() {
         )}
         {pathTour && (
           <ScreenGuide
-            steps={tourSteps}
+            steps={guideSteps}
             onClose={(finished) => closePathTour(finished || pathTourLastRef.current)}
             onStep={(i, cfg) => {
-              pathTourLastRef.current = i === tourSteps.length - 1;
+              pathTourLastRef.current = i === guideSteps.length - 1;
+              pathTourStepRef.current = cfg || null;
+              // A hub's stack scrolls on a short phone: bring the lit tile into
+              // it (after the screen switch has rendered).
+              if (cfg?.target) setTimeout(() => scrollGuideTarget(i, cfg), cfg.screen && cfg.screen !== screen ? 150 : 0);
               if (!cfg?.screen) return;
               // Ladder steps need a saga loaded before the screen can
               // render — walk into the first playable one.

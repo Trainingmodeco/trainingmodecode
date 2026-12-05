@@ -139,6 +139,11 @@ jobs:
       - name: Screen guides resolve
         run: npm run -s check:guides
 
+      # The guides' structure: the hubs walked by their tabs, each page tour back on its hub tab,
+      # GAME LINK last in the Profile guide and the intro tour, the new steps short.
+      - name: Guide flow tests
+        run: npm run -s test:guide-flow
+
       # The exercise loops the app serves (public/static/exercise-loops): every
       # file is in the lookup list and every list entry has its file, the
       # name key matches the build script's, and the folder stays within budget.

@@ -2,6 +2,146 @@
 // Each step: { target: data-guide value (null = centered intro card), title, body }.
 // Tone: direct "this is / choose this if…" per the product owner's script.
 
+// ── Tab-driven hub tours and page tours (the owner, 2026-12-05) ─────────────
+// "Too wordy, and not showing what the options are. Use the tabs in the main
+// hub. Show the specific pages, like Practice / Combat Conditioning, and
+// explain." Every step below: a title of 4 words or fewer, a body of 16 words
+// or fewer, saying what the thing is and what a tap does.
+//
+// Step props the guide host understands (ScreenGuide.jsx):
+//   screen   the app screen the step stands on (App.jsx switches to it)
+//   tap      true: the lit element takes a tap, which does what NEXT does;
+//            'in': the tap opens the page steps after it, NEXT skips them
+//   detour   a page step reached only by tapping in
+//   back     the hub a page step belongs to: closing the guide there goes back
+
+const GAME_LINK_STEP = { target: 'pr-gamelink', title: '🎮 GAME LINK', body: 'Your rank and XP will power your fighter in our coming game. Tap to learn more.' };
+const QUICK_TOUR_BODY = 'Three one-tap shortcuts: Quick Mission, Just Train and Combat Conditioning.';
+
+// A page's own steps, opened from its hub tile. Each reuses the page's
+// existing "?" anchors. Not here, on purpose: TRAINING CAMP (its first visit
+// opens the PAR-Q health check over the page) and QUICK MISSION (its anchors
+// change with the workout-card switch, and its page deals a mission on open).
+export const PAGE_TOURS = {
+  practice: { screen: 'practice', hub: 'fight_hub', steps: [
+    { target: 'pm-upnext', title: 'UP NEXT', body: 'Your next move. DRILL IT runs a short drill; CUES shows how it is done.' },
+    { target: 'pm-group', title: 'EVERY MOVE', body: 'Every move of your discipline, in order. Tap one to watch and learn it.' },
+    { target: 'pm-combo', title: 'COMBO COACH', body: 'Learned a few? This takes your moves into Combo Coach.' },
+  ] },
+  combat_conditioning: { screen: 'cc_setup', hub: 'fight_hub', steps: [
+    { target: 'ccs-discipline', title: 'YOUR DISCIPLINE', body: 'The same pick as the Fight hub. The drills lean toward it.' },
+    { target: 'ccs-style', title: 'PICK A CIRCUIT', body: 'Each circuit is a full workout. Tap one and it is ready to start.' },
+    { target: 'ccs-start', title: 'START CIRCUIT', body: 'Once a circuit is picked, this starts it. The coach calls every drill.' },
+  ] },
+  just_train: { screen: 'just_train', hub: 'fight_hub', steps: [
+    { target: 'jt-presets', title: 'PRESETS', body: 'Common setups. Tap one to load it, or save your own.' },
+    { target: 'jt-steppers', title: 'YOUR ROUNDS', body: 'Rounds, round length and rest. Tap a number to type it.' },
+    { target: 'jt-start', title: 'START TIMER', body: 'The bell starts round one.' },
+  ] },
+  fight_focus: { screen: 'setup', hub: 'fight_hub', steps: [
+    { target: 'ff-steppers', title: 'BUILD YOUR ROUNDS', body: 'Rounds, length and rest. TOTAL shows the whole session.' },
+    { target: 'ff-start', title: 'START SESSION', body: 'The coach announces each round, and the timer runs it.' },
+  ] },
+  combo_coach: { screen: 'combo_setup', hub: 'fight_hub', steps: [
+    { target: 'cc-callstyle', title: 'NAMES OR NUMBERS', body: 'Hear "jab, cross" or "one, two". Tap to choose.' },
+    { target: 'cc-steppers', title: 'ROUNDS & CADENCE', body: 'Rounds, rest, and how often combos are called. Lower cadence is faster.' },
+    { target: 'cc-start', title: 'START COMBOS', body: 'The first call comes in. React, throw, reset.' },
+  ] },
+  build_workout: { screen: 'fit_setup', hub: 'fit_hub', steps: [
+    { target: 'wb-duration', title: 'DURATION', body: 'How long you have. The workout fits that time.' },
+    { target: 'wb-muscles', title: 'TARGET', body: 'Tap to pick the muscles to hit.' },
+    { target: 'wb-generate', title: 'GENERATE', body: 'Builds your workout. You can change it before you start.' },
+  ] },
+  programs: { screen: 'programs', hub: 'fit_hub', steps: [
+    { target: 'pg-equipment', title: 'TRAIN WITH', body: 'Bodyweight, weights or both. It picks the exercises to match.' },
+    { target: 'pg-library', title: 'PROGRAM LIBRARY', body: 'Every plan, with its next day. Tap one to switch to it.' },
+  ] },
+  cardio: { screen: 'cardio_mode', hub: 'fit_hub', steps: [
+    { target: 'cm-method', title: 'ACTIVITY', body: 'Run outdoors on GPS, use a machine, or do fight rounds. Tap to pick.' },
+    { target: 'cm-effort', title: 'EFFORT', body: 'Easy, normal or hard. We set the pace for you.' },
+    { target: 'cm-start', title: 'START', body: 'Starts your run or timer, with pace coaching.' },
+  ] },
+};
+// A page tour as steps: each stands on the page, and closing the guide there
+// goes back to the hub. `detour`: reached only by tapping the tile.
+const pageSteps = (key, detour) => {
+  const t = PAGE_TOURS[key];
+  return t.steps.map((st) => ({ ...st, screen: t.screen, back: t.hub, ...(detour ? { detour: true } : {}) }));
+};
+
+// One side of the hub, as the tab shows it. Tiles with a page tour: PRACTICE
+// and COMBAT CONDITIONING always go in (the owner named them); the others
+// open their page only on a tap ("TAP IT TO LOOK INSIDE · NEXT SKIPS").
+const FIGHT = 'fight_hub';
+const FIT = 'fit_hub';
+const DISCIPLINE_STEPS = [
+  { target: 'fh-disciplines-boxing', title: 'BOXING', body: 'Punches, head movement and footwork. Pick it and every mode trains boxing.' },
+  { target: 'fh-disciplines-kickboxing', title: 'KICKBOXING', body: 'Punches plus kicks. Pick it and the coach calls kicks too.' },
+  { target: 'fh-disciplines-muay_thai', title: 'MUAY THAI', body: 'Punches, kicks, knees and elbows. Pick it and the coach calls all of them.' },
+  { target: 'fh-disciplines-mma', title: 'MMA', body: 'Strikes plus MMA moves. Pick it and every mode trains the mix.' },
+];
+const fightSide = ({ concept = false } = {}) => [
+  ...DISCIPLINE_STEPS.map((st) => ({ ...st, screen: FIGHT })),
+  { screen: FIGHT, target: 'fh-just-train', tap: 'in', title: '⏱ JUST TRAIN', body: 'A round timer for bag, pads or sparring. Just the bell, no coach.' },
+  ...pageSteps('just_train', true),
+  { screen: FIGHT, target: 'fh-fight-focus', tap: 'in', title: '🎯 FIGHT FOCUS', body: 'Coached rounds: a coach calls the work, the bell runs the rounds.' },
+  ...pageSteps('fight_focus', true),
+  { screen: FIGHT, target: 'fh-combo', tap: 'in', title: '🥊 COMBO COACH', body: 'The coach calls combos and you throw them. Builds speed and reaction.' },
+  ...pageSteps('combo_coach', true),
+  { screen: FIGHT, target: 'fh-camp', title: '⛺ TRAINING CAMP', body: '12 levels that build you to a title fight. Clear one to unlock the next.' },
+  { screen: FIGHT, target: 'fh-practice', tap: true, title: '📚 PRACTICE', body: 'Learn every move, one at a time. Tap it to look inside.' },
+  ...pageSteps('practice', false),
+  { screen: FIGHT, target: 'fh-conditioning', tap: true, title: '🔥 COMBAT CONDITIONING', body: 'Fight-pace circuits for your gas tank. Tap it to look inside.' },
+  ...pageSteps('combat_conditioning', false),
+  ...(concept ? [{ screen: FIGHT, target: 'fight-concept', title: '🎮 CONCEPT PROGRAMS', body: 'Train like your favourite game or anime hero. Tap the card to open it.' }] : []),
+];
+const fitSide = ({ concept = false } = {}) => [
+  { screen: FIT, target: 'fit-today', title: '🎯 QUICK MISSION', body: 'Today\'s quick workout, picked for you. START shows it first, then runs it.' },
+  { screen: FIT, target: 'fit-builder', tap: 'in', title: '🛠 BUILD WORKOUT', body: 'Pick muscles, gear and time, and it builds the workout for you.' },
+  ...pageSteps('build_workout', true),
+  { screen: FIT, target: 'fit-programs', tap: 'in', title: '📋 PROGRAMS', body: 'Follow a plan day by day. It remembers which day is next.' },
+  ...pageSteps('programs', true),
+  { screen: FIT, target: 'fit-cardio', tap: 'in', title: '❤ CARDIO', body: 'Runs, machines and rounds, with pace coaching and a target you set.' },
+  ...pageSteps('cardio', true),
+  ...(concept ? [{ screen: FIT, target: 'fit-concept', title: '🎮 CONCEPT PROGRAMS', body: 'Train like your favourite game or anime hero: Fit, Fight and Arcade workouts.' }] : []),
+];
+// The two mode tabs. "here": the tab the guide opened on; "go": tap it (or
+// NEXT) and the hub switches to it.
+const TAB_HERE = {
+  fit: { screen: FIT, target: 'mode-fit', title: '💪 FIT MODE', body: 'Strength and cardio, no fighting needed. This tab is open now.' },
+  fight: { screen: FIGHT, target: 'mode-fight', title: '🥊 FIGHT MODE', body: 'Striking skill: rounds, combos and technique. This tab is open now.' },
+};
+const TAB_GO = {
+  fit: { screen: FIGHT, target: 'mode-fit', tap: true, title: '💪 FIT MODE', body: 'Strength and cardio, no fighting needed. Tap the tab to switch.' },
+  fight: { screen: FIT, target: 'mode-fight', tap: true, title: '🥊 FIGHT MODE', body: 'Striking skill: rounds, combos and technique. Tap the tab to switch.' },
+};
+
+// The hub's own "?": the open tab and what is under it, then the other tab
+// and what is under that, ending on the "?" of the hub it ended on.
+export const hubGuide = (start, { fitConcept = false, fightConcept = false } = {}) => {
+  const other = start === 'fit' ? 'fight' : 'fit';
+  const side = (k) => (k === 'fit' ? fitSide({ concept: fitConcept }) : fightSide({ concept: fightConcept }));
+  return [
+    TAB_HERE[start],
+    ...side(start),
+    TAB_GO[other],
+    ...side(other),
+    { screen: other === 'fit' ? FIT : FIGHT, target: 'help-icon', title: '❓ ANY SCREEN', body: 'Tap ? on any screen for a short guide to it.' },
+  ];
+};
+
+// The intro tour's hub part: it stands on the Fit hub, so the FIGHT MODE tab
+// comes first, then the FIT MODE tab. No concept cards (a drop greets the
+// athlete with its own pop-up).
+const TOUR_HUB = [
+  TAB_GO.fight,
+  ...fightSide(),
+  { screen: FIGHT, target: null, title: '👻 GHOST CHALLENGES', body: 'Now and then a past session returns as a ghost. Beat it for bonus XP.' },
+  TAB_GO.fit,
+  ...fitSide(),
+  { screen: FIT, target: 'fit-cardio', title: '🗺️ RUN MAPS', body: 'Outdoor runs are mapped as you go. Find each one in PROGRESS → RUNS.' },
+];
+
 export const SCREEN_GUIDES = {
   home: [
     { target: null, title: '🏠 HOME', body: 'Your daily command center. If you only ever press one thing, make it the gold START at the top (once this guide is closed) — everything else on this screen is a way to choose something different.' },
@@ -22,11 +162,12 @@ export const SCREEN_GUIDES = {
     { target: 'pr-stats', title: 'YOUR STATS', body: 'Your body profile and your setup answers — experience, goal and discipline, the same questions you answered on day one. Tap any row to change them: your goal decides the workout Home picks for you, and your discipline is the tab Fight Mode opens on.' },
     { target: 'pr-google', title: '🔐 GOOGLE SIGN-IN', body: 'Continue with Google to attach your progress to your account. Optional — everything trains fine without it; signing in backs up your fighter identity.' },
     { target: 'pr-pro', title: '👑 GO PRO', body: 'Opens the Training Mode Pro page — plans, pricing, and everything Pro unlocks (full Camp levels, all Arcade stages, and more). Browsing never charges you; you always confirm first.' },
-    { target: 'pr-gamelink', title: '🎮 GAME LINK — TRAIN HERE, WIN THERE', body: 'Training Mode connects to the upcoming companion FIGHTING GAME. The Game Link page explains it: your real training — rank, XP, unlocked tiers — will sync INTO the game and level up your in-game fighter. Tap to open the page and join the free launch list.' },
     { target: 'pr-settings', title: '⚙ SETTINGS', body: 'The full settings page: weight units (pounds unless you change them), the audio mixer and voice options, how strikes are called out — by name or by number — plus your subscription and the privacy policy. Anything adjustable lives in here.' },
     { target: 'pr-notifs', title: '🔔 NOTIFICATIONS', body: 'Workout reminders and alerts: your if-then training plan (what, which days, what time), quiet hours, streak-safety nudges, and browser push permission.' },
     { target: 'pr-replay', title: '🔁 REPLAY INTRO GUIDE', body: 'Runs the intro walkthrough again — Home, Fight Mode and Practice, Fit Mode and Cardio, Combat Conditioning, the Arcade, rewards and Game Link. Replay it any time.' },
     { target: 'pr-social', title: 'FOLLOW TRAINING MODE', body: 'The official Instagram, @trainingmode.co, and the website trainingmode.co: new sagas, updates and training clips. Both open outside the app.' },
+    // Last, in the Profile guide and in the intro tour (the owner, 2026-12-05: "MAKE LAST").
+    GAME_LINK_STEP,
   ],
 
   // The FULL walkthrough — runs after the questionnaire and from Profile →
@@ -43,60 +184,32 @@ export const SCREEN_GUIDES = {
   full_intro: [
     { screen: 'home', target: 'home-continue', title: '▶ START HERE', body: 'This card always holds your next workout — one picked for you today, and after that, whatever you trained last, ready to run again with the same settings. If you only ever press one thing, make it START (once this tour is closed).' },
 
-    { screen: 'fit_hub', target: null, title: '🥊 FIT OR FIGHT', body: 'Every workout in the app lives under one of these two tabs. FIGHT MODE builds striking skill, FIT MODE builds strength and cardio. They sit side by side at the top of both training hubs, so you are never more than one tap from the other — mix them however you like.' },
+    { screen: 'fit_hub', target: 'mode-tabs', title: '🥊 FIT OR FIGHT', body: 'FIT MODE builds strength and cardio. FIGHT MODE builds striking. Tap a tab to switch.' },
     { screen: 'fit_hub', target: 'nav-tabs', title: 'WHERE THINGS LIVE', body: 'TRAIN opens your training tabs. HOME is your daily pick. PROGRESS holds your stats, trophies and badges. PROFILE has your fighter, settings and sign-in.' },
     { screen: 'fit_hub', target: 'help-icon', title: '❓ LOST? TAP THIS ICON', body: 'This glowing "?" sits in the corner of most screens. Tap it any time and it walks you through whatever you\'re looking at.' },
 
-    { screen: 'fit_hub', target: null, title: '🎬 WANT THE GRAND TOUR?', body: 'That\'s everything you need to start training. Tap NEXT for the full walkthrough — inside every mode, the camp, the arcade and the rewards, about two minutes. Or tap ✕ to start now; you can replay all of this any time from PROFILE → Replay Intro Guide.' },
+    { screen: 'fit_hub', target: null, title: '🎬 WANT THE FULL TOUR?', body: 'NEXT walks you through every tab and page. ✕ starts training now.' },
 
-    { screen: 'fit_hub', target: 'mode-fight', title: 'FIGHT MODE — LEARN TO STRIKE', body: 'Choose this to build fighting skill: striking, rounds, combos and technique. Let\'s go inside and look at what it holds.' },
-    { screen: 'fight_hub', target: 'fh-just-train', title: '⏱ JUST TRAIN', body: 'A plain round timer for bag work, pads or sparring. Pick a preset or set your own rounds, and the bell does the rest — no coach talking unless you turn on Rush Mode. Save the setups you use most.' },
-    { screen: 'fight_hub', target: 'fh-fight-focus', title: '🎯 FIGHT FOCUS', body: 'Voice-coached rounds on a fight timer. A coach calls the work, the bell starts and ends each round, and you get rest between them. The closest thing to a real session.' },
-    { screen: 'fight_hub', target: 'fh-combo', title: '🥊 COMBO COACH', body: 'The coach calls combinations and you throw them — "one-two, slip, hook". Builds speed, rhythm and reaction. You set how often the calls come.' },
-    { screen: 'fight_hub', target: 'fh-camp', title: '⛺ TRAINING CAMP', body: 'A 12-level fight camp that builds you toward a Title Fight, like a real camp: Foundation, Development, Hard Camp, Taper, then the belt. Clear a level to unlock the next.' },
-    { screen: 'fight_hub', target: null, title: '👻 GHOST CHALLENGES', body: 'Your best sessions come back to haunt you. Every so often a past Fight Focus session or run returns as a ghost — beat it for bonus XP and the Ghost Hunter trophy. Other fighters\' ghosts turn up too, anonymous — just their level. After a Fight Focus session that counted your strikes, HAUNT A FRIEND sends it as a short code or link: whoever opens it races your exact session.' },
-    { screen: 'fight_hub', target: 'fh-practice', title: '📚 PRACTICE MODE', body: 'New to striking? Start here. Every stance, strike, defense and footwork move of a discipline in one list, in the order to learn them. Watch a move, drill it once — the coach calls it out and the video shows it — and it is learned. The drills grow as you learn more.' },
-
-    { screen: 'fit_hub', target: 'mode-fit', title: 'FIT MODE — BUILD THE BODY', body: 'Choose this for strength and cardio, no fighting required. Here is what is inside.' },
-    { screen: 'fit_hub', target: 'fit-builder', title: '🛠 BUILD WORKOUT', body: 'Tell it which muscles to hit, what equipment you have and how hard — it builds the workout. Then shape it: tap any exercise name for a demo and form cues, swipe to remove, hold to reorder, and double-tap ⛓ to link exercises into a superset or circuit. Once you have trained once, TRAIN AGAIN repeats your last session with the progression already added.' },
-    { screen: 'fit_hub', target: 'fit-builder', title: 'AND WHILE YOU TRAIN', body: 'The coach counts your reps out loud and times your rest. You are never locked into the order — a WORKOUT MAP sits above the tab bar, and holding any exercise starts that one instead. Every set you log builds a history, so the app knows what to ask of you next time.' },
-    { screen: 'fit_hub', target: 'fit-today', title: '🎯 QUICK MISSION', body: 'Short on time? The card at the top is a quick circuit picked for you: tap START to look it over, change what you like, then START again.' },
-    { screen: 'fit_hub', target: 'fit-programs', title: '📋 PROGRAMS', body: 'Rather follow a plan? Programs runs a split for you — Push/Pull/Legs, Upper/Lower and more — and remembers which day is next, so every session is one tap.' },
-    { screen: 'fit_hub', target: 'fit-cardio', title: '❤ CARDIO MODE', body: 'Cardio on its own: runs on GPS or a treadmill, machine work, and fight rounds or Tabata, with pace coaching and a target you set by distance or time.' },
-    { screen: 'fit_hub', target: 'fit-cardio', title: '🗺️ AND IT TRACKS YOUR RUN', body: 'Start an outdoor run and Training Mode maps it. The route draws itself as you move, coloured green where you are on pace and orange where you drop off it, with a split called at every half mile or kilometre. Afterwards it all goes to PROGRESS → RUNS — career totals, a weekly distance goal, your best time at each distance, and the map of every run you have done.' },
-
-    { screen: 'fight_hub', target: 'fh-conditioning', title: '🔥 COMBAT CONDITIONING — THE BLEND', body: 'Fight and fitness in one: ring-pace circuits that build your gas tank. Strike work and hard conditioning in the same round. Pick this when you want to be exhausted and sharp at the same time.' },
+    // The grand tour walks the hub BY ITS TABS (the owner, 2026-12-05): the
+    // FIGHT MODE tab, each discipline, each tile (PRACTICE and COMBAT
+    // CONDITIONING open their pages), then the FIT MODE tab and its tiles.
+    ...TOUR_HUB,
 
     { screen: 'home', target: 'home-arcade', title: '🕹 TRAINING ARCADE — THE GAME', body: 'The same real workouts, played like a retro game. Let\'s step inside and see how it works.' },
     { screen: 'arcade', target: 'ar-carousel', title: 'THE CAMPAIGN SHELF', body: 'Every card is a saga — a themed campaign of 10 stages with a boss at the end. Swipe to browse them; locked ones say COMING SOON. Tap a card to open its stage ladder.' },
     { screen: 'arcade_series', target: 'arc-ladder', title: 'THE STAGE LADDER', body: 'Inside a saga you climb bottom to top. Each node is one real workout — clear it to unlock the next, and finish fast for ★ ratings. Stage 10 is the boss: answer the bell, survive the finale, and it pays DOUBLE XP.' },
 
     { screen: 'home', target: null, title: '⚡ XP, LEVELS & REWARDS', body: 'Every finished session earns XP, and XP raises your fighter level and rank. Beat arcade stages fast enough for ★ ratings, train days in a row to grow your 🔥 streak, and unlock trophies and badges as you go. Bosses pay double XP.' },
-    { screen: 'profile', target: 'pr-gamelink', title: '🎮 LINKED TO THE UPCOMING GAME', body: 'Training Mode connects to a companion FIGHTING GAME in development. Your real training — rank, XP, unlocked tiers — will sync INTO the game and level up your in-game fighter. Tap GAME LINK any time to read more and join the free launch list.' },
-    // The grand tour lands back on Home — the two cards the core pass skipped,
-    // ending where the athlete actually starts training. (The tabs and ? steps
-    // live in the mandatory core now, so they don't repeat here.)
-    { screen: 'home', target: 'home-arcade', title: '🕹 TRAINING ARCADE', body: 'Your way into the arcade from Home — a 10-stage saga with a boss at the end. Tap it any time to pick a saga or carry on with the one you\'re climbing.' },
-    { screen: 'home', target: 'home-quick', title: '⚡ QUICK ACCESS', body: 'Three one-tap shortcuts — Quick Mission, Just Train and Combat Conditioning — for when you know exactly what you want. That\'s the tour — go train.' },
+    // Back on Home for its two shortcuts, then Game Link LAST (the owner wrote
+    // "MAKE LAST" over it, 2026-12-05).
+    { screen: 'home', target: 'home-arcade', title: '🕹 ARCADE SHORTCUT', body: 'Tap it to pick a saga, or carry on with the one you are climbing.' },
+    { screen: 'home', target: 'home-quick', title: '⚡ QUICK ACCESS', body: QUICK_TOUR_BODY },
+    { ...GAME_LINK_STEP, screen: 'profile' },
   ],
 
   // The everyday "?" on each screen — compact and single-screen. The full
   // cross-screen walkthrough above only runs after the questionnaire or from
   // Profile → Replay intro guide.
-
-  fight_hub: [
-    { target: null, title: '🥊 FIGHT MODE', body: 'This is the Fight Mode hub — the striking-skill side of Training Mode. Pick a discipline, then one of the four ways to train it. They go from least to most structured.' },
-    { target: 'fh-disciplines', title: 'DISCIPLINE', body: 'Boxing, Kickboxing, Muay Thai or MMA. Your pick carries everywhere — the timers, Practice Mode and Combat Conditioning all use it.' },
-    { target: 'fh-just-train', title: 'JUST TRAIN', body: 'A plain round timer for bag work, pads or sparring. Pick a preset or set your own and go — just the bell and the clock. Choose Just Train.' },
-    { target: 'fh-fight-focus', title: 'FIGHT FOCUS', body: 'Voice-coached rounds like a real session — a round timer with a coach calling the work. Choose Fight Focus.' },
-    { target: 'fh-combo', title: 'COMBO COACH', body: 'The coach calls strike combinations and you throw them — builds speed, rhythm and reaction. Choose Combo Coach.' },
-    { target: 'fh-camp', title: 'TRAINING CAMP', body: 'A 12-level fight camp that builds you toward a Title Fight — Foundation, Development, Hard Camp, Taper, then the belt. Clear a stage to unlock the next. Choose Training Camp.' },
-    { target: 'fh-practice', title: 'PRACTICE MODE', body: 'New to striking? Learn strikes, defense and footwork step by step, then drill each one in a Practice Round. Choose Practice Mode.' },
-    { target: 'fh-conditioning', title: 'COMBAT CONDITIONING', body: 'A fight-pace circuit that trains your gas tank — explosive, athletic conditioning that blends fitness with fight work.' },
-    // Last on purpose, and only when a drop is live (the hub drops this step
-    // when the card is not on screen).
-    { target: 'fight-concept', title: '🎮 CONCEPT PROGRAMS', body: 'Train like your favorite video game or anime hero. This card opens the Fight plan; the Fit plan and Arcade run come with it.' },
-  ],
 
   // `campModal: true` steps open the current level's card so the guide can
   // highlight the REAL controls inside it (TrainingCampMap drives this from
@@ -118,17 +231,6 @@ export const SCREEN_GUIDES = {
     { target: 'pg-continue', title: 'YOUR NEXT DAY', body: 'The program you are on and which day of it is next. RESUME builds that day — you can review and edit it before you start.' },
     { target: 'pg-library', title: 'PROGRAM LIBRARY', body: 'Every program, with the day each one would give you next. Tap one to switch to it.' },
     { target: 'pg-more', title: 'MORE PROGRAMS', body: 'Full training plans with their own exercises — a 7-day shadowboxing starter, a bodyweight week, bodyweight circuits at three levels, shadowbox routines for every discipline, and the signature plans. Fit and Fight tabs; each one remembers which day is next. PRO plans are part of Training Mode Pro.' },
-  ],
-
-  fit_hub: [
-    { target: null, title: '💪 FIT MODE', body: 'This is the Fit Mode hub — strength, conditioning and cardio, no fighting required. The card at the top is today\'s workout; everything below it is for when you want to choose your own.' },
-    { target: 'fit-today', title: 'QUICK MISSION', body: 'Today\'s quick workout, picked from your goal and your last session. START opens it for a look first: every move with its reps, NEW WORKOUT for a different set, a swap on any move, and ADJUST for the level. A second START begins it.' },
-    { target: 'fit-builder', title: 'BUILD WORKOUT', body: 'Want a workout built off the muscle groups you select? Pick your muscles, gear and difficulty. It remembers what you lifted and pushes you a little further each time, and TRAIN AGAIN repeats your last session in one tap.' },
-    { target: 'fit-programs', title: 'PROGRAMS', body: 'Follow a plan instead of deciding each day. Pick a split — Full Body, Push/Pull/Legs, Upper/Lower or Bro Split — and it remembers which day is next.' },
-    { target: 'fit-cardio', title: 'CARDIO', body: 'Runs on GPS or a treadmill, machine work and intervals, with pace coaching and a target you set by distance or time.' },
-    // Last on purpose, and only when a drop is live: the hub drops this step
-    // when the card is not on screen (a step with no target would stall).
-    { target: 'fit-concept', title: '🎮 CONCEPT PROGRAMS', body: 'Train like your favorite video game or anime hero. Each concept has Fit, Fight and Arcade workouts, free while it is live.' },
   ],
 
   // Crosses into the stage ladder for the last three steps (hosted by
@@ -317,12 +419,11 @@ export const SCREEN_GUIDES = {
   ],
 };
 
-// The Fit hub's guide while Quick Mission v2 is on (data/qmV2): the same steps,
-// with the Quick Mission row naming the Mission Library's missions and today's
-// mission saying what "At your pace" on its line means.
-SCREEN_GUIDES.fit_hub_v2 = SCREEN_GUIDES.fit_hub.map(s => (s.target === 'fit-today'
-  ? { ...s, body: `${s.body} If the line ends "At your pace", it runs the moves and a timer, no coach voice: you choose that in ADJUST.` }
-  : s));
+// The hubs' own "?" (hosted by App.jsx, because a tab step switches the
+// screen): every step, both concept cards included. The host drops a concept
+// step while no drop is live (see hubGuide).
+SCREEN_GUIDES.fit_hub = hubGuide('fit', { fitConcept: true, fightConcept: true });
+SCREEN_GUIDES.fight_hub = hubGuide('fight', { fitConcept: true, fightConcept: true });
 
 // Home and the intro tour while the week streak is on (retention feature 1,
 // data/retentionFlags `weeks`): the header's chip is the week streak, and the
@@ -370,7 +471,7 @@ SCREEN_GUIDES.training_camp_stars = [
 // three tiles follow what the athlete trains most, so the step says only that.
 export const FAVORITES_QUICK_BODY = 'Shortcuts to what you trained most last week.';
 export const withFavorites = (steps) => steps.map((s) => (s.target === 'home-quick'
-  ? { ...s, body: s.screen ? `${FAVORITES_QUICK_BODY} That's the tour — go train.` : FAVORITES_QUICK_BODY }
+  ? { ...s, body: FAVORITES_QUICK_BODY }
   : s));
 
 // Home's "?" for the switches that are on (each switch off: as before).

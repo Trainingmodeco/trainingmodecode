@@ -1,4 +1,4 @@
-import { useState, useMemo, Fragment } from 'react';
+import { useState, Fragment } from 'react';
 import PhoneFrame from './PhoneFrame';
 import SafeImage from './SafeImage';
 import { ChevronRight, ChevronLeft, Home } from 'lucide-react';
@@ -10,11 +10,9 @@ import { FightBackdrop } from './shared/FightTimerKit';
 import ModeTabs from './shared/ModeTabs';
 import DisciplineTabs, { useDiscipline } from './shared/DisciplineTabs';
 import { HelpButton } from './shared/WorkoutHelpPanel';
-import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES } from './shared/screenGuides';
 import ConceptFeatureCard from './shared/ConceptFeatureCard';
 import { featuredEntry } from './data/concepts';
-import { useScrollFade, scrollGuideTarget } from './shared/hubScroll';
+import { useScrollFade } from './shared/hubScroll';
 
 // Fight Mode hub — the Simplify revamp layout, royal blue and gold.
 //
@@ -88,7 +86,7 @@ const hubCSS = `
 .fh-q:hover, .fh-q:focus-visible { color: #F2BE45 !important; }
 `;
 
-export default function FightModeHub({ onHome, onBack, onFitMode, onJustTrain, onFightFocus, onComboCoach, onPractice, onStartHere, onCombatConditioning, onTrainingCamp, onOpenConcept, onTapes }) {
+export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJustTrain, onFightFocus, onComboCoach, onPractice, onStartHere, onCombatConditioning, onTrainingCamp, onOpenConcept, onTapes }) {
   const profile = loadProfile();
   const isBeginner = !profile?.experience || profile.experience === 'Beginner';
   const needsGate = isBeginner && !hasCompletedFirstLesson();
@@ -97,20 +95,18 @@ export default function FightModeHub({ onHome, onBack, onFitMode, onJustTrain, o
   // below (call sets, opponent art, lesson lists).
   const [disc, pickDisc] = useDiscipline();
 
-  const [helpOpen, setHelpOpen] = useState(false);
   const [toast, setToast] = useState(false);
 
   const campStage = Math.min(loadCampProgress(), 12);
 
   const banners = onTapes ? [...BANNERS, TAPES_BANNER] : BANNERS;
-  // The guide's last step points at the concept card; with no drop live the
+  // The guide's concept step points at the concept card; with no drop live the
   // card is not there, so the step goes too (a step with no target stalls).
   // Read on every render and handed to the card, so a drop that starts or ends
   // while the hub is open can never leave the card, its gap and the guide
   // disagreeing.
   const concept = featuredEntry();
   const hasConcept = !!concept;
-  const guideSteps = useMemo(() => SCREEN_GUIDES.fight_hub.filter(st => hasConcept || st.target !== 'fight-concept'), [hasConcept]);
   // The stack scrolls only on a very short phone; the fade says so.
   const { ref: stackRef, fade } = useScrollFade(`${hasConcept ? 1 : 0}${banners.length}`);
   // A gap is a flex item that gives back first when the column runs short.
@@ -151,7 +147,8 @@ export default function FightModeHub({ onHome, onBack, onFitMode, onJustTrain, o
               further from "?" so the two taps do not overlap. */}
           <button onClick={onBack} aria-label="Back" className="fh-q" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#a9bff0', display: 'flex', padding: 11, margin: -11 }}><ChevronLeft size={22}/></button>
           <div style={{ flex: 1 }}><SafeImage src="/static/title-fight.png" alt="Fight Mode" style={{ height: 30, width: 'auto', maxWidth: '100%', display: 'block' }}/></div>
-          <HelpButton hitSlop={6} onClick={() => setHelpOpen(true)}/>
+          {/* The "?" walks both tabs, so App.jsx hosts it (a tab step switches the screen). */}
+          <HelpButton dataGuide="help-icon" hitSlop={6} onClick={() => onGuide?.()}/>
           <button onClick={onHome} aria-label="Home" className="fh-q" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#a9bff0', display: 'flex', padding: '13px 16px 13px 10px', margin: '-13px -16px -13px -6px' }}><Home size={18}/></button>
         </div>
 
@@ -247,7 +244,6 @@ export default function FightModeHub({ onHome, onBack, onFitMode, onJustTrain, o
 
       {toast && <div style={{ position: 'absolute', left: '50%', bottom: 120, transform: 'translateX(-50%)', background: 'rgba(20,8,36,0.96)', border: '1px solid rgba(168,85,247,0.4)', borderRadius: 10, padding: '10px 16px', font: "700 10px 'Orbitron',sans-serif", color: '#c9a6ff', zIndex: 20, whiteSpace: 'nowrap' }}>{toast}</div>}
 
-      {helpOpen && <ScreenGuide steps={guideSteps} onStep={scrollGuideTarget} onClose={() => setHelpOpen(false)}/>}
     </PhoneFrame>
   );
 }

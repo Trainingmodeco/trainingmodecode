@@ -108,6 +108,9 @@ export default function DisciplineTabs({ value, onChange, style, guide }) {
             <button
               key={d.id} className="dt-tab" type="button"
               role="tab" aria-selected={on ? 'true' : 'false'}
+              // Each tab is a guide anchor of its own (the hub tour's steps):
+              // "fh-disciplines" + "-boxing", "-muay_thai" ...
+              data-guide={guide ? `${guide}-${d.key}` : undefined}
               onClick={() => onChange(d.id)}
               style={{
                 position: 'relative', flex: 1, border: 0, padding: `0 0 0 ${SLANT - 6}px`,
