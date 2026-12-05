@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 49,
+ "version": 50,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -26053,8 +26053,120 @@
   "isometric towel curls complete": {
    "file": "isometric_towel_curls_complete.mp3",
    "ms": 2129
+  },
+  "mountain climbers complete": {
+   "file": "mountain_climbers_complete.mp3",
+   "ms": 1619
+  },
+  "straight into burpees": {
+   "file": "straight_into_burpees.mp3",
+   "ms": 1427
+  },
+  "burpees complete": {
+   "file": "burpees_complete.mp3",
+   "ms": 1549
+  },
+  "straight into fast feet shuffle": {
+   "file": "straight_into_fast_feet_shuffle.mp3",
+   "ms": 2107
+  },
+  "fast feet shuffle complete": {
+   "file": "fast_feet_shuffle_complete.mp3",
+   "ms": 1737
+  },
+  "bodyweight good mornings complete": {
+   "file": "bodyweight_good_mornings_complete.mp3",
+   "ms": 2019
+  },
+  "straight into lying hamstring bridge": {
+   "file": "straight_into_lying_hamstring_bridge.mp3",
+   "ms": 2367
+  },
+  "lying hamstring bridge complete": {
+   "file": "lying_hamstring_bridge_complete.mp3",
+   "ms": 1959
+  },
+  "straight into squat jumps": {
+   "file": "straight_into_squat_jumps.mp3",
+   "ms": 1487
+  },
+  "squat jumps complete": {
+   "file": "squat_jumps_complete.mp3",
+   "ms": 1477
+  },
+  "straight into high knees": {
+   "file": "straight_into_high_knees.mp3",
+   "ms": 1667
+  },
+  "high knees complete": {
+   "file": "high_knees_complete.mp3",
+   "ms": 1427
+  },
+  "straight into skater hops": {
+   "file": "straight_into_skater_hops.mp3",
+   "ms": 1677
+  },
+  "skater hops complete": {
+   "file": "skater_hops_complete.mp3",
+   "ms": 1617
+  },
+  "straight into plank to down dog": {
+   "file": "straight_into_plank_to_down_dog.mp3",
+   "ms": 1867
+  },
+  "plank to down dog complete": {
+   "file": "plank_to_down_dog_complete.mp3",
+   "ms": 1799
+  },
+  "straight into jumping jacks": {
+   "file": "straight_into_jumping_jacks.mp3",
+   "ms": 1877
+  },
+  "jumping jacks complete": {
+   "file": "jumping_jacks_complete.mp3",
+   "ms": 1507
+  },
+  "straight into jump rope": {
+   "file": "straight_into_jump_rope.mp3",
+   "ms": 1417
+  },
+  "jump rope complete": {
+   "file": "jump_rope_complete.mp3",
+   "ms": 1157
+  },
+  "straight into arm circles": {
+   "file": "straight_into_arm_circles.mp3",
+   "ms": 2147
+  },
+  "arm circles complete": {
+   "file": "arm_circles_complete.mp3",
+   "ms": 1399
+  },
+  "straight into glute ham developer raises": {
+   "file": "straight_into_glute_ham_developer_raises.mp3",
+   "ms": 2777
+  },
+  "glute ham developer raises complete": {
+   "file": "glute_ham_developer_raises_complete.mp3",
+   "ms": 2309
+  },
+  "straight into glute bridge hold": {
+   "file": "straight_into_glute_bridge_hold.mp3",
+   "ms": 2117
+  },
+  "glute bridge hold complete": {
+   "file": "glute_bridge_hold_complete.mp3",
+   "ms": 1747
+  },
+  "straight into assisted wall handstand push up": {
+   "file": "straight_into_assisted_wall_handstand_push_up.mp3",
+   "ms": 2697
+  },
+  "assisted wall handstand push up complete": {
+   "file": "assisted_wall_handstand_push_up_complete.mp3",
+   "ms": 2509
   }
  },
- "count": 6513,
- "builtAt": "2026-12-05T00:03:42.771Z"
+ "count": 6541,
+ "builtAt": "2026-12-05T00:29:46.133Z"
 }
