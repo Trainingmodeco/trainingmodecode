@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 58,
+ "version": 59,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -25820,7 +25820,7 @@
   },
   "next, med ball chest pass": {
    "file": "next_med_ball_chest_pass__s.mp3",
-   "ms": 2399
+   "ms": 2559
   },
   "up next, hollow hold": {
    "file": "up_next_hollow_hold__s.mp3",
@@ -27193,8 +27193,80 @@
   "up next, punch to roundhouse kick": {
    "file": "up_next_punch_to_roundhouse_kick__s.mp3",
    "ms": 2429
+  },
+  "next, uppercut": {
+   "file": "next_uppercut__s.mp3",
+   "ms": 1479
+  },
+  "punch to roundhouse kick": {
+   "file": "punch_to_roundhouse_kick.mp3",
+   "ms": 1329
+  },
+  "up next, slow bodyweight rows": {
+   "file": "up_next_slow_bodyweight_rows__s.mp3",
+   "ms": 2329
+  },
+  "next, punch to roundhouse kick": {
+   "file": "next_punch_to_roundhouse_kick__s.mp3",
+   "ms": 1932
+  },
+  "next, slow bodyweight rows": {
+   "file": "next_slow_bodyweight_rows__s.mp3",
+   "ms": 2659
+  },
+  "up next, frog tucks": {
+   "file": "up_next_frog_tucks__s.mp3",
+   "ms": 1689
+  },
+  "next, frog tucks": {
+   "file": "next_frog_tucks__s.mp3",
+   "ms": 1539
+  },
+  "up next, plank tuck crunch": {
+   "file": "up_next_plank_tuck_crunch__s.mp3",
+   "ms": 2209
+  },
+  "next, plank tuck crunch": {
+   "file": "next_plank_tuck_crunch__s.mp3",
+   "ms": 1929
+  },
+  "up next, sprint": {
+   "file": "up_next_sprint__s.mp3",
+   "ms": 1437
+  },
+  "next, plank and jab cross": {
+   "file": "next_plank_and_jab_cross__s.mp3",
+   "ms": 2669
+  },
+  "next, sprint": {
+   "file": "next_sprint__s.mp3",
+   "ms": 1539
+  },
+  "up next, jump rope": {
+   "file": "up_next_jump_rope__s.mp3",
+   "ms": 1469
+  },
+  "up next, frog jumps": {
+   "file": "up_next_frog_jumps__s.mp3",
+   "ms": 1669
+  },
+  "up next, broad jumps": {
+   "file": "up_next_broad_jumps__s.mp3",
+   "ms": 1699
+  },
+  "up next, depth landings": {
+   "file": "up_next_depth_landings__s.mp3",
+   "ms": 2009
+  },
+  "up next, wall walks": {
+   "file": "up_next_wall_walks__s.mp3",
+   "ms": 1929
+  },
+  "up next, plank and jab cross": {
+   "file": "up_next_plank_and_jab_cross__s.mp3",
+   "ms": 2269
   }
  },
- "count": 6798,
- "builtAt": "2026-12-05T06:39:44.794Z"
+ "count": 6816,
+ "builtAt": "2026-12-05T07:06:28.299Z"
 }

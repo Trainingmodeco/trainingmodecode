@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 56,
+ "version": 57,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -27041,8 +27041,68 @@
   "punch to roundhouse kick": {
    "file": "punch_to_roundhouse_kick.mp3",
    "ms": 1396
+  },
+  "up next, punch to roundhouse kick": {
+   "file": "up_next_punch_to_roundhouse_kick__s.mp3",
+   "ms": 2179
+  },
+  "up next, slow bodyweight rows": {
+   "file": "up_next_slow_bodyweight_rows__s.mp3",
+   "ms": 2069
+  },
+  "next, punch to roundhouse kick": {
+   "file": "next_punch_to_roundhouse_kick__s.mp3",
+   "ms": 2537
+  },
+  "next, slow bodyweight rows": {
+   "file": "next_slow_bodyweight_rows__s.mp3",
+   "ms": 2652
+  },
+  "up next, frog tucks": {
+   "file": "up_next_frog_tucks__s.mp3",
+   "ms": 1709
+  },
+  "next, frog tucks": {
+   "file": "next_frog_tucks__s.mp3",
+   "ms": 1707
+  },
+  "up next, plank tuck crunch": {
+   "file": "up_next_plank_tuck_crunch__s.mp3",
+   "ms": 1857
+  },
+  "next, plank tuck crunch": {
+   "file": "next_plank_tuck_crunch__s.mp3",
+   "ms": 2347
+  },
+  "up next, sprint": {
+   "file": "up_next_sprint__s.mp3",
+   "ms": 1709
+  },
+  "next, plank and jab cross": {
+   "file": "next_plank_and_jab_cross__s.mp3",
+   "ms": 2649
+  },
+  "next, sprint": {
+   "file": "next_sprint__s.mp3",
+   "ms": 1527
+  },
+  "up next, jump rope": {
+   "file": "up_next_jump_rope__s.mp3",
+   "ms": 1479
+  },
+  "up next, frog jumps": {
+   "file": "up_next_frog_jumps__s.mp3",
+   "ms": 1997
+  },
+  "up next, broad jumps": {
+   "file": "up_next_broad_jumps__s.mp3",
+   "ms": 2142
+  },
+  "up next, wall walks": {
+   "file": "up_next_wall_walks__s.mp3",
+   "ms": 1739
   }
  },
- "count": 6760,
- "builtAt": "2026-12-05T06:39:13.513Z"
+ "count": 6775,
+ "builtAt": "2026-12-05T07:05:54.339Z"
 }
