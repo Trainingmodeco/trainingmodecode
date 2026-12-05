@@ -38,6 +38,7 @@ import { loadPower, takePowerNotice, markPowerMoments, dueRustyPopup } from './d
 import { powerNoticeCopy } from './data/power';
 import PowerLine from './retention/ui/PowerLine';
 import RustyPopup from './retention/ui/RustyPopup';
+import GuideDemo from './shared/GuideDemo';
 
 // Home — the Simplify revamp hub.
 //
@@ -233,6 +234,11 @@ export default function HomeDashboard({
     try { localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites.save)); } catch { /* quota */ }
   }, [favorites]);
   const [helpOpen, setHelpOpen] = useState(false);
+  // The guide's live example on screen (shared/GuideDemo): set by the guide's
+  // onStep, cleared when the guide closes. The ghost example follows the
+  // stakes switch, read once like the others.
+  const [guideDemo, setGuideDemo] = useState(null);
+  const [ghostStakesOn] = useState(() => retentionOn('ghostStakes'));
   // COMING SOON's announcement poster, open after a tap on the banner.
   const [soonPoster, setSoonPoster] = useState(null);
   // How many tighter steps the locked hub needs to fit (0 = the roomy look).
@@ -836,7 +842,10 @@ export default function HomeDashboard({
           onClose={() => { const st = soonPoster; setSoonPoster(null); openSoon(st); }}
         />
       )}
-      {helpOpen && <ScreenGuide steps={homeGuide({ weeks: weeksOn, power: powerOn, favorites: !!favorites })} onClose={() => setHelpOpen(false)}/>}
+      {helpOpen && guideDemo && <GuideDemo kind={guideDemo} sex={sex}/>}
+      {helpOpen && <ScreenGuide steps={homeGuide({ weeks: weeksOn, power: powerOn, favorites: !!favorites, ghostStakes: ghostStakesOn })}
+        onStep={(_i, st) => setGuideDemo(st?.demo || null)}
+        onClose={() => { setGuideDemo(null); setHelpOpen(false); }}/>}
       {rustyPop && !appPopupOpen && !helpOpen && (
         <RustyPopup
           sex={sex} tierId={tier?.id} daysSince={rustyPop.daysSince}

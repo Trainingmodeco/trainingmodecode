@@ -16,6 +16,12 @@
 //   back     the hub a page step belongs to: closing the guide there goes back
 
 const GAME_LINK_STEP = { target: 'pr-gamelink', title: '🎮 GAME LINK', body: 'Your rank and XP will power your fighter in our coming game. Tap to learn more.' };
+// The ghost challenge, shown for real (shared/guideDemos.js, GuideDemo.jsx):
+// the classic reveal, or with the `ghostStakes` switch on, the stakes modal
+// (withGhostStakes). One line for each answer.
+const GHOST_DEMO = { target: 'guide-demo', demo: 'ghost', title: '👻 GHOST CHALLENGE', body: 'A past session returns.\nACCEPT: race it for bonus XP.\nNOT NOW: it waits, bonus shrinks.' };
+export const GHOST_STAKES_BODY = 'A past session dares you.\nFIGHT: XP even if you lose.\nDECLINE: lose a little XP.';
+export const withGhostStakes = (steps) => steps.map((st) => (st.demo === 'ghost' ? { ...st, demo: 'ghost_stakes', body: GHOST_STAKES_BODY } : st));
 const QUICK_TOUR_BODY = 'Three one-tap shortcuts: Quick Mission, Just Train and Combat Conditioning.';
 
 // A page's own steps, opened from its hub tile. Each reuses the page's
@@ -136,7 +142,7 @@ export const hubGuide = (start, { fitConcept = false, fightConcept = false } = {
 const TOUR_HUB = [
   TAB_GO.fight,
   ...fightSide(),
-  { screen: FIGHT, target: null, title: '👻 GHOST CHALLENGES', body: 'Now and then a past session returns as a ghost. Beat it for bonus XP.' },
+  { screen: FIGHT, ...GHOST_DEMO },
   TAB_GO.fit,
   ...fitSide(),
   { screen: FIT, target: 'fit-cardio', title: '🗺️ RUN MAPS', body: 'Outdoor runs are mapped as you go. Find each one in PROGRESS → RUNS.' },
@@ -150,7 +156,7 @@ export const SCREEN_GUIDES = {
     { target: 'home-modes', title: 'FIT OR FIGHT', body: 'The two sides of Training Mode. FIT MODE builds strength and cardio; FIGHT MODE builds striking skill. Everything else in the app lives inside one of these.' },
     { target: 'home-arcade', title: 'TRAINING ARCADE', body: 'Real workouts played like a game — sagas with stages and a boss at the end. Clear a stage to unlock the next. While you are climbing a saga or the camp, the banner names your next stage; tap it to go straight there. A new campaign glows here in its first week, and the next one shows as COMING SOON two weeks before it starts.' },
     { target: 'home-quick', title: 'QUICK ACCESS', body: 'Three shortcuts for when you know what you want: an instant Quick Mission, the Just Train round timer, and Combat Conditioning.' },
-    { target: null, title: '👻 GHOST CHALLENGES', body: 'Every so often a past session comes back as a ghost and dares you to beat it — one of your own Fight Focus sessions or runs, or an anonymous fighter\'s. While one is live, a 👻 floats beside the title of the top card; tap it. NOT NOW never makes it leave — the bonus just shrinks: full for four days, half for three more, then it\'s for pride.' },
+    GHOST_DEMO,
     { target: 'nav-tabs', title: 'THE FOUR TABS', body: 'HOME is here. TRAIN is every workout in the app. PROGRESS holds your stats, trophies and badges. PROFILE has your fighter, settings and sign-in.' },
     { target: 'help-icon', title: '❓ LOST? TAP THIS ICON', body: 'This glowing "?" sits in the corner of most screens. Tap it any time and it walks you through whatever you\'re looking at.' },
   ],
@@ -440,17 +446,17 @@ const WEEKS_HOME = {
 };
 SCREEN_GUIDES.home_weeks = SCREEN_GUIDES.home.map((s) => (WEEKS_HOME[s.target] ? { ...s, ...WEEKS_HOME[s.target] } : s));
 
-// POWER, RUSTY and REVIVE (data/retentionFlags `power`): one centred step
-// after the header's, in plain short words. Centred (no target), because the
-// POWER line only shows once the fighter is below full.
-const POWER_STEP = {
-  target: null,
-  title: '⚡ POWER · RUSTY · REVIVE',
-  body: 'Your fighter\'s POWER stays full for 3 days after you train, then slowly drains; a line under the header shows it once it drops. After a month away your fighter turns RUSTY. One finished session REVIVES it to 100%. Nothing you earned is ever taken away: your level, XP, streak and badges stay.',
-};
+// POWER, RUSTY and REVIVE (data/retentionFlags `power`): two beats after the
+// header's step, each showing the real RUSTY pop-up as an example
+// (shared/guideDemos.js): the fighter covered in dust, then the same card
+// mid-REVIVE with the dust blown off.
+export const RUSTY_DEMO_STEPS = [
+  { target: 'guide-demo', demo: 'rusty', title: '⚡ POWER · RUSTY', body: 'Power drains while you rest. A month away and your fighter turns rusty.' },
+  { target: 'guide-demo', demo: 'revive', title: '✨ REVIVE', body: 'Finish one session to revive it to full. Nothing you earned is lost.' },
+];
 const withPower = (steps) => {
   const i = steps.findIndex((s) => s.target === 'home-level');
-  return [...steps.slice(0, i + 1), POWER_STEP, ...steps.slice(i + 1)];
+  return [...steps.slice(0, i + 1), ...RUSTY_DEMO_STEPS, ...steps.slice(i + 1)];
 };
 SCREEN_GUIDES.home_power = withPower(SCREEN_GUIDES.home);
 SCREEN_GUIDES.home_weeks_power = withPower(SCREEN_GUIDES.home_weeks);
@@ -475,10 +481,11 @@ export const withFavorites = (steps) => steps.map((s) => (s.target === 'home-qui
   : s));
 
 // Home's "?" for the switches that are on (each switch off: as before).
-export const homeGuide = ({ weeks = false, power = false, favorites = false } = {}) => {
+export const homeGuide = ({ weeks = false, power = false, favorites = false, ghostStakes = false } = {}) => {
   const steps = weeks ? (power ? SCREEN_GUIDES.home_weeks_power : SCREEN_GUIDES.home_weeks)
     : (power ? SCREEN_GUIDES.home_power : SCREEN_GUIDES.home);
-  return favorites ? withFavorites(steps) : steps;
+  const fav = favorites ? withFavorites(steps) : steps;
+  return ghostStakes ? withGhostStakes(fav) : fav;
 };
 SCREEN_GUIDES.full_intro_weeks = SCREEN_GUIDES.full_intro.map((s) => {
   if (s.screen === 'home' && s.target === 'home-continue') {

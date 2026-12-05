@@ -302,7 +302,7 @@ export default function ScreenGuide({ steps, onClose, centerTip = false, onStep 
         <div style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10, color: GOLD, letterSpacing: '0.08em', lineHeight: 1.4, paddingRight: 24 }}>
           {cfg.title}
         </div>
-        <div style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 12, color: '#e7ddf7', lineHeight: 1.45, margin: '6px 0 10px' }}>
+        <div style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 12, color: '#e7ddf7', lineHeight: 1.45, margin: '6px 0 10px', whiteSpace: 'pre-line' }}>
           {cfg.body}
         </div>
         {tappable && !isLast && (

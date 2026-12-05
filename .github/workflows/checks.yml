@@ -144,6 +144,11 @@ jobs:
       - name: Guide flow tests
         run: npm run -s test:guide-flow
 
+      # The guides' live examples (RUSTY / REVIVE, the ghost challenge): the steps follow their
+      # switches, the female example, and the real pop-ups render with nothing written or sent.
+      - name: Guide demo tests
+        run: npm run -s test:guide-demos
+
       # The exercise loops the app serves (public/static/exercise-loops): every
       # file is in the lookup list and every list entry has its file, the
       # name key matches the build script's, and the folder stays within budget.

@@ -20,6 +20,12 @@ import { createHauntCode, prettyHauntCode } from './data/ghostCloud';
 // who is challenging, the session to beat, what a win, a loss and a decline
 // are worth, and two buttons, FIGHT THE GHOST and DECLINE (its real cost on
 // it). No close button and no tap-outside: only the two buttons end it.
+//
+// The guides show this same screen as an example (shared/GuideDemo.jsx):
+// `inline` draws it in its parent's box instead of over the whole page,
+// `forceStakes` picks the stakes modal or the classic reveal regardless of the
+// switch, and `stakesPreview` gives it example stakes in place of the
+// athlete's own.
 
 const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 const dayLabel = (t) => { try { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return 'earlier'; } };
@@ -98,7 +104,7 @@ const SHARE_ICONS = {
 // Below this window height the stakes modal drops the ghost art.
 const SHORT_SCREEN = 560;
 
-export default function GhostChallenge({ view = 'challenge', challenge, ghost, xpLine, gender = 'male', onAccept, onDecline, onClose }) {
+export default function GhostChallenge({ view = 'challenge', challenge, ghost, xpLine, gender = 'male', onAccept, onDecline, onClose, inline = false, forceStakes, stakesPreview }) {
   const haunt = view === 'haunt';
   const fight = haunt || challenge?.kind === 'fight';
   const accent = fight ? '#8FB4FF' : '#C4A8FF';
@@ -119,8 +125,8 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
   const bonus = haunt ? 0 : bonusFor(challenge);
   const hunter = ghostHunter();
   // Read once per mount (data/retentionFlags).
-  const [stakesMode] = useState(() => !haunt && stakesOn());
-  const [stakes] = useState(() => (stakesMode ? stakesFor(challenge) : null));
+  const [stakesMode] = useState(() => !haunt && (forceStakes ?? stakesOn()));
+  const [stakes] = useState(() => (stakesMode ? (stakesPreview || stakesFor(challenge)) : null));
   // The stakes modal has no close button, so its two answers must always be
   // reachable: on a short screen (landscape, a small window, big text) the
   // art goes and the sheet scrolls rather than clipping DECLINE.
@@ -153,9 +159,9 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
   };
   const shares = ['MESSAGES', 'COPY LINK', ...(typeof navigator !== 'undefined' && navigator.share ? ['SHARE'] : [])];
 
-  return createPortal(
+  const sheet = (
     <div role={stakesMode ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={haunt ? 'Haunt a friend' : stakesMode ? `Ghost challenge from ${who.name}` : d.title} style={{
-      position: 'fixed', inset: 0, maxWidth: 440, margin: '0 auto', zIndex: 900, boxSizing: 'border-box',
+      position: inline ? 'absolute' : 'fixed', inset: 0, maxWidth: 440, margin: '0 auto', zIndex: inline ? undefined : 900, boxSizing: 'border-box',
       ...(stakesMode ? { overflowX: 'hidden', overflowY: 'auto', overscrollBehavior: 'contain' } : { overflow: 'hidden' }),
       padding: '14px 20px calc(18px + env(safe-area-inset-bottom, 0px))', color: '#fff', fontFamily: 'Barlow, system-ui, sans-serif',
       background: `radial-gradient(90% 50% at 50% 30%, ${fight ? 'rgba(36,88,224,.35)' : 'rgba(107,61,240,.35)'} 0%, #07060C 70%), #07060C`,
@@ -277,7 +283,7 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
           font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.16em',
         }}>{challenge.from === 'friend' ? 'LATER' : 'NOT NOW'}</button>
       )}
-    </div>,
-    document.body,
+    </div>
   );
+  return inline ? sheet : createPortal(sheet, document.body);
 }

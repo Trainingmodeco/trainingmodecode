@@ -24,7 +24,8 @@ import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data
 import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES, withFavorites, hubGuide } from './shared/screenGuides';
+import { SCREEN_GUIDES, withFavorites, withGhostStakes, hubGuide } from './shared/screenGuides';
+import GuideDemo from './shared/GuideDemo';
 import { scrollGuideTarget } from './shared/hubScroll';
 import FeedbackChip from './shared/FeedbackChip';
 import { bankOnce } from './shared/lifecycleGuards';
@@ -244,6 +245,8 @@ export default function App() {
   // Retention feature 1 (weekly streak + daily mission), behind its switch.
   const [weeksOn] = useState(() => retentionOn('weeks'));
   const [favoritesOn] = useState(() => retentionOn('favorites'));
+  // The intro tour's ghost example shows the stakes modal while they are on.
+  const [ghostStakesOn] = useState(() => retentionOn('ghostStakes'));
   // POWER, RUSTY and REVIVE (data/power), behind their own switch: the RUSTY
   // pop-up takes a turn in the open's one-interstitial queue (goAfterSplash)
   // and Home shows it (its REVIVE is Home's top START).
@@ -744,7 +747,10 @@ export default function App() {
   // With the week streak on, the tour's Home steps name TODAY'S BOUT and the week streak.
   const tourBase = pathTour === 'full_intro' && weeksOn ? SCREEN_GUIDES.full_intro_weeks : SCREEN_GUIDES[pathTour];
   // With Home's favourites on, the shortcut step says the row follows what you train.
-  const tourSteps = pathTour === 'full_intro' && favoritesOn && tourBase ? withFavorites(tourBase) : tourBase;
+  const tourFav = pathTour === 'full_intro' && favoritesOn && tourBase ? withFavorites(tourBase) : tourBase;
+  const tourSteps = pathTour === 'full_intro' && ghostStakesOn && tourFav ? withGhostStakes(tourFav) : tourFav;
+  // The live example a tour step shows (shared/GuideDemo), cleared on close.
+  const [tourDemo, setTourDemo] = useState(null);
   // The hubs' own "?" (hub_fit / hub_fight): both tabs and their pages, read
   // when it opens; a concept step only while that drop's card is on the hub.
   const [hubTour, setHubTour] = useState(null);
@@ -761,6 +767,7 @@ export default function App() {
   const closePathTour = (finished) => {
     const key = pathTour;
     setPathTour(null);
+    setTourDemo(null);
     if (key === 'full_intro') {
       markTourDone();
       trackEvent(finished ? 'feature_tour_complete' : 'feature_tour_skipped');
@@ -1714,6 +1721,7 @@ export default function App() {
         {screen !== 'start' && screen !== 'onboarding' && !pathTour && (
           <FeedbackChip screen={screen} />
         )}
+        {pathTour && tourDemo && <GuideDemo kind={tourDemo} sex={profile?.sex}/>}
         {pathTour && (
           <ScreenGuide
             steps={guideSteps}
@@ -1721,6 +1729,7 @@ export default function App() {
             onStep={(i, cfg) => {
               pathTourLastRef.current = i === guideSteps.length - 1;
               pathTourStepRef.current = cfg || null;
+              setTourDemo(cfg?.demo || null);
               // A hub's stack scrolls on a short phone: bring the lit tile into
               // it (after the screen switch has rendered).
               if (cfg?.target) setTimeout(() => scrollGuideTarget(i, cfg), cfg.screen && cfg.screen !== screen ? 150 : 0);
