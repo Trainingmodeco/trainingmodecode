@@ -1,0 +1,137 @@
+// The how-to guides' copy (the owner, 2026-12-05: "a lot of these are too wordy",
+// "dumb down the verbiage"). Loads EVERY guide the app can show, the derived
+// forms included, and fails on any step that breaks the rules, naming the guide
+// and the step:
+//   - a title of 4 words or fewer, a body of 16 words or fewer (an emoji, a
+//     bullet and a symbol do not count)
+//   - no semicolon, no long dash (the copy is plain, short sentences)
+//   - no list of five things in one sentence (a comma list counts its "and" or
+//     "or" once; a list written without commas cannot be seen by a script, so
+//     the reviewer reads those)
+//
+// What it loads: every SCREEN_GUIDES entry (home_weeks, home_power,
+// training_camp_stars, full_intro_weeks, both hub guides ...), Home's "?" in
+// each of its 16 switch forms, both hub guides with and without a drop, the
+// intro tour with favourites and ghost stakes on, every page tour, and the
+// arcade ladder's how-to. A guide written anywhere else in components/ (a
+// `{ target, title, body }` literal outside shared/screenGuides.js) fails too:
+// it would dodge all of this.
+//
+// Run with `npm run test:guide-copy`.
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const G = await import('../components/training-mode/shared/screenGuides.js');
+
+let pass = 0, fail = 0;
+const check = (name, cond, extra = '') => { if (cond) { pass++; console.log(`  ok   ${name}`); } else { fail++; console.log(`  FAIL ${name}  ${extra}`); } };
+
+export const MAX_TITLE = 4;
+export const MAX_BODY = 16;
+
+// The same word count as test-guide-flow and test-guide-demos: a word is a run
+// of characters holding a letter or a number, so an emoji, "·" or "→" is none.
+const words = (t) => String(t).replace(/[^\p{L}\p{N}'’+\-—:,.?!→ ]/gu, ' ').split(/\s+/).filter((w) => /[\p{L}\p{N}]/u.test(w)).length;
+
+// Items in the longest comma list of a sentence: the commas, plus an "and" or
+// "or" that is not already behind a comma, plus one.
+const listItems = (text) => String(text).split(/[.!?\n]+/).reduce((most, sentence) => {
+  const commas = (sentence.match(/,/g) || []).length;
+  if (!commas) return most;
+  const joiners = (sentence.match(/\s(?:and|or)\s/g) || []).length - (sentence.match(/,\s(?:and|or)\s/g) || []).length;
+  return Math.max(most, commas + Math.max(joiners, 0) + 1);
+}, 0);
+
+// The rules, as a list of what one step breaks (empty: the step is fine).
+export const problems = (s) => {
+  const out = [];
+  if (typeof s.title !== 'string' || !s.title.trim()) out.push('no title');
+  if (typeof s.body !== 'string' || !s.body.trim()) out.push('no body');
+  if (out.length) return out;
+  if (words(s.title) > MAX_TITLE) out.push(`title ${words(s.title)} words (max ${MAX_TITLE})`);
+  if (words(s.body) > MAX_BODY) out.push(`body ${words(s.body)} words (max ${MAX_BODY})`);
+  const text = `${s.title} ${s.body}`;
+  if (/;/.test(text)) out.push('has a semicolon');
+  if (/[—–―]|--/.test(text)) out.push('has a long dash');
+  if (listItems(s.body) >= 5) out.push(`a list of ${listItems(s.body)} things`);
+  return out;
+};
+
+// ── every guide the app can show ────────────────────────────────────────────
+const guides = {};
+for (const [k, steps] of Object.entries(G.SCREEN_GUIDES)) guides[k] = steps;
+for (const [k, t] of Object.entries(G.PAGE_TOURS)) guides[`page tour ${k}`] = t.steps;
+for (const weeks of [false, true]) for (const power of [false, true]) for (const favorites of [false, true]) for (const ghostStakes of [false, true]) {
+  guides[`home "?" (weeks ${+weeks}, power ${+power}, favourites ${+favorites}, stakes ${+ghostStakes})`] = G.homeGuide({ weeks, power, favorites, ghostStakes });
+}
+for (const start of ['fit', 'fight']) for (const fitConcept of [false, true]) for (const fightConcept of [false, true]) {
+  guides[`${start} hub "?" (fit drop ${+fitConcept}, fight drop ${+fightConcept})`] = G.hubGuide(start, { fitConcept, fightConcept });
+}
+for (const tour of ['full_intro', 'full_intro_weeks']) {
+  const base = G.SCREEN_GUIDES[tour];
+  guides[`${tour} + favourites`] = G.withFavorites(base);
+  guides[`${tour} + stakes`] = G.withGhostStakes(base);
+  guides[`${tour} + favourites + stakes`] = G.withGhostStakes(G.withFavorites(base));
+}
+for (const v2Campaign of [false, true]) {
+  guides[`arcade ladder how-to (v2 campaign ${+v2Campaign})`] = G.arcadeHowTo({ title: 'Saga', description: 'A short campaign blurb.', v2Campaign });
+}
+
+const stepCount = Object.values(guides).reduce((n, steps) => n + steps.length, 0);
+console.log(`${Object.keys(guides).length} guides, ${stepCount} steps`);
+
+// ── 1 · the guides are really loaded ────────────────────────────────────────
+check('1 the loader found the guides (20+ guides, 200+ steps)', Object.keys(G.SCREEN_GUIDES).length >= 20 && stepCount >= 200, `${Object.keys(G.SCREEN_GUIDES).length} / ${stepCount}`);
+check('1 the derived guides are in the list', ['home_weeks', 'home_power', 'home_weeks_power', 'training_camp_stars', 'full_intro_weeks', 'fit_hub', 'fight_hub'].every((k) => guides[k]?.length));
+check('1 the arcade ladder how-to has its steps', guides['arcade ladder how-to (v2 campaign 1)'].length > guides['arcade ladder how-to (v2 campaign 0)'].length);
+
+// ── 2 · the rules, on every step ────────────────────────────────────────────
+{
+  const bad = new Map(); // "title | body" -> { where, what }
+  for (const [name, steps] of Object.entries(guides)) {
+    steps.forEach((s, i) => {
+      const what = problems(s);
+      if (!what.length) return;
+      const key = `${s.title}\u0000${s.body}`;
+      if (!bad.has(key)) bad.set(key, { where: `${name}[${i}]`, title: s.title, what, forms: 0 });
+      bad.get(key).forms += 1;
+    });
+  }
+  for (const b of [...bad.values()].slice(0, 60)) console.log(`       ${b.where} "${b.title}": ${b.what.join(', ')}${b.forms > 1 ? ` (and ${b.forms - 1} more forms)` : ''}`);
+  check('2 every step: title 4 words or fewer, body 16 or fewer, no semicolon, no long dash, no list of five', !bad.size, `${bad.size} steps break the rules`);
+}
+
+// ── 3 · the rules can fail (the test is not blind) ──────────────────────────
+{
+  const ok = { title: '🎮 GAME LINK', body: 'Your rank and XP will power your fighter. Tap to learn more.' };
+  check('3 a short step passes, an emoji counts for nothing', !problems(ok).length && words('🎮 GAME LINK') === 2);
+  check('3 a 5 word title fails', problems({ ...ok, title: 'ONE TWO THREE FOUR FIVE' }).some((p) => /title 5/.test(p)));
+  check('3 a 17 word body fails, 16 passes', problems({ ...ok, body: 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen' }).some((p) => /body 17/.test(p))
+    && !problems({ ...ok, body: 'one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen' }).length);
+  check('3 a semicolon fails', problems({ ...ok, body: 'Short; but not plain.' }).includes('has a semicolon'));
+  check('3 an em dash, an en dash and a double hyphen fail', ['a — b', 'a – b', 'a -- b'].every((b) => problems({ ...ok, body: b }).includes('has a long dash')));
+  check('3 a list of five fails, a list of four passes', problems({ ...ok, body: 'Rounds, rest, pace, gear and time.' }).some((p) => /list of 5/.test(p))
+    && !problems({ ...ok, body: 'Rounds, rest, pace and gear.' }).length && !problems({ ...ok, body: 'Rounds, rest, pace, and gear.' }).length);
+  check('3 a missing title or body fails', problems({ body: 'x' }).includes('no title') && problems({ title: 'X' }).includes('no body'));
+}
+
+// ── 4 · no guide hides outside the loaded list ──────────────────────────────
+{
+  const found = [];
+  const walk = (dir) => {
+    for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+      const p = path.join(dir, e.name);
+      if (e.isDirectory()) { walk(p); continue; }
+      if (!/\.(jsx?|tsx?)$/.test(e.name) || p.endsWith(path.join('shared', 'screenGuides.js'))) continue;
+      // A step literal: a target (a string or null), then a title, in one object.
+      if (/\btarget:\s*(?:null|'[^']*'|"[^"]*")\s*,[^{}]*?\btitle:\s*['"`]/.test(fs.readFileSync(p, 'utf8'))) found.push(path.relative(ROOT, p));
+    }
+  };
+  walk(path.join(ROOT, 'components'));
+  check('4 no step script lives outside shared/screenGuides.js', !found.length, found.join(', '));
+}
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);
