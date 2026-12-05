@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 52,
+ "version": 53,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -26445,8 +26445,156 @@
   "up next, one twos": {
    "file": "up_next_one_twos__s.mp3",
    "ms": 2199
+  },
+  "light goblet squat complete": {
+   "file": "light_goblet_squat_complete.mp3",
+   "ms": 2247
+  },
+  "straight into supported split squat": {
+   "file": "straight_into_supported_split_squat.mp3",
+   "ms": 2517
+  },
+  "supported split squat complete": {
+   "file": "supported_split_squat_complete.mp3",
+   "ms": 2307
+  },
+  "straight into dumbbell floor press": {
+   "file": "straight_into_dumbbell_floor_press.mp3",
+   "ms": 2027
+  },
+  "dumbbell floor press complete": {
+   "file": "dumbbell_floor_press_complete.mp3",
+   "ms": 2107
+  },
+  "straight into light dumbbell floor press": {
+   "file": "straight_into_light_dumbbell_floor_press.mp3",
+   "ms": 2267
+  },
+  "light dumbbell floor press complete": {
+   "file": "light_dumbbell_floor_press_complete.mp3",
+   "ms": 2667
+  },
+  "light dumbbell chest press complete": {
+   "file": "light_dumbbell_chest_press_complete.mp3",
+   "ms": 1867
+  },
+  "straight into hamstring walkouts": {
+   "file": "straight_into_hamstring_walkouts.mp3",
+   "ms": 2387
+  },
+  "hamstring walkouts complete": {
+   "file": "hamstring_walkouts_complete.mp3",
+   "ms": 1967
+  },
+  "straight into bird dogs": {
+   "file": "straight_into_bird_dogs.mp3",
+   "ms": 1737
+  },
+  "bird dogs complete": {
+   "file": "bird_dogs_complete.mp3",
+   "ms": 1267
+  },
+  "straight into knee plank hold": {
+   "file": "straight_into_knee_plank_hold.mp3",
+   "ms": 1637
+  },
+  "knee plank hold complete": {
+   "file": "knee_plank_hold_complete.mp3",
+   "ms": 1727
+  },
+  "straight into elevated mountain climbers": {
+   "file": "straight_into_elevated_mountain_climbers.mp3",
+   "ms": 2777
+  },
+  "elevated mountain climbers complete": {
+   "file": "elevated_mountain_climbers_complete.mp3",
+   "ms": 2097
+  },
+  "straight into sliding leg curls": {
+   "file": "straight_into_sliding_leg_curls.mp3",
+   "ms": 2057
+  },
+  "straight into dead bugs": {
+   "file": "straight_into_dead_bugs.mp3",
+   "ms": 1827
+  },
+  "dead bugs complete": {
+   "file": "dead_bugs_complete.mp3",
+   "ms": 1327
+  },
+  "straight into seated light curls": {
+   "file": "straight_into_seated_light_curls.mp3",
+   "ms": 2722
+  },
+  "seated light curls complete": {
+   "file": "seated_light_curls_complete.mp3",
+   "ms": 2084
+  },
+  "straight into band curls": {
+   "file": "straight_into_band_curls.mp3",
+   "ms": 1647
+  },
+  "straight into light dumbbell curls": {
+   "file": "straight_into_light_dumbbell_curls.mp3",
+   "ms": 1907
+  },
+  "light dumbbell curls complete": {
+   "file": "light_dumbbell_curls_complete.mp3",
+   "ms": 2237
+  },
+  "straight into decline diamond push ups": {
+   "file": "straight_into_decline_diamond_push_ups.mp3",
+   "ms": 2177
+  },
+  "decline diamond push ups complete": {
+   "file": "decline_diamond_push_ups_complete.mp3",
+   "ms": 2267
+  },
+  "straight into band pull aparts": {
+   "file": "straight_into_band_pull_aparts.mp3",
+   "ms": 1817
+  },
+  "band pull aparts complete": {
+   "file": "band_pull_aparts_complete.mp3",
+   "ms": 1969
+  },
+  "straight into single arm bench dips": {
+   "file": "straight_into_single_arm_bench_dips.mp3",
+   "ms": 2987
+  },
+  "single arm bench dips complete": {
+   "file": "single_arm_bench_dips_complete.mp3",
+   "ms": 2277
+  },
+  "straight into tricep bench walk outs to tiger push ups": {
+   "file": "straight_into_tricep_bench_walk_outs_to_tiger_push_ups.mp3",
+   "ms": 3727
+  },
+  "tricep bench walk outs to tiger push ups complete": {
+   "file": "tricep_bench_walk_outs_to_tiger_push_ups_complete.mp3",
+   "ms": 3057
+  },
+  "straight into dumbbell shrugs": {
+   "file": "straight_into_dumbbell_shrugs.mp3",
+   "ms": 2407
+  },
+  "dumbbell shrugs complete": {
+   "file": "dumbbell_shrugs_complete.mp3",
+   "ms": 1887
+  },
+  "straight into wall triceps extensions": {
+   "file": "straight_into_wall_triceps_extensions.mp3",
+   "ms": 3057
+  },
+  "wall triceps extensions complete": {
+   "file": "wall_triceps_extensions_complete.mp3",
+   "ms": 2347
+  },
+  "straight into three level wall triceps extensions": {
+   "file": "straight_into_three_level_wall_triceps_extensions.mp3",
+   "ms": 3387
   }
  },
- "count": 6611,
- "builtAt": "2026-12-05T03:57:34.335Z"
+ "count": 6648,
+ "builtAt": "2026-12-05T04:39:09.826Z"
 }
