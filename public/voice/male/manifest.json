@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 59,
+ "version": 60,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -27265,8 +27265,20 @@
   "up next, plank and jab cross": {
    "file": "up_next_plank_and_jab_cross__s.mp3",
    "ms": 2269
+  },
+  "next, rows": {
+   "file": "next_rows__s.mp3",
+   "ms": 1479
+  },
+  "next, bar down": {
+   "file": "next_bar_down__s.mp3",
+   "ms": 1429
+  },
+  "straight into bodyweight good mornings": {
+   "file": "straight_into_bodyweight_good_mornings.mp3",
+   "ms": 2699
   }
  },
- "count": 6816,
- "builtAt": "2026-12-05T07:06:28.299Z"
+ "count": 6819,
+ "builtAt": "2026-12-05T12:52:54.752Z"
 }
