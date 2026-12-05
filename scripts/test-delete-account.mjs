@@ -125,6 +125,13 @@ check('offline reads as a network problem', !r.ok && r.code === 'network');
 r = await deleteMyAccount({ getToken: async () => 'tok', fetchImpl: answer(502, { ok: false, code: 'delete_failed' }) });
 check('a server failure says nothing was removed', !r.ok && r.code === 'failed' && /Nothing was removed/.test(r.message));
 
+r = await deleteMyAccount({ getToken: async () => 'tok', fetchImpl: answer(502, { ok: false, code: 'delete_failed' }) });
+check('the failure carries what the server said, for the small line under the message', !r.ok && r.detail === 'delete_failed');
+r = await deleteMyAccount({ getToken: async () => 'tok', fetchImpl: answer(500, { ok: false, code: 'not_configured' }) });
+check('a server that is not configured says so', !r.ok && r.detail === 'not_configured');
+r = await deleteMyAccount({ getToken: async () => 'tok', fetchImpl: async () => ({ ok: false, status: 404, json: async () => { throw new Error('html'); } }) });
+check('a function that is not deployed (an HTML 404) reads as http_404', !r.ok && r.detail === 'http_404');
+
 r = await deleteMyAccount({ getToken: async () => { throw new Error('boom'); }, fetchImpl: answer(200, { ok: true }) });
 check('a token lookup that throws is treated as signed out', !r.ok && r.code === 'signed_out');
 

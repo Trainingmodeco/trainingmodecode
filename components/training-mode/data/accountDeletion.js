@@ -19,9 +19,11 @@ export const DELETE_MESSAGES = {
   failed: 'The account could not be deleted. Nothing was removed. Please try again, or email support.',
 };
 
-// Returns { ok: true } or { ok: false, code, message }. Never throws.
+// Returns { ok: true } or { ok: false, code, message, detail }. Never throws. `detail` is what the server said
+// ('not_configured', 'delete_failed', 'http_404' ...), shown small under the message so a failed delete can be
+// told apart (a missing server key, a function that is not deployed, a database refusal) without a log.
 export async function deleteMyAccount({ fetchImpl = globalThis.fetch, getToken = getAccessToken, url = DELETE_ACCOUNT_URL } = {}) {
-  const fail = (code) => ({ ok: false, code, message: DELETE_MESSAGES[code] || DELETE_MESSAGES.failed });
+  const fail = (code, detail = '') => ({ ok: false, code, message: DELETE_MESSAGES[code] || DELETE_MESSAGES.failed, detail });
   let token = null;
   try { token = await getToken(); } catch { token = null; }
   if (!token) return fail('signed_out');
@@ -34,5 +36,6 @@ export async function deleteMyAccount({ fetchImpl = globalThis.fetch, getToken =
   if (res.ok && body && body.ok) return { ok: true };
   if (res.status === 401) return fail('signed_out');
   if (res.status === 409 && body && body.code === 'active_subscription') return fail('active_subscription');
-  return fail('failed');
+  const said = body && typeof body.code === 'string' ? body.code.slice(0, 40) : `http_${res.status}`;
+  return fail('failed', said);
 }

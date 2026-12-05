@@ -62,6 +62,7 @@ export default function DeleteAccountSheet({ onClose, onFinished }) {
         {error && (
           <div role="alert" style={{ ...body, color: '#fecaca', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.4)', borderRadius: 10, padding: '9px 11px' }}>
             {error.message}
+            {error.detail ? <div style={{ marginTop: 4, color: C.faint || C.muted, font: "500 11px 'Chakra Petch',sans-serif", letterSpacing: '0.04em' }}>Server said: {error.detail}</div> : null}
           </div>
         )}
         {billingHelp && STRIPE_PORTAL_URL && (
