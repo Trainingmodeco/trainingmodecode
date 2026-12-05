@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 51,
+ "version": 52,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -26281,8 +26281,172 @@
   "straight into light goblet squat": {
    "file": "straight_into_light_goblet_squat.mp3",
    "ms": 1777
+  },
+  "switch, dumbbell press": {
+   "file": "switch_dumbbell_press__s.mp3",
+   "ms": 1927
+  },
+  "up next, dumbbell press": {
+   "file": "up_next_dumbbell_press__s.mp3",
+   "ms": 2049
+  },
+  "four fast bar drills, then set the bar down and shadowbox": {
+   "file": "four_fast_bar_drills_then_set_the_bar_down_and_shadowbox__s.mp3",
+   "ms": 3697
+  },
+  "switch, both hands": {
+   "file": "switch_both_hands__s.mp3",
+   "ms": 1417
+  },
+  "switch, left arm": {
+   "file": "switch_left_arm__s.mp3",
+   "ms": 1727
+  },
+  "switch, right arm": {
+   "file": "switch_right_arm__s.mp3",
+   "ms": 1767
+  },
+  "next, the amrap": {
+   "file": "next_the_amrap__s.mp3",
+   "ms": 2037
+  },
+  "next, the left arm complex": {
+   "file": "next_the_left_arm_complex__s.mp3",
+   "ms": 1937
+  },
+  "next, the right arm complex": {
+   "file": "next_the_right_arm_complex__s.mp3",
+   "ms": 2359
+  },
+  "next, the double bell complex": {
+   "file": "next_the_double_bell_complex__s.mp3",
+   "ms": 2277
+  },
+  "next, shadowbox combos": {
+   "file": "next_shadowbox_combos__s.mp3",
+   "ms": 2227
+  },
+  "next, lunge to teeps": {
+   "file": "next_lunge_to_teeps__s.mp3",
+   "ms": 1747
+  },
+  "next, one twos": {
+   "file": "next_one_twos__s.mp3",
+   "ms": 1667
+  },
+  "next, lunge to knee drives": {
+   "file": "next_lunge_to_knee_drives__s.mp3",
+   "ms": 2327
+  },
+  "next, lunge to teeps with a hold": {
+   "file": "next_lunge_to_teeps_with_a_hold__s.mp3",
+   "ms": 2167
+  },
+  "next, seated one twos": {
+   "file": "next_seated_one_twos__s.mp3",
+   "ms": 2209
+  },
+  "next, one twos with a slip": {
+   "file": "next_one_twos_with_a_slip__s.mp3",
+   "ms": 2057
+  },
+  "next, one twos on the bag": {
+   "file": "next_one_twos_on_the_bag__s.mp3",
+   "ms": 2187
+  },
+  "next, knee drives": {
+   "file": "next_knee_drives__s.mp3",
+   "ms": 1817
+  },
+  "next, half arc wipers": {
+   "file": "next_half_arc_wipers__s.mp3",
+   "ms": 1767
+  },
+  "next, seated wipers": {
+   "file": "next_seated_wipers__s.mp3",
+   "ms": 1567
+  },
+  "next, speed punches on the bag": {
+   "file": "next_speed_punches_on_the_bag__s.mp3",
+   "ms": 2337
+  },
+  "next, roundhouse kicks": {
+   "file": "next_roundhouse_kicks__s.mp3",
+   "ms": 2037
+  },
+  "next, low kicks": {
+   "file": "next_low_kicks__s.mp3",
+   "ms": 1467
+  },
+  "next, dive bombers": {
+   "file": "next_dive_bombers__s.mp3",
+   "ms": 1687
+  },
+  "next, the complex": {
+   "file": "next_the_complex__s.mp3",
+   "ms": 1831
+  },
+  "next, swings": {
+   "file": "next_swings__s.mp3",
+   "ms": 1617
+  },
+  "next, slow climbers": {
+   "file": "next_slow_climbers__s.mp3",
+   "ms": 1929
+  },
+  "next, bar down": {
+   "file": "next_bar_down__s.mp3",
+   "ms": 1867
+  },
+  "next, push presses": {
+   "file": "next_push_presses__s.mp3",
+   "ms": 1967
+  },
+  "next, both hands": {
+   "file": "next_both_hands__s.mp3",
+   "ms": 1817
+  },
+  "next, left arm": {
+   "file": "next_left_arm__s.mp3",
+   "ms": 1627
+  },
+  "next, right arm": {
+   "file": "next_right_arm__s.mp3",
+   "ms": 1487
+  },
+  "next, dead stop rows": {
+   "file": "next_dead_stop_rows__s.mp3",
+   "ms": 2107
+  },
+  "next, floor presses": {
+   "file": "next_floor_presses__s.mp3",
+   "ms": 1867
+  },
+  "next, pull throughs": {
+   "file": "next_pull_throughs__s.mp3",
+   "ms": 1677
+  },
+  "up next, the right arm complex": {
+   "file": "up_next_the_right_arm_complex__s.mp3",
+   "ms": 2349
+  },
+  "up next, the left arm complex": {
+   "file": "up_next_the_left_arm_complex__s.mp3",
+   "ms": 2415
+  },
+  "up next, shadowbox combos": {
+   "file": "up_next_shadowbox_combos__s.mp3",
+   "ms": 2249
+  },
+  "up next, the complex": {
+   "file": "up_next_the_complex__s.mp3",
+   "ms": 1807
+  },
+  "up next, one twos": {
+   "file": "up_next_one_twos__s.mp3",
+   "ms": 2199
   }
  },
- "count": 6570,
- "builtAt": "2026-12-05T03:19:19.393Z"
+ "count": 6611,
+ "builtAt": "2026-12-05T03:57:34.335Z"
 }
