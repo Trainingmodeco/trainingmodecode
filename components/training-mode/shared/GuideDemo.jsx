@@ -14,13 +14,26 @@ import { demoChallenge, demoStakes, demoSex, DEMO_DAYS_AWAY } from './guideDemos
 // `GuideDemoContent` is the pop-up alone (no portal, no sizing), for the
 // test's renderer; the default export is the layer the guide hosts.
 
-// The guide card's room under the example: the app's tab-bar reserve (70)
-// and a card of up to ~175 px with its gaps (ScreenGuide NAV_RESERVE, NEED).
+// The guide card's room under the example. The demo layer is opaque and covers
+// the app's tab bar, and ScreenGuide drops its nav reserve on a demo step (it
+// keeps only its EDGE), so the example takes everything above the card: the
+// card's MEASURED height, its 14 px gap, ScreenGuide's 24 px of slack, the
+// spotlight's 6 px pad and the bottom EDGE (ScreenGuide roomBelow / NEED).
 const TOP = 12;
-const CARD_ROOM = 70 + 175 + 42;
+const EDGE = 12;
+const CARD_EST_H = 160;
+const cardRoom = (cardH) => cardH + 14 + 24 + 6 + EDGE + 2;
+// Below this the example would be a sliver: the card is centred over it instead
+// (only on a window shorter than any phone held upright, ~440 px).
+const MIN_BOX_H = 200;
 const APP_COL_W = 440;
-// The ghost screen is a full page; it is drawn at a phone's size and scaled.
-const GHOST_BOX = { width: 390, height: 700 };
+// The ghost screen is a full page, drawn at a phone's width and scaled. Its
+// height is the least each form needs with nothing clipped (the test checks
+// it), so it scales as little as it can: the stakes modal's art shrinks to its
+// minimum, and on a short window (GhostChallenge's own SHORT_SCREEN, under
+// 560) the stakes modal drops its art, as the real one does there.
+const GHOST_W = 390;
+const ghostH = (stakes) => (stakes ? (typeof window !== 'undefined' && window.innerHeight < 560 ? 460 : 562) : 600);
 
 export function GuideDemoContent({ kind, sex }) {
   const s = demoSex(sex);
@@ -37,7 +50,7 @@ export function GuideDemoContent({ kind, sex }) {
   if (kind === 'ghost' || kind === 'ghost_stakes') {
     const stakes = kind === 'ghost_stakes';
     return (
-      <div style={{ position: 'relative', ...GHOST_BOX, overflow: 'hidden', borderRadius: 18 }}>
+      <div data-guide-demo-box style={{ position: 'relative', width: GHOST_W, height: ghostH(stakes), overflow: 'hidden', borderRadius: 18 }}>
         <GhostChallenge key={kind} inline view="challenge" challenge={challenge} gender={s}
           forceStakes={stakes} stakesPreview={stakes ? demoStakes() : undefined}/>
       </div>
@@ -53,6 +66,23 @@ export default function GuideDemo({ kind, sex }) {
     vh: typeof window !== 'undefined' ? window.innerHeight : 844,
   }));
   const [natural, setNatural] = useState(null);
+  // The guide card's real height (ScreenGuide's bubble for this step): it is
+  // mounted by the host next to this layer, so it is looked for each frame
+  // until it is there, then watched. Read-only: nothing is written anywhere.
+  const [cardH, setCardH] = useState(CARD_EST_H);
+  useEffect(() => {
+    if (typeof document === 'undefined') return undefined;
+    let raf = 0; let ro = null; let tries = 0;
+    const find = () => {
+      const el = document.querySelector('[data-step-target="guide-demo"]');
+      if (!el) { if (tries++ < 120) raf = requestAnimationFrame(find); return; }
+      const read = () => { const h = Math.round(el.getBoundingClientRect().height); if (h > 0) setCardH((p) => (p === h ? p : h)); };
+      read();
+      if (typeof ResizeObserver !== 'undefined') { ro = new ResizeObserver(read); ro.observe(el); }
+    };
+    find();
+    return () => { cancelAnimationFrame(raf); ro?.disconnect(); };
+  }, [kind]);
   useEffect(() => {
     const onResize = () => setView({ vw: window.innerWidth, vh: window.innerHeight });
     window.addEventListener('resize', onResize);
@@ -71,14 +101,14 @@ export default function GuideDemo({ kind, sex }) {
 
   const colW = Math.min(view.vw, APP_COL_W);
   const boxW = colW - 24;
-  const boxH = Math.max(220, view.vh - TOP - CARD_ROOM);
+  const boxH = Math.max(MIN_BOX_H, view.vh - TOP - cardRoom(cardH));
   const TAG_H = 24;
   const scale = natural ? Math.min(1, boxW / natural.w, (boxH - TAG_H) / natural.h) : 1;
   const shownH = natural ? Math.ceil(natural.h * scale) + TAG_H : boxH;
 
   return (
     <OverlayPortal>
-      <div aria-hidden data-guide-demo={kind} style={{
+      <div aria-hidden data-guide-demo={kind} data-guide-demo-scale={scale.toFixed(3)} style={{
         position: 'fixed', inset: 0, zIndex: 1150, pointerEvents: 'none',
         // Solid: inside the spotlight the screen under it must not show through.
         background: '#05000c',

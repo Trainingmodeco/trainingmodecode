@@ -12,10 +12,16 @@
 //      GhostChallenge) with spies on storage, analytics (window.plausible),
 //      fetch, sendBeacon, XMLHttpRequest and the ghost change event: nothing
 //      written, sent or emitted
-//   6  (when dist/ and Chromium are there) the real app: Home's guide walked
-//      through every example step with the same spies in the page, and no
-//      request leaves the app's own server. PHOTO_DIR=<dir> also photographs
-//      each example step at 360, 390 and 430 wide.
+//   6  the real app in a browser (dist/ and Chromium; REQUIRED under CI, which
+//      runs this after the Web build; skipped with a note elsewhere): Home's
+//      guide and the intro tour's Fight-hub ghost walked through every example
+//      step with the same spies in the page, effects, image loads and timers
+//      run (the clock is moved on 5 s on each example), and no request leaves
+//      the app's own server. At 360x640, 360x740, 390x844 and 430x932: the
+//      card sits under the example, the example is scaled no smaller than
+//      MIN_SCALE and nothing inside it is clipped. PHOTO_DIR=<dir> photographs
+//      each example step. Section 5 alone cannot prove purity: renderToString
+//      runs no effects, timers or handlers.
 // Run with `npm run test:guide-demos`.
 import fs from 'node:fs';
 import path from 'node:path';
@@ -149,12 +155,32 @@ check('3 the example is female whatever the athlete\'s own sex', D.demoSex('male
 }
 
 // ── 6 · the real app, in a browser (needs dist/ and Chromium) ───────────────
-const CHROME = process.env.CHROME_PATH || '/opt/pw-browsers/chromium';
 const DIST = path.join(ROOT, 'dist');
-if (!fs.existsSync(path.join(DIST, 'index.html')) || !fs.existsSync(CHROME)) {
-  console.log('  skip 6 the browser walk (no dist/ build or no Chromium here; run after npm run build:web)');
-} else {
+const IN_CI = !!process.env.CI;
+// The same search as scripts/smoke-web.mjs, with this sandbox's Chromium first.
+const launchBrowser = async () => {
   const { chromium } = await import('playwright-core');
+  const args = ['--no-sandbox'];
+  const tries = [];
+  if (process.env.CHROME_PATH) tries.push({ executablePath: process.env.CHROME_PATH });
+  else {
+    if (fs.existsSync('/opt/pw-browsers/chromium')) tries.push({ executablePath: '/opt/pw-browsers/chromium' });
+    tries.push({ channel: 'chrome' });
+    for (const g of ['C:/Program Files/Google/Chrome/Application/chrome.exe', '/usr/bin/google-chrome', '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome']) if (fs.existsSync(g)) tries.push({ executablePath: g });
+  }
+  let last = null;
+  for (const t of tries) { try { return await chromium.launch({ headless: true, args, ...t }); } catch (e) { last = e; } }
+  throw last || new Error('no Chromium or Chrome found');
+};
+let browser = null;
+let why = '';
+if (!fs.existsSync(path.join(DIST, 'index.html'))) why = 'no dist/ build (run npm run build:web first)';
+else { try { browser = await launchBrowser(); } catch (e) { why = `no browser: ${String(e.message || e).split('\n')[0]}`; } }
+if (!browser) {
+  if (IN_CI) check('6 the browser walk runs (required under CI)', false, why);
+  else console.log(`  skip 6 the browser walk (${why}); CI runs it after the Web build`);
+} else {
+  const MIN_SCALE = 0.55;
   const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.jpg': 'image/jpeg', '.woff2': 'font/woff2', '.mp3': 'audio/mpeg', '.svg': 'image/svg+xml' };
   const server = http.createServer((req, res) => {
     let f = path.join(DIST, decodeURIComponent(req.url.split('?')[0]));
@@ -164,7 +190,6 @@ if (!fs.existsSync(path.join(DIST, 'index.html')) || !fs.existsSync(CHROME)) {
   });
   await new Promise((r) => server.listen(0, r));
   const BASE = `http://localhost:${server.address().port}/`;
-  const browser = await chromium.launch({ executablePath: CHROME, args: ['--no-sandbox'] });
   const PHOTO = process.env.PHOTO_DIR;
   if (PHOTO) fs.mkdirSync(PHOTO, { recursive: true });
 
@@ -196,7 +221,9 @@ if (!fs.existsSync(path.join(DIST, 'index.html')) || !fs.existsSync(CHROME)) {
     Object.defineProperty(window, 'plausible', { configurable: true, get: () => (n) => log(`analytics ${n}`), set: () => {} });
   };
 
-  const walk = async ({ W, H, preview, off, shoot }) => {
+  // Home's "?" (tour false) or the intro tour from Profile → INTRO GUIDE (tour
+  // true; the replay itself is tracked, so the spies are armed after it).
+  const walk = async ({ W, H, preview, off, shoot, tour = false }) => {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     await ctx.clock.install({ time: new Date('2026-12-05T12:00:00') });
     await ctx.addInitScript(init, { preview, off });
@@ -209,31 +236,67 @@ if (!fs.existsSync(path.join(DIST, 'index.html')) || !fs.existsSync(CHROME)) {
     await page.waitForTimeout(2000);
     // Any app pop-up first (a rusty spell, a concept drop): out of the way.
     await page.keyboard.press('Escape').catch(() => {});
-    armed = true; await page.evaluate(() => { window.__armed = true; });
-    // A notice can sit over the corner on open (the week or power notice): the
-    // "?" is pressed directly.
-    await page.waitForSelector('[data-guide="help-icon"]', { timeout: 6000 });
-    await page.evaluate(() => document.querySelector('[data-guide="help-icon"]').click());
-    await page.waitForTimeout(700);
+    if (tour) {
+      await page.getByRole('button', { name: /^PROFILE$/ }).first().click({ timeout: 4000 });
+      await page.waitForTimeout(1200);
+      await page.locator('[data-guide="pr-replay"]').first().click({ timeout: 4000 });
+      await page.waitForTimeout(900);
+      armed = true; await page.evaluate(() => { window.__armed = true; });
+    } else {
+      armed = true; await page.evaluate(() => { window.__armed = true; });
+      // A notice can sit over the corner on open (the week or power notice): the
+      // "?" is pressed directly.
+      await page.waitForSelector('[data-guide="help-icon"]', { timeout: 6000 });
+      await page.evaluate(() => document.querySelector('[data-guide="help-icon"]').click());
+      await page.waitForTimeout(700);
+    }
     const seen = [];
-    for (let n = 0; n < 20; n += 1) {
+    // What was logged or requested from the click that brought an example up
+    // to the click that took it away (the tour's other screens load their own
+    // files, and finishing the tour saves it: those are the tour's, not the
+    // example's).
+    const demoLog = [];
+    const demoAway = [];
+    let mark = { log: 0, away: 0 };
+    const logLen = () => page.evaluate(() => window.__log.length);
+    for (let n = 0; n < (tour ? 70 : 20); n += 1) {
       const kind = await page.locator('[data-guide-demo]').first().getAttribute('data-guide-demo', { timeout: 300 }).catch(() => null);
       if (kind && !seen.includes(kind)) {
         seen.push(kind);
         await page.waitForTimeout(kind === 'revive' ? 900 : 1300);
-        if (shoot && PHOTO) await page.screenshot({ path: path.join(PHOTO, `${kind}-${W}.png`) });
-        // The guide card fully on screen, below the example, not over it.
+        // Effects, image loads and any timer the example sets: run them now.
+        await page.clock.runFor(5000); await page.waitForTimeout(300);
+        if (shoot && PHOTO) await page.screenshot({ path: path.join(PHOTO, `${tour ? 'tour-' : ''}${kind}-${W}x${H}.png`) });
         const box = await page.evaluate(() => {
           const ex = document.querySelector('[data-guide="guide-demo"]')?.getBoundingClientRect();
           const tip = document.querySelector('[data-step-target]')?.getBoundingClientRect();
-          return ex && tip ? { exBottom: ex.bottom, exLeft: ex.left, exRight: ex.right, tipTop: tip.top, tipBottom: tip.bottom, vh: innerHeight, vw: innerWidth } : null;
+          const scale = Number(document.querySelector('[data-guide-demo]')?.getAttribute('data-guide-demo-scale'));
+          // Nothing of the example clipped: its last control inside its box,
+          // and a scrolling sheet (the stakes modal) with nothing to scroll.
+          const gbox = document.querySelector('[data-guide-demo-box]');
+          let clipped = null;
+          if (gbox) {
+            const r = gbox.getBoundingClientRect();
+            const btns = [...gbox.querySelectorAll('button')].map((b) => b.getBoundingClientRect().bottom);
+            const sheet = gbox.firstElementChild;
+            clipped = Math.max(...btns) > r.bottom + 1 || (sheet && sheet.scrollHeight > sheet.clientHeight + 1);
+          }
+          return ex && tip ? { exBottom: ex.bottom, exLeft: ex.left, exRight: ex.right, tipTop: tip.top, tipBottom: tip.bottom, vh: innerHeight, vw: innerWidth, scale, clipped } : null;
         });
-        check(`6 ${W}px ${kind}: the guide card is on screen, under the example, and the example fits the width`,
+        const at = `${tour ? 'tour ' : ''}${W}x${H} ${kind}`;
+        check(`6 ${at}: the guide card is on screen, under the example, and the example fits the width`,
           box && box.tipTop >= box.exBottom && box.tipBottom <= box.vh && box.exLeft >= 0 && box.exRight <= box.vw, JSON.stringify(box));
+        check(`6 ${at}: the example is drawn at ${MIN_SCALE} or larger (readable)`, box && box.scale >= MIN_SCALE, JSON.stringify(box));
+        if (kind.startsWith('ghost')) check(`6 ${at}: nothing inside the ghost example is clipped`, box && box.clipped === false, JSON.stringify(box));
+      }
+      if (kind) {
+        demoLog.push(...(await page.evaluate(() => window.__log)).slice(mark.log));
+        demoAway.push(...away.slice(mark.away));
       }
       const next = page.getByRole('button', { name: /^NEXT ›$/ });
       if (!(await next.count())) break;
-      await next.first().click(); await page.waitForTimeout(350);
+      mark = { log: await logLen(), away: away.length };
+      await next.first().click(); await page.waitForTimeout(tour ? 500 : 350);
     }
     // Closing the guide takes the example with it.
     await page.getByRole('button', { name: /GOT IT|Close guide/ }).first().click().catch(() => {});
@@ -242,22 +305,30 @@ if (!fs.existsSync(path.join(DIST, 'index.html')) || !fs.existsSync(CHROME)) {
     const log = await page.evaluate(() => { window.__armed = false; return window.__log; });
     armed = false;
     await ctx.close();
-    return { seen, log, away, left };
+    return { seen, log, away, left, demoLog, demoAway };
   };
 
-  const widths = [[360, 740], [390, 844], [430, 932]];
-  for (const [W, H] of widths) {
+  const sizes = [[360, 640], [360, 740], [390, 844], [430, 932]];
+  for (const [W, H] of sizes) {
     const r = await walk({ W, H, preview: true, shoot: true });
-    check(`6 ${W}px switches on: Home's guide shows RUSTY, REVIVE and the stakes ghost`, r.seen.join() === 'rusty,revive,ghost_stakes', r.seen.join());
-    check(`6 ${W}px the walk wrote no storage and sent no analytics, fetch or beacon`, !r.log.length, r.log.join(', '));
-    check(`6 ${W}px no request left the app's own server`, !r.away.length, r.away.join(', '));
-    check(`6 ${W}px closing the guide removes the example`, r.left === 0);
+    const at = `${W}x${H}`;
+    check(`6 ${at} switches on: Home's guide shows RUSTY, REVIVE and the stakes ghost`, r.seen.join() === 'rusty,revive,ghost_stakes', r.seen.join());
+    check(`6 ${at} the walk wrote no storage and sent no analytics, fetch or beacon`, !r.log.length, r.log.join(', '));
+    check(`6 ${at} no request left the app's own server`, !r.away.length, r.away.join(', '));
+    check(`6 ${at} closing the guide removes the example`, r.left === 0);
   }
-  const classic = await walk({ W: 390, H: 844, preview: true, off: 'ghostStakes', shoot: true });
+  const classic = await walk({ W: 360, H: 640, preview: true, off: 'ghostStakes', shoot: true });
   check('6 stakes held off: the classic ghost reveal, no stakes', classic.seen.join() === 'rusty,revive,ghost', classic.seen.join());
   const plain = await walk({ W: 390, H: 844, preview: false, shoot: false });
   check('6 switches off (no owner preview): no RUSTY or REVIVE, the classic ghost', plain.seen.join() === 'ghost', plain.seen.join());
   check('6 switches off: the walk wrote and sent nothing', !plain.log.length && !plain.away.length, [...plain.log, ...plain.away].join(', '));
+  // The intro tour hosts its own example (App.jsx), on the Fight hub.
+  for (const [W, H] of [[360, 640], [390, 844]]) {
+    const t = await walk({ W, H, preview: true, shoot: true, tour: true });
+    check(`6 tour ${W}x${H}: the intro tour shows the stakes ghost on the Fight hub, once`, t.seen.join() === 'ghost_stakes', t.seen.join());
+    check(`6 tour ${W}x${H}: on the example's step nothing was written or sent`, !t.demoLog.length && !t.demoAway.length, [...t.demoLog, ...t.demoAway].join(', '));
+    check(`6 tour ${W}x${H}: closing the tour removes the example`, t.left === 0);
+  }
   await browser.close(); server.close();
 }
 

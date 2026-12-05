@@ -144,11 +144,6 @@ jobs:
       - name: Guide flow tests
         run: npm run -s test:guide-flow
 
-      # The guides' live examples (RUSTY / REVIVE, the ghost challenge): the steps follow their
-      # switches, the female example, and the real pop-ups render with nothing written or sent.
-      - name: Guide demo tests
-        run: npm run -s test:guide-demos
-
       # The guides' copy (the owner, 2026-12-05: "too wordy"): every step of every guide, the derived
       # forms included, has a title of 4 words or fewer and a body of 16 or fewer, plain words, no
       # semicolon, no long dash, no list of five. Names the guide and the step that breaks a rule.
@@ -196,6 +191,15 @@ jobs:
           XML
           fc-cache -f > /dev/null
           echo "system-ui -> $(fc-match system-ui)"
+
+      # The guides' live examples (RUSTY / REVIVE, the ghost challenge): the steps follow their
+      # switches, the female example, and the real pop-ups render with nothing written or sent.
+      # After the Web build (and the layout font): it also walks the BUILT app in Chrome, Home's
+      # guide and the intro tour, with spies on storage, analytics and the network while effects,
+      # image loads and timers run, and checks each example fits and is readable at 360x640 to
+      # 430x932. Under CI a missing dist/ or browser fails the step instead of skipping it.
+      - name: Guide demo tests (built app)
+        run: npm run -s test:guide-demos
 
       # Mounts every mode of the PRODUCTION bundle in headless Chrome and fails
       # on the runtime-error screen or any uncaught error — the class of bug

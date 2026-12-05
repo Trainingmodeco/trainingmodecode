@@ -183,7 +183,10 @@ export default function ScreenGuide({ steps, onClose, centerTip = false, onStep 
   // card for the intro step. Uses the MEASURED height, so long copy is placed
   // as accurately as short copy.
   const NEED = tipH + 24;
-  const roomBelow = hole ? (vh - NAV_RESERVE) - (hole.top + hole.height) : Infinity;
+  // A step with a live example (shared/GuideDemo) draws an opaque layer over
+  // the whole screen, tab bar included: the card may use the bar's room then.
+  const BOTTOM = cfg?.demo ? EDGE : NAV_RESERVE;
+  const roomBelow = hole ? (vh - BOTTOM) - (hole.top + hole.height) : Infinity;
   const roomAbove = hole ? hole.top : Infinity;
   const below = roomBelow >= NEED;
   // A target too tall to fit a card above OR below → centre the card over it so
@@ -198,7 +201,7 @@ export default function ScreenGuide({ steps, onClose, centerTip = false, onStep 
   const notchX = Math.min(Math.max(holeCx - tipLeft - 6, 18), TIP_W - 30);
   // Vertical clamp too: keep the whole card between the top edge and the nav.
   const rawTop = hole ? hole.top + hole.height + 14 : 0;
-  const maxTop = Math.max(EDGE, vh - NAV_RESERVE - tipH);
+  const maxTop = Math.max(EDGE, vh - BOTTOM - tipH);
   const tipTop = (hole && !centered && below) ? Math.min(rawTop, maxTop) : undefined;
   const rawBottom = hole ? vh - hole.top + 14 : 0;
   const maxBottom = Math.max(EDGE, vh - EDGE - tipH);
