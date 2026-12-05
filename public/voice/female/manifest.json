@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 49,
+ "version": 50,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -26065,8 +26065,80 @@
   "gravity chamber": {
    "file": "gravity_chamber.mp3",
    "ms": 1416
+  },
+  "up next, chest flys": {
+   "file": "up_next_chest_flys__s.mp3",
+   "ms": 1919
+  },
+  "next, dumbbell rows": {
+   "file": "next_dumbbell_rows__s.mp3",
+   "ms": 1867
+  },
+  "switch, dumbbell rows": {
+   "file": "switch_dumbbell_rows__s.mp3",
+   "ms": 2005
+  },
+  "up next, dumbbell rows": {
+   "file": "up_next_dumbbell_rows__s.mp3",
+   "ms": 1869
+  },
+  "next, shuttle runs": {
+   "file": "next_shuttle_runs__s.mp3",
+   "ms": 1877
+  },
+  "switch, shuttle runs": {
+   "file": "switch_shuttle_runs__s.mp3",
+   "ms": 1947
+  },
+  "up next, shuttle runs": {
+   "file": "up_next_shuttle_runs__s.mp3",
+   "ms": 1709
+  },
+  "next, superman pulls": {
+   "file": "next_superman_pulls__s.mp3",
+   "ms": 2241
+  },
+  "switch, superman pulls": {
+   "file": "switch_superman_pulls__s.mp3",
+   "ms": 2162
+  },
+  "up next, superman pulls": {
+   "file": "up_next_superman_pulls__s.mp3",
+   "ms": 2087
+  },
+  "one bell, three hundred reps": {
+   "file": "one_bell_three_hundred_reps__s.mp3",
+   "ms": 2157
+  },
+  "ten of each move, every round": {
+   "file": "ten_of_each_move_every_round__s.mp3",
+   "ms": 2217
+  },
+  "three minute rounds, one minute of rest": {
+   "file": "three_minute_rounds_one_minute_of_rest__s.mp3",
+   "ms": 2437
+  },
+  "three minute rounds, like a real fight": {
+   "file": "three_minute_rounds_like_a_real_fight__s.mp3",
+   "ms": 2517
+  },
+  "swapped in, row": {
+   "file": "swapped_in_row__s.mp3",
+   "ms": 1657
+  },
+  "three of each, down the lifts and back up": {
+   "file": "three_of_each_down_the_lifts_and_back_up__s.mp3",
+   "ms": 2697
+  },
+  "five of each, down the lifts and back up": {
+   "file": "five_of_each_down_the_lifts_and_back_up__s.mp3",
+   "ms": 2337
+  },
+  "a stalled dumbbell goes down to your sides, never over your face": {
+   "file": "a_stalled_dumbbell_goes_down_to_your_sides_never_over_your_face__s.mp3",
+   "ms": 3987
   }
  },
- "count": 6515,
- "builtAt": "2026-12-05T00:29:40.697Z"
+ "count": 6534,
+ "builtAt": "2026-12-05T02:39:46.571Z"
 }

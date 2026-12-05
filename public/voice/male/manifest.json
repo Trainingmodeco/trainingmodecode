@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 51,
+ "version": 52,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -26164,13 +26164,93 @@
   },
   "assisted wall handstand push up complete": {
    "file": "assisted_wall_handstand_push_up_complete.mp3",
-   "ms": 2509
+   "ms": 2829
   },
   "gravity chamber": {
    "file": "gravity_chamber.mp3",
    "ms": 1128
+  },
+  "up next, chest flys": {
+   "file": "up_next_chest_flys__s.mp3",
+   "ms": 1919
+  },
+  "next, dumbbell rows": {
+   "file": "next_dumbbell_rows__s.mp3",
+   "ms": 1629
+  },
+  "switch, dumbbell rows": {
+   "file": "switch_dumbbell_rows__s.mp3",
+   "ms": 2027
+  },
+  "up next, dumbbell rows": {
+   "file": "up_next_dumbbell_rows__s.mp3",
+   "ms": 1649
+  },
+  "next, shuttle runs": {
+   "file": "next_shuttle_runs__s.mp3",
+   "ms": 1669
+  },
+  "switch, shuttle runs": {
+   "file": "switch_shuttle_runs__s.mp3",
+   "ms": 2267
+  },
+  "up next, shuttle runs": {
+   "file": "up_next_shuttle_runs__s.mp3",
+   "ms": 1729
+  },
+  "next, superman pulls": {
+   "file": "next_superman_pulls__s.mp3",
+   "ms": 1909
+  },
+  "switch, superman pulls": {
+   "file": "switch_superman_pulls__s.mp3",
+   "ms": 2177
+  },
+  "up next, superman pulls": {
+   "file": "up_next_superman_pulls__s.mp3",
+   "ms": 2599
+  },
+  "one bell, three hundred reps": {
+   "file": "one_bell_three_hundred_reps__s.mp3",
+   "ms": 2097
+  },
+  "ten of each move, every round": {
+   "file": "ten_of_each_move_every_round__s.mp3",
+   "ms": 2337
+  },
+  "three minute rounds, one minute of rest": {
+   "file": "three_minute_rounds_one_minute_of_rest__s.mp3",
+   "ms": 2577
+  },
+  "three minute rounds, like a real fight": {
+   "file": "three_minute_rounds_like_a_real_fight__s.mp3",
+   "ms": 2717
+  },
+  "swapped in, row": {
+   "file": "swapped_in_row__s.mp3",
+   "ms": 1857
+  },
+  "four fast bar drills, then set the bar down and shadowbox": {
+   "file": "four_fast_bar_drills_then_set_the_bar_down_and_shadowbox__s.mp3",
+   "ms": 4117
+  },
+  "three of each, down the lifts and back up": {
+   "file": "three_of_each_down_the_lifts_and_back_up__s.mp3",
+   "ms": 2537
+  },
+  "five of each, down the lifts and back up": {
+   "file": "five_of_each_down_the_lifts_and_back_up__s.mp3",
+   "ms": 2947
+  },
+  "a stalled dumbbell goes down to your sides, never over your face": {
+   "file": "a_stalled_dumbbell_goes_down_to_your_sides_never_over_your_face__s.mp3",
+   "ms": 4369
+  },
+  "straight into seated light shoulder press": {
+   "file": "straight_into_seated_light_shoulder_press.mp3",
+   "ms": 2537
   }
  },
- "count": 6541,
- "builtAt": "2026-12-05T00:29:46.133Z"
+ "count": 6562,
+ "builtAt": "2026-12-05T02:39:51.237Z"
 }
