@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 54,
+ "version": 55,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -26729,8 +26729,156 @@
   "up next, caterpillar walks": {
    "file": "up_next_caterpillar_walks__s.mp3",
    "ms": 1829
+  },
+  "three level wall triceps extensions complete": {
+   "file": "three_level_wall_triceps_extensions_complete.mp3",
+   "ms": 3127
+  },
+  "straight into aztec push ups": {
+   "file": "straight_into_aztec_push_ups.mp3",
+   "ms": 1967
+  },
+  "aztec push ups complete": {
+   "file": "aztec_push_ups_complete.mp3",
+   "ms": 1879
+  },
+  "straight into scapular push ups": {
+   "file": "straight_into_scapular_push_ups.mp3",
+   "ms": 1907
+  },
+  "scapular push ups complete": {
+   "file": "scapular_push_ups_complete.mp3",
+   "ms": 2037
+  },
+  "straight into light dumbbell lateral raise": {
+   "file": "straight_into_light_dumbbell_lateral_raise.mp3",
+   "ms": 2807
+  },
+  "light dumbbell lateral raise complete": {
+   "file": "light_dumbbell_lateral_raise_complete.mp3",
+   "ms": 2207
+  },
+  "straight into shoulder taps": {
+   "file": "straight_into_shoulder_taps.mp3",
+   "ms": 1917
+  },
+  "shoulder taps complete": {
+   "file": "shoulder_taps_complete.mp3",
+   "ms": 1707
+  },
+  "straight into light dumbbell kickbacks": {
+   "file": "straight_into_light_dumbbell_kickbacks.mp3",
+   "ms": 2437
+  },
+  "light dumbbell kickbacks complete": {
+   "file": "light_dumbbell_kickbacks_complete.mp3",
+   "ms": 2087
+  },
+  "straight into light overhead dumbbell extension": {
+   "file": "straight_into_light_overhead_dumbbell_extension.mp3",
+   "ms": 3197
+  },
+  "light overhead dumbbell extension complete": {
+   "file": "light_overhead_dumbbell_extension_complete.mp3",
+   "ms": 2790
+  },
+  "straight into wall arm raises": {
+   "file": "straight_into_wall_arm_raises.mp3",
+   "ms": 2007
+  },
+  "wall arm raises complete": {
+   "file": "wall_arm_raises_complete.mp3",
+   "ms": 1917
+  },
+  "straight into dumbbell kickbacks": {
+   "file": "straight_into_dumbbell_kickbacks.mp3",
+   "ms": 2012
+  },
+  "dumbbell kickbacks complete": {
+   "file": "dumbbell_kickbacks_complete.mp3",
+   "ms": 1927
+  },
+  "straight into kettlebell around the legs": {
+   "file": "straight_into_kettlebell_around_the_legs.mp3",
+   "ms": 2257
+  },
+  "kettlebell around the legs complete": {
+   "file": "kettlebell_around_the_legs_complete.mp3",
+   "ms": 1977
+  },
+  "straight into kettlebell around the world and leg": {
+   "file": "straight_into_kettlebell_around_the_world_and_leg.mp3",
+   "ms": 3367
+  },
+  "kettlebell around the world and leg complete": {
+   "file": "kettlebell_around_the_world_and_leg_complete.mp3",
+   "ms": 2877
+  },
+  "straight into light step ups": {
+   "file": "straight_into_light_step_ups.mp3",
+   "ms": 1677
+  },
+  "light step ups complete": {
+   "file": "light_step_ups_complete.mp3",
+   "ms": 1857
+  },
+  "straight into v ups": {
+   "file": "straight_into_v_ups.mp3",
+   "ms": 1417
+  },
+  "v ups complete": {
+   "file": "v_ups_complete.mp3",
+   "ms": 1337
+  },
+  "straight into kettlebell deadlifts": {
+   "file": "straight_into_kettlebell_deadlifts.mp3",
+   "ms": 2207
+  },
+  "kettlebell deadlifts complete": {
+   "file": "kettlebell_deadlifts_complete.mp3",
+   "ms": 1967
+  },
+  "straight into light dumbbell hip thrust": {
+   "file": "straight_into_light_dumbbell_hip_thrust.mp3",
+   "ms": 2327
+  },
+  "light dumbbell hip thrust complete": {
+   "file": "light_dumbbell_hip_thrust_complete.mp3",
+   "ms": 2157
+  },
+  "straight into alternating medicine ball pivot throws": {
+   "file": "straight_into_alternating_medicine_ball_pivot_throws.mp3",
+   "ms": 3517
+  },
+  "alternating medicine ball pivot throws complete": {
+   "file": "alternating_medicine_ball_pivot_throws_complete.mp3",
+   "ms": 2869
+  },
+  "straight into medicine ball side throws": {
+   "file": "straight_into_medicine_ball_side_throws.mp3",
+   "ms": 2217
+  },
+  "medicine ball side throws complete": {
+   "file": "medicine_ball_side_throws_complete.mp3",
+   "ms": 2347
+  },
+  "straight into weighted plank": {
+   "file": "straight_into_weighted_plank.mp3",
+   "ms": 1787
+  },
+  "weighted plank complete": {
+   "file": "weighted_plank_complete.mp3",
+   "ms": 1887
+  },
+  "straight into bear crawls": {
+   "file": "straight_into_bear_crawls.mp3",
+   "ms": 1997
+  },
+  "bear crawls complete": {
+   "file": "bear_crawls_complete.mp3",
+   "ms": 1527
   }
  },
- "count": 6682,
- "builtAt": "2026-12-05T05:16:38.815Z"
+ "count": 6719,
+ "builtAt": "2026-12-05T05:56:48.892Z"
 }
