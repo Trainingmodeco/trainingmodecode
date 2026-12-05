@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 48,
+ "version": 49,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -26061,6 +26061,10 @@
   "straight into seated light shoulder press": {
    "file": "straight_into_seated_light_shoulder_press.mp3",
    "ms": 2997
+  },
+  "gravity chamber": {
+   "file": "gravity_chamber.mp3",
+   "ms": 1416
   }
  },
  "count": 6515,
