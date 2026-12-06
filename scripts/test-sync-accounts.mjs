@@ -637,6 +637,9 @@ reloads = 0; events.length = 0;
 S.resetLocalProgressAfterDelete(A);
 check('the erase announces itself, so caches drop the old copy', events.includes('storage') && U.loadStats().sessions.length === 0);
 check('a reload is owed', meta().pendingReload === 'deleted');
+await S.syncNow({ reason: 'storage' });      // the erase's storage event kicks a sync, still signed in
+await wait(500);
+check('no reload under the "Account deleted" sheet', reloads === 0 && meta().pendingReload === 'deleted');
 user = null;
 S.reloadAfterAccountReset();
 await wait(500);

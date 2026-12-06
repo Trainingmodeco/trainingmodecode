@@ -513,7 +513,10 @@ export function syncNow(opts = {}) {
 async function runSync({ reason = 'manual', keepalive = false } = {}) {
   let user = null;
   try { user = await deps.getCurrentUser(); } catch { user = null; }
-  if (!user || readMeta().deletedOwner === user.id) { setState({ status: 'idle', error: null }); reloadIfOwed(reason); return state; }
+  if (!user) { setState({ status: 'idle', error: null }); reloadIfOwed(reason); return state; }
+  // Still signed in to an account just deleted (the "Account deleted" sheet is
+  // up): do nothing, and no reload under the sheet. DONE signs out, then reloads.
+  if (readMeta().deletedOwner === user.id) { setState({ status: 'idle', error: null }); return state; }
 
   setState({ status: 'syncing', error: null });
   // The account can be deleted while this sync waits on the network: from then
@@ -634,6 +637,9 @@ let debounce = 0;
 export function startCloudSync() {
   if (!isBrowser || started) return () => {};
   started = true;
+  // A page that has just loaded reads the erased storage already: a reload
+  // owed by a delete (the app was closed before DONE) is not needed any more.
+  if (readMeta().pendingReload === 'deleted') writeMeta({ pendingReload: undefined });
 
   const kick = (reason) => {
     clearTimeout(debounce);
