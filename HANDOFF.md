@@ -56,6 +56,16 @@ and the app chat doesn't edit `TM Social Console/`.
   4 to 5 s), square, tight on the athlete, the same camera spot for every
   strike, silent, H.264. Still to cut: rear hook, the uppercuts, then kicks,
   knees and elbows, and a stance per other style.
+- **Voices still to record (reminder for the Fight Mode chat):** the coach
+  voice is one take per line for Quick Mission and the 380 Workout Builder
+  exercises, except 14 exercise lines that failed six takes each (reword, then
+  record): female "straight into kettlebell alternating bent over rows",
+  "straight into elevator kettlebell swings", the archer push ups lines,
+  "bench or step triceps dips complete", the squat hold thrust jumps lines and
+  six more; male "bodyweight skull crushers complete", "archer push ups
+  complete". Stretches, workouts and most other lines are still stitched from
+  name clips. Recording costs about 0.8 credit a clip and needs the owner's
+  yes and a figure. Remind the owner when stretches or workouts come up.
 - **Console needs from the app:** nothing right now (the shadowboxing format is
   in the log, newest entry).
 
