@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 66,
+ "version": 68,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -29541,8 +29541,20 @@
   "archer push ups complete": {
    "file": "archer_push_ups_complete.mp3",
    "ms": 1699
+  },
+  "big circles, both directions": {
+   "file": "big_circles_both_directions__s.mp3",
+   "ms": 2199
+  },
+  "knee circles, both sides": {
+   "file": "knee_circles_both_sides__s.mp3",
+   "ms": 2119
+  },
+  "front to back, then across": {
+   "file": "front_to_back_then_across__s.mp3",
+   "ms": 2037
   }
  },
- "count": 7385,
- "builtAt": "2026-12-06T19:30:51.257Z"
+ "count": 7388,
+ "builtAt": "2026-12-06T21:20:33.443Z"
 }

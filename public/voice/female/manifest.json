@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 65,
+ "version": 66,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -29457,8 +29457,20 @@
   "straight into squat hold thrust jumps": {
    "file": "straight_into_squat_hold_thrust_jumps.mp3",
    "ms": 2827
+  },
+  "big circles, both directions": {
+   "file": "big_circles_both_directions__s.mp3",
+   "ms": 2647
+  },
+  "knee circles, both sides": {
+   "file": "knee_circles_both_sides__s.mp3",
+   "ms": 2027
+  },
+  "front to back, then across": {
+   "file": "front_to_back_then_across__s.mp3",
+   "ms": 1887
   }
  },
- "count": 7364,
- "builtAt": "2026-12-06T19:30:51.220Z"
+ "count": 7367,
+ "builtAt": "2026-12-06T21:20:33.058Z"
 }
