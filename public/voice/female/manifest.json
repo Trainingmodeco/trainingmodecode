@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 64,
+ "version": 65,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -29409,8 +29409,56 @@
   "jumping lunges complete": {
    "file": "jumping_lunges_complete.mp3",
    "ms": 1837
+  },
+  "straight into kettlebell alternating bent over rows": {
+   "file": "straight_into_kettlebell_alternating_bent_over_rows.mp3",
+   "ms": 3147
+  },
+  "straight into elevator kettlebell swings": {
+   "file": "straight_into_elevator_kettlebell_swings.mp3",
+   "ms": 2487
+  },
+  "straight into archer push ups": {
+   "file": "straight_into_archer_push_ups.mp3",
+   "ms": 1877
+  },
+  "archer push ups complete": {
+   "file": "archer_push_ups_complete.mp3",
+   "ms": 1739
+  },
+  "bench or step triceps dips complete": {
+   "file": "bench_or_step_triceps_dips_complete.mp3",
+   "ms": 2549
+  },
+  "kettlebell kneel to stand complete": {
+   "file": "kettlebell_kneel_to_stand_complete.mp3",
+   "ms": 2567
+  },
+  "kettlebell swing narrow to wide squats complete": {
+   "file": "kettlebell_swing_narrow_to_wide_squats_complete.mp3",
+   "ms": 1927
+  },
+  "straight into kettlebell around the world to squat": {
+   "file": "straight_into_kettlebell_around_the_world_to_squat.mp3",
+   "ms": 1727
+  },
+  "squat hold thrust jumps complete": {
+   "file": "squat_hold_thrust_jumps_complete.mp3",
+   "ms": 1687
+  },
+  "straight into squat to standing knee drives": {
+   "file": "straight_into_squat_to_standing_knee_drives.mp3",
+   "ms": 1647
+  },
+  "side lunges complete": {
+   "file": "side_lunges_complete.mp3",
+   "ms": 1687
+  },
+  "straight into squat hold thrust jumps": {
+   "file": "straight_into_squat_hold_thrust_jumps.mp3",
+   "ms": 2827
   }
  },
- "count": 7352,
- "builtAt": "2026-12-06T07:23:04.119Z"
+ "count": 7364,
+ "builtAt": "2026-12-06T19:30:51.220Z"
 }

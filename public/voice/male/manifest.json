@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 65,
+ "version": 66,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -29533,8 +29533,16 @@
   "jumping lunges complete": {
    "file": "jumping_lunges_complete.mp3",
    "ms": 1987
+  },
+  "bodyweight skull crushers complete": {
+   "file": "bodyweight_skull_crushers_complete.mp3",
+   "ms": 2359
+  },
+  "archer push ups complete": {
+   "file": "archer_push_ups_complete.mp3",
+   "ms": 1699
   }
  },
- "count": 7383,
- "builtAt": "2026-12-06T07:23:13.319Z"
+ "count": 7385,
+ "builtAt": "2026-12-06T19:30:51.257Z"
 }
