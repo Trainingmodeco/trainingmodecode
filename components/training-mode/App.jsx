@@ -25,6 +25,7 @@ import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
 import { SCREEN_GUIDES, withFavorites, withGhostStakes, hubGuide } from './shared/screenGuides';
+import { guidePageEntry, hubGuideCloseScreen } from './shared/guideFlow';
 import GuideDemo from './shared/GuideDemo';
 import { scrollGuideTarget } from './shared/hubScroll';
 import FeedbackChip from './shared/FeedbackChip';
@@ -657,8 +658,9 @@ export default function App() {
   }, []);
 
   // Arriving on a session screen — by RESUME or by starting fresh — retires
-  // the paused session of that kind; the other slot waits on.
-  useEffect(() => { dropPausedFor(screen); }, [screen, dropPausedFor]);
+  // the paused session of that kind; the other slot waits on. A guide that
+  // only shows a page (the CARDIO page tour) is neither, so it keeps the slot.
+  useEffect(() => { if (!pathTour) dropPausedFor(screen); }, [screen, pathTour, dropPausedFor]);
   // Crash reports say which screen the athlete was on.
   useEffect(() => { setErrorScreen(screen); }, [screen]);
 
@@ -774,10 +776,11 @@ export default function App() {
       setScreen('home');
       maybePracticeIntro();
     } else if (key === 'hub_fit' || key === 'hub_fight') {
-      // Closed on a page it opened: back to that page's hub, on the same tab.
-      const back = pathTourStepRef.current?.back;
+      // However it closes (GOT IT, or the close button on any step, a page
+      // step or the other tab): back on the hub tab it was opened from.
+      const from = hubGuideCloseScreen(hubTour) || pathTourStepRef.current?.back;
       setHubTour(null);
-      if (back) setScreen(back);
+      if (from) setScreen(from);
     } else if (key === 'arcade_saga_select') {
       // Per spec: however the arcade guide ends, land back on the saga page.
       setScreen('arcade');
@@ -840,7 +843,7 @@ export default function App() {
     startArcadeGuide: () => setPathTour('arcade_saga_select'),
     startHubGuide: (start) => {
       const live = !!featuredEntry();
-      setHubTour({ key: `hub_${start}`, steps: hubGuide(start, { fitConcept: live, fightConcept: live }) });
+      setHubTour({ key: `hub_${start}`, from: `${start}_hub`, steps: hubGuide(start, { fitConcept: live, fightConcept: live }) });
       setPathTour(`hub_${start}`);
     },
     goFightHub:    () => setScreen('fight_hub'),
@@ -1741,6 +1744,18 @@ export default function App() {
                 if (s) { setArcadeSeries(s); setArcadeSettings(null); }
                 setScreen(s ? 'arcade_series' : 'arcade');
                 return;
+              }
+              // Into a page the way its tile goes in: the entry state an
+              // earlier visit left is cleared first (shared/guideFlow.js).
+              if (cfg.screen !== screen) {
+                const entry = guidePageEntry(cfg.screen);
+                for (const k of entry.clear || []) {
+                  if (k === 'cardioEntry') setCardioEntry(null);
+                  else if (k === 'resumeData') { setResumeData(null); activeSessionStateRef.current = null; }
+                  else if (k === 'ccPreset') setCcPreset(null);
+                  else if (k === 'ghostLaunch') setGhostLaunch(null);
+                }
+                if (entry.disc) setDisc(loadProfile()?.discipline || 'Boxing');
               }
               setScreen(cfg.screen);
             }}

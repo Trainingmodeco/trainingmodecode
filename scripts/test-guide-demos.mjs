@@ -288,6 +288,21 @@ if (!browser) {
           box && box.tipTop >= box.exBottom && box.tipBottom <= box.vh && box.exLeft >= 0 && box.exRight <= box.vw, JSON.stringify(box));
         check(`6 ${at}: the example is drawn at ${MIN_SCALE} or larger (readable)`, box && box.scale >= MIN_SCALE, JSON.stringify(box));
         if (kind.startsWith('ghost')) check(`6 ${at}: nothing inside the ghost example is clipped`, box && box.clipped === false, JSON.stringify(box));
+        // A picture only, for the keyboard too: no button inside it takes focus,
+        // by focus() or by Tab (a keyboard Enter on REVIVE ran its real timers).
+        const keys = await page.evaluate(() => {
+          const inside = (el) => !!el?.closest?.('[data-guide-demo]');
+          const btns = [...document.querySelectorAll('[data-guide-demo] button')];
+          const took = btns.filter((b) => { b.focus(); return document.activeElement === b; }).length;
+          document.activeElement?.blur?.();
+          return { btns: btns.length, took, inside: inside(document.activeElement) };
+        });
+        let tabbed = 0;
+        for (let k = 0; k < 15; k += 1) {
+          await page.keyboard.press('Tab');
+          if (await page.evaluate(() => !!document.activeElement?.closest?.('[data-guide-demo]'))) tabbed += 1;
+        }
+        check(`6 ${at}: the example's buttons take no focus (focus() or Tab)`, keys.btns > 0 && keys.took === 0 && !keys.inside && tabbed === 0, JSON.stringify({ ...keys, tabbed }));
       }
       if (kind) {
         demoLog.push(...(await page.evaluate(() => window.__log)).slice(mark.log));

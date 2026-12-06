@@ -23,11 +23,11 @@
 //   detour   a page step reached only by tapping in
 //   back     the hub a page step belongs to: closing the guide there goes back
 
-const GAME_LINK_STEP = { target: 'pr-gamelink', title: '🎮 GAME LINK', body: 'Your rank and XP will power your fighter in our coming game. Tap to learn more.' };
+const GAME_LINK_STEP = { target: 'pr-gamelink', title: '🎮 GAME LINK', body: 'Your rank and XP power your fighter in our coming game. Open it after this.' };
 // The ghost challenge, shown for real (shared/guideDemos.js, GuideDemo.jsx):
 // the classic reveal, or with the `ghostStakes` switch on, the stakes modal
 // (withGhostStakes). One line for each answer.
-const GHOST_DEMO = { target: 'guide-demo', demo: 'ghost', title: '👻 GHOST CHALLENGE', body: 'A past session returns.\nACCEPT: race it for bonus XP.\nNOT NOW: it waits, bonus shrinks.' };
+const GHOST_DEMO = { target: 'guide-demo', demo: 'ghost', title: '👻 GHOST CHALLENGE', body: 'A past session returns.\nTAKE THE FIGHT: race it for bonus XP.\nNOT NOW: it waits, bonus shrinks.' };
 export const GHOST_STAKES_BODY = 'A past session dares you.\nFIGHT: XP even if you lose.\nDECLINE: lose a little XP.';
 export const withGhostStakes = (steps) => steps.map((st) => (st.demo === 'ghost' ? { ...st, demo: 'ghost_stakes', body: GHOST_STAKES_BODY } : st));
 const QUICK_TOUR_BODY = 'Three one-tap shortcuts: Quick Mission, Just Train and Combat Conditioning.';
@@ -43,18 +43,18 @@ const XP_TOUR_BODY = `Workouts earn XP. XP raises your level. ${XP_DAY_STREAK}`;
 // change with the workout-card switch, and its page deals a mission on open).
 export const PAGE_TOURS = {
   practice: { screen: 'practice', hub: 'fight_hub', steps: [
-    { target: 'pm-upnext', title: 'UP NEXT', body: 'Your next move. DRILL IT runs a short drill. CUES shows how it is done.' },
-    { target: 'pm-group', title: 'EVERY MOVE', body: 'Every move of your discipline, in order. Tap one to watch and learn it.' },
+    { target: 'pm-upnext', title: 'UP NEXT', body: 'Your next move, with DRILL IT and CUES. All learned? It points to Combo Coach.' },
+    { target: 'pm-group', title: 'EVERY MOVE', body: 'Every move of your discipline, in order. Each one opens to watch and learn.' },
     { target: 'pm-combo', title: 'COMBO COACH', body: 'Learned a few? This takes your moves into Combo Coach.' },
   ] },
   combat_conditioning: { screen: 'cc_setup', hub: 'fight_hub', steps: [
     { target: 'ccs-discipline', title: 'YOUR DISCIPLINE', body: 'The same pick as the Fight hub. The drills lean toward it.' },
-    { target: 'ccs-style', title: 'PICK A CIRCUIT', body: 'Each circuit is a full workout. Tap one and it is ready to start.' },
+    { target: 'ccs-style', title: 'PICK A CIRCUIT', body: 'Each circuit is a full workout. Pick one after the tour, then START.' },
     { target: 'ccs-start', title: 'START CIRCUIT', body: 'Once a circuit is picked, this starts it. The coach calls every drill.' },
   ] },
   just_train: { screen: 'just_train', hub: 'fight_hub', steps: [
-    { target: 'jt-presets', title: 'PRESETS', body: 'Common setups. Tap one to load it, or save your own.' },
-    { target: 'jt-steppers', title: 'YOUR ROUNDS', body: 'Rounds, round length and rest. Tap a number to type it.' },
+    { target: 'jt-presets', title: 'PRESETS', body: 'Common setups, ready to load. You can save your own too.' },
+    { target: 'jt-steppers', title: 'YOUR ROUNDS', body: 'Rounds, round length and rest. Each number can be typed in too.' },
     { target: 'jt-start', title: 'START TIMER', body: 'The bell starts round one.' },
   ] },
   fight_focus: { screen: 'setup', hub: 'fight_hub', steps: [
@@ -62,22 +62,22 @@ export const PAGE_TOURS = {
     { target: 'ff-start', title: 'START SESSION', body: 'The coach announces each round, and the timer runs it.' },
   ] },
   combo_coach: { screen: 'combo_setup', hub: 'fight_hub', steps: [
-    { target: 'cc-callstyle', title: 'NAMES OR NUMBERS', body: 'Hear "jab, cross" or "one, two". Tap to choose.' },
+    { target: 'cc-callstyle', title: 'NAMES OR NUMBERS', body: 'Hear "jab, cross" or "one, two". Pick the one you like.' },
     { target: 'cc-steppers', title: 'ROUNDS & CADENCE', body: 'Rounds, rest, and how often combos are called. Lower cadence is faster.' },
     { target: 'cc-start', title: 'START COMBOS', body: 'The first call comes in. React, throw, reset.' },
   ] },
   build_workout: { screen: 'fit_setup', hub: 'fit_hub', steps: [
     { target: 'wb-duration', title: 'DURATION', body: 'How long you have. The workout fits that time.' },
-    { target: 'wb-muscles', title: 'TARGET', body: 'Tap to pick the muscles to hit.' },
+    { target: 'wb-muscles', title: 'TARGET', body: 'The muscles to hit. Pick one or more.' },
     { target: 'wb-generate', title: 'GENERATE', body: 'Builds your workout. You can change it before you start.' },
   ] },
   programs: { screen: 'programs', hub: 'fit_hub', steps: [
     { target: 'pg-equipment', title: 'TRAIN WITH', body: 'Bodyweight, weights or both. It picks the exercises to match.' },
-    { target: 'pg-library', title: 'PROGRAM LIBRARY', body: 'Every plan, with its next day. Tap one to switch to it.' },
+    { target: 'pg-library', title: 'PROGRAM LIBRARY', body: 'Every plan, with its next day. Pick one to switch to it.' },
   ] },
   cardio: { screen: 'cardio_mode', hub: 'fit_hub', steps: [
-    { target: 'cm-method', title: 'ACTIVITY', body: 'Run outdoors on GPS, use a machine, or do fight rounds. Tap to pick.' },
-    { target: 'cm-effort', title: 'EFFORT', body: 'Easy, normal or hard. We set the pace for you.' },
+    { target: 'cm-method', title: 'ACTIVITY', body: 'Run outdoors on GPS, use a machine, or do fight rounds.' },
+    { target: 'cm-effort', title: 'EFFORT', body: 'Run or machine: easy, normal or hard. Rounds: FIGHT ROUNDS, TABATA or CUSTOM.' },
     { target: 'cm-start', title: 'START', body: 'Starts your run or timer, with pace coaching.' },
   ] },
 };
@@ -112,7 +112,7 @@ const fightSide = ({ concept = false } = {}) => [
   ...pageSteps('practice', false),
   { screen: FIGHT, target: 'fh-conditioning', tap: true, title: '🔥 COMBAT CONDITIONING', body: 'Fight-pace circuits for your gas tank. Tap it to look inside.' },
   ...pageSteps('combat_conditioning', false),
-  ...(concept ? [{ screen: FIGHT, target: 'fight-concept', title: '🎮 CONCEPT PROGRAMS', body: 'Train like your favourite game or anime hero. Tap the card to open it.' }] : []),
+  ...(concept ? [{ screen: FIGHT, target: 'fight-concept', title: '🎮 CONCEPT PROGRAMS', body: 'Train like your favourite game or anime hero. The card opens the drop.' }] : []),
 ];
 const fitSide = ({ concept = false } = {}) => [
   { screen: FIT, target: 'fit-today', title: '🎯 QUICK MISSION', body: 'Today\'s quick workout, picked for you. START shows it first, then runs it.' },
@@ -145,7 +145,7 @@ export const hubGuide = (start, { fitConcept = false, fightConcept = false } = {
     ...side(start),
     TAB_GO[other],
     ...side(other),
-    { screen: other === 'fit' ? FIT : FIGHT, target: 'help-icon', title: '❓ ANY SCREEN', body: 'Tap ? on any screen for a short guide to it.' },
+    { screen: other === 'fit' ? FIT : FIGHT, target: 'help-icon', title: '❓ ANY SCREEN', body: 'The ? on any screen opens a short guide to it.' },
   ];
 };
 
@@ -201,11 +201,11 @@ export const SCREEN_GUIDES = {
   // Everything cut from the core is covered by each screen's own ? guide,
   // and the whole tour stays available under Profile → Replay Intro Guide.
   full_intro: [
-    { screen: 'home', target: 'home-continue', title: '▶ START HERE', body: 'Your next workout lives here. After this tour, just tap START.' },
+    { screen: 'home', target: 'home-continue', title: '▶ START HERE', body: 'Your next workout lives here. After this tour, START runs it.' },
 
-    { screen: 'fit_hub', target: 'mode-tabs', title: '🥊 FIT OR FIGHT', body: 'FIT MODE builds strength and cardio. FIGHT MODE builds striking. Tap a tab to switch.' },
+    { screen: 'fit_hub', target: 'mode-tabs', title: '🥊 FIT OR FIGHT', body: 'FIT MODE builds strength and cardio. FIGHT MODE builds striking. The tabs switch between them.' },
     { screen: 'fit_hub', target: 'nav-tabs', title: 'WHERE THINGS LIVE', body: 'HOME: today\'s pick. TRAIN: every workout. PROGRESS: stats and trophies. PROFILE: settings and sign-in.' },
-    { screen: 'fit_hub', target: 'help-icon', title: '❓ LOST? TAP THIS ICON', body: 'Tap ? on any screen for a short guide to it.' },
+    { screen: 'fit_hub', target: 'help-icon', title: '❓ LOST? LOOK HERE', body: 'The ? on any screen opens a short guide to it.' },
 
     { screen: 'fit_hub', target: null, title: '🎬 WANT THE FULL TOUR?', body: 'NEXT walks you through every tab and page. ✕ starts training now.' },
 
@@ -215,13 +215,13 @@ export const SCREEN_GUIDES = {
     ...TOUR_HUB,
 
     { screen: 'home', target: 'home-arcade', title: '🕹 THE ARCADE GAME', body: 'Real workouts played like a retro game. Let us step inside.' },
-    { screen: 'arcade', target: 'ar-carousel', title: 'THE CAMPAIGN SHELF', body: 'Each card is a saga with 10 stages and a boss. Swipe, then tap one.' },
+    { screen: 'arcade', target: 'ar-carousel', title: 'THE CAMPAIGN SHELF', body: 'Each card is a saga with 10 stages and a boss.' },
     { screen: 'arcade_series', target: 'arc-ladder', title: 'THE STAGE LADDER', body: 'Climb from the bottom. Each stage is a workout. Clear one to unlock the next.' },
 
-    { screen: 'home', target: null, title: '⚡ XP, LEVELS & REWARDS', body: XP_TOUR_BODY },
+    { screen: 'home', target: null, title: '⚡ XP & LEVELS', body: XP_TOUR_BODY },
     // Back on Home for its two shortcuts, then Game Link LAST (the owner wrote
     // "MAKE LAST" over it, 2026-12-05).
-    { screen: 'home', target: 'home-arcade', title: '🕹 ARCADE SHORTCUT', body: 'Tap it to pick a saga, or carry on with the one you are climbing.' },
+    { screen: 'home', target: 'home-arcade', title: '🕹 ARCADE SHORTCUT', body: 'It picks up the saga you are climbing, or lets you pick one.' },
     { screen: 'home', target: 'home-quick', title: '⚡ QUICK ACCESS', body: QUICK_TOUR_BODY },
     { ...GAME_LINK_STEP, screen: 'profile' },
   ],
@@ -273,7 +273,7 @@ export const SCREEN_GUIDES = {
     { target: 'ff-difficulty', title: 'DIFFICULTY', body: 'How hard the coach pushes. Higher means harder rounds.' },
     { target: 'ff-steppers', title: 'BUILD YOUR ROUNDS', body: 'Rounds, length and rest. TOTAL shows the whole session.' },
     { target: 'ff-rush', title: '⚡ RUSH MODE', body: 'Optional. Sudden calls to go all-out, as often as you choose. Locked on in ghost challenges.' },
-    { target: 'ff-ghost', title: '👻 GHOST BATTLES', body: 'Race a past run. MY BEST is yours, CODE is a friend\'s. Most strikes wins.' },
+    { target: 'ff-ghost', title: '👻 GHOST BATTLES', body: 'Race a past run. MY BEST is yours, CODE is a friend\'s. Most verified strikes wins.' },
     { target: 'ff-start', title: 'START SESSION', body: 'The coach announces each round, and the timer runs it.' },
   ],
 
@@ -348,7 +348,7 @@ export const SCREEN_GUIDES = {
     { target: 'qm-adjust', title: 'LEVEL', body: 'It starts at YOUR LEVEL. Pick easy, medium, hard or advanced for today.' },
     { target: 'qm-start', title: 'START', body: 'Runs exactly the workout on the card, timer, coach and all.' },
     { target: 'qm-surprise', title: 'SURPRISE', body: 'A different workout, same gear and time. Your saved picks stay put.' },
-    { target: 'qm-gear', title: 'GEAR', body: 'Bodyweight needs nothing. Weighted uses dumbbells or a kettlebell, and sets end on DONE.' },
+    { target: 'qm-gear', title: 'GEAR', body: 'Bodyweight needs nothing. Weighted uses a dumbbell or kettlebell, sets end on DONE. Hybrid mixes both.' },
     { target: 'qm-time', title: 'TIME', body: '5 to 60 minutes. Slide to the time you have. The workout is built to fit.' },
     { target: 'qm-library', title: 'MISSION LIBRARY', body: 'Ready-made workouts, like Murph. Tap one, then START it or PUT ON CARD.' },
   ],
@@ -364,7 +364,7 @@ export const SCREEN_GUIDES = {
     { target: 'qm-how', title: 'GUIDED · AT YOUR PACE', body: 'GUIDED: the coach calls every move. AT YOUR PACE: moves and a timer, no coach voice.' },
     { target: 'qm-start', title: 'START', body: 'Runs exactly the workout on the card, GUIDED or AT YOUR PACE.' },
     { target: 'qm-surprise', title: 'SURPRISE', body: 'A different workout, same gear and time. Your saved picks stay put.' },
-    { target: 'qm-gear', title: 'GEAR', body: 'Bodyweight needs nothing. Weighted uses dumbbells or a kettlebell, and sets end on DONE.' },
+    { target: 'qm-gear', title: 'GEAR', body: 'Bodyweight needs nothing. Weighted uses a dumbbell or kettlebell, sets end on DONE. Hybrid mixes both.' },
     { target: 'qm-time', title: 'TIME', body: '5 to 60 minutes. Slide to the time you have. The workout is built to fit.' },
     { target: 'qm-library', title: 'MISSION LIBRARY', body: 'Ready-made workouts, like Murph. Tap one, then START it or PUT ON CARD.' },
     { target: 'qm-library', title: 'MAX OUT', body: 'MAX OUT: max reps on each move, then switch.' },
@@ -382,7 +382,7 @@ export const SCREEN_GUIDES = {
     { target: 'fc-how', title: 'GUIDED · AT YOUR PACE', body: 'GUIDED: the coach calls every move. AT YOUR PACE: moves and a timer, no coach voice.' },
     { target: 'fc-checkoff', title: 'CHECK-OFF', body: 'At your pace, tick each move as you go. Off, tap ROUND after each round.' },
     { target: 'fc-start', title: 'START', body: 'Runs exactly the workout on the card. The XP is paid once, when it ends.' },
-    { target: 'fc-gear', title: 'GEAR', body: 'Bodyweight needs nothing. Weighted uses dumbbells or a kettlebell, and sets end on DONE.' },
+    { target: 'fc-gear', title: 'GEAR', body: 'Bodyweight needs nothing. Weighted uses a dumbbell or kettlebell, sets end on DONE. Hybrid mixes both.' },
     { target: 'fc-time', title: 'TIME', body: '5 to 60 minutes. Slide to your time and the card rebuilds to fit.' },
     { target: 'fc-bonus', title: 'BONUS TRAINING', body: 'Optional extras, not counted in totals or XP. CARDIO COOL-DOWN adds an easy 10-minute walk.' },
     { target: 'fc-workouts', title: 'YOUR WORKOUTS', body: 'Every workout you finished. Tap a card workout to put it back on the card.' },
@@ -407,7 +407,7 @@ export const SCREEN_GUIDES = {
   cardio_mode: [
     { target: null, title: '🏃 CARDIO MODE', body: 'Pick how you move and how hard, then START. We set your pace.' },
     { target: 'cm-method', title: 'ACTIVITY', body: 'Run outdoors on GPS, use a machine, or do fight rounds. Tap to pick.' },
-    { target: 'cm-effort', title: 'EFFORT', body: 'Easy, normal or hard. We set the pace for you.' },
+    { target: 'cm-effort', title: 'EFFORT', body: 'Run or machine: easy, normal or hard. Rounds: FIGHT ROUNDS, TABATA or CUSTOM.' },
     { target: 'cm-options', title: 'CUSTOMIZE', body: 'Optional extras like distance, intervals or a ghost to race. The line shows what is set.' },
     { target: 'cm-presets', title: 'QUICK START', body: 'One tap starts it: 20-minute treadmill intervals, a 3-mile run or Tabata.' },
     { target: 'cm-start', title: 'START', body: 'Starts your run or timer, with pace coaching.' },

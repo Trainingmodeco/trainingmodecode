@@ -108,7 +108,9 @@ export default function GuideDemo({ kind, sex }) {
 
   return (
     <OverlayPortal>
-      <div aria-hidden data-guide-demo={kind} data-guide-demo-scale={scale.toFixed(3)} style={{
+      {/* inert: a picture only. Its real buttons can be neither tapped nor
+          reached by the keyboard (Tab), and a screen reader skips it. */}
+      <div inert aria-hidden data-guide-demo={kind} data-guide-demo-scale={scale.toFixed(3)} style={{
         position: 'fixed', inset: 0, zIndex: 1150, pointerEvents: 'none',
         // Solid: inside the spotlight the screen under it must not show through.
         background: '#05000c',
