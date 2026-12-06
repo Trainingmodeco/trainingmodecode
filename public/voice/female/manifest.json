@@ -29433,8 +29433,32 @@
   "kettlebell kneel to stand complete": {
    "file": "kettlebell_kneel_to_stand_complete.mp3",
    "ms": 2567
+  },
+  "kettlebell swing narrow to wide squats complete": {
+   "file": "kettlebell_swing_narrow_to_wide_squats_complete.mp3",
+   "ms": 1927
+  },
+  "straight into kettlebell around the world to squat": {
+   "file": "straight_into_kettlebell_around_the_world_to_squat.mp3",
+   "ms": 1727
+  },
+  "squat hold thrust jumps complete": {
+   "file": "squat_hold_thrust_jumps_complete.mp3",
+   "ms": 1687
+  },
+  "straight into squat to standing knee drives": {
+   "file": "straight_into_squat_to_standing_knee_drives.mp3",
+   "ms": 1647
+  },
+  "side lunges complete": {
+   "file": "side_lunges_complete.mp3",
+   "ms": 1687
+  },
+  "straight into squat hold thrust jumps": {
+   "file": "straight_into_squat_hold_thrust_jumps.mp3",
+   "ms": 2827
   }
  },
- "count": 7358,
- "builtAt": "2026-12-06T17:21:24.057Z"
+ "count": 7364,
+ "builtAt": "2026-12-06T19:30:51.220Z"
 }

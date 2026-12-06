@@ -57,15 +57,11 @@ and the app chat doesn't edit `TM Social Console/`.
   strike, silent, H.264. Still to cut: rear hook, the uppercuts, then kicks,
   knees and elbows, and a stance per other style.
 - **Voices still to record (reminder for the Fight Mode chat):** the coach
-  voice is one take per line for Quick Mission and the 380 Workout Builder
-  exercises, except 6 female exercise lines that failed every take even
-  reworded: "kettlebell swing narrow to wide squats complete", "straight into
-  kettlebell around the world to squat", "straight into squat hold thrust
-  jumps", "squat hold thrust jumps complete", "straight into squat to standing
-  knee drives", "side lunges complete". Stretches, workouts and most other
-  lines are still stitched from name clips. Recording costs about 0.8 credit a
-  clip and needs the owner's yes and a figure. Remind the owner when
-  stretches or workouts come up.
+  voice is one take per line for Quick Mission and all 380 Workout Builder
+  exercises (the last reworded lines were recorded 2026-12-06). Stretches,
+  workouts and most other lines are still stitched from name clips. Recording
+  costs about 0.8 credit a clip and needs the owner's yes and a figure. Remind
+  the owner when stretches or workouts come up.
 - **Console needs from the app:** nothing right now (the shadowboxing format is
   in the log, newest entry).
 
