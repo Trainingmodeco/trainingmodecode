@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 63,
+ "version": 64,
  "clips": {
   "0": {
    "file": "0.mp3",
@@ -29065,8 +29065,352 @@
   "flutter kicks complete": {
    "file": "flutter_kicks_complete.mp3",
    "ms": 1342
+  },
+  "straight into depth jumps": {
+   "file": "straight_into_depth_jumps.mp3",
+   "ms": 1717
+  },
+  "leg raise hip lifts complete": {
+   "file": "leg_raise_hip_lifts_complete.mp3",
+   "ms": 2187
+  },
+  "adductor plank complete": {
+   "file": "adductor_plank_complete.mp3",
+   "ms": 1899
+  },
+  "straight into kettlebell american swings": {
+   "file": "straight_into_kettlebell_american_swings.mp3",
+   "ms": 2268
+  },
+  "straight into 90 degree angle half chin ups": {
+   "file": "straight_into_90_degree_angle_half_chin_ups.mp3",
+   "ms": 3392
+  },
+  "archer inverted rows complete": {
+   "file": "archer_inverted_rows_complete.mp3",
+   "ms": 2259
+  },
+  "straight into bodyweight skull crushers": {
+   "file": "straight_into_bodyweight_skull_crushers.mp3",
+   "ms": 3397
+  },
+  "bodyweight skull crushers complete": {
+   "file": "bodyweight_skull_crushers_complete.mp3",
+   "ms": 4067
+  },
+  "straight into close grip push ups": {
+   "file": "straight_into_close_grip_push_ups.mp3",
+   "ms": 1897
+  },
+  "isolated tricep rows complete": {
+   "file": "isolated_tricep_rows_complete.mp3",
+   "ms": 2329
+  },
+  "straight into elevated bench dip to tricep extension": {
+   "file": "straight_into_elevated_bench_dip_to_tricep_extension.mp3",
+   "ms": 3027
+  },
+  "elevated bench dip to tricep extension complete": {
+   "file": "elevated_bench_dip_to_tricep_extension_complete.mp3",
+   "ms": 3027
+  },
+  "lying neck flexion complete": {
+   "file": "lying_neck_flexion_complete.mp3",
+   "ms": 1767
+  },
+  "band assisted push ups complete": {
+   "file": "band_assisted_push_ups_complete.mp3",
+   "ms": 2329
+  },
+  "straight into incline dumbbell press": {
+   "file": "straight_into_incline_dumbbell_press.mp3",
+   "ms": 2557
+  },
+  "straight into barbell bench press": {
+   "file": "straight_into_barbell_bench_press.mp3",
+   "ms": 4347
+  },
+  "alternating arm level push ups complete": {
+   "file": "alternating_arm_level_push_ups_complete.mp3",
+   "ms": 2619
+  },
+  "paused pull ups complete": {
+   "file": "paused_pull_ups_complete.mp3",
+   "ms": 1787
+  },
+  "wide to narrow pull ups complete": {
+   "file": "wide_to_narrow_pull_ups_complete.mp3",
+   "ms": 2257
+  },
+  "straight into pull up negatives": {
+   "file": "straight_into_pull_up_negatives.mp3",
+   "ms": 2171
+  },
+  "kettlebell swing to back lunge complete": {
+   "file": "kettlebell_swing_to_back_lunge_complete.mp3",
+   "ms": 2357
+  },
+  "kettlebell hold static lunges complete": {
+   "file": "kettlebell_hold_static_lunges_complete.mp3",
+   "ms": 3117
+  },
+  "straight into seated ab windshield wipers": {
+   "file": "straight_into_seated_ab_windshield_wipers.mp3",
+   "ms": 2367
+  },
+  "straight into kettlebell clean to turn lunge": {
+   "file": "straight_into_kettlebell_clean_to_turn_lunge.mp3",
+   "ms": 2397
+  },
+  "straight into kettlebell clean to lunge": {
+   "file": "straight_into_kettlebell_clean_to_lunge.mp3",
+   "ms": 2927
+  },
+  "kettlebell around the world to squat complete": {
+   "file": "kettlebell_around_the_world_to_squat_complete.mp3",
+   "ms": 2387
+  },
+  "straight into hanging knee raises": {
+   "file": "straight_into_hanging_knee_raises.mp3",
+   "ms": 2067
+  },
+  "hanging knee raises complete": {
+   "file": "hanging_knee_raises_complete.mp3",
+   "ms": 1747
+  },
+  "straight into barbell overhead lunges": {
+   "file": "straight_into_barbell_overhead_lunges.mp3",
+   "ms": 2367
+  },
+  "barbell overhead lunges complete": {
+   "file": "barbell_overhead_lunges_complete.mp3",
+   "ms": 2487
+  },
+  "straight into side plank": {
+   "file": "straight_into_side_plank.mp3",
+   "ms": 1395
+  },
+  "side plank complete": {
+   "file": "side_plank_complete.mp3",
+   "ms": 1537
+  },
+  "straight into kettlebell kneel to stand": {
+   "file": "straight_into_kettlebell_kneel_to_stand.mp3",
+   "ms": 3157
+  },
+  "straight into vertical leg crunches": {
+   "file": "straight_into_vertical_leg_crunches.mp3",
+   "ms": 2287
+  },
+  "vertical leg crunches complete": {
+   "file": "vertical_leg_crunches_complete.mp3",
+   "ms": 2197
+  },
+  "crab walk squats": {
+   "file": "crab_walk_squats.mp3",
+   "ms": 1427
+  },
+  "straight into crab walk squats": {
+   "file": "straight_into_crab_walk_squats.mp3",
+   "ms": 1857
+  },
+  "crab walk squats complete": {
+   "file": "crab_walk_squats_complete.mp3",
+   "ms": 2037
+  },
+  "toe touch to front squat": {
+   "file": "toe_touch_to_front_squat.mp3",
+   "ms": 1757
+  },
+  "straight into toe touch to front squat": {
+   "file": "straight_into_toe_touch_to_front_squat.mp3",
+   "ms": 2587
+  },
+  "toe touch to front squat complete": {
+   "file": "toe_touch_to_front_squat_complete.mp3",
+   "ms": 2017
+  },
+  "straight into walking lunges": {
+   "file": "straight_into_walking_lunges.mp3",
+   "ms": 2297
+  },
+  "walking lunges complete": {
+   "file": "walking_lunges_complete.mp3",
+   "ms": 1917
+  },
+  "straight into mma wall climbs": {
+   "file": "straight_into_mma_wall_climbs.mp3",
+   "ms": 2617
+  },
+  "mma wall climbs complete": {
+   "file": "mma_wall_climbs_complete.mp3",
+   "ms": 2219
+  },
+  "straight into squat to flick kick": {
+   "file": "straight_into_squat_to_flick_kick.mp3",
+   "ms": 1737
+  },
+  "squat to flick kick complete": {
+   "file": "squat_to_flick_kick_complete.mp3",
+   "ms": 2057
+  },
+  "straight into overhead squats": {
+   "file": "straight_into_overhead_squats.mp3",
+   "ms": 2197
+  },
+  "overhead squats complete": {
+   "file": "overhead_squats_complete.mp3",
+   "ms": 1859
+  },
+  "straight into tippy toe squats": {
+   "file": "straight_into_tippy_toe_squats.mp3",
+   "ms": 2507
+  },
+  "tippy toe squats complete": {
+   "file": "tippy_toe_squats_complete.mp3",
+   "ms": 1957
+  },
+  "straight into ninja squats": {
+   "file": "straight_into_ninja_squats.mp3",
+   "ms": 2187
+  },
+  "ninja squats complete": {
+   "file": "ninja_squats_complete.mp3",
+   "ms": 1827
+  },
+  "squat to roundhouse kick": {
+   "file": "squat_to_roundhouse_kick.mp3",
+   "ms": 2197
+  },
+  "straight into squat to roundhouse kick": {
+   "file": "straight_into_squat_to_roundhouse_kick.mp3",
+   "ms": 2297
+  },
+  "squat to roundhouse kick complete": {
+   "file": "squat_to_roundhouse_kick_complete.mp3",
+   "ms": 2217
+  },
+  "straight into bear squat": {
+   "file": "straight_into_bear_squat.mp3",
+   "ms": 1562
+  },
+  "bear squat complete": {
+   "file": "bear_squat_complete.mp3",
+   "ms": 1607
+  },
+  "front to back lunges": {
+   "file": "front_to_back_lunges.mp3",
+   "ms": 1467
+  },
+  "straight into front to back lunges": {
+   "file": "straight_into_front_to_back_lunges.mp3",
+   "ms": 1857
+  },
+  "front to back lunges complete": {
+   "file": "front_to_back_lunges_complete.mp3",
+   "ms": 2157
+  },
+  "straight into tiptoe down squats": {
+   "file": "straight_into_tiptoe_down_squats.mp3",
+   "ms": 2837
+  },
+  "tiptoe down squats complete": {
+   "file": "tiptoe_down_squats_complete.mp3",
+   "ms": 2057
+  },
+  "straight into jump squats": {
+   "file": "straight_into_jump_squats.mp3",
+   "ms": 1417
+  },
+  "jump squats complete": {
+   "file": "jump_squats_complete.mp3",
+   "ms": 1867
+  },
+  "straight into narrow squats": {
+   "file": "straight_into_narrow_squats.mp3",
+   "ms": 2257
+  },
+  "narrow squats complete": {
+   "file": "narrow_squats_complete.mp3",
+   "ms": 1567
+  },
+  "straight into duck walks": {
+   "file": "straight_into_duck_walks.mp3",
+   "ms": 2007
+  },
+  "duck walks complete": {
+   "file": "duck_walks_complete.mp3",
+   "ms": 1327
+  },
+  "straight into narrow regular wide squats": {
+   "file": "straight_into_narrow_regular_wide_squats.mp3",
+   "ms": 2677
+  },
+  "narrow regular wide squats complete": {
+   "file": "narrow_regular_wide_squats_complete.mp3",
+   "ms": 2967
+  },
+  "reverse lunge knee drives": {
+   "file": "reverse_lunge_knee_drives.mp3",
+   "ms": 2417
+  },
+  "straight into reverse lunge knee drives": {
+   "file": "straight_into_reverse_lunge_knee_drives.mp3",
+   "ms": 2687
+  },
+  "reverse lunge knee drives complete": {
+   "file": "reverse_lunge_knee_drives_complete.mp3",
+   "ms": 2937
+  },
+  "power squats": {
+   "file": "power_squats.mp3",
+   "ms": 1067
+  },
+  "straight into power squats": {
+   "file": "straight_into_power_squats.mp3",
+   "ms": 1527
+  },
+  "power squats complete": {
+   "file": "power_squats_complete.mp3",
+   "ms": 1597
+  },
+  "straight into split squats": {
+   "file": "straight_into_split_squats.mp3",
+   "ms": 2137
+  },
+  "split squats complete": {
+   "file": "split_squats_complete.mp3",
+   "ms": 1577
+  },
+  "squat to standing knee drives": {
+   "file": "squat_to_standing_knee_drives.mp3",
+   "ms": 2017
+  },
+  "squat to standing knee drives complete": {
+   "file": "squat_to_standing_knee_drives_complete.mp3",
+   "ms": 3077
+  },
+  "straight into kickouts to squat": {
+   "file": "straight_into_kickouts_to_squat.mp3",
+   "ms": 1907
+  },
+  "kickouts to squat complete": {
+   "file": "kickouts_to_squat_complete.mp3",
+   "ms": 1957
+  },
+  "straight into side lunges": {
+   "file": "straight_into_side_lunges.mp3",
+   "ms": 1967
+  },
+  "straight into jumping lunges": {
+   "file": "straight_into_jumping_lunges.mp3",
+   "ms": 1847
+  },
+  "jumping lunges complete": {
+   "file": "jumping_lunges_complete.mp3",
+   "ms": 1837
   }
  },
- "count": 7266,
- "builtAt": "2026-12-06T02:06:54.539Z"
+ "count": 7352,
+ "builtAt": "2026-12-06T07:23:04.119Z"
 }
