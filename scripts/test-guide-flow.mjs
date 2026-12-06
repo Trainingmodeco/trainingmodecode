@@ -179,5 +179,61 @@ const walk = (steps, tapIn) => {
   check('6 the word count ignores emoji', words('🎮 GAME LINK') === 2);
 }
 
+// ── 7 · a guide enters a page the way its tile does (review, 2026-12-06) ────
+// The guide switches screens itself (App.jsx onStep), so it must clear what the
+// real way in clears. Home's START replays a Cardio run as { setup, autoStart };
+// that entry stayed behind, and the Fit "?"'s CARDIO look-inside then opened the
+// page with it and CardioMode started a run on its own. The browser half of this
+// (a real Home START, then the tour) is in scripts/smoke-web.mjs ("guide page tour").
+{
+  const fs = await import('node:fs');
+  const { guidePageEntry, hubGuideCloseScreen, GUIDE_PAGE_ENTRY } = await import('../components/training-mode/shared/guideFlow.js');
+  const app = fs.readFileSync(new URL('../components/training-mode/App.jsx', import.meta.url), 'utf8');
+  const action = (name) => (app.match(new RegExp(`\\b${name}:\\s*\\([^)]*\\)\\s*=>\\s*\\{([^\\n]*)\\}`)) || [])[1] || '';
+  // What each real way in clears, read from the action itself.
+  const real = {
+    cardio_mode: { fn: 'goCardioMode', sets: { cardioEntry: /setCardioEntry\(/, resumeData: /setResumeData\(null\)/ } },
+    cc_setup: { fn: 'goCombatCondSetup', sets: { ccPreset: /setCcPreset\(null\)/ } },
+    setup: { fn: 'goSetup', sets: { ghostLaunch: /setGhostLaunch\(null\)/ } },
+  };
+  for (const [screen, r] of Object.entries(real)) {
+    const body = action(r.fn);
+    check(`7 ${r.fn} still clears what the guide clears for ${screen}`, Object.values(r.sets).every((re) => re.test(body)), body.slice(0, 120));
+    check(`7 a guide entering ${screen} clears ${Object.keys(r.sets).join(' and ')}`, Object.keys(r.sets).every((k) => (guidePageEntry(screen).clear || []).includes(k)));
+  }
+  check('7 every page a guide opens is a page tour\'s screen', Object.keys(GUIDE_PAGE_ENTRY).every((sc) => Object.values(G.PAGE_TOURS).some((t) => t.screen === sc)));
+  check('7 the fight pages built for a discipline take the athlete\'s own', ['setup', 'combo_setup', 'just_train', 'practice'].every((sc) => guidePageEntry(sc).disc === true));
+
+  // The reviewer's case, as App's state: a Cardio run launched with autoStart by
+  // Home's START (and a ghost challenge and a Combat Conditioning preset left
+  // over), then the Fit hub's "?" tapped into every page. CardioMode starts a run
+  // on mount when entry.autoStart and entry.setup are both set (pendingStart).
+  for (const start of ['fit', 'fight']) {
+    const steps = G.hubGuide(start);
+    const state = { screen: `${start}_hub`, cardioEntry: { setup: { categoryId: 'running' }, autoStart: true }, resumeData: { setup: {} }, ccPreset: 'gas-tank', ghostLaunch: { id: 'g1' } };
+    const shown = {};
+    for (const i of walk(steps, true)) {
+      const sc = steps[i].screen;
+      if (sc && sc !== state.screen) { for (const k of guidePageEntry(sc).clear || []) state[k] = null; state.screen = sc; }
+      shown[state.screen] = { cardioAutoStarts: !!(state.cardioEntry?.autoStart && state.cardioEntry?.setup), resumeData: state.resumeData, ccPreset: state.ccPreset, ghostLaunch: state.ghostLaunch };
+    }
+    check(`7 ${start} "?": the CARDIO page opens with no stale autoStart entry and no resume data`, shown.cardio_mode && !shown.cardio_mode.cardioAutoStarts && shown.cardio_mode.resumeData == null, JSON.stringify(shown.cardio_mode));
+    check(`7 ${start} "?": COMBAT CONDITIONING opens with no preset, FIGHT FOCUS with no ghost challenge`, shown.cc_setup?.ccPreset == null && shown.setup?.ghostLaunch == null);
+  }
+
+  // The wiring in App.jsx: the guide uses the helper before it switches, the
+  // arrival effect leaves a paused session alone while a guide is up, and a hub
+  // "?" closes on the hub it was opened from.
+  const onStep = app.slice(app.indexOf('onStep={(i, cfg) =>'), app.indexOf('setScreen(cfg.screen);', app.indexOf('onStep={(i, cfg) =>')) + 30);
+  check('7 App: the guide clears the page\'s entry state before it switches screens', /guidePageEntry\(cfg\.screen\)/.test(onStep) && /setCardioEntry\(null\)/.test(onStep) && /setCcPreset\(null\)/.test(onStep) && /setGhostLaunch\(null\)/.test(onStep));
+  check('7 App: arriving on a screen does not retire a paused session while a guide is up', /useEffect\(\(\) => \{ if \(!pathTour\) dropPausedFor\(screen\); \}, \[screen, pathTour, dropPausedFor\]\)/.test(app));
+  check('7 App: a hub "?" remembers the hub it opened on and closes there', /setHubTour\(\{ key: `hub_\$\{start\}`, from: `\$\{start\}_hub`/.test(app) && /hubGuideCloseScreen\(hubTour\)/.test(app));
+  for (const start of ['fit', 'fight']) {
+    const steps = G.hubGuide(start, { fitConcept: true, fightConcept: true });
+    const tour = { key: `hub_${start}`, from: `${start}_hub`, steps };
+    check(`7 ${start} "?": closed at any step (GOT IT or the close button), it lands on the ${start} hub`, steps.every(() => hubGuideCloseScreen(tour) === `${start}_hub`) && hubGuideCloseScreen(null) === null);
+  }
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

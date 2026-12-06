@@ -217,5 +217,29 @@ check('1 the arcade ladder how-to has its steps', guides['arcade ladder how-to (
     !!why && why.body.includes(`${lo} to ${hi} hours apart`) && !/\bwait\b|\bmust\b|\bneed/i.test(why.body), why?.body);
 }
 
+// ── 7 · a step says "tap" only where a tap works ────────────────────────────
+// The guide's overlay catches every tap (ScreenGuide.jsx); only a step with
+// `tap` set answers one. In the tours that have such steps (the hub "?" guides,
+// the intro tour and the page tours), a step without `tap` that says "tap it"
+// teaches a gesture that does nothing: the app looks frozen (review, 2026-12-06).
+// "One-tap" (a kind of shortcut) is a word, not an instruction.
+{
+  const TAP = /(^|[^-\w])tap\b/i;
+  const wrong = [];
+  for (const [name, steps] of Object.entries(guides)) {
+    if (!/hub "\?"|full_intro|page tour/.test(name)) continue;
+    steps.forEach((s, i) => { if (!s.tap && TAP.test(`${s.title} ${s.body}`)) wrong.push(`${name}[${i}] "${s.title}"`); });
+  }
+  check('7 in the tours, only a step that takes a tap says "tap"', !wrong.length, [...new Set(wrong)].slice(0, 8).join('; '));
+  check('7 the check can fail', TAP.test('Tap the card to open it.') && TAP.test('Swipe, then tap one.') && !TAP.test('Three one-tap shortcuts.'));
+
+  // The ghost step names the buttons of the screen it shows: the classic reveal
+  // reads TAKE THE FIGHT and NOT NOW (data in GhostChallenge.jsx), not ACCEPT.
+  const ghostSrc = fs.readFileSync(path.join(ROOT, 'components', 'training-mode', 'GhostChallenge.jsx'), 'utf8');
+  const ghost = (G.SCREEN_GUIDES.home || []).find((s) => s.demo === 'ghost');
+  const labels = (ghost?.body || '').split('\n').slice(1).map((l) => l.split(':')[0].trim());
+  check('7 the classic ghost step names the reveal\'s own buttons', labels.length === 2 && labels.every((l) => new RegExp(`['">]${l}['"<]`).test(ghostSrc)), labels.join(', '));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

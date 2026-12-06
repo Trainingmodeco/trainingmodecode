@@ -353,6 +353,9 @@ const walkFightGuide = async (label) => {
   await page.locator('button[aria-label="How this screen works"]').click({ timeout: 4000 }); await S(700);
   let concept = 'not reached';
   const steps = await walkGuide(page, async (st) => {
+    // Every lit step, tabs and page steps too, has its ring: a page step whose
+    // anchor went missing would otherwise sit dim for 6 s and skip itself.
+    if (st.target && !(await guideRing())) throw new Error(`${label}: "${st.title}" (${st.target}) has no spotlight`);
     if (!FIGHT_BLOCKS.includes(st.target)) return;
     const m = await fightMetrics(); const ring = await guideRing();
     if (!ring) throw new Error(`${label}: "${st.title}" has no spotlight`);
@@ -372,6 +375,73 @@ await check('fight hub guide: every ring on the stack at 375x667 (scrolling) and
   // The owner preview (Coach's Tapes row plus the drop card), as the fit checks above.
   await fullFitHub();
   try { for (const [w, h] of [[375, 667], [360, 740]]) { await resizeTo(w, h); await walkFightGuide(`${w}x${h}`); } } finally { await resizeTo(390, 844); }
+}, /FIT MODE/);
+
+// A guide's page tour must enter a page the way its tile does (review,
+// 2026-12-06). Home's START replays a Cardio run with autoStart; after that
+// run, the Fit "?"'s CARDIO look-inside opened the page with the stale entry
+// and started a new run by itself. And a paused Cardio run lost its slot when
+// the tour only showed the page. The hub's "?" closes on the tab it opened on.
+const pausedScreens = () => page.evaluate(() => { try { const v = JSON.parse(localStorage.getItem('trainingModePausedSession') || '[]'); return (Array.isArray(v) ? v : [v]).map((x) => x?.screen); } catch { return []; } });
+const guideTo = async (target) => {
+  for (let i = 0; i < 30; i += 1) {
+    const st = await guideStep(); if (!st) throw new Error(`the guide closed before ${target}`);
+    if (st.target === target || (target.endsWith('-') && st.target.startsWith(target))) return st;
+    await btn(/^NEXT/).click({ timeout: 3000 }); await S(500);
+  }
+  throw new Error(`the guide never reached ${target}`);
+};
+const replayCardio = async () => {
+  await boot();
+  await page.evaluate(() => localStorage.setItem('tm_last_session_v1', JSON.stringify({ kind: 'cardio', at: Date.now() - 60000, disc: null, cfg: { setup: { categoryId: 'running' } } })));
+  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1800);
+  await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
+  await page.locator('[data-guide="home-continue"] button', { hasText: /START/ }).first().click({ timeout: 4000 });
+  // The run clock starts once the coach's intro has played (ELAPSED, END live).
+  for (let i = 0; i < 40; i += 1) { await S(800); if (/\nELAPSED\n/.test(await text())) { await S(1500); return; } }
+  throw new Error('Home\'s START did not start the Cardio run');
+};
+const lookInsideCardio = async () => {
+  await page.locator('[data-guide="nav-tabs"] button').nth(1).click({ timeout: 4000 }); await S(1500);
+  if (!(await page.locator('[data-guide="fit-cardio"]').count())) throw new Error('TRAIN did not open the Fit hub');
+  await page.locator('[data-guide="help-icon"]').click({ timeout: 4000 }); await S(700);
+  await guideTo('fit-cardio');
+  const r = await page.locator('[data-guide="fit-cardio"]').boundingBox();
+  await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await S(2500);
+};
+await check('guide page tour: CARDIO after a Home START replay opens the setup, not a new run', async () => {
+  await replayCardio();
+  await btn(/^END$/).click({ timeout: 4000 }); await S(1500);
+  await btn(/CONTINUE/).click({ timeout: 4000 }).catch(() => {}); await S(1200);
+  const lastAt = await page.evaluate(() => JSON.parse(localStorage.getItem('tm_last_session_v1') || '{}').at);
+  await lookInsideCardio();
+  if ((await guideStep())?.target !== 'cm-method') throw new Error(`the CARDIO look-inside is on "${(await guideStep())?.title}", not ACTIVITY on the setup`);
+  if (/GPS LIVE|LOCKING GPS|STARTING…/.test(await text()) || !(await page.locator('[data-guide="cm-method"]').count())) throw new Error('the guide opened the CARDIO page and a run started by itself');
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem('tm_last_session_v1') || '{}').at) !== lastAt) throw new Error('the guide\'s visit wrote a new "last session"');
+  // Closed on the page: back on the Fit hub it was opened from.
+  await page.locator('[aria-label="Close guide"]').click({ timeout: 3000 }); await S(800);
+  if (!(await page.locator('[data-guide="fit-cardio"]').count())) throw new Error('closing the guide on the CARDIO page did not return to the Fit hub');
+}, /FIT MODE/);
+await check('guide page tour: a paused Cardio run keeps its slot when the tour shows the CARDIO page', async () => {
+  await replayCardio();
+  // HOME mid-run pauses it (the RESUME slot).
+  await page.locator('[data-guide="nav-tabs"] button').first().click({ timeout: 4000 }); await S(1200);
+  if (!(await pausedScreens()).includes('cardio_mode')) throw new Error('HOME mid-run did not pause the Cardio run');
+  await lookInsideCardio();
+  for (let i = 0; i < 4 && (await guideStep())?.target?.startsWith('cm-'); i += 1) { await btn(/^NEXT/).click({ timeout: 3000 }); await S(600); }
+  await page.locator('[aria-label="Close guide"]').click({ timeout: 3000 }); await S(800);
+  if (!(await pausedScreens()).includes('cardio_mode')) throw new Error('the guide\'s visit to the CARDIO page dropped the paused Cardio run');
+}, /FIT MODE/);
+await check('hub guide: closing the Fit "?" on the Fight tab (or with GOT IT) goes back to the Fit hub', async () => {
+  await fit();
+  await page.locator('[data-guide="help-icon"]').click({ timeout: 4000 }); await S(700);
+  await guideTo('fh-disciplines-');
+  await page.locator('[aria-label="Close guide"]').click({ timeout: 3000 }); await S(900);
+  if (!(await page.locator('[data-guide="fit-cardio"]').count())) throw new Error('closing on a Fight tab step left the athlete on the Fight hub');
+  await page.locator('[data-guide="help-icon"]').click({ timeout: 4000 }); await S(700);
+  await walkGuide(page, null, 450);
+  await btn(/^GOT IT/).click({ timeout: 3000 }); await S(900);
+  if (!(await page.locator('[data-guide="fit-cardio"]').count())) throw new Error('GOT IT on the Fight hub\'s last step left the athlete on the Fight hub');
 }, /FIT MODE/);
 
 // A drop that ends while a hub is open (the last window closes at midnight on

@@ -27,7 +27,7 @@ const GAME_LINK_STEP = { target: 'pr-gamelink', title: '🎮 GAME LINK', body: '
 // The ghost challenge, shown for real (shared/guideDemos.js, GuideDemo.jsx):
 // the classic reveal, or with the `ghostStakes` switch on, the stakes modal
 // (withGhostStakes). One line for each answer.
-const GHOST_DEMO = { target: 'guide-demo', demo: 'ghost', title: '👻 GHOST CHALLENGE', body: 'A past session returns.\nTAKE THE FIGHT: race it for bonus XP.\nNOT NOW: it waits, bonus shrinks.' };
+const GHOST_DEMO = { target: 'guide-demo', demo: 'ghost', title: '👻 GHOST CHALLENGE', body: 'Your ghost returns.\nTAKE THE FIGHT: race for bonus XP.\nNOT NOW: it waits, bonus shrinks.' };
 export const GHOST_STAKES_BODY = 'A past session dares you.\nFIGHT: XP even if you lose.\nDECLINE: lose a little XP.';
 export const withGhostStakes = (steps) => steps.map((st) => (st.demo === 'ghost' ? { ...st, demo: 'ghost_stakes', body: GHOST_STAKES_BODY } : st));
 const QUICK_TOUR_BODY = 'Three one-tap shortcuts: Quick Mission, Just Train and Combat Conditioning.';
