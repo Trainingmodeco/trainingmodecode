@@ -130,6 +130,12 @@ jobs:
       - name: Ghost stakes tests
         run: npm run -s test:ghost
 
+      # The ghost challenge's sounds (switch ghostSounds): the approved table's files are all shipped and
+      # nothing else, each ghost sex gets its own voice, sound off / switch off / before a first tap are
+      # silent, the coach is never talked over, and the player's chain and schedule on a fake Web Audio.
+      - name: Ghost sound tests
+        run: npm run -s test:ghost-sounds
+
       - name: Combat Conditioning audit
         run: npm run -s audit:cc
 

@@ -59,6 +59,8 @@ import Comeback from './Comeback';
 import { maybeOfferChallenge, declineChallenge, settleChallenge, getActiveChallenge, hauntFromLocation, takeHaunt, unseenHaunt, markChallengeSeen, prefetchStranger, acceptChallenge, settleAbandoned } from './data/ghostChallenges';
 import { dueComeback, markComebackShown, remindComebackNextWeek } from './data/comeback';
 import { getLastBattle } from './data/ghostBattles';
+import { ghostSexFromProfile } from './data/ghostSounds';
+import { prefetchGhostSounds } from './data/ghostSoundPlayer';
 import { retentionOn } from './data/retentionFlags';
 import { cardRunDone, cardRowFields } from './data/fitCard';
 import { rememberCardRun } from './data/fitCardStore';
@@ -384,6 +386,7 @@ export default function App() {
       }
       const ch = takeHaunt(g);
       markChallengeSeen();
+      prefetchGhostSounds(ghostSexFromProfile(loadProfile()), ['appear']);
       if (safeStorage()?.getItem(ONBOARDING_KEY) === 'true') {
         setGhostView({ view: 'challenge', challenge: ch });
       } else {
@@ -393,6 +396,9 @@ export default function App() {
       }
     });
     prefetchStranger(loadProfile()?.discipline || 'Boxing');
+    // A live challenge pops up on this open: its sounds (switch ghostSounds)
+    // are fetched now, in the background.
+    if (getActiveChallenge()) prefetchGhostSounds(ghostSexFromProfile(loadProfile()), ['appear']);
   }, []);
   const afterParqRef = useRef(null);
   // Once per open, at boot (so an athlete restored straight into a session is checked too): does this
@@ -1649,7 +1655,7 @@ export default function App() {
           challenge={ghostView.challenge}
           ghost={ghostView.ghost}
           xpLine={ghostView.xpLine}
-          gender={(() => { const p = loadProfile() || {}; const pref = String(p.avatarPreference || '').toLowerCase(); return pref === 'female' || pref === 'male' ? pref : String(p.sex || '').toLowerCase() === 'female' ? 'female' : 'male'; })()}
+          gender={ghostSexFromProfile(loadProfile())}
           onAccept={() => {
             const ch = ghostView.challenge;
             acceptChallenge();

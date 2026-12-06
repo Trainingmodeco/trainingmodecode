@@ -4,6 +4,7 @@ import { X } from 'lucide-react';
 import SafeImage from './SafeImage';
 import { bonusFor, bonusLine, ghostHunter, hauntURL, stakesOn, stakesFor } from './data/ghostChallenges';
 import { createHauntCode, prettyHauntCode } from './data/ghostCloud';
+import { playGhostSound, prefetchGhostSounds } from './data/ghostSoundPlayer';
 
 // The Ghost Challenge screen (Simplify revamp, GhostChallenge.dc.html), full
 // screen over everything. Three views:
@@ -26,6 +27,11 @@ import { createHauntCode, prettyHauntCode } from './data/ghostCloud';
 // `forceStakes` picks the stakes modal or the classic reveal regardless of the
 // switch, and `stakesPreview` gives it example stakes in place of the
 // athlete's own.
+//
+// Sounds (switch `ghostSounds`, data/ghostSoundPlayer): 'appear' as the
+// challenge opens, 'accept' on the fight button, 'decline' on DECLINE, NOT
+// NOW / LATER or the close button. Never for the haunt view or the guides'
+// inline example. The ghost's sex is `gender`, the same as its art.
 
 const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 const dayLabel = (t) => { try { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return 'earlier'; } };
@@ -141,6 +147,16 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
   // One answer only: a second tap on either button does nothing.
   const [answered, setAnswered] = useState(false);
   const answer = (fn) => () => { if (answered) return; setAnswered(true); fn?.(); };
+  const sounds = !inline && !haunt;
+  // Once, as it opens.
+  useEffect(() => {
+    if (!sounds) return;
+    prefetchGhostSounds(gender);
+    playGhostSound('appear', gender);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  const fightIt = () => { if (sounds) playGhostSound('accept', gender); onAccept?.(); };
+  const declineIt = () => { if (sounds) playGhostSound('decline', gender); onDecline?.(); };
   const kicker = haunt ? `SESSION COMPLETE${xpLine ? ` · ${xpLine}` : ''}`
     : challenge.from === 'friend' ? 'YOU’VE BEEN HAUNTED'
       : `${challenge.kind === 'cardio' ? 'GHOST RUN' : 'GHOST CHALLENGE'} · ${bonusLine(challenge)}`;
@@ -170,7 +186,7 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
       <style dangerouslySetInnerHTML={{ __html: CSS }}/>
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, height: 44, flexShrink: 0 }}>
         <span style={{ font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.18em', color: accent }}>{kicker}</span>
-        {!stakesMode && <button type="button" className="gc-txt" aria-label="Close" onClick={haunt ? onClose : onDecline} style={{
+        {!stakesMode && <button type="button" className="gc-txt" aria-label="Close" onClick={haunt ? onClose : declineIt} style={{
           width: 40, height: 40, borderRadius: '50%', background: 'rgba(255,255,255,.06)', border: 0, color: '#CFC9E4', cursor: 'pointer',
           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
         }}><X size={16}/></button>}
@@ -263,14 +279,14 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
       )}
 
       <div style={{ flexGrow: 1 }}/>
-      <button type="button" className="gc-gold" onClick={haunt ? onClose : stakesMode ? answer(onAccept) : onAccept} style={{
+      <button type="button" className="gc-gold" onClick={haunt ? onClose : stakesMode ? answer(fightIt) : fightIt} style={{
         height: 56, flexShrink: 0, border: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
         clipPath: 'polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)',
         background: 'linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%)', color: '#1A1204',
         font: "700 16px 'Chakra Petch',sans-serif", letterSpacing: '0.18em', boxShadow: '0 0 28px rgba(242,190,69,.35)',
       }}>{haunt ? 'DONE' : stakesMode ? 'FIGHT THE GHOST' : d.cta}</button>
       {stakesMode && (
-        <button type="button" className="gc-txt" onClick={answer(onDecline)} style={{
+        <button type="button" className="gc-txt" onClick={answer(declineIt)} style={{
           height: 48, flexShrink: 0, borderRadius: 10, cursor: 'pointer', background: 'transparent',
           border: '1px solid rgba(255,255,255,.18)', color: '#CFC9E4',
           font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.16em',
@@ -278,7 +294,7 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
       )}
       {!haunt && !stakesMode && <div style={{ textAlign: 'center', fontSize: 12, color: '#7F789C', marginBottom: -6, flexShrink: 0 }}>It won&rsquo;t leave until you beat it.</div>}
       {!haunt && !stakesMode && (
-        <button type="button" className="gc-txt" onClick={onDecline} style={{
+        <button type="button" className="gc-txt" onClick={declineIt} style={{
           height: 40, flexShrink: 0, background: 'none', border: 0, cursor: 'pointer', color: '#A9A3C4',
           font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.16em',
         }}>{challenge.from === 'friend' ? 'LATER' : 'NOT NOW'}</button>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import SafeImage from '../SafeImage';
 import ShareCardSheet from '../ShareCardSheet';
 import { loadProfile } from '../data/userProfile';
@@ -7,6 +7,7 @@ import { loadStats, getLevel, getStreak } from '../data/userStats';
 import { getCurrentTier, tierImage } from '../data/tiers';
 import { retentionOn } from '../data/retentionFlags';
 import { weekStreakCount } from '../data/weekStreakStore';
+import { playGhostSound } from '../data/ghostSoundPlayer';
 
 // Item 11c/11d — the ghost battle result, and its share card.
 //
@@ -48,6 +49,15 @@ export default function GhostResultScreen({ battle, challenge, onRematch, onDone
   const [weeksOn] = useState(() => retentionOn('weeks'));
 
   const b = battle || getLastBattle();
+  // A ghost beaten: its 'defeat' sound (switch ghostSounds), once, with the
+  // same sex as the art on this screen.
+  const won = b?.result?.outcome === 'victory';
+  useEffect(() => {
+    if (!won) return;
+    const p = loadProfile() || {};
+    playGhostSound('defeat', String(p.sex || 'male').toLowerCase() === 'female' ? 'female' : 'male');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   if (!b?.result) return null;
 
   const { result, headline, ghost, you } = b;

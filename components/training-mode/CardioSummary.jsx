@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { C } from './Styles';
 import { CircleCheck as CheckCircle } from 'lucide-react';
 import { ARCADE, ArcadeHudPanel, ArcadeSectionLabel, ArcadePrimaryButton, ArcadeSecondaryButton, ArcadeStatusChip } from './ArcadeUI';
@@ -7,6 +7,9 @@ import { addRunBonus } from './data/userStats';
 import { logRun } from './data/runLog';
 import { surfaceOf } from './data/runGhosts';
 import { settleChallenge } from './data/ghostChallenges';
+import { loadProfile } from './data/userProfile';
+import { ghostSexFromProfile } from './data/ghostSounds';
+import { playGhostSound } from './data/ghostSoundPlayer';
 import RouteMap from './shared/RouteMap';
 import RunSplits from './shared/RunSplits';
 import SharePromptModal from './SharePromptModal';
@@ -76,6 +79,12 @@ export default function CardioSummary({
   const [xpEarned, setXpEarned] = useState(0);
   // What a ghost challenge paid on this run (ghost stakes switch), or null.
   const [ghostStake, setGhostStake] = useState(null);
+  // A ghost run won: the ghost's 'defeat' sound (switch ghostSounds), once as
+  // the summary opens, in the ghost challenge's sex.
+  useEffect(() => {
+    if (runResult?.ghost?.outcome === 'victory') playGhostSound('defeat', ghostSexFromProfile(loadProfile()));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function buildTimeSeconds() {
     const m = parseInt(minutes, 10);
