@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import SafeImage from './SafeImage';
@@ -155,8 +155,11 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
     playGhostSound('appear', gender);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const fightIt = () => { if (sounds) playGhostSound('accept', gender); onAccept?.(); };
-  const declineIt = () => { if (sounds) playGhostSound('decline', gender); onDecline?.(); };
+  // The answer sound plays once, even if the classic buttons are tapped twice.
+  const answerSound = useRef(false);
+  const sayAnswer = (event) => { if (!sounds || answerSound.current) return; answerSound.current = true; playGhostSound(event, gender); };
+  const fightIt = () => { sayAnswer('accept'); onAccept?.(); };
+  const declineIt = () => { sayAnswer('decline'); onDecline?.(); };
   const kicker = haunt ? `SESSION COMPLETE${xpLine ? ` · ${xpLine}` : ''}`
     : challenge.from === 'friend' ? 'YOU’VE BEEN HAUNTED'
       : `${challenge.kind === 'cardio' ? 'GHOST RUN' : 'GHOST CHALLENGE'} · ${bonusLine(challenge)}`;
