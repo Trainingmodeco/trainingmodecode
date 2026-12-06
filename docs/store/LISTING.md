@@ -54,9 +54,9 @@ Training Mode gives general fitness ideas and is not medical advice. Talk to a d
   Tracking: none. No ads, nothing sold or shared for advertising.
 - **Google "Data safety":** same list. Encrypted in transit (HTTPS): yes. Users can request deletion: yes, in the app (Profile > DELETE ACCOUNT)
   and by email. **Account deletion URL to give Google:** `https://apptrainingmode.com/support.html#delete`.
-  What a delete removes (2026-12-06): the account and every server table for it at once, and on the device it is done from, the training
-  data saved there too (the app restarts as a fresh install). Another device keeps its copy until its app data is cleared. Data is not
-  kept after deletion.
+  What a delete removes (2026-12-06): the account and every row our servers keep for it, at once, and on the device it is done from, the
+  training data saved there too (the app starts fresh). Our servers keep nothing of it afterwards. Stripe may keep payment records that
+  the law requires it to keep. Another device where you were signed in keeps its own copy until its app data is cleared.
 - **URLs the stores ask for:** privacy `https://apptrainingmode.com/privacy.html`, terms `https://apptrainingmode.com/terms.html`,
   support `https://apptrainingmode.com/support.html`, marketing `https://trainingmode.co`.
 

@@ -44,7 +44,7 @@ export default function DeleteAccountSheet({ onClose, onDeleted, onFinished }) {
       <BottomSheet title="Account deleted" accent={C.gold} onClose={onFinished}
         footer={<button onClick={onFinished} style={{ ...btn('rgba(253,224,71,0.1)', C.gold, 'rgba(253,224,71,0.5)'), width: '100%' }}>DONE</button>}>
         <p style={body}>Your account and the data we kept for it are deleted. Your training history is erased from this phone too.</p>
-        <p style={{ ...body, color: C.muted }}>The app starts fresh, like a new install.</p>
+        <p style={{ ...body, color: C.muted }}>The app starts fresh.</p>
       </BottomSheet>
     );
   }

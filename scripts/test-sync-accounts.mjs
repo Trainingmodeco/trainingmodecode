@@ -59,6 +59,7 @@ let net = 'ok';              // ok | down | slow
 globalThis.fetch = async (url, init = {}) => {
   if (net === 'down') throw new Error('network down');
   if (net === 'slow') await new Promise((r) => setTimeout(r, 2000));
+  if (net === 'slowfail') { await new Promise((r) => setTimeout(r, 600)); throw new Error('network dropped'); }   // in flight, then fails
   const u = String(url);
   if (!u.includes('/rest/v1/progress_snapshots')) return { ok: false, status: 404, json: async () => ({}) };
   const auth = (init.headers && init.headers.Authorization) || '';
@@ -618,6 +619,50 @@ const flying2 = S.syncNow({ reason: 'test' });
 await flying2;
 check('a sync that starts after it (still signed in) does nothing either', sessions() === 0 && meta().ownerId === undefined);
 net = 'ok';
+
+section('a sync that FAILS across the delete does not reload under the sheet');
+reset(); await wait(500);
+user = A; train(3, 'a'); await sync();
+train(1, 'a'); reloads = 0;
+net = 'slowfail';
+const failing = S.syncNow({ reason: 'test' });
+await wait(50);                              // waiting on the network
+S.resetLocalProgressAfterDelete(A);
+await failing;
+await wait(600);
+check('no reload while still signed in to the deleted account', reloads === 0 && meta().pendingReload === 'deleted', `reloads=${reloads} pending=${meta().pendingReload}`);
+net = 'ok'; user = null; S.reloadAfterAccountReset(); await wait(500);
+check('DONE still reloads once', reloads === 1 && !meta().pendingReload);
+
+section('delete also erases the last-activity caches; sign-out keeps them');
+reset();
+user = A; train(2, 'a'); await sync();
+for (const k of S.WIPE_ON_DELETE_KEYS) localStorage.setItem(k, '{"x":1}');
+localStorage.setItem('tm_plan_day_2026-12-01', '{"p":1}'); localStorage.setItem('tm_plan_day_2026-12-02', '{"p":2}');
+localStorage.setItem('tm_device_only_probe', 'kept');
+await signOut();
+check('plain sign-out keeps every one of them', S.WIPE_ON_DELETE_KEYS.every((k) => localStorage.getItem(k) !== null) && localStorage.getItem('tm_plan_day_2026-12-01') !== null);
+user = A; await sync();
+S.resetLocalProgressAfterDelete(A);
+check('delete erases every one of them', S.WIPE_ON_DELETE_KEYS.every((k) => localStorage.getItem(k) === null));
+check('and the plan days', localStorage.getItem('tm_plan_day_2026-12-01') === null && localStorage.getItem('tm_plan_day_2026-12-02') === null);
+check('a key the sync does not own still stays', localStorage.getItem('tm_device_only_probe') === 'kept');
+{ // a renamed key must not rot in the list: each wiped key is still named in the app's code
+  const { execFileSync } = await import('node:child_process');
+  const missing = S.WIPE_ON_DELETE_KEYS.filter((k) => { try { execFileSync('grep', ['-rqF', `'${k}'`, 'components/training-mode', '--include=*.js', '--include=*.jsx'], { cwd: new URL('..', import.meta.url).pathname }); return false; } catch { return true; } });
+  check('every key in the delete list is still used by the app', missing.length === 0, missing.join(', '));
+}
+
+section('delete when another account\'s copy is live and storage is full: that copy is kept');
+reset();
+const full = makePhone(); onPhone(full);
+user = B; train(8, 'b'); await sync();       // B's progress is live on the phone and tagged to B
+const usedFull = [...full.ls.map].reduce((n, [k, v]) => n + k.length + v.length, 0);
+full.ls.quota = usedFull + 150;              // no room for a stash
+S.resetLocalProgressAfterDelete(A);          // a different account was deleted
+check('B\'s only copy is not erased', sessions() === 8 && meta().ownerId === B);
+check('the deleted account is still marked gone', meta().deletedOwner === A);
+full.ls.quota = Infinity;
 
 section('plain sign-out erases nothing (unchanged)');
 reset();

@@ -94,6 +94,19 @@ export const ACCOUNT_LOCAL_KEYS = [
   'trainingModePausedSession',                                  // a paused workout to RESUME
 ];
 
+// Per-athlete keys that stay on the phone and are neither synced nor stashed: caches of what the
+// athlete did last (the last builder workout, saved Just Train presets, the last ghost battle, the
+// Strike Lab log, an unsent score-board post, an unfinished GPS run, recent picks, plan days, the
+// integrity log). A plain sign-out or an account switch leaves them alone, but DELETE ACCOUNT erases
+// them, so the next athlete on this phone sees nothing of the old one. A new per-athlete key must be
+// listed here, in SYNC_KEYS or in ACCOUNT_LOCAL_KEYS (scripts/test-sync-accounts.mjs checks the code).
+export const WIPE_ON_DELETE_KEYS = [
+  'tm_last_builder_workout', 'tm_just_train_presets', 'tm_just_train_last',
+  'tm_ghost_last_recorded', 'tm_ghost_last_battle', 'tm_strike_lab_log_v1',
+  'tm_score_board_queue_v1', 'tm_live_run', 'tm_ff_recent', 'tm_cc_recent', 'tm_integrity_log',
+];
+export const WIPE_ON_DELETE_PREFIXES = ['tm_plan_day_'];
+
 const isBrowser = typeof window !== 'undefined' && typeof localStorage !== 'undefined';
 
 // Auth calls go through here so the tests can stand in for Supabase auth.
@@ -327,11 +340,14 @@ export function restoreStash(owner) {
  * DONE, which a killed app never reaches). The phone becomes a clean first run:
  * every synced key, every account-local key, the restore backup and the deleted
  * account's own stash are erased, and the sync clocks and owner are forgotten.
+ * The athlete's last-activity caches (WIPE_ON_DELETE_KEYS and prefixes) go too.
  * Kept: device-only keys (permissions, the device id), the stashes of OTHER
  * accounts (they come back when those accounts sign in here) and a 'guest'
  * stash from before (untagged progress nobody has claimed; it is not this
  * account's). If the phone holds another account's progress (a sign-in whose
- * first sync has not run), that copy is stashed under its owner first.
+ * first sync has not run), that copy is stashed under its owner first; if the
+ * stash cannot be written (storage full) that other account's only copy is kept
+ * and nothing else is erased.
  * meta.deletedOwner stops a sync that is running or starts before sign-out
  * from tagging the phone to the deleted account, uploading, or writing back.
  * A reload to the clean first run is owed (reloadAfterAccountReset).
@@ -340,9 +356,24 @@ export function resetLocalProgressAfterDelete(userId) {
   if (!isBrowser) return;
   const meta = readMeta();
   if (meta.ownerId && userId && meta.ownerId !== userId) {
-    writeStash(meta.ownerId, collectSnapshot(), clockOf(meta, Date.now()), collectLocal());
+    const copy = collectSnapshot(); const local = collectLocal();
+    const stashed = writeStash(meta.ownerId, copy, clockOf(meta, Date.now()), local);
+    if (!stashed && (hasRealProgress(copy) || Object.keys(local).length)) {
+      // Storage is full and the phone's live copy is another account's: never erase its only copy.
+      if (userId) dropStash(userId);
+      writeMeta({ deletedOwner: userId, pendingReload: 'deleted' });
+      announceSwap();
+      return;
+    }
   }
   replaceSnapshot(null, null);
+  for (const k of WIPE_ON_DELETE_KEYS) { try { localStorage.removeItem(k); } catch { /* noop */ } }
+  try {
+    for (let i = localStorage.length - 1; i >= 0; i--) {
+      const k = localStorage.key(i);
+      if (k && WIPE_ON_DELETE_PREFIXES.some((p) => k.startsWith(p))) localStorage.removeItem(k);
+    }
+  } catch { /* noop */ }
   try { localStorage.removeItem(BACKUP_KEY); } catch { /* noop */ }
   try { sessionStorage.removeItem(RESTORE_FLAG); } catch { /* noop */ }
   if (userId) dropStash(userId);
@@ -436,8 +467,13 @@ function reloadOnce(flagKey, flagValue, reason) {
 // page is going away; the next sync or return to the app does it. The marker is
 // cleared first, so a reload can never loop; if it cannot be cleared, no reload.
 function reloadIfOwed(reason) {
-  if (!isBrowser || !readMeta().pendingReload) return;
+  if (!isBrowser) return;
+  const owed = readMeta().pendingReload;
+  if (!owed) return;
   if (reason === 'unload' || reason === 'signout') return;
+  // After DELETE ACCOUNT the reload belongs to DONE (reloadAfterAccountReset), after sign-out: a sync that
+  // ends (or fails) while the "Account deleted" sheet is still up must not reload under it.
+  if (owed === 'deleted' && reason !== 'reset') return;
   writeMeta({ pendingReload: undefined });
   if (readMeta().pendingReload) return;
   try {

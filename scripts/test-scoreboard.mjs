@@ -328,7 +328,7 @@ signIn(false);
 check('signed out, the phone shows no one on the board', (await C.boardStateNow()).optIn === null);
 signIn(true);
 const acSrc = fs.readFileSync(path.join(root, 'components/training-mode/AccountCard.jsx'), 'utf8');
-check('AccountCard clears them on SIGN OUT and on a sign-out from elsewhere', /clearEntitlementCache\(\); clearBoardCopies\(\); signOut\(\);/.test(acSrc) && /if \(!u && event === 'SIGNED_OUT'\) clearBoardCopies\(\);/.test(acSrc));
+check('AccountCard clears them on SIGN OUT and on a sign-out from elsewhere', /clearEntitlementCache\(\); clearBoardCopies\(\);[^\n]*signOut\(\)/.test(acSrc) && /if \(!u && event === 'SIGNED_OUT'\) clearBoardCopies\(\);/.test(acSrc));
 
 // ── JOIN, then the post does not go through: the athlete still hears back ───
 async function joinThen(submitReply, boardReply = reply) {
