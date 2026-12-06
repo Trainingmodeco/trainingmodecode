@@ -4,7 +4,7 @@ import { C } from './Styles';
 import { getCurrentUser, onAuthChange, signInWithGoogle, signOut, userProfile } from './data/authClient';
 import { refreshEntitlement, clearEntitlementCache } from './data/entitlements';
 import { clearBoardCopies } from './data/scoreBoardCloud';
-import { onSyncState, syncNow, syncBeforeSignOut, forgetAccountOwner } from './data/cloudSync';
+import { onSyncState, syncNow, syncBeforeSignOut, resetLocalProgressAfterDelete, reloadAfterAccountReset } from './data/cloudSync';
 import DeleteAccountSheet from './DeleteAccountSheet';
 
 // Account card for the Profile screen. Signed out → "Continue with Google";
@@ -81,7 +81,8 @@ export default function AccountCard() {
 
   // SIGN OUT: one last backup to this account first (a few seconds at most),
   // so its cloud copy is current before another account can sign in here.
-  // The progress stays on the phone, tagged to this account.
+  // The progress stays on the phone, tagged to this account (nothing is wiped:
+  // only DELETE ACCOUNT erases it).
   const handleSignOut = async () => {
     if (leaving) return;
     setLeaving(true);
@@ -134,11 +135,12 @@ export default function AccountCard() {
       {deleting && (
         <DeleteAccountSheet
           onClose={() => setDeleting(false)}
-          // The account is gone: untag the phone at once (not on DONE, which a
-          // killed app never reaches). Its training stays as guest progress
-          // (no owner), so the next sign-in adopts it.
-          onDeleted={() => forgetAccountOwner(p.id)}
-          onFinished={() => { setDeleting(false); clearEntitlementCache(); clearBoardCopies(); signOut(); }}
+          // The account is gone: erase its progress from this phone at once
+          // (not on DONE, which a killed app never reaches). Other accounts'
+          // stashes on the phone stay for their own sign-in.
+          onDeleted={() => { resetLocalProgressAfterDelete(p.id); clearEntitlementCache(); clearBoardCopies(); }}
+          // Sign out, then reload so every screen starts the clean first run.
+          onFinished={() => { setDeleting(false); clearEntitlementCache(); clearBoardCopies(); Promise.resolve(signOut()).catch(() => {}).finally(reloadAfterAccountReset); }}
         />
       )}
       </>

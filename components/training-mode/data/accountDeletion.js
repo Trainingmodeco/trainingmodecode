@@ -1,9 +1,10 @@
 // Delete my account: the app's side of netlify/functions/delete-account.js.
 //
 // The server checks who is asking from the access token, so the app sends nothing but the token. It never
-// holds a key that could delete anyone else. After a success the caller signs the athlete out and clears the
-// phone's copies of the account (Pro cache, score board copies). Training history saved on the phone is
-// not part of the account and stays until the athlete clears it.
+// holds a key that could delete anyone else. After a success the caller erases the account's progress from
+// this phone too (cloudSync.resetLocalProgressAfterDelete: training history, runs, settings, the restore
+// backup and the account's own stash; other accounts' stashes stay), clears the Pro cache and score board
+// copies, and on DONE signs out and reloads to a clean first run. Deleting is how an athlete resets everything.
 
 import { getAccessToken } from './authClient';
 

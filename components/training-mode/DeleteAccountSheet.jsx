@@ -11,8 +11,9 @@ import { openExternalUrl } from './data/links';
 //
 //   onClose     the athlete backed out (nothing was deleted)
 //   onDeleted   the server has deleted the account (called at once, before the
-//               "Account deleted" sheet, so a killed app still untags the phone)
-//   onFinished  the athlete closed that sheet: the caller signs out and clears the phone's copies
+//               "Account deleted" sheet, so a killed app still leaves nothing):
+//               the caller erases the account's progress from this phone
+//   onFinished  the athlete closed that sheet: the caller signs out and reloads to a clean first run
 const RED = '#ef4444';
 
 const body = { font: "500 13px/1.45 'Rajdhani',sans-serif", color: C.text, margin: 0 };
@@ -42,7 +43,8 @@ export default function DeleteAccountSheet({ onClose, onDeleted, onFinished }) {
     return (
       <BottomSheet title="Account deleted" accent={C.gold} onClose={onFinished}
         footer={<button onClick={onFinished} style={{ ...btn('rgba(253,224,71,0.1)', C.gold, 'rgba(253,224,71,0.5)'), width: '100%' }}>DONE</button>}>
-        <p style={body}>Your account and the data we kept for it are deleted. Your training history saved on this phone stays here until you clear it.</p>
+        <p style={body}>Your account and the data we kept for it are deleted. Your training history is erased from this phone too.</p>
+        <p style={{ ...body, color: C.muted }}>The app starts fresh, like a new install.</p>
       </BottomSheet>
     );
   }
@@ -62,7 +64,7 @@ export default function DeleteAccountSheet({ onClose, onDeleted, onFinished }) {
       )}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
         <p style={body}>This permanently deletes your Training Mode account and everything we keep for it: your cloud backup, your Pro record, the ghosts you shared and your world score board entries. It cannot be undone.</p>
-        <p style={{ ...body, color: C.muted }}>Your training history saved on this phone stays here until you clear it.</p>
+        <p style={{ ...body, color: C.muted }}>Your training history on this phone is erased too: XP, sessions, runs and settings. The app starts fresh.</p>
         {founder && <p style={{ ...body, color: C.gold }}>You are a Founder member. Your lifetime access ends with the account.</p>}
         {error && (
           <div role="alert" style={{ ...body, color: '#fecaca', background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.4)', borderRadius: 10, padding: '9px 11px' }}>

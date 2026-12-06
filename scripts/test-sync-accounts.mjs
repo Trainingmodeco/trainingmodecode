@@ -282,18 +282,21 @@ check('an untagged signed-in install is tagged to the current user', meta().owne
 check('and nothing moves: the same progress, no stash', localStorage.getItem('tm_user_stats') === before && S.listStashes().length === 0);
 check('and its progress is uploaded to that user', cloudSessions(A) === 2);
 
-section('delete account');
+section('delete account erases this phone\'s copy too (2026-12-06)');
 reset();
 user = A; train(6, 'a'); await sync();
-S.forgetAccountOwner(A);
-check('the phone\'s training stays', sessions() === 6);
-check('it is no longer tagged to the deleted account', meta().ownerId === undefined);
+S.resetLocalProgressAfterDelete(A);
+check('the phone\'s training is erased', sessions() === 0 && localStorage.getItem('tm_user_stats') === null);
+check('it is no longer tagged to the deleted account', meta().ownerId === undefined && meta().deletedOwner === A);
+const uploadsBeforeLate = posts.length;
 await sync();                 // a sync that starts before sign-out lands
 check('a late sync does not tag it to the deleted account again', meta().ownerId === undefined);
+check('nor upload, nor bring anything back', posts.length === uploadsBeforeLate && sessions() === 0);
 user = null;
 user = C;
+cloud.delete(A);
 await sync();
-check('the next sign-in adopts it as guest progress', meta().ownerId === C && sessions() === 6 && cloudSessions(C) === 6);
+check('the next sign-in starts clean: nothing of the deleted account is adopted', meta().ownerId === C && sessions() === 0 && cloudSessions(C) <= 0);
 
 section('network trouble');
 reset();
@@ -439,15 +442,53 @@ section('delete account, then an account with history signs back in');
 reset();
 user = A; onboard('Owner'); train(82, 'a'); await sync(); await signOut();
 user = B; await sync(); train(1, 'b'); await sync();
-S.forgetAccountOwner(B); cloud.delete(B);            // B deletes the account
+const aUploads = uploadsOf(A).length;
+S.resetLocalProgressAfterDelete(B); cloud.delete(B);   // B deletes the account
 user = null; tick();
+check('A\'s stash survives the delete', S.readStash(A) && JSON.parse(S.readStash(A).snap.tm_user_stats).sessions.length === 82);
+check('B\'s own stash and copy are gone', !S.readStash(B) && sessions() === 0);
 user = A; await sync();
 check('A gets its own 82 sessions back, not the deleted account\'s 1', sessions() === 82, `sessions=${sessions()}`);
-check('A\'s cloud row is untouched (82)', cloudSessions(A) === 82, `cloud=${cloudSessions(A)}`);
+check('A\'s cloud row is untouched (82) and nothing is pushed over it', cloudSessions(A) === 82 && uploadsOf(A).length === aUploads, `cloud=${cloudSessions(A)} uploads=${uploadsOf(A).length - aUploads}`);
 check('nothing of B was uploaded to A', uploadsOf(A).every((p) => !String(p.data.tm_user_stats || '').includes('"b0"')));
-check('the deleted account\'s training is kept as the guest stash', S.readStash('guest') && JSON.parse(S.readStash('guest').snap.tm_user_stats).sessions.length === 1);
+check('no guest stash is made from the clean phone', !S.readStash('guest'));
+check('A is onboarded already (its flags came back)', localStorage.getItem('trainingModeOnboardingComplete') === 'true');
 train(1, 'a'); await sync();
 check('and A carries on from 82', cloudSessions(A) === 83);
+
+section('delete account: a clean phone that wrote a few defaults, then A signs back in');
+reset();
+user = A; train(5, 'a'); await sync(); await signOut();
+user = D; await sync(); train(1, 'd'); await sync();
+S.resetLocalProgressAfterDelete(D); cloud.delete(D);
+user = null; tick();
+localStorage.setItem('tm_audio_settings', JSON.stringify({ volume: 1 }));   // the clean first run writes a default
+const aUp2 = uploadsOf(A).length;
+user = A; await sync();
+check('A\'s own 5 come back', sessions() === 5 && cloudSessions(A) === 5 && uploadsOf(A).length === aUp2);
+check('the defaults alone make no guest stash', !S.readStash('guest'));
+
+section('delete account: A has no stash here, only its cloud row');
+reset();
+user = A; train(7, 'a'); await sync(); await signOut();
+onPhone(makePhone());
+user = E; train(2, 'e'); await sync();
+S.resetLocalProgressAfterDelete(E); cloud.delete(E);
+user = null; tick();
+const aUp3 = uploadsOf(A).length;
+user = A; await sync();
+check('the clean phone adopts A\'s row, never pushes over it', sessions() === 7 && cloudSessions(A) === 7 && uploadsOf(A).length === aUp3);
+check('no empty stash is kept for A', !S.readStash(A) && !S.readStash('guest'));
+
+section('delete account keeps a guest stash from before');
+reset();
+train(3, 'g'); user = A;                         // trained signed out, then A signs in
+S.writeStash(A, { tm_user_stats: JSON.stringify({ xp: 400, sessions: [{ id: 'a0' }, { id: 'a1' }, { id: 'a2' }, { id: 'a3' }] }) }, clock - 1000);
+await sync();                                    // the guest 3 go to the guest stash, A's 4 come back
+check('setup: a guest stash with 3 sessions', JSON.parse(S.readStash('guest').snap.tm_user_stats).sessions.length === 3);
+S.resetLocalProgressAfterDelete(A);
+check('the guest stash survives the delete', JSON.parse(S.readStash('guest').snap.tm_user_stats).sessions.length === 3);
+check('the deleted account\'s stash does not', !S.readStash(A));
 
 section('a fresh phone with one guest session, then an account with history');
 reset();
@@ -530,19 +571,79 @@ check('back on A: all of them come back', Object.entries(localKeys).every(([k, v
 check('back on A: concept progress comes back', String(localStorage.getItem('tm_concepts_v1')).includes('started'));
 check('B\'s run stays in B\'s stash', String(S.readStash(B).local?.tm_run_log_v1 || '').includes('run-b'));
 
-section('delete account untags the phone when the server says so, not on DONE');
+section('delete account erases the phone when the server says so, not on DONE');
 const fs = await import('node:fs');
 const sheet = fs.readFileSync(new URL('../components/training-mode/DeleteAccountSheet.jsx', import.meta.url), 'utf8');
 const card = fs.readFileSync(new URL('../components/training-mode/AccountCard.jsx', import.meta.url), 'utf8');
 const okAt = sheet.indexOf('if (r.ok)');
 check('the sheet calls onDeleted as soon as the delete succeeds, before the done sheet', okAt > 0 && sheet.indexOf('onDeleted', okAt) > okAt && sheet.indexOf('onDeleted', okAt) < sheet.indexOf('setDone(true)', okAt));
-check('the card untags in onDeleted, not in onFinished', /onDeleted=\{\(\) => forgetAccountOwner\(p\.id\)\}/.test(card) && !/onFinished=\{[^\n]*forgetAccountOwner/.test(card));
+check('the card erases in onDeleted, not in onFinished', /onDeleted=\{\(\) => \{ resetLocalProgressAfterDelete\(p\.id\)/.test(card) && !/onFinished=\{[^\n]*resetLocalProgressAfterDelete/.test(card));
+check('DONE signs out, then reloads to the clean first run', /onFinished=\{[^\n]*signOut\(\)[^\n]*reloadAfterAccountReset/.test(card));
+check('plain sign-out erases nothing', !/handleSignOut[\s\S]{0,400}resetLocalProgressAfterDelete/.test(card));
+check('the confirm text says this phone is erased too', /training history on this phone is erased too/.test(sheet));
+check('the done text says the phone is reset', /erased from this phone too/.test(sheet) && /starts fresh/.test(sheet));
+check('no "stays here until you clear it" left', !/until you clear it/.test(sheet));
 reset();
 user = A; train(6, 'a'); await sync();
-S.forgetAccountOwner(A);          // the server said ok; the app is then killed before DONE
-user = C;                         // the same person, a new user id
+for (const [k, v] of Object.entries({ tm_run_log_v1: '[{"id":"r"}]', trainingModePausedSession: '{"xp":1}', tm_current_program: 'ppl' })) localStorage.setItem(k, v);
+localStorage.setItem('tm_sync_backup', JSON.stringify({ at: clock, snap: { tm_user_stats: '{"xp":9}' } }));
+localStorage.setItem('tm_device_only_probe', 'kept');     // a key the sync does not own
+const dev = meta().deviceId;
+S.resetLocalProgressAfterDelete(A);          // the server said ok; the app is then killed before DONE
+check('every synced key is erased', S.SYNC_KEYS.every((k) => localStorage.getItem(k) === null));
+check('every account-local key is erased', S.ACCOUNT_LOCAL_KEYS.every((k) => localStorage.getItem(k) === null));
+check('the restore backup is erased (nothing to restore from)', localStorage.getItem('tm_sync_backup') === null && S.restoreLocalBackup() === false);
+check('keys the sync does not own, and the device id, stay', localStorage.getItem('tm_device_only_probe') === 'kept' && (!dev || meta().deviceId === dev));
+check('the clocks and the owner are forgotten', meta().ownerId === undefined && !meta().lastPushedHash && meta().changedAt === 0 && !meta().needsPull);
+user = C;                                    // the same person, a new user id
 await sync();
-check('the next sign-in still adopts the history', sessions() === 6 && meta().ownerId === C && cloudSessions(C) === 6);
+check('the next sign-in starts clean and uploads none of it', sessions() === 0 && meta().ownerId === C && cloudSessions(C) <= 0);
+
+section('a sync running across the delete cannot undo it');
+reset();
+user = A; train(4, 'a'); await sync();
+train(1, 'a');                               // a change the next sync would push
+net = 'slow';
+const flying = S.syncNow({ reason: 'test' });
+await wait(50);                              // it is waiting on the network now
+const upAt = posts.length;
+S.resetLocalProgressAfterDelete(A);
+await flying;
+check('no upload after the delete', posts.length === upAt);
+check('nothing written back, not re-tagged', sessions() === 0 && meta().ownerId === undefined && meta().deletedOwner === A);
+net = 'ok';
+cloud.set(A, { data: { tm_user_stats: JSON.stringify({ xp: 900, sessions: Array.from({ length: 9 }, (_, i) => ({ id: `a${i}` })) }) }, client_changed_at: new Date(clock + 86_400_000).toISOString() });
+net = 'slow';
+const flying2 = S.syncNow({ reason: 'test' });
+await flying2;
+check('a sync that starts after it (still signed in) does nothing either', sessions() === 0 && meta().ownerId === undefined);
+net = 'ok';
+
+section('plain sign-out erases nothing (unchanged)');
+reset();
+user = A; train(3, 'a');
+localStorage.setItem('tm_run_log_v1', '[{"id":"r"}]');
+await sync();
+await signOut();
+check('the progress stays on the phone, tagged to A', sessions() === 3 && meta().ownerId === A && localStorage.getItem('tm_run_log_v1') === '[{"id":"r"}]');
+check('no deleted marker, no reload owed', meta().deletedOwner === undefined && !meta().pendingReload);
+user = A; await sync();
+check('A signs back in to the same progress', sessions() === 3 && cloudSessions(A) === 3);
+
+section('after DONE the app reloads to the clean first run, once');
+reset(); await wait(500);
+user = A; train(2, 'a'); await sync();
+reloads = 0; events.length = 0;
+S.resetLocalProgressAfterDelete(A);
+check('the erase announces itself, so caches drop the old copy', events.includes('storage') && U.loadStats().sessions.length === 0);
+check('a reload is owed', meta().pendingReload === 'deleted');
+user = null;
+S.reloadAfterAccountReset();
+await wait(500);
+check('one reload after sign-out', reloads === 1 && !meta().pendingReload);
+S.reloadAfterAccountReset();
+await wait(500);
+check('never a second', reloads === 1);
 
 section('caches drop the old account at the swap, and a skipped reload is still owed');
 reset();

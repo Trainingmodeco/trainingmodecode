@@ -135,5 +135,14 @@ check('a function that is not deployed (an HTML 404) reads as http_404', !r.ok &
 r = await deleteMyAccount({ getToken: async () => { throw new Error('boom'); }, fetchImpl: answer(200, { ok: true }) });
 check('a token lookup that throws is treated as signed out', !r.ok && r.code === 'signed_out');
 
+// ── what the athlete is told (2026-12-06: deleting erases this phone's copy too) ──
+const fsm = await import('node:fs');
+const src = (f) => fsm.readFileSync(new URL(f, import.meta.url), 'utf8');
+const sheetSrc = src('../components/training-mode/DeleteAccountSheet.jsx');
+const libSrc = src('../components/training-mode/data/accountDeletion.js');
+check('the confirm sheet says the history on this phone is erased too', /training history on this phone is erased too/.test(sheetSrc));
+check('the done sheet says the phone is reset', /erased from this phone too/.test(sheetSrc) && /starts fresh/.test(sheetSrc));
+check('nothing still says the phone keeps it', !/stays here|until you clear it/i.test(sheetSrc + libSrc));
+
 console.log(`\naccount deletion: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

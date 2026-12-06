@@ -35,6 +35,10 @@ import { CLOCK_EXEMPT_KEYS, clockHash, hashSnapshot, hasRealProgress, planAccoun
 //    clock, and a row with training is never pushed over without a stash of it.
 //  • After a switch the screens must reload (modules cache what they read).
 //    meta.pendingReload records that a reload is owed until it happens.
+//  • DELETE ACCOUNT erases the account's progress from the phone too
+//    (resetLocalProgressAfterDelete, 2026-12-06): the phone becomes a clean
+//    first run, signed out. Other accounts' stashes stay. Plain SIGN OUT
+//    erases nothing: the progress stays on the phone, tagged to its account.
 //  • Onboarding: the first-run flags are synced keys, so a brand-new account
 //    on this phone starts clean and is onboarded (its profile is empty too); a
 //    returning athlete gets the flags back from their stash or cloud row and is
@@ -318,20 +322,49 @@ export function restoreStash(owner) {
 }
 
 /**
- * After DELETE ACCOUNT: the training history on the phone stays, as untagged
- * guest progress the next sign-in adopts. The deleted account's stash goes.
- * Progress tagged to some other account is left alone.
+ * After DELETE ACCOUNT (2026-12-06): the account is gone, so its progress goes
+ * from THIS phone too. Called as soon as the server confirms the delete (not on
+ * DONE, which a killed app never reaches). The phone becomes a clean first run:
+ * every synced key, every account-local key, the restore backup and the deleted
+ * account's own stash are erased, and the sync clocks and owner are forgotten.
+ * Kept: device-only keys (permissions, the device id), the stashes of OTHER
+ * accounts (they come back when those accounts sign in here) and a 'guest'
+ * stash from before (untagged progress nobody has claimed; it is not this
+ * account's). If the phone holds another account's progress (a sign-in whose
+ * first sync has not run), that copy is stashed under its owner first.
+ * meta.deletedOwner stops a sync that is running or starts before sign-out
+ * from tagging the phone to the deleted account, uploading, or writing back.
+ * A reload to the clean first run is owed (reloadAfterAccountReset).
  */
-export function forgetAccountOwner(userId) {
+export function resetLocalProgressAfterDelete(userId) {
   if (!isBrowser) return;
   const meta = readMeta();
-  if (!meta.ownerId || !userId || meta.ownerId === userId) {
-    writeMeta({ ownerId: undefined, lastPushedHash: undefined, lastPushedAt: undefined, lastPulledAt: undefined });
+  if (meta.ownerId && userId && meta.ownerId !== userId) {
+    writeStash(meta.ownerId, collectSnapshot(), clockOf(meta, Date.now()), collectLocal());
   }
-  // A sync that starts before sign-out lands must not tag the phone to the
-  // deleted account again.
-  if (userId) writeMeta({ deletedOwner: userId });
+  replaceSnapshot(null, null);
+  try { localStorage.removeItem(BACKUP_KEY); } catch { /* noop */ }
+  try { sessionStorage.removeItem(RESTORE_FLAG); } catch { /* noop */ }
   if (userId) dropStash(userId);
+  // A fresh meta: the device id stays, the clocks and the owner go. A clean
+  // first run is older than anything, so a cloud row always wins over it.
+  const next = {
+    ...(meta.deviceId ? { deviceId: meta.deviceId } : {}),
+    changedAt: 0, lastHash: clockHash(collectSnapshot()), hashKind: HASH_KIND,
+    ...(userId ? { deletedOwner: userId } : {}),
+    pendingReload: 'deleted',
+  };
+  try { localStorage.setItem(META_KEY, JSON.stringify(next)); } catch { /* quota */ }
+  announceSwap();
+}
+
+/**
+ * The screens still hold the deleted account's progress in memory: reload to
+ * the clean first run (once; the marker is cleared first, so it cannot loop).
+ * Called after sign-out on DONE. A killed app starts clean anyway.
+ */
+export function reloadAfterAccountReset() {
+  reloadIfOwed('reset');
 }
 
 // ── state broadcast (for the Profile card) ───────────────────────────────────
@@ -436,7 +469,12 @@ function settleAccount(userId) {
   }
   // Keep the copy on the phone first: the previous owner's, or the guest's.
   const curOwner = step === 'stash_guest_and_restore_stash' ? 'guest' : meta.ownerId;
-  const kept = writeStash(curOwner, cur, clockOf(meta, Date.now()), collectLocal());
+  const curLocal = collectLocal();
+  // A guest copy with no training and nothing kept only here (a phone reset by
+  // a deleted account, then a few defaults written) is not worth a stash, and
+  // must not replace a 'guest' stash that holds real progress.
+  const worthless = curOwner === 'guest' && !hasRealProgress(cur) && !Object.keys(curLocal).length;
+  const kept = worthless || writeStash(curOwner, cur, clockOf(meta, Date.now()), curLocal);
   const cloudHasIt = step !== 'stash_guest_and_restore_stash' && hashSnapshot(cur) === meta.lastPushedHash;
   if (!kept && hasRealProgress(cur) && !cloudHasIt) {
     // No room to keep it and its cloud copy is not current: never lose it.
@@ -478,6 +516,10 @@ async function runSync({ reason = 'manual', keepalive = false } = {}) {
   if (!user || readMeta().deletedOwner === user.id) { setState({ status: 'idle', error: null }); reloadIfOwed(reason); return state; }
 
   setState({ status: 'syncing', error: null });
+  // The account can be deleted while this sync waits on the network: from then
+  // on it must not write a thing (resetLocalProgressAfterDelete erased it).
+  const gone = () => readMeta().deletedOwner === user.id;
+  const stop = () => { setState({ status: 'idle', error: null }); return state; };
   let switched = false;
   try {
     switched = settleAccount(user.id);
@@ -491,6 +533,7 @@ async function runSync({ reason = 'manual', keepalive = false } = {}) {
 
     const headers = await authHeaders();
     if (!headers) throw new Error('no token');
+    if (gone()) return stop();
 
     const snap = collectSnapshot();
     const hash = hashSnapshot(snap);
@@ -511,6 +554,7 @@ async function runSync({ reason = 'manual', keepalive = false } = {}) {
     const localChangedAt = clockOf(meta, Date.now());
 
     const row = await pullRow(headers);
+    if (gone()) return stop();
     const cloudSnap = row ? (row.data || {}) : null;
     const cloud = row ? {
       hash: hashSnapshot(cloudSnap),
@@ -525,11 +569,14 @@ async function runSync({ reason = 'manual', keepalive = false } = {}) {
     });
 
     if (step === 'adopt_cloud') {
-      // Keep the phone's copy first, under the account it belongs to.
-      writeStash(user.id, snap, localChangedAt, collectLocal());
+      // Keep the phone's copy first, under the account it belongs to. A first
+      // look from a clean phone (no training, nothing kept only here) has
+      // nothing worth keeping: no empty stash.
+      const local = collectLocal();
+      if (!needsPull || hasRealProgress(snap) || Object.keys(local).length) writeStash(user.id, snap, localChangedAt, local);
       // On a first look the phone's copy is not this account's history (a
       // guest copy, a reset phone): take the row whole, nothing mixed in.
-      if (needsPull) replaceSnapshot(cloudSnap, collectLocal());
+      if (needsPull) replaceSnapshot(cloudSnap, local);
       else applySnapshot(cloudSnap);
       const adopted = collectSnapshot();
       const after = hashSnapshot(adopted);
@@ -546,6 +593,7 @@ async function runSync({ reason = 'manual', keepalive = false } = {}) {
       // A first look that pushes over a row with training keeps the row here.
       if (needsPull && cloud && cloud.hasProgress) writeStash(user.id, cloudSnap, cloud.changedAt);
       await pushRow(headers, user.id, snap, localChangedAt, keepalive);
+      if (gone()) return stop();
       writeMeta({ lastPushedHash: hash, lastPushedAt: Date.now(), needsPull: undefined });
     } else {
       // noop: the row holds exactly this, or this phone already uploaded it.

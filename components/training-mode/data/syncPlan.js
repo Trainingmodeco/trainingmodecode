@@ -4,8 +4,10 @@
 //
 // Progress belongs to an ACCOUNT, not to the phone. tm_sync_meta.ownerId is the
 // Supabase user id the phone's synced progress belongs to:
-//   • no ownerId: guest progress (never signed in, or the account was deleted).
-//     The first sign-in adopts it, exactly as before accounts were tracked.
+//   • no ownerId: guest progress (never signed in here), or a clean first run
+//     after DELETE ACCOUNT erased the deleted account's progress from the
+//     phone (cloudSync.resetLocalProgressAfterDelete, 2026-12-06). The first
+//     sign-in adopts it, exactly as before accounts were tracked.
 //   • ownerId = the signed-in user: the normal case, last-writer-wins against
 //     that account's cloud row.
 //   • ownerId = someone else: a different account signed in on this phone. The
@@ -14,8 +16,10 @@
 //     cloud row then decides, as for any phone.
 //
 //   • no ownerId but this user has its own stash here (it signed in on this
-//     phone before, and the guest copy is, say, what a deleted account left):
-//     the guest copy is stashed as 'guest' and the user's own comes back.
+//     phone before; the guest copy is, say, what was trained signed out, or
+//     the clean phone a deleted account left): the guest copy is stashed as
+//     'guest' (not when it holds no training: nothing worth keeping) and the
+//     user's own comes back.
 //
 // Until the phone has read the account's row once (tm_sync_meta.needsPull),
 // the copy with more training wins, not the newer clock, so a fresh or reset
@@ -73,8 +77,9 @@ export function hasRealProgress(snap) {
  *        guest progress becomes this user's. Nothing moves.
  *   stash_guest_and_restore_stash: no owner yet, but this user already has its
  *        own progress stashed here (it signed in on this phone before; the
- *        guest copy is, say, what a deleted account left). Keep the guest copy
- *        in the 'guest' stash and bring back the user's own.
+ *        guest copy is, say, the clean phone a deleted account left). Keep
+ *        the guest copy in the 'guest' stash (cloudSync skips one with no
+ *        training) and bring back the user's own.
  *   stash_and_restore_stash: keep the old owner's progress in its stash, then
  *        bring back this user's own stash from an earlier visit.
  *   stash_and_reset: keep the old owner's progress in its stash, then a clean

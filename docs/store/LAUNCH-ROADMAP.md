@@ -8,7 +8,11 @@ Use the cheapest model that does each job (CLAUDE.md). Ship only by PR into `app
    addresses /privacy /terms /support in `netlify.toml`), linked in Profile > Settings > LEGAL. Listing copy, age-rating and privacy-label answers,
    review notes: `docs/store/LISTING.md`. The Terms need a lawyer's eye (governing law, refunds, liability cap, entity name).
 2. **Delete my account: DONE in PR.** Profile > account card > DELETE ACCOUNT. `netlify/functions/delete-account.js` (service-role delete, cascades every table;
-   a renewing subscription must be cancelled first), `data/accountDeletion.js`, `DeleteAccountSheet.jsx`, `npm run test:account` (29 checks, fake Supabase).
+   a renewing subscription must be cancelled first), `data/accountDeletion.js`, `DeleteAccountSheet.jsx`, `npm run test:account` (35 checks, fake Supabase).
+   **Deleting also erases this phone's copy (2026-12-06, owner's ask):** training history, runs, settings, the restore backup and the account's
+   own stash go at once (`cloudSync.resetLocalProgressAfterDelete`), then DONE signs out and reloads to a clean first run. Other accounts' stashes
+   on the phone stay and come back when they sign in; plain SIGN OUT erases nothing (progress stays with its account). `npm run test:sync` covers it.
+   Privacy and support pages say the same. Another device that was signed in keeps its copy until its app data is cleared.
    It has NOT been run against the live database (no test account was deleted): do one real delete with a throwaway Google account after the deploy.
    Needs the two Netlify variables the Stripe webhook already uses (SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY).
 3. **Names and art (IP): DONE for the names and the art the owner named (2026-12-04), one list still open.**
