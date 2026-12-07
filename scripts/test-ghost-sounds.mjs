@@ -1,6 +1,6 @@
 // The ghost challenge's sounds (switch `ghostSounds`, data/ghostSounds.js and
 // data/ghostSoundPlayer.js): the approved table and its files, the parts
-// chosen for each ghost sex, the coach never talked over, sound off and the
+// chosen for each ghost sex, the coach kept clear (the set ducks under a coach line), sound off and the
 // switch off silent, and the player on a fake Web Audio (one set at a time,
 // the master chain, the clock schedule, no context before a first tap).
 // Run with `npm run test:ghost-sounds`.
@@ -71,8 +71,10 @@ check('master volume 0: nothing', S.GHOST_EVENTS.every((e) => S.planGhostSound(e
 check('effects level 0: nothing', S.GHOST_EVENTS.every((e) => S.planGhostSound(e, { ...on, sex: 'm', level: S.effectsLevel({ masterVolume: 1, sfxVolume: 0 }) }) === null));
 check('no saved settings: full level, bus 0.9 exactly', S.effectsLevel(undefined) === 1 && S.planGhostSound('appear', { ...on, sex: 'f', level: S.effectsLevel({}) }).busGain === 0.9);
 check('a lower level scales the shared bus only', Math.abs(S.planGhostSound('appear', { ...on, sex: 'f', level: 0.5 }).busGain - 0.45) < 1e-9 && S.planGhostSound('appear', { ...on, sex: 'f', level: 0.5 }).parts.some((p) => p.vol === 0.81));
-check('coach speaking: only the effect parts', same(files(S.planGhostSound('appear', { ...on, sex: 'f', coachSpeaking: true })), ['hf-violin-music-2.mp3', 'hf-drone-sfx-2.mp3']));
-check('coach speaking at defeat (voice only): nothing', S.planGhostSound('defeat', { ...on, sex: 'f', coachSpeaking: true }) === null);
+check('coach speaking: every part still plays', same(files(S.planGhostSound('appear', { ...on, sex: 'f', coachSpeaking: true })), files(S.planGhostSound('appear', { ...on, sex: 'f' }))));
+check('coach speaking: quietly in the background', (() => { const a = S.planGhostSound('appear', { ...on, sex: 'f' }), b = S.planGhostSound('appear', { ...on, sex: 'f', coachSpeaking: true }); return b.ducked === true && a.ducked === false && Math.abs(b.busGain - a.busGain * S.GHOST_DUCK) < 1e-9 && S.GHOST_DUCK > 0 && S.GHOST_DUCK <= 0.3; })());
+check('coach speaking at defeat: the screech plays, quietly', (() => { const p = S.planGhostSound('defeat', { ...on, sex: 'f', coachSpeaking: true }); return p && p.parts.length === 1 && p.ducked; })());
+check('voice fader at zero still drops the voiced parts', same(files(S.planGhostSound('appear', { ...on, sex: 'f', voiceMuted: true })), ['hf-violin-music-2.mp3', 'hf-drone-sfx-2.mp3']));
 check('voice fader at zero: no ghost voice, effects stay', same(files(S.planGhostSound('decline', { ...on, sex: 'm', voiceMuted: true })), ['hf-damage-sfx-1.mp3']));
 check('ghostSexFromProfile: avatar first, then sex, else male', S.ghostSexFromProfile({ avatarPreference: 'female', sex: 'male' }) === 'female' && S.ghostSexFromProfile({ sex: 'Female' }) === 'female' && S.ghostSexFromProfile(null) === 'male');
 

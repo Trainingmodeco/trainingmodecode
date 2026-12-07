@@ -6,8 +6,8 @@
 //   nothing is fetched.
 // - The page has never been tapped: the browser would not start audio, so the
 //   event is skipped and no context is created (no autoplay warning).
-// - A coach line is playing: only the effect parts play, never a ghost voice
-//   over the coach.
+// - A coach line is playing: the whole set still plays, but quietly in the
+//   background (the shared gain times GHOST_DUCK), so the coach stays clear.
 // - One set at a time: a new event stops the one before (15 ms fade).
 // - Each part is scheduled on the context clock at its delay from the moment
 //   the event fired. Files that arrive late shift the whole set together; a

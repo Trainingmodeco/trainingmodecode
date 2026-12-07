@@ -21,6 +21,11 @@ export const GHOST_SOUND_TABLE = TABLE;
 // release) -> destination.
 export const GHOST_MASTER = { busGain: 0.9, threshold: -3, knee: 0, ratio: 20 };
 
+// While a coach line is playing the whole ghost set stays, but quietly in the
+// background (the owner's call, 2026-12-07): the shared gain is multiplied by
+// this, about -12 dB.
+export const GHOST_DUCK = 0.25;
+
 // 'female' | 'f' -> 'f'; anything else -> 'm' (the ghost art's own default).
 export function ghostSexKey(sex) {
   const s = String(sex || '').toLowerCase();
@@ -52,9 +57,10 @@ export function effectsLevel(settings) {
 //   enabled        the `ghostSounds` switch (data/retentionFlags)
 //   level          effectsLevel(); 0 = sound off, nothing plays
 //   voiceMuted     the coach's VOICE fader is at zero: the voiced parts go
-//   coachSpeaking  a coach line is playing: the voiced parts go, the effects stay
+//   coachSpeaking  a coach line is playing: everything still plays, quietly in the background (GHOST_DUCK)
 // Returns { event, busGain, parts: [{ file, url, vol, delayMs, voiced }] },
-// parts in start order. busGain is the shared 0.9 times the athlete's level.
+// parts in start order. busGain is the shared 0.9 times the athlete's level
+// (and GHOST_DUCK while the coach is speaking).
 export function planGhostSound(event, opts = {}) {
   const { sex, enabled = false, level = 1, voiceMuted = false, coachSpeaking = false } = opts;
   if (!enabled) return null;
@@ -63,14 +69,14 @@ export function planGhostSound(event, opts = {}) {
   const lvl = Number.isFinite(level) ? Math.max(0, Math.min(1, level)) : 0;
   if (!(lvl > 0)) return null;
   const key = ghostSexKey(sex);
-  const dropVoice = !!(voiceMuted || coachSpeaking);
+  const dropVoice = !!voiceMuted;
   const parts = ev.parts
     .filter((p) => !p.ghost || p.ghost === key)
     .filter((p) => !(p.ghost && dropVoice))
     .map((p) => ({ file: p.file, url: GHOST_SOUND_DIR + p.file, vol: Number(p.vol), delayMs: Number(p.delayMs) || 0, voiced: !!p.ghost }))
     .sort((a, b) => a.delayMs - b.delayMs);
   if (!parts.length) return null;
-  return { event, busGain: GHOST_MASTER.busGain * lvl, parts };
+  return { event, busGain: GHOST_MASTER.busGain * lvl * (coachSpeaking ? GHOST_DUCK : 1), ducked: !!coachSpeaking, parts };
 }
 
 // Every file a ghost of this sex can play for these events (for prefetch).
