@@ -38,6 +38,7 @@ import { loadPower, takePowerNotice, markPowerMoments, dueRustyPopup } from './d
 import { powerNoticeCopy } from './data/power';
 import PowerLine from './retention/ui/PowerLine';
 import RustyPopup from './retention/ui/RustyPopup';
+import { tapFx } from './shared/tapFx';
 import GuideDemo from './shared/GuideDemo';
 
 // Home — the Simplify revamp hub.
@@ -647,7 +648,7 @@ export default function HomeDashboard({
               side={b.side === 'fit' ? FIT : FIGHT} title={b.title} parts={b.parts || []} meta={boutMeta(b, { atPace: boutAtPace })}
               cta={b.cta || 'START'} bonusXp={b.bonusXp} done={boutDone} label={b.label}
               retention={b.kind === 'next' ? 'next-up' : 'todays-bout'} ghost={ghostButton}
-              onGo={() => { armBout(); runBout(b.run); }}
+              onGo={tapFx.wrap('top', () => { armBout(); runBout(b.run); }, '[data-guide="home-continue"]')}
             />
           ) : (
           <section data-guide="home-continue" data-retention={card.next ? 'next-up' : undefined} style={{
@@ -693,7 +694,7 @@ export default function HomeDashboard({
               {/* START follows the saved choice: AT YOUR PACE is the moves and a timer. */}
               {card.atPace && <div style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.16em', color: '#F2BE45' }}>AT YOUR PACE</div>}
               <div style={{ flexGrow: 1 }}/>
-              <button type="button" className="hm-go" onClick={card.onGo} aria-label={card.label} style={{
+              <button type="button" className="hm-go" onClick={tapFx.wrap('top', card.onGo, '[data-guide="home-continue"]')} aria-label={card.label} style={{
                 height: 'var(--hm-go-h)', flexShrink: 0, borderRadius: 12, border: 'none', cursor: 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
                 background: 'linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%)', color: '#1A1204',
@@ -742,7 +743,7 @@ export default function HomeDashboard({
           </button>
         ) : (
           <button type="button" className={`hm-arcade${arcNext ? ' hm-arc-next' : ''}`} data-guide="home-arcade" data-arcade={arcNext ? 'next' : 'arcade'}
-            onClick={() => (arcNext ? onNextUp?.(nextUp) : onTrainingArcade?.())}
+            onClick={tapFx.wrap('arcade', () => (arcNext ? onNextUp?.(nextUp) : onTrainingArcade?.()))}
             title="Training Arcade" aria-label={arcNext ? `Training Arcade. ${arcNext.label}` : 'Training Arcade'} style={{
             position: 'relative', borderRadius: 14, overflow: 'hidden', padding: '0 14px', cursor: 'pointer', textAlign: 'left',
             border: '1px solid rgba(242,190,69,0.35)', background: '#0B0718', display: 'flex', alignItems: 'center', gap: 12, width: '100%',

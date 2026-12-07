@@ -1,4 +1,5 @@
 import SafeImage from '../SafeImage';
+import { tapFx } from './tapFx';
 import { featuredEntry, loadProgress, status, fmtEnd } from '../data/concepts';
 
 // The featured-drop card on Home and at the top of the Fit and Fight hubs.
@@ -31,7 +32,7 @@ export default function ConceptFeatureCard({ mode = 'home', onOpen, style, entry
   const hub = mode !== 'home' || center;
   return (
     // The guide anchor is per mode: the Fit and Fight hubs' "?" end on this card.
-    <button type="button" data-guide={mode === 'fight' ? 'fight-concept' : mode === 'home' ? 'home-concept' : 'fit-concept'} onClick={() => onOpen?.(mode === 'home' ? 'fit' : mode)} style={{
+    <button type="button" data-guide={mode === 'fight' ? 'fight-concept' : mode === 'home' ? 'home-concept' : 'fit-concept'} onClick={tapFx.wrap('arcade', () => onOpen?.(mode === 'home' ? 'fit' : mode))} style={{
       position: 'relative', display: 'block', width: '100%', height: mode === 'home' ? 92 : 88, padding: 0, border: 0, cursor: 'pointer',
       borderRadius: 14, overflow: 'hidden', textAlign: 'left', color: '#fff', background: '#0c0218',
       boxShadow: `0 0 0 1.5px ${ring}aa, 0 0 22px ${ring}44`, ...style,

@@ -13,6 +13,7 @@ import { hasAnyRunGhost } from './data/runGhosts';
 import { qmV2Enabled } from './data/qmV2';
 import { loadShelfPrefs } from './data/loadoutMissions';
 import ConceptFeatureCard from './shared/ConceptFeatureCard';
+import { tapFx } from './shared/tapFx';
 import { featuredEntry } from './data/concepts';
 import { useScrollFade } from './shared/hubScroll';
 import QuickBolt from './shared/QuickBolt';
@@ -161,7 +162,7 @@ export default function FitModeHub({
   const gap = (k) => <div key={k} aria-hidden="true" style={{ flex: `0 4 ${GAP_BASIS}`, minHeight: GAP_MIN, pointerEvents: 'none' }}/>;
   const row = (r) => (
     <button
-      key={r.key} type="button" className="fm-row" data-guide={'fit-' + r.key} onClick={r.onClick}
+      key={r.key} type="button" className="fm-row" data-guide={'fit-' + r.key} onClick={tapFx.wrap('fit', r.onClick)}
       style={{
         // Quick Mission is the priority row: it shrinks a fraction as fast.
         flex: `0 ${r.key === 'quick' ? 0.4 : 1} ${ROW_BASIS}`, minHeight: ROW_MIN, boxSizing: 'border-box',
@@ -257,7 +258,7 @@ export default function FitModeHub({
                 <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
                   <div className="fm-line" style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.2, display: '-webkit-box', WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{line}</div>
                 </div>
-                <button type="button" className="fm-go" data-guide="fit-quick" onClick={startPick} style={{
+                <button type="button" className="fm-go" data-guide="fit-quick" onClick={tapFx.wrap('fit', startPick, '.fm-hero')} style={{
                   height: 44, padding: '0 18px', borderRadius: 11, border: 'none', cursor: 'pointer', flexShrink: 0,
                   display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
                   background: 'linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%)', color: '#1A1204',
@@ -278,7 +279,7 @@ export default function FitModeHub({
           {ROWS.map(r => <Fragment key={r.key}>{gap('g-' + r.key)}{row(r)}</Fragment>)}
 
           {gap('g-cardio')}
-          <button type="button" className="fm-row" data-guide="fit-cardio" onClick={onCardioMode} style={{
+          <button type="button" className="fm-row" data-guide="fit-cardio" onClick={tapFx.wrap('fit', onCardioMode)} style={{
             flex: `0 1 ${ROW_BASIS}`, minHeight: ROW_MIN, boxSizing: 'border-box', borderRadius: 14, background: '#0E0B18',
             border: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', gap: 14,
             padding: '0 8px 0 16px', cursor: 'pointer', textAlign: 'left', width: '100%',
