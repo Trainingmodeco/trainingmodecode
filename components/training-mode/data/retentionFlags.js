@@ -12,9 +12,18 @@
 //   scores   — the game-over world score board (tickets at START, the submit
 //              at FINISH, the end screen's HIGH SCORES card, Profile's row);
 //              off: no ticket, no network call, nothing new on any screen
+//   favorites — Home's three shortcut tiles follow what the athlete trained
+//              most last week (data/favorites), picked once a week. Off: the
+//              row is QUICK MISSION, JUST TRAIN, COMBAT CONDITIONING as before
+//   ghostStakes — a ghost challenge has stakes (data/ghostChallenges STAKES):
+//              taking the fight pays even on a loss, declining costs a little.
+//              Off: the reveal, the bonus and NOT NOW exactly as before
+//   ghostSounds — the ghost challenge's approved sounds (data/ghostSounds):
+//              the pop-up appearing, FIGHT, DECLINE / NOT NOW and a ghost
+//              defeated. Off: silent, and none of the files is fetched
 import { isOwnerPreview } from './concepts';
 
-const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: false };
+const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: false, favorites: false, ghostStakes: false, ghostSounds: false };
 
 // `tm_preview_off` (a comma list of keys) holds one switch off inside the
 // owner preview: the smoke test keeps the old Quick Mission page under the

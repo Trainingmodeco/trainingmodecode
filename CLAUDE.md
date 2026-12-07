@@ -134,3 +134,11 @@ agents and workflows, let nothing retry in a loop, and tell the owner where thin
 reset and then resume (a workflow resumes from its cache with `resumeFromRunId`, so finished agents are not paid
 for twice), or carry on with a cheaper model (Sonnet in place of Opus for a fix, Haiku or a plain script for
 mechanical steps) when the step allows it. Never move up to a bigger model to get past a limit.
+
+## "App Store" means Google Play (owner's rule, 2026-12-05)
+
+"When I say App Store from now on, assume I mean Android." The final goal is the **Google Play** release first, optimised so
+review passes without hurdles (the owner does the account, identity and payment steps; Google Play is a one-time $25 fee).
+Then the web must match the app. The **Apple App Store is a separate effort for 2027** (the quarter is not chosen yet): do not
+spend work on Apple-only items (Sign in with Apple, StoreKit, App Store Connect assets) now, but prefer choices that keep
+that later effort small. `docs/store/LAUNCH-ROADMAP.md` is the plan and says what is done.

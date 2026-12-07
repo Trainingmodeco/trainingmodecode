@@ -1,9 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import SafeImage from './SafeImage';
-import { bonusFor, bonusLine, ghostHunter, hauntURL } from './data/ghostChallenges';
+import { bonusFor, bonusLine, ghostHunter, hauntURL, stakesOn, stakesFor } from './data/ghostChallenges';
 import { createHauntCode, prettyHauntCode } from './data/ghostCloud';
+import { playGhostSound, prefetchGhostSounds } from './data/ghostSoundPlayer';
 
 // The Ghost Challenge screen (Simplify revamp, GhostChallenge.dc.html), full
 // screen over everything. Three views:
@@ -15,6 +16,22 @@ import { createHauntCode, prettyHauntCode } from './data/ghostCloud';
 //   that opens straight into racing it.
 //
 // Fight ghosts glow blue, everything else violet, as in the design.
+//
+// With the `ghostStakes` switch on, 'challenge' is a modal you have to answer:
+// who is challenging, the session to beat, what a win, a loss and a decline
+// are worth, and two buttons, FIGHT THE GHOST and DECLINE (its real cost on
+// it). No close button and no tap-outside: only the two buttons end it.
+//
+// The guides show this same screen as an example (shared/GuideDemo.jsx):
+// `inline` draws it in its parent's box instead of over the whole page,
+// `forceStakes` picks the stakes modal or the classic reveal regardless of the
+// switch, and `stakesPreview` gives it example stakes in place of the
+// athlete's own.
+//
+// Sounds (switch `ghostSounds`, data/ghostSoundPlayer): 'appear' as the
+// challenge opens, 'accept' on the fight button, 'decline' on DECLINE, NOT
+// NOW / LATER or the close button. Never for the haunt view or the guides'
+// inline example. The ghost's sex is `gender`, the same as its art.
 
 const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 const dayLabel = (t) => { try { return new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }); } catch { return 'earlier'; } };
@@ -70,6 +87,15 @@ function describe(ch) {
   };
 }
 
+// Who is challenging, for the stakes modal.
+function challenger(ch) {
+  const what = ch.kind === 'cardio' ? `${ch.run?.goal} ${ch.run?.unit === 'km' ? 'km' : 'mi'} run` : 'Fight Focus';
+  if (ch.from === 'stranger') return { name: `A WARRIOR, LV ${ch.level || 1}`, sub: [what, ch.disc].filter(Boolean).join(' · ') };
+  if (ch.from === 'friend') return { name: upper(ch.ghost?.ownerName || 'A FRIEND'), sub: `${what} · sent to you` };
+  const at = ch.kind === 'cardio' ? ch.run?.createdAt : ch.ghost?.createdAt;
+  return { name: 'YOUR OWN GHOST', sub: `${what} from ${dayLabel(at)}` };
+}
+
 const Trophy = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: 15, height: 15, fill: 'none', stroke: 'currentColor', strokeWidth: 2, strokeLinecap: 'round', strokeLinejoin: 'round' }}>
     <path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0zM17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>
@@ -81,7 +107,10 @@ const SHARE_ICONS = {
   SHARE: 'M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
 };
 
-export default function GhostChallenge({ view = 'challenge', challenge, ghost, xpLine, gender = 'male', onAccept, onDecline, onClose }) {
+// Below this window height the stakes modal drops the ghost art.
+const SHORT_SCREEN = 560;
+
+export default function GhostChallenge({ view = 'challenge', challenge, ghost, xpLine, gender = 'male', onAccept, onDecline, onClose, inline = false, forceStakes, stakesPreview }) {
   const haunt = view === 'haunt';
   const fight = haunt || challenge?.kind === 'fight';
   const accent = fight ? '#8FB4FF' : '#C4A8FF';
@@ -101,6 +130,36 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
     : code ? `${window.location.origin}/?h=${code}` : hauntURL(ghost);
   const bonus = haunt ? 0 : bonusFor(challenge);
   const hunter = ghostHunter();
+  // Read once per mount (data/retentionFlags).
+  const [stakesMode] = useState(() => !haunt && (forceStakes ?? stakesOn()));
+  const [stakes] = useState(() => (stakesMode ? (stakesPreview || stakesFor(challenge)) : null));
+  // The stakes modal has no close button, so its two answers must always be
+  // reachable: on a short screen (landscape, a small window, big text) the
+  // art goes and the sheet scrolls rather than clipping DECLINE.
+  const [shortScreen, setShortScreen] = useState(() => typeof window !== 'undefined' && window.innerHeight < SHORT_SCREEN);
+  useEffect(() => {
+    if (!stakesMode || typeof window === 'undefined') return undefined;
+    const onResize = () => setShortScreen(window.innerHeight < SHORT_SCREEN);
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  }, [stakesMode]);
+  const who = stakesMode ? challenger(challenge) : null;
+  // One answer only: a second tap on either button does nothing.
+  const [answered, setAnswered] = useState(false);
+  const answer = (fn) => () => { if (answered) return; setAnswered(true); fn?.(); };
+  const sounds = !inline && !haunt;
+  // Once, as it opens.
+  useEffect(() => {
+    if (!sounds) return;
+    prefetchGhostSounds(gender);
+    playGhostSound('appear', gender);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  // The answer sound plays once, even if the classic buttons are tapped twice.
+  const answerSound = useRef(false);
+  const sayAnswer = (event) => { if (!sounds || answerSound.current) return; answerSound.current = true; playGhostSound(event, gender); };
+  const fightIt = () => { sayAnswer('accept'); onAccept?.(); };
+  const declineIt = () => { sayAnswer('decline'); onDecline?.(); };
   const kicker = haunt ? `SESSION COMPLETE${xpLine ? ` · ${xpLine}` : ''}`
     : challenge.from === 'friend' ? 'YOU’VE BEEN HAUNTED'
       : `${challenge.kind === 'cardio' ? 'GHOST RUN' : 'GHOST CHALLENGE'} · ${bonusLine(challenge)}`;
@@ -119,9 +178,10 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
   };
   const shares = ['MESSAGES', 'COPY LINK', ...(typeof navigator !== 'undefined' && navigator.share ? ['SHARE'] : [])];
 
-  return createPortal(
-    <div role="dialog" aria-modal="true" aria-label={haunt ? 'Haunt a friend' : d.title} style={{
-      position: 'fixed', inset: 0, maxWidth: 440, margin: '0 auto', zIndex: 900, overflow: 'hidden', boxSizing: 'border-box',
+  const sheet = (
+    <div role={stakesMode ? 'alertdialog' : 'dialog'} aria-modal="true" aria-label={haunt ? 'Haunt a friend' : stakesMode ? `Ghost challenge from ${who.name}` : d.title} style={{
+      position: inline ? 'absolute' : 'fixed', inset: 0, maxWidth: 440, margin: '0 auto', zIndex: inline ? undefined : 900, boxSizing: 'border-box',
+      ...(stakesMode ? { overflowX: 'hidden', overflowY: 'auto', overscrollBehavior: 'contain' } : { overflow: 'hidden' }),
       padding: '14px 20px calc(18px + env(safe-area-inset-bottom, 0px))', color: '#fff', fontFamily: 'Barlow, system-ui, sans-serif',
       background: `radial-gradient(90% 50% at 50% 30%, ${fight ? 'rgba(36,88,224,.35)' : 'rgba(107,61,240,.35)'} 0%, #07060C 70%), #07060C`,
       display: 'flex', flexDirection: 'column', gap: 14,
@@ -129,25 +189,33 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
       <style dangerouslySetInnerHTML={{ __html: CSS }}/>
       <header style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, height: 44, flexShrink: 0 }}>
         <span style={{ font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.18em', color: accent }}>{kicker}</span>
-        <button type="button" className="gc-txt" aria-label="Close" onClick={haunt ? onClose : onDecline} style={{
+        {!stakesMode && <button type="button" className="gc-txt" aria-label="Close" onClick={haunt ? onClose : declineIt} style={{
           width: 40, height: 40, borderRadius: '50%', background: 'rgba(255,255,255,.06)', border: 0, color: '#CFC9E4', cursor: 'pointer',
           display: 'flex', alignItems: 'center', justifyContent: 'center', flexShrink: 0,
-        }}><X size={16}/></button>
+        }}><X size={16}/></button>}
       </header>
 
-      <div style={{ position: 'relative', flex: '0 1 auto', height: haunt ? 250 : 330, minHeight: 140, display: 'flex', justifyContent: 'center' }}>
+      {!(stakesMode && shortScreen) && <div style={{ position: 'relative', flex: '0 1 auto', height: haunt ? 250 : stakesMode ? 240 : 330, minHeight: stakesMode ? 90 : 140, display: 'flex', justifyContent: 'center' }}>
         <SafeImage className="gc-art" src={`/static/revamp/ghost-${gender === 'female' ? 'female' : 'male'}.webp`} alt="Ghost" style={{
           height: '100%', width: 'auto', objectFit: 'contain',
           filter: `drop-shadow(0 0 28px ${fight ? 'rgba(61,123,255,.55)' : 'rgba(157,108,255,.6)'})`,
         }}/>
-      </div>
+      </div>}
 
+      {stakesMode ? (
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 4, textAlign: 'center', flexShrink: 0 }}>
+          <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: '0.18em', color: '#A9A3C4' }}>CHALLENGED BY</span>
+          <div style={{ font: "700 26px 'Chakra Petch',sans-serif", letterSpacing: '0.04em', lineHeight: 1.05, textWrap: 'pretty', overflowWrap: 'anywhere' }}>{who.name}</div>
+          <div style={{ fontSize: 14, color: '#A9A3C4' }}>{who.sub}</div>
+        </div>
+      ) : (
       <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 6, textAlign: 'center', flexShrink: 0 }}>
         <div style={{ font: "700 28px 'Chakra Petch',sans-serif", letterSpacing: '0.04em', lineHeight: 1.05, textWrap: 'pretty' }}>{haunt ? 'HAUNT A FRIEND' : d.title}</div>
         <div style={{ fontSize: 14, color: '#A9A3C4', lineHeight: 1.4, maxWidth: 300, textWrap: 'pretty' }}>
           {haunt ? 'Send your ghost. Whoever opens the link races this exact session.' : d.sub}
         </div>
       </div>
+      )}
 
       {!haunt && (
         <>
@@ -159,9 +227,24 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
               </div>
             ))}
           </div>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 13, color: '#F2BE45', flexShrink: 0 }}>
-            <Trophy/>{bonus ? `+${bonus} BONUS XP` : 'FOR PRIDE'} · Ghost Hunter {hunter.beaten} / {hunter.next}
-          </div>
+          {stakesMode ? (
+            <div aria-label="Stakes" style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', borderRadius: 10, overflow: 'hidden', border: '1px solid rgba(242,190,69,.35)', flexShrink: 0 }}>
+              {[
+                ['WIN', stakes.win ? `+${stakes.win} XP` : 'PRIDE', '#5FE08A'],
+                ['LOSE', `+${stakes.lose} XP`, '#F2BE45'],
+                ['DECLINE', `−${stakes.decline} XP`, stakes.decline ? '#FF7A7A' : '#A9A3C4'],
+              ].map(([lab, val, col], i) => (
+                <div key={lab} style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: 2, padding: '8px 4px', background: 'rgba(242,190,69,.06)', borderLeft: i ? '1px solid rgba(242,190,69,.2)' : 0 }}>
+                  <span style={{ fontSize: 10, fontWeight: 600, letterSpacing: '0.14em', color: '#8E88A8' }}>{lab}</span>
+                  <span style={{ font: "700 16px 'Chakra Petch',sans-serif", color: col, whiteSpace: 'nowrap' }}>{val}</span>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, fontSize: 13, color: '#F2BE45', flexShrink: 0 }}>
+              <Trophy/>{bonus ? `+${bonus} BONUS XP` : 'FOR PRIDE'} · Ghost Hunter {hunter.beaten} / {hunter.next}
+            </div>
+          )}
         </>
       )}
 
@@ -199,20 +282,27 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
       )}
 
       <div style={{ flexGrow: 1 }}/>
-      <button type="button" className="gc-gold" onClick={haunt ? onClose : onAccept} style={{
+      <button type="button" className="gc-gold" onClick={haunt ? onClose : stakesMode ? answer(fightIt) : fightIt} style={{
         height: 56, flexShrink: 0, border: 0, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center',
         clipPath: 'polygon(12px 0, 100% 0, 100% calc(100% - 12px), calc(100% - 12px) 100%, 0 100%, 0 12px)',
         background: 'linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%)', color: '#1A1204',
         font: "700 16px 'Chakra Petch',sans-serif", letterSpacing: '0.18em', boxShadow: '0 0 28px rgba(242,190,69,.35)',
-      }}>{haunt ? 'DONE' : d.cta}</button>
-      {!haunt && <div style={{ textAlign: 'center', fontSize: 12, color: '#7F789C', marginBottom: -6, flexShrink: 0 }}>It won&rsquo;t leave until you beat it.</div>}
-      {!haunt && (
-        <button type="button" className="gc-txt" onClick={onDecline} style={{
+      }}>{haunt ? 'DONE' : stakesMode ? 'FIGHT THE GHOST' : d.cta}</button>
+      {stakesMode && (
+        <button type="button" className="gc-txt" onClick={answer(declineIt)} style={{
+          height: 48, flexShrink: 0, borderRadius: 10, cursor: 'pointer', background: 'transparent',
+          border: '1px solid rgba(255,255,255,.18)', color: '#CFC9E4',
+          font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.16em',
+        }}>{stakes.decline ? `DECLINE · −${stakes.decline} XP` : 'DECLINE'}</button>
+      )}
+      {!haunt && !stakesMode && <div style={{ textAlign: 'center', fontSize: 12, color: '#7F789C', marginBottom: -6, flexShrink: 0 }}>It won&rsquo;t leave until you beat it.</div>}
+      {!haunt && !stakesMode && (
+        <button type="button" className="gc-txt" onClick={declineIt} style={{
           height: 40, flexShrink: 0, background: 'none', border: 0, cursor: 'pointer', color: '#A9A3C4',
           font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.16em',
         }}>{challenge.from === 'friend' ? 'LATER' : 'NOT NOW'}</button>
       )}
-    </div>,
-    document.body,
+    </div>
   );
+  return inline ? sheet : createPortal(sheet, document.body);
 }

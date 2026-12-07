@@ -1,11 +1,9 @@
-import { useState, useMemo, Fragment } from 'react';
+import { useState, Fragment } from 'react';
 import PhoneFrame from './PhoneFrame';
 import SafeImage from './SafeImage';
 import Embers from './Embers';
 import ModeTabs from './shared/ModeTabs';
 import { HelpButton } from './shared/WorkoutHelpPanel';
-import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES } from './shared/screenGuides';
 import { ChevronLeft, ChevronRight, Home, Heart, Play } from 'lucide-react';
 import { loadProfile } from './data/userProfile';
 import { loadStats } from './data/userStats';
@@ -16,7 +14,7 @@ import { qmV2Enabled } from './data/qmV2';
 import { loadShelfPrefs } from './data/loadoutMissions';
 import ConceptFeatureCard from './shared/ConceptFeatureCard';
 import { featuredEntry } from './data/concepts';
-import { useScrollFade, scrollGuideTarget } from './shared/hubScroll';
+import { useScrollFade } from './shared/hubScroll';
 import QuickBolt from './shared/QuickBolt';
 
 // Fit Mode — the Simplify revamp layout.
@@ -83,10 +81,9 @@ const hubCSS = `
 `;
 
 export default function FitModeHub({
-  onHome, onBack, onFightMode, onWorkoutBuilder, onQuickMission,
+  onGuide, onHome, onBack, onFightMode, onWorkoutBuilder, onQuickMission,
   onCombatConditioning, onCardioMode, onGhostMode, onPrograms, onOpenConcept, onTapes,
 }) {
-  const [helpOpen, setHelpOpen] = useState(false);
   const [profile] = useState(() => loadProfile());
   const [stats] = useState(() => loadStats());
   // "GHOST ACTIVE" is a claim that a ghost is waiting, so it only shows when
@@ -156,10 +153,6 @@ export default function FitModeHub({
   // disagreeing.
   const concept = featuredEntry();
   const hasConcept = !!concept;
-  const guideSteps = useMemo(
-    () => SCREEN_GUIDES[v2 ? 'fit_hub_v2' : 'fit_hub'].filter(st => hasConcept || st.target !== 'fit-concept'),
-    [v2, hasConcept],
-  );
 
   // One gap between every block on the hub, so the stack reads evenly. A gap is
   // a flex item that gives back first when the column runs short.
@@ -209,7 +202,8 @@ export default function FitModeHub({
               further from "?" so the two taps do not overlap. */}
           <button onClick={onBack} aria-label="Back" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#c4a4d8', display: 'flex', padding: 11, margin: -11 }}><ChevronLeft size={22}/></button>
           <div style={{ flex: 1 }}><SafeImage src="/static/title-fit.png" alt="Fit Mode" style={{ height: 30, width: 'auto', maxWidth: '100%', display: 'block' }}/></div>
-          <HelpButton dataGuide="help-icon" hitSlop={6} onClick={() => setHelpOpen(true)}/>
+          {/* The "?" walks both tabs, so App.jsx hosts it (a tab step switches the screen). */}
+          <HelpButton dataGuide="help-icon" hitSlop={6} onClick={() => onGuide?.()}/>
           <button onClick={onHome} aria-label="Home" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#c4a4d8', display: 'flex', padding: '13px 16px 13px 10px', margin: '-13px -16px -13px -6px' }}><Home size={18}/></button>
         </div>
 
@@ -304,7 +298,6 @@ export default function FitModeHub({
         </div>
       </div>
 
-      {helpOpen && <ScreenGuide steps={guideSteps} onStep={scrollGuideTarget} onClose={() => setHelpOpen(false)}/>}
     </PhoneFrame>
   );
 }

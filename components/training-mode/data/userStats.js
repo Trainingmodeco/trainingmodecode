@@ -82,7 +82,10 @@ export function fightTimerXp(roundsCompleted, totalRounds, { justTrain = false }
 
 // `xp` is the settled amount from data/fightSessionXp (outcome engine
 // applied); without it the flat rate is banked.
-export function addFightFocusSession(roundsCompleted, totalRounds, { justTrain = false, xp, unverified = false } = {}) {
+// `justTrain` and `arcade` mark the row with where it started, and `from`
+// names it on every row (Home's favourites, data/favorites: a row with none
+// was written before the stamp and its start is unknown). Neither changes the XP.
+export function addFightFocusSession(roundsCompleted, totalRounds, { justTrain = false, xp, unverified = false, arcade = false } = {}) {
   const stats = loadStats();
   const xpEarned = typeof xp === 'number' ? xp : fightTimerXp(roundsCompleted, totalRounds, { justTrain });
   stats.xp += xpEarned;
@@ -94,6 +97,9 @@ export function addFightFocusSession(roundsCompleted, totalRounds, { justTrain =
     totalCount: totalRounds,
     xpEarned,
     ...(unverified ? { unverified: true } : {}),
+    ...(justTrain ? { justTrain: true } : {}),
+    ...(arcade ? { arcade: true } : {}),
+    from: arcade ? 'arcade' : justTrain ? 'justTrain' : 'fightFocus',
   });
   saveStats(stats);
   return xpEarned;
@@ -148,7 +154,10 @@ export function addComboCoachSession(roundsCompleted, totalRounds, { xp, unverif
   return xpEarned;
 }
 
-export function addFitModeSession(exercisesCompleted, totalExercises, difficulty) {
+// `meta` (optional): { program: true } for a program day, { arcade: true }
+// for an arcade block, where it started; `from` names it on every row (Home's
+// favourites, data/favorites).
+export function addFitModeSession(exercisesCompleted, totalExercises, difficulty, meta) {
   const stats = loadStats();
   const full = exercisesCompleted === totalExercises && totalExercises > 0;
   const xpEarned = (exercisesCompleted * XP_PER_FIT_EXERCISE) +
@@ -162,6 +171,9 @@ export function addFitModeSession(exercisesCompleted, totalExercises, difficulty
     completedCount: exercisesCompleted,
     totalCount: totalExercises,
     xpEarned,
+    ...(meta?.program ? { program: true } : {}),
+    ...(meta?.arcade ? { arcade: true } : {}),
+    from: meta?.arcade ? 'arcade' : meta?.program ? 'programs' : 'buildWorkout',
   });
   saveStats(stats);
   return xpEarned;
@@ -431,6 +443,13 @@ export function addTapeSession(tape, verdict, xpEarned, now = Date.now()) {
 
 export function getLevel(xp) {
   return Math.floor(xp / XP_PER_LEVEL) + 1;
+}
+
+// The least XP that still shows this level: level N starts at (N - 1) × 500.
+// Anything that takes XP away (a declined ghost challenge) stops here, so a
+// level never drops.
+export function levelFloorXp(xp) {
+  return (getLevel(Math.max(0, Number(xp) || 0)) - 1) * XP_PER_LEVEL;
 }
 
 export function getLevelProgress(xp) {

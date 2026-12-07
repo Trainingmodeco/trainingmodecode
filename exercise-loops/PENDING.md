@@ -77,3 +77,9 @@ Slow Bodyweight Rows) need no filming: the owner (2026-11-28) said they can be r
 - Batch 2 (41 more loops, prepared, paid render still to do) is in `factory/batch2/` with `HANDOFF.md` and `PROMPT-NEW-CHAT.md` (the owner authorised the Higgsfield credits, balance 900.07). 9 stretches there and 28 Friday-batch stretches need the owner's PC footage.
 - Render prices changed on 2026-11-30: the flash model is 1080p only and 2 credits a second.
 - Run 1 of 2026-11-30 (11 loops made, 1 failed and refunded, 134 credits) is on the board's REVIEW tab for the owner.
+
+## 6. Reminders the owner asked for (2026-12-06)
+
+- **Google Play developer account**: pay the one-time fee ($25; the owner said "$29", Google's fee is $25) and start identity verification this week. It can take days and gates the Android release; a new personal account also needs a closed test with testers for about two weeks (verify the current number).
+- **Film the last 40 stretches this week**: the owner is on military drill, off Thursday, free to film after work (about 0730 to 1600 duty); the Navy boxing gym in Ventura is mostly empty and is where most of it will be shot (martial-arts moves at the same spot as the combat-sports videos, fitness moves in another area of that gym).
+- Phone reminders are scheduled: 2026-12-08 18:30 (fee), 2026-12-10 18:00 (filming), 2026-12-12 10:30 (weekend check). When the owner talks about loops, exercises, recording or the store, say in one line that these two are still waiting.

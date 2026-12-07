@@ -172,7 +172,7 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
             background: 'none', border: 'none', color: '#fff', cursor: 'pointer',
           }}><ChevronLeft size={22}/></button>
           <div style={{ flexGrow: 1, minWidth: 0, font: "700 clamp(15px, 4.8vw, 20px) 'Chakra Petch',sans-serif", letterSpacing: '0.06em', lineHeight: 1, whiteSpace: 'nowrap' }}>PRACTICE MODE</div>
-          <button type="button" className="pm-hit pm-txt" data-testid="pm-combo-coach" onClick={() => onComboCoach?.(discipline)} style={{
+          <button type="button" className="pm-hit pm-txt" data-testid="pm-combo-coach" data-guide="pm-combo" onClick={() => onComboCoach?.(discipline)} style={{
             height: 40, padding: '0 10px', borderRadius: 9, flexShrink: 0, cursor: 'pointer', background: 'transparent',
             border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF', ...small, letterSpacing: '0.12em',
           }}>COMBO COACH ›</button>
@@ -209,7 +209,7 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
           </div>
 
           {upNext ? (
-            <div data-testid="pm-upnext" data-move={upNext.id} style={{ flexShrink: 0, borderRadius: 12, background: '#0B0F22', border: `1px solid ${GOLD}`, display: 'flex', alignItems: 'center', gap: 8, padding: 7 }}>
+            <div data-testid="pm-upnext" data-guide="pm-upnext" data-move={upNext.id} style={{ flexShrink: 0, borderRadius: 12, background: '#0B0F22', border: `1px solid ${GOLD}`, display: 'flex', alignItems: 'center', gap: 8, padding: 7 }}>
               {/* The picture opens the move card, as CUES does: a looping
                   video when the move has one, else the GUIDE tile. */}
               <button type="button" className="pm-hit" aria-label={`Open ${upNext.name}`} onClick={() => setCardId(upNext.id)} style={{
@@ -234,7 +234,7 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
               }}>CUES</button>
             </div>
           ) : (
-            <div data-testid="pm-all-learned" style={{ flexShrink: 0, borderRadius: 12, padding: '12px', background: '#0B0F22', border: `1px solid ${GREEN}`, display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'center' }}>
+            <div data-testid="pm-all-learned" data-guide="pm-upnext" style={{ flexShrink: 0, borderRadius: 12, padding: '12px', background: '#0B0F22', border: `1px solid ${GREEN}`, display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'center' }}>
               <span style={{ font: "700 17px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', color: GREEN }}>ALL {total} LEARNED</span>
               <button type="button" className="pm-gold" onClick={() => onComboCoach?.(discipline)} style={{
                 height: 46, border: 0, cursor: 'pointer', color: '#1A1204', background: GOLD_FILL,
@@ -244,13 +244,13 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
             </div>
           )}
 
-          {groups.map(({ group, moves: list }) => {
+          {groups.map(({ group, moves: list }, gi) => {
             const n = list.filter(m => isLearned(learned, m)).length;
             const all = n === list.length;
             const open = group === openGroup;
             const rowsId = `pm-rows-${group.replace(/\W+/g, '-').toLowerCase()}`;
             return (
-              <section key={group} aria-label={group} data-testid="pm-group" data-group={group} data-folded={open ? 'false' : 'true'} style={{
+              <section key={group} aria-label={group} data-testid="pm-group" data-guide={gi === 0 ? 'pm-group' : undefined} data-group={group} data-folded={open ? 'false' : 'true'} style={{
                 display: 'flex', flexDirection: 'column', borderRadius: 12, background: '#0B0F22', overflow: 'hidden',
                 border: `1px solid ${open ? 'rgba(143,180,255,.38)' : all ? 'rgba(74,222,128,.3)' : 'rgba(61,123,255,.22)'}`,
                 // The open group gives way when the screen is short (its rows

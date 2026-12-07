@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { C } from './Styles';
 import { CircleCheck as CheckCircle } from 'lucide-react';
 import { ARCADE, ArcadeHudPanel, ArcadeSectionLabel, ArcadePrimaryButton, ArcadeSecondaryButton, ArcadeStatusChip } from './ArcadeUI';
@@ -7,6 +7,9 @@ import { addRunBonus } from './data/userStats';
 import { logRun } from './data/runLog';
 import { surfaceOf } from './data/runGhosts';
 import { settleChallenge } from './data/ghostChallenges';
+import { loadProfile } from './data/userProfile';
+import { ghostSexFromProfile } from './data/ghostSounds';
+import { playGhostSound } from './data/ghostSoundPlayer';
 import RouteMap from './shared/RouteMap';
 import RunSplits from './shared/RunSplits';
 import SharePromptModal from './SharePromptModal';
@@ -74,6 +77,14 @@ export default function CardioSummary({
   // Cardio was the one finished-session screen with no way to share it. Keep
   // the XP the log actually awarded so the share card shows a real number.
   const [xpEarned, setXpEarned] = useState(0);
+  // What a ghost challenge paid on this run (ghost stakes switch), or null.
+  const [ghostStake, setGhostStake] = useState(null);
+  // A ghost run won: the ghost's 'defeat' sound (switch ghostSounds), once as
+  // the summary opens, in the ghost challenge's sex.
+  useEffect(() => {
+    if (runResult?.ghost?.outcome === 'victory') playGhostSound('defeat', ghostSexFromProfile(loadProfile()));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function buildTimeSeconds() {
     const m = parseInt(minutes, 10);
@@ -110,7 +121,9 @@ export default function CardioSummary({
       runId = saved?.id || null;
       // A win over the live ghost-run challenge settles it and pays its bonus.
       if (runResult.ghost) {
-        settleChallenge('cardio', { unit: runResult.distanceUnit, goal: runResult.goal, surface: surfaceOf(runResult) }, runResult.ghost.outcome);
+        const settled = settleChallenge('cardio', { unit: runResult.distanceUnit, goal: runResult.goal, surface: surfaceOf(runResult) }, runResult.ghost.outcome);
+        // Ghost stakes: the summary says what the challenge paid.
+        if (settled?.stakes) setGhostStake(settled);
       }
     }
     const session = createCardioSession({
@@ -164,6 +177,7 @@ export default function CardioSummary({
             {saved.calories != null && <SummaryRow label="Calories" value={`${saved.calories} kcal`} />}
             {saved.notes ? <SummaryRow label="Notes" value={saved.notes} /> : null}
             {saved.runId ? <SummaryRow label="Route" value="Saved to PROGRESS → RUNS" /> : null}
+            {ghostStake ? <SummaryRow label="Ghost challenge" value={ghostStake.lost ? `+${ghostStake.xp} XP for racing` : `Beaten · +${ghostStake.xp} XP`} /> : null}
           </div>
 
           <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 16 }}>

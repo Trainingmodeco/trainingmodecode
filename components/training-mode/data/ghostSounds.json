@@ -1,0 +1,95 @@
+{
+ "note": "Approved by the owner on 2026-12-06 (ghost are approved). vol is a per-sound gain 0..1, delayMs is the start offset from the moment the event fires. Every file is already mastered (no further normalising).",
+ "masterChain": "every sound -> its own GainNode(vol) -> one shared GainNode(0.9) -> DynamicsCompressor(threshold -3, knee 0, ratio 20, default attack/release) -> destination",
+ "events": {
+  "appear": {
+   "when": "the ghost challenge pop-up appears",
+   "parts": [
+    {
+     "file": "hf-violin-music-2.mp3",
+     "vol": 0.19,
+     "delayMs": 310
+    },
+    {
+     "file": "hf-drone-sfx-2.mp3",
+     "vol": 0.45,
+     "delayMs": 190
+    },
+    {
+     "file": "line-f-vera-challenge.mp3",
+     "vol": 0.81,
+     "delayMs": 740,
+     "ghost": "f"
+    },
+    {
+     "file": "line-m-barrett-defeat.mp3",
+     "vol": 0.9,
+     "delayMs": 900,
+     "ghost": "m"
+    }
+   ]
+  },
+  "accept": {
+   "when": "the athlete accepts the challenge (fights the ghost)",
+   "parts": [
+    {
+     "file": "hf-ckl-pick-accept-f.mp3",
+     "vol": 1,
+     "delayMs": 0,
+     "ghost": "f"
+    },
+    {
+     "file": "hf-ckl-accept-m2.mp3",
+     "vol": 1.0,
+     "delayMs": 0,
+     "ghost": "m"
+    },
+    {
+     "file": "hf-damage-sfx-1-octup1.mp3",
+     "vol": 0.49,
+     "delayMs": 80
+    }
+   ]
+  },
+  "decline": {
+   "when": "the athlete declines",
+   "parts": [
+    {
+     "file": "hf-damage-sfx-1.mp3",
+     "vol": 0.54,
+     "delayMs": 0
+    },
+    {
+     "file": "hf-ckl-pick-decline-f.mp3",
+     "vol": 0.89,
+     "delayMs": 360,
+     "ghost": "f"
+    },
+    {
+     "file": "hf-ckl-quick-m2.mp3",
+     "vol": 0.48,
+     "delayMs": 0,
+     "ghost": "m"
+    }
+   ]
+  },
+  "defeat": {
+   "when": "the ghost is defeated",
+   "parts": [
+    {
+     "file": "hf-ko-f1.mp3",
+     "vol": 1,
+     "delayMs": 0,
+     "ghost": "f"
+    },
+    {
+     "file": "hf-ko-m1.mp3",
+     "vol": 0.85,
+     "delayMs": 0,
+     "ghost": "m"
+    }
+   ]
+  }
+ },
+ "notShipped": "The curse countdown numbers (seven to one) and the \"curse runs out\" sounds are approved but the curse is not built yet, so they are not in this bundle."
+}

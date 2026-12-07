@@ -4,7 +4,7 @@ import { C } from './Styles';
 import { getCurrentUser, onAuthChange, signInWithGoogle, signOut, userProfile } from './data/authClient';
 import { refreshEntitlement, clearEntitlementCache } from './data/entitlements';
 import { clearBoardCopies } from './data/scoreBoardCloud';
-import { onSyncState, syncNow } from './data/cloudSync';
+import { onSyncState, syncNow, syncBeforeSignOut, resetLocalProgressAfterDelete, reloadAfterAccountReset } from './data/cloudSync';
 import DeleteAccountSheet from './DeleteAccountSheet';
 
 // Account card for the Profile screen. Signed out → "Continue with Google";
@@ -43,6 +43,7 @@ export default function AccountCard() {
   const [busy, setBusy] = useState(false);
   const [sync, setSync] = useState({ status: 'idle', at: null });
   const [deleting, setDeleting] = useState(false);
+  const [leaving, setLeaving] = useState(false);
 
   useEffect(() => {
     let alive = true;
@@ -76,6 +77,18 @@ export default function AccountCard() {
     const { error } = await signInWithGoogle();
     // On success the page redirects to Google; only errors land back here.
     if (error) setBusy(false);
+  };
+
+  // SIGN OUT: one last backup to this account first (a few seconds at most),
+  // so its cloud copy is current before another account can sign in here.
+  // The progress stays on the phone, tagged to this account (nothing is wiped:
+  // only DELETE ACCOUNT erases it).
+  const handleSignOut = async () => {
+    if (leaving) return;
+    setLeaving(true);
+    try { await syncBeforeSignOut({ timeoutMs: 4000 }); } catch { /* never block sign-out */ }
+    clearEntitlementCache(); clearBoardCopies();
+    try { await signOut(); } finally { setLeaving(false); }
   };
 
   const card = {
@@ -114,7 +127,7 @@ export default function AccountCard() {
             </span>
           </button>
         </div>
-        <button onClick={() => { clearEntitlementCache(); clearBoardCopies(); signOut(); }} style={{ flexShrink: 0, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 8, padding: '7px 11px', cursor: 'pointer', font: "700 8px 'Orbitron',sans-serif", color: '#f87171', letterSpacing: '0.08em' }}>SIGN OUT</button>
+        <button onClick={handleSignOut} disabled={leaving} style={{ flexShrink: 0, background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.3)', borderRadius: 8, padding: '7px 11px', cursor: leaving ? 'default' : 'pointer', opacity: leaving ? 0.7 : 1, font: "700 8px 'Orbitron',sans-serif", color: '#f87171', letterSpacing: '0.08em' }}>{leaving ? 'SAVING…' : 'SIGN OUT'}</button>
       </div>
       <button onClick={() => setDeleting(true)} aria-label="Delete my account" style={{ display: 'block', width: '100%', minHeight: 44, background: 'none', border: 'none', cursor: 'pointer', font: "700 10px 'Orbitron',sans-serif", letterSpacing: '0.08em', color: 'rgba(252,165,165,0.8)' }}>
         DELETE ACCOUNT
@@ -122,7 +135,12 @@ export default function AccountCard() {
       {deleting && (
         <DeleteAccountSheet
           onClose={() => setDeleting(false)}
-          onFinished={() => { setDeleting(false); clearEntitlementCache(); clearBoardCopies(); signOut(); }}
+          // The account is gone: erase its progress from this phone at once
+          // (not on DONE, which a killed app never reaches). Other accounts'
+          // stashes on the phone stay for their own sign-in.
+          onDeleted={() => { resetLocalProgressAfterDelete(p.id); clearEntitlementCache(); clearBoardCopies(); }}
+          // Sign out, then reload so every screen starts the clean first run.
+          onFinished={() => { setDeleting(false); clearEntitlementCache(); clearBoardCopies(); Promise.resolve(signOut()).catch(() => {}).finally(reloadAfterAccountReset); }}
         />
       )}
       </>

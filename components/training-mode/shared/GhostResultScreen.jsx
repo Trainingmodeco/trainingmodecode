@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import SafeImage from '../SafeImage';
 import ShareCardSheet from '../ShareCardSheet';
 import { loadProfile } from '../data/userProfile';
@@ -7,6 +7,7 @@ import { loadStats, getLevel, getStreak } from '../data/userStats';
 import { getCurrentTier, tierImage } from '../data/tiers';
 import { retentionOn } from '../data/retentionFlags';
 import { weekStreakCount } from '../data/weekStreakStore';
+import { playGhostSound } from '../data/ghostSoundPlayer';
 
 // Item 11c/11d — the ghost battle result, and its share card.
 //
@@ -37,7 +38,8 @@ const fmtTime = (s) => (s == null || !Number.isFinite(s) ? '—' : `${Math.floor
  * @param {function} onDone
  */
 // challenge: { bonus, hunter } when this win settled a ghost challenge
-// (data/ghostChallenges) — its bonus lands on top of the win's own XP.
+// (data/ghostChallenges) — its bonus lands on top of the win's own XP. With
+// ghost stakes on: { stakes, xp, lost? } — a win or a loss of the challenge.
 export default function GhostResultScreen({ battle, challenge, onRematch, onDone }) {
   const [shareOpen, setShareOpen] = useState(false);
   const [toast, setToast] = useState('');
@@ -47,6 +49,15 @@ export default function GhostResultScreen({ battle, challenge, onRematch, onDone
   const [weeksOn] = useState(() => retentionOn('weeks'));
 
   const b = battle || getLastBattle();
+  // A ghost beaten: its 'defeat' sound (switch ghostSounds), once, with the
+  // same sex as the art on this screen.
+  const won = b?.result?.outcome === 'victory';
+  useEffect(() => {
+    if (!won) return;
+    const p = loadProfile() || {};
+    playGhostSound('defeat', String(p.sex || 'male').toLowerCase() === 'female' ? 'female' : 'male');
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   if (!b?.result) return null;
 
   const { result, headline, ghost, you } = b;
@@ -170,9 +181,17 @@ export default function GhostResultScreen({ battle, challenge, onRematch, onDone
             +75 BONUS XP
           </div>
         )}
-        {challenge && (
+        {challenge && !challenge.stakes && (
           <div style={{ textAlign: 'center', font: "800 10px 'Orbitron',sans-serif", color: GOLD, letterSpacing: '0.08em', marginTop: -4, marginBottom: 10 }}>
             👻 CHALLENGE BEATEN{challenge.bonus ? ` · +${challenge.bonus} XP` : ''} · GHOST HUNTER {challenge.hunter.beaten}/{challenge.hunter.next}
+          </div>
+        )}
+        {/* Ghost stakes: one line for what the challenge paid. */}
+        {challenge?.stakes && (
+          <div style={{ textAlign: 'center', font: "800 10px 'Orbitron',sans-serif", color: GOLD, letterSpacing: '0.08em', marginTop: -4, marginBottom: 10 }}>
+            {challenge.lost
+              ? `👻 CHALLENGE · +${challenge.xp} XP FOR FIGHTING`
+              : `👻 CHALLENGE BEATEN · +${challenge.xp} XP · GHOST HUNTER ${challenge.hunter.beaten}/${challenge.hunter.next}`}
           </div>
         )}
 

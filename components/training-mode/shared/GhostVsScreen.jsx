@@ -1,7 +1,8 @@
-import { useMemo } from 'react';
+import { useMemo, useEffect } from 'react';
 import SafeImage from '../SafeImage';
 import { loadProfile } from '../data/userProfile';
 import { nextVsVariant } from '../data/ghostBattles';
+import { prefetchGhostSounds } from '../data/ghostSoundPlayer';
 
 // Item 11a — the VS pre-fight screen.
 //
@@ -51,6 +52,8 @@ export default function GhostVsScreen({ ghost, sourceLabel, onAccept, onBack }) 
   // One variant per battle, rotated so the same pose never lands twice running.
   const variant = useMemo(() => nextVsVariant(), []);
   const art = `/static/ghost/vs-${sex}-${variant}.webp`;
+  // The race may end with the ghost beaten: fetch its sound now (switch ghostSounds).
+  useEffect(() => { prefetchGhostSounds(sex, ['defeat']); }, [sex]);
 
   if (!ghost) return null;
 

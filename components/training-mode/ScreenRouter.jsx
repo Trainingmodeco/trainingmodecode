@@ -388,14 +388,14 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
       // enough to scroll, and to inherit the previous screen's scroll position
       // with the header cut off. Lock still scrolls if a short phone needs it.
       <WithNav activeTab="home" onNavigate={handleNavigate} lock>
-        <HomeDashboard onOpenConcept={(tab, id) => goConcept(tab, id || null, 'home')} onHome={goHome} onFightMode={goFightHub} onFitMode={goFitHub} onJustTrain={goJustTrain} onPrograms={goPrograms} onStartQuickMission={goQuickMissionActive} onReplayLast={actions.replayLastSession} onProfile={goProfile} profile={profile} onPractice={goPractice} onFightFocus={goSetup} onQuickMission={goQuickMissionSetup} onFitSetup={goFitSetup} onComboCoach={goComboSetup} onStartHere={goStartHere} onStartDailyMission={goStartDailyMission} onCombatConditioning={goCombatCondSetup} onBetaFeedback={goBetaFeedback} onTrainingArcade={goTrainingArcade} onTrain={goFitHub} onOpenGhost={actions.openGhostChallenge} onNextUp={(n) => openNextUp(n, { goArcadeDetail, goTrainingCamp })} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} pausedAlt={pausedAlt} onResumeAlt={onResumeAlt} onDiscardAlt={onDiscardAlt} rustyTurn={rustyTurn} onRustyDone={onRustyDone} appPopupOpen={appPopupOpen}/>
+        <HomeDashboard onOpenConcept={(tab, id) => goConcept(tab, id || null, 'home')} onHome={goHome} onFightMode={goFightHub} onFitMode={goFitHub} onJustTrain={goJustTrain} onPrograms={goPrograms} onStartQuickMission={goQuickMissionActive} onReplayLast={actions.replayLastSession} onProfile={goProfile} profile={profile} onPractice={goPractice} onFightFocus={goSetup} onQuickMission={goQuickMissionSetup} onFitSetup={goFitSetup} onComboCoach={goComboSetup} onStartHere={goStartHere} onStartDailyMission={goStartDailyMission} onCombatConditioning={goCombatCondSetup} onBetaFeedback={goBetaFeedback} onTrainingArcade={goTrainingArcade} onCardioMode={() => goCardioMode()} onTrainingCamp={goTrainingCamp} onTrain={goFitHub} onOpenGhost={actions.openGhostChallenge} onNextUp={(n) => openNextUp(n, { goArcadeDetail, goTrainingCamp })} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} pausedAlt={pausedAlt} onResumeAlt={onResumeAlt} onDiscardAlt={onDiscardAlt} rustyTurn={rustyTurn} onRustyDone={onRustyDone} appPopupOpen={appPopupOpen}/>
       </WithNav>
     );
   }
   if (screen === 'fight_hub') {
     return (
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
-        <FightModeHub onTapes={tapesEnabled() ? () => goTapes('fight') : undefined} onOpenConcept={(tab) => goConcept(tab, null, 'fight')} onHome={goHome} onBack={goHome} onFitMode={goFitHub} onFightFocus={goSetup} onComboCoach={goComboSetup} onPractice={goPractice} onStartHere={goStartHere} onCombatConditioning={goCombatCondSetup} onJustTrain={goJustTrain} onTrainingCamp={goTrainingCamp}/>
+        <FightModeHub onGuide={() => actions.startHubGuide('fight')} onTapes={tapesEnabled() ? () => goTapes('fight') : undefined} onOpenConcept={(tab) => goConcept(tab, null, 'fight')} onHome={goHome} onBack={goHome} onFitMode={goFitHub} onFightFocus={goSetup} onComboCoach={goComboSetup} onPractice={goPractice} onStartHere={goStartHere} onCombatConditioning={goCombatCondSetup} onJustTrain={goJustTrain} onTrainingCamp={goTrainingCamp}/>
       </WithNav>
     );
   }
@@ -653,7 +653,11 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
     // The battle is matched by session, not just "the last one ever recorded",
     // so an old battle can't reappear on an unrelated summary.
     const battle = session.cfg?.ghost ? getLastBattle() : null;
-    const battleIsThisSession = battle?.ghost?.ghostId
+    // A session that ended before the final bell left no battle of its own
+    // (session.ghostBattled false), so an older battle of the same ghost is
+    // never shown in its place.
+    const battleIsThisSession = session.ghostBattled !== false
+      && battle?.ghost?.ghostId
       && battle.ghost.ghostId === session.cfg?.ghost?.ghostId
       && !ghostResultSeen;
     // Item 11 — second entry point: after a plain session, offer to race the
@@ -693,6 +697,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
           integrityResult={session.integrityResult}
           fightStats={session.fightStats}
           board={session.board || null}
+          challenge={session.challengeWin}
           onAgain={handleRetry}
           onBack={goFightHub}
           onHome={goHome}
@@ -726,7 +731,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
     // whole page drag up and leave a gap under it.
     return (
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
-        <FitModeHub onTapes={tapesEnabled() ? () => goTapes('fit') : undefined} onOpenConcept={(tab) => goConcept(tab, null, 'fit')} onHome={goHome} onBack={goHome} onFightMode={goFightHub} onWorkoutBuilder={goFitSetup} onQuickMission={goQuickMissionSetup} onPrograms={goPrograms} onCombatConditioning={goCombatCondSetup} onCardioMode={() => goCardioMode()} onGhostMode={() => goCardioMode({ ghost: 'best' })}/>
+        <FitModeHub onGuide={() => actions.startHubGuide('fit')} onTapes={tapesEnabled() ? () => goTapes('fit') : undefined} onOpenConcept={(tab) => goConcept(tab, null, 'fit')} onHome={goHome} onBack={goHome} onFightMode={goFightHub} onWorkoutBuilder={goFitSetup} onQuickMission={goQuickMissionSetup} onPrograms={goPrograms} onCombatConditioning={goCombatCondSetup} onCardioMode={() => goCardioMode()} onGhostMode={() => goCardioMode({ ghost: 'best' })}/>
       </WithNav>
     );
   }

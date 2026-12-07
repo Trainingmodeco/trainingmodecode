@@ -446,6 +446,29 @@ async function finishBuildWorkoutEarly(page, w) {
   if (!/SESSION ENDED/.test(await page.evaluate(() => document.body.innerText))) throw new Error('Build Workout did not reach its summary');
 }
 
+// Opens Home's "?" and presses NEXT until the guide card's title matches
+// `title`. A fixed number of presses went stale each time a step was added or
+// removed ahead of the one a state photographs (the POWER step became the two
+// RUSTY and REVIVE example steps); this fails by name instead of photographing
+// the wrong step.
+const GUIDE_CARD = 'div:has(> button[aria-label="Close guide"])';
+const CAMP_HELP = 'button[aria-label="How this screen works"]'; // the camp map has no data-guide on its ?
+async function guideTo(page, title, opener = '[data-guide="help-icon"]') {
+  await page.locator(opener).first().click({ timeout: 4000 }); await wait(page, 900);
+  const seen = [];
+  for (let i = 0; i < 14; i++) {
+    // The card's text starts with the close button's "✕", then the title.
+    const lines = (await page.locator(GUIDE_CARD).first().innerText({ timeout: 4000 })).split('\n').map((l) => l.trim()).filter((l) => l && l !== '✕');
+    seen.push(lines[0]);
+    if (title.test(lines[0])) return;
+    try { await page.getByRole('button', { name: /NEXT/ }).first().click({ timeout: 4000 }); } catch (e) {
+      throw new Error(`NEXT could not be pressed on "${seen.at(-1)}" before a step titled ${title} (saw: ${seen.join(' > ')}): ${String(e.message).split('\n')[0]}`);
+    }
+    await wait(page, 900);
+  }
+  throw new Error(`the guide never reached a step titled ${title} (saw: ${seen.join(' > ')})`);
+}
+
 const scrollTo = (sel) => async (page) => { await page.locator(sel).first().scrollIntoViewIfNeeded({ timeout: 4000 }); await page.evaluate((s) => document.querySelector(s)?.scrollIntoView({ block: 'center' }), sel); await wait(page, 400); };
 
 // ── the states ─────────────────────────────────────────────────────────────
@@ -578,16 +601,14 @@ const STATES = [
   },
   {
     name: 'f1-home-guide-bout',
-    note: 'Home\'s ? guide on its TODAY\'S BOUT step: the one card (the last session one day, something new the next), its daily bonus and its done state (no DAILY MISSION step).',
+    note: 'Home\'s ? guide on its TODAY\'S BOUT step (NEXT pressed until that title shows, whatever steps come before it): today\'s pick kept all day, +25 XP once a day, and no DAILY MISSION step.',
     seed: () => BOUT_SEED(history({ onTarget: 9, thisWeek: Math.min(3, todayIdx) }), 6750, BOUT_LAST3)(),
     open: async (page, w) => {
       await home(page, w);
-      await page.locator('[data-guide="help-icon"]').first().click({ timeout: 4000 }); await wait(page, 900);
-      // Past the intro, the header and (POWER switch on) the POWER step.
-      for (let i = 0; i < 3; i++) { await page.getByRole('button', { name: /NEXT/ }).first().click({ timeout: 4000 }); await wait(page, 900); }
+      await guideTo(page, /TODAY'S BOUT/);
     },
-    check: ['div:has(> button[aria-label="Close guide"])'],
-    expect: /TODAY'S BOUT[\s\S]*your last session one\s+day, something new the next\.[\s\S]*\+25 XP, once a day[\s\S]*TRAIN AGAIN runs it again\./, absent: /DAILY MISSION|AT YOUR PACE/,
+    check: [GUIDE_CARD],
+    expect: /TODAY'S BOUT[\s\S]*Today's pick, kept all day\.\s*Finish it from START for \+25 XP, once a day\./, absent: /DAILY MISSION|AT YOUR PACE/,
   },
   {
     name: 'f1-home-freeze-used',
@@ -813,15 +834,25 @@ const STATES = [
   },
   {
     name: 'f4-home-guide-power',
-    note: 'Home\'s ? guide with the switches on: the header step names the 1UP, and the next step explains POWER, RUSTY and REVIVE in plain words.',
+    note: 'Home\'s ? guide with the switches on, on its first POWER step (NEXT pressed until the title shows): the real RUSTY pop-up as the example, covered in dust, and the line that power drains while you rest.',
     seed: () => POWER_SEED(10)(),
     open: async (page, w) => {
       await home(page, w);
-      await page.locator('[data-guide="help-icon"]').first().click({ timeout: 4000 }); await wait(page, 900);
-      for (let i = 0; i < 2; i++) { await page.getByRole('button', { name: /NEXT/ }).first().click({ timeout: 4000 }); await wait(page, 900); }
+      await guideTo(page, /POWER · RUSTY/);
     },
-    check: ['div:has(> button[aria-label="Close guide"])'],
-    expect: /POWER · RUSTY · REVIVE[\s\S]*full for 3 days[\s\S]*RUSTY[\s\S]*REVIVES it to 100%[\s\S]*Nothing you earned is ever taken away/, absent: /TODAY'S BOUT\s+Today's one pick/,
+    check: [GUIDE_CARD],
+    expect: /POWER · RUSTY[\s\S]*Power drains while you rest\.\s*A month away and your fighter turns rusty\./, absent: /DAILY MISSION|REVIVE\s+Finish one session/,
+  },
+  {
+    name: 'f4-home-guide-revive',
+    note: 'Home\'s ? guide on the step after it (NEXT pressed until the title shows): the same pop-up mid-REVIVE with the dust blown off, and the line that one session revives it and nothing earned is lost.',
+    seed: () => POWER_SEED(10)(),
+    open: async (page, w) => {
+      await home(page, w);
+      await guideTo(page, /REVIVE/);
+    },
+    check: [GUIDE_CARD],
+    expect: /REVIVE[\s\S]*Finish one session to revive it to full\.\s*Nothing you earned is lost\./, absent: /DAILY MISSION|Power drains while you rest/,
   },
   {
     name: 'f4-gallery',
@@ -891,6 +922,27 @@ const STATES = [
     seed: CAMP_SEED, open: continueLast,
     check: ['[data-retention="path-map"]'], expect: /TRAINING CAMP · BOXING[\s\S]*START/,
     stars: { 'Level 1,': '3 of 3', 'Level 2,': '2 of 3', 'Level 3,': '1 of 3', 'Level 4,': '2 of 3' },
+  },
+  {
+    name: 'f2-camp-guide-split',
+    note: 'Training Camp\'s ? guide on WHY SPLIT THEM? (NEXT pressed until the title shows): skill first, 4 to 8 hours apart as advice, and both sessions done clears the level.',
+    seed: CAMP_SEED,
+    open: async (page, w) => { await continueLast(page, w); await guideTo(page, /WHY SPLIT THEM/, CAMP_HELP); },
+    check: [GUIDE_CARD], expect: /WHY SPLIT THEM\?[\s\S]*Skill first, while fresh\.\s*Best 4 to 8 hours apart\.\s*Both done ✓✓ clears the level\./, absent: /Wait 4 to 8 hours/,
+  },
+  {
+    name: 'f2-camp-guide-stars',
+    note: 'Training Camp\'s ? guide on LEVEL STARS (the path switch on): the stars of a level in one line each.',
+    seed: CAMP_SEED,
+    open: async (page, w) => { await continueLast(page, w); await guideTo(page, /LEVEL STARS/, CAMP_HELP); },
+    check: [GUIDE_CARD], expect: /LEVEL STARS[\s\S]*Up to 3 stars a level\.[\s\S]*every round to the bell\./,
+  },
+  {
+    name: 'f2-camp-guide-split-stars',
+    note: 'Training Camp\'s ? guide on SPLIT LEVELS, the step after LEVEL STARS: the third star on a split level needs Session 2 four to eight hours after Session 1.',
+    seed: CAMP_SEED,
+    open: async (page, w) => { await continueLast(page, w); await guideTo(page, /SPLIT LEVELS/, CAMP_HELP); },
+    check: [GUIDE_CARD], expect: /SPLIT LEVELS[\s\S]*★★★ on a split level: Session 2 four to eight hours after Session 1\./,
   },
   {
     name: 'f2-camp-replay',

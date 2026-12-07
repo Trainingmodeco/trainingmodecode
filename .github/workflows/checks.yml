@@ -115,6 +115,27 @@ jobs:
       - name: Account deletion tests
         run: npm run -s test:account
 
+      # Progress follows the account, not the phone: another account signing in on this phone gets none of the
+      # last one's progress and never uploads it; switching back restores it. Fake phones and a fake Supabase.
+      - name: Account sync tests
+        run: npm run -s test:sync
+
+      # Home's shortcut row (switch favorites) follows what the athlete trained most last week, picked
+      # once a week: the owner's examples, ties, week edges, a week off, a new athlete, switch off.
+      - name: Home favourites tests
+        run: npm run -s test:favorites
+
+      # Ghost challenge stakes (switch ghostStakes): win, loss, quit and decline amounts, the taper, the
+      # decline never dropping a level, once per challenge, reload and abandoned races, switch off unchanged.
+      - name: Ghost stakes tests
+        run: npm run -s test:ghost
+
+      # The ghost challenge's sounds (switch ghostSounds): the approved table's files are all shipped and
+      # nothing else, each ghost sex gets its own voice, sound off / switch off / before a first tap are
+      # silent, the coach is never talked over, and the player's chain and schedule on a fake Web Audio.
+      - name: Ghost sound tests
+        run: npm run -s test:ghost-sounds
+
       - name: Combat Conditioning audit
         run: npm run -s audit:cc
 
@@ -123,6 +144,17 @@ jobs:
 
       - name: Screen guides resolve
         run: npm run -s check:guides
+
+      # The guides' structure: the hubs walked by their tabs, each page tour back on its hub tab,
+      # GAME LINK last in the Profile guide and the intro tour, the new steps short.
+      - name: Guide flow tests
+        run: npm run -s test:guide-flow
+
+      # The guides' copy (the owner, 2026-12-05: "too wordy"): every step of every guide, the derived
+      # forms included, has a title of 4 words or fewer and a body of 16 or fewer, plain words, no
+      # semicolon, no long dash, no list of five. Names the guide and the step that breaks a rule.
+      - name: Guide copy tests
+        run: npm run -s test:guide-copy
 
       # The exercise loops the app serves (public/static/exercise-loops): every
       # file is in the lookup list and every list entry has its file, the
@@ -165,6 +197,15 @@ jobs:
           XML
           fc-cache -f > /dev/null
           echo "system-ui -> $(fc-match system-ui)"
+
+      # The guides' live examples (RUSTY / REVIVE, the ghost challenge): the steps follow their
+      # switches, the female example, and the real pop-ups render with nothing written or sent.
+      # After the Web build (and the layout font): it also walks the BUILT app in Chrome, Home's
+      # guide and the intro tour, with spies on storage, analytics and the network while effects,
+      # image loads and timers run, and checks each example fits and is readable at 360x640 to
+      # 430x932. Under CI a missing dist/ or browser fails the step instead of skipping it.
+      - name: Guide demo tests (built app)
+        run: npm run -s test:guide-demos
 
       # Mounts every mode of the PRODUCTION bundle in headless Chrome and fails
       # on the runtime-error screen or any uncaught error — the class of bug

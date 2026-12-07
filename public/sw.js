@@ -14,6 +14,9 @@ const SHELL = ['/', '/index.html', '/manifest.json'];
 // every phone the whole download again after each deploy, and left the first
 // session after an update with no coach when there was no signal.
 const VOICE_CACHE = 'tm-voice-v1';
+// The ghost challenge's sounds (/audio/ghost/*, about 450 KB) keep in that
+// same cache, so a deploy does not cost the next ghost pop-up its sounds.
+const KEEP = (path) => path.startsWith('/voice/') || path.startsWith('/audio/ghost/');
 
 // A worker's scope is the whole ORIGIN, so one registered from a local
 // production preview goes on intercepting the Metro dev server afterwards —
@@ -130,7 +133,7 @@ self.addEventListener('fetch', (event) => {
   // serving it, so an HTML answer for a file path is never cached.
   const isFile = /\.[a-z0-9]{2,5}$/i.test(url.pathname) && !/\.html?$/i.test(url.pathname);
   event.respondWith(
-    caches.open(url.pathname.startsWith('/voice/') ? VOICE_CACHE : CACHE).then((c) =>
+    caches.open(KEEP(url.pathname) ? VOICE_CACHE : CACHE).then((c) =>
       c.match(req).then((cached) => {
         const network = fetch(req)
           .then((res) => {

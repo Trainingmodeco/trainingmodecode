@@ -1,9 +1,10 @@
 // Delete my account: the app's side of netlify/functions/delete-account.js.
 //
 // The server checks who is asking from the access token, so the app sends nothing but the token. It never
-// holds a key that could delete anyone else. After a success the caller signs the athlete out and clears the
-// phone's copies of the account (Pro cache, score board copies). Training history saved on the phone is
-// not part of the account and stays until the athlete clears it.
+// holds a key that could delete anyone else. After a success the caller erases the account's progress from
+// this phone too (cloudSync.resetLocalProgressAfterDelete: training history, runs, settings, the restore
+// backup and the account's own stash; other accounts' stashes stay), clears the Pro cache and score board
+// copies, and on DONE signs out and reloads to a clean first run. Deleting is how an athlete resets everything.
 
 import { getAccessToken } from './authClient';
 
@@ -19,9 +20,11 @@ export const DELETE_MESSAGES = {
   failed: 'The account could not be deleted. Nothing was removed. Please try again, or email support.',
 };
 
-// Returns { ok: true } or { ok: false, code, message }. Never throws.
+// Returns { ok: true } or { ok: false, code, message, detail }. Never throws. `detail` is what the server said
+// ('not_configured', 'delete_failed', 'http_404' ...), shown small under the message so a failed delete can be
+// told apart (a missing server key, a function that is not deployed, a database refusal) without a log.
 export async function deleteMyAccount({ fetchImpl = globalThis.fetch, getToken = getAccessToken, url = DELETE_ACCOUNT_URL } = {}) {
-  const fail = (code) => ({ ok: false, code, message: DELETE_MESSAGES[code] || DELETE_MESSAGES.failed });
+  const fail = (code, detail = '') => ({ ok: false, code, message: DELETE_MESSAGES[code] || DELETE_MESSAGES.failed, detail });
   let token = null;
   try { token = await getToken(); } catch { token = null; }
   if (!token) return fail('signed_out');
@@ -34,5 +37,6 @@ export async function deleteMyAccount({ fetchImpl = globalThis.fetch, getToken =
   if (res.ok && body && body.ok) return { ok: true };
   if (res.status === 401) return fail('signed_out');
   if (res.status === 409 && body && body.code === 'active_subscription') return fail('active_subscription');
-  return fail('failed');
+  const said = body && typeof body.code === 'string' ? body.code.slice(0, 40) : `http_${res.status}`;
+  return fail('failed', said);
 }

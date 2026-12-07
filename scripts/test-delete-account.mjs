@@ -125,8 +125,24 @@ check('offline reads as a network problem', !r.ok && r.code === 'network');
 r = await deleteMyAccount({ getToken: async () => 'tok', fetchImpl: answer(502, { ok: false, code: 'delete_failed' }) });
 check('a server failure says nothing was removed', !r.ok && r.code === 'failed' && /Nothing was removed/.test(r.message));
 
+r = await deleteMyAccount({ getToken: async () => 'tok', fetchImpl: answer(502, { ok: false, code: 'delete_failed' }) });
+check('the failure carries what the server said, for the small line under the message', !r.ok && r.detail === 'delete_failed');
+r = await deleteMyAccount({ getToken: async () => 'tok', fetchImpl: answer(500, { ok: false, code: 'not_configured' }) });
+check('a server that is not configured says so', !r.ok && r.detail === 'not_configured');
+r = await deleteMyAccount({ getToken: async () => 'tok', fetchImpl: async () => ({ ok: false, status: 404, json: async () => { throw new Error('html'); } }) });
+check('a function that is not deployed (an HTML 404) reads as http_404', !r.ok && r.detail === 'http_404');
+
 r = await deleteMyAccount({ getToken: async () => { throw new Error('boom'); }, fetchImpl: answer(200, { ok: true }) });
 check('a token lookup that throws is treated as signed out', !r.ok && r.code === 'signed_out');
+
+// ── what the athlete is told (2026-12-06: deleting erases this phone's copy too) ──
+const fsm = await import('node:fs');
+const src = (f) => fsm.readFileSync(new URL(f, import.meta.url), 'utf8');
+const sheetSrc = src('../components/training-mode/DeleteAccountSheet.jsx');
+const libSrc = src('../components/training-mode/data/accountDeletion.js');
+check('the confirm sheet says the history on this phone is erased too', /training history on this phone is erased too/.test(sheetSrc));
+check('the done sheet says the phone is reset', /erased from this phone too/.test(sheetSrc) && /starts fresh/.test(sheetSrc));
+check('nothing still says the phone keeps it', !/stays here|until you clear it/i.test(sheetSrc + libSrc));
 
 console.log(`\naccount deletion: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

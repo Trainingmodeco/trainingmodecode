@@ -24,7 +24,10 @@ import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data
 import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES } from './shared/screenGuides';
+import { SCREEN_GUIDES, withFavorites, withGhostStakes, hubGuide } from './shared/screenGuides';
+import { guidePageEntry, hubGuideCloseScreen } from './shared/guideFlow';
+import GuideDemo from './shared/GuideDemo';
+import { scrollGuideTarget } from './shared/hubScroll';
 import FeedbackChip from './shared/FeedbackChip';
 import { bankOnce } from './shared/lifecycleGuards';
 // Already in the main bundle via HomeDashboard's Continue Challenge card, so
@@ -46,16 +49,18 @@ import { resolveQuickMissionRun, missionRunsAtYourPace, isGeneratedMission } fro
 import { loadShelfPrefs } from './data/loadoutMissions';
 import PracticeInvite from './PracticeInvite';
 import ConceptDropPopup from './shared/ConceptDropPopup';
-import { duePopup as dueConceptPopup, markPopupSeen as markConceptPopupSeen, recordConceptSession, setOwnerPreview, entryFor as conceptEntryFor, stageCfg as conceptStageCfg } from './data/concepts';
+import { duePopup as dueConceptPopup, markPopupSeen as markConceptPopupSeen, recordConceptSession, setOwnerPreview, entryFor as conceptEntryFor, stageCfg as conceptStageCfg, featuredEntry } from './data/concepts';
 import { tapesEnabled, pendingTape } from './data/tapes';
 import { conceptSaga } from './data/concepts/saga';
 import HauntWelcome from './HauntWelcome';
 import { shouldShowIntro, markIntroShown, shouldShowWeekly, markWeeklyShown } from './data/practiceInvite';
 import GhostChallenge from './GhostChallenge';
 import Comeback from './Comeback';
-import { maybeOfferChallenge, declineChallenge, settleChallenge, getActiveChallenge, hauntFromLocation, takeHaunt, unseenHaunt, markChallengeSeen, prefetchStranger } from './data/ghostChallenges';
+import { maybeOfferChallenge, declineChallenge, settleChallenge, getActiveChallenge, hauntFromLocation, takeHaunt, unseenHaunt, markChallengeSeen, prefetchStranger, acceptChallenge, settleAbandoned } from './data/ghostChallenges';
 import { dueComeback, markComebackShown, remindComebackNextWeek } from './data/comeback';
 import { getLastBattle } from './data/ghostBattles';
+import { ghostSexFromProfile } from './data/ghostSounds';
+import { prefetchGhostSounds } from './data/ghostSoundPlayer';
 import { retentionOn } from './data/retentionFlags';
 import { cardRunDone, cardRowFields } from './data/fitCard';
 import { rememberCardRun } from './data/fitCardStore';
@@ -242,6 +247,9 @@ function stashPausedSession(snap) {
 export default function App() {
   // Retention feature 1 (weekly streak + daily mission), behind its switch.
   const [weeksOn] = useState(() => retentionOn('weeks'));
+  const [favoritesOn] = useState(() => retentionOn('favorites'));
+  // The intro tour's ghost example shows the stakes modal while they are on.
+  const [ghostStakesOn] = useState(() => retentionOn('ghostStakes'));
   // POWER, RUSTY and REVIVE (data/power), behind their own switch: the RUSTY
   // pop-up takes a turn in the open's one-interstitial queue (goAfterSplash)
   // and Home shows it (its REVIVE is Home's top START).
@@ -362,6 +370,9 @@ export default function App() {
   // A short code (?h=HX7K2Q) is looked up on the server first, so this is
   // async. Also keeps a stranger's ghost on hand for the next challenge.
   useEffect(() => {
+    // A ghost race started on an earlier open and never finished counts as a
+    // loss once it can no longer be resumed (ghost stakes switch only).
+    settleAbandoned();
     hauntFromLocation().then((g) => {
       if (!g) {
         // A newcomer who reloads before battling or setting up gets the
@@ -375,6 +386,7 @@ export default function App() {
       }
       const ch = takeHaunt(g);
       markChallengeSeen();
+      prefetchGhostSounds(ghostSexFromProfile(loadProfile()), ['appear']);
       if (safeStorage()?.getItem(ONBOARDING_KEY) === 'true') {
         setGhostView({ view: 'challenge', challenge: ch });
       } else {
@@ -384,6 +396,9 @@ export default function App() {
       }
     });
     prefetchStranger(loadProfile()?.discipline || 'Boxing');
+    // A live challenge pops up on this open: its sounds (switch ghostSounds)
+    // are fetched now, in the background.
+    if (getActiveChallenge()) prefetchGhostSounds(ghostSexFromProfile(loadProfile()), ['appear']);
   }, []);
   const afterParqRef = useRef(null);
   // Once per open, at boot (so an athlete restored straight into a session is checked too): does this
@@ -649,8 +664,9 @@ export default function App() {
   }, []);
 
   // Arriving on a session screen — by RESUME or by starting fresh — retires
-  // the paused session of that kind; the other slot waits on.
-  useEffect(() => { dropPausedFor(screen); }, [screen, dropPausedFor]);
+  // the paused session of that kind; the other slot waits on. A guide that
+  // only shows a page (the CARDIO page tour) is neither, so it keeps the slot.
+  useEffect(() => { if (!pathTour) dropPausedFor(screen); }, [screen, pathTour, dropPausedFor]);
   // Crash reports say which screen the athlete was on.
   useEffect(() => { setErrorScreen(screen); }, [screen]);
 
@@ -737,7 +753,18 @@ export default function App() {
   const markTourDone = () => { safeSetItem(TOUR_KEY, 'true'); };
   const startFullIntro = () => { setScreen('home'); setPathTour('full_intro'); };
   // With the week streak on, the tour's Home steps name TODAY'S BOUT and the week streak.
-  const tourSteps = pathTour === 'full_intro' && weeksOn ? SCREEN_GUIDES.full_intro_weeks : SCREEN_GUIDES[pathTour];
+  const tourBase = pathTour === 'full_intro' && weeksOn ? SCREEN_GUIDES.full_intro_weeks : SCREEN_GUIDES[pathTour];
+  // With Home's favourites on, the shortcut step says the row follows what you train.
+  const tourFav = pathTour === 'full_intro' && favoritesOn && tourBase ? withFavorites(tourBase) : tourBase;
+  const tourSteps = pathTour === 'full_intro' && ghostStakesOn && tourFav ? withGhostStakes(tourFav) : tourFav;
+  // The live example a tour step shows (shared/GuideDemo), cleared on close.
+  const [tourDemo, setTourDemo] = useState(null);
+  // The hubs' own "?" (hub_fit / hub_fight): both tabs and their pages, read
+  // when it opens; a concept step only while that drop's card is on the hub.
+  const [hubTour, setHubTour] = useState(null);
+  const guideSteps = hubTour && pathTour === hubTour.key ? hubTour.steps : tourSteps;
+  // The step on screen, so closing the guide on a page goes back to its hub.
+  const pathTourStepRef = useRef(null);
   // Practice Mode's welcome poster, for new learners, once — the last step
   // of first-run setup (after the walkthrough, so the two never overlap).
   const maybePracticeIntro = () => {
@@ -748,11 +775,18 @@ export default function App() {
   const closePathTour = (finished) => {
     const key = pathTour;
     setPathTour(null);
+    setTourDemo(null);
     if (key === 'full_intro') {
       markTourDone();
       trackEvent(finished ? 'feature_tour_complete' : 'feature_tour_skipped');
       setScreen('home');
       maybePracticeIntro();
+    } else if (key === 'hub_fit' || key === 'hub_fight') {
+      // However it closes (GOT IT, or the close button on any step, a page
+      // step or the other tab): back on the hub tab it was opened from.
+      const from = hubGuideCloseScreen(hubTour) || pathTourStepRef.current?.back;
+      setHubTour(null);
+      if (from) setScreen(from);
     } else if (key === 'arcade_saga_select') {
       // Per spec: however the arcade guide ends, land back on the saga page.
       setScreen('arcade');
@@ -813,6 +847,11 @@ export default function App() {
     goHome:        () => { pauseCurrentSession(); setScreen('home'); },
     goProgress:    () => { pauseCurrentSession(); setScreen('progress'); },
     startArcadeGuide: () => setPathTour('arcade_saga_select'),
+    startHubGuide: (start) => {
+      const live = !!featuredEntry();
+      setHubTour({ key: `hub_${start}`, from: `${start}_hub`, steps: hubGuide(start, { fitConcept: live, fightConcept: live }) });
+      setPathTour(`hub_${start}`);
+    },
     goFightHub:    () => setScreen('fight_hub'),
     // 3c — backing out of a live builder/quick-mission session PAUSES it (the
     // app's normal resume flow picks it up) instead of silently abandoning it.
@@ -1355,9 +1394,17 @@ export default function App() {
       // A win over the live ghost challenge settles it (the battle itself was
       // resolved by the timer at the final bell).
       const battle = c.ghost ? getLastBattle() : null;
-      const challengeWin = battle?.ghost?.ghostId && battle.ghost.ghostId === c.ghost.ghostId
-        ? settleChallenge('fight', c.ghost, battle.result?.outcome) : null;
-      setSession({ rounds, cfg: c, completedRounds: completed, sessionSource: 'fightFocus', integrityResult, fightStats: { thrown: fs.thrown || 0, motionUsed: !!fs.motionUsed, rush: fs.rush || null, cleanRounds: fs.cleanRounds || 0, cleanRoundXp: fs.cleanRoundXp || 0, strongFinish: fs.strongFinish || null }, challengeWin, ...(board ? { board } : {}) });
+      // With ghost stakes on, a race against the challenge ghost that ended any
+      // other way (END before the bell) is settled as a quit; off, this is
+      // exactly the old call (a non-win returns null).
+      // Only a race fought to the final bell left a battle of its own
+      // (fs.ghostBattled): an END before the bell must not pick up an older
+      // battle of the same ghost.
+      const battleHere = !!(fs.ghostBattled && battle?.ghost?.ghostId && battle.ghost.ghostId === c.ghost.ghostId);
+      const challengeWin = battleHere
+        ? settleChallenge('fight', c.ghost, battle.result?.outcome, { at: battle.at })
+        : c.ghost ? settleChallenge('fight', c.ghost, 'quit') : null;
+      setSession({ rounds, cfg: c, completedRounds: completed, sessionSource: 'fightFocus', integrityResult, fightStats: { thrown: fs.thrown || 0, motionUsed: !!fs.motionUsed, rush: fs.rush || null, cleanRounds: fs.cleanRounds || 0, cleanRoundXp: fs.cleanRoundXp || 0, strongFinish: fs.strongFinish || null }, challengeWin, ghostBattled: battleHere, ...(board ? { board } : {}) });
       routeAfterXp(beforeLevel, 'summary');
     },
     goComboActive: (c) => { rememberSession('combo', c, c?.discipline || disc); trackSessionStart('comboCoach', c?.ownLevel ? { level: String(c.difficulty || '').toUpperCase(), own: c.ownLevel } : undefined); beginBoardRun('cc', c, c?.discipline || disc); freshStart('combo_active'); setComboCfg(c); setScreen('combo_active'); },
@@ -1406,7 +1453,7 @@ export default function App() {
     goFitComplete: (c, done, total) => {
       const beforeLevel = getLevel(loadStats().xp);
       endSessionFor(screen); setResumeData(null);
-      addFitModeSession(done, total, c?.difficulty);
+      addFitModeSession(done, total, c?.difficulty, (c?.programId || fitCfg?.programId) ? { program: true } : undefined);
       if (dayCounts(done, total)) completeProgramDay(c?.programId ? c : fitCfg);
       recordConceptSession(c?.conceptId ? c : fitCfg, done, total);
       tryCompleteDailyMission('fitMode');
@@ -1608,9 +1655,10 @@ export default function App() {
           challenge={ghostView.challenge}
           ghost={ghostView.ghost}
           xpLine={ghostView.xpLine}
-          gender={(() => { const p = loadProfile() || {}; const pref = String(p.avatarPreference || '').toLowerCase(); return pref === 'female' || pref === 'male' ? pref : String(p.sex || '').toLowerCase() === 'female' ? 'female' : 'male'; })()}
+          gender={ghostSexFromProfile(loadProfile())}
           onAccept={() => {
             const ch = ghostView.challenge;
+            acceptChallenge();
             setGhostView(null);
             if (ch.kind === 'cardio') {
               actions.goCardioMode({ ghost: 'best', unit: ch.run.unit, goal: ch.run.goal, surface: ch.run.surface });
@@ -1682,12 +1730,18 @@ export default function App() {
         {screen !== 'start' && screen !== 'onboarding' && !pathTour && (
           <FeedbackChip screen={screen} />
         )}
+        {pathTour && tourDemo && <GuideDemo kind={tourDemo} sex={profile?.sex}/>}
         {pathTour && (
           <ScreenGuide
-            steps={tourSteps}
+            steps={guideSteps}
             onClose={(finished) => closePathTour(finished || pathTourLastRef.current)}
             onStep={(i, cfg) => {
-              pathTourLastRef.current = i === tourSteps.length - 1;
+              pathTourLastRef.current = i === guideSteps.length - 1;
+              pathTourStepRef.current = cfg || null;
+              setTourDemo(cfg?.demo || null);
+              // A hub's stack scrolls on a short phone: bring the lit tile into
+              // it (after the screen switch has rendered).
+              if (cfg?.target) setTimeout(() => scrollGuideTarget(i, cfg), cfg.screen && cfg.screen !== screen ? 150 : 0);
               if (!cfg?.screen) return;
               // Ladder steps need a saga loaded before the screen can
               // render — walk into the first playable one.
@@ -1696,6 +1750,18 @@ export default function App() {
                 if (s) { setArcadeSeries(s); setArcadeSettings(null); }
                 setScreen(s ? 'arcade_series' : 'arcade');
                 return;
+              }
+              // Into a page the way its tile goes in: the entry state an
+              // earlier visit left is cleared first (shared/guideFlow.js).
+              if (cfg.screen !== screen) {
+                const entry = guidePageEntry(cfg.screen);
+                for (const k of entry.clear || []) {
+                  if (k === 'cardioEntry') setCardioEntry(null);
+                  else if (k === 'resumeData') { setResumeData(null); activeSessionStateRef.current = null; }
+                  else if (k === 'ccPreset') setCcPreset(null);
+                  else if (k === 'ghostLaunch') setGhostLaunch(null);
+                }
+                if (entry.disc) setDisc(loadProfile()?.discipline || 'Boxing');
               }
               setScreen(cfg.screen);
             }}

@@ -223,27 +223,54 @@ const guideRing = () => page.evaluate(() => {
   if (!el) return null;
   const r = el.getBoundingClientRect(); return { top: r.top, bottom: r.bottom };
 });
-// The "?" ends on the concept card, and the last NEXT closes the guide.
-await check('fit hub guide ends on the concept step, and GOT IT closes it', async () => {
-  await page.locator('[data-guide="help-icon"]').click({ timeout: 4000 }); await S(600);
-  const title = () => page.evaluate(() => document.querySelector('[aria-label="Close guide"]')?.nextElementSibling?.textContent || '');
-  const titles = [];
-  for (let i = 0; i < 12; i += 1) {
-    titles.push(await title());
-    if (await btn(/^GOT IT/).count()) break;
-    await btn(/^NEXT/).click({ timeout: 3000 }); await S(450);
+// The hub's "?" walks both tabs (the owner, 2026-12-05): its own tab and the
+// tiles under it, then the other tab (the guide switches the hub), its tiles and
+// the PRACTICE and COMBAT CONDITIONING pages, ending on the "?" of the hub it
+// ended on. Reads each step's title and the target ScreenGuide lit.
+const guideStep = (pg = page) => pg.evaluate(() => {
+  const x = document.querySelector('[aria-label="Close guide"]');
+  return x ? { title: x.nextElementSibling?.textContent || '', target: x.parentElement?.getAttribute('data-step-target') || '' } : null;
+});
+const walkGuide = async (pg, onStep, wait = 700) => {
+  const steps = [];
+  for (let i = 0; i < 45; i += 1) {
+    const st = await guideStep(pg); if (!st) break;
+    steps.push(st);
+    if (onStep) await onStep(st, i);
+    if (await pg.getByRole('button', { name: /^GOT IT/ }).count()) break;
+    await pg.getByRole('button', { name: /^NEXT/ }).first().click({ timeout: 3000 }); await pg.waitForTimeout(wait);
   }
-  if (!/CONCEPT PROGRAMS/.test(titles[titles.length - 1])) throw new Error(`the guide ends on "${titles[titles.length - 1]}", not the concept step`);
-  // The step has a spotlight, and it is on the card (a missing anchor shows a full dim).
-  const ring = await guideRing();
-  const card = await page.evaluate(() => { const r = document.querySelector('[data-guide="fit-concept"]').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
-  if (!ring || Math.abs(ring.top - card.top) > 14 || Math.abs(ring.bottom - card.bottom) > 14) throw new Error(`the concept step's ring is not on the card (ring ${JSON.stringify(ring)}, card ${JSON.stringify(card)})`);
-  if (!/^CARDIO/.test(titles[titles.length - 2] || '')) throw new Error(`the step before the end is "${titles[titles.length - 2]}", not Cardio`);
-  await btn(/^‹ BACK/).click({ timeout: 3000 }); await S(450);
-  if (!/^CARDIO/.test(await title())) throw new Error('BACK from the concept step did not land on Cardio');
-  await btn(/^NEXT/).click({ timeout: 3000 }); await S(450);
+  return steps;
+};
+// The fit "?" lights the concept card after Cardio, BACK goes back to Cardio,
+// the FIGHT MODE tab switches the hub, and GOT IT closes it on the Fight hub.
+await check('fit hub guide: walks the FIT then the FIGHT tab, lights the concept card after Cardio, and GOT IT closes it', async () => {
+  // Its own fullest hub (a drop live), so it also runs on its own under SMOKE_ONLY.
+  await fullFitHub();
+  await page.locator('[data-guide="help-icon"]').click({ timeout: 4000 }); await S(600);
+  let conceptRing = 'not reached';
+  const steps = await walkGuide(page, async (st) => {
+    if (st.target !== 'fit-concept') return;
+    const ring = await guideRing();
+    const card = await page.evaluate(() => { const r = document.querySelector('[data-guide="fit-concept"]').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
+    conceptRing = ring && Math.abs(ring.top - card.top) <= 14 && Math.abs(ring.bottom - card.bottom) <= 14 ? 'on the card' : `off the card (ring ${JSON.stringify(ring)}, card ${JSON.stringify(card)})`;
+    await btn(/^‹ BACK/).click({ timeout: 3000 }); await S(600);
+    if ((await guideStep())?.target !== 'fit-cardio') throw new Error('BACK from the concept step did not land on Cardio');
+    await btn(/^NEXT/).click({ timeout: 3000 }); await S(600);
+  });
+  const t = steps.map((s) => s.target);
+  if (t[0] !== 'mode-fit') throw new Error(`the guide opens on "${steps[0]?.title}", not the FIT MODE tab`);
+  if (conceptRing !== 'on the card') throw new Error(`the concept step's ring is ${conceptRing}`);
+  const ci = t.indexOf('fit-concept');
+  if (t[ci - 1] !== 'fit-cardio') throw new Error(`the step before the concept step is "${steps[ci - 1]?.title}", not Cardio`);
+  const go = t.indexOf('mode-fight');
+  if (go < ci || !/^fh-disciplines-/.test(t[go + 1] || '')) throw new Error('the FIGHT MODE tab step does not lead to the Fight hub\'s discipline tabs');
+  for (const pg of ['pm-upnext', 'ccs-style']) if (!t.includes(pg)) throw new Error(`the guide never opens the page with ${pg}`);
+  if (t[t.length - 1] !== 'help-icon') throw new Error(`the guide ends on "${steps[steps.length - 1]?.title}"`);
   await btn(/^GOT IT/).click({ timeout: 3000 }); await S(500);
   if (await page.locator('[aria-label="Close guide"]').count()) throw new Error('GOT IT did not close the guide');
+  // Back to the Fit hub for the checks after this one.
+  await page.locator('[data-guide="mode-fit"]').click({ timeout: 4000 }); await S(1200);
 }, /Quick Mission/i);
 // Every tap on the hub is a real 44px one: the three header controls (four
 // points 16px / 20px off each one's centre) and the card's START.
@@ -317,37 +344,110 @@ await check('fight hub at 375x667 scrolls the tiles fully clear of the tab bar, 
     if (m.mask && m.mask !== 'none') throw new Error('the scroll fade is still on at the end of the scroll');
   } finally { await resizeTo(390, 844); }
 }, /FIGHT MODE/);
-// The Fight "?" lights the concept card last, and on a phone where the stack
-// scrolls every ring must still sit on the stack, not over the header or under
-// the tab bar (the guide scrolls each target into the stack first).
+// The Fight "?" walks the Fight tab first (and its pages), and on a phone
+// where the stack scrolls every ring on a hub tile must still sit on the stack,
+// not over the header or under the tab bar (the guide scrolls each target into
+// the stack first). Its concept step lights the card; it ends on the Fit hub.
 const walkFightGuide = async (label) => {
+  await page.locator('[data-guide="mode-fight"]').click({ timeout: 4000 }).catch(() => {}); await S(900);
   await page.locator('button[aria-label="How this screen works"]').click({ timeout: 4000 }); await S(700);
-  const title = () => page.evaluate(() => document.querySelector('[aria-label="Close guide"]')?.nextElementSibling?.textContent || '');
-  const titles = [];
-  for (let i = 0; i < 14; i += 1) {
-    const t = await title(); titles.push(t);
+  let concept = 'not reached';
+  const steps = await walkGuide(page, async (st) => {
+    // Every lit step, tabs and page steps too, has its ring: a page step whose
+    // anchor went missing would otherwise sit dim for 6 s and skip itself.
+    if (st.target && !(await guideRing())) throw new Error(`${label}: "${st.title}" (${st.target}) has no spotlight`);
+    if (!FIGHT_BLOCKS.includes(st.target)) return;
     const m = await fightMetrics(); const ring = await guideRing();
-    if (i > 0) {
-      if (!ring) throw new Error(`${label}: "${t}" has no spotlight`);
-      if (ring.top < m.stackTop - 12 || ring.bottom > Math.min(m.stackBottom, m.navTop) + 12) throw new Error(`${label}: "${t}" is lit at ${Math.round(ring.top)}-${Math.round(ring.bottom)}, outside the stack ${Math.round(m.stackTop)}-${Math.round(m.stackBottom)}`);
+    if (!ring) throw new Error(`${label}: "${st.title}" has no spotlight`);
+    if (ring.top < m.stackTop - 12 || ring.bottom > Math.min(m.stackBottom, m.navTop) + 12) throw new Error(`${label}: "${st.title}" is lit at ${Math.round(ring.top)}-${Math.round(ring.bottom)}, outside the stack ${Math.round(m.stackTop)}-${Math.round(m.stackBottom)}`);
+    if (st.target === 'fight-concept') {
+      const card = await page.evaluate(() => { const r = document.querySelector('[data-guide="fight-concept"]').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
+      concept = Math.abs(ring.top - card.top) <= 14 && Math.abs(ring.bottom - card.bottom) <= 14 ? 'on the card' : 'off the card';
     }
-    if (await btn(/^GOT IT/).count()) break;
-    await btn(/^NEXT/).click({ timeout: 3000 }); await S(700);
-  }
-  if (!/CONCEPT PROGRAMS/.test(titles[titles.length - 1])) throw new Error(`${label}: the guide ends on "${titles[titles.length - 1]}", not the concept step`);
-  const ring = await guideRing(); const card = await page.evaluate(() => { const r = document.querySelector('[data-guide="fight-concept"]').getBoundingClientRect(); return { top: r.top, bottom: r.bottom }; });
-  if (!ring || Math.abs(ring.top - card.top) > 14 || Math.abs(ring.bottom - card.bottom) > 14) throw new Error(`${label}: the concept step's ring is not on the card`);
+  });
+  if (steps[0]?.target !== 'mode-fight') throw new Error(`${label}: the guide opens on "${steps[0]?.title}", not the FIGHT MODE tab`);
+  if (concept !== 'on the card') throw new Error(`${label}: the concept step's ring is ${concept}`);
+  if (steps[steps.length - 1]?.target !== 'help-icon') throw new Error(`${label}: the guide ends on "${steps[steps.length - 1]?.title}"`);
   await btn(/^GOT IT/).click({ timeout: 3000 }); await S(500);
   if (await page.locator('[aria-label="Close guide"]').count()) throw new Error(`${label}: GOT IT did not close the guide`);
 };
-await check('fight hub guide: every ring on the stack at 375x667 (scrolling) and 360x740, ending on the concept card', async () => {
+await check('fight hub guide: every ring on the stack at 375x667 (scrolling) and 360x740, the concept card lit, ending on the Fit hub', async () => {
+  // The owner preview (Coach's Tapes row plus the drop card), as the fit checks above.
+  await fullFitHub();
   try { for (const [w, h] of [[375, 667], [360, 740]]) { await resizeTo(w, h); await walkFightGuide(`${w}x${h}`); } } finally { await resizeTo(390, 844); }
-}, /FIGHT MODE/);
+}, /FIT MODE/);
+
+// A guide's page tour must enter a page the way its tile does (review,
+// 2026-12-06). Home's START replays a Cardio run with autoStart; after that
+// run, the Fit "?"'s CARDIO look-inside opened the page with the stale entry
+// and started a new run by itself. And a paused Cardio run lost its slot when
+// the tour only showed the page. The hub's "?" closes on the tab it opened on.
+const pausedScreens = () => page.evaluate(() => { try { const v = JSON.parse(localStorage.getItem('trainingModePausedSession') || '[]'); return (Array.isArray(v) ? v : [v]).map((x) => x?.screen); } catch { return []; } });
+const guideTo = async (target) => {
+  for (let i = 0; i < 30; i += 1) {
+    const st = await guideStep(); if (!st) throw new Error(`the guide closed before ${target}`);
+    if (st.target === target || (target.endsWith('-') && st.target.startsWith(target))) return st;
+    await btn(/^NEXT/).click({ timeout: 3000 }); await S(500);
+  }
+  throw new Error(`the guide never reached ${target}`);
+};
+const replayCardio = async () => {
+  await boot();
+  await page.evaluate(() => localStorage.setItem('tm_last_session_v1', JSON.stringify({ kind: 'cardio', at: Date.now() - 60000, disc: null, cfg: { setup: { categoryId: 'running' } } })));
+  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1800);
+  await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
+  await page.locator('[data-guide="home-continue"] button', { hasText: /START/ }).first().click({ timeout: 4000 });
+  // The run clock starts once the coach's intro has played (ELAPSED, END live).
+  for (let i = 0; i < 40; i += 1) { await S(800); if (/\nELAPSED\n/.test(await text())) { await S(1500); return; } }
+  throw new Error('Home\'s START did not start the Cardio run');
+};
+const lookInsideCardio = async () => {
+  await page.locator('[data-guide="nav-tabs"] button').nth(1).click({ timeout: 4000 }); await S(1500);
+  if (!(await page.locator('[data-guide="fit-cardio"]').count())) throw new Error('TRAIN did not open the Fit hub');
+  await page.locator('[data-guide="help-icon"]').click({ timeout: 4000 }); await S(700);
+  await guideTo('fit-cardio');
+  const r = await page.locator('[data-guide="fit-cardio"]').boundingBox();
+  await page.mouse.click(r.x + r.width / 2, r.y + r.height / 2); await S(2500);
+};
+await check('guide page tour: CARDIO after a Home START replay opens the setup, not a new run', async () => {
+  await replayCardio();
+  await btn(/^END$/).click({ timeout: 4000 }); await S(1500);
+  await btn(/CONTINUE/).click({ timeout: 4000 }).catch(() => {}); await S(1200);
+  const lastAt = await page.evaluate(() => JSON.parse(localStorage.getItem('tm_last_session_v1') || '{}').at);
+  await lookInsideCardio();
+  if ((await guideStep())?.target !== 'cm-method') throw new Error(`the CARDIO look-inside is on "${(await guideStep())?.title}", not ACTIVITY on the setup`);
+  if (/GPS LIVE|LOCKING GPS|STARTING…/.test(await text()) || !(await page.locator('[data-guide="cm-method"]').count())) throw new Error('the guide opened the CARDIO page and a run started by itself');
+  if (await page.evaluate(() => JSON.parse(localStorage.getItem('tm_last_session_v1') || '{}').at) !== lastAt) throw new Error('the guide\'s visit wrote a new "last session"');
+  // Closed on the page: back on the Fit hub it was opened from.
+  await page.locator('[aria-label="Close guide"]').click({ timeout: 3000 }); await S(800);
+  if (!(await page.locator('[data-guide="fit-cardio"]').count())) throw new Error('closing the guide on the CARDIO page did not return to the Fit hub');
+}, /FIT MODE/);
+await check('guide page tour: a paused Cardio run keeps its slot when the tour shows the CARDIO page', async () => {
+  await replayCardio();
+  // HOME mid-run pauses it (the RESUME slot).
+  await page.locator('[data-guide="nav-tabs"] button').first().click({ timeout: 4000 }); await S(1200);
+  if (!(await pausedScreens()).includes('cardio_mode')) throw new Error('HOME mid-run did not pause the Cardio run');
+  await lookInsideCardio();
+  for (let i = 0; i < 4 && (await guideStep())?.target?.startsWith('cm-'); i += 1) { await btn(/^NEXT/).click({ timeout: 3000 }); await S(600); }
+  await page.locator('[aria-label="Close guide"]').click({ timeout: 3000 }); await S(800);
+  if (!(await pausedScreens()).includes('cardio_mode')) throw new Error('the guide\'s visit to the CARDIO page dropped the paused Cardio run');
+}, /FIT MODE/);
+await check('hub guide: closing the Fit "?" on the Fight tab (or with GOT IT) goes back to the Fit hub', async () => {
+  await fit();
+  await page.locator('[data-guide="help-icon"]').click({ timeout: 4000 }); await S(700);
+  await guideTo('fh-disciplines-');
+  await page.locator('[aria-label="Close guide"]').click({ timeout: 3000 }); await S(900);
+  if (!(await page.locator('[data-guide="fit-cardio"]').count())) throw new Error('closing on a Fight tab step left the athlete on the Fight hub');
+  await page.locator('[data-guide="help-icon"]').click({ timeout: 4000 }); await S(700);
+  await walkGuide(page, null, 450);
+  await btn(/^GOT IT/).click({ timeout: 3000 }); await S(900);
+  if (!(await page.locator('[data-guide="fit-cardio"]').count())) throw new Error('GOT IT on the Fight hub\'s last step left the athlete on the Fight hub');
+}, /FIT MODE/);
 
 // A drop that ends while a hub is open (the last window closes at midnight on
 // 2027-11-25): card, gap and the guide's last step have to go together. The
 // hub is on screen across midnight, then anything re-renders it.
-const overMidnight = async (mode, rerender, lastTitle) => {
+const overMidnight = async (mode, rerender, lastTarget) => {
   // Its own context: a page's clock is the whole context's, and every check
   // after this one has to run on today's date.
   const ctx2 = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -365,22 +465,18 @@ const overMidnight = async (mode, rerender, lastTitle) => {
     await rerender(p2); await p2.waitForTimeout(500);
     if (await p2.locator(card).count()) throw new Error('the drop card is still on the hub after the drop ended');
     await p2.locator('button[aria-label="How this screen works"]').click({ timeout: 4000 }); await p2.waitForTimeout(700);
-    const title = () => p2.evaluate(() => document.querySelector('[aria-label="Close guide"]')?.nextElementSibling?.textContent || '');
-    const titles = [];
-    for (let i = 0; i < 14; i += 1) {
-      titles.push(await title());
-      if (await p2.getByRole('button', { name: /^GOT IT/ }).count()) break;
-      await p2.getByRole('button', { name: /^NEXT/ }).first().click({ timeout: 3000 }); await p2.waitForTimeout(450);
-    }
-    if (titles.some(t => /CONCEPT PROGRAMS/.test(t)) || !new RegExp(`^${lastTitle}`).test(titles[titles.length - 1])) throw new Error(`the guide ends on "${titles[titles.length - 1]}" after the drop ended, not ${lastTitle}`);
+    const steps = await walkGuide(p2, null, 450);
+    if (steps.some(s => /concept/.test(s.target))) throw new Error('the guide still has a concept step after the drop ended');
+    if (steps[steps.length - 1]?.target !== lastTarget) throw new Error(`the guide ends on "${steps[steps.length - 1]?.title}" after the drop ended`);
   } finally { await ctx2.close(); }
 };
-await check('fit hub: a drop ending while it is open leaves no card and a guide that ends on Cardio', async () => {
+// The hub guides walk both tabs now (2026-12-05), so each ends on the other hub's "?".
+await check('fit hub: a drop ending while it is open leaves no card and a guide with no concept step', async () => {
   // Opening and closing the guide re-renders the hub (it has no SURPRISE ME to tap any more).
-  await overMidnight('fit', async (p2) => { await p2.locator('[data-guide="help-icon"]').click(); await p2.waitForTimeout(400); await p2.locator('[aria-label="Close guide"]').click(); }, 'CARDIO');
+  await overMidnight('fit', async (p2) => { await p2.locator('[data-guide="help-icon"]').click(); await p2.waitForTimeout(400); await p2.locator('[aria-label="Close guide"]').click(); }, 'help-icon');
 }, /FIGHT MODE|FIT MODE/);
-await check('fight hub: a drop ending while it is open leaves no card and a guide that ends on Combat Conditioning', async () => {
-  await overMidnight('fight', (p2) => p2.locator('[aria-label="Discipline"] [role="tab"]').nth(1).click(), 'COMBAT CONDITIONING');
+await check('fight hub: a drop ending while it is open leaves no card and a guide with no concept step', async () => {
+  await overMidnight('fight', (p2) => p2.locator('[aria-label="Discipline"] [role="tab"]').nth(1).click(), 'help-icon');
 }, /FIGHT MODE|FIT MODE/);
 
 // Quick Mission v2 ships behind data/qmV2 (owner preview until the flag

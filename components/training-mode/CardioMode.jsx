@@ -14,6 +14,7 @@ import RunPlayer from './RunPlayer';
 import { loadLiveRun, liveRunElapsedSec } from './data/liveRun';
 import { computeRunTargets, metersPerUnit, fmtClock as fmtRunClock } from './data/runCoach';
 import { getRunGhost, ghostArt } from './data/runGhosts';
+import { markRaceStarted, runRaceBegun } from './data/ghostChallenges';
 import SafeImage from './SafeImage';
 import { unlockAudio } from './data/audioEngine';
 import CardioSummary from './CardioSummary';
@@ -516,6 +517,20 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
     onSessionState?.({ live: true, protocol: st, setup: setupSnapRef.current });
   }, [onSessionState]);
 
+  // Ghost stakes: a run against the live challenge's ghost counts as started
+  // after a minute on the run clock, not at the START tap (a denied GPS or a
+  // back-out never starts it). raceMatchRef is set where the player renders.
+  const raceMarkedRef = useRef(false);
+  const raceMatchRef = useRef(null);
+  const onRunState = useCallback((st) => {
+    const m = raceMatchRef.current;
+    if (m && !raceMarkedRef.current && runRaceBegun(st)) {
+      raceMarkedRef.current = true;
+      markRaceStarted('cardio', m);
+    }
+    onSessionState?.(st);
+  }, [onSessionState]);
+
   // START goes straight into the player, which speaks the brief and starts the
   // clock itself. It used to probe getCurrentPosition first with an 8-second
   // timeout — a silent wait on a fresh run, and the player then needed a
@@ -527,6 +542,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
     unlockAudio();
     // Home's Continue card offers this setup again next time.
     onStarted?.(setupSnapRef.current);
+    raceMarkedRef.current = false;
     if (usesGps && (typeof navigator === 'undefined' || !navigator.geolocation)) { setPhase('gps'); return; }
     setPhase('player');
   };
@@ -661,6 +677,9 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
       noDistance: !!program && effMachine === 'row',
     };
     const isRun = liveRestore ? true : (useDistanceGauge || !!program);
+    raceMatchRef.current = isRun && runCfg.ghost && runCfg.goal
+      ? { unit: runCfg.unit, goal: runCfg.goal, surface: runCfg.useGps ? 'gps' : 'machine' }
+      : null;
     return (
       <PhoneFrame useBrandBg>
         <Embers count={2}/>
@@ -681,7 +700,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
                 cfg={runCfg}
                 restore={liveRestore}
                 autoStart
-                onState={onSessionState}
+                onState={onRunState}
                 onGpsDenied={() => { if (!liveRestore) setPhase('gps'); }}
                 onComplete={(result) => { onSessionState?.(null); setLiveRestore(null); setPlayerResult(result); setPhase('summary'); trackEvent('session_complete', { mode: 'cardio', kind: 'run' }); }}
               />
