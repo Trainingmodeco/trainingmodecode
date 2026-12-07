@@ -219,12 +219,16 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
       if (cfg.voiceOn) speakAsync(`Rush held. Plus ${xp} X P.`, { priority: 2 });
     }
   };
+  const cleanLineRef = useRef(false);
+  const takeCleanLine = () => { const on = cleanLineRef.current; cleanLineRef.current = false; return on ? 'Clean round. Plus five. ' : ''; };
   const closeRound = (isFinal) => {
     verdictRoundStrikesRef.current.push(thrownRef.current - verdictRoundStartRef.current);
     verdictRoundStartRef.current = thrownRef.current;
     if (pausesThisRoundRef.current === 0) {
       cleanRoundsRef.current += 1;
-      if (!isFinal && cfg.voiceOn) speakAsync('Clean round. Plus five.', { priority: 1, dropIfBusy: true });
+      // Said with the rest line (or on its own when no rest line follows):
+      // a priority-1 line spoken here was cut off by the rest line's priority 2.
+      if (!isFinal && cfg.voiceOn) cleanLineRef.current = true;
     }
     if (isFinal) {
       // Strong finish — the last round against the first two (data/roundIntensity).
@@ -650,15 +654,18 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
           // ROUND REST 0: straight into the next round's count-in. A 0 s rest
           // used to set a clock that was already at 0, so nothing ticked and
           // the ring sat at REST 00:00 for ever (voice audit FIGHT-07).
+          const cl = takeCleanLine();
+          if (cl && cfg.voiceOn) speakAsync(cl.trim(), { priority: 2 });
           setPhase('round');
           integrity.startUnit('rounds');
           setRoundIdx(i => i + 1);
         } else {
+          const cleanLine = takeCleanLine();
           setPhase('rest');
           setRemaining(restNow);
           // Rest + next-up (spec 22): name the coming round so nothing needs reading.
           const nxt = rounds[roundIdxRef.current + 1];
-          later(() => { if (cfg.voiceOn) speakAsync(`${(flavored && packLine(packId, 'rest')) || 'Rest.'}${nxt?.round_title ? ` Up next: ${nxt.round_title}.` : ''}`, { ...vOpts, priority: 2 }); }, 400);
+          later(() => { if (cfg.voiceOn) speakAsync(`${cleanLine}${(flavored && packLine(packId, 'rest')) || 'Rest.'}${nxt?.round_title ? ` Up next: ${nxt.round_title}.` : ''}`, { ...vOpts, priority: 2 }); }, 400);
         }
       }
     } else {
@@ -725,6 +732,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
       setRush(false);
       closeRush(roundSec - remaining);
       closeRound(false);
+      { const cl = takeCleanLine(); if (cl && cfg.voiceOn) speakAsync(cl.trim(), { priority: 1, dropIfBusy: true }); }
       roundStartBellPlayedRef.current = false;
       roundEndBellPlayedRef.current = false;
       setPhase('round');

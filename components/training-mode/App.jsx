@@ -19,6 +19,7 @@ import { recordFightSession } from './data/fightStats';
 import { loadProfile, saveProfile } from './data/userProfile';
 import { generateCombatConditioningMission } from './data/combatConditioningGenerator';
 import { stopVoiceSession, setVoiceGender } from './voiceCoach';
+import { initPersistentStorage } from './data/persistentStorage';
 import { trackEvent, setErrorScreen, trackSessionStart, reportError } from './data/analytics';
 import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data/storageHealth';
 import StorageNotice from './shared/StorageNotice';
@@ -334,6 +335,24 @@ export default function App() {
   const [resumeData, setResumeData] = useState(null);
   const [levelUp, setLevelUp] = useState(null);
   const [showOffline, setShowOffline] = useState(false);
+  // The coach never goes silent without a sign: a line that could not be said
+  // shows its words for a few seconds ('tm-coach-caption', voiceCoach.js), and
+  // START shows "loading coach" while it waits for the recorded clips.
+  const [coachCaption, setCoachCaption] = useState('');
+  const [coachLoading, setCoachLoading] = useState(false);
+  useEffect(() => {
+    let t = null;
+    const onCaption = (e) => {
+      setCoachCaption(String((e && e.detail && e.detail.text) || ''));
+      clearTimeout(t);
+      t = setTimeout(() => setCoachCaption(''), 3500);
+    };
+    const onLoading = (e) => setCoachLoading(!!(e && e.detail && e.detail.on));
+    window.addEventListener('tm-coach-caption', onCaption);
+    window.addEventListener('tm-coach-loading', onLoading);
+    return () => { clearTimeout(t); window.removeEventListener('tm-coach-caption', onCaption); window.removeEventListener('tm-coach-loading', onLoading); };
+  }, []);
+  useEffect(() => { initPersistentStorage(); }, []);
   // Which app-level guide is running: 'full_intro' (first-run + replay),
   // 'arcade_saga_select' (the ? on
   // the arcade), or null. Lives up here rather than inside a screen because
@@ -1700,6 +1719,11 @@ export default function App() {
           onStart={(d) => { setPracticeInvite(null); actions.goPracticeLesson(d); }}
           onClose={() => setPracticeInvite(null)}
         />
+      )}
+      {(coachCaption || coachLoading) && (
+        <div role="status" aria-live="polite" data-testid="coach-caption" style={{ position: 'fixed', ...fixedColumnLeft(12), right: 12, top: 'calc(10px + env(safe-area-inset-top,0px))', zIndex: 650, margin: '0 auto', maxWidth: 420, padding: '8px 14px', borderRadius: 12, background: 'rgba(20,6,38,0.95)', border: '1px solid rgba(168,85,247,0.55)', boxShadow: '0 6px 18px -8px rgba(0,0,0,0.7)', color: '#fff', textAlign: 'center', pointerEvents: 'none', fontFamily: "'Chakra Petch',sans-serif", fontWeight: 700, fontSize: 14, letterSpacing: '0.03em' }}>
+          {coachLoading && !coachCaption ? 'LOADING COACH…' : `🔊 ${coachCaption}`}
+        </div>
       )}
       {showOffline && (
         <div style={{ position: 'fixed', ...fixedColumnLeft(12), bottom: 'calc(74px + env(safe-area-inset-bottom,0px))', zIndex: 600, display: 'flex', alignItems: 'center', gap: 6, padding: '6px 11px', borderRadius: 99, background: 'rgba(20,6,38,0.95)', border: '1px solid rgba(253,224,71,0.35)', boxShadow: '0 6px 18px -8px rgba(0,0,0,0.7)', backdropFilter: 'blur(8px)', pointerEvents: 'none', animation: 'tm-offline-toast 4s ease forwards' }}>

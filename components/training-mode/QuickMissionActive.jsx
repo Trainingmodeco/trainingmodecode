@@ -837,13 +837,16 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
         setCadenceStep(beat.step ?? null);
         if (!voiceOn) continue;
         if (i < beats.length - 1) {
-          speakAsync(beat.say, { dropIfBusy: true });
+          // The last two numbers outrank a long "Two more. Up next: ..." line
+          // still playing: they used to be dropped behind it and the set ended
+          // on silence. Earlier numbers keep the drop-if-busy rule.
+          speakAsync(beat.say, i >= beats.length - 2 ? { priority: 2 } : { dropIfBusy: true });
         } else if (generated && /^\d+\.?$/.test(String(beat.say).trim())) {
           // Today's generated mission: the last number is said on the beat when
           // the voice is free (not queued behind a long "Up next" line) and the
           // set ends within QM_LAST_NUMBER_WAIT_MS of it, however slow the
           // voice, so the count never stretches the run.
-          await Promise.race([speakAsync(beat.say, { dropIfBusy: true }), delay(QM_LAST_NUMBER_WAIT_MS)]);
+          await Promise.race([speakAsync(beat.say, { priority: 2 }), delay(QM_LAST_NUMBER_WAIT_MS)]);
           if (stale()) return;
         } else {
           await speakAsync(beat.say);

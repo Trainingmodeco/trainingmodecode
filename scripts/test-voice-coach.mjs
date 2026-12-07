@@ -37,6 +37,7 @@ function makeEngine(model, voiceList) {
     speak(u) {
       log.speaks.push({ text: u.text, t: nowMs(), voice: u.voice ? u.voice.name : null, volume: u.volume, sinceCancel: nowMs() - lastCancel });
       if (model === 'android-drop' && nowMs() - lastCancel < 150) { log.dropped.push(u.text); return; }
+      if (synth.failAll) { setTimeout(() => fire(u, 'error', { error: 'synthesis-failed' }), 20); return; }
       if (model !== 'dead' && u.voice && (synth.failVoice || (synth.failNames && synth.failNames.has(u.voice.name)))) { setTimeout(() => fire(u, 'error', { error: 'synthesis-failed' }), 20); return; }
       queue.push(u); startNext();
     },
@@ -151,6 +152,41 @@ await test('real after dead-like start: a start event clears silent mode', async
   await sleep(600);
   assert.equal(vc.getSpeechHealth().silent, false, 'a started line leaves silent mode');
   assert.ok(synth.log.started.includes('three'));
+});
+
+// An engine that fails fast: every utterance errors before 'start' (the
+// owner's Android phone: synthesis-failed on every voice).
+await test('fail-fast engine: an error before start counts as a no-start, silent mode is remembered with an expiry, utter.lang is set', async () => {
+  const { synth, vc } = await load('real');
+  synth.failAll = true;
+  const caps = [];
+  globalThis.window.dispatchEvent = (e) => { if (e.type === 'tm-coach-caption') caps.push(e.detail.text); };
+  globalThis.CustomEvent = class { constructor(type, init) { this.type = type; this.detail = init && init.detail; } };
+  await vc.speakAsync('one');
+  await vc.speakAsync('two');
+  assert.equal(vc.getSpeechHealth().silent, true, 'two fast errors put the coach in silent mode');
+  const until = Number(globalThis.localStorage.getItem('tm_engine_dead'));
+  assert.ok(until > Date.now() + vc.DEAD_TTL_MS - 5000 && until <= Date.now() + vc.DEAD_TTL_MS, 'engine-dead is stored with an expiry');
+  assert.ok(caps.length >= 1 && caps.includes('two'), `the words of a line nothing could say reach the screen: ${caps}`);
+  // A new page load starts out knowing.
+  const store = globalThis.localStorage;
+  globalThis.window = { speechSynthesis: synth, dispatchEvent() {} };
+  const again = await import(`../components/training-mode/voiceCoach.js?again-${Math.random()}`);
+  assert.equal(again.getSpeechHealth().silent, true, 'the next session starts in silent mode');
+  // An expired memory is not believed.
+  store.setItem('tm_engine_dead', String(Date.now() - 1000));
+  const expired = await import(`../components/training-mode/voiceCoach.js?expired-${Math.random()}`);
+  assert.equal(expired.getSpeechHealth().silent, false);
+  delete globalThis.CustomEvent;
+});
+
+await test('utterances carry a language', async () => {
+  const { synth, vc } = await load('real');
+  const seen = [];
+  const realSpeak = synth.speak.bind(synth);
+  synth.speak = (u) => { seen.push(u.lang); realSpeak(u); };
+  await vc.speakAsync('jab');
+  assert.ok(seen.length && seen.every((l) => /^en/i.test(l)), `lang: ${seen}`);
 });
 
 // 6. A voice that fails before a word is said is retried with the device voice.

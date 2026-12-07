@@ -442,7 +442,7 @@ ok('stride cross-check is permissive with no speed', strideIsPlausible(109, 0, '
   ok('Fit Rep Coach never queues a count', /speakAsync\(String\(num\), \{ dropIfBusy: true \}\)/.test(frc));
   const qm = src('QuickMissionActive.jsx'), cc = src('CombatConditioningActive.jsx');
   ok('Quick Mission and Combat Conditioning no longer wait pace minus speech time', !/cadenceMsRef\.current - spokenMs/.test(qm + cc) && !/await speakAsync\(String\(i\)\)/.test(qm + cc));
-  ok('the arcade rep player drops a count it cannot say on time', /speakAsync\(String\(i\), \{ rate: 1\.45, dropIfBusy: true \}\)/.test(src('ArcadeCadenceRepPlayer.jsx')));
+  ok('the arcade rep player drops a count it cannot say on time (the first two outrank the announcer)', /speakAsync\(String\(i\), i <= 2 \? \{ rate: 1\.45, priority: 2 \} : \{ rate: 1\.45, dropIfBusy: true \}\)/.test(src('ArcadeCadenceRepPlayer.jsx')));
 }
 
 // Fitness screens: START answers at once, the Builder counts never queue, and
@@ -451,7 +451,7 @@ ok('stride cross-check is permissive with no speed', strideIsPlausible(109, 0, '
   const dir2 = new URL('../components/training-mode/', import.meta.url);
   const src2 = (f) => readFileSync(new URL(f, dir2), 'utf8');
   const gp = src2('FitBuilderGuidedPlayer.jsx'), fw = src2('FitBuilderWorkout.jsx'), hd = src2('HomeDashboard.jsx');
-  ok('the Builder count is dropped, not queued, when it cannot start on the beat', /speakAsync\(String\(i\), \{ rate: 1\.4, dropIfBusy: true \}\)/.test(gp));
+  ok('the Builder count is dropped, not queued, when it cannot start on the beat (rep 1 outranks the intro tail)', /speakAsync\(String\(i\), i === 1 \? \{ rate: 1\.4, priority: 2 \} : \{ rate: 1\.4, dropIfBusy: true \}\)/.test(gp));
   ok('Builder START shows STARTING at once, guards a second tap, and still waits for the voice', /'STARTING…'/.test(fw) && /startingRef\.current/.test(fw) && /await primeSpeech\(\)/.test(fw) && !/waitUpTo/.test(fw));
   ok('Home START waits for the voice unlock in full', /await primeSpeech\(\)\.catch/.test(hd) && !/waitUpTo/.test(hd));
   ok('a manual pause says how to carry on', /setAnnouncer\('Paused — tap ▶ to carry on'\)/.test(gp));

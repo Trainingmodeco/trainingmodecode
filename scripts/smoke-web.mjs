@@ -2500,7 +2500,9 @@ await check('practice tutorial plays', practiceWith(async () => {
   if (await page.evaluate(() => document.querySelector('[data-testid="pm-card"] video').paused)) throw new Error('PLAY did not play the video');
   const t = await card.innerText();
   if (!/KEY POINTS/.test(t) || !/WATCH FOR/.test(t) || !/DRILL IT · \d+:\d\d/.test(t) || !/NEXT MOVE/.test(t)) throw new Error('the card lacks KEY POINTS, WATCH FOR, DRILL IT or NEXT MOVE');
-  if (/READ ALOUD|GUIDE · VIDEO COMING/.test(t)) throw new Error('a move with a video shows the guide plate or READ ALOUD');
+  if (/GUIDE · VIDEO COMING/.test(t)) throw new Error('a move with a video shows the guide plate');
+  // The coach reads the key points on a card with a video too (it used to be hidden there).
+  if ((await card.getByRole('button', { name: /READ ALOUD/ }).count()) !== 1) throw new Error('a move with a video lacks its one READ ALOUD');
   const chips = await card.locator('[data-testid="pm-steps"] [data-step]').evaluateAll((els) => els.map((e) => e.getAttribute('data-step') + ':' + e.getAttribute('data-state')));
   if (chips.join('|') !== 'watch:on|drill:off|learned:off') throw new Error('step chips: ' + chips.join('|'));
   // Escape closes the card, and the video with it.

@@ -109,6 +109,17 @@ lists the keys to record again: expect about one in ten, more for the female
 voice, which often runs "minutes, seconds" together. `place.mjs` installs the
 chosen takes and bumps the bank version.
 
+## Clip files are content-hashed (2026-12-07)
+
+Every clip file is `<slug>.<hash8>.mp3` (first 8 hex of its sha1), so a clip URL never changes meaning: `/voice/*` is
+sent `immutable` (netlify.toml), the service worker serves clips cache-first (cache `tm-voice-v2`) and the app downloads only
+clips whose file name its cache does not hold yet. `place.mjs` runs `scripts/voice-takes/hash-bank.mjs` for you; after
+anything else that rewrites clip bytes (`trim-bank.mjs`, a hand edit) run `node scripts/voice-takes/hash-bank.mjs` (idempotent:
+it renames what changed, bumps the manifest version, and deletes hashed files no entry names any more). The service worker
+also caches a core pack at install (counts 0-120 and the round calls, `data/voiceCoreKeys.json`, stamped by
+`copy-public-assets.mjs`, ~1 MB a voice). A line that cannot be said at all beeps and shows its words (`tm-coach-caption`);
+an engine that fails fast is remembered dead for 6 h (`tm_engine_dead`), and the coach then waits up to 3 s for clips.
+
 ## Waiting on the owner (2026-11-22)
 
 `exercise-loops/PENDING.md` lists what the owner asked to be reminded of (new exercise names to add and record later, the 40 stretches ticked but never made,

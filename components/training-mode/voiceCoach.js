@@ -1,6 +1,7 @@
-import { getEffectiveVoiceVolume, duckAppAudio, releaseExternalAudio } from './data/audioEngine';
+import { getEffectiveVoiceVolume, duckAppAudio, releaseExternalAudio, playBeep } from './data/audioEngine';
 import { normalizeSpeech } from './data/voicePhrases';
-import { loadVoiceBank, getLoadedBank, bankStatus, planClips, planLine, planMs, prefetchBank, playPlan, clipGain } from './data/voiceClips';
+import { loadVoiceBank, getLoadedBank, bankStatus, planClips, planLine, planMs, prefetchBank, playPlan, clipGain, BUFFER_WAIT_DEAD_MS } from './data/voiceClips';
+import { requestPersistentStorage } from './data/persistentStorage';
 import { noteVoiceMiss, getVoiceMisses, clearVoiceMisses as clearMissList } from './data/voiceMisses';
 
 export { normalizeSpeech };
@@ -62,6 +63,9 @@ const SILENT_RESOLVE_MS = 350;          // in silent mode a line resolves this l
 const VOICES_READY_WAIT_MS = 800;
 const RETRY_ERRORS = /voice-unavailable|synthesis-failed|language-unavailable|invalid-argument|synthesis-unavailable|audio-hardware/;
 
+// (declared before engineSilent below, which reads it at load)
+const DEAD_KEY = 'tm_engine_dead';
+export const DEAD_TTL_MS = 6 * 60 * 60 * 1000;
 let voicesReady = false;
 let voicesPromise = null;
 let voicePrimed = false;
@@ -72,8 +76,21 @@ let resumeInterval = null;
 let selectedGender = 'female';
 let lastCancelAt = -Infinity;
 let noStartStreak = 0;
-let engineSilent = false;
+let engineSilent = rememberedDead();
 let voicesListenerOn = false;
+
+// ── An engine that is known to be dead ──────────────────────────────────
+// On the owner's Android phone every phone-voice line fails with
+// 'synthesis-failed' before a word. Two lines like that put the coach in
+// silent mode; that is now remembered on the phone for DEAD_TTL_MS, so the
+// next session starts knowing it: it waits longer for recorded clips (the
+// engine is no safety net) and never holds a line for the engine. The first
+// line the engine really starts clears it.
+function rememberedDead() {
+  try { return Number(localStorage.getItem(DEAD_KEY)) > Date.now(); } catch { return false; }
+}
+function rememberDead() { try { localStorage.setItem(DEAD_KEY, String(Date.now() + DEAD_TTL_MS)); } catch { /* no storage */ } }
+function forgetDead() { try { localStorage.removeItem(DEAD_KEY); } catch { /* no storage */ } }
 let activeClipHandle = null; // the recorded-clip line that is playing, if any
 
 const health = {
@@ -139,7 +156,32 @@ export function getSpeechHealth() {
 function noteLost(text, reason) {
   health.unheard += 1;
   if (reason) noteVoiceMiss(text, reason);
+  if (reason !== 'partial') signalUnsaid(text);
   notifyHealth();
+}
+
+// A line that could not be said at all (no clip in time, no working engine):
+// the coach never goes silent without a sign. A short beep marks the moment
+// and the words go to the screen ('tm-coach-caption', shown by App.jsx).
+let lastUnsaidAt = -Infinity;
+export const UNSAID_BEEP_GAP_MS = 1200;
+function signalUnsaid(text) {
+  const t = now();
+  const line = String(text || '').trim();
+  if (!line) return;
+  health.lastUnsaid = { text: line, at: Date.now() };
+  try {
+    if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      window.dispatchEvent(new CustomEvent('tm-coach-caption', { detail: { text: line } }));
+    }
+  } catch { /* no window */ }
+  if (t - lastUnsaidAt < UNSAID_BEEP_GAP_MS) return;
+  lastUnsaidAt = t;
+  health.beeps = (health.beeps || 0) + 1;
+  let vol = 1;
+  try { vol = getEffectiveVoiceVolume(); } catch { vol = 1; }
+  if (vol <= 0) return;
+  try { playBeep(); } catch { /* no audio */ }
 }
 
 // Forget the kept lines (the CLEAR button of the VOICE CHECK).
@@ -171,23 +213,33 @@ function loadClips(prefetch) {
 // What the background pass does for the rest is only download it, once per
 // bank version, so the service worker holds every clip for a session with no
 // signal. It waits until the screen has settled and goes one clip at a time.
-const PREFETCH_HOT_CONCURRENCY = 2;
+const PREFETCH_HOT_CONCURRENCY = 4;
 const PREFETCH_SETTLE_MS = 2500;
 const PREFETCH_GAP_MS = 25;
-const WARM_KEY = 'tm_voice_warm';
 const prefetched = new WeakSet();
+const hotPromises = new WeakMap(); // bank -> promise of the hot keys decoded
+const hotDone = new WeakSet();
 function schedulePrefetch(bank) {
   if (prefetched.has(bank)) return;
   prefetched.add(bank);
-  try { prefetchBank(bank, { concurrency: PREFETCH_HOT_CONCURRENCY, first: undefined, gapMs: 0, onlyFirst: true }); } catch { /* ignore */ }
+  try {
+    const p = prefetchBank(bank, { concurrency: PREFETCH_HOT_CONCURRENCY, first: undefined, gapMs: 0, onlyFirst: true });
+    hotPromises.set(bank, p);
+    p.then(() => { hotDone.add(bank); notifyHealth(); });
+  } catch { hotDone.add(bank); }
   // The whole bank is tens of MB. Download it only where something will keep
-  // it (a service worker in control of the page), never on a connection the
-  // phone reports as metered, and only once for each version of the bank.
-  if (onMeteredNetwork() || !hasServiceWorker() || warmedVersion(bank) === bank.version) return;
+  // it (a service worker in control of the page) and never on a connection the
+  // phone reports as metered. What the service worker already holds is not
+  // fetched again (prefetchBank reads its cache), so a new deploy costs only
+  // the clips that are new or changed: there is no "warmed" flag to go stale.
+  // The small core pack (counts, round calls) is the service worker's own job
+  // at install and needs no leave from the connection.
+  if (onMeteredNetwork() || !hasServiceWorker()) return;
   setTimeout(() => {
     try {
       prefetchBank(bank, { concurrency: 1, gapMs: PREFETCH_GAP_MS }).then(() => {
-        if (bank.warmed && bank.warmed.size + bank.buffers.size >= bank.count) markWarmed(bank);
+        // Asked again now the voice is on the phone: it is the biggest thing the app keeps.
+        requestPersistentStorage('voice');
       });
     } catch { /* ignore */ }
   }, PREFETCH_SETTLE_MS);
@@ -195,16 +247,6 @@ function schedulePrefetch(bank) {
 
 function hasServiceWorker() {
   try { return typeof navigator !== 'undefined' && !!(navigator.serviceWorker && navigator.serviceWorker.controller); } catch { return false; }
-}
-function warmedVersion(bank) {
-  try { return JSON.parse(localStorage.getItem(WARM_KEY) || '{}')[bank.voice] || 0; } catch { return 0; }
-}
-function markWarmed(bank) {
-  try {
-    const all = JSON.parse(localStorage.getItem(WARM_KEY) || '{}');
-    all[bank.voice] = bank.version;
-    localStorage.setItem(WARM_KEY, JSON.stringify(all));
-  } catch { /* storage full or off: the next session downloads again */ }
 }
 
 function onMeteredNetwork() {
@@ -219,7 +261,32 @@ function onMeteredNetwork() {
 // count-in should have the bank when it arrives quickly, and never stall
 // behind a slow network (the clips then take over from the first line that
 // plans after the manifest lands).
-const BANK_PRIME_WAIT_MS = 400;
+const BANK_PRIME_WAIT_MS = 3000;
+// With the engine known to be dead a line waits this long for the manifest.
+const BANK_DEAD_WAIT_MS = 3000;
+
+// START waits for the manifest and the hot clips (count-in, round calls), up to
+// maxMs, so the first 3-2-1 plays from clips instead of the engine. When it has
+// to wait, a 'tm-coach-loading' event lets the screen show "loading coach".
+// Never throws; resolves when ready or when the time is up.
+export function isCoachReady() {
+  const bank = readyBank();
+  return !!bank && hotDone.has(bank);
+}
+export async function awaitCoachReady(maxMs = BANK_PRIME_WAIT_MS) {
+  try {
+    if (isCoachReady()) return true;
+    const emit = (on) => { try { if (typeof window !== 'undefined' && window.dispatchEvent && typeof CustomEvent === 'function') window.dispatchEvent(new CustomEvent('tm-coach-loading', { detail: { on } })); } catch { /* ignore */ } };
+    emit(true);
+    try {
+      await Promise.race([
+        loadClips(true).then((bank) => (bank ? (hotPromises.get(bank) || Promise.resolve()) : null)),
+        delay(maxMs),
+      ]);
+    } finally { emit(false); }
+    return isCoachReady();
+  } catch { return false; }
+}
 
 function stopActiveClips() {
   const h = activeClipHandle;
@@ -236,6 +303,7 @@ export function onSpeechHealth(fn) {
 export function resetSpeechHealth() {
   noStartStreak = 0;
   engineSilent = false;
+  forgetDead();
   Object.assign(health, { attempted: 0, spoken: 0, dropped: 0, errors: 0, lastError: null, lastText: '', lastEngine: null, clipsSpoken: 0, unheard: 0 });
   notifyHealth();
 }
@@ -286,7 +354,7 @@ export function setVoiceGender(gender) {
   selectedGender = next;
   cachedVoice = null;
   cachedGenderKey = '';
-  if (changed || bankStatus(selectedGender) === 'none') loadClips(voicePrimed);
+  if (changed || bankStatus(selectedGender) === 'none') loadClips(true);
 }
 
 let cachedVoice = null;
@@ -445,7 +513,7 @@ async function awaitCancelGap() {
 function noteStart(utterText, engine = 'tts') {
   noStartStreak = 0;
   if (engine === 'clips') health.clipsSpoken += 1;
-  else if (engineSilent) engineSilent = false;
+  else if (engineSilent) { engineSilent = false; forgetDead(); }
   health.spoken += 1;
   health.lastStartAt = now();
   if (utterText !== undefined) health.lastText = utterText;
@@ -456,14 +524,14 @@ function noteNoStart() {
   noStartStreak += 1;
   health.dropped += 1;
   health.unheard += 1;
-  if (noStartStreak >= SILENT_AFTER && !engineSilent) engineSilent = true;
+  if (noStartStreak >= SILENT_AFTER) { if (!engineSilent) engineSilent = true; rememberDead(); }
   notifyHealth();
 }
 
 export async function primeSpeech() {
   // The recorded voice: load the manifest (waited for briefly, so the first
   // lines of the session can use it) and decode the clips in the background.
-  await Promise.race([loadClips(true), delay(BANK_PRIME_WAIT_MS)]);
+  await awaitCoachReady(BANK_PRIME_WAIT_MS);
   const synth = getSynth();
   if (!synth) {
     voicePrimed = true;
@@ -497,6 +565,7 @@ export async function primeSpeech() {
         // Silent primer — warms up the speech engine on the user gesture without
         // speaking an audible word.
         const primer = new SpeechSynthesisUtterance(' ');
+        primer.lang = 'en-GB';
         primer.volume = 0;
         primer.rate = 1.8;
         primer.pitch = 1.0;
@@ -615,13 +684,14 @@ function issueUtterance(synth, text, opts, speakVersion, resolve, attempt) {
   const utter = new SpeechSynthesisUtterance(text);
   utter.rate = opts.rate || 1.0;
   utter.pitch = opts.pitch || 1.05;
+  utter.lang = 'en-GB';
   const effectiveVol = opts.volume !== undefined ? opts.volume : getEffectiveVoiceVolume();
   utter.volume = Math.max(0, Math.min(1, Number.isFinite(effectiveVol) ? effectiveVol : 1));
 
   // Attempts 0-2 use the best voice not yet known to fail; attempt 3 the
   // device's own default (no voice set).
   const voice = attempt >= 3 ? null : pickVoice();
-  if (voice) utter.voice = voice;
+  if (voice) { utter.voice = voice; if (voice.lang) utter.lang = voice.lang; }
   health.voiceName = voice ? voice.name : null;
 
   const rate = opts.rate || 1.0;
@@ -658,6 +728,10 @@ function issueUtterance(synth, text, opts, speakVersion, resolve, attempt) {
       }, 60);
       return;
     }
+    // An error before 'start' is a line the engine never said: it counts as a
+    // no-start (it used to be only the timeout that did, which an engine that
+    // fails fast never reached), so two of them put the coach in silent mode.
+    if (!started) { noteNoStart(); signalUnsaid(text); }
     done();
   };
 
@@ -677,7 +751,7 @@ function issueUtterance(synth, text, opts, speakVersion, resolve, attempt) {
       fallback = setTimeout(onFallback, Math.round(estimatedMs * 0.6));
       return;
     }
-    if (!started) noteNoStart();
+    if (!started) { noteNoStart(); signalUnsaid(text); }
     hardCancel(synth);   // only acts when something is playing or queued
     done();
   };
@@ -714,6 +788,7 @@ async function speakClips(bank, plan, text, opts, speakVersion, out = {}) {
     handle = playPlan(plan, {
       bank,
       rate,
+      bufferWaitMs: engineSilent ? BUFFER_WAIT_DEAD_MS : undefined,
       isCancelled: () => speakVersion !== currentVersion,
       onStart: () => { if (speakVersion === currentVersion) noteStart(text, 'clips'); },
     });
@@ -742,20 +817,37 @@ function speakUtterance(rawText, opts) {
   const synth = getSynth();
   const text = normalizeSpeech(rawText);
   if (!text) return Promise.resolve();
-  const bank = readyBank();
-  const lined = bank ? planLine(bank, text) : null;
-  const plan = lined && !lined.missing.length ? lined.plan : null;
-  // A phrase has no clip. The engine says the whole line while it works; when
-  // it cannot (none at all, or silent mode) the phrases that have clips play,
-  // so the athlete hears most of the line instead of none of it.
-  const part = !plan && (!synth || engineSilent) && lined && lined.plan.length ? lined.plan : null;
-  if (!plan && !part && !synth) { noteLost(text, bank ? 'no-clip' : 'late'); return Promise.resolve(); }
-  if (!plan && !part) noteVoiceMiss(text, bank ? 'no-clip' : 'late');
+  let bank = readyBank();
+  // The engine is known to be dead and the bank has not arrived: the clips are
+  // all there is, so the line waits for the manifest (a few seconds at most).
+  const waitForBank = !bank && engineSilent;
+  let plan = null, part = null;
+  const choose = () => {
+    const lined = bank ? planLine(bank, text) : null;
+    plan = lined && !lined.missing.length ? lined.plan : null;
+    // A phrase has no clip. The engine says the whole line while it works; when
+    // it cannot (none at all, or silent mode) the phrases that have clips play,
+    // so the athlete hears most of the line instead of none of it.
+    part = !plan && (!synth || engineSilent) && lined && lined.plan.length ? lined.plan : null;
+  };
+  if (!waitForBank) {
+    choose();
+    if (!plan && !part && !synth) { noteLost(text, bank ? 'no-clip' : 'late'); return Promise.resolve(); }
+    if (!plan && !part) noteVoiceMiss(text, bank ? 'no-clip' : 'late');
+  }
 
   const speakVersion = ++currentVersion;
 
   return new Promise((resolve) => {
     (async () => {
+      if (waitForBank) {
+        await Promise.race([loadClips(false), delay(BANK_DEAD_WAIT_MS)]);
+        if (speakVersion !== currentVersion) { resolve(); return; }
+        bank = readyBank();
+        choose();
+        if (!plan && !part && !synth) { noteLost(text, bank ? 'no-clip' : 'late'); resolve(); return; }
+        if (!plan && !part) noteVoiceMiss(text, bank ? 'no-clip' : 'late');
+      }
       // Recorded clips first: they need no speech engine and no cancel gap.
       if (plan || part) {
         const out = {};
@@ -905,6 +997,7 @@ export async function speakTest(text = 'Voice check. Three, two, one. Go!', opts
     const utter = new SpeechSynthesisUtterance(normalizeSpeech(text));
     utter.rate = opts.rate || 1.0;
     utter.pitch = opts.pitch || 1.05;
+    utter.lang = voice && voice.lang ? voice.lang : 'en-GB';
     utter.volume = Math.max(0, Math.min(1, getEffectiveVoiceVolume()));
     if (voice) utter.voice = voice;
     const finish = (res) => { if (settled) return; settled = true; clearTimeout(t); resolve({ volume: utter.volume, ms: Math.round(now() - t0), ...res }); };

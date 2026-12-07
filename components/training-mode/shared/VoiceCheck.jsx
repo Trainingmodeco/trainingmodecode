@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { speakTest, getSpeechHealth, setVoiceGender, onSpeechHealth, resetVoiceChoice, clearVoiceMisses } from '../voiceCoach';
 import { unlockAudio } from '../data/audioEngine';
+import { getPersistState, requestPersistentStorage } from '../data/persistentStorage';
 import { C } from '../Styles';
 
 // VOICE CHECK (Profile → Settings): one tap says a test line and reports what
@@ -57,6 +58,12 @@ export default function VoiceCheck({ voiceCoach }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const [health, setHealth] = useState(() => getSpeechHealth());
+  const [persist, setPersist] = useState(() => getPersistState());
+  useEffect(() => {
+    const on = () => setPersist(getPersistState());
+    window.addEventListener('tm-persist', on);
+    return () => window.removeEventListener('tm-persist', on);
+  }, []);
 
   useEffect(() => onSpeechHealth(setHealth), []);
 
@@ -66,6 +73,7 @@ export default function VoiceCheck({ voiceCoach }) {
     setResult(null);
     try {
       unlockAudio();
+      requestPersistentStorage('voice-check');
       setVoiceGender(voiceCoach || 'FEMALE');
       const r = await speakTest('Voice check. Three. Two. One. Go!');
       setResult(r);
@@ -114,7 +122,8 @@ export default function VoiceCheck({ voiceCoach }) {
           display: 'flex', flexDirection: 'column', gap: 4,
         }}>
           {row('Recorded coach voice', clipsLabel(health))}
-          {row('Speech engine', result.supported ? 'found' : 'none')}
+          {row('Speech engine', result.supported ? (health.silent ? 'found, but not speaking' : 'found') : 'none')}
+          {row('Kept on this phone', !persist.supported ? 'not offered by this browser' : persist.persisted ? 'yes (the browser will not clear the voice)' : `not guaranteed${persist.asks ? ` (asked ${persist.asks}x)` : ''}`)}
           {row('Voices on this phone', String(result.voices ?? 0))}
           {row('Voice used', result.voice || 'phone default')}
           {row('VOICE level', `${Math.round((result.volume ?? 1) * 100)}%`)}
