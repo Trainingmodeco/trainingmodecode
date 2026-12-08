@@ -374,7 +374,7 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encourag
               <div style={{ '--ep-sl': '44px' }}>
                 <style>{segCSS}</style>
                 <StepSlider
-                  label="Mid-round encouragement" head="EVERY"
+                  label="Mid-round encouragement" head={encouragementFrequency(encouragement).seconds ? 'EVERY' : 'COACH TALK'}
                   values={ENCOURAGE_STOPS} value={encouragementFrequency(encouragement).seconds}
                   onPick={(sec) => {
                     const picked = ENCOURAGEMENT_FREQUENCIES.find(f => f.seconds === sec);
