@@ -110,12 +110,29 @@ check("Fit: today's mission START, lit on the whole card", /data-guide="fit-quic
 check('Fit: Build Workout, Programs, Coach\'s Tapes (the ROWS)', /data-guide=\{'fit-' \+ r\.key\} onClick=\{fx\.wrap\('fit', r\.onClick\)\}/.test(fit));
 check('Fit: Cardio', /data-guide="fit-cardio" onClick=\{fx\.wrap\('fit', onCardioMode\)\}/.test(fit));
 check('Fit: Ghost, Back, help, Home untouched', /className="fm-ghost" onClick=\{onGhostMode\}/.test(fit) && /onClick=\{onBack\} aria-label="Back"/.test(fit) && /onClick=\{onHome\} aria-label="Home"/.test(fit));
-check('Fight: the ladder (Just Train, Fight Focus, Combo Coach, Training Camp, Coach\'s Tapes)', /data-guide=\{b\.guide\} onClick=\{fx\.wrap\('fight', \(\) => goMode\(b\.key\), \{ onTap: \(\) => primeAtTap\(b\.key\) \}\)\}/.test(fight));
+check('Fight: the ladder (Just Train, Fight Focus, Combo Coach, Training Camp, Coach\'s Tapes)', /data-guide=\{b\.guide\} onClick=\{fx\.wrap\('fight', \(\) => goMode\(b\.key\), \{ onTap: \(\) => primeAtTap\(b\.key\), ready: b\.key === 'training_camp' \? loadCampMap : undefined \}\)\}/.test(fight));
+check('Fight: Training Camp loads the camp map (a lazy screen) at the tap, no LOADING at ARRIVE', /const loadCampMap = \(\) => import\('\.\/TrainingCampMap'\);/.test(fight));
 check('Fight: the three timers prime speech at the tap and goMode awaits that same priming', /const primeAtTap = \(key\) => \{\s*if \(!primesSpeech\(key\)\) return;/.test(fight)
   && /if \(early && Date\.now\(\) - early\.at < 3000\) await early\.p;/.test(fight));
 check('Fight: Practice and Conditioning', /data-guide="fh-practice" onClick=\{fx\.wrap\('fight', \(\) => goMode\('practice'\)\)\}/.test(fight) && /data-guide="fh-conditioning" onClick=\{fx\.wrap\('fight', \(\) => goMode\('conditioning'\)\)\}/.test(fight));
-check("Home: today's card, both forms (TODAY'S BOUT and the Continue / pick card)", /onGo=\{fx\.wrap\('top', \(\) => \{ armBout\(\); runBout\(b\.run\); \}, \{ glow: TOP_CARD, onTap: \(\) => primeAtTap\(runPrimes\(b\.run\)\) \}\)\}/.test(home) && /className="hm-go" onClick=\{fx\.wrap\('top', card\.onGo, \{ glow: TOP_CARD, onTap: \(\) => primeAtTap\(card\.primes\) \}\)\}/.test(home));
-check("Home: today's card primes speech at the tap only for routes that prime, and primeThen awaits it", /if \(early && Date\.now\(\) - early\.at < 3000\) await early\.p;/.test(home) && /const primeAtTap = \(will\) => \{\s*if \(!will\) return;/.test(home));
+check("Home: today's card, both forms (TODAY'S BOUT and the Continue / pick card)", /onGo=\{fx\.wrap\('top', \(\) => \{ armBout\(\); runBout\(b\.run\); \}, \{ glow: TOP_CARD, onTap: \(\) => primeAtTap\(runPrimes\(b\.run\), !!chunkForRun\(b\.run\)\), ready: chunkForRun\(b\.run\) \|\| undefined \}\)\}/.test(home) && /className="hm-go" onClick=\{fx\.wrap\('top', card\.onGo, \{ glow: TOP_CARD, onTap: \(\) => primeAtTap\(card\.primes, !!card\.chunk\), ready: card\.chunk \|\| undefined \}\)\}/.test(home));
+check("Home: today's card primes speech at the tap only for routes that prime, and primeThen awaits it", /if \(fresh\) await early\.p;/.test(home) && /const primeAtTap = \(will, lazy\) => \{\s*if \(!will\) return;/.test(home));
+check("Home: today's card loads a lazy destination at the tap (camp map, saga, paused arcade session) and opens it as a transition",
+  /const chunkForNext = \(n\) => \(!n \? null : n\.kind === 'camp' \? \(\) => import\('\.\/TrainingCampMap'\) : \(\) => import\('\.\/ArcadeSeriesDetail'\)\);/.test(home)
+  && /const chunkForLast = \(l\) => \(l\?\.kind === 'camp' \? \(\) => import\('\.\/TrainingCampMap'\) : l\?\.kind === 'arcade' \? \(\) => import\('\.\/ArcadeSeriesDetail'\) : null\);/.test(home)
+  && /pausedSession\.screen === 'arcade_session' \? \(\) => import\('\.\/ArcadeSessionPlayer'\)/.test(home)
+  && /chunk: chunkForNext\(nextUp\)/.test(home) && /chunk: chunkForLast\(last\)/.test(home)
+  && /if \(fresh && early\.lazy\) startTransition\(fn\); else fn\(\);/.test(home)
+  // declared before the card that uses them (a const used earlier throws)
+  && home.indexOf('const chunkForNext') < home.indexOf('chunk: chunkForNext(nextUp)'));
+// Every lazy screen in ScreenRouter that a target can open is one of those the targets load at the tap.
+{
+  const router = src('ScreenRouter.jsx');
+  const lazies = [...router.matchAll(/lazy\(\(\) => import\('\.\/(\w+)'\)\)/g)].map((m) => m[1]);
+  const loaded = new Set([...[fit, fight, home, concept].join('\n').matchAll(/import\('\.\.?\/(\w+)'\)/g)].map((m) => m[1]));
+  const reached = ['TrainingArcade', 'ConceptScreen', 'TrainingCampMap', 'ArcadeSeriesDetail', 'ArcadeSessionPlayer'];
+  check('the lazy screens the targets reach are lazy in ScreenRouter and loaded at the tap', reached.every((n) => lazies.includes(n) && loaded.has(n)));
+}
 check('Home: the Training Arcade banner, only when it opens the Arcade', /onClick=\{arcNext \? \(\) => onNextUp\?\.\(nextUp\) : fx\.wrap\('arcade', \(\) => onTrainingArcade\?\.\(\), \{ ready: \(\) => import\('\.\/TrainingArcade'\) \}\)\}/.test(home));
 check('Home: the Fit and Fight cards and the three tiles stay instant', /<HomeModePicker onGo=\{\(m\) =>/.test(home) && /className="hm-tile hm-quick-tile" onClick=\{t\.go\}/.test(home) && (home.match(/fx\.wrap\(/g) || []).length === 3);
 check('Home: REVIVE still runs the card straight (no effect from a pop-up)', /const startTop = \(\) => \{\s*if \(b\) \{ armBout\(\); runBout\(b\.run\); return; \}\s*card\.onGo\?\.\(\);/.test(home));

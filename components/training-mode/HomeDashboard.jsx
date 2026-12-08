@@ -1,4 +1,4 @@
-import { useState, useEffect, useLayoutEffect, useMemo, useRef } from 'react';
+import { useState, useEffect, useLayoutEffect, useMemo, useRef, startTransition } from 'react';
 import { Play, ChevronRight, X } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import { sessionLabel } from './FloatingResumeButton';
@@ -443,20 +443,30 @@ export default function HomeDashboard({
   const primeThen = async (fn) => {
     const early = tapPrime.current;
     tapPrime.current = null;
-    if (early && Date.now() - early.at < 3000) await early.p;
+    const fresh = !!early && Date.now() - early.at < 3000;
+    if (fresh) await early.p;
     else {
       setVoiceGender(profile?.voiceCoach || 'FEMALE');
       await primeSpeech().catch(() => {});
     }
-    fn();
+    // A tap whose route lands on a lazy screen (the effect's `ready` loaded
+    // its chunk under the glow) opens it as a transition: the screen after an
+    // await is outside the one TapFx starts, and would flash 'LOADING…'.
+    if (fresh && early.lazy) startTransition(fn); else fn();
   };
-  const primeAtTap = (will) => {
+  const primeAtTap = (will, lazy) => {
     if (!will) return;
     setVoiceGender(profile?.voiceCoach || 'FEMALE');
-    tapPrime.current = { p: primeSpeech().catch(() => {}), at: Date.now() };
+    tapPrime.current = { p: primeSpeech().catch(() => {}), at: Date.now(), lazy: !!lazy };
   };
   // Whether a route reaches primeThen (routeAction, runBout, handleBoutStart).
   const routePrimes = (actionType, payload) => actionType === 'quickMission' && !!payload && typeof payload === 'object';
+  // The lazy screen (ScreenRouter's lazy chunks) a route of the top card
+  // lands on, for the tap effect's `ready`: loaded at the tap, so the screen
+  // opens at ARRIVE without the 'LOADING…' fallback. null: not a lazy one.
+  const chunkForNext = (n) => (!n ? null : n.kind === 'camp' ? () => import('./TrainingCampMap') : () => import('./ArcadeSeriesDetail'));
+  const chunkForLast = (l) => (l?.kind === 'camp' ? () => import('./TrainingCampMap') : l?.kind === 'arcade' ? () => import('./ArcadeSeriesDetail') : null);
+  const chunkForRun = (r) => (r?.type === 'next' ? chunkForNext(r.next) : r?.type === 'replay' ? chunkForLast(r.last || last) : null);
 
   // What the card shows, in priority order.
   const lastInfo = describeSession(last);
@@ -467,6 +477,7 @@ export default function HomeDashboard({
       kind: 'paused', eyebrow: 'Continue', side: sideOfScreen(pausedSession.screen),
       title: sessionLabel(pausedSession), parts: ['Paused — pick up where you left off'],
       cta: 'RESUME', onGo: onResume,
+      chunk: pausedSession.screen === 'arcade_session' ? () => import('./ArcadeSessionPlayer') : pausedSession.screen === 'training_camp' ? () => import('./TrainingCampMap') : null,
     };
   } else if (lastInfo && foldNext) {
     // The path (switch on): the last session is the saga or the camp NEXT UP
@@ -477,13 +488,13 @@ export default function HomeDashboard({
     card = {
       kind: 'last', next: true, eyebrow: 'Next up', side: lastInfo.mode === 'fit' ? FIT : FIGHT,
       title: lastInfo.title, parts: line.parts, label: line.label,
-      cta: lastInfo.cta || 'CONTINUE', onGo: () => primeThen(() => onNextUp?.(nextUp)), primes: true,
+      cta: lastInfo.cta || 'CONTINUE', onGo: () => primeThen(() => onNextUp?.(nextUp)), primes: true, chunk: chunkForNext(nextUp),
     };
   } else if (lastInfo) {
     card = {
       kind: 'last', eyebrow: 'Continue', side: lastInfo.mode === 'fit' ? FIT : FIGHT,
       title: lastInfo.title, parts: [lastInfo.sub, lastInfo.diff, lastInfo.time].filter(Boolean),
-      cta: lastInfo.cta || 'START', onGo: () => primeThen(() => onReplayLast?.()), primes: true,
+      cta: lastInfo.cta || 'START', onGo: () => primeThen(() => onReplayLast?.()), primes: true, chunk: chunkForLast(last),
       atPace: last.kind === 'quick_mission' && startsAtYourPace(last.cfg, savedMode),
     };
   } else {
@@ -671,7 +682,7 @@ export default function HomeDashboard({
               side={b.side === 'fit' ? FIT : FIGHT} title={b.title} parts={b.parts || []} meta={boutMeta(b, { atPace: boutAtPace })}
               cta={b.cta || 'START'} bonusXp={b.bonusXp} done={boutDone} label={b.label}
               retention={b.kind === 'next' ? 'next-up' : 'todays-bout'} ghost={ghostButton}
-              onGo={fx.wrap('top', () => { armBout(); runBout(b.run); }, { glow: TOP_CARD, onTap: () => primeAtTap(runPrimes(b.run)) })}
+              onGo={fx.wrap('top', () => { armBout(); runBout(b.run); }, { glow: TOP_CARD, onTap: () => primeAtTap(runPrimes(b.run), !!chunkForRun(b.run)), ready: chunkForRun(b.run) || undefined })}
             />
           ) : (
           <section data-guide="home-continue" data-retention={card.next ? 'next-up' : undefined} style={{
@@ -717,7 +728,7 @@ export default function HomeDashboard({
               {/* START follows the saved choice: AT YOUR PACE is the moves and a timer. */}
               {card.atPace && <div style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.16em', color: '#F2BE45' }}>AT YOUR PACE</div>}
               <div style={{ flexGrow: 1 }}/>
-              <button type="button" className="hm-go" onClick={fx.wrap('top', card.onGo, { glow: TOP_CARD, onTap: () => primeAtTap(card.primes) })} aria-label={card.label} style={{
+              <button type="button" className="hm-go" onClick={fx.wrap('top', card.onGo, { glow: TOP_CARD, onTap: () => primeAtTap(card.primes, !!card.chunk), ready: card.chunk || undefined })} aria-label={card.label} style={{
                 height: 'var(--hm-go-h)', flexShrink: 0, borderRadius: 12, border: 'none', cursor: 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
                 background: 'linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%)', color: '#1A1204',

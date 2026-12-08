@@ -19,11 +19,13 @@ import {
 // `glow` names what lights up when it is not the button itself: a selector
 // for closest(), or a function of the button. `onTap` runs at the tap itself
 // (work the handler would wait for later, such as priming speech, so the wait
-// overlaps the effect). `ready` (the Arcade kinds) also runs at the tap and
-// returns a promise, the destination's lazy chunk: the screen opens behind the
-// flash only once it has loaded, and as a transition, so the flash never
-// fades onto 'LOADING…' (the mosaic holds a moment longer on a slow fetch,
-// never past READY_CAP_MS).
+// overlaps the effect). `ready` (any tap whose screen is one of ScreenRouter's
+// lazy ones: the Arcade, a concept, the camp map, an arcade saga) also runs at
+// the tap and returns a promise, the destination's lazy chunk: the screen
+// opens only once it has loaded, and as a transition, so it never shows
+// 'LOADING…' (the mosaic or a row's glow holds a moment longer on a slow
+// fetch, never past READY_CAP_MS). A handler that navigates after an await
+// leaves that transition: it starts its own (Home's primeThen).
 //
 // The clock starts at the tap. Nothing heavy runs before the first glow frame:
 // the Arcade's sketch of the screen (rasterize) is made after that frame is

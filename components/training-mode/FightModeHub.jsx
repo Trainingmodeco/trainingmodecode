@@ -111,6 +111,10 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
     tapPrime.current = { p: primeSpeech().catch(() => {}), at: Date.now() };
   };
 
+  // The camp map is a lazy screen: with the effect on, its chunk loads at the
+  // tap (TapFx `ready`), so it opens at ARRIVE without 'LOADING…'.
+  const loadCampMap = () => import('./TrainingCampMap');
+
   const campStage = Math.min(loadCampProgress(), 12);
 
   const banners = onTapes ? [...BANNERS, TAPES_BANNER] : BANNERS;
@@ -193,7 +197,7 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
         {banners.map((b, i) => (
           <Fragment key={b.key}>
             {i > 0 && gap('g-' + b.key, '7px')}
-            <button type="button" className={`fb${b.noShift ? ' no-shift' : ''}${b.camp ? ' camp' : ''}`} data-tour={b.tour} data-guide={b.guide} onClick={fx.wrap('fight', () => goMode(b.key), { onTap: () => primeAtTap(b.key) })}>
+            <button type="button" className={`fb${b.noShift ? ' no-shift' : ''}${b.camp ? ' camp' : ''}`} data-tour={b.tour} data-guide={b.guide} onClick={fx.wrap('fight', () => goMode(b.key), { onTap: () => primeAtTap(b.key), ready: b.key === 'training_camp' ? loadCampMap : undefined })}>
               <SafeImage src={b.art} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: b.pos }}/>
               <div className="scrim"/>
               <div style={{ position: 'relative', height: '100%', boxSizing: 'border-box', padding: '0 12px 0 16px', display: 'flex', alignItems: 'center', gap: 14 }}>
