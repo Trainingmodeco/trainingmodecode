@@ -101,8 +101,11 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
   // hands each handler back as it is.
   const fx = useTapFx();
   // With the effect on, the three timers start priming speech at the tap, so
-  // that wait runs under the glow instead of after it; goMode then awaits the
-  // same priming (a fresh one if the tap's is stale or was never made).
+  // that wait runs under the glow instead of after it. goMode does not wait
+  // for it then: the screen opens at ARRIVE (a slow or silent engine would
+  // hold it ~350 ms past the glow), and each setup screen primes again
+  // itself before it speaks (primeSpeech shares the one in flight). With no
+  // tap-time priming (switch off, or a stale one), goMode awaits it as before.
   const tapPrime = useRef(null);
   const primesSpeech = (key) => (key === 'just_train' || key === 'fight_focus' || key === 'combo_coach') && !needsGate;
   const primeAtTap = (key) => {
@@ -144,8 +147,7 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
     if (needsGate) { onStartHere?.(disc); return; }
     const early = tapPrime.current;
     tapPrime.current = null;
-    if (early && Date.now() - early.at < 3000) await early.p;
-    else {
+    if (!(early && Date.now() - early.at < 3000)) {
       setVoiceGender(profile?.voiceCoach || 'FEMALE');
       await primeSpeech().catch(() => {});
     }

@@ -81,9 +81,12 @@ check('another key held off leaves it on', F.tapFxOn() === true);
 store.clear();
 const hook = src('shared/TapFx.jsx');
 check('the hook reads the switch once per mount (a useState initialiser)', /useState\(tapFxOn\)/.test(hook) && !/tapFxOn\(\)/.test(hook.replace(/^import.*$/gm, '')));
+check('a row whose handler returns a promise holds its glow (taps ignored) until it settles or its screen goes, capped', /const ARRIVING_CAP_MS = 1500;/.test(hook) && /fx\.arriving = true; holdAt = navMs; setPhase\('hold'\);/.test(hook) && /Promise\.resolve\(r\)\.then\(done, done\);/.test(hook) && /setTimeout\(done, pending \? ARRIVING_CAP_MS : ARRIVE_CAP_MS\)/.test(hook) && /else if \(active\.arriving\) active\.end\(\);/.test(hook));
 check('off: wrap hands the handler back untouched', /if \(!on \|\| typeof handler !== 'function'\) return handler;/.test(hook));
 check('one effect at a time: a tap while one runs is ignored', /if \(active\) \{[^}]*return; \}/.test(hook));
-check('an unmount before it navigates cancels it', /if \(!active \|\| active\.owner !== token\) return;\s*if \(active\.navigated\) active\.gone = true; else active\.cancel\(\);/.test(hook));
+check('a row that opens a lazy screen (ready) holds its glow for the transition, capped at ARRIVE_CAP_MS, instead of dropping the dim at once', /if \(\(!pending && !ready\) \|\| fx\.gone \|\| !target\.isConnected\) \{ teardown\(\); return; \}/.test(hook) && /pending \? ARRIVING_CAP_MS : ARRIVE_CAP_MS/.test(hook));
+check('the mosaic block follows the phone column (440 px), not a wide desktop window', /blockPx\(cfg, Math\.min\(vw, 440\)\)/.test(hook));
+check('an unmount before it navigates cancels it', /if \(!active \|\| active\.owner !== token\) return;\s*if \(!active\.navigated\) active\.cancel\(\);\s*else if \(active\.arriving\) active\.end\(\);\s*else active\.gone = true;/.test(hook));
 check('hardware back cancels it', /addEventListener\('popstate', onPop\)/.test(hook));
 check('reduced motion: no animation, no mosaic', /reduced \? REDUCED_MS/.test(hook) && /const mosaic = arcade && !reduced;/.test(hook) && /if \(mosaic\) \{/.test(hook));
 // The clock starts at the tap, the first glow frame is drawn at once and the
@@ -112,11 +115,11 @@ check('Fit: Cardio', /data-guide="fit-cardio" onClick=\{fx\.wrap\('fit', onCardi
 check('Fit: Ghost, Back, help, Home untouched', /className="fm-ghost" onClick=\{onGhostMode\}/.test(fit) && /onClick=\{onBack\} aria-label="Back"/.test(fit) && /onClick=\{onHome\} aria-label="Home"/.test(fit));
 check('Fight: the ladder (Just Train, Fight Focus, Combo Coach, Training Camp, Coach\'s Tapes)', /data-guide=\{b\.guide\} onClick=\{fx\.wrap\('fight', \(\) => goMode\(b\.key\), \{ onTap: \(\) => primeAtTap\(b\.key\), ready: b\.key === 'training_camp' \? loadCampMap : undefined \}\)\}/.test(fight));
 check('Fight: Training Camp loads the camp map (a lazy screen) at the tap, no LOADING at ARRIVE', /const loadCampMap = \(\) => import\('\.\/TrainingCampMap'\);/.test(fight));
-check('Fight: the three timers prime speech at the tap and goMode awaits that same priming', /const primeAtTap = \(key\) => \{\s*if \(!primesSpeech\(key\)\) return;/.test(fight)
-  && /if \(early && Date\.now\(\) - early\.at < 3000\) await early\.p;/.test(fight));
+check('Fight: the three timers prime speech at the tap and goMode opens without waiting for it (awaits only when none was made)', /const primeAtTap = \(key\) => \{\s*if \(!primesSpeech\(key\)\) return;/.test(fight)
+  && /if \(!\(early && Date\.now\(\) - early\.at < 3000\)\) \{\s*setVoiceGender[^\n]*\n\s*await primeSpeech\(\)/.test(fight) && !/await early\.p/.test(fight));
 check('Fight: Practice and Conditioning', /data-guide="fh-practice" onClick=\{fx\.wrap\('fight', \(\) => goMode\('practice'\)\)\}/.test(fight) && /data-guide="fh-conditioning" onClick=\{fx\.wrap\('fight', \(\) => goMode\('conditioning'\)\)\}/.test(fight));
 check("Home: today's card, both forms (TODAY'S BOUT and the Continue / pick card)", /onGo=\{fx\.wrap\('top', \(\) => \{ armBout\(\); runBout\(b\.run\); \}, \{ glow: TOP_CARD, onTap: \(\) => primeAtTap\(runPrimes\(b\.run\), !!chunkForRun\(b\.run\)\), ready: chunkForRun\(b\.run\) \|\| undefined \}\)\}/.test(home) && /className="hm-go" onClick=\{fx\.wrap\('top', card\.onGo, \{ glow: TOP_CARD, onTap: \(\) => primeAtTap\(card\.primes, !!card\.chunk\), ready: card\.chunk \|\| undefined \}\)\}/.test(home));
-check("Home: today's card primes speech at the tap only for routes that prime, and primeThen awaits it", /if \(fresh\) await early\.p;/.test(home) && /const primeAtTap = \(will, lazy\) => \{\s*if \(!will\) return;/.test(home));
+check("Home: today's card primes speech at the tap only for routes that prime, and primeThen does not wait for it (awaits only when none was made)", /if \(!fresh\) \{\s*setVoiceGender[^\n]*\n\s*await primeSpeech\(\)/.test(home) && !/await early\.p/.test(home) && /const primeAtTap = \(will, lazy\) => \{\s*if \(!will\) return;/.test(home));
 check("Home: today's card loads a lazy destination at the tap (camp map, saga, paused arcade session) and opens it as a transition",
   /const chunkForNext = \(n\) => \(!n \? null : n\.kind === 'camp' \? \(\) => import\('\.\/TrainingCampMap'\) : \(\) => import\('\.\/ArcadeSeriesDetail'\)\);/.test(home)
   && /const chunkForLast = \(l\) => \(l\?\.kind === 'camp' \? \(\) => import\('\.\/TrainingCampMap'\) : l\?\.kind === 'arcade' \? \(\) => import\('\.\/ArcadeSeriesDetail'\) : null\);/.test(home)

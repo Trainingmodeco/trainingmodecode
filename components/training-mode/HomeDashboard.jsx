@@ -438,14 +438,16 @@ export default function HomeDashboard({
   // A session start from a tap on Home is still a user gesture, so speech can
   // be unlocked here the same way each setup screen does before it starts.
   // With the tap effect on, today's card starts that priming at the tap (so
-  // the wait runs under the glow) and the route then awaits the same one.
+  // the wait runs under the glow) and the route does not wait for it: the
+  // screen opens at ARRIVE, not ~350 ms later on a slow or silent engine, and
+  // the session screens prime again before they speak (primeSpeech shares the
+  // one in flight). With no tap-time priming the route awaits it as before.
   const tapPrime = useRef(null);
   const primeThen = async (fn) => {
     const early = tapPrime.current;
     tapPrime.current = null;
     const fresh = !!early && Date.now() - early.at < 3000;
-    if (fresh) await early.p;
-    else {
+    if (!fresh) {
       setVoiceGender(profile?.voiceCoach || 'FEMALE');
       await primeSpeech().catch(() => {});
     }

@@ -52,6 +52,8 @@ let seq = 0;
 const READY_CAP_MS = 2500;
 // The longest the full flash waits for the next screen to replace this one.
 const ARRIVE_CAP_MS = 300;
+// The longest a row's glow holds for a handler that navigates after an await.
+const ARRIVING_CAP_MS = 1500;
 
 export function useTapFx() {
   const [on] = useState(tapFxOn);
@@ -60,7 +62,9 @@ export function useTapFx() {
   // After it has navigated, the screen going is the sign the next one is in.
   useEffect(() => (on ? () => {
     if (!active || active.owner !== token) return;
-    if (active.navigated) active.gone = true; else active.cancel();
+    if (!active.navigated) active.cancel();
+    else if (active.arriving) active.end();
+    else active.gone = true;
   } : undefined), [on, token]);
   const wrap = (kind, handler, opts) => {
     if (!on || typeof handler !== 'function') return handler;
@@ -147,7 +151,9 @@ function run(kind, target, owner, startEvent, go, tapAt, ready) {
     flash.style.cssText = `position:absolute;inset:0;opacity:0;background:${cfg.flashColor};`;
     root.append(canvas, flash);
   }
-  const B = blockPx(cfg, vw);
+  // The block is a share of the phone's width; on a wide desktop window the
+  // app is a 440 px column, so the blocks stop growing there.
+  const B = blockPx(cfg, Math.min(vw, 440));
 
   const drawGlow = (f) => {
     const { x, y, width: w, height: h } = rect;
@@ -196,10 +202,13 @@ function run(kind, target, owner, startEvent, go, tapAt, ready) {
     if (target.isConnected) target.setAttribute('data-tapfx', ph);
   };
   const step = (now) => {
+    // A row whose handler is still arriving (below): its screen went, so the
+    // next one is in.
+    if (fx.arriving && (fx.gone || !target.isConnected)) { teardown(); return; }
     const t = holdAt >= 0 ? holdAt : Math.max(floor, now - t0);
     if (target.isConnected) rect = target.getBoundingClientRect(); // follows a scroll; read before the writes
     const ph = phaseAt(kind, t);
-    if (ph !== 'arrive') setPhase(ph); // the clock below ends it
+    if (ph !== 'arrive' && !fx.arriving) setPhase(ph); // the clock below ends it
     if (!arcade) drawGlow(glowFrame(cfg, t));
     else if (t < cfg.glow) drawGlow(glowFrame(cfg, t, { dim: false, pop: false, rise: cfg.glow, hold: cfg.glow }));
     else if (!source) {
@@ -239,8 +248,9 @@ function run(kind, target, owner, startEvent, go, tapAt, ready) {
     if (active === fx) active = null;
   };
   const fx = {
-    owner, navigated: false, gone: false,
+    owner, navigated: false, gone: false, arriving: false,
     cancel: () => { if (!fx.navigated) teardown(); },
+    end: () => teardown(),
   };
 
   document.body.append(root);
@@ -275,9 +285,26 @@ function run(kind, target, owner, startEvent, go, tapAt, ready) {
   if (ready) Promise.resolve(ready).then(() => { readyDone = true; }, () => { readyDone = true; });
   const nav = () => {
     fx.navigated = true; unlisten(); floor = navMs;
-    if (navMs >= endMs) teardown(); // a row: gone as the next screen comes
+    if (navMs >= endMs) {
+      // A row: gone as the next screen comes. A handler that returns a
+      // promise (one that navigates after an await) is still arriving: the
+      // glow holds, and taps stay ignored, until it settles or its screen
+      // goes, never past ARRIVING_CAP_MS, so there is no dead gap between
+      // the glow and the next screen and no second effect in it.
+      // A lazy screen (`ready`) opens as a transition, so the row's screen
+      // stays up until the new one is in: the glow holds for it too, but only
+      // for ARRIVE_CAP_MS, so the dimmed hub never drops back for a few frames.
+      let r;
+      try { r = go(); } catch (e) { teardown(); throw e; }
+      const pending = !!r && typeof r.then === 'function';
+      if ((!pending && !ready) || fx.gone || !target.isConnected) { teardown(); return; }
+      fx.arriving = true; holdAt = navMs; setPhase('hold');
+      const done = () => { if (active === fx) teardown(); };
+      if (pending) Promise.resolve(r).then(done, done);
+      timers.push(setTimeout(done, pending ? ARRIVING_CAP_MS : ARRIVE_CAP_MS));
+      return;
+    }
     go();
-    if (endMs <= navMs) return;
     if (!ready) { after(endMs, teardown); return; }
     // A lazy screen renders a moment later (a transition): the flash stays
     // full until this screen has gone, so it only ever fades onto the new one.
