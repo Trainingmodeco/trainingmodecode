@@ -3018,7 +3018,7 @@ await check('arcade saga', async () => {
 // opens; reduced motion opens after about 150 ms with no mosaic. The phases are
 // read off the overlay's data-tapfx as they change.
 const fxOn = async () => {
-  await home();
+  await preview(); // the concept cards show only in the owner preview; the effect itself is on for everyone
   await page.evaluate(() => { localStorage.removeItem('tm_tapfx_off'); });
   await page.reload({ waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
