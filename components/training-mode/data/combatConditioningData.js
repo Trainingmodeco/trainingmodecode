@@ -270,6 +270,16 @@ export const CC_PREBUILT_WORKOUTS = [
 ];
 
 // ─── EXERCISE LIBRARY ──────────────────────────────────────────────────────────
+//
+// Two optional fields the player reads (the generator copies both onto the drill):
+//   secPerRep  the slowest safe pace, in seconds a rep, for a rep drill that is not
+//              cadence-safe or is done at its own pace (jumps, slams, throws, dips,
+//              pull-ups, heavy lifts). The coach counts every rep drill aloud and the
+//              drill ends by itself; the athlete's cadence never counts one of these
+//              faster than this.
+//   loop       the slug of its looping demo in data/exerciseLoops.manifest.json, when
+//              the drill's own name does not find one. A slug the manifest does not
+//              hold is ignored and the name is tried as before.
 
 export const CC_EXERCISE_LIBRARY = [
   // --- Cardio ---
@@ -277,6 +287,8 @@ export const CC_EXERCISE_LIBRARY = [
     id: 'CC001',
     name: 'Sprints',
     slug: 'sprints',
+    // loop: stand-in (not the same drill), 2026-12-08
+    loop: 'tredmill-sprint',
     disciplineTags: ['Universal'],
     category: 'Cardio',
     subcategory: 'Intervals',
@@ -507,11 +519,14 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Start with a low box. Step down rather than jumping down to protect joints.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 3,
   },
   {
     id: 'CC045',
     name: 'Jumping Bulgarian Lunge',
     slug: 'jumping-bulgarian-lunge',
+    // loop: stand-in (not the same drill), 2026-12-08
+    loop: 'bulgarian-jump-lunges-with-high-knee',
     disciplineTags: ['Kickboxing', 'Muay Thai', 'Universal'],
     category: 'Plyometrics',
     subcategory: 'Lower Body',
@@ -575,6 +590,8 @@ export const CC_EXERCISE_LIBRARY = [
     id: 'CC112',
     name: 'Skater Jumps',
     slug: 'skater-jumps',
+    // loop: exact match, 2026-12-08
+    loop: 'skater-hops',
     disciplineTags: ['Kickboxing', 'Universal'],
     category: 'Plyometrics',
     subcategory: 'Lateral Power',
@@ -677,6 +694,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Keep weights light. Heavier loads strain the hip and knee.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 2,
   },
   {
     id: 'CC033',
@@ -745,6 +763,8 @@ export const CC_EXERCISE_LIBRARY = [
     id: 'CC104',
     name: 'Resistance Band Roundhouse Kicks',
     slug: 'resistance-band-roundhouse-kicks',
+    // loop: stand-in (not the same drill), 2026-12-08
+    loop: 'alternating-roundhouse-kicks',
     disciplineTags: ['Kickboxing', 'Muay Thai'],
     category: 'Combat Skill Conditioning',
     subcategory: 'Striking',
@@ -761,6 +781,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Ensure band is securely anchored. Avoid snapping the hip.',
     isCadenceSafe: false,
     isManualDone: false,
+    secPerRep: 2,
   },
   {
     id: 'CC111',
@@ -787,6 +808,8 @@ export const CC_EXERCISE_LIBRARY = [
     id: 'CC114',
     name: 'Shadowboxing with Light Dumbbells',
     slug: 'shadowboxing-with-light-dumbbells',
+    // loop: stand-in (not the same drill), 2026-12-08
+    loop: 'weighted-punches-2',
     disciplineTags: ['Boxing', 'Universal'],
     category: 'Combat Skill Conditioning',
     subcategory: 'Striking',
@@ -900,6 +923,8 @@ export const CC_EXERCISE_LIBRARY = [
     id: 'CC169',
     name: 'Speed Straights',
     slug: 'speed-straights',
+    // loop: stand-in (not the same drill), 2026-12-08
+    loop: 'shadowbox-hands-only',
     disciplineTags: ['Boxing', 'MMA', 'Universal'],
     category: 'Combat Skill Conditioning',
     subcategory: 'Speed Shadowboxing',
@@ -921,6 +946,8 @@ export const CC_EXERCISE_LIBRARY = [
     id: 'CC170',
     name: 'Speed Combos',
     slug: 'speed-combos',
+    // loop: stand-in (not the same drill), 2026-12-08
+    loop: 'shadowbox-hands-only',
     disciplineTags: ['Boxing', 'Kickboxing', 'MMA', 'Universal'],
     category: 'Combat Skill Conditioning',
     subcategory: 'Speed Shadowboxing',
@@ -963,6 +990,8 @@ export const CC_EXERCISE_LIBRARY = [
     id: 'CC172',
     name: 'Speed Knees',
     slug: 'speed-knees',
+    // loop: exact match, 2026-12-08
+    loop: 'shadowbox-knees-only',
     disciplineTags: ['Muay Thai', 'Kickboxing', 'MMA'],
     category: 'Combat Skill Conditioning',
     subcategory: 'Speed Shadowboxing',
@@ -1212,11 +1241,14 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Control the eccentric. Do not let the cable snap back.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 3,
   },
   {
     id: 'CC086',
     name: 'Hanging Leg Raises',
     slug: 'hanging-leg-raises',
+    // loop: stand-in (not the same drill), 2026-12-08
+    loop: 'hanging-knee-raises',
     disciplineTags: ['Universal'],
     category: 'Core',
     subcategory: 'Flexion',
@@ -1233,6 +1265,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Avoid swinging. Bend knees to reduce difficulty if needed.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 3,
   },
   {
     id: 'CC090',
@@ -1254,6 +1287,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Use an appropriate weight med ball. Stand at a safe distance from the wall.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 3,
   },
   {
     id: 'CC092',
@@ -1298,6 +1332,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Lift with legs, not back. Use a soft surface for the landing zone.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 3,
   },
   {
     id: 'CC020',
@@ -1340,6 +1375,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Use a slam ball (not a bouncy med ball). Keep a strong base.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 3,
   },
   {
     id: 'CC037',
@@ -1361,6 +1397,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Use a band for assistance if needed. Do not drop from the bar.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 3,
   },
   {
     id: 'CC040',
@@ -1382,6 +1419,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Master the hip hinge before going heavy. Protect the lower back.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 2,
   },
   {
     id: 'CC068',
@@ -1403,11 +1441,14 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Do not go too deep if you have shoulder issues. Use a band for assistance.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 3,
   },
   {
     id: 'CC094',
     name: "Farmer's Carries",
     slug: 'farmers-carries',
+    // loop: exact match, 2026-12-08
+    loop: 'farmer-carries',
     disciplineTags: ['Universal', 'MMA'],
     category: 'Strength',
     subcategory: 'Loaded Carry',
@@ -1445,6 +1486,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Keep neutral spine. Do not round back. Progress weight gradually.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 4,
   },
   {
     id: 'CC126',
@@ -1466,6 +1508,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Requires coaching to learn. Start with empty barbell. Protect wrists on catch.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 4,
   },
   {
     id: 'CC106',
@@ -1487,6 +1530,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Go to a comfortable depth. Build range over time.',
     isCadenceSafe: false,
     isManualDone: false,
+    secPerRep: 3,
   },
 
   // --- Grip / Clinch ---
@@ -1494,6 +1538,8 @@ export const CC_EXERCISE_LIBRARY = [
     id: 'CC095',
     name: 'Gi/Towel Pull-Ups',
     slug: 'gi-towel-pull-ups',
+    // loop: exact match, 2026-12-08
+    loop: 'towel-grip-pull-ups',
     disciplineTags: ['MMA', 'Muay Thai'],
     category: 'Grip/Clinch',
     subcategory: 'Grip Strength',
@@ -1510,6 +1556,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'High grip demand. Scale with band assistance or dead hangs first.',
     isCadenceSafe: false,
     isManualDone: true,
+    secPerRep: 4,
   },
   {
     id: 'CC096',
@@ -1598,6 +1645,7 @@ export const CC_EXERCISE_LIBRARY = [
     safetyNote: 'Do not force range. Progress gradually.',
     isCadenceSafe: false,
     isManualDone: false,
+    secPerRep: 3,
   },
 ];
 

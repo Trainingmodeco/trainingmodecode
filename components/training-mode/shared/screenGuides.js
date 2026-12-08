@@ -50,7 +50,8 @@ export const PAGE_TOURS = {
   combat_conditioning: { screen: 'cc_setup', hub: 'fight_hub', steps: [
     { target: 'ccs-discipline', title: 'YOUR DISCIPLINE', body: 'The same pick as the Fight hub. The drills lean toward it.' },
     { target: 'ccs-style', title: 'PICK A CIRCUIT', body: 'Each circuit is a full workout. Pick one after the tour, then START.' },
-    { target: 'ccs-start', title: 'START CIRCUIT', body: 'Once a circuit is picked, this starts it. The coach calls every drill.' },
+    { target: 'ccs-warmup', title: 'WARM-UP', body: 'OFF, 5, 10 or 15 minutes. It runs before round one, and SKIP ends it early.' },
+    { target: 'ccs-start', title: 'START CIRCUIT', body: 'Once a circuit is picked, this starts it. The coach calls each drill and counts reps.' },
   ] },
   just_train: { screen: 'just_train', hub: 'fight_hub', steps: [
     { target: 'jt-presets', title: 'PRESETS', body: 'Common setups, ready to load. You can save your own too.' },
@@ -393,7 +394,9 @@ export const SCREEN_GUIDES = {
     { target: 'ccs-discipline', title: 'YOUR DISCIPLINE', body: 'The same pick as the Fight hub. The drills lean toward it.' },
     { target: 'ccs-style', title: 'PICK A CIRCUIT', body: 'Each circuit is a full workout. Tap one and it is ready to start.' },
     { target: 'ccs-customize', title: 'CUSTOMIZE (OPTIONAL)', body: 'Optional. Change the intensity, gear, rounds or timing. The gold number is the total time.' },
-    { target: 'ccs-start', title: 'START CIRCUIT', body: 'Once a circuit is picked, this starts it. The coach calls every drill.' },
+    { target: 'ccs-warmup', title: 'WARM-UP', body: 'OFF, 5, 10 or 15 minutes. It runs before round one, and SKIP ends it early.' },
+    { target: 'ccs-workouts', title: 'WORKOUTS', body: 'Every drill this circuit runs, in order. Tap it for reps, seconds and demos.' },
+    { target: 'ccs-start', title: 'START CIRCUIT', body: 'Once a circuit is picked, this starts it. The coach calls each drill and counts reps.' },
   ],
 
   just_train_setup: [
@@ -422,7 +425,8 @@ export const SCREEN_GUIDES = {
     { target: 'cca-volume', title: '🔊 SOUND', body: 'Tap for the volume mixer. Voice and music have their own sliders.' },
     { target: 'cca-volume', title: 'CLOCK KEEPS RUNNING', body: 'Leave the app and a floating window keeps your round running, on supported phones.' },
     { target: 'cca-ring', title: 'THE TIMER', body: 'The ring counts down each work or rest period. Red is WORK, blue is REST.' },
-    { target: 'cca-drillcard', title: 'DRILL CARD', body: 'The current drill and its tip. Red text is a safety note. Read it first.' },
+    { target: 'cca-drillcard', title: 'DRILL CARD', body: 'The drill, its demo and its reps or time. Red text is a safety note.' },
+    { target: 'cca-ring', title: 'REPS COUNTED FOR YOU', body: 'The coach counts every rep aloud and moves on by itself. DONE only ends early.' },
     { target: 'cca-rewind', title: '⟲ REWIND', body: 'Goes back to redo the previous drill.' },
     { target: 'cca-pause', title: '⏸ PLAY / PAUSE', body: 'Pauses the timer and coach. Leaving the app pauses too, unless the floating window is up.' },
     { target: 'cca-skip', title: '⏭ SKIP', body: 'Jumps to the next drill or round.' },

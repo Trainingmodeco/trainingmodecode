@@ -30,11 +30,14 @@ export function loopKey(name) {
 
 const stripPrefix = (id) => String(id).replace(/^(mission|quick|program|new):/, '');
 
-// The loop for an exercise: { slug, url, seconds } or null. `ex` is anything with an id and/or a name.
+// The loop for an exercise: { slug, url, seconds } or null. `ex` is anything with an id and/or a name, and may name
+// its loop outright with `loop` (a slug of the manifest, e.g. a Combat Conditioning library entry's `loop` field):
+// that slug wins when the manifest holds it, and is ignored when it does not.
 export function loopFor(ex) {
   if (!ex) return null;
   const id = ex.id != null ? String(ex.id) : '';
-  const slug = (id && (MANIFEST.byId[id] || MANIFEST.byId[`mission:${id}`] || MANIFEST.byId[`quick:${id}`] || MANIFEST.byId[`program:${id}`]))
+  const named = ex.loop && MANIFEST.loops[ex.loop] ? String(ex.loop) : null;
+  const slug = named || (id && (MANIFEST.byId[id] || MANIFEST.byId[`mission:${id}`] || MANIFEST.byId[`quick:${id}`] || MANIFEST.byId[`program:${id}`]))
     || (id && MANIFEST.byId[stripPrefix(id)])
     || MANIFEST.byName[loopKey(ex.name)]
     || null;

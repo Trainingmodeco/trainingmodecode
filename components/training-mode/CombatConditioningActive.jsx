@@ -19,18 +19,25 @@ import VoiceMixer from './shared/VoiceMixer';
 import { HelpButton } from './shared/WorkoutHelpPanel';
 import ScreenGuide from './shared/ScreenGuide';
 import { SCREEN_GUIDES } from './shared/screenGuides';
-import ExerciseLoop from './shared/ExerciseLoop';
+import CcDrillTile, { ccDose } from './shared/CcDrillTile';
+import { ccRepMs, ccCountsReps } from './data/combatConditioningGenerator';
 
 const GOLD = C.yellow;
 const COMBAT_RED = '#ef4444';
 
-// The top of the drill card: the drill's looping demo on the left (a dim ghost tile while the drill has no loop yet,
-// so the card looks the same from drill to drill) with its label and name beside it, left-aligned. The description
-// and the warning stay below at the card's full width (`last`: nothing follows, as on the UP NEXT card, whose reps or seconds sit by the name). A long name wraps inside its column and never runs under the tile.
-function DrillHead({ drillName, children, last = false }) {
+// The top of the drill card: the drill's looping demo on the left, as large as the card allows beside the name
+// (122 px on a 360 px phone, 132 px from 390 up), or a designed tile for the kind of drill while it has no loop yet
+// (shared/CcDrillTile), so the card looks the same from drill to drill. Its label and name sit beside it,
+// left-aligned. The description and the warning stay below at the card's full width (`last`: nothing follows, as on
+// the UP NEXT card, whose reps or seconds sit by the name). A long name wraps inside its column and never runs under
+// the tile.
+const TILE_BOX = 'min(34vw, 132px)';
+function DrillHead({ drill, children, last = false }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', marginBottom: last ? 0 : 6 }}>
-      <ExerciseLoop name={drillName} size={92} radius={14} glow whenMissing="ghost"/>
+      <div data-cc-drill-tile="true" style={{ width: TILE_BOX, flex: 'none' }}>
+        <CcDrillTile drill={drill} size="fill" radius={16} glow/>
+      </div>
       <div style={{ flex: 1, minWidth: 0 }}>{children}</div>
     </div>
   );
@@ -56,7 +63,6 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
     missionName, style, difficulty, totalRounds, drills,
     voiceOn,
   } = mission;
-  const cadenceCount = mission.cadenceCount !== false;
 
   const integrity = useIntegritySession('combatConditioning', totalRounds);
   const integrityStartedRef = useRef(false);
@@ -70,7 +76,8 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
     if (initialPaused && drills[0]?.workType === 'timed') return drills[0].workSeconds || 30;
     return 0;
   });
-  const [repCount, setRepCount] = useState(0);
+  // A drill restored mid-count goes on from the rep it had reached (onStateChange reports it).
+  const [repCount, setRepCount] = useState(initialResumeData?.repCount ?? 0);
   const [paused, setPaused] = useState(!!initialPaused);
   const [done, setDone] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -101,7 +108,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
   const announcingRef = useRef(false);
   const cleanRoundsRef = useRef(0);
   const cadenceVersionRef = useRef(0);
-  const cadenceRepRef = useRef(0);
+  const cadenceRepRef = useRef(initialResumeData?.repCount ?? 0);
   const cadenceMsRef = useRef(cadenceMs);
   useEffect(() => { cadenceMsRef.current = cadenceMs; }, [cadenceMs]);
   const [, setCadenceActive] = useState(false);
@@ -119,9 +126,9 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
 
   useEffect(() => {
     if (typeof onStateChange === 'function') {
-      onStateChange({ drillIdx, round, roundsCompleted, drillsCompleted, phase, remaining });
+      onStateChange({ drillIdx, round, roundsCompleted, drillsCompleted, phase, remaining, repCount });
     }
-  }, [drillIdx, round, roundsCompleted, drillsCompleted, phase, remaining, onStateChange]);
+  }, [drillIdx, round, roundsCompleted, drillsCompleted, phase, remaining, repCount, onStateChange]);
 
   const currentDrill = drills[drillIdx] || drills[0];
   const isTimed = currentDrill.workType === 'timed';
@@ -155,8 +162,9 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
   }, [phase, paused, remaining, repCount, round, totalRounds, drillIdx, drills, currentDrill, isTimed, isReps, missionName, style]);
   const mini = useMiniPlayer(miniFrame, !done);
 
-  const cadenceEnabled = (d) =>
-    !!d && d.workType === 'reps' && d.isCadenceSafe && !d.isManualDone && cadenceCount;
+  // Every rep drill is counted aloud and ends by itself (data/combatConditioningGenerator ccCountsReps): a drill
+  // that is not cadence-safe is counted at its own safe pace (ccRepMs). DONE stays as an optional early finish.
+  const cadenceEnabled = ccCountsReps;
 
   // --- Voice helper ---
   const speak = (text) => {
@@ -278,7 +286,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
       const clock = createBeatClock();
       for (let i = 1; i <= targetReps; i++) {
         if (stale()) return;
-        if (!await waitBeat(clock, Math.max(250, cadenceMsRef.current), { isPaused, isStale: stale })) return;
+        if (!await waitBeat(clock, ccRepMs(drill, cadenceMsRef.current), { isPaused, isStale: stale })) return;
 
         cadenceRepRef.current = i;
         setRepCount(i);
@@ -300,16 +308,25 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
     const drill = drills[drillIdxRef.current];
     const targetReps = drill.reps || 10;
 
-    if (startFrom >= targetReps) return;
-
     const stale = () => cadenceVersionRef.current !== version;
     const isPaused = () => pausedRef.current;
+
+    // Paused (or stashed) after the last count, before the drill closed: close it now rather than sit on it.
+    if (startFrom >= targetReps) {
+      setCadenceActive(false);
+      (async () => {
+        await delay(600);
+        if (stale() || doneRef.current) return;
+        completeDrillRef.current?.();
+      })();
+      return;
+    }
 
     (async () => {
       const clock = createBeatClock();
       for (let i = startFrom + 1; i <= targetReps; i++) {
         if (stale()) return;
-        if (!await waitBeat(clock, Math.max(250, cadenceMsRef.current), { isPaused, isStale: stale })) return;
+        if (!await waitBeat(clock, ccRepMs(drill, cadenceMsRef.current), { isPaused, isStale: stale })) return;
 
         cadenceRepRef.current = i;
         setRepCount(i);
@@ -359,7 +376,8 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
       await delay(320);
       if (stale()) return;
       setPhase('working');
-    } else if (cadenceEnabled(d)) {
+    } else {
+      // A rep drill: the coach counts it, whatever the drill (ccCountsReps).
       await speak(`${d.name}. ${d.reps || 10} reps. On my count. Begin.`);
       if (stale()) return;
       playBell(1);
@@ -367,13 +385,6 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
       if (stale()) return;
       setPhase('working');
       startCadence(d);
-    } else {
-      await speak(`${d.name}. ${d.reps || '--'} reps. Move with control. Tap done when complete.`);
-      if (stale()) return;
-      playBell(1);
-      await delay(320);
-      if (stale()) return;
-      setPhase('working');
     }
   };
 
@@ -760,7 +771,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
           }}>
             {phase === 'resting' && upNextDrill ? (
               <>
-                <DrillHead drillName={upNextDrill.name} last>
+                <DrillHead drill={upNextDrill} last>
                   <div style={{ fontFamily: "'Press Start 2P',monospace", fontSize: 7, color: '#4f8cff', letterSpacing: '0.15em', marginBottom: 6 }}>
                     UP NEXT
                   </div>
@@ -771,18 +782,16 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
                     {upNextDrill.name}
                   </div>
                   <div style={{
-                    fontFamily: "'Rajdhani',sans-serif", fontSize: 13, fontWeight: 500,
-                    color: C.muted, marginTop: 8,
+                    fontFamily: "'Orbitron',sans-serif", fontSize: 13, fontWeight: 700,
+                    color: '#9CC0FF', marginTop: 8, letterSpacing: '0.08em',
                   }}>
-                    {upNextDrill.workType === 'timed'
-                      ? `${upNextDrill.workSeconds}s`
-                      : `${upNextDrill.reps} reps`}
+                    {ccDose(upNextDrill)}
                   </div>
                 </DrillHead>
               </>
             ) : (
               <>
-                <DrillHead drillName={currentDrill.name}>
+                <DrillHead drill={currentDrill}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 6 }}>
                     <span style={{ fontFamily: "'Press Start 2P',monospace", fontSize: 7, color: C.muted, letterSpacing: '0.15em' }}>
                       DRILL {drillIdx + 1}/{drills.length}
@@ -794,6 +803,12 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
                     textShadow: '0 0 12px rgba(253,224,71,0.4)',
                   }}>
                     {currentDrill.name}
+                  </div>
+                  <div data-cc-dose="true" style={{
+                    fontFamily: "'Orbitron',sans-serif", fontSize: 13, fontWeight: 700,
+                    color: '#fff', marginTop: 6, letterSpacing: '0.08em',
+                  }}>
+                    {ccDose(currentDrill)}
                   </div>
                 </DrillHead>
                 {currentDrill.coachingCue && (
@@ -820,10 +835,12 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
 
         {/* Controls */}
         {phase !== 'complete' && (
-          <div style={{ display: 'flex', gap: 14, alignItems: 'center', marginTop: 4 }}>
-            {phase === 'working' && isReps && !cadenceEnabled(currentDrill) && (
-              <button onClick={handleManualDone} style={{
-                width: 64, height: 64, borderRadius: 16,
+          // Five buttons on a rep drill (DONE joins them): a tighter gap keeps the row inside a 360 px phone.
+          <div style={{ display: 'flex', gap: phase === 'working' && isReps ? 8 : 14, alignItems: 'center', marginTop: 4 }}>
+            {/* DONE: an optional "I finished early". The coach counts every rep drill and ends it by itself. */}
+            {phase === 'working' && isReps && (
+              <button data-guide="cca-done" onClick={handleManualDone} aria-label="Finished early" style={{
+                width: 56, height: 56, borderRadius: 14,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.4)',
                 color: '#22c55e', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 10,
@@ -881,6 +898,13 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
               fontFamily: "'Orbitron',sans-serif", fontWeight: 700, color: GOLD,
               fontSize: 9, letterSpacing: '0.2em', marginBottom: 6, textAlign: 'center',
             }}>CADENCE SPEED</div>
+            {/* A drill with a safe pace of its own (jumps, slams, pull-ups, heavy lifts) is never counted faster. */}
+            {ccRepMs(currentDrill, cadenceMs) > Math.max(250, cadenceMs) && (
+              <div data-cc-safe-pace="true" style={{
+                fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 12, color: C.muted,
+                textAlign: 'center', marginBottom: 6,
+              }}>This drill counts at its own safe pace: {Math.round(ccRepMs(currentDrill, cadenceMs) / 100) / 10} s a rep.</div>
+            )}
             <CadenceSlider
               value={cadenceMs}
               onChange={setCadenceMs}

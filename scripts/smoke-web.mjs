@@ -2834,12 +2834,82 @@ await check('practice: the drill fits 412x811, 360x740 and 320x568', async () =>
     }
   } finally { await page.setViewportSize({ width: 390, height: 844 }); await page.unroute(SHADOW_LIST); }
 }, /PRACTICE MODE/);
-await check('combat conditioning start', async () => { await fight(); await page.locator('.ft.cond').click(); await S(1500); await page.locator('text=GAS TANK').first().click(); await S(600); await btn(/START CIRCUIT/).click({ timeout: 4000 }); await S(4000); }, /ROUND|DRILL|WARM/i);
+// Combat Conditioning opens with a 5-minute warm-up unless the athlete chose otherwise (owner, 2026-12-08):
+// START lands on the warm-up, and its SKIP hands over to the circuit.
+const ccSetup = async () => { await fight(); await page.locator('.ft.cond').click(); await S(1500); };
+const skipWarmup = async () => { await btn(/^SKIP/).click({ timeout: 4000 }); await S(4000); };
+await check('combat conditioning start', async () => {
+  await ccSetup(); await page.locator('text=GAS TANK').first().click(); await S(600); await btn(/START CIRCUIT/).click({ timeout: 4000 }); await S(2500);
+  if (!/WARM/i.test(await text())) throw new Error('START did not open the warm-up');
+  await skipWarmup();
+}, /ROUND|DRILL/i);
+// The WARM-UP row: exactly OFF, 5, 10, 15 minutes, 5 picked for an athlete who never chose, and the pick is kept.
+await check('combat conditioning: the warm-up picker has four choices and starts on 5 minutes', async () => {
+  await ccSetup();
+  const radios = page.locator('[data-guide="ccs-warmup"] [role="radio"]');
+  const labels = (await radios.allInnerTexts()).map((x) => x.trim());
+  if (labels.join('|') !== 'OFF|5 MIN|10 MIN|15 MIN') throw new Error('the choices read ' + labels.join(', '));
+  const on = await page.locator('[data-guide="ccs-warmup"] [role="radio"][aria-checked="true"]').allInnerTexts();
+  if (on.join('|').trim() !== '5 MIN') throw new Error('picked by default: ' + on.join(', '));
+  await radios.nth(2).click(); await S(300);
+  if ((await page.evaluate(() => localStorage.getItem('tm_warmup_combatConditioning'))) !== '10') throw new Error('the pick was not saved');
+  await page.locator('text=GAS TANK').first().click(); await S(600);
+  const est = await page.locator('[data-guide="ccs-customize"]').innerText();
+  // GAS TANK: 5 x 40 s work + 4 x 15 s rest = 4.3 min, plus 10 minutes of warm-up.
+  if (!/~14 MIN/.test(est)) throw new Error('the estimate does not count the warm-up: ' + est);
+  // An older saved length snaps to the nearest choice.
+  await page.evaluate(() => localStorage.setItem('tm_warmup_combatConditioning', '12'));
+  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+  await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
+  await tapSide(page, 'FIGHT MODE'); await S(1200); await page.locator('.ft.cond').click(); await S(1500);
+  const on2 = await page.locator('[data-guide="ccs-warmup"] [role="radio"][aria-checked="true"]').allInnerTexts();
+  if (on2.join('|').trim() !== '10 MIN') throw new Error('12 minutes saved did not snap to 10: ' + on2.join(', '));
+}, /WARM-UP/);
+// WORKOUTS: once a circuit is picked the setup lists every drill it runs, and START runs exactly that list.
+await check('combat conditioning: the workouts listed on the setup are the session that runs', async () => {
+  await ccSetup();
+  if (await page.locator('[data-testid="cc-workouts"]').count()) throw new Error('a list shows before a circuit is picked');
+  await page.locator('text=POWER & EXPLOSION').first().click(); await S(800);
+  // Folded, the header names every drill; open, one row per drill.
+  const names = await page.locator('[data-testid="cc-workouts"] [data-cc-names]').innerText();
+  await page.locator('[data-testid="cc-workouts"] button').first().click(); await S(400);
+  const listed = await page.locator('[data-testid="cc-workouts"] li[data-cc-drill]').evaluateAll((els) => els.map((e) => e.getAttribute('data-cc-drill')));
+  if (listed.length < 3) throw new Error('the list shows ' + listed.length + ' drills');
+  if (names !== listed.join(' · ')) throw new Error('the folded header reads "' + names + '"');
+  await btn(/START CIRCUIT/).click({ timeout: 4000 }); await S(1500); await skipWarmup();
+  const slots = JSON.parse(await page.evaluate(() => localStorage.getItem('trainingModePausedSession')) || '[]');
+  const snap = slots.find((x) => x.screen === 'cc_active');
+  const ran = (snap?.ccMission?.drills || []).map((d) => d.name);
+  if (ran.join('|') !== listed.join('|')) throw new Error(`listed ${listed.join(', ')} but ran ${ran.join(', ')}`);
+}, /ROUND|DRILL/i);
+// A rep drill the athlete used to finish with DONE (Trap Bar Deadlift: manual-done, not cadence-safe) is counted
+// by the coach and ends by itself: a one-drill circuit of 2 reps reaches its summary with no tap on DONE.
+await check('combat conditioning: a manual-done rep drill counts itself to the end', async () => {
+  await home();
+  const mission = {
+    missionName: 'Smoke Count', style: 'Boxing', difficulty: 'Normal', focus: 'strike-strength', format: 'Circuit', totalRounds: 1, totalDrills: 1,
+    drills: [{ name: 'Trap Bar Deadlift', workType: 'reps', workSeconds: null, reps: 2, restSeconds: 0, coachingCue: '', safetyNote: '', isCadenceSafe: false, isManualDone: true, secPerRep: 4, loop: null, category: 'Strength' }],
+    voiceOn: false, cadenceMs: 2000, cadenceCount: true, warmupMin: 0, sourceType: 'generated',
+  };
+  await page.evaluate((m) => sessionStorage.setItem('__smoke_seed', JSON.stringify([{ screen: 'cc_active', disc: 'Boxing', cfg: {}, ccMission: m, reason: 'nav', timestamp: Date.now(), internalState: { phase: 'ready', drillIdx: 0, round: 1, roundsCompleted: 0, drillsCompleted: 0, remaining: 0, repCount: 0 } }])), mission);
+  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+  await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
+  await btn(/RESUME/).click({ timeout: 4000 }); await S(1500);
+  await page.locator('[data-guide="cca-pause"]').click({ timeout: 4000 });
+  let sawRep = false;
+  for (let i = 0; i < 30; i++) {
+    await S(500);
+    const t = await text();
+    if (/REP [12] \/ 2/.test(t)) sawRep = true;
+    if (/RETURN HOME/.test(t)) break;
+  }
+  if (!sawRep) throw new Error('the coach never counted a rep');
+}, /RETURN HOME/);
 
 // A phone that will not keep what the app saves (full or blocked storage, an in-app browser, wiped site data)
 // used to freeze the finished circuit on its last screen, and said nothing. The circuit must still end on its
 // summary, the summary must lead Home or to the Fight hub, and the app must say it cannot save.
-const startCircuit = async () => { await fight(); await page.locator('.ft.cond').click(); await S(1500); await page.locator('text=GAS TANK').first().click(); await S(600); await btn(/START CIRCUIT/).click({ timeout: 4000 }); await S(4000); };
+const startCircuit = async () => { await ccSetup(); await page.locator('text=GAS TANK').first().click(); await S(600); await btn(/START CIRCUIT/).click({ timeout: 4000 }); await S(1500); await skipWarmup(); };
 const endCircuit = async () => { await page.locator('[data-guide="cca-stop"]').first().click({ timeout: 4000 }); await S(500); await btn(/^END SESSION$/).click({ timeout: 4000 }); await S(1500); };
 await check('combat conditioning ends on its summary when the stats cannot be saved', async () => {
   await startCircuit();
