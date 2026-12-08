@@ -63,8 +63,19 @@ if (existsSync(swPath)) {
   if (precache.length) {
     sw = sw.replace("'__TM_PRECACHE__'", precache.map((p) => JSON.stringify(p)).join(','));
   }
+  // The coach's core pack (counts 0-120, round calls), by file name from each
+  // voice's manifest, for the worker to cache at install.
+  const coreKeys = JSON.parse(readFileSync(join(process.cwd(), 'components/training-mode/data/voiceCoreKeys.json'), 'utf8'));
+  const voiceCore = [];
+  for (const v of ['female', 'male']) {
+    const mp = join(distDir, 'voice', v, 'manifest.json');
+    if (!existsSync(mp)) continue;
+    const clips = JSON.parse(readFileSync(mp, 'utf8')).clips || {};
+    for (const k of coreKeys) if (clips[k] && clips[k].file) voiceCore.push(`/voice/${v}/${clips[k].file}`);
+  }
+  if (voiceCore.length) sw = sw.replace("'__TM_VOICE_CORE__'", voiceCore.map((p) => JSON.stringify(p)).join(','));
   writeFileSync(swPath, sw);
-  console.log(`[copy-public-assets] Stamped sw.js build id ${buildId} + ${precache.length} precache bundle file(s).`);
+  console.log(`[copy-public-assets] Stamped sw.js build id ${buildId} + ${precache.length} precache bundle file(s) + ${voiceCore.length} core voice clip(s).`);
 }
 
 // PWA: inject the manifest link, theme-color, and service-worker registration

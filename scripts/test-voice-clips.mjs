@@ -331,6 +331,41 @@ await test('prefetchBank: decodes the hot keys, only downloads the rest, safe to
   clips.forgetVoiceBank('male');
 });
 
+await test('HOT_KEYS: the count-in comes first; a clip the service worker already holds is not downloaded again', async () => {
+  assert.deepEqual(clips.HOT_KEYS.slice(0, 4), ['3', '2', '1', 'go']);
+  assert.equal(clips.BUFFER_WAIT_DEAD_MS >= 3000, true);
+  clips.forgetVoiceBank('male');
+  globalThis.fetch = makeFetch(['female', 'male']);
+  const male = await clips.loadVoiceBank('male');
+  const held = PHRASES.filter((p) => !clips.HOT_KEYS.includes(p)).slice(0, 3);
+  globalThis.caches = { open: async (name) => { assert.equal(name, clips.VOICE_CACHE_NAME); return { keys: async () => held.map((k) => ({ url: 'https://tm.test' + male.base + male.clips[k].file })) }; } };
+  await clips.prefetchBank(male, { concurrency: 4 });
+  delete globalThis.caches;
+  const fetched = globalThis.fetch.log.filter((u) => u.startsWith('/voice/male/') && !u.endsWith('manifest.json'));
+  for (const k of held) assert.ok(!fetched.includes(male.base + male.clips[k].file), `${k} was held: not fetched`);
+  assert.ok(male.warmed.has(held[0]), 'a held clip counts as warmed');
+  globalThis.fetch = makeFetch();
+  clips.forgetVoiceBank('male');
+});
+
+await test('warmCoachLines decodes the clips a screen names, and only those', async () => {
+  const { vc } = await loadCoach();
+  clips.forgetVoiceBank('female');
+  globalThis.fetch = makeFetch(['female', 'male']);
+  vc.setVoiceGender('female');
+  const bank = await clips.loadVoiceBank('female');
+  const lines = PHRASES.filter((p) => !clips.HOT_KEYS.includes(p)).slice(0, 3);
+  const n = await vc.warmCoachLines(lines);
+  assert.ok(n >= 1 && n <= 48, `warmed ${n}`);
+  for (const l of lines) assert.ok(bank.buffers.has(l) || !bank.clips[l], `${l} decoded`);
+  const d = vc.getCoachDebug();
+  assert.equal(d.status, 'ready');
+  assert.equal(d.count, bank.count);
+  assert.ok(d.decoded >= 1);
+  globalThis.fetch = makeFetch();
+  clips.forgetVoiceBank('female');
+});
+
 await test('getBuffer: the hot keys and only the most recent clips stay unpacked', async () => {
   // A bank far bigger than the cap: the whole bank unpacked is over a
   // gigabyte on a phone, so what stays decoded must be bounded.
@@ -884,7 +919,10 @@ await test('real banks: every take key is stored under the file its kind names, 
     const bad = [];
     for (const [k, c] of Object.entries(m.clips)) {
       if (phrases.keyKind(k) === 'plain') continue;
-      if (c.file !== phrases.clipFileFor(k)) bad.push(`${k} -> ${c.file}, want ${phrases.clipFileFor(k)}`);
+      // Files carry a content hash (hash-bank.mjs): <name from clipFileFor>.<hash8>.mp3.
+      const want = phrases.clipFileFor(k).replace(/\.mp3$/, '');
+      const hm = /^(.+)\.([0-9a-f]{8})\.mp3$/.exec(c.file);
+      if (!hm || hm[1] !== want) bad.push(`${k} -> ${c.file}, want ${want}.<hash>.mp3`);
       else if (!fs.existsSync(new URL(`../public/voice/${voice}/${c.file}`, import.meta.url))) bad.push(`${k} -> ${c.file} is not on disk`);
     }
     assert.deepEqual(bad, [], `${voice}: take keys`);

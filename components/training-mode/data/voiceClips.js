@@ -291,17 +291,36 @@ export function getBuffer(bank, key) {
 
 // The lines a session asks for first: the count-in and the round calls.
 // Decoded before the rest of the bank so they are ready when the clock starts.
-export const HOT_KEYS = ['ready', 'three', 'two', 'one', 'go', 'begin', 'rest', 'halfway', 'last one', 'switch', 'time', 'done', 'work', 'hold', 'great work', 'free flow', 'round', '1', '2', '3', '4', '5', '10', '15', '20', '30'];
+export const HOT_KEYS = ['3', '2', '1', 'go', 'ready', 'three', 'two', 'one', 'begin', 'rest', 'halfway', 'last one', 'switch', 'time', 'done', 'work', 'hold', 'great work', 'free flow', 'round', '4', '5', '10', '15', '20', '30'];
 
 const HOT_SET = new Set(HOT_KEYS);
 
 // Fetch a clip without unpacking it, so the service worker keeps a copy for a
 // session with no signal. Costs the download and no memory.
-async function warmClip(bank, key) {
+// The cache the service worker keeps the recorded voice in (public/sw.js).
+export const VOICE_CACHE_NAME = 'tm-voice-v2';
+
+// The clip URLs the service worker already holds, read once per pass. A clip
+// whose file name is already there is not downloaded again; with content-hashed
+// names (hash-bank.mjs) a changed or new clip is the only thing that is missing.
+// Null when the cache cannot be read (no Cache API): the pass then fetches all.
+async function cachedClipUrls() {
+  try {
+    if (typeof caches === 'undefined' || !caches.open) return null;
+    const c = await caches.open(VOICE_CACHE_NAME);
+    const urls = new Set();
+    for (const r of await c.keys()) { try { urls.add(new URL(r.url, 'http://x').pathname); } catch { /* skip */ } }
+    return urls;
+  } catch { return null; }
+}
+
+async function warmClip(bank, key, held) {
   if (!bank.warmed) bank.warmed = new Set();
   if (bank.warmed.has(key) || bank.buffers.has(key)) return;
+  const url = bank.base + bank.clips[key].file;
+  if (held && held.has(url)) { bank.warmed.add(key); return; }
   if (typeof fetch !== 'function') return;
-  const res = await fetch(bank.base + bank.clips[key].file);
+  const res = await fetch(url);
   if (!res || !res.ok) return;
   try { await res.arrayBuffer(); } catch { return; }
   bank.warmed.add(key);
@@ -314,15 +333,18 @@ async function warmClip(bank, key) {
 // keys; opts.gapMs (default 0) idles between clips so the download never
 // crowds out the screen that is starting. Never throws; calling it again
 // only picks up clips that failed before.
-export function prefetchBank(bank, opts = {}) {
-  if (!bank || !bank.clips) return Promise.resolve();
+export async function prefetchBank(bank, opts = {}) {
+  if (!bank || !bank.clips) return;
   const concurrency = Math.max(1, opts.concurrency || 4);
   const gapMs = Math.max(0, opts.gapMs || 0);
   const first = (opts.first || HOT_KEYS).filter((k) => bank.clips[k]);
   const seen = new Set(first);
   const rest = opts.onlyFirst ? [] : Object.keys(bank.clips).filter((k) => !seen.has(k));
+  // Read lazily, so the hot keys never wait for the cache listing.
+  let heldP = null;
+  const getHeld = () => heldP || (heldP = cachedClipUrls());
   const jobs = first.filter((k) => !bank.buffers.has(k)).map((k) => () => getBuffer(bank, k))
-    .concat(rest.map((k) => () => warmClip(bank, k)));
+    .concat(rest.map((k) => async () => warmClip(bank, k, await getHeld())));
   let i = 0;
   const worker = async () => {
     while (i < jobs.length) {
@@ -333,7 +355,7 @@ export function prefetchBank(bank, opts = {}) {
   };
   const runners = [];
   for (let n = 0; n < concurrency; n++) runners.push(worker());
-  return Promise.all(runners).then(() => undefined, () => undefined);
+  await Promise.all(runners).then(() => undefined, () => undefined);
 }
 
 // VOICE fader times master, 0..2: clips go through the limiter, so unlike
@@ -354,6 +376,9 @@ const STOP_RAMP_S = 0.01;
 // clips that were not prefetched. The engine would have started at once.
 const RESUME_WAIT_MS = 300;
 const BUFFER_WAIT_MIN_MS = 800;
+// With the phone's speech engine known to be dead the clips are the only voice:
+// wait for them this long rather than hand a line to an engine that fails.
+export const BUFFER_WAIT_DEAD_MS = 3000;
 // Polls of the context clock while waiting for the first clip to begin.
 const START_POLL_MS = 50;
 
@@ -421,7 +446,7 @@ export function playPlan(plan, opts = {}) {
       }
       const buffers = await Promise.race([
         Promise.all(plan.map((p) => getBuffer(bank, p.key))),
-        wait(Math.max(BUFFER_WAIT_MIN_MS, planMs(plan, rate))).then(() => { throw new Error('clips slow'); }),
+        wait(Math.max(opts.bufferWaitMs || BUFFER_WAIT_MIN_MS, planMs(plan, rate))).then(() => { throw new Error('clips slow'); }),
       ]);
       if (cancelled()) { finish(); return; }
       if (ctx.state !== 'running') throw new Error('context ' + ctx.state);

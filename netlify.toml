@@ -73,3 +73,16 @@
   for = "/static/exercise-loops/*"
   [headers.values]
     Cache-Control = "public, max-age=31536000, immutable"
+
+# The recorded coach voice (public/voice/<voice>/): clip files carry a content
+# hash in their name (scripts/voice-takes/hash-bank.mjs), so one is cached for
+# good. The manifest names the current files and must be revalidated; it comes
+# after the folder rule so its value wins.
+[[headers]]
+  for = "/voice/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/voice/*/manifest.json"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"

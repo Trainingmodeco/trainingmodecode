@@ -134,7 +134,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
   const miniFrame = useCallback(() => {
     const resting = phase === 'resting';
     const working = phase === 'working';
-    const total = resting ? (currentDrill?.restSeconds || 30) : (currentDrill?.workSeconds || 30);
+    const total = resting ? (currentDrill?.restSeconds ?? 30) : (currentDrill?.workSeconds || 30);
     const secs = Math.max(0, Number(remaining) || 0);
     const nextDrill = drills[(drillIdx + 1) % Math.max(1, drills.length)];
     return {
@@ -411,7 +411,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
       playBell(2);
       speak(`Round ${roundRef.current} complete.${cleanRound ? ' Clean round. Plus five.' : ''} Prepare for Round ${roundRef.current + 1}.`);
       setPhase('resting');
-      setRemaining(drill.restSeconds || 30);
+      setRemaining(drill.restSeconds ?? 30);
       setDrillIdx(0);
       drillIdxRef.current = 0;
       setRound(r => r + 1);
@@ -422,9 +422,10 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
       // Single bell to close a drill inside a round; the next drill's
       // own start bell will follow after "Ready. Begin." lands.
       playBell(1);
-      speak(`Rest. ${drill.restSeconds || 15} seconds. Up next: ${nextDrill.name}. ${prep}`);
+      const restSec = drill.restSeconds ?? 15;
+      speak(`${restSec > 0 ? `Rest. ${restSec} seconds. ` : ''}Up next: ${nextDrill.name}. ${prep}`);
       setPhase('resting');
-      setRemaining(drill.restSeconds || 15);
+      setRemaining(restSec);
       setDrillIdx(nextIdx);
       drillIdxRef.current = nextIdx;
     }
@@ -473,12 +474,12 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
         setRound(r => r + 1);
         roundRef.current = roundRef.current + 1;
         setPhase('resting');
-        setRemaining(drill.restSeconds || 15);
+        setRemaining(drill.restSeconds ?? 15);
       } else {
         setDrillIdx(nextIdx);
         drillIdxRef.current = nextIdx;
         setPhase('resting');
-        setRemaining(drill.restSeconds || 10);
+        setRemaining(drill.restSeconds ?? 10);
       }
     }
   };
@@ -621,7 +622,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
   const ringR = ringSize * 0.395;
   const ringBox = 'min(58vw, 224px)'; // responsive rendered size so it fits + leaves room for the text/timer
   const maxTime = phase === 'resting'
-    ? (currentDrill?.restSeconds || 30)
+    ? (currentDrill?.restSeconds ?? 30)
     : (currentDrill?.workSeconds || 30);
   const pct = maxTime > 0 ? remaining / maxTime : 0;
   const ringColor = phase === 'resting' ? '#4f8cff' : COMBAT_RED;

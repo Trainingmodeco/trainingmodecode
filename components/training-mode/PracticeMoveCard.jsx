@@ -79,14 +79,12 @@ export default function PracticeMoveCard({ move, watch, learned, drillClock, pro
           {points.length > 0 && (
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, flexShrink: 0 }}>
               <span style={{ ...label, color: '#C4A8FF' }}>KEY POINTS</span>
-              {!watch && (
-                <button type="button" className="pm-hit pm-txt" aria-pressed={reading} onClick={toggleRead} style={{
+              <button type="button" className="pm-hit pm-txt" aria-pressed={reading} onClick={toggleRead} style={{
                   height: 34, padding: '0 11px', borderRadius: 8, flexShrink: 0, cursor: 'pointer', whiteSpace: 'nowrap',
                   background: reading ? 'rgba(242,190,69,.12)' : 'transparent',
                   border: `1px solid ${reading ? 'rgba(242,190,69,.7)' : 'rgba(196,168,255,.5)'}`, color: reading ? GOLD : '#D2BCFF',
                   font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em',
                 }}>{reading ? '■ STOP' : '🔊 READ ALOUD'}</button>
-              )}
             </div>
           )}
           {points.map((c, i) => {

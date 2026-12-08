@@ -434,7 +434,35 @@ export function playBell(count = 1) {
   }
 }
 
-function playTone(freq, duration, type, volume, startTime) {
+// Countdown beeps sit under the coach (owner's pick B, 2026-12-08): while the
+// coach is speaking (or is about to) a beep plays at BEEP_DUCK of its level, and
+// a beep already sounding is pulled down when the coach starts. Bells and stings
+// are not ducked: they mark the round. voiceCoach sets the flag; it expires on
+// its own after COACH_FLAG_MAX_MS so a missed 'off' can never leave beeps quiet.
+export const BEEP_DUCK = 0.25;
+const COACH_FLAG_MAX_MS = 8000;
+let coachSpeakingUntil = 0;
+const liveBeeps = new Set(); // { gain, endT } of beeps still sounding
+export function isCoachSpeaking() { return Date.now() < coachSpeakingUntil; }
+export function setCoachSpeaking(on) {
+  coachSpeakingUntil = on ? Date.now() + COACH_FLAG_MAX_MS : 0;
+  if (!on || !liveBeeps.size) return;
+  const ctx = getCtx();
+  if (!ctx) return;
+  const t = ctx.currentTime;
+  for (const b of liveBeeps) {
+    if (b.endT <= t + 0.01) continue;
+    try {
+      const g = b.gain.gain;
+      const cur = Math.max(0.001, g.value);
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(cur * BEEP_DUCK, t);
+      g.exponentialRampToValueAtTime(0.001, b.endT);
+    } catch { /* a beep that already ended */ }
+  }
+}
+
+function playTone(freq, duration, type, volume, startTime, track) {
   const ctx = getCtx();
   if (!ctx) return;
   wakeCtx(ctx);
@@ -451,14 +479,22 @@ function playTone(freq, duration, type, volume, startTime) {
   const t = startTime || ctx.currentTime;
   gain.gain.setValueAtTime(vol, t);
   gain.gain.exponentialRampToValueAtTime(0.001, t + duration);
+  if (track) {
+    const entry = { gain, endT: t + duration };
+    liveBeeps.add(entry);
+    setTimeout(() => liveBeeps.delete(entry), duration * 1000 + 100);
+  }
 
   osc.start(t);
   osc.stop(t + duration);
 }
 
-export function playBeep() {
+// opts.force: full level whatever the coach is doing (the "line could not be
+// said" beep must be heard).
+export function playBeep(opts = {}) {
   duckAppAudio(400);
-  playTone(1200, 0.12, 'sine', 0.6, null);
+  const under = isCoachSpeaking() && !(opts && opts.force);
+  playTone(1200, 0.12, 'sine', 0.6 * (under ? BEEP_DUCK : 1), null, !(opts && opts.force));
 }
 
 // Retention feature 2: one rising ping per star as the stars land on an end

@@ -26,3 +26,5 @@ for (const v of ['female', 'male']) {
   if (!DRY) { const raw = fs.readFileSync(`${R}${v}/manifest.json`, 'utf8'); m.version = (m.version || 1) + 1; fs.writeFileSync(`${R}${v}/manifest.json`, JSON.stringify(m, null, 1) + (raw.endsWith('\n') ? '\n' : '')); }
   console.log(`${v}: new keys ${added}, existing clips replaced ${replaced}, existing clips kept ${kept}, no audio yet ${noAudio}${DRY ? ' (dry run)' : `, bank version ${m.version}, ${Object.keys(m.clips).length} clips`}`);
 }
+// A replaced or new clip arrives under its plain name: give every clip its content-hashed file name.
+if (!DRY) { const { hashBank } = await import('./hash-bank.mjs'); for (const v of ['female', 'male']) console.log(JSON.stringify(hashBank(v))); }

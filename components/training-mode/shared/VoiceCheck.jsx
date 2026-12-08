@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { speakTest, getSpeechHealth, setVoiceGender, onSpeechHealth, resetVoiceChoice, clearVoiceMisses } from '../voiceCoach';
 import { unlockAudio } from '../data/audioEngine';
+import { voiceChipOn, setVoiceChip } from '../data/voiceChipFlag';
+import { getPersistState, requestPersistentStorage } from '../data/persistentStorage';
 import { C } from '../Styles';
 
 // VOICE CHECK (Profile → Settings): one tap says a test line and reports what
@@ -57,6 +59,13 @@ export default function VoiceCheck({ voiceCoach }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const [health, setHealth] = useState(() => getSpeechHealth());
+  const [chip, setChip] = useState(() => voiceChipOn());
+  const [persist, setPersist] = useState(() => getPersistState());
+  useEffect(() => {
+    const on = () => setPersist(getPersistState());
+    window.addEventListener('tm-persist', on);
+    return () => window.removeEventListener('tm-persist', on);
+  }, []);
 
   useEffect(() => onSpeechHealth(setHealth), []);
 
@@ -66,6 +75,7 @@ export default function VoiceCheck({ voiceCoach }) {
     setResult(null);
     try {
       unlockAudio();
+      requestPersistentStorage('voice-check');
       setVoiceGender(voiceCoach || 'FEMALE');
       const r = await speakTest('Voice check. Three. Two. One. Go!');
       setResult(r);
@@ -104,6 +114,7 @@ export default function VoiceCheck({ voiceCoach }) {
       <div style={{ fontFamily: FONT, fontWeight: 600, fontSize: 10.5, color: 'rgba(255,255,255,0.5)', marginTop: 4, lineHeight: 1.35 }}>
         Says a test line with the coach voice and shows what your phone did with it.
       </div>
+      <button type="button" onClick={() => { setVoiceChip(!chip); setChip(!chip); }} aria-pressed={chip} style={{ marginTop: 6, width: '100%', padding: '8px 10px', borderRadius: 8, cursor: 'pointer', background: 'none', border: '1px dashed rgba(168,85,247,0.4)', color: '#9a90b8', fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 9, letterSpacing: '0.08em' }}>{chip ? 'HIDE THE VOICE CHIP ON SETUP SCREENS' : 'SHOW THE VOICE CHIP ON SETUP SCREENS (THIS PHONE ONLY)'}</button>
       {result && result.engine !== 'clips' && !(result.started || result.ended) && (
         <button type="button" onClick={() => { resetVoiceChoice(); run(); }} style={{ marginTop: 6, width: '100%', padding: '8px 10px', borderRadius: 8, cursor: 'pointer', background: 'none', border: '1px dashed rgba(168,85,247,0.4)', color: '#9a90b8', fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 9, letterSpacing: '0.08em' }}>RESET AND TRY EVERY VOICE AGAIN</button>
       )}
@@ -114,7 +125,8 @@ export default function VoiceCheck({ voiceCoach }) {
           display: 'flex', flexDirection: 'column', gap: 4,
         }}>
           {row('Recorded coach voice', clipsLabel(health))}
-          {row('Speech engine', result.supported ? 'found' : 'none')}
+          {row('Speech engine', result.supported ? (health.silent ? 'found, but not speaking' : 'found') : 'none')}
+          {row('Kept on this phone', !persist.supported ? 'not offered by this browser' : persist.persisted ? 'yes (the browser will not clear the voice)' : `not guaranteed${persist.asks ? ` (asked ${persist.asks}x)` : ''}`)}
           {row('Voices on this phone', String(result.voices ?? 0))}
           {row('Voice used', result.voice || 'phone default')}
           {row('VOICE level', `${Math.round((result.volume ?? 1) * 100)}%`)}

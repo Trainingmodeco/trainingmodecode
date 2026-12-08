@@ -221,7 +221,9 @@ export default function ArcadeCadenceRepPlayer({
         if (cadenceCountEnabledRef.current && voiceEnabledRef.current) {
           // The bank holds the count as digits ("9", "21"); the words past
           // "eight" have no clip and would fall to the phone's speech engine.
-          speakAsync(String(i), { rate: 1.45, dropIfBusy: true });
+          // The first counts outrank the stage announcer's line, which runs on into
+          // the player (its intro is ~8 s): with drop-if-busy they were eaten by it.
+          speakAsync(String(i), i <= 2 ? { rate: 1.45, priority: 2 } : { rate: 1.45, dropIfBusy: true });
         }
 
         if (cadenceVersionRef.current !== version) return;

@@ -13,7 +13,11 @@ const SHELL = ['/', '/index.html', '/manifest.json'];
 // that a new build does NOT delete. Clearing it with the build cache cost
 // every phone the whole download again after each deploy, and left the first
 // session after an update with no coach when there was no signal.
-const VOICE_CACHE = 'tm-voice-v1';
+// v2: clip files carry a content hash in their name (scripts/voice-takes/
+// hash-bank.mjs), so a clip URL never changes meaning: clips are cache-first
+// and the app downloads only the new or changed ones. v1 (unhashed names,
+// stale-while-revalidate) is deleted at activate.
+const VOICE_CACHE = 'tm-voice-v2';
 // The ghost challenge's sounds (/audio/ghost/*, about 450 KB) keep in that
 // same cache, so a deploy does not cost the next ghost pop-up its sounds.
 const KEEP = (path) => path.startsWith('/voice/') || path.startsWith('/audio/ghost/');
@@ -36,6 +40,12 @@ const IS_LOCAL = self.location.hostname === 'localhost'
 // module N" crashes. (Placeholder is a literal in dev; filtered out.)
 const PRECACHE = ['__TM_PRECACHE__'].filter((p) => p.indexOf('__') === -1 && p.indexOf('/_') === 0);
 
+// The core pack: the counts 0-120 and the round calls (about 1 MB a voice),
+// stamped in at build time from the manifests (scripts/copy-public-assets.mjs,
+// keys in data/voiceCoreKeys.json). Cached at install, so a first session with
+// a late or missing connection still counts and calls rounds in both voices.
+const VOICE_CORE = ['__TM_VOICE_CORE__'].filter((p) => p.indexOf('__') === -1 && p.indexOf('/voice/') === 0);
+
 if (IS_LOCAL) {
   // Take over immediately — the point is to get out of the way fast.
   self.addEventListener('install', () => self.skipWaiting());
@@ -53,7 +63,13 @@ if (IS_LOCAL) {
 } else {
 
 self.addEventListener('install', (event) => {
-  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL.concat(PRECACHE))));
+  event.waitUntil(Promise.all([
+    caches.open(CACHE).then((c) => c.addAll(SHELL.concat(PRECACHE))),
+    // Best effort: the core pack never fails the install.
+    caches.open(VOICE_CACHE).then((c) => Promise.all(VOICE_CORE.map((u) =>
+      c.match(u).then((hit) => hit || fetch(u).then((res) => { if (res && res.ok) return c.put(u, res); }))
+        .catch(() => {})))).catch(() => {}),
+  ]));
 });
 
 self.addEventListener('activate', (event) => {
@@ -63,6 +79,19 @@ self.addEventListener('activate', (event) => {
       .then(() => self.clients.claim()),
   );
 });
+
+// After a fresh manifest: forget the clips of this voice it no longer lists
+// (changed or removed since the last release), so the cache does not grow
+// with every re-recording.
+function dropOldClips(cache, manifestPath, manifest) {
+  const dir = manifestPath.replace(/manifest\.json$/, '');
+  const keep = new Set(Object.keys((manifest && manifest.clips) || {}).map((k) => dir + manifest.clips[k].file));
+  if (!keep.size) return Promise.resolve();
+  return cache.keys().then((reqs) => Promise.all(reqs.map((r) => {
+    const p = new URL(r.url).pathname;
+    return p.startsWith(dir) && p !== manifestPath && !keep.has(p) ? cache.delete(r) : null;
+  })));
+}
 
 // Expo writes content-hashed bundle files — immutable, safe to cache forever.
 function isImmutable(url) {
@@ -120,6 +149,35 @@ self.addEventListener('fetch', (event) => {
         }
         return res;
       }).catch(() => cached)),
+    );
+    return;
+  }
+
+  // The recorded voice. A clip's file name carries its content hash, so a
+  // cached clip is never stale: cache-first, stored on the first fetch. The
+  // manifest is cache-first too (the coach never waits on the network) and is
+  // refreshed behind the answer, so the next launch has the new list; once it
+  // is fresh, clips it no longer names are deleted from the cache.
+  if (url.pathname.startsWith('/voice/')) {
+    const isManifest = url.pathname.endsWith('/manifest.json');
+    event.respondWith(
+      caches.open(VOICE_CACHE).then((c) => c.match(req).then((cached) => {
+        // A cached clip is final (its name is its content): no network at all.
+        if (cached && !isManifest) return cached;
+        const network = fetch(req).then((res) => {
+          const type = (res && res.headers.get('content-type')) || '';
+          if (res && res.ok && res.type === 'basic' && type.indexOf('text/html') === -1) {
+            c.put(req, res.clone());
+            if (isManifest) res.clone().json().then((m) => dropOldClips(c, url.pathname, m)).catch(() => {});
+          }
+          return res;
+        });
+        if (cached) {
+          if (isManifest) event.waitUntil(network.catch(() => {}));
+          return cached;
+        }
+        return network;
+      })),
     );
     return;
   }

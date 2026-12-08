@@ -534,7 +534,8 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
           if (!await awaitResume({ isPaused, isStale: stale })) return;
           setDisplay(i);
           playBeep();
-          if (voiceOn) speakAsync(String(i), { rate: 1.4, dropIfBusy: true });
+          // The first count outranks the intro line's tail instead of being dropped behind it.
+          if (voiceOn) speakAsync(String(i), i === 1 ? { rate: 1.4, priority: 2 } : { rate: 1.4, dropIfBusy: true });
         }
         await delay(700);
         live.current.finishSet(version);

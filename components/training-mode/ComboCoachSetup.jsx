@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import PhoneFrame from './PhoneFrame';
 import ScreenGuide from './shared/ScreenGuide';
 import { SCREEN_GUIDES } from './shared/screenGuides';
 import { canRunRounds, GATES } from './data/entitlements';
 import ProGateOverlay from './shared/ProGateOverlay';
-import { primeSpeech, setVoiceGender } from './voiceCoach';
+import { primeSpeech, setVoiceGender, warmCoachLines } from './voiceCoach';
+import VoiceStateChip from './shared/VoiceStateChip';
 import TrainingCTA from './shared/TrainingCTA';
 import { StepperRow, TotalRow } from './shared/Stepper';
 import WarmupRow, { loadWarmup } from './shared/WarmupRow';
@@ -59,6 +60,8 @@ export default function ComboCoachSetup({ discipline, onBack, onStart, onPaywall
   const beginner = isBeginnerLearner(profile);
   const arsenal = getEffectiveArsenal(discipline);
   const arsenalOnly = beginner;
+  // The strike names of the athlete's arsenal are decoded now, so round 1's first call has them (warmCoachLines).
+  useEffect(() => { warmCoachLines(arsenal); }, [discipline]); // eslint-disable-line react-hooks/exhaustive-deps
   const [proGateOpen, setProGateOpen] = useState(false);
   // The setup opens on the athlete's own level (their Fight progress, data/
   // athleteLevel), so it keeps tracking them. A pick lasts for this visit only:
@@ -152,6 +155,7 @@ export default function ComboCoachSetup({ discipline, onBack, onStart, onPaywall
           <RushModeRow rush={cfg.rush} onChange={r => set('rush', r)} discipline={discipline}/>
         </div>
 
+        <VoiceStateChip/>
         {/* Start */}
         <div data-guide="cc-start">
         <TrainingCTA

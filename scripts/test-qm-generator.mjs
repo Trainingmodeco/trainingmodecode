@@ -456,7 +456,7 @@ check('31c seededRng is deterministic and spread over [0, 1)', (() => { const a 
   // The model reads the player's own numbers.
   const pins = [
     ['cadence 2 s a rep', /useState\(2\);\s*\n/.test(player) && BT.BUILDER_CADENCE_SEC === 2],
-    ['rep intro 2.6 s, tail 0.7 s', /On my count\.`\);\s*\n\s*await delay\(2600\)/.test(player) && /await delay\(700\);\s*\n\s*live\.current\.finishSet/.test(player) && BT.BUILDER_REP_INTRO_SEC === 2.6 && BT.BUILDER_REP_TAIL_SEC === 0.7],
+    ['rep intro 2.6 s, tail 0.7 s', /on my count\.`\);\s*\n\s*await delay\(2600\)/i.test(player) && /await delay\(700\);\s*\n\s*live\.current\.finishSet/.test(player) && BT.BUILDER_REP_INTRO_SEC === 2.6 && BT.BUILDER_REP_TAIL_SEC === 0.7],
     ['weighted window', player.includes('Math.max(60, Math.ceil((reps * 12) / 30) * 30)') && BT.builderSetKind({ reps: 10, equipment: 'Dumbbell' }).windowSec === 120],
     ['weighted later set 2.8 + 5 + 1.2 s', /Get into position\.`\);\s*\n\s*setPhase\('position'\);\s*\n\s*await delay\(2800\)/.test(player) && /waitSec\(version, 5, \(r\) => setDisplay\(r\)\)/.test(player) && /Get ready\. Lift\.'\);\s*\n\s*await delay\(1200\)/.test(player) && BT.BUILDER_POSITION_SEC === 9],
     ['hold 2.4 + 5 + 1 s', /await delay\(2400\)/.test(player) && /say\('Get ready\. Go\.'\);\s*\n\s*await delay\(1000\)/.test(player) && Math.abs(BT.BUILDER_HOLD_INTRO_SEC - 8.4) < 1e-9],
