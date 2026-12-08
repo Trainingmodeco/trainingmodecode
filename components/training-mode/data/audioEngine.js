@@ -31,16 +31,14 @@ const DEFAULTS = {
   sfxVolume: 1.0,
   voiceVolume: 1.5,
   musicVolume: 0.6,
-  duckingEnabled: true,
-  duckingStrength: 'normal',
   v: SETTINGS_VERSION,
 };
 
-const DUCK_PROFILES = {
-  light:  { factor: 0.40, attackMs: 150, releaseMs: 800 },
-  normal: { factor: 0.28, attackMs: 120, releaseMs: 700 },
-  strong: { factor: 0.18, attackMs: 100, releaseMs: 600 },
-};
+// Ducking is always on, at the usual level apps use (owner, 2026-12-08: no
+// switch, no light / normal / strong). Music drops to about a quarter while the
+// coach speaks and comes back over 0.7 s. An old saved duckingEnabled or
+// duckingStrength is ignored.
+const DUCK_PROFILE = { factor: 0.28, attackMs: 120, releaseMs: 700 };
 
 const BELL_SEGMENTS = {
   1: { start: 0.05, duration: 1.25 },
@@ -161,10 +159,9 @@ function sanitize(parsed) {
       if (typeof n !== 'number' || !Number.isFinite(n)) continue;
       const [lo, hi] = NUMERIC[k];
       out[k] = Math.max(lo, Math.min(hi, n));
-    } else if (k === 'duckingEnabled') {
-      if (typeof v === 'boolean') out[k] = v;
-    } else if (k === 'duckingStrength') {
-      if (typeof v === 'string' && DUCK_PROFILES[v]) out[k] = v;
+    } else if (k === 'duckingEnabled' || k === 'duckingStrength') {
+      // The old ducking switch and strength: no longer settings, dropped.
+      continue;
     } else {
       out[k] = v;
     }
@@ -228,11 +225,6 @@ export function setMusicVolume(v) { saveAudioSettings({ musicVolume: Math.max(0,
 // Raw voice setting (0..2.0) for the mixer UI and native gain.
 export function getVoiceVolume() { return getSettings().voiceVolume; }
 
-
-// True when the browser can actually duck other apps' audio. Android Chrome
-// cannot (no navigator.audioSession), so any UI promising ducking has to say
-// so rather than offering a switch that does nothing.
-export function externalDuckingSupported() { return audioSessionSupported(); }
 
 // For browser SpeechSynthesis, whose utterance.volume is capped at 1.0.
 export function getEffectiveVoiceVolume() {
@@ -364,10 +356,7 @@ function fadeGain(node, targetValue, durationMs) {
 }
 
 export function duckAppAudio(durationMs = 1500) {
-  const s = getSettings();
-  if (!s.duckingEnabled) return;
-
-  const profile = DUCK_PROFILES[s.duckingStrength] || DUCK_PROFILES.normal;
+  const profile = DUCK_PROFILE;
 
   // Duck the athlete's OWN music (phone player / Spotify / podcast) first. This
   // runs whether or not in-app music exists — it's the case that actually

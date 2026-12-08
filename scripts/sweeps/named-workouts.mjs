@@ -30,8 +30,9 @@ import { NAMED_WORKOUTS, buildNamedMission } from '../../components/training-mod
 import * as mm from '../../components/training-mode/data/missionMoves.js';
 import { isCadenceEligible, QM_WEIGHT_BRIEF } from '../../components/training-mode/data/quickMissionTiming.js';
 
-// getCoachCopy (data/coachCopy.js:24) reads the profile's coach style, which
-// is cached once per process, so the four variants are read from the source.
+// getCoachCopy (data/coachCopy.js) says the standard wording for everyone
+// (the coach style picker was removed on 2026-12-08); its lines are read from
+// the source.
 const COPY_SRC = fs.readFileSync(new URL('../../components/training-mode/data/coachCopy.js', import.meta.url), 'utf8');
 const copyLines = (key) => {
   const block = COPY_SRC.match(new RegExp(`${key}:\\s*\\{([^}]*)\\}`))?.[1] || '';

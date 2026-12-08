@@ -14,7 +14,7 @@ import AccountCard from './AccountCard';
 import { hasProEntitlement } from './data/entitlements';
 import { loadStats, getLevel, getStreak, getLevelProgress } from './data/userStats';
 import { getCurrentTier, tierImage, tierIndexForLevel, trainingSessionCount } from './data/tiers';
-import { getAudioSettings, saveAudioSettings, externalDuckingSupported } from './data/audioEngine';
+import { getAudioSettings, saveAudioSettings } from './data/audioEngine';
 import { loadReminderSettings, saveReminderSettings, requestNotificationPermission, getNotificationPermissionStatus } from './data/reminderEngine';
 import { planText } from './data/comboStreak';
 import { loadGamePlan, saveGamePlan } from './data/gamePlan';
@@ -284,15 +284,16 @@ function StepSlider({ label, head, values, value, onPick, tick = String, big = S
   );
 }
 
-function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, coachStyle, setCoachStyle, encouragement, setEncouragement, callStyle, setCallStyle, weightUnit, setWeightUnit, audioSettings, updateAudio, persistProfile }) {
+// The slider's stops for MID-ROUND ENCOURAGEMENT, in seconds (0 is off).
+const ENCOURAGE_STOPS = [0, 20, 30, 60];
+
+function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encouragement, setEncouragement, callStyle, setCallStyle, weightUnit, setWeightUnit, audioSettings, persistProfile }) {
   const [saved, setSaved] = useState(false);
 
-  // Voice coach, coach style and encouragement live on the PROFILE, but this
-  // screen only ever called saveAudioSettings() — which persists the ducking
-  // block and nothing else. Every pick here was therefore thrown away the
-  // moment the screen unmounted, SAVE button or not. Persist on pick, the way
-  // the ducking and reminder rows already do, so the choice sticks whether or
-  // not the athlete taps SAVE.
+  // Voice coach, call style and encouragement live on the PROFILE, but this
+  // screen once only called saveAudioSettings(), so every pick here was thrown
+  // away the moment the screen unmounted, SAVE button or not. Persist on pick,
+  // so the choice sticks whether or not the athlete taps SAVE.
   const pick = (setter, key) => (value) => {
     setter(value);
     persistProfile?.({ [key]: value });
@@ -300,7 +301,7 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, coachSty
 
   const handleSaveAudio = () => {
     saveAudioSettings(audioSettings);
-    persistProfile?.({ voiceCoach, coachStyle, encouragement, callStyle });
+    persistProfile?.({ voiceCoach, encouragement, callStyle });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
   };
@@ -332,14 +333,6 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, coachSty
             <div>
               <SectionLabel text="WEIGHT UNITS"/>
               <PillRow opts={['LBS', 'KG']} val={weightUnit} onPick={pick(setWeightUnit, 'weightUnit')}/>
-              <div style={{
-                fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11,
-                color: 'rgba(255,255,255,0.5)', marginTop: 2, lineHeight: 1.35,
-              }}>
-                Used everywhere you log a lift. Pounds unless you change it.
-                Switching converts what you enter from here on — lifts you
-                already logged keep the number you logged them with.
-              </div>
             </div>
 
             {/* Voice Coach */}
@@ -349,12 +342,6 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, coachSty
               {/* One tap says a test line and reports what the phone's speech
                   engine did with it — the first place a silent coach shows. */}
               <VoiceCheck voiceCoach={voiceCoach}/>
-            </div>
-
-            {/* Coach Style */}
-            <div>
-              <SectionLabel text="COACH STYLE"/>
-              <PillRow opts={['STANDARD', 'HYPE', 'CALM']} val={coachStyle} onPick={pick(setCoachStyle, 'coachStyle')}/>
             </div>
 
             {/* Call Style — how strikes are called (PROMPT N). Preview shows
@@ -378,20 +365,25 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, coachSty
               </div>
             </div>
 
-            {/* Mid-Round Encouragement — an explicit interval, plus a live
-                preview of what that actually sounds like in a round, so the
-                dial is not guesswork. */}
+            {/* Mid-Round Encouragement: a slider (owner, 2026-12-08, to save
+                room) over the same ids as before (off, high = 20 s, normal =
+                30 s, low = 60 s), so saved profiles carry over. The line under
+                it says what the athlete will hear in a round. */}
             <div>
               <SectionLabel text="MID-ROUND ENCOURAGEMENT"/>
-              <PillRow
-                opts={ENCOURAGEMENT_FREQUENCIES.map(f => f.label)}
-                val={encouragementFrequency(encouragement).label}
-                onPick={(label) => {
-                  const picked = ENCOURAGEMENT_FREQUENCIES.find(f => f.label === label);
-                  if (picked) pick(setEncouragement, 'encouragement')(picked.id);
-                }}
-                wrap
-              />
+              <div style={{ '--ep-sl': '44px' }}>
+                <style>{segCSS}</style>
+                <StepSlider
+                  label="Mid-round encouragement" head={encouragementFrequency(encouragement).seconds ? 'EVERY' : 'COACH TALK'}
+                  values={ENCOURAGE_STOPS} value={encouragementFrequency(encouragement).seconds}
+                  onPick={(sec) => {
+                    const picked = ENCOURAGEMENT_FREQUENCIES.find(f => f.seconds === sec);
+                    if (picked) pick(setEncouragement, 'encouragement')(picked.id);
+                  }}
+                  tick={v => (v ? `${v}s` : 'OFF')} big={v => (v ? String(v) : 'OFF')} unit={v => (v ? 'sec' : '')}
+                  say={v => (v ? `Every ${v} seconds` : 'Off')}
+                />
+              </div>
               <div style={{
                 fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11,
                 color: 'rgba(255,255,255,0.5)', marginTop: 2, lineHeight: 1.35,
@@ -400,71 +392,9 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, coachSty
               </div>
             </div>
 
-            {/* Volume now lives only inside the timer overlay (speaker icon,
-                mid-session, no pause). No volume sliders on this options
-                screen. */}
-
-            {/* Ducking */}
-            <div>
-              <SectionLabel text="AUDIO DUCKING"/>
-              {/* Ducking needs navigator.audioSession, which Android Chrome does
-                  not implement — duckExternalAudio() returns immediately there.
-                  Say so rather than leaving a switch that quietly does nothing. */}
-              {!externalDuckingSupported() && (
-                <div style={{
-                  fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 10.5,
-                  color: '#c9a6ff', lineHeight: 1.4, marginBottom: 6,
-                  background: 'rgba(168,85,247,0.08)', border: '1px solid rgba(168,85,247,0.25)',
-                  borderRadius: 8, padding: '8px 11px',
-                }}>
-                  This browser cannot turn down other apps&apos; music, so ducking has
-                  no effect here — it works in the installed app. To hear the coach
-                  over music now, lower MUSIC in the session volume menu or raise
-                  your phone&apos;s media volume.
-                </div>
-              )}
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-                <div style={{
-                  display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                  background: 'rgba(12,2,24,0.8)', borderRadius: 8, padding: '10px 14px',
-                  border: '1px solid rgba(255,255,255,0.06)',
-                }}>
-                  <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 12, color: C.text }}>Duck Music During Commands</span>
-                  <button onClick={() => updateAudio('duckingEnabled', !audioSettings.duckingEnabled)} style={{
-                    width: 38, height: 20, borderRadius: 10, border: 'none', cursor: 'pointer', position: 'relative',
-                    background: audioSettings.duckingEnabled ? C.neon : 'rgba(255,255,255,0.12)',
-                    transition: 'background 0.2s',
-                  }}>
-                    <div style={{
-                      width: 16, height: 16, borderRadius: '50%', background: '#fff',
-                      position: 'absolute', top: 2,
-                      left: audioSettings.duckingEnabled ? 20 : 2,
-                      transition: 'left 0.2s',
-                    }}/>
-                  </button>
-                </div>
-                {audioSettings.duckingEnabled && (
-                  <div style={{
-                    background: 'rgba(12,2,24,0.8)', borderRadius: 8, padding: '10px 14px',
-                    border: '1px solid rgba(255,255,255,0.06)',
-                  }}>
-                    <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 12, color: C.text, display: 'block', marginBottom: 6 }}>Ducking Strength</span>
-                    <div style={{ display: 'flex', gap: 6 }}>
-                      {['light', 'normal', 'strong'].map(s => (
-                        <button key={s} onClick={() => updateAudio('duckingStrength', s)} style={{
-                          flex: 1, padding: '5px 0', borderRadius: 6, border: 'none', cursor: 'pointer',
-                          fontFamily: "'Rajdhani',sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.05em',
-                          textTransform: 'uppercase',
-                          background: (audioSettings.duckingStrength || 'normal') === s ? C.neon : 'rgba(255,255,255,0.08)',
-                          color: (audioSettings.duckingStrength || 'normal') === s ? '#0a0014' : C.muted,
-                          transition: 'all 0.2s',
-                        }}>{s}</button>
-                      ))}
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
+            {/* Volume lives only inside the timer overlay (speaker icon,
+                mid-session, no pause). Ducking is always on at the usual level
+                (data/audioEngine.js), so there is no switch for it here. */}
 
             {/* Save Button */}
             <div style={{ paddingTop: 8 }}>
@@ -549,20 +479,11 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
   // Strangers' ghosts: on unless switched off (data/ghostCloud).
   const [shareGhosts, setShareGhosts] = useState(() => sharesGhosts(p));
   const [voiceCoach,  setVoiceCoach ] = useState(p.voiceCoach  ?? 'FEMALE');
-  const [coachStyle,  setCoachStyle ] = useState(() => {
-    const saved = p.coachStyle ?? 'STANDARD';
-    return saved === 'DRILL' ? 'STANDARD' : saved;
-  });
   const [encouragement, setEncouragement] = useState(p.encouragement ?? 'normal');
   const [callStyle, setCallStyle] = useState(p.callStyle ?? 'names');
 
-  const [audioSettings, setAudioSettingsState] = useState(getAudioSettings);
+  const [audioSettings] = useState(getAudioSettings);
   const [reminderSettings, setReminderSettingsState] = useState(loadReminderSettings);
-  const updateAudio = (key, val) => {
-    const next = { ...audioSettings, [key]: val };
-    setAudioSettingsState(next);
-    saveAudioSettings(next);
-  };
   // Retention feature 1 (week streak switch): "Days per week" is the weekly
   // target, 2 to 6, and a change starts next Monday.
   const [weeksOn] = useState(() => retentionOn('weeks'));
@@ -608,7 +529,6 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
       ...(discipline ? { discipline, specialty: discipline.toUpperCase() } : {}),
       shareGhosts,
       voiceCoach,
-      coachStyle,
       encouragement,
       callStyle,
     });
@@ -808,8 +728,6 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
         onHome={onHome}
         voiceCoach={voiceCoach}
         setVoiceCoach={setVoiceCoach}
-        coachStyle={coachStyle}
-        setCoachStyle={setCoachStyle}
         encouragement={encouragement}
         callStyle={callStyle}
         setCallStyle={setCallStyle}
@@ -817,7 +735,6 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
         weightUnit={weightUnit}
         setWeightUnit={setWeightUnit}
         audioSettings={audioSettings}
-        updateAudio={updateAudio}
       />
     );
   }
