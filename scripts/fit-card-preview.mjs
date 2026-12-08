@@ -82,6 +82,7 @@ const SEED = (preview = true, { checkOff = true, off = null } = {}) => ({
   ...(off ? { tm_preview_off: off } : {}), // a switch held off while the owner preview is on (the classic Quick Mission page)
   tm_arcade_intro_seen: '{}',
   tm_practice_invite_v1: JSON.stringify({ introShownAt: NOW.toISOString() }),
+  tm_tapfx_off: '1',
   tm_user_profile: JSON.stringify(PROFILE),
   // Level 4 with room to the next, so a finished run banks without a RANK UP.
   tm_user_stats: JSON.stringify({ xp: 1550, sessions: SESSIONS }),

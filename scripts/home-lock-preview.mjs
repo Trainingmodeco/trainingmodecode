@@ -82,7 +82,7 @@ function sample(NOW) {
   const yesterday = iso(new Date(NOW_MS - DAY));
   const repeat = (date) => ({ date, bonusXp: 25, kind: 'last', turn: 'repeat', side: 'fight', title: 'Fight Focus', parts: ['Boxing · 3 rounds', 'Normal'], cta: 'START', minutes: 11, why: 'Same as last time', run: { type: 'replay', last: FF } });
   const fresh = { date: yesterday, bonusXp: 25, kind: 'fresh', turn: 'fresh', side: 'fight', title: 'One Round: Boxing', parts: ['Fight Focus', 'Hard'], cta: 'START', minutes: 3, why: 'Something new today', run: { type: 'replay', last: { ...FF, cfg: { ...FF.cfg, rounds: 1, difficulty: 'Hard', freshBout: yesterday }, at: null } } };
-  const base = (last = FF, rows = history(3, 2), xp = 3200) => ({ tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(rows, xp), tm_last_session_v1: JSON.stringify(last) });
+  const base = (last = FF, rows = history(3, 2), xp = 3200) => ({ tm_tapfx_off: '1', tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(rows, xp), tm_last_session_v1: JSON.stringify(last) });
   const powerRows = (daysAgo) => [24, 21, 17, 14, 10, 7, 3, 0].map((k) => row(dayAgo(daysAgo + k)));
   const ghost = (toast) => JSON.stringify({ active: { id: 'g1', kind: 'beat', seen: true, offeredAt: NOW_MS - 2 * DAY, declinedAt: toast ? NOW_MS - DAY : undefined }, lastOffered: {}, beaten: 0, toast: toast ? 'declined' : null });
   return { NOW_MS, today, yesterday, history, row, stats, base, FF, QM, ARCADE, opProgress, paused, held, repeat, fresh, powerRows, ghost, dayAgo };

@@ -65,6 +65,9 @@ const seedStorage = () => {
   localStorage.setItem('tm_arcade_intro_seen', '{}');
   localStorage.setItem('tm_camp_parq', JSON.stringify({ done: true, anyYes: false, ts: Date.now() }));
   localStorage.setItem('tm_practice_invite_v1', JSON.stringify({ introShownAt: new Date().toISOString() }));
+  // The tap effects are on for everyone and open a screen half a second after the tap; every
+  // check but the 'tap effect' ones expects it at once, so they hold the effect off.
+  localStorage.setItem('tm_tapfx_off', '1');
   localStorage.setItem('__smoke', '1');
 };
 await ctx.addInitScript(seedStorage);
@@ -114,10 +117,9 @@ const hubStart = async () => {
 // The owner's preview flag (Strike Lab): concept drops, Coach's Tapes and
 // Quick Mission v2 show only with it on. boot() closed the concept pop-up
 // (which marks it seen), so the drop's progress is reset to bring it back.
-// The preview also turns on the tap effects (switch tapFx), which open a row's
-// screen half a second after the tap; these checks expect it at once, so they
-// hold the effect off (tm_preview_off). The "tap effect" checks run it on.
-const preview = async () => { await home(); await page.evaluate(() => { localStorage.setItem('tm_owner_preview', '1'); localStorage.setItem('tm_preview_off', 'tapFx'); localStorage.removeItem('tm_concepts_v1'); }); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1800); };
+// (The tap effects are held off for every check by the seed, tm_tapfx_off; the
+// "tap effect" checks clear it.)
+const preview = async () => { await home(); await page.evaluate(() => { localStorage.setItem('tm_owner_preview', '1'); localStorage.removeItem('tm_concepts_v1'); }); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1800); };
 
 // SMOKE_ONLY=<regex> runs just the checks whose names match (for working on one).
 const ONLY = process.env.SMOKE_ONLY ? new RegExp(process.env.SMOKE_ONLY) : null;
@@ -493,7 +495,7 @@ const quick = async () => { await fit(); await qmPage(); };
 // about the Mission Library page, so they hold the card off (tm_preview_off).
 const ownerQuick = async () => {
   await preview();
-  await page.evaluate(() => localStorage.setItem('tm_preview_off', 'fitCard,tapFx'));
+  await page.evaluate(() => localStorage.setItem('tm_preview_off', 'fitCard'));
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {});
   await tapSide(page, 'FIT MODE'); await S(1200);
   await qmPage();
@@ -3010,14 +3012,14 @@ await check('arcade saga', async () => {
   }
   if (!hit) throw new Error('no START badge on the carousel'); await S(2500);
 }, /STAGE|CLIMB/i);
-// The tap effects (switch tapFx, shared/TapFx), on in the owner preview: a Fit
+// The tap effects (switch tapFx, shared/TapFx), on for everyone: a Fit
 // row glows, holds and opens its screen once at 500 ms, a second tap ignored;
 // Back during the glow cancels it; a concept card glows, pixelates, flashes and
 // opens; reduced motion opens after about 150 ms with no mosaic. The phases are
 // read off the overlay's data-tapfx as they change.
 const fxOn = async () => {
-  await preview();
-  await page.evaluate(() => localStorage.removeItem('tm_preview_off'));
+  await home();
+  await page.evaluate(() => { localStorage.removeItem('tm_tapfx_off'); });
   await page.reload({ waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await tapSide(page, 'FIT MODE'); await S(1200);

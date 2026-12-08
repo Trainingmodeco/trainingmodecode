@@ -27,8 +27,12 @@ export const MOCK_W = 390;
 // Home hub's own reduced-motion delay, shared/HomeModePicker).
 export const REDUCED_MS = 150;
 
-// Read once per mount (a useState initialiser), like every switch.
-export const tapFxOn = () => retentionOn('tapFx');
+// On for everyone (the owner, 2026-12-08). Read once per mount (a useState
+// initialiser), like every switch. `tm_tapfx_off` = '1' holds it off: the test
+// scripts set it so a tap opens a screen at once (the smoke test, the guide
+// demos); nothing in the app writes it.
+const heldOffForTests = () => { try { return localStorage.getItem('tm_tapfx_off') === '1'; } catch { return false; } };
+export const tapFxOn = () => retentionOn('tapFx') && !heldOffForTests();
 
 export const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // The mock-up's curves.

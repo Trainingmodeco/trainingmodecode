@@ -68,16 +68,19 @@ check('untinted at the start of PIXELATE', F.tintPixels(raw, 0, S.arcade).join()
 
 console.log('the switch');
 const flags = src('data/retentionFlags.js');
-check('tapFx is in FOR_EVERYONE, false', /FOR_EVERYONE = \{[^}]*\btapFx: false\b/.test(flags));
+check('tapFx is in FOR_EVERYONE, true (on for everyone, the owner 2026-12-08)', /FOR_EVERYONE = \{[^}]*\btapFx: true\b/.test(flags));
 check('tapFx is documented in the header', /^\/\/\s+tapFx\s+—/m.test(flags));
 store.clear();
-check('off for everyone', F.tapFxOn() === false);
+check('on for everyone, with nothing saved', F.tapFxOn() === true);
 store.set('tm_owner_preview', '1');
-check('on in the owner preview', F.tapFxOn() === true);
-store.set('tm_preview_off', 'fitCard,tapFx');
-check('tm_preview_off holds it off in the preview', F.tapFxOn() === false);
-store.set('tm_preview_off', 'fitCard');
-check('another key held off leaves it on', F.tapFxOn() === true);
+check('on in the owner preview too', F.tapFxOn() === true);
+store.clear();
+store.set('tm_tapfx_off', '1');
+check('tm_tapfx_off = 1 holds it off (the test scripts)', F.tapFxOn() === false);
+store.set('tm_tapfx_off', '0');
+check('any other value of tm_tapfx_off leaves it on', F.tapFxOn() === true);
+store.set('tm_preview_off', 'tapFx');
+check('tm_preview_off no longer holds it off: it is on for everyone', F.tapFxOn() === true);
 store.clear();
 const hook = src('shared/TapFx.jsx');
 check('the hook reads the switch once per mount (a useState initialiser)', /useState\(tapFxOn\)/.test(hook) && !/tapFxOn\(\)/.test(hook.replace(/^import.*$/gm, '')));
@@ -153,8 +156,10 @@ for (const [name, s, re] of [
 
 console.log('the smoke test');
 const smoke = fs.readFileSync(new URL('scripts/smoke-web.mjs', root), 'utf8');
-check('the owner-preview checks hold tapFx off (they expect an immediate screen)', /tm_preview_off', 'tapFx'/.test(smoke) && /tm_preview_off', 'fitCard,tapFx'/.test(smoke));
-check('one smoke check runs the effect with the switch on', /await check\('tap effect: a Fit row glows, holds and lands once'/.test(smoke));
+check('the smoke test seeds tm_tapfx_off so every check but the tap effect ones opens a screen at once', /localStorage\.setItem\('tm_tapfx_off', '1'\)/.test(smoke) && /localStorage\.removeItem\('tm_tapfx_off'\)/.test(smoke));
+const demos = fs.readFileSync(new URL('scripts/test-guide-demos.mjs', root), 'utf8');
+check('the guide demos hold the effect off too', /tm_tapfx_off/.test(demos));
+check('one smoke check runs the effect with it on', /await check\('tap effect: a Fit row glows, holds and lands once'/.test(smoke));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

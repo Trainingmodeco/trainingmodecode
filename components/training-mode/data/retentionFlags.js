@@ -23,11 +23,13 @@
 //              defeated. Off: silent, and none of the files is fetched
 //   tapFx    — the tap effects inside Fit and Fight and on Home (data/tapFx,
 //              shared/TapFx): a row glows and holds, the Arcade and the
-//              concept cards pixelate and flash, then the screen opens. Off:
-//              every one of those taps opens at once, no new DOM, no timers
+//              concept cards pixelate and flash, then the screen opens. ON FOR
+//              EVERYONE since 2026-12-08 (the owner's go). Reduced motion
+//              opens at about 150 ms. `tm_tapfx_off` = '1' (the test scripts)
+//              makes every one of those taps open at once, no DOM, no timers
 import { isOwnerPreview } from './concepts';
 
-const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: false, favorites: false, ghostStakes: false, ghostSounds: false, tapFx: false };
+const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: false, favorites: false, ghostStakes: false, ghostSounds: false, tapFx: true };
 
 // `tm_preview_off` (a comma list of keys) holds one switch off inside the
 // owner preview: the smoke test keeps the old Quick Mission page under the

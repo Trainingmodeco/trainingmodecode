@@ -67,6 +67,7 @@ async function run(type, level, mins) {
     if (location.search.includes('__reset')) { try { localStorage.clear(); sessionStorage.clear(); } catch { /* blocked */ } history.replaceState(null, '', location.pathname); }
     if (localStorage.getItem('__smoke')) return;
     localStorage.setItem('trainingModeOnboardingComplete', 'true'); localStorage.setItem('trainingModeTourComplete', 'true');
+    localStorage.setItem('tm_tapfx_off', '1'); // the tap effects are on for everyone; a tap should open at once here
     localStorage.setItem('tm_user_profile', JSON.stringify({ name: 'SMOKE', sex: 'male', age: '', heightVal: '', heightUnit: 'FT/IN', weightVal: '', weightUnit: 'LBS', experience: 'Some Training', goal: 'Train Like a Fighter', specialty: '', voiceCoach: 'FEMALE', coachStyle: 'STANDARD', encouragement: 'normal', callStyle: 'names', discipline: 'Boxing' }));
     localStorage.setItem('tm_arcade_intro_seen', '{}'); localStorage.setItem('tm_camp_parq', JSON.stringify({ done: true, anyYes: false, ts: Date.now() })); localStorage.setItem('tm_practice_invite_v1', JSON.stringify({ introShownAt: new Date().toISOString() }));
     // The page opens on the athlete's own level (their Fit XP); an older build read the stored key.
