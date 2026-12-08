@@ -1,0 +1,12 @@
+{
+  "_source": "The owner's approved tap effects (hub-fx2 mockup, hubfx/setup2 version 536, 2026-12-07). Frozen copy: never read the mockup at run time.",
+  "fit": { "a": "#c4166d", "b": "#ffda24", "size": 9, "rise": 195, "hold": 500, "dim": 60, "pop": 60 },
+  "fight": { "a": "#0000ff", "b": "#ffea00", "size": 14, "rise": 300, "hold": 500, "dim": 60, "pop": 60 },
+  "top": { "a": "#ffffff", "b": "#d9c125", "size": 14, "rise": 405, "hold": 500, "dim": 90, "pop": 38 },
+  "arcade": {
+    "a": "#ffd24a", "b": "#ffffff", "size": 24,
+    "glow": 180, "pix": 620, "flash": 100,
+    "block": 13, "pixc": "#ffdd78", "dark": "#4d088a", "flashColor": "#ffffff",
+    "dots": false, "scan": true
+  }
+}

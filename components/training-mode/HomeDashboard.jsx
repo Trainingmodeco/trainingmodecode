@@ -39,6 +39,7 @@ import { powerNoticeCopy } from './data/power';
 import PowerLine from './retention/ui/PowerLine';
 import RustyPopup from './retention/ui/RustyPopup';
 import GuideDemo from './shared/GuideDemo';
+import { useTapFx } from './shared/TapFx';
 
 // Home — the Simplify revamp hub.
 //
@@ -253,6 +254,11 @@ export default function HomeDashboard({
   // Quick Mission START here run the moves and a timer (App
   // goQuickMissionActive reads the same saved choice), so the card says so.
   const [savedMode] = useState(() => (qmV2Enabled() ? loadShelfPrefs().mode : 'guided'));
+  // The tap effect on today's card and the Training Arcade banner (switch
+  // tapFx, shared/TapFx): off, fx.wrap hands each handler back as it is. It
+  // only delays the call: arming, the routes, REVIVE and the folds are the card's own.
+  const fx = useTapFx();
+  const TOP_CARD = '[data-guide="home-continue"]';
 
   useEffect(() => {
     const refreshStats = () => setStats(loadStats());
@@ -431,11 +437,26 @@ export default function HomeDashboard({
 
   // A session start from a tap on Home is still a user gesture, so speech can
   // be unlocked here the same way each setup screen does before it starts.
+  // With the tap effect on, today's card starts that priming at the tap (so
+  // the wait runs under the glow) and the route then awaits the same one.
+  const tapPrime = useRef(null);
   const primeThen = async (fn) => {
-    setVoiceGender(profile?.voiceCoach || 'FEMALE');
-    await primeSpeech().catch(() => {});
+    const early = tapPrime.current;
+    tapPrime.current = null;
+    if (early && Date.now() - early.at < 3000) await early.p;
+    else {
+      setVoiceGender(profile?.voiceCoach || 'FEMALE');
+      await primeSpeech().catch(() => {});
+    }
     fn();
   };
+  const primeAtTap = (will) => {
+    if (!will) return;
+    setVoiceGender(profile?.voiceCoach || 'FEMALE');
+    tapPrime.current = { p: primeSpeech().catch(() => {}), at: Date.now() };
+  };
+  // Whether a route reaches primeThen (routeAction, runBout, handleBoutStart).
+  const routePrimes = (actionType, payload) => actionType === 'quickMission' && !!payload && typeof payload === 'object';
 
   // What the card shows, in priority order.
   const lastInfo = describeSession(last);
@@ -456,13 +477,13 @@ export default function HomeDashboard({
     card = {
       kind: 'last', next: true, eyebrow: 'Next up', side: lastInfo.mode === 'fit' ? FIT : FIGHT,
       title: lastInfo.title, parts: line.parts, label: line.label,
-      cta: lastInfo.cta || 'CONTINUE', onGo: () => primeThen(() => onNextUp?.(nextUp)),
+      cta: lastInfo.cta || 'CONTINUE', onGo: () => primeThen(() => onNextUp?.(nextUp)), primes: true,
     };
   } else if (lastInfo) {
     card = {
       kind: 'last', eyebrow: 'Continue', side: lastInfo.mode === 'fit' ? FIT : FIGHT,
       title: lastInfo.title, parts: [lastInfo.sub, lastInfo.diff, lastInfo.time].filter(Boolean),
-      cta: lastInfo.cta || 'START', onGo: () => primeThen(() => onReplayLast?.()),
+      cta: lastInfo.cta || 'START', onGo: () => primeThen(() => onReplayLast?.()), primes: true,
       atPace: last.kind === 'quick_mission' && startsAtYourPace(last.cfg, savedMode),
     };
   } else {
@@ -470,6 +491,7 @@ export default function HomeDashboard({
       kind: 'bout', eyebrow: !bout && suggestion?.mode === 'fit' ? "Today's pick" : "Today's bout",
       side: !bout && suggestion?.mode === 'fit' ? FIT : FIGHT,
       title: boutTitle, parts: [boutSub], cta: boutCta, onGo: handleBoutStart,
+      primes: bout?.kind !== 'train' && bout?.kind !== 'recovery' && !!suggestion && routePrimes(suggestion.actionType, suggestion.actionPayload),
       // Only a plain Quick Mission pick starts straight away (the others open a setup screen).
       atPace: !bout && suggestion?.actionType === 'quickMission' && !!suggestion.actionPayload && typeof suggestion.actionPayload === 'object'
         && startsAtYourPace(quickMissionConfig(suggestion.actionPayload), savedMode),
@@ -493,6 +515,8 @@ export default function HomeDashboard({
     else if (r.type === 'qmSetup') onQuickMission?.();
     else routeAction(r.actionType, r.payload);
   };
+  const runPrimes = (r) => !!r && (['replay', 'next', 'freshQm', 'surprise'].includes(r.type)
+    || (r.type !== 'qmSetup' && routePrimes(r.actionType, r.payload)));
   const armBout = () => { if (b && !boutDone) armTodaysBout({ kind: b.kind }); };
   const boutAtPace = !!b && (
     b.run?.type === 'surprise' ? startsAtYourPace(b.run.cfg, savedMode)
@@ -647,7 +671,7 @@ export default function HomeDashboard({
               side={b.side === 'fit' ? FIT : FIGHT} title={b.title} parts={b.parts || []} meta={boutMeta(b, { atPace: boutAtPace })}
               cta={b.cta || 'START'} bonusXp={b.bonusXp} done={boutDone} label={b.label}
               retention={b.kind === 'next' ? 'next-up' : 'todays-bout'} ghost={ghostButton}
-              onGo={() => { armBout(); runBout(b.run); }}
+              onGo={fx.wrap('top', () => { armBout(); runBout(b.run); }, { glow: TOP_CARD, onTap: () => primeAtTap(runPrimes(b.run)) })}
             />
           ) : (
           <section data-guide="home-continue" data-retention={card.next ? 'next-up' : undefined} style={{
@@ -693,7 +717,7 @@ export default function HomeDashboard({
               {/* START follows the saved choice: AT YOUR PACE is the moves and a timer. */}
               {card.atPace && <div style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.16em', color: '#F2BE45' }}>AT YOUR PACE</div>}
               <div style={{ flexGrow: 1 }}/>
-              <button type="button" className="hm-go" onClick={card.onGo} aria-label={card.label} style={{
+              <button type="button" className="hm-go" onClick={fx.wrap('top', card.onGo, { glow: TOP_CARD, onTap: () => primeAtTap(card.primes) })} aria-label={card.label} style={{
                 height: 'var(--hm-go-h)', flexShrink: 0, borderRadius: 12, border: 'none', cursor: 'pointer',
                 display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 10,
                 background: 'linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%)', color: '#1A1204',
@@ -742,7 +766,7 @@ export default function HomeDashboard({
           </button>
         ) : (
           <button type="button" className={`hm-arcade${arcNext ? ' hm-arc-next' : ''}`} data-guide="home-arcade" data-arcade={arcNext ? 'next' : 'arcade'}
-            onClick={() => (arcNext ? onNextUp?.(nextUp) : onTrainingArcade?.())}
+            onClick={arcNext ? () => onNextUp?.(nextUp) : fx.wrap('arcade', () => onTrainingArcade?.(), { ready: () => import('./TrainingArcade') })}
             title="Training Arcade" aria-label={arcNext ? `Training Arcade. ${arcNext.label}` : 'Training Arcade'} style={{
             position: 'relative', borderRadius: 14, overflow: 'hidden', padding: '0 14px', cursor: 'pointer', textAlign: 'left',
             border: '1px solid rgba(242,190,69,0.35)', background: '#0B0718', display: 'flex', alignItems: 'center', gap: 12, width: '100%',
