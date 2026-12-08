@@ -192,7 +192,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Chest",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-08 (owner): too advanced and can injure a user. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "chest_band_assisted_push_ups_0009",
@@ -1200,7 +1200,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Triceps",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-08 (owner): redundant with the other skull crushers. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "core_ab_rollouts_0595",

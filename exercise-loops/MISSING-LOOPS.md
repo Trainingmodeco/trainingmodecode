@@ -1,10 +1,10 @@
 # Exercises still without an animated loop (2026-12-05)
 
-Measured from the app's own lookup (`loopFor` over the active library): **383 of 476** exercises have a loop, **93** do not. A majority was passed long ago (the "276 of 552, majority 277" line in `PENDING.md` is out of date).
+Measured from the app's own lookup (`loopFor` over the active library): **383 of 474** exercises have a loop, **91** do not. A majority was passed long ago (the "276 of 552, majority 277" line in `PENDING.md` is out of date).
 
 Regenerate with `node --no-warnings --import ./scripts/extensionless-loader-register.mjs <script>` over `FIT_MODE_EXERCISES` and `loopFor`; nothing here needs the board.
 
-## The 93, by primary muscle
+## The 91, by primary muscle
 
 ### Biceps (16)
 
@@ -116,7 +116,7 @@ Regenerate with `node --no-warnings --import ./scripts/extensionless-loader-regi
 | Handstand Hold | Bodyweight | Hard |
 | Front Raises | Weighted | Normal |
 
-### Triceps (7)
+### Triceps (6)
 
 | Exercise | Gear | Level |
 |---|---|---|
@@ -124,16 +124,14 @@ Regenerate with `node --no-warnings --import ./scripts/extensionless-loader-regi
 | Bench or Step Triceps Dips | Bodyweight | Normal |
 | Cable Rope Overhead Triceps Extension | Cable | Normal |
 | Cable V-Bar Pushdown | Cable | Normal |
-| Chain Skull Crushers | Weighted | Normal |
 | Light Dumbbell Kickbacks | Weighted | Easy |
 | Dumbbell Kickbacks | Weighted | Easy |
 
-### Chest (6)
+### Chest (5)
 
 | Exercise | Gear | Level |
 |---|---|---|
 | Assisted Wall Handstand Push-Up | Band | Hard |
-| Back Lever Push-Up | Bodyweight | Normal |
 | Band-Assisted Push-Ups | Band | Normal |
 | Barbell Bench Press (Flat/Incline/Decline) | Weighted | Normal |
 | Light Dumbbell Floor Press | Weighted | Easy |
