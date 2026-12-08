@@ -9,7 +9,7 @@ import { markBlockComplete, completeStage, recordInvalidAttempt } from './data/a
 import { getStarsForTime } from './data/trainingArcadeData';
 import { addFitModeSession } from './data/userStats';
 import { logBenchmark, CATEGORY_TO_BASELINE_KEY } from './data/benchmarkLog';
-import { speakAsync, cancelSpeech, delay } from './voiceCoach';
+import { speakAsync, cancelSpeech, delay, preloadCoachLines } from './voiceCoach';
 import { playBeep } from './data/audioEngine';
 import { waitUnpaused, awaitResume } from './shared/pausableWait';
 
@@ -140,6 +140,17 @@ export default function ArcadeBenchmarkPlayer({ series, stage, arcadeSettings, o
   const selectedRestSeconds = arcadeSettings?.restSeconds || tasks[0]?.restSeconds || 30;
   const voiceEnabled = arcadeSettings?.voiceCoach !== false && arcadeSettings?.sound !== 'off';
   const cadenceCountEnabled = arcadeSettings?.cadenceCount !== false;
+
+  // The stage's lines, fetched when it opens (preloadCoachLines), so each plays
+  // on time from the recorded voice instead of being dropped.
+  useEffect(() => {
+    if (!voiceEnabled) return;
+    const lines = ['Stage 1. Hero Entry Test. Push-ups, squats, and sit-ups. As many as you can, your pace. This sets your baseline.'];
+    tasks.forEach((t) => lines.push(`${t?.title || 'Exercise'}. As many as you can. When you're done, you're done.`, `Logged. Rest. Next up is ${t?.title}. As many as you can.`));
+    for (let n = 1; n <= 30; n++) lines.push(String(n));
+    preloadCoachLines(lines);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   function announce(text) {
     setAnnouncerText(text);

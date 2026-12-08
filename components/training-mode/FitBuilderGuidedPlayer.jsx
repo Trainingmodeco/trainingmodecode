@@ -7,7 +7,7 @@ import { Play, Pause, SkipForward, Check, Square, ChevronsRight, RotateCcw, X } 
 import { C, fixedColumnBar, NAV_H } from './Styles';
 import { FLOAT_BACKDROP, floatPanel } from './shared/BottomSheet';
 import { trackSessionStart } from './data/analytics';
-import { speakAsync, cancelSpeech, delay } from './voiceCoach';
+import { speakAsync, cancelSpeech, delay, preloadCoachLines } from './voiceCoach';
 import { playBeep } from './data/audioEngine';
 import { logSetWeight, getLastWeight, defaultWeight, exerciseWeight, stepFor, logBodyweightSets } from './data/weightLog';
 import { rowProgression } from './data/builderProgression';
@@ -344,6 +344,20 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
     logSetWeight({ exerciseId: exId, setIndex, weight: logWeightRef.current, unit: weightUnit, reps: plan.reps || null });
     setLogSaved(true);
   }, [exId, weightUnit, plan]);
+
+  // Every move's name and the lines around it, fetched at START
+  // (preloadCoachLines), so each plays on time from the recorded voice.
+  useEffect(() => {
+    if (!voiceOn) return;
+    const lines = ['3', '2', '1', 'Get ready. Go.', '30 seconds.', 'Set complete.', 'Superset complete.', 'Circuit complete.'];
+    for (let n = 1; n <= 30; n++) lines.push(String(n));
+    for (const ex of exercises || []) {
+      if (!ex || !ex.name) continue;
+      lines.push(`${ex.name}.`, `${ex.name} complete.`, `Skipping to ${ex.name}.`, `Back to ${ex.name}.`);
+    }
+    preloadCoachLines(lines);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const say = useCallback((text, opts) => {
     setAnnouncer(text);

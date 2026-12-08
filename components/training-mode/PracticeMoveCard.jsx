@@ -35,7 +35,8 @@ export default function PracticeMoveCard({ move, watch, learned, drillClock, pro
     for (let i = 0; i < points.length; i++) {
       if (!readingRef.current) break;
       setActiveCue(i);
-      await speakAsync(`${i + 1}. ${points[i]}`, { rate: 0.8, pitch: 1.0 });
+      // Long guide text: the phone's speech engine may read what the recorded voice has no clips for.
+      await speakAsync(`${i + 1}. ${points[i]}`, { rate: 0.8, pitch: 1.0, engine: true });
       if (!readingRef.current) break;
       await delay(320);
     }

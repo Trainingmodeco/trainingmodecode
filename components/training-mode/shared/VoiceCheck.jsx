@@ -16,8 +16,10 @@ import { C } from '../Styles';
 // many of those lines it actually started. Also whether this build carries
 // the recorded coach voice (clips the coach plays instead of asking the
 // phone's speech engine) and, when the test line came from those clips, says so.
-// It shows a pass only when sound really started, and lists the lines the
-// recorded voice could not say on this phone (kept on the device only).
+// It shows a pass only when sound really started, says who speaks the lines
+// of a session (the recorded coach only, while it can load: never the
+// phone's engine), and lists the lines the recorded voice could not say on
+// this phone and why (kept on the device only).
 
 const FONT = "'Rajdhani',sans-serif";
 
@@ -46,7 +48,14 @@ function explain(result, health) {
   return { tone: 'ok', text: 'If you heard the line, the coach works on this phone. If you saw this but heard nothing, raise the media volume (not the ring volume) and check Bluetooth is not sending sound elsewhere.' };
 }
 
-const MISS_LABEL = { 'no-clip': 'no clip', partial: 'said in part', dropped: 'replaced in queue', late: 'clips not ready' };
+const MISS_LABEL = { 'no-clip': 'no clip', partial: 'said in part', dropped: 'replaced in queue', late: 'clips not ready, not said', phone: 'said by the phone\u2019s voice' };
+
+// Who says the coach's lines in a session on this phone.
+function sessionVoiceLabel(health) {
+  const c = health.clips || {};
+  if (c.ready || c.status === 'loading' || c.status === 'none') return 'the recorded coach only';
+  return health.supported && !health.silent ? 'the phone\u2019s speech engine (recorded voice not loaded)' : 'nothing (beeps and words on screen)';
+}
 
 function clipsLabel(health) {
   const c = health.clips || {};
@@ -125,6 +134,7 @@ export default function VoiceCheck({ voiceCoach }) {
           display: 'flex', flexDirection: 'column', gap: 4,
         }}>
           {row('Recorded coach voice', clipsLabel(health))}
+          {row('Says session lines', sessionVoiceLabel(health))}
           {row('Speech engine', result.supported ? (health.silent ? 'found, but not speaking' : 'found') : 'none')}
           {row('Kept on this phone', !persist.supported ? 'not offered by this browser' : persist.persisted ? 'yes (the browser will not clear the voice)' : `not guaranteed${persist.asks ? ` (asked ${persist.asks}x)` : ''}`)}
           {row('Voices on this phone', String(result.voices ?? 0))}

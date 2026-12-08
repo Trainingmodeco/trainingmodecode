@@ -41,14 +41,22 @@ export { normalizeSpeech };
 // 6. The owner's phone's engine refuses every utterance (synthesis-failed on
 //    every voice, the default included). The app now carries recorded clips
 //    of the coach's phrases (data/voiceClips.js, public/voice/<voice>/). A
-//    line that can be assembled from clips plays them through Web Audio and
-//    never touches speechSynthesis; any other line goes to the engine as
-//    before. health.lastEngine says which path the last line took.
-// 7. A line with a phrase the bank lacks used to be lost whole when the
-//    engine could not speak. Now, with no engine or in silent mode, the
-//    phrases that have clips play. Every line not said fully from clips is
-//    kept on the device (data/voiceMisses.js) for the VOICE CHECK, and
-//    health.unheard counts the lines the phone said in part or not at all.
+//    line plays them through Web Audio and never touches speechSynthesis.
+//    health.lastEngine says which path the last line took.
+// 7. A line with a phrase the bank lacks plays the phrases that have clips.
+//    Every line not said fully from clips is kept on the device
+//    (data/voiceMisses.js) for the VOICE CHECK, and health.unheard counts the
+//    lines the phone said in part or not at all.
+// 8. One voice per session (2026-12-08). Once the engine worked again, a line
+//    whose clips were late (not preloaded, slow data) or missing went to the
+//    phone's engine: the owner heard the recorded coach and a phone voice
+//    take turns. Now, while the recorded voice can be used, no coach line
+//    reaches the engine: a late line waits for its clips (lineWaitMs) and is
+//    dropped as a miss if they never come; players preload what a session
+//    can say at START (preloadCoachLines). The session's recorded voice is the
+//    one saved when it starts, read from storage here and held until it ends.
+//    The engine speaks only when the recorded voice cannot load at all, and
+//    for READ ALOUD (opts.engine) and the VOICE CHECK's own test.
 
 export const CANCEL_GAP_MS = 250;       // gap from synth.cancel() to the next speak()
 const PRIMER_WAIT_MS = 600;             // how long the primer may take to start before we move on
@@ -65,6 +73,7 @@ const RETRY_ERRORS = /voice-unavailable|synthesis-failed|language-unavailable|in
 
 // (declared before engineSilent below, which reads it at load)
 const DEAD_KEY = 'tm_engine_dead';
+const PROFILE_KEY = 'tm_user_profile'; // the saved profile (data/userProfile.js), for its voiceCoach
 export const DEAD_TTL_MS = 6 * 60 * 60 * 1000;
 let voicesReady = false;
 let voicesPromise = null;
@@ -73,7 +82,12 @@ let primeInFlight = null;
 let currentVersion = 0;   // bumps on every utterance and every cancel: stale handlers see it and stand down
 let cancelGen = 0;        // bumps only on cancelSpeech(): queued waiters abandon their line
 let resumeInterval = null;
-let selectedGender = 'female';
+let selectedGender = savedVoice() || 'female';
+// The recorded voice a session speaks in, held from its first line until
+// stopVoiceSession() or the next primeSpeech(): while it is held, a
+// setVoiceGender() from a screen (a stale profile prop, a resume path) cannot
+// switch the session to the other recorded voice.
+let heldVoice = null;
 let lastCancelAt = -Infinity;
 let noStartStreak = 0;
 let engineSilent = rememberedDead();
@@ -112,6 +126,16 @@ const health = {
   unheard: 0,         // lines the phone said only in part or not at all
 };
 const healthListeners = new Set();
+
+// What happened to each line, for scripts/voice-one-voice-probe.mjs. Only when
+// the page has put an array at window.__tmVoiceTrace (the app never does), so
+// it costs nothing on a phone.
+function trace(type, text, extra) {
+  try {
+    const t = typeof window !== 'undefined' ? window.__tmVoiceTrace : null;
+    if (Array.isArray(t)) t.push({ at: Date.now(), type, text: String(text || ''), voice: selectedGender, ...(extra || {}) });
+  } catch { /* no window */ }
+}
 
 const now = () => (typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now());
 
@@ -154,6 +178,7 @@ export function getSpeechHealth() {
 
 // A line the phone said in part or not at all, kept for the VOICE CHECK.
 function noteLost(text, reason) {
+  trace('lost', text, { reason: reason || 'engine' });
   health.unheard += 1;
   if (reason) noteVoiceMiss(text, reason);
   if (reason !== 'partial') signalUnsaid(text);
@@ -175,8 +200,10 @@ function signalUnsaid(text) {
       window.dispatchEvent(new CustomEvent('tm-coach-caption', { detail: { text: line } }));
     }
   } catch { /* no window */ }
+  trace('caption', line);
   if (t - lastUnsaidAt < UNSAID_BEEP_GAP_MS) return;
   lastUnsaidAt = t;
+  trace('beep', line);
   health.beeps = (health.beeps || 0) + 1;
   let vol = 1;
   try { vol = getEffectiveVoiceVolume(); } catch { vol = 1; }
@@ -262,8 +289,18 @@ function onMeteredNetwork() {
 // behind a slow network (the clips then take over from the first line that
 // plans after the manifest lands).
 const BANK_PRIME_WAIT_MS = 3000;
-// With the engine known to be dead a line waits this long for the manifest.
-const BANK_DEAD_WAIT_MS = 3000;
+
+// The clip keys a list of lines plays from, in order, without repeats.
+function keysOfLines(bank, lines, max) {
+  const keys = [];
+  const seen = new Set();
+  for (const line of lines || []) {
+    const lined = planLine(bank, normalizeSpeech(String(line || '')));
+    for (const p of (lined && lined.plan) || []) if (p.key && !seen.has(p.key)) { seen.add(p.key); keys.push(p.key); }
+    if (keys.length >= max) break;
+  }
+  return keys.slice(0, max);
+}
 
 // A setup screen names the lines it is about to ask for (the strikes of the
 // athlete's arsenal): their clips are decoded now, so the first call of round 1
@@ -271,19 +308,44 @@ const BANK_DEAD_WAIT_MS = 3000;
 // the decoded-clip cap. Never throws; resolves when done.
 export async function warmCoachLines(lines, maxClips = 48) {
   try {
+    syncVoice();
     const bank = readyBank() || await loadClips(true);
     if (!bank) return 0;
-    const keys = [];
-    const seen = new Set();
-    for (const line of lines || []) {
-      const lined = planLine(bank, normalizeSpeech(String(line || '')));
-      for (const p of (lined && lined.plan) || []) if (p.key && !seen.has(p.key)) { seen.add(p.key); keys.push(p.key); }
-      if (keys.length >= maxClips) break;
-    }
-    const first = keys.slice(0, maxClips);
+    const first = keysOfLines(bank, lines, maxClips);
     await prefetchBank(bank, { concurrency: PREFETCH_HOT_CONCURRENCY, first, onlyFirst: true });
     return first.length;
   } catch { return 0; }
+}
+
+// Everything a session can say, named at START by the player (a pool of cues,
+// every round's intro, the rest and finish lines): the first `decode` clips are
+// decoded, the rest only downloaded, so a line drawn from a pool later finds
+// its clips on the phone (the browser and the service worker keep them) and
+// plays on time instead of being dropped. Light on a phone: it starts after
+// the count-in's own clips (the hot keys), fetches two at a time, decodes
+// little, and one preload runs after the other. Never throws; resolves to the
+// number of clips it covered. Fire and forget: START never waits for it.
+export const PRELOAD_MAX_CLIPS = 400;
+const PRELOAD_CONCURRENCY = 2;
+let preloadChain = Promise.resolve();
+export function preloadCoachLines(lines, opts = {}) {
+  const decode = Math.max(0, Number.isFinite(opts.decode) ? opts.decode : 16);
+  const job = async () => {
+    try {
+      syncVoice();
+      const bank = readyBank() || await loadClips(true);
+      if (!bank) return 0;
+      const keys = keysOfLines(bank, lines, PRELOAD_MAX_CLIPS);
+      const hot = hotPromises.get(bank);
+      if (hot) await Promise.race([hot, delay(BANK_PRIME_WAIT_MS)]);
+      await prefetchBank(bank, { concurrency: PRELOAD_CONCURRENCY, first: keys.slice(0, decode), warm: keys.slice(decode), priority: 'low' });
+      notifyHealth();
+      return keys.length;
+    } catch { return 0; }
+  };
+  const p = preloadChain.then(job, job);
+  preloadChain = p.then(() => undefined, () => undefined);
+  return p;
 }
 
 // What is loaded, for the owner's voice chip (shared/VoiceStateChip.jsx).
@@ -390,13 +452,38 @@ export function ensureVoicesReady() {
   return voicesPromise;
 }
 
-export function setVoiceGender(gender) {
-  const next = (gender || 'female').toLowerCase();
+// The coach voice saved on this phone (Profile > Settings), read from storage
+// itself so that no screen's copy of the profile can be out of date. Null when
+// none is saved.
+function savedVoice() {
+  try {
+    const v = JSON.parse(localStorage.getItem(PROFILE_KEY) || 'null');
+    const g = v && typeof v.voiceCoach === 'string' ? v.voiceCoach.toLowerCase() : '';
+    return g === 'female' || g === 'male' ? g : null;
+  } catch { return null; }
+}
+
+function applyVoice(next) {
   const changed = next !== selectedGender;
   selectedGender = next;
   cachedVoice = null;
   cachedGenderKey = '';
   if (changed || bankStatus(selectedGender) === 'none') loadClips(true);
+}
+
+// The saved voice, unless a session holds one.
+function syncVoice() {
+  if (heldVoice) return;
+  const v = savedVoice();
+  if (v) applyVoice(v);
+}
+
+// Screens call this with the profile's voice. The saved voice wins over the
+// argument (the argument can be a stale copy), and while a session holds its
+// voice nothing changes: one session, one recorded voice.
+export function setVoiceGender(gender) {
+  if (heldVoice) return;
+  applyVoice(savedVoice() || String(gender || 'female').toLowerCase());
 }
 
 let cachedVoice = null;
@@ -571,6 +658,10 @@ function noteNoStart() {
 }
 
 export async function primeSpeech() {
+  // A session starts here: it takes the voice saved now (a change made in
+  // Settings while an earlier session held its voice applies from here on).
+  heldVoice = null;
+  syncVoice();
   // The recorded voice: load the manifest (waited for briefly, so the first
   // lines of the session can use it) and decode the clips in the background.
   await awaitCoachReady(BANK_PRIME_WAIT_MS);
@@ -663,6 +754,7 @@ export function cancelSpeech() {
 // queued, and hand the athlete's music back once it has ended.
 export function stopVoiceSession(opts = {}) {
   stopResumeKeepAlive();
+  heldVoice = null;
   if (opts && opts.graceful === true && currentSpeechPromise) {
     cancelGen++;
     const p = currentSpeechPromise;
@@ -809,6 +901,7 @@ function issueUtterance(synth, text, opts, speakVersion, resolve, attempt) {
   health.attempted += 1;
   health.lastSpeakAt = now();
   health.lastEngine = 'tts';
+  trace('engine', text, { attempt });
   try {
     synth.speak(utter);
   } catch (_err) {
@@ -824,16 +917,16 @@ function issueUtterance(synth, text, opts, speakVersion, resolve, attempt) {
 // the caller then says it through the speech engine. A line that "played" on
 // a context whose clock never ran (a call holding the audio) resolves true
 // with handle.started false; `out.handle` lets the caller see that.
-async function speakClips(bank, plan, text, opts, speakVersion, out = {}) {
+async function speakClips(bank, plan, text, opts, speakVersion, out = {}, waitMs = BUFFER_WAIT_DEAD_MS) {
   const rate = opts.rate || 1.0;
   let handle;
   try {
     handle = playPlan(plan, {
       bank,
       rate,
-      bufferWaitMs: engineSilent ? BUFFER_WAIT_DEAD_MS : undefined,
+      bufferWaitMs: waitMs,
       isCancelled: () => speakVersion !== currentVersion,
-      onStart: () => { if (speakVersion === currentVersion) noteStart(text, 'clips'); },
+      onStart: () => { if (speakVersion === currentVersion) { noteStart(text, 'clips'); trace('clips', text, { bank: bank && bank.voice, keys: plan.map((p) => p.key) }); } },
     });
   } catch { return false; }
   out.handle = handle;
@@ -856,75 +949,112 @@ async function speakClips(bank, plan, text, opts, speakVersion, out = {}) {
   }
 }
 
+// How long a line may wait for its clips (the manifest, a download, a decode)
+// before it is given up. A line timed to the second (a count, a call on the
+// beat, a pre-empting cue) is wrong when late, so it waits little; a cue, a
+// round intro or a rest line can arrive a little late and still be worth
+// hearing. opts.maxWaitMs sets it for one line.
+export const TIMED_WAIT_MS = 1200;
+export const FLEX_WAIT_MS = 5000;
+const TIMED_TEXT = /^(\d+|go!?|time!?)\.?$/;
+export function lineWaitMs(text, opts = {}) {
+  if (Number.isFinite(opts.maxWaitMs)) return Math.max(0, opts.maxWaitMs);
+  const priority = Number.isFinite(opts.priority) ? opts.priority : 1;
+  const timed = opts.preempt === true || priority >= 3 || (opts.dropIfBusy === true && priority >= 2) || TIMED_TEXT.test(String(text || '').trim());
+  return timed ? TIMED_WAIT_MS : FLEX_WAIT_MS;
+}
+
+// Can the recorded voice of the selected coach be used? Yes while its manifest
+// is loaded, or is loading (or not yet asked for) and has not failed. Only a
+// failed manifest (a first run with no connection) leaves the phone's engine.
+function bankUsable() {
+  return bankStatus(selectedGender) !== 'missing';
+}
+
+// One line. The rule (owner's, 2026-12-08): while the recorded voice can be
+// used, a coach line is NEVER handed to the phone's speech engine, which is a
+// different voice. A line whose clips are not ready waits for them (lineWaitMs)
+// and then plays; if they still are not there it is dropped and kept as a miss
+// for the VOICE CHECK (with the beep and the words on screen). A line with a
+// phrase the bank lacks plays the phrases it has. The engine speaks only when
+// the recorded voice cannot be used at all, and for a line that asks for it
+// (opts.engine: READ ALOUD of long guide text): then it says what the clips
+// cannot.
 function speakUtterance(rawText, opts) {
   const synth = getSynth();
   const text = normalizeSpeech(rawText);
   if (!text) return Promise.resolve();
-  let bank = readyBank();
-  // The engine is known to be dead and the bank has not arrived: the clips are
-  // all there is, so the line waits for the manifest (a few seconds at most).
-  const waitForBank = !bank && engineSilent;
-  let plan = null, part = null;
-  const choose = () => {
-    const lined = bank ? planLine(bank, text) : null;
-    plan = lined && !lined.missing.length ? lined.plan : null;
-    // A phrase has no clip. The engine says the whole line while it works; when
-    // it cannot (none at all, or silent mode) the phrases that have clips play,
-    // so the athlete hears most of the line instead of none of it.
-    part = !plan && (!synth || engineSilent) && lined && lined.plan.length ? lined.plan : null;
-  };
-  if (!waitForBank) {
-    choose();
-    if (!plan && !part && !synth) { noteLost(text, bank ? 'no-clip' : 'late'); return Promise.resolve(); }
-    if (!plan && !part) noteVoiceMiss(text, bank ? 'no-clip' : 'late');
-  }
-
+  const engineOk = opts.engine === true && !!synth;
+  const waitMs = lineWaitMs(text, opts);
   const speakVersion = ++currentVersion;
+  const t0 = now();
 
   return new Promise((resolve) => {
     (async () => {
-      if (waitForBank) {
-        await Promise.race([loadClips(false), delay(BANK_DEAD_WAIT_MS)]);
+      let bank = readyBank();
+      // The bank is still loading: wait for it (part of this line's wait).
+      if (!bank && bankUsable()) {
+        await Promise.race([loadClips(false), delay(waitMs)]);
         if (speakVersion !== currentVersion) { resolve(); return; }
         bank = readyBank();
-        choose();
-        if (!plan && !part && !synth) { noteLost(text, bank ? 'no-clip' : 'late'); resolve(); return; }
-        if (!plan && !part) noteVoiceMiss(text, bank ? 'no-clip' : 'late');
       }
-      // Recorded clips first: they need no speech engine and no cancel gap.
-      if (plan || part) {
-        const out = {};
-        const played = await speakClips(bank, plan || part, text, opts, speakVersion, out);
-        const current = speakVersion === currentVersion;
-        if (played) {
-          if (current && out.handle && !out.handle.started) noteLost(text, 'late');
-          else if (part && current) noteLost(text, 'partial');
-          resolve(); return;
-        }
-        if (!current) { resolve(); return; }
-        // The clips could not play in time: the engine gets the line.
+      if (!bank) {
+        if (bankUsable()) { noteLost(text, 'late'); resolve(); return; }
+        // No recorded voice on this phone at all: the engine keeps the coach
+        // talking (never silent), and the miss list says the phone's voice
+        // was used.
         if (!synth) { noteLost(text, 'late'); resolve(); return; }
-        noteVoiceMiss(text, 'late');
+        noteVoiceMiss(text, 'phone');
+        return engine();
       }
+      const lined = planLine(bank, text);
+      const full = lined && !lined.missing.length ? lined.plan : null;
+      // A line that may use the engine says there what the clips cannot; with
+      // the engine silent, the clips it has play instead (it may wake up on
+      // a line with none).
+      if (!full && engineOk && (!engineSilent || !(lined && lined.plan.length))) return engine();
+      const plan = full || (lined && lined.plan.length ? lined.plan : null);
+      if (!plan) { noteLost(text, 'no-clip'); resolve(); return; }
+      const out = {};
+      const left = Math.max(TIMED_WAIT_MS, waitMs - (now() - t0));
+      const played = await speakClips(bank, plan, text, opts, speakVersion, out, left);
+      const current = speakVersion === currentVersion;
+      if (played) {
+        if (current && out.handle && !out.handle.started) noteLost(text, 'late');
+        else if (!full && current) noteLost(text, 'partial');
+        resolve(); return;
+      }
+      if (!current) { resolve(); return; }
+      // The clips did not come in time. A line that may use the engine says
+      // it there; any other is dropped, never said in the phone's voice.
+      if (engineOk && full) { noteVoiceMiss(text, 'late'); return engine(); }
+      noteLost(text, 'late');
+      resolve();
+    })();
+
+    async function engine() {
       // Never speak inside the window after a cancel() (platform fact: Android
       // drops it). Nothing waits when there was no recent cancel.
       await awaitCancelGap();
       if (speakVersion !== currentVersion) { resolve(); return; }
       try { synth.resume(); } catch { /* ignore */ }
       issueUtterance(synth, text, opts, speakVersion, resolve, 0);
-    })();
+    }
   });
 }
 
 export async function speakAsync(rawText, opts = {}) {
   const synth = getSynth();
-  if (!synth && !readyBank()) {
-    // Nothing can say it: no engine, and the recorded voice has not loaded.
+  // The session's first line holds the voice it is said in (see heldVoice).
+  if (!heldVoice) { syncVoice(); heldVoice = selectedGender; }
+  if (!synth && !bankUsable()) {
+    // Nothing can say it: no engine, and the recorded voice failed to load.
     const text = normalizeSpeech(rawText);
     if (text) noteLost(text, 'late');
     return;
   }
 
+  trace('ask', normalizeSpeech(rawText), { priority: opts.priority, preempt: !!opts.preempt, dropIfBusy: !!opts.dropIfBusy });
   const gen = cancelGen;
   await ensureVoicesReady();
   if (cancelGen !== gen) return;
@@ -942,6 +1072,7 @@ export async function speakAsync(rawText, opts = {}) {
       stopActiveClips();
       if (synth) hardCancel(synth);
     } else if (dropIfBusy) {
+      trace('busy', normalizeSpeech(rawText));
       return;
     } else {
       // queue behind the current speaker; a cancel while we wait abandons us
@@ -976,7 +1107,7 @@ export async function speakOrDelay(text, minMs, opts = {}) {
   const voiceEnabled = opts.voice !== false;
   const synth = getSynth();
 
-  if (!voiceEnabled || (!synth && !readyBank())) {
+  if (!voiceEnabled || (!synth && !bankUsable())) {
     await delay(minMs);
     return;
   }
@@ -999,8 +1130,9 @@ export async function speakTest(text = 'Voice check. Three, two, one. Go!', opts
   // The recorded voice, when the test line can be assembled from its clips.
   // The bank is awaited (cached once loaded; null on failure) so a first
   // TEST THE VOICE after a cold open does not go to the engine by accident.
+  // The voice saved in Settings, even if a session left its own voice held.
   let bank = null;
-  try { bank = await loadVoiceBank(selectedGender); } catch { bank = null; }
+  try { bank = await loadVoiceBank(savedVoice() || selectedGender); } catch { bank = null; }
   const plan = bank ? planClips(bank, text) : null;
   // What the recorded voice did with the test line, for a truthful report:
   // whether the bank holds it, and why the clips did not play if they did not.

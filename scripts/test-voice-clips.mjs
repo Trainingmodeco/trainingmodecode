@@ -404,8 +404,16 @@ await test('speakAsync: a line the bank holds plays from clips, a long line goes
   assert.equal(h.lastEngine, 'clips');
   assert.equal(h.clipsSpoken, 1);
   assert.equal(h.lastText, 'jab cross body hook');
+  // One voice per session: a line the bank cannot say is NOT handed to the
+  // phone's engine while the recorded voice works; it is kept as a miss.
   const spoken = h.spoken;
   await vc.speakAsync('Keep your hands up and breathe through the round');
+  h = vc.getSpeechHealth();
+  assert.ok(!synth.log.speaks.some((s) => s.text === 'keep your hands up and breathe through the round'), 'the engine never saw it');
+  assert.equal(h.spoken, spoken, 'nothing said it');
+  assert.equal(h.misses.list[0].reason, 'no-clip');
+  // READ ALOUD asks for the engine (opts.engine): that line is the engine's.
+  await vc.speakAsync('Keep your hands up and breathe through the round', { engine: true });
   h = vc.getSpeechHealth();
   assert.equal(h.lastEngine, 'tts');
   assert.ok(synth.log.started.includes('keep your hands up and breathe through the round'));
@@ -426,16 +434,80 @@ await test('speakAsync: with no bank on this build every line goes to the engine
   assert.equal(vc.getSpeechHealth().lastEngine, 'tts');
 });
 
-await test('speakAsync: a clip that will not load sends that line to the engine', async () => {
+await test('speakAsync: a clip that will not load drops that line (a miss), never the engine; READ ALOUD may use the engine', async () => {
   const { synth, vc } = await loadCoach({ fetchFn: makeFetch(['female'], new Set(['cross'])) });
   await vc.primeSpeech();
   await clips.loadVoiceBank('female');
+  vc.clearVoiceMisses();
   const attempted = vc.getSpeechHealth().attempted; // the primer
+  const unheard = vc.getSpeechHealth().unheard;
   await vc.speakAsync('Jab Cross');
-  assert.ok(synth.log.started.includes('jab cross'));
-  assert.equal(vc.getSpeechHealth().lastEngine, 'tts');
+  assert.ok(!synth.log.speaks.some((s) => s.text === 'jab cross'), 'the engine never saw it');
   assert.equal(vc.getSpeechHealth().errors, 1);
-  assert.equal(vc.getSpeechHealth().attempted, attempted + 1, 'counted once');
+  assert.equal(vc.getSpeechHealth().attempted, attempted, 'not counted as asked of anything');
+  assert.equal(vc.getSpeechHealth().unheard, unheard + 1, 'lost');
+  assert.deepEqual(vc.getSpeechHealth().misses.list.map((m) => [m.line, m.reason]), [['jab cross', 'late']]);
+  await vc.speakAsync('Jab Cross', { engine: true });
+  assert.ok(synth.log.started.includes('jab cross'), 'a line that may use the engine is said there');
+  assert.equal(vc.getSpeechHealth().lastEngine, 'tts');
+  vc.clearVoiceMisses();
+});
+
+await test('speakAsync: a bank still loading is waited for, then the line plays from clips (no engine)', async () => {
+  let release;
+  const gate = new Promise((r) => { release = r; });
+  const base = makeFetch();
+  const slowManifest = async (url) => { if (String(url).endsWith('manifest.json')) await gate; return base(url); };
+  const { synth, vc } = await loadCoach({ fetchFn: slowManifest });
+  vc.setVoiceGender('female');
+  assert.equal(clips.bankStatus('female'), 'loading');
+  const n = ctxLog().started.length;
+  const p = vc.speakAsync('Jab Cross');
+  await sleep(300);
+  release();
+  await p;
+  assert.deepEqual(sinceStarted(n).map((x) => x.key), ['jab', 'cross']);
+  assert.equal(synth.log.speaks.filter((s) => s.text.trim()).length, 0, 'the engine was not asked');
+});
+
+await test('speakAsync: a slow clip is waited for, then plays; no beep for a line that is only late', async () => {
+  const base = makeFetch();
+  const slow = async (url) => { if (/cross/.test(String(url))) await sleep(1000); return base(url); };
+  const { synth, vc } = await loadCoach({ fetchFn: slow });
+  await vc.primeSpeech();
+  await clips.loadVoiceBank('female');
+  vc.clearVoiceMisses();
+  const beeps = vc.getSpeechHealth().beeps || 0;
+  const n = ctxLog().started.length;
+  await vc.speakAsync('Jab Cross');
+  assert.deepEqual(sinceStarted(n).map((x) => x.key), ['jab', 'cross'], 'played after the wait');
+  assert.ok(!synth.log.speaks.some((s) => s.text === 'jab cross'));
+  assert.equal(vc.getSpeechHealth().beeps || 0, beeps, 'no beep');
+  assert.equal(vc.getSpeechHealth().misses.list.length, 0, 'not a miss');
+  // A count is timed to the second: it waits only TIMED_WAIT_MS, then is dropped (not said late, not the engine).
+  assert.equal(vc.lineWaitMs('3'), vc.TIMED_WAIT_MS);
+  assert.equal(vc.lineWaitMs('Keep your hands up.', { priority: 1, dropIfBusy: true }), vc.FLEX_WAIT_MS);
+  assert.equal(vc.lineWaitMs('Jab Cross', { priority: 2, dropIfBusy: true }), vc.TIMED_WAIT_MS);
+});
+
+await test('one recorded voice: the saved voice wins over a stale argument, and a session keeps its voice', async () => {
+  globalThis.localStorage.setItem('tm_user_profile', JSON.stringify({ voiceCoach: 'MALE' }));
+  try {
+    const { vc } = await loadCoach();
+    assert.equal(vc.getCoachDebug().voice, 'male', 'the module starts on the saved voice');
+    vc.setVoiceGender('FEMALE');   // a stale profile prop
+    assert.equal(vc.getCoachDebug().voice, 'male', 'the saved voice wins');
+    await vc.primeSpeech();
+    vc.speakAsync('Jab Cross');      // the session's first line holds the voice
+    globalThis.localStorage.setItem('tm_user_profile', JSON.stringify({ voiceCoach: 'FEMALE' }));
+    vc.setVoiceGender('FEMALE');
+    assert.equal(vc.getCoachDebug().voice, 'male', 'held for the rest of the session');
+    vc.stopVoiceSession();
+    vc.setVoiceGender('FEMALE');
+    assert.equal(vc.getCoachDebug().voice, 'female', 'the next session takes the new voice');
+  } finally {
+    globalThis.localStorage.removeItem('tm_user_profile');
+  }
 });
 
 await test('no speechSynthesis at all: the coach still speaks from clips', async () => {
@@ -489,8 +561,8 @@ await test('a clip line that plays resets the no-start streak; silent mode is th
   const realSpeak = synth.speak.bind(synth);
   let swallow = 2;
   synth.speak = (u) => { if (swallow > 0) { swallow--; synth.log.speaks.push({ text: u.text }); return; } realSpeak(u); };
-  await vc.speakAsync('keep your hands up and breathe');
-  await vc.speakAsync('circle out and reset');
+  await vc.speakAsync('keep your hands up and breathe', { engine: true });
+  await vc.speakAsync('circle out and reset', { engine: true });
   assert.equal(vc.getSpeechHealth().silent, true);
   const dropped = vc.getSpeechHealth().dropped;
   await vc.speakAsync('Jab Cross');
@@ -499,7 +571,7 @@ await test('a clip line that plays resets the no-start streak; silent mode is th
   assert.equal(h.silent, true, 'clips say nothing about the engine');
   await vc.speakAsync('three');
   // The engine is back: its own start clears silent mode.
-  await vc.speakAsync('keep your hands up and breathe');
+  await vc.speakAsync('keep your hands up and breathe', { engine: true });
   assert.equal(vc.getSpeechHealth().silent, false);
 });
 
@@ -601,38 +673,39 @@ await test('no speech engine: the phrases that have clips play, the line is kept
   assert.equal(globalThis.localStorage.getItem('tm_voice_misses'), null);
 });
 
-await test('silent engine: a line with a missing phrase plays its clips and is not sent to the engine', async () => {
+await test('silent engine: a line with a missing phrase plays its clips and is not sent to the engine, even when it may use it', async () => {
   const { synth, vc } = await loadCoach();
   await vc.primeSpeech();
   await clips.loadVoiceBank('female');
   const realSpeak = synth.speak.bind(synth);
   let swallow = 2;
   synth.speak = (u) => { if (swallow > 0) { swallow--; synth.log.speaks.push({ text: u.text }); return; } realSpeak(u); };
-  await vc.speakAsync('keep your hands up and breathe');
-  await vc.speakAsync('circle out and reset');
+  await vc.speakAsync('keep your hands up and breathe', { engine: true });
+  await vc.speakAsync('circle out and reset', { engine: true });
   assert.equal(vc.getSpeechHealth().silent, true);
   vc.clearVoiceMisses();
   const speaks = synth.log.speaks.length;
   const n = ctxLog().started.length;
-  await vc.speakAsync('Jab Cross. Keep your hands up.');
+  await vc.speakAsync('Jab Cross. Keep your hands up.', { engine: true });
   assert.deepEqual(sinceStarted(n).map((x) => x.key), ['jab', 'cross']);
   assert.equal(synth.log.speaks.length, speaks, 'the engine was not given the line');
   assert.equal(vc.getSpeechHealth().misses.list[0].reason, 'partial');
 });
 
-await test('miss log: a working engine says the whole line (no-clip); a failed clip is late; distinct and capped', async () => {
+await test('miss log: a working engine is not used: a missing phrase is said in part, a failed clip is late; distinct and capped', async () => {
   const { synth, vc } = await loadCoach({ fetchFn: makeFetch(['female'], new Set(['cross'])) });
   await vc.primeSpeech();
   await clips.loadVoiceBank('female');
   vc.clearVoiceMisses();
   const unheard = vc.getSpeechHealth().unheard;
+  const n = ctxLog().started.length;
   await vc.speakAsync('Jab. Keep your hands up.');
-  assert.ok(synth.log.started.includes('jab. keep your hands up.'), 'the engine got the whole line');
+  assert.deepEqual(sinceStarted(n).map((x) => x.key), ['jab'], 'the phrase with a clip played');
   await vc.speakAsync('Jab Cross');
-  assert.ok(synth.log.started.includes('jab cross'));
+  assert.ok(!synth.log.speaks.some((s) => /jab/.test(s.text)), 'the engine got neither line');
   let h = vc.getSpeechHealth();
-  assert.deepEqual(h.misses.list.map((m) => [m.line, m.reason]), [['jab cross', 'late'], ['jab. keep your hands up.', 'no-clip']]);
-  assert.equal(h.unheard, unheard, 'the engine said both: nothing was lost');
+  assert.deepEqual(h.misses.list.map((m) => [m.line, m.reason]), [['jab cross', 'late'], ['jab. keep your hands up.', 'partial']]);
+  assert.equal(h.unheard, unheard + 2, 'both were lost in part or whole');
   await vc.speakAsync('Jab. Keep your hands up.');
   h = vc.getSpeechHealth();
   assert.equal(h.misses.count, 3, 'every line is counted');
@@ -644,7 +717,7 @@ await test('miss log: a working engine says the whole line (no-clip); a failed c
   assert.equal(missesNow()[0].line, 'line 39');
   assert.ok(missesNow().every((x) => typeof x.at === 'number' && x.at > 0));
   m.noteVoiceMiss('anything', 'made-up reason');
-  assert.equal(missesNow()[0].line, 'line 39', 'only the four reasons are kept');
+  assert.equal(missesNow()[0].line, 'line 39', 'only the known reasons are kept');
   vc.clearVoiceMisses();
 });
 
@@ -694,9 +767,9 @@ await test('mixer warning: lines lost after clips have played still count as unh
   assert.ok(vc.getSpeechHealth().clipsSpoken > 0);
   const unheard = vc.getSpeechHealth().unheard;
   synth.speak = (u) => { synth.log.speaks.push({ text: u.text }); };   // the engine goes quiet
-  await vc.speakAsync('keep your hands up and breathe');
-  await vc.speakAsync('circle out and reset');
-  await vc.speakAsync('stay light on your feet');
+  await vc.speakAsync('keep your hands up and breathe', { engine: true });
+  await vc.speakAsync('circle out and reset', { engine: true });
+  await vc.speakAsync('stay light on your feet', { engine: true });
   assert.equal(vc.getSpeechHealth().unheard, unheard + 3, 'each engine line that never started is lost');
   vc.clearVoiceMisses();
 });

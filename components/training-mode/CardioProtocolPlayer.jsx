@@ -9,7 +9,7 @@ import PocketMode, { PocketModeChip } from './shared/PocketMode';
 import useCadence from './hooks/useCadence';
 import FloatOnLeave from './shared/FloatOnLeave';
 import { ARCADE } from './ArcadeUI';
-import { speakAsync, primeSpeech, stopVoiceSession, delay } from './voiceCoach';
+import { speakAsync, primeSpeech, stopVoiceSession, delay, preloadCoachLines } from './voiceCoach';
 import { playBell, playBeep, unlockAudio } from './data/audioEngine';
 import { buildIntervalIntro, buildSteadyIntro, steadyBrief, protocolSegmentLine, createGpsTracker, GPS_MAX_ACCURACY_M, GPS_WEAK_SIGNAL_MS } from './data/runCoach';
 import { CARDIO_SAFETY_COPY } from './data/cardioProtocolData';
@@ -273,6 +273,16 @@ export default function CardioProtocolPlayer({
   const lastBeepSecRef = useRef(-1);
 
   const say = (text, opts) => { if (voice && text) speakAsync(text, opts).catch(() => {}); };
+
+  // Every segment's call, fetched at START (preloadCoachLines), so each plays
+  // on time from the recorded voice instead of being dropped.
+  useEffect(() => {
+    if (!voice) return;
+    const lines = ['Go!', 'Paused.', 'Resume. Go!', 'Complete. Great work.'];
+    for (const sg of segments) { try { lines.push(protocolSegmentLine(sg, moveNames)); } catch { /* not said */ } }
+    preloadCoachLines(lines.filter(Boolean));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Real GPS tracking (outdoor runs). Accumulates distance between fixes and keeps
   // a route trail; falls back to the simulation when GPS is unavailable/denied.

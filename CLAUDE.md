@@ -71,6 +71,17 @@ rate and with the other voice. A clip cut 20 ms before the first loud
 frame, or gained without the limiter, sounds clipped at the start and quiet
 next to the rest of the bank: that was the first cut of those 66.
 
+One voice per session (owner's report, 2026-12-08): while the recorded bank can
+load, `voiceCoach.js` never hands a coach line to the phone's speech engine. A
+late line waits for its clips (`lineWaitMs`) and is dropped as a miss if they
+never come; a missing phrase is skipped. The engine speaks only with no bank at
+all, for READ ALOUD (`opts.engine`) and for the VOICE CHECK test. A session's
+voice is the one saved when it starts, read from storage and held until it ends.
+A new player that draws lines from a pool calls `preloadCoachLines` at START.
+Check it with `npm run -s build:web` then `node scripts/voice-one-voice-probe.mjs`
+(`--delays 0,1500,4000` holds back each clip as on slow data): it must report 0
+lines said by the phone engine and 0 clips of the other voice.
+
 ## Natural-sounding lines (owner's rule, 2026-11-13)
 
 A phrase recorded on its own comes out slow, with a full stop on it; stitched

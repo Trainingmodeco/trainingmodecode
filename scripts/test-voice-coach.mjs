@@ -213,6 +213,17 @@ await test('warmCoachLines and getCoachDebug are safe with no recorded bank', as
   assert.ok(d.voice && typeof d.hotReady === 'boolean' && typeof d.engineDead === 'boolean');
 });
 
+// One voice per session: with no recorded bank at all (it failed to load),
+// the engine keeps the coach talking, and the line is kept as said by the phone.
+await test('no recorded bank: the engine speaks, and the miss list says the phone said it', async () => {
+  const { synth, vc } = await load('real');
+  await vc.primeSpeech();
+  await vc.speakAsync('keep your hands up');
+  assert.ok(synth.log.started.includes('keep your hands up'), 'the engine said it');
+  const m = vc.getSpeechHealth().misses.list[0];
+  assert.deepEqual([m.line, m.reason], ['keep your hands up', 'phone']);
+});
+
 // 6. A voice that fails before a word is said is retried with the device voice.
 await test('real: synthesis-failed on the chosen voice retries with voice = null', async () => {
   const { synth, vc } = await load('real');

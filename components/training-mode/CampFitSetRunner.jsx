@@ -8,7 +8,7 @@ import useAutoPauseOnHidden from './hooks/useAutoPauseOnHidden';
 import useMiniPlayer from './hooks/useMiniPlayer';
 import FloatOnLeave from './shared/FloatOnLeave';
 import { playBell, playBeep, unlockAudio } from './data/audioEngine';
-import { speakOrDelay, speakAsync, cancelSpeech, primeSpeech, stopVoiceSession, delay } from './voiceCoach';
+import { speakOrDelay, speakAsync, cancelSpeech, primeSpeech, stopVoiceSession, delay, preloadCoachLines } from './voiceCoach';
 import { packOpts } from './data/voicePacks';
 import {
   countPolicy, adaptiveRest, initWeightedSetup, canGenerate, generateSession,
@@ -63,6 +63,23 @@ export default function CampFitSetRunner({ cfg, onEnd, initialPaused, onStateCha
   // The resolved plan is carried in the stash: for a weighted block it is
   // generated from the review, so it cannot be rebuilt from cfg alone.
   const [session, setSession] = useState(initialResumeData?.session ?? (isWeighted ? null : basePrescription));
+
+  // Every movement's lines, fetched once the plan is known (preloadCoachLines),
+  // so each plays on time from the recorded voice instead of being dropped.
+  useEffect(() => {
+    if (!cfg.voiceOn || !session) return;
+    const lines = ['3', '2', '1', 'Halfway.'];
+    for (let n = 1; n <= 30; n++) lines.push(String(n));
+    session.forEach((ex, i) => {
+      if (!ex) return;
+      const nxt = session[i + 1];
+      lines.push(`${ex.name}. Set 1. ${ex.reps} reps.`, `${ex.name}. Set 1. ${ex.reps} reps. Go.`, `${ex.name}. Hold ${ex.duration_sec} seconds.`, `${ex.name}. Set 1. Hold ${ex.duration_sec} seconds. Go.`);
+      lines.push(`Rest. 60 seconds.${nxt?.name ? ` Next: ${nxt.name}.` : ''}`);
+    });
+    for (const f of finishers) lines.push(`Finisher. ${f.movement}. ${f.work_sec} seconds. Go!`, `${f.movement}. ${f.work_sec} seconds. Go!`);
+    preloadCoachLines(lines);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [session]);
 
   // ── Counted run state ──────────────────────────────────────────────────────
   const total = useMemo(() => (session ? session.length : 0), [session]);

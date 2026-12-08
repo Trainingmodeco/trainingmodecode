@@ -4,7 +4,7 @@ import PhoneFrame from './PhoneFrame';
 import { ChevronLeft, RotateCcw, Square, SkipForward, CircleCheck as CheckCircle } from 'lucide-react';
 import { generateComboCoachSession, generateComboCoachRoundPlans } from './data/sessionGenerator';
 import { moveLabCallStrings } from './data/customCombos';
-import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, setVoiceGender, delay } from './voiceCoach';
+import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, setVoiceGender, delay, preloadCoachLines, TIMED_WAIT_MS } from './voiceCoach';
 import useWakeLock from './hooks/useWakeLock';
 import useLater from './hooks/useLater';
 import { readCarry, carrySeconds } from './data/fightResume';
@@ -28,13 +28,13 @@ import { C } from './Styles';
 import { getCoachCopy } from './data/coachCopy';
 import { RushOverlay, RushPersistentEffects, RushTimerAura, RushGlowBurst } from './RushEffects';
 import { isRushAt } from './shared/rushSchedule';
-import { scheduleEncouragements, pickEncouragement } from './data/coachEncouragement';
+import { scheduleEncouragements, pickEncouragement, encouragementLines } from './data/coachEncouragement';
 import CoachCaption from './CoachCaption';
 import TrainingCTA from './shared/TrainingCTA';
 import { disciplineSlug, countStrikes } from './data/arsenal';
 import { formatCall, callStyleOf } from './data/strikeNumbering';
 import { loadProfile } from './data/userProfile';
-import { comboCoachMultiRound, switchEveryCombos, nextSwitchCall, MULTI_ANNOUNCE } from './data/multiOpponent';
+import { comboCoachMultiRound, switchEveryCombos, nextSwitchCall, MULTI_ANNOUNCE, SWITCH_CALLS } from './data/multiOpponent';
 
 // 1.3 — defense calls mixed between combos (shown in violet). Check is a
 // kick-sport defense; Sprawl is MMA's takedown answer.
@@ -642,6 +642,26 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [remaining]);
 
+  // Everything this session can say, fetched at START (preloadCoachLines): the
+  // calls of every round's plan first, then the pools a line is drawn from
+  // later (cues, surge calls, defence and switch calls), so each plays on
+  // time from the recorded voice instead of being dropped.
+  useEffect(() => {
+    if (cfg.voiceOn === false) return;
+    const speedSpoken = /^\d/.test(String(speedLabel)) ? `${parseFloat(speedLabel)} second cadence` : `${speedLabel} speed`;
+    const lines = ['3', '2', '1', 'Go!', 'Rest.', 'Rest. Up next: multiple opponents.', 'Clean round. Plus five.', RUSH_ACTIVATION, RUSH_COMPLETE, getCoachCopy('fightComplete')];
+    for (let n = 10; n >= 1; n--) lines.push(String(n));
+    for (let i = 0; i < totalRounds; i++) lines.push(i === multiRound ? `Round ${i + 1}. ${MULTI_ANNOUNCE}` : `Round ${i + 1}. ${discipline}. ${speedSpoken}.`);
+    const first = new Set();
+    for (const plan of roundPlans) for (const c of (plan || []).slice(0, 12)) first.add(c);
+    for (const c of [...first, ...moveLabCalls, ...pool]) lines.push(formatCall(c, callStyle).speech);
+    lines.push(...defensePool, ...SWITCH_CALLS.map((c) => c.speech));
+    if (cfg.encouragement !== 'off') lines.push(...encouragementLines(discipline));
+    if (cfg.rushMode) { const caller = createRushCaller({ mix: cfg.rushMix, discipline, strikePool: pool }); for (let i = 0; i < 30; i++) lines.push(caller.nextLine()); }
+    preloadCoachLines(lines);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   // Combo prompt loop
   useEffect(() => {
     if (phase !== 'round' || paused || countdown !== null || done) {
@@ -666,7 +686,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
           if (cfg.voiceOn !== false && remainingRef.current > 3) {
             isSpeakingCombo.current = true;
             const t0 = Date.now();
-            await speakAsync(sw.speech, { rate: Math.min(voiceRate + 0.1, 1.3), priority: 2 });
+            await speakAsync(sw.speech, { rate: Math.min(voiceRate + 0.1, 1.3), priority: 2, maxWaitMs: TIMED_WAIT_MS });
             swMs = Date.now() - t0;
             isSpeakingCombo.current = false;
           }
@@ -692,7 +712,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
           if (cfg.voiceOn !== false && remainingRef.current > 3 && !rushRef.current) {
             isSpeakingCombo.current = true;
             const t0 = Date.now();
-            await speakAsync(call, { rate: Math.min(voiceRate + 0.15, 1.3), priority: 2 });
+            await speakAsync(call, { rate: Math.min(voiceRate + 0.15, 1.3), priority: 2, maxWaitMs: TIMED_WAIT_MS });
             defSpokenMs = Date.now() - t0;
             isSpeakingCombo.current = false;
           }
@@ -728,7 +748,8 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
         if (cfg.voiceOn !== false && remainingRef.current > 3 && !rushRef.current) {
           isSpeakingCombo.current = true;
           const t0 = Date.now();
-          await speakAsync(styled.speech, { rate: voiceRate, priority: 2 });
+          // On the beat: a call whose clips are late is dropped, not said late.
+          await speakAsync(styled.speech, { rate: voiceRate, priority: 2, maxWaitMs: TIMED_WAIT_MS });
           spokenMs = Date.now() - t0;
           isSpeakingCombo.current = false;
         }
