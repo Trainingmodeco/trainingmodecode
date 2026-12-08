@@ -83,3 +83,10 @@ Slow Bodyweight Rows) need no filming: the owner (2026-11-28) said they can be r
 - **Google Play developer account**: pay the one-time fee ($25; the owner said "$29", Google's fee is $25) and start identity verification this week. It can take days and gates the Android release; a new personal account also needs a closed test with testers for about two weeks (verify the current number).
 - **Film the last 40 stretches this week**: the owner is on military drill, off Thursday, free to film after work (about 0730 to 1600 duty); the Navy boxing gym in Ventura is mostly empty and is where most of it will be shot (martial-arts moves at the same spot as the combat-sports videos, fitness moves in another area of that gym).
 - Phone reminders are scheduled: 2026-12-08 18:30 (fee), 2026-12-10 18:00 (filming), 2026-12-12 10:30 (weekend check). When the owner talks about loops, exercises, recording or the store, say in one line that these two are still waiting.
+
+## Lighter coach clips (owner, 2026-12-08): LATER, only after the voice is verified everywhere
+Do NOT touch the clip format until every line is confirmed working and every recording present on Android Chrome, the
+installed web app and iPhone Safari (VOICE CHECK + the voice chip on the owner's phone). Then re-open the comparison
+(12 clips, five formats): Opus 24k (about 83 MB of 218) with MP3 as the fallback where Opus does not play, or AAC 32k (plays
+everywhere, about 145 MB). Opus 16k only if it plays on both Android and Apple. Remind the owner when the voice is
+verified or when clips come up. Coach's corner voice pack: after release.

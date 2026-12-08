@@ -1,4 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import VoiceStateChip from './shared/VoiceStateChip';
+import { getEffectiveArsenal } from './data/arsenal';
 import PhoneFrame from './PhoneFrame';
 import ScreenGuide from './shared/ScreenGuide';
 import CodeEntryModal from './shared/CodeEntryModal';
@@ -6,7 +8,7 @@ import { SCREEN_GUIDES } from './shared/screenGuides';
 import { getMyBestGhost, importGhostCode, exportGhostCode } from './data/ghostBattles';
 import { canRunRounds, GATES } from './data/entitlements';
 import ProGateOverlay from './shared/ProGateOverlay';
-import { primeSpeech, setVoiceGender } from './voiceCoach';
+import { primeSpeech, setVoiceGender, warmCoachLines } from './voiceCoach';
 import TrainingCTA from './shared/TrainingCTA';
 import { StepperRow, TotalRow } from './shared/Stepper';
 import RushModeRow from './shared/RushMode';
@@ -45,6 +47,8 @@ export default function FightFocusSetup({ discipline, onBack, onStart, onPaywall
   const [ghostCodeOpen, setGhostCodeOpen] = useState(false); // in-app code entry (RN Web has no prompt)
   const [ghostToast, setGhostToast] = useState('');
   const myBest = getMyBestGhost('fight_focus', discipline);
+  // Decode the strike names now so the first focus call of round 1 does not wait (warmCoachLines).
+  useEffect(() => { warmCoachLines(getEffectiveArsenal(discipline)); }, [discipline]);
   const [proGateOpen, setProGateOpen] = useState(false);
   const [cfg, setCfg] = useState(() => {
     const rc = challenge?.ghost?.source?.roundsConfig;
@@ -143,6 +147,7 @@ export default function FightFocusSetup({ discipline, onBack, onStart, onPaywall
           {ghostToast && <div style={{ marginTop: 7, font: "600 9px 'Rajdhani',sans-serif", color: '#c9a6ff', textAlign: 'center' }}>{ghostToast}</div>}
         </div>}
 
+        <VoiceStateChip/>
         {/* Start — inline, right under Rush Mode so it's never hidden */}
         <div data-guide="ff-start">
         <TrainingCTA

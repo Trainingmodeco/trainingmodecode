@@ -348,6 +348,24 @@ await test('HOT_KEYS: the count-in comes first; a clip the service worker alread
   clips.forgetVoiceBank('male');
 });
 
+await test('warmCoachLines decodes the clips a screen names, and only those', async () => {
+  const { vc } = await loadCoach();
+  clips.forgetVoiceBank('female');
+  globalThis.fetch = makeFetch(['female', 'male']);
+  vc.setVoiceGender('female');
+  const bank = await clips.loadVoiceBank('female');
+  const lines = PHRASES.filter((p) => !clips.HOT_KEYS.includes(p)).slice(0, 3);
+  const n = await vc.warmCoachLines(lines);
+  assert.ok(n >= 1 && n <= 48, `warmed ${n}`);
+  for (const l of lines) assert.ok(bank.buffers.has(l) || !bank.clips[l], `${l} decoded`);
+  const d = vc.getCoachDebug();
+  assert.equal(d.status, 'ready');
+  assert.equal(d.count, bank.count);
+  assert.ok(d.decoded >= 1);
+  globalThis.fetch = makeFetch();
+  clips.forgetVoiceBank('female');
+});
+
 await test('getBuffer: the hot keys and only the most recent clips stay unpacked', async () => {
   // A bank far bigger than the cap: the whole bank unpacked is over a
   // gigabyte on a phone, so what stays decoded must be bounded.

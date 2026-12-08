@@ -1,4 +1,4 @@
-import { getEffectiveVoiceVolume, duckAppAudio, releaseExternalAudio, playBeep } from './data/audioEngine';
+import { getEffectiveVoiceVolume, duckAppAudio, releaseExternalAudio, playBeep, setCoachSpeaking } from './data/audioEngine';
 import { normalizeSpeech } from './data/voicePhrases';
 import { loadVoiceBank, getLoadedBank, bankStatus, planClips, planLine, planMs, prefetchBank, playPlan, clipGain, BUFFER_WAIT_DEAD_MS } from './data/voiceClips';
 import { requestPersistentStorage } from './data/persistentStorage';
@@ -181,7 +181,7 @@ function signalUnsaid(text) {
   let vol = 1;
   try { vol = getEffectiveVoiceVolume(); } catch { vol = 1; }
   if (vol <= 0) return;
-  try { playBeep(); } catch { /* no audio */ }
+  try { playBeep({ force: true }); } catch { /* no audio */ }
 }
 
 // Forget the kept lines (the CLEAR button of the VOICE CHECK).
@@ -264,6 +264,48 @@ function onMeteredNetwork() {
 const BANK_PRIME_WAIT_MS = 3000;
 // With the engine known to be dead a line waits this long for the manifest.
 const BANK_DEAD_WAIT_MS = 3000;
+
+// A setup screen names the lines it is about to ask for (the strikes of the
+// athlete's arsenal): their clips are decoded now, so the first call of round 1
+// does not wait for a download and a decode. Bounded (maxClips) and kept inside
+// the decoded-clip cap. Never throws; resolves when done.
+export async function warmCoachLines(lines, maxClips = 48) {
+  try {
+    const bank = readyBank() || await loadClips(true);
+    if (!bank) return 0;
+    const keys = [];
+    const seen = new Set();
+    for (const line of lines || []) {
+      const lined = planLine(bank, normalizeSpeech(String(line || '')));
+      for (const p of (lined && lined.plan) || []) if (p.key && !seen.has(p.key)) { seen.add(p.key); keys.push(p.key); }
+      if (keys.length >= maxClips) break;
+    }
+    const first = keys.slice(0, maxClips);
+    await prefetchBank(bank, { concurrency: PREFETCH_HOT_CONCURRENCY, first, onlyFirst: true });
+    return first.length;
+  } catch { return 0; }
+}
+
+// What is loaded, for the owner's voice chip (shared/VoiceStateChip.jsx).
+export function getCoachDebug() {
+  const bank = readyBank();
+  const h = getSpeechHealth();
+  let engineDead = false;
+  try { engineDead = Number(localStorage.getItem(DEAD_KEY)) > Date.now(); } catch { engineDead = false; }
+  return {
+    voice: selectedGender,
+    status: bankStatus(selectedGender),
+    count: bank ? bank.count : 0,
+    hotReady: !!bank && hotDone.has(bank),
+    decoded: bank ? bank.buffers.size : 0,
+    downloaded: bank && bank.warmed ? bank.warmed.size : 0,
+    engineSilent: h.silent,
+    engineDead,
+    engineFound: h.supported,
+    unheard: h.unheard,
+    version: bank ? bank.version : 0,
+  };
+}
 
 // START waits for the manifest and the hot clips (count-in, round calls), up to
 // maxMs, so the first 3-2-1 plays from clips instead of the engine. When it has
@@ -610,6 +652,7 @@ export function cancelSpeech() {
   currentSpeechPromise = null;
   currentSpeechPriority = -1;
   currentSpeechText = '';
+  setCoachSpeaking(false);
   stopActiveClips();
   if (synth) hardCancel(synth);
 }
@@ -912,6 +955,8 @@ export async function speakAsync(rawText, opts = {}) {
   }
 
   currentSpeechPriority = priority;
+  // Countdown beeps drop under the coach from the moment a line is asked for.
+  setCoachSpeaking(true);
   const p = speakUtterance(rawText, opts).finally(() => {
     // Only clear the lock if this promise is still the one holding it —
     // a pre-empter may already have replaced it.
@@ -920,6 +965,7 @@ export async function speakAsync(rawText, opts = {}) {
       currentSpeechPriority = -1;
       currentSpeechText = '';
     }
+    if (currentSpeechPromise === null) setCoachSpeaking(false);
   });
   currentSpeechPromise = p;
   currentSpeechText = normalizeSpeech(rawText);

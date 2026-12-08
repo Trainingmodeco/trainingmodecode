@@ -189,6 +189,30 @@ await test('utterances carry a language', async () => {
   assert.ok(seen.length && seen.every((l) => /^en/i.test(l)), `lang: ${seen}`);
 });
 
+await test('beeps duck under the coach: the flag is up while a line is asked for and down after it, and after a cancel', async () => {
+  const { vc } = await load('real');
+  const ae = await import('../components/training-mode/data/audioEngine.js');
+  assert.equal(ae.isCoachSpeaking(), false);
+  const p = vc.speakAsync('keep your hands up');
+  await sleep(20);
+  assert.equal(ae.isCoachSpeaking(), true, 'up once the line is asked for');
+  await p;
+  assert.equal(ae.isCoachSpeaking(), false, 'down when the line has ended');
+  const q = vc.speakAsync('keep your hands up and breathe');
+  await sleep(50);
+  vc.cancelSpeech();
+  assert.equal(ae.isCoachSpeaking(), false, 'down on cancel');
+  await q;
+  assert.equal(ae.BEEP_DUCK, 0.25);
+});
+
+await test('warmCoachLines and getCoachDebug are safe with no recorded bank', async () => {
+  const { vc } = await load('real');
+  assert.equal(await vc.warmCoachLines(['Jab', 'Cross']), 0);
+  const d = vc.getCoachDebug();
+  assert.ok(d.voice && typeof d.hotReady === 'boolean' && typeof d.engineDead === 'boolean');
+});
+
 // 6. A voice that fails before a word is said is retried with the device voice.
 await test('real: synthesis-failed on the chosen voice retries with voice = null', async () => {
   const { synth, vc } = await load('real');

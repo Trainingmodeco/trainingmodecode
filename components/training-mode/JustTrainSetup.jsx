@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import PhoneFrame from './PhoneFrame';
+import VoiceStateChip from './shared/VoiceStateChip';
 import ScreenGuide from './shared/ScreenGuide';
 import { SCREEN_GUIDES } from './shared/screenGuides';
 import { canRunRounds, GATES } from './data/entitlements';
@@ -158,6 +159,7 @@ export default function JustTrainSetup({ discipline, onBack, onStart, onPaywall,
           <RushModeRow rush={cfg.rush} onChange={r => setCfg(c => ({ ...c, rush: r }))} discipline={discipline}/>
         </div>
 
+        <VoiceStateChip/>
         <div data-guide="jt-start">
           <TrainingCTA
             variant="gold" label="START TIMER" icon="⏱" height={50}
