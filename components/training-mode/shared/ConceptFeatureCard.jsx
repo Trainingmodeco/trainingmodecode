@@ -1,5 +1,6 @@
 import SafeImage from '../SafeImage';
 import { featuredEntry, loadProgress, status, fmtEnd } from '../data/concepts';
+import { useTapFx } from './TapFx';
 
 // The featured-drop card on Home and at the top of the Fit and Fight hubs.
 // Renders nothing when no drop is featured. A hub that also needs to know
@@ -11,6 +12,9 @@ const B = "'Rajdhani',sans-serif";
 const GOLD = '#fde047';
 
 export default function ConceptFeatureCard({ mode = 'home', onOpen, style, entry: given, center = false }) {
+  // On the Fit and Fight hubs a tap glows, pixelates and flashes into the
+  // concept (switch tapFx, shared/TapFx); Home's card opens at once.
+  const fx = useTapFx();
   const entry = given === undefined ? featuredEntry() : given;
   if (!entry) return null;
   const c = entry.concept;
@@ -31,7 +35,7 @@ export default function ConceptFeatureCard({ mode = 'home', onOpen, style, entry
   const hub = mode !== 'home' || center;
   return (
     // The guide anchor is per mode: the Fit and Fight hubs' "?" end on this card.
-    <button type="button" data-guide={mode === 'fight' ? 'fight-concept' : mode === 'home' ? 'home-concept' : 'fit-concept'} onClick={() => onOpen?.(mode === 'home' ? 'fit' : mode)} style={{
+    <button type="button" data-guide={mode === 'fight' ? 'fight-concept' : mode === 'home' ? 'home-concept' : 'fit-concept'} onClick={mode === 'home' ? () => onOpen?.('fit') : fx.wrap('arcade', () => onOpen?.(mode), { ready: () => import('../ConceptScreen') })} style={{
       position: 'relative', display: 'block', width: '100%', height: mode === 'home' ? 92 : 88, padding: 0, border: 0, cursor: 'pointer',
       borderRadius: 14, overflow: 'hidden', textAlign: 'left', color: '#fff', background: '#0c0218',
       boxShadow: `0 0 0 1.5px ${ring}aa, 0 0 22px ${ring}44`, ...style,

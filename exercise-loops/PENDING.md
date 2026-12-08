@@ -90,3 +90,12 @@ installed web app and iPhone Safari (VOICE CHECK + the voice chip on the owner's
 (12 clips, five formats): Opus 24k (about 83 MB of 218) with MP3 as the fallback where Opus does not play, or AAC 32k (plays
 everywhere, about 145 MB). Opus 16k only if it plays on both Android and Apple. Remind the owner when the voice is
 verified or when clips come up. Coach's corner voice pack: after release.
+
+## 7. Sounds on hold (owner, 2026-12-08)
+
+The owner is collecting free game sounds from Freesound for the app and said: hold on the sounds for now, just remind me. Nothing is wired in. First one seen:
+"Teleport In Arrival" by Qvantor (https://freesound.org/people/Qvantor/sounds/880773/), CC0, 2.6 s, 48 kHz 24-bit stereo WAV. Its pack is
+https://freesound.org/people/Qvantor/packs/46764/. Only the saved web page reached the session (no audio; the session cannot reach cdn.freesound.org), so the
+owner has to send the `.wav` files themselves, one per message (about 4 of them). When the owner brings up sounds, tap effects or hub transitions, say in one line
+that the sounds are waiting; check each file's licence when it arrives. The hub tap effects themselves are built and pushed (branch `claude/hub-tap-effects-179668138010820`,
+owner preview only) and wait for the owner to say "open the pull request".

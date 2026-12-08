@@ -114,7 +114,10 @@ const hubStart = async () => {
 // The owner's preview flag (Strike Lab): concept drops, Coach's Tapes and
 // Quick Mission v2 show only with it on. boot() closed the concept pop-up
 // (which marks it seen), so the drop's progress is reset to bring it back.
-const preview = async () => { await home(); await page.evaluate(() => { localStorage.setItem('tm_owner_preview', '1'); localStorage.removeItem('tm_concepts_v1'); }); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1800); };
+// The preview also turns on the tap effects (switch tapFx), which open a row's
+// screen half a second after the tap; these checks expect it at once, so they
+// hold the effect off (tm_preview_off). The "tap effect" checks run it on.
+const preview = async () => { await home(); await page.evaluate(() => { localStorage.setItem('tm_owner_preview', '1'); localStorage.setItem('tm_preview_off', 'tapFx'); localStorage.removeItem('tm_concepts_v1'); }); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1800); };
 
 // SMOKE_ONLY=<regex> runs just the checks whose names match (for working on one).
 const ONLY = process.env.SMOKE_ONLY ? new RegExp(process.env.SMOKE_ONLY) : null;
@@ -490,7 +493,7 @@ const quick = async () => { await fit(); await qmPage(); };
 // about the Mission Library page, so they hold the card off (tm_preview_off).
 const ownerQuick = async () => {
   await preview();
-  await page.evaluate(() => localStorage.setItem('tm_preview_off', 'fitCard'));
+  await page.evaluate(() => localStorage.setItem('tm_preview_off', 'fitCard,tapFx'));
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {});
   await tapSide(page, 'FIT MODE'); await S(1200);
   await qmPage();
@@ -3007,6 +3010,71 @@ await check('arcade saga', async () => {
   }
   if (!hit) throw new Error('no START badge on the carousel'); await S(2500);
 }, /STAGE|CLIMB/i);
+// The tap effects (switch tapFx, shared/TapFx), on in the owner preview: a Fit
+// row glows, holds and opens its screen once at 500 ms, a second tap ignored;
+// Back during the glow cancels it; a concept card glows, pixelates, flashes and
+// opens; reduced motion opens after about 150 ms with no mosaic. The phases are
+// read off the overlay's data-tapfx as they change.
+const fxOn = async () => {
+  await preview();
+  await page.evaluate(() => localStorage.removeItem('tm_preview_off'));
+  await page.reload({ waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+  await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
+  await tapSide(page, 'FIT MODE'); await S(1200);
+  await page.evaluate(() => {
+    window.__fx = { phases: [], overlays: 0 };
+    new MutationObserver((ms) => {
+      for (const m of ms) {
+        for (const n of m.addedNodes || []) if (n.nodeType === 1 && n.hasAttribute('data-tapfx-overlay')) window.__fx.overlays += 1;
+        if (m.type === 'attributes' && m.target.hasAttribute('data-tapfx-overlay')) { const ph = m.target.getAttribute('data-tapfx'); if (ph && window.__fx.phases.at(-1) !== ph) window.__fx.phases.push(ph); }
+      }
+    }).observe(document.body, { subtree: true, childList: true, attributes: true, attributeFilter: ['data-tapfx'] });
+  });
+};
+const fxSeen = () => page.evaluate(() => window.__fx);
+await check('tap effect: a Fit row glows, holds and lands once', async () => {
+  await fxOn();
+  const row = page.locator('[data-guide="fit-cardio"]');
+  await row.click({ timeout: 4000 }); await row.click({ timeout: 1000 }).catch(() => {}); // the second tap lands mid-effect
+  await S(120);
+  if (!(await page.locator('[data-guide="fit-cardio"][data-tapfx]').count())) throw new Error('the Cardio row shows no data-tapfx phase');
+  if (await page.locator('[data-guide="cm-method"]').count()) throw new Error('Cardio opened before ARRIVE');
+  await S(1300);
+  const fx = await fxSeen();
+  if (fx.phases.join() !== 'glow,hold') throw new Error(`phases ${fx.phases.join()} (want glow,hold)`);
+  if (fx.overlays !== 1) throw new Error(`${fx.overlays} effects started for two taps (want 1)`);
+  if (await page.locator('[data-tapfx-overlay]').count()) throw new Error('the overlay was left on the page');
+  if (!(await page.locator('[data-guide="cm-method"]').count())) throw new Error('the Cardio row did not open Cardio');
+});
+await check('tap effect: Back during the glow cancels it', async () => {
+  await fxOn();
+  await page.locator('[data-guide="fit-programs"]').click({ timeout: 4000 }); await S(120);
+  await page.locator('button[aria-label="Back"]').first().click({ timeout: 2000 }); await S(1200);
+  if (!(await page.locator('[data-guide="home-modes"]').count())) throw new Error('Back did not return Home, or the row opened its screen anyway');
+  if (await page.locator('[data-tapfx-overlay]').count()) throw new Error('the overlay was left on the page');
+});
+await check('tap effect: a concept card glows, pixelates, flashes and opens', async () => {
+  await fxOn();
+  await page.locator('[data-guide="fit-concept"]').click({ timeout: 4000 }); await S(450);
+  if (!(await page.locator('[data-tapfx-overlay="arcade"] canvas').count())) throw new Error('no pixel canvas at 450 ms');
+  await S(1200);
+  const fx = await fxSeen();
+  if (fx.phases.join() !== 'glow,pixelate,flash') throw new Error(`phases ${fx.phases.join()} (want glow,pixelate,flash)`);
+  if (await page.locator('[data-tapfx-overlay]').count()) throw new Error('the overlay was left on the page');
+  if (await page.locator('[data-guide="fit-concept"]').count()) throw new Error('still on the Fit hub');
+}, /WEEK \d OF \d/);
+await check('tap effect: reduced motion opens after about 150 ms, no mosaic', async () => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  try {
+    await fxOn();
+    await page.locator('[data-guide="fit-concept"]').click({ timeout: 4000 }); await S(40);
+    if (await page.locator('[data-tapfx-overlay] canvas').count()) throw new Error('a pixel canvas under reduced motion');
+    await S(600);
+    const fx = await fxSeen();
+    if (fx.phases.join() !== 'hold') throw new Error(`phases ${fx.phases.join()} (want hold)`);
+    if (await page.locator('[data-guide="fit-concept"]').count()) throw new Error('did not open within 640 ms');
+  } finally { await page.emulateMedia({ reducedMotion: null }); }
+}, /WEEK \d OF \d/);
 // Concept drops are hidden from users until their window, so these run with
 // the owner's preview flag on.
 await check('concept drop pop-up + page', async () => { await preview(); await btn(/START THE REGIME/).click({ timeout: 5000 }); await S(1500); }, /WEEK 1 OF 4/);

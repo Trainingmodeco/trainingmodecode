@@ -136,6 +136,12 @@ jobs:
       - name: Ghost sound tests
         run: npm run -s test:ghost-sounds
 
+      # The tap effects (switch tapFx): the approved settings, the cue sheets (rows 500 ms, Arcade 900),
+      # the switch off for everyone / on in the owner preview / held off, every target wired through the
+      # one shared hook and none still navigating straight from its onClick.
+      - name: Tap effect tests
+        run: npm run -s test:tap-fx
+
       - name: Combat Conditioning audit
         run: npm run -s audit:cc
 
