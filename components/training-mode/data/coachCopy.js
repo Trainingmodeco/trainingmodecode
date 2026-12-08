@@ -1,29 +1,20 @@
-import { loadProfile } from './userProfile';
-
+// The coach's opening and closing lines. There used to be a COACH STYLE
+// setting (Standard / Hype / Calm, plus an older Drill) with its own wording
+// for each; the owner took the picker out of Settings on 2026-12-08, so every
+// athlete hears the standard wording. A coachStyle an old profile still has
+// saved is ignored on purpose (it is left in storage, not migrated).
 const COPY = {
   sessionStart: {
     STANDARD: 'Quick Mission started.',
-    HYPE: "Quick Mission started. Let's work.",
-    DRILL: 'Quick Mission started. Move with purpose.',
-    CALM: 'Quick Mission started. Control your breathing. Begin.',
   },
   sessionComplete: {
     STANDARD: 'Mission complete. Good work.',
-    HYPE: "Mission complete. That's how you level up.",
-    DRILL: 'Mission complete. Discipline logged.',
-    CALM: 'Mission complete. Breathe. Recover. Reset.',
   },
   fightComplete: {
     STANDARD: 'Session complete. Good work.',
-    HYPE: "Session complete. That's what a fighter looks like.",
-    DRILL: 'Session complete. Discipline logged.',
-    CALM: 'Session complete. Breathe. Recover. Reset.',
   },
 };
 
 export function getCoachCopy(key) {
-  const style = (loadProfile().coachStyle || 'STANDARD').toUpperCase();
-  const variants = COPY[key];
-  if (!variants) return '';
-  return variants[style] || variants.STANDARD;
+  return COPY[key]?.STANDARD || '';
 }

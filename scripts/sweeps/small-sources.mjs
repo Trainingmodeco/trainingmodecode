@@ -202,7 +202,7 @@ async function comboCoach() {
   // :313: "Clean round. Plus five." (literal). :635: the rest cues (literals).
   // :305: `Rush held. Plus ${xp} X P.` where xp is the win of the tier of the difficulty.
   // :543 and :556: RUSH_ACTIVATION and RUSH_COMPLETE. :570: the shuffled push cues.
-  // :613: the closing line of getCoachCopy('fightComplete') in the four coach styles.
+  // :613: the closing line of getCoachCopy('fightComplete') (the standard wording only since 2026-12-08).
   const fixed = ['3', '2', '1', 'Go!', 'Clean round. Plus five.', 'Rest. Up next: multiple opponents.', 'Rest.', RUSH_ACTIVATION, RUSH_COMPLETE];
   for (const n of range(1, 10)) fixed.push(String(n));
   for (const d of DIFFS) fixed.push(`Rush held. Plus ${stakesFor(d).win} X P.`);
