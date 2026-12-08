@@ -258,7 +258,7 @@ const FAMILIES = [
       'Keep the wrists straight, not bent back.',
     ],
     mistakes: ['Letting the elbows drift forward and turning it into a press.', 'Flaring the elbows out wide.'],
-    easier: 'Wall Triceps Extensions', harder: 'Chain Skull Crushers',
+    easier: 'Wall Triceps Extensions', harder: 'Barbell Skull Crushers',
   },
   {
     id: 'overhead-press',
