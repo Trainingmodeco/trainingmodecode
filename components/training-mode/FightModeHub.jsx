@@ -1,4 +1,4 @@
-import { useState, Fragment } from 'react';
+import { useState, useRef, Fragment } from 'react';
 import PhoneFrame from './PhoneFrame';
 import SafeImage from './SafeImage';
 import { ChevronRight, ChevronLeft, Home } from 'lucide-react';
@@ -13,6 +13,7 @@ import { HelpButton } from './shared/WorkoutHelpPanel';
 import ConceptFeatureCard from './shared/ConceptFeatureCard';
 import { featuredEntry } from './data/concepts';
 import { useScrollFade } from './shared/hubScroll';
+import { useTapFx } from './shared/TapFx';
 
 // Fight Mode hub — the Simplify revamp layout, royal blue and gold.
 //
@@ -96,6 +97,26 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
   const [disc, pickDisc] = useDiscipline();
 
   const [toast, setToast] = useState(false);
+  // The tap effect on the rows (switch tapFx, shared/TapFx): off, fx.wrap
+  // hands each handler back as it is.
+  const fx = useTapFx();
+  // With the effect on, the three timers start priming speech at the tap, so
+  // that wait runs under the glow instead of after it. goMode does not wait
+  // for it then: the screen opens at ARRIVE (a slow or silent engine would
+  // hold it ~350 ms past the glow), and each setup screen primes again
+  // itself before it speaks (primeSpeech shares the one in flight). With no
+  // tap-time priming (switch off, or a stale one), goMode awaits it as before.
+  const tapPrime = useRef(null);
+  const primesSpeech = (key) => (key === 'just_train' || key === 'fight_focus' || key === 'combo_coach') && !needsGate;
+  const primeAtTap = (key) => {
+    if (!primesSpeech(key)) return;
+    setVoiceGender(profile?.voiceCoach || 'FEMALE');
+    tapPrime.current = { p: primeSpeech().catch(() => {}), at: Date.now() };
+  };
+
+  // The camp map is a lazy screen: with the effect on, its chunk loads at the
+  // tap (TapFx `ready`), so it opens at ARRIVE without 'LOADING…'.
+  const loadCampMap = () => import('./TrainingCampMap');
 
   const campStage = Math.min(loadCampProgress(), 12);
 
@@ -124,8 +145,12 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
     // Beginners who haven't done their first lesson go to Start Here first —
     // the same rule for all three timers, Just Train included.
     if (needsGate) { onStartHere?.(disc); return; }
-    setVoiceGender(profile?.voiceCoach || 'FEMALE');
-    await primeSpeech().catch(() => {});
+    const early = tapPrime.current;
+    tapPrime.current = null;
+    if (!(early && Date.now() - early.at < 3000)) {
+      setVoiceGender(profile?.voiceCoach || 'FEMALE');
+      await primeSpeech().catch(() => {});
+    }
     if (key === 'just_train') onJustTrain?.(disc);
     else if (key === 'fight_focus') onFightFocus?.(disc);
     else if (key === 'combo_coach') onComboCoach?.(disc);
@@ -174,7 +199,7 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
         {banners.map((b, i) => (
           <Fragment key={b.key}>
             {i > 0 && gap('g-' + b.key, '7px')}
-            <button type="button" className={`fb${b.noShift ? ' no-shift' : ''}${b.camp ? ' camp' : ''}`} data-tour={b.tour} data-guide={b.guide} onClick={() => goMode(b.key)}>
+            <button type="button" className={`fb${b.noShift ? ' no-shift' : ''}${b.camp ? ' camp' : ''}`} data-tour={b.tour} data-guide={b.guide} onClick={fx.wrap('fight', () => goMode(b.key), { onTap: () => primeAtTap(b.key), ready: b.key === 'training_camp' ? loadCampMap : undefined })}>
               <SafeImage src={b.art} alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: b.pos }}/>
               <div className="scrim"/>
               <div style={{ position: 'relative', height: '100%', boxSizing: 'border-box', padding: '0 12px 0 16px', display: 'flex', alignItems: 'center', gap: 14 }}>
@@ -211,7 +236,7 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
         {/* Practice teaches, Combat Conditioning builds the engine: two
             side-by-side tiles, a step quieter than the ladder above. */}
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: 12, flex: `0 1 ${TILE_BASIS}`, minHeight: 84 }}>
-          <button type="button" className="ft prac" data-guide="fh-practice" onClick={() => goMode('practice')} style={{ background: '#0B0F1F', border: '1px dashed rgba(143,180,255,0.55)' }}>
+          <button type="button" className="ft prac" data-guide="fh-practice" onClick={fx.wrap('fight', () => goMode('practice'))} style={{ background: '#0B0F1F', border: '1px dashed rgba(143,180,255,0.55)' }}>
             <SafeImage src="/static/fight-hub/practice.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '82% 50%' }}/>
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(5,8,20,0.1) 0%, rgba(5,8,20,0.85) 70%)' }}/>
             {/* The book, top-middle — Practice's mark. Full strength while the
@@ -227,7 +252,7 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
               <span style={{ fontSize: 11.5, color: '#A9B4D6' }}>Learn &amp; drill techniques</span>
             </span>
           </button>
-          <button type="button" className="ft cond" data-guide="fh-conditioning" onClick={() => goMode('conditioning')} style={{ background: '#120A14', border: '1px solid rgba(239,68,68,0.45)' }}>
+          <button type="button" className="ft cond" data-guide="fh-conditioning" onClick={fx.wrap('fight', () => goMode('conditioning'))} style={{ background: '#120A14', border: '1px solid rgba(239,68,68,0.45)' }}>
             <SafeImage src="/static/revamp/combat-hero.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '100% 35%' }}/>
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(180deg, rgba(18,6,10,0.1) 0%, rgba(18,6,10,0.85) 70%)' }}/>
             <span style={{ position: 'absolute', left: 12, right: 10, bottom: 10, display: 'flex', flexDirection: 'column', gap: 2 }}>

@@ -83,3 +83,12 @@ Slow Bodyweight Rows) need no filming: the owner (2026-11-28) said they can be r
 - **Google Play developer account**: pay the one-time fee ($25; the owner said "$29", Google's fee is $25) and start identity verification this week. It can take days and gates the Android release; a new personal account also needs a closed test with testers for about two weeks (verify the current number).
 - **Film the last 40 stretches this week**: the owner is on military drill, off Thursday, free to film after work (about 0730 to 1600 duty); the Navy boxing gym in Ventura is mostly empty and is where most of it will be shot (martial-arts moves at the same spot as the combat-sports videos, fitness moves in another area of that gym).
 - Phone reminders are scheduled: 2026-12-08 18:30 (fee), 2026-12-10 18:00 (filming), 2026-12-12 10:30 (weekend check). When the owner talks about loops, exercises, recording or the store, say in one line that these two are still waiting.
+
+## 7. Sounds on hold (owner, 2026-12-08)
+
+The owner is collecting free game sounds from Freesound for the app and said: hold on the sounds for now, just remind me. Nothing is wired in. First one seen:
+"Teleport In Arrival" by Qvantor (https://freesound.org/people/Qvantor/sounds/880773/), CC0, 2.6 s, 48 kHz 24-bit stereo WAV. Its pack is
+https://freesound.org/people/Qvantor/packs/46764/. Only the saved web page reached the session (no audio; the session cannot reach cdn.freesound.org), so the
+owner has to send the `.wav` files themselves, one per message (about 4 of them). When the owner brings up sounds, tap effects or hub transitions, say in one line
+that the sounds are waiting; check each file's licence when it arrives. The hub tap effects themselves are built and pushed (branch `claude/hub-tap-effects-179668138010820`,
+owner preview only) and wait for the owner to say "open the pull request".
