@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo, Fragment } from 'react';
+import useBackGuard from './hooks/useBackGuard';
 import PhoneFrame from './PhoneFrame';
 import CornerHUD from './CornerHUD';
 import VoiceMixer from './shared/VoiceMixer';
@@ -238,6 +239,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
   const [paused, setPaused] = useState(!!initialPaused);
   const [done, setDone] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  useBackGuard(() => setConfirmEnd((c) => !c));
   // One id per run, on every result: App banks a run once, however many ends
   // reach it (a STOP inside the finish bell used to bank it twice).
   const runId = useState(() => `${Date.now()}_${Math.random().toString(36).slice(2)}`)[0];

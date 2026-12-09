@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo } from 'react';
+import useBackGuard from './hooks/useBackGuard';
 import PhoneFrame from './PhoneFrame';
 import StageChrome from './shared/StageChrome';
 import useMiniPlayer from './hooks/useMiniPlayer';
@@ -169,6 +170,7 @@ export default function ArcadeBenchmarkPlayer({ series, stage, arcadeSettings, o
   const [cadenceMs, setCadenceMs] = useState(() => arcadeSettings?.cadenceMs || tasks[0]?.cadenceMs || 2000);
   const [announcerText, setAnnouncerText] = useState('');
   const [confirmStop, setConfirmStop] = useState(false);
+  useBackGuard(() => setConfirmStop((c) => !c));
   const [confirmReset, setConfirmReset] = useState(false);
   const [showBackup, setShowBackup] = useState(false);
   // One result per exercise: { key, title, reps, mode }
