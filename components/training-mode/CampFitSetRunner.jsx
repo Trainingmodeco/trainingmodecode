@@ -12,7 +12,7 @@ import { speakOrDelay, speakAsync, cancelSpeech, primeSpeech, stopVoiceSession, 
 import { packOpts } from './data/voicePacks';
 import {
   countPolicy, adaptiveRest, initWeightedSetup, canGenerate, generateSession,
-  toBodyweight, toWeighted, doseLabel, stageIntroLine,
+  toBodyweight, toWeighted, doseLabel, stageIntroLine, repCadenceMs, COUNT_RATE,
 } from './data/arcadeSession';
 import VoiceMixer from './shared/VoiceMixer';
 
@@ -28,15 +28,6 @@ const GREEN = '#22c55e';
 const BLUE = '#4f8cff';
 const GOLD = '#fde047';
 const RING = 264, R = 113, STROKE = 12;
-
-// Rep-count pace = difficulty base × movement-category factor (Baki playtest
-// feedback): pull-ups count SLOW (~2.2s/rep at normal), squats moderate
-// (~1.6s), push-ups brisk (~1.2s). Weighted movements are never counted.
-const CAT_PACE = { pull: 1.55, squat_legs: 1.1, core: 1.0, push: 0.85, explosive: 0.8, carry: 1.0 };
-const repCadenceMs = (d, category) => {
-  const base = d === 'hard' ? 1150 : d === 'easy' ? 1900 : 1450;
-  return Math.round(base * (CAT_PACE[category] || 1));
-};
 
 // The longest the rep count waits for the set's spoken line before it starts.
 export const SET_LINE_WAIT_MS = 15000;
@@ -232,7 +223,7 @@ export default function CampFitSetRunner({ cfg, onEnd, initialPaused, onStateCha
         const next = n + 1;
         // A number that cannot be said on its beat is dropped, not queued: a
         // count that lags the screen by five is worse than a missed "two".
-        if (!isHold && pol.voiceCount && next <= target) speakAsync(String(next), { ...vOpts, rate: (vOpts.rate || 1) * 1.15, dropIfBusy: true });
+        if (!isHold && pol.voiceCount && next <= target) speakAsync(String(next), { ...vOpts, rate: (vOpts.rate || 1) * COUNT_RATE, dropIfBusy: true });
         if (isHold && next === Math.ceil(target / 2)) say('Halfway.');
         if (next >= target) { setTimeout(() => completeSet(), 60); return target; }
         return next;

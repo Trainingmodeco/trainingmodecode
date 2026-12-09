@@ -132,3 +132,14 @@ export function doseLabel(ex) {
   if (!ex) return '';
   return ex.duration_sec != null ? `${ex.sets} × ${ex.duration_sec}s` : `${ex.sets} × ${ex.reps}`;
 }
+
+// Rep-count pace = difficulty base × movement-category factor (Baki playtest
+// feedback): pull-ups count SLOW (~2.2s/rep at normal), squats moderate
+// (~1.6s), push-ups brisk (~1.2s). Weighted movements are never counted.
+export const CAT_PACE = { pull: 1.55, squat_legs: 1.1, core: 1.0, push: 0.85, explosive: 0.8, carry: 1.0 };
+export const repCadenceMs = (d, category) => {
+  const base = d === 'hard' ? 1150 : d === 'easy' ? 1900 : 1450;
+  return Math.round(base * (CAT_PACE[category] || 1));
+};
+// The rep count is said this much faster than the coach's normal rate.
+export const COUNT_RATE = 1.15;

@@ -1099,6 +1099,24 @@ await test('voice:coverage names something to record for every phrase that does 
   assert.deepEqual(recordPartsOf(bank, long), [long]);
 });
 
+await test('the bank: every clip length matches its file, and a rep count fits the fastest rep beat', async () => {
+  const { repCadenceMs, CAT_PACE, COUNT_RATE } = await import('../components/training-mode/data/arcadeSession.js');
+  const beat = Math.min(...['hard', 'normal', 'easy'].flatMap((d) => [...Object.keys(CAT_PACE), 'other'].map((c) => repCadenceMs(d, c))));
+  for (const voice of ['female', 'male']) {
+    const dir = new URL(`../public/voice/${voice}/`, import.meta.url);
+    const m = JSON.parse(fs.readFileSync(new URL('manifest.json', dir), 'utf8'));
+    for (const [key, e] of Object.entries(m.clips)) {
+      // 64 kbps CBR: the file's size gives its length, give or take the frame overhead.
+      const est = (fs.statSync(new URL(e.file, dir)).size * 8) / 64;
+      assert.ok(Math.abs(est - e.ms) <= Math.max(120, e.ms * 0.12), `${voice} "${key}": manifest ${e.ms} ms, file ~${Math.round(est)} ms`);
+    }
+    for (let n = 1; n <= 30; n += 1) {
+      const ms = m.clips[String(n)].ms / COUNT_RATE;
+      assert.ok(ms < beat, `${voice} "${n}" lasts ${Math.round(ms)} ms at the count's rate; the fastest rep beat is ${beat} ms`);
+    }
+  }
+});
+
 console.log(results.join('\n'));
 if (equalityNote) console.log(`     ${equalityNote}`);
 if (failures) { console.error(`\n${failures} voice clips test(s) failed`); process.exit(1); }
