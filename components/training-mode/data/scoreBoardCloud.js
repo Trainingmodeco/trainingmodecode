@@ -1,5 +1,5 @@
 import { SUPABASE_URL, SUPABASE_ANON_KEY, getAccessToken, getCurrentUser } from './authClient';
-import { boardRules, boardView, localView, isNews, BOARD_LINES } from './scoreBoardRules';
+import { boardRules, boardView, localView, houseRowsFor, isNews, BOARD_LINES } from './scoreBoardRules';
 
 // The world score board's client (switch `scores`, data/retentionFlags): the
 // server's functions (supabase/migrations/…_create_score_boards.sql) called
@@ -130,7 +130,7 @@ export const NAME_LINES = {
   name_refused: 'Pick another name.',
   name_taken: 'That name is taken. Pick another name.',
   country_invalid: 'That country code is not right.',
-  too_soon: 'You can change your name once a week.',
+  too_soon: 'Your name can change once a week after your first day.',
   not_joined: 'Join the world board first.',
   offline: "You're offline. Try again in a moment.",
   signedOut: 'Sign in on Profile first.',
@@ -221,8 +221,10 @@ export function flushBoardQueue() {
 // What the end screen shows for one finished session, worked out once (a
 // second mount of the same screen reuses it):
 //   { kind: 'line', line }      a plain one-line reason
-//   { kind: 'optin', ticket }   the first ask, before posting: JOIN posts this
-//                               very session (postAfterJoin), NOT NOW goes on (skipAfterAsk)
+//   { kind: 'optin', ticket, board }  the first ask, before posting: OK posts
+//                               this very session (postAfterJoin), NOT NOW goes
+//                               on (skipAfterAsk); `board` the board as it stands
+//                               with this session in its place (previewView)
 //   { kind: 'card', board, news, line? }  the HIGH SCORES card, and the full
 //                               board too when it is news
 //   { kind: 'none' }            nothing (a server error hides it; a score the
@@ -273,10 +275,28 @@ async function runFinish(finish) {
   if (loadBoardState().optIn !== 'joined') {
     const prof = await fetchBoardProfile();
     if (prof.status === 'offline') return { kind: 'line', line: BOARD_LINES.offlineNow };
-    if (prof.status === 'none') return { kind: 'optin', ticket: t.ticket };
+    if (prof.status === 'none') return { kind: 'optin', ticket: t.ticket, board: await previewBoard(finish) };
     if (prof.status !== 'joined') return { kind: 'none' };
   }
   return submitAndRead({ ...finish, ticket: t.ticket });
+}
+
+// The board the first ask shows: get_board as it stands (anyone may read it),
+// with this session where it would land; nothing is posted. `reply` null (the
+// board could not be read): the board's own house rows.
+export function previewView({ board, value, level } = {}, reply) {
+  try {
+    const rules = boardRules(board);
+    if (!rules) return null;
+    const r = reply || { players: 0, rows: houseRowsFor(rules).map((h, i) => ({ place: i + 1, name: h.name, level: h.level, value: h.value, cpu: true })) };
+    return localView({ board, cached: { reply: r, mine: null, at: null }, value, level });
+  } catch {
+    return null;
+  }
+}
+async function previewBoard(finish) {
+  const b = await call('get_board', { p_board: finish.board }, { auth: false });
+  return previewView(finish, b.ok && b.data ? b.data : null);
 }
 
 async function submitAndRead({ board, value, level, handle, ticket }) {
