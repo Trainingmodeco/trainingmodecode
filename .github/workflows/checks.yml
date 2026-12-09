@@ -219,6 +219,12 @@ jobs:
       - name: Runtime smoke test (production build)
         run: npm run -s smoke:web
 
+      # The round recap's "+N more" line on the session summary opens every round in a centered
+      # card: present only when rounds are hidden, zooms from the button (a fade under reduced
+      # motion), closes by X, scrim, Escape and Back, and the page behind never scrolls.
+      - name: Round recap SEE ALL card (built app)
+        run: npm run -s test:recap-modal
+
       # The primary screens (Home, hubs, setups, every player and its end screen) fit one phone
       # screen with no scroll at 394x716, 360x640, 360x740, 390x844 and 430x932, and again with a
       # paused session's resume pill showing. Profile, History, Settings, long lists and guides may scroll.
