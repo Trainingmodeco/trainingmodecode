@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { C } from '../Styles';
 
-// The Simplify revamp's stepper row: 46px, label left, then − [ typable value ] +.
+// The Simplify revamp's stepper row: 40px (or `height`), label left, then − [ typable value ] +.
 // The centre value is an editable number field (digits only); `display` formats
 // the resting value, `editDisplay` the value while typing, `parse` reads it back,
 // and `unit` is a small suffix shown next to the resting value.
@@ -29,7 +29,7 @@ export const stepperCSS = `
 .st-btn:active { transform: scale(0.94); }
 `;
 
-export function StepperRow({ label, value, unit, min, max, step = 1, onChange, display, editDisplay, parse, tone = 'fight' }) {
+export function StepperRow({ label, value, unit, min, max, step = 1, onChange, display, editDisplay, parse, tone = 'fight', height = 40 }) {
   const [editing, setEditing] = useState(false);
   const [text, setText] = useState('');
   const t = TONES[tone] || TONES.fight;
@@ -37,7 +37,7 @@ export function StepperRow({ label, value, unit, min, max, step = 1, onChange, d
   const clamp = (v) => Math.min(max, Math.max(min, v));
   const resting = display ? display(value) : String(value);
   const btn = {
-    width: 34, height: 34, borderRadius: 8, border: `1px solid ${t.btnBorder}`, color: t.btnColor,
+    width: height - 6, height: height - 6, borderRadius: 8, border: `1px solid ${t.btnBorder}`, color: t.btnColor,
     background: t.btnBg, fontFamily: "'Chakra Petch',sans-serif", fontWeight: 700, fontSize: 18, lineHeight: 1,
     display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer', flexShrink: 0,
   };
@@ -47,7 +47,7 @@ export function StepperRow({ label, value, unit, min, max, step = 1, onChange, d
     if (Number.isFinite(raw)) onChange(round(clamp(raw)));
   };
   return (
-    <div style={{ height: 40, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 8, background: t.row, border: `1px solid ${t.rowBorder}`, borderRadius: 12, padding: '0 8px 0 14px' }}>
+    <div style={{ height, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 8, background: t.row, border: `1px solid ${t.rowBorder}`, borderRadius: 12, padding: '0 8px 0 14px' }}>
       <style>{stepperCSS}</style>
       <span style={{ flex: 1, minWidth: 0, fontFamily: "'Chakra Petch',sans-serif", fontWeight: 700, fontSize: 13, letterSpacing: '0.12em', color: t.label }}>{label}</span>
       <button type="button" className={`st-btn ${tone}`} aria-label={`Decrease ${String(label).toLowerCase()}`} onClick={() => onChange(round(clamp(value - step)))} style={btn}>−</button>

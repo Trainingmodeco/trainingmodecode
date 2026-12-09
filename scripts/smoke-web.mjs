@@ -2845,28 +2845,66 @@ await check('combat conditioning start', async () => {
   if (!/WARM/i.test(await text())) throw new Error('START did not open the warm-up');
   await skipWarmup();
 }, /ROUND|DRILL/i);
-// The WARM-UP row: exactly OFF, 5, 10, 15 minutes, 5 picked for an athlete who never chose, and the pick is kept.
-await check('combat conditioning: the warm-up picker has four choices and starts on 5 minutes', async () => {
+// The warm-up (owner, 2026-12-09): no control on the page, a default 5 minutes the hero's time says it counts; inside
+// CUSTOMIZE a WARM-UP stepper between EQUIPMENT and ROUNDS steps OFF, 5, 10, 15 (a typed length snaps), and the pick is kept.
+await check('combat conditioning: the warm-up is 5 minutes by default and a WARM-UP stepper inside Customize', async () => {
   await ccSetup();
-  const radios = page.locator('[data-guide="ccs-warmup"] [role="radio"]');
-  const labels = (await radios.allInnerTexts()).map((x) => x.trim());
-  if (labels.join('|') !== 'OFF|5 MIN|10 MIN|15 MIN') throw new Error('the choices read ' + labels.join(', '));
-  const on = await page.locator('[data-guide="ccs-warmup"] [role="radio"][aria-checked="true"]').allInnerTexts();
-  if (on.join('|').trim() !== '5 MIN') throw new Error('picked by default: ' + on.join(', '));
-  await radios.nth(2).click(); await S(300);
-  if ((await page.evaluate(() => localStorage.getItem('tm_warmup_combatConditioning'))) !== '10') throw new Error('the pick was not saved');
+  const hero = page.locator('[data-guide="ccs-warmup"]');
+  if (!/Incl\. 5 min warm-up/.test(await hero.innerText())) throw new Error('the hero does not say the 5-minute warm-up: ' + (await hero.innerText()));
+  if (await page.locator('[data-testid="cc-warmup"]').count() || await page.getByRole('radio', { name: /^5 MIN$/ }).count()) throw new Error('a warm-up control is on the page outside Customize');
   await page.locator('text=GAS TANK').first().click(); await S(600);
-  const est = await page.locator('[data-guide="ccs-customize"]').innerText();
-  // GAS TANK: 5 x 40 s work + 4 x 15 s rest = 4.3 min, plus 10 minutes of warm-up.
-  if (!/~14 MIN/.test(est)) throw new Error('the estimate does not count the warm-up: ' + est);
-  // An older saved length snaps to the nearest choice.
+  const est = () => page.locator('[data-guide="ccs-customize"]').innerText();
+  // GAS TANK: 5 x 40 s work + 4 x 15 s rest = 4.3 min, plus the warm-up.
+  if (!/~9 MIN/.test(await est())) throw new Error('the estimate does not count the default warm-up: ' + (await est()));
+  await page.locator('[data-guide="ccs-customize"]').click(); await S(400);
+  const order = await page.locator('#cc-customize > *').evaluateAll((els) => els.map((e) => (e.querySelector('span') || e).innerText.trim()));
+  if (order.join('|') !== 'INTENSITY|EQUIPMENT|WARM-UP|ROUNDS|WORK|REST') throw new Error('the Customize rows read ' + order.join(', '));
+  const field = page.getByRole('textbox', { name: 'WARM-UP' });
+  const up = page.getByRole('button', { name: 'Increase warm-up' });
+  const down = page.getByRole('button', { name: 'Decrease warm-up' });
+  const saved = () => page.evaluate(() => localStorage.getItem('tm_warmup_combatConditioning'));
+  if ((await field.inputValue()) !== '5') throw new Error('the stepper starts on ' + (await field.inputValue()));
+  await up.click(); await S(200);
+  if ((await field.inputValue()) !== '10' || (await saved()) !== '10' || !/~14 MIN/.test(await est())) throw new Error(`+ gave ${await field.inputValue()}, saved ${await saved()}, ${await est()}`);
+  await up.click(); await up.click(); await S(200);
+  if ((await field.inputValue()) !== '15') throw new Error('the stepper went past 15: ' + (await field.inputValue()));
+  for (let i = 0; i < 4; i++) await down.click();
+  await S(200);
+  if ((await field.inputValue()) !== 'OFF' || (await saved()) !== '0' || !/~4 MIN/.test(await est())) throw new Error(`down to the end gave ${await field.inputValue()}, saved ${await saved()}, ${await est()}`);
+  // A typed length snaps to the nearest choice.
+  await field.fill('12'); await field.press('Enter'); await S(300);
+  if ((await field.inputValue()) !== '10' || (await saved()) !== '10') throw new Error('12 typed did not snap to 10: ' + (await field.inputValue()));
+  // An older saved length snaps too, and the page says it.
   await page.evaluate(() => localStorage.setItem('tm_warmup_combatConditioning', '12'));
   await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await tapSide(page, 'FIGHT MODE'); await S(1200); await page.locator('.ft.cond').click(); await S(1500);
-  const on2 = await page.locator('[data-guide="ccs-warmup"] [role="radio"][aria-checked="true"]').allInnerTexts();
-  if (on2.join('|').trim() !== '10 MIN') throw new Error('12 minutes saved did not snap to 10: ' + on2.join(', '));
-}, /WARM-UP/);
+  if (!/Incl\. 10 min warm-up/.test(await page.locator('[data-guide="ccs-warmup"]').innerText())) throw new Error('12 minutes saved did not snap to 10');
+}, /Incl\. 10 min warm-up/);
+// One screen (owner, 2026-12-09): the setup never scrolls, Customize shut or open, and START sits whole above the
+// BETA row and the tab bar, at the owner's phone (394 x 716) and the usual sizes.
+await check('combat conditioning: the setup fits one screen with Customize shut and open', async () => {
+  try {
+    for (const [w, h] of [[394, 716], [360, 740], [390, 844], [430, 932]]) {
+      await page.setViewportSize({ width: w, height: h });
+      await ccSetup();
+      await page.locator('text=GAS TANK').first().click(); await S(600);
+      for (const state of ['shut', 'open']) {
+        if (state === 'open') { await page.locator('[data-guide="ccs-customize"]').click(); await S(400); }
+        const m = await page.evaluate(() => {
+          const body = document.querySelector('[data-cc-body]');
+          const start = document.querySelector('[data-guide="ccs-start"] button').getBoundingClientRect();
+          const beta = document.querySelector('button[aria-label="Report beta feedback"]')?.getBoundingClientRect();
+          return { page: document.scrollingElement.scrollHeight, h: innerHeight, inner: body.scrollHeight - body.clientHeight, side: document.documentElement.scrollWidth > innerWidth + 1, startBottom: start.bottom, startTop: start.top, betaTop: beta ? beta.top : innerHeight };
+        });
+        const at = `${w}x${h} ${state}`;
+        if (m.page > m.h + 1 || m.inner > 1) throw new Error(`${at}: the setup scrolls (page ${m.page} of ${m.h}, ${m.inner}px more inside)`);
+        if (m.side) throw new Error(`${at}: the setup scrolls sideways`);
+        if (m.startTop < 0 || m.startBottom > m.betaTop) throw new Error(`${at}: START ends at ${Math.round(m.startBottom)}, under the BETA row at ${Math.round(m.betaTop)}`);
+      }
+    }
+  } finally { await page.setViewportSize({ width: 390, height: 844 }); }
+}, /START CIRCUIT/);
 // WORKOUTS: once a circuit is picked the setup lists every drill it runs, and START runs exactly that list.
 await check('combat conditioning: the workouts listed on the setup are the session that runs', async () => {
   await ccSetup();
