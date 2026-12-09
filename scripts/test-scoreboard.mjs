@@ -170,6 +170,8 @@ let h = C.startBoardRun(F);
 check('START asks for a ticket for the board', (await h.ticket).ticket === 'tick-1' && calls.at(-1).name === 'start_board_run' && calls.at(-1).body.p_board === F && calls.at(-1).auth === 'Bearer tok-user-1' && h.uid === 'user-1');
 let out = await C.finishBoardRun({ board: F, value: 812, level: 14, handle: h });
 check('first eligible finish, never asked: the opt-in, before anything is posted', out.kind === 'optin' && out.ticket === 'tick-1' && !calls.some((c) => c.name === 'submit_score'));
+// The arcade flow (2026-12-09): the first ask is the board itself, this session in its place.
+check('…with the board to ask on: this session where it would land (the board unreadable: its house rows)', out.board && out.board.rows.find((r) => r.you)?.value === 812 && out.board.rows.some((r) => r.cpu) && calls.some((c) => c.name === 'get_board'), JSON.stringify(out.board && out.board.rows.map((r) => `${r.place}:${r.name}:${r.value}`)));
 replies.join_boards = { ok: true, name: 'Rafa_K', country: null };
 const j = await C.joinBoards('Rafa_K', null);
 check('JOIN: the server takes the name; the phone remembers it', j.ok && C.loadBoardState().optIn === 'joined' && C.loadBoardState().name === 'Rafa_K');
@@ -231,6 +233,7 @@ h = C.startBoardRun(F);
 out = await C.finishBoardRun({ board: F, value: 800, level: 14, handle: h });
 const later = C.skipAfterAsk({ board: F, handle: h });
 check('NOT NOW: the line, and the phone remembers', out.kind === 'optin' && later.line === 'Join the world board on Profile to post your scores.' && C.loadBoardState().optIn === 'later');
+check('the first ask on a readable board: its real rows with this session in its place, nothing posted', out.board.rows.find((r) => r.you)?.value === 800 && out.board.rows.some((r) => r.name === 'Mina') && out.board.hero.value === 800);
 const n0 = calls.length;
 h = C.startBoardRun(F);
 const afterLater = (await h.ticket).status;
@@ -248,6 +251,49 @@ check('a second rename in a week: the reason and the day it opens', !soon.ok && 
 replies.join_boards = { ok: false, reason: 'too_soon', rename_at: '2026-11-30T10:00:00Z' };
 const rejoin = await C.joinBoards('Other', null);
 check('JOIN again inside a rename\'s week (after LEAVE): the day it opens', !rejoin.ok && rejoin.line === 'A name changes once a week. You can join again on Monday, Nov 30.', rejoin.line);
+
+check('a refused rename after the free first day says the rule truthfully', C.NAME_LINES.too_soon === 'Your name can change once a week after your first day.');
+
+// ── the arcade name: five boxes (data/boardName.js, retention/ui/ArcadeBoard) ─
+const BN = await import('../components/training-mode/data/boardName.js');
+check('the boxes start from the profile name, cut to 5, A-Z 0-9 upper case ("Rafa K" → RAFAK, "Trainee" → TRAIN)', BN.startBoxName('Rafa K') === 'RAFAK' && BN.startBoxName('Trainee') === 'TRAIN' && BN.startBoxName('José 12') === 'JOS12');
+check('…under 3 letters or numbers they start empty ("Al", "A.B", none)', BN.startBoxName('Al') === '' && BN.startBoxName('A.B') === '' && BN.startBoxName(undefined) === '');
+check('OK takes 3 to 5 letters or numbers, nothing else', BN.boxNameOk('ABC') && BN.boxNameOk('AB3DE') && !BN.boxNameOk('AB') && !BN.boxNameOk('ABCDEF') && !BN.boxNameOk('abc') && !BN.boxNameOk('AB C'));
+check('…and its hint says so', BN.BOX_HINT === '3 TO 5 LETTERS OR NUMBERS' && BN.BOX_COUNT === 5 && BN.BOX_MIN === 3);
+check('every box name fits the server\'s name shape (3 to 12 of A-Z a-z 0-9 space . _ -)', ['ABC', 'RAFAK', 'TRAIN', '12345'].every((n) => /^[A-Za-z0-9 ._-]{3,12}$/.test(n)));
+{
+  const ui = (f) => fs.readFileSync(path.join(root, 'components/training-mode/retention/ui', f), 'utf8');
+  const slot = ui('ScoreBoardSlot.jsx'), ab = ui('ArcadeBoard.jsx');
+  // Replaces the end screen's full "Join the world board" screen (BoardOptIn stays on Profile).
+  check('the end screen no longer opens the full opt-in screen (BoardOptIn stays only on Profile)', !/BoardOptIn/.test(slot) && /BoardOptIn/.test(ui('BoardProfile.jsx')));
+  check('the first ask: OK joins with the boxes\' name, country off, and posts this session in one step', /joinBoards\(name, null\)/.test(slot) && /postAfterJoin\(finish, res\.ticket\)/.test(slot) && /mode="join"/.test(slot));
+  check('…NOT NOW stays (skipAfterAsk), a small secondary action', /skipAfterAsk\(finish\)/.test(slot) && />NOT NOW</.test(ab) && /data-ab-later/.test(ab));
+  check('…the boxes start from startBoxName(profile name); one line on what is shown', /startBoxName\(loadProfile\(\)\?\.name\)/.test(slot) && /Shown on the world board: name and level\./.test(ab));
+  check('the end screen shows about 1.5 s, then the board (the 4 s window for a late answer)', /GLIDE_AFTER_MS = 1500/.test(slot) && /NEWS_WINDOW_MS = 4000/.test(slot));
+  check('five letter boxes over one real input (the phone keyboard), A-Z 0-9 through boxName', /Array\.from\(\{ length: BOX_COUNT \}/.test(ab) && /<input/.test(ab) && /onChange=\{\(e\) => onChange\(boxName\(e\.target\.value\)\)\}/.test(ab) && /autoCapitalize="characters"/.test(ab));
+  check('OK is disabled until the name is 3 to 5 (and while saving)', /disabled=\{!valid \|\| busy\}/.test(ab) && /const valid = boxNameOk\(name\)/.test(ab));
+  check('CHANGE NAME on the row (aria-label "Change name"; CHANGE on a narrow row) saves through setBoardProfile', /aria-label="Change name"/.test(ab) && /CHANGE NAME<\/span><span className="ab-chg-short">CHANGE</.test(ab) && /setBoardProfile\(name, loadBoardState\(\)\.country \|\| null\)/.test(slot));
+  check('…a refused rename says the day it opens (dayOf), or the NAME_LINES line', /dayOf\(r\.renameAt\)/.test(slot) && /You can change your name again on \$\{when\}\./.test(slot) && /: r\.line/.test(slot));
+  check('the row blinks (steps), and not under reduced motion (a static highlight); no glide either', /\.ab-blink \{ animation: ab-blink 1s steps\(1, end\) infinite !important; \}/.test(ab) && /@media \(prefers-reduced-motion: reduce\) \{ \.ab-blink, \.ab-cur, \.ab-glide \{ animation: none !important; \} \}/.test(ab) && /youClass="ab-blink"/.test(ab));
+  check('the board screen never scrolls (its list scrolls inside its own box)', /overflow: 'hidden', background: '#080012'/.test(ab) && /height: '100dvh'/.test(ab) && /minHeight: 0, overflowY: 'auto'/.test(ab));
+}
+
+// ── the free first day (supabase/migrations/…_free_first_day_rename.sql) ─────
+{
+  const dir = path.join(root, 'supabase/migrations');
+  const file = fs.readdirSync(dir).find((n) => /^\d{14}_free_first_day_rename\.sql$/.test(n));
+  check('the free-first-day migration exists, after the score board migration', !!file && file.slice(0, 14) > '20261123120000', String(file));
+  const sql = file ? fs.readFileSync(path.join(dir, file), 'utf8') : '';
+  const fnBody = (name) => { const i = sql.indexOf(`create or replace function public.${name}(`); return i < 0 ? '' : sql.slice(i, sql.indexOf('\n$$;', i)); };
+  check('…a 24-hour window from the first join', /first_joined_at > pg_catalog\.now\(\) - interval '24 hours'/.test(sql) && /create table if not exists public\.board_first_joins/.test(sql));
+  const setP = fnBody('set_board_profile');
+  check('…set_board_profile: the 7-day rule stands after it (refused only outside the free day)', /name_changed_at > now\(\) - interval '7 days'\s+and not public\.board_free_rename\(uid\)/.test(setP) && /'too_soon', 'rename_at', v_old\.name_changed_at \+ interval '7 days'/.test(setP) && /name_changed_at = now\(\)/.test(setP) && /board_name_problem\(v_name, uid\)/.test(setP));
+  const joinB = fnBody('join_boards');
+  check('…join_boards remembers only the FIRST join (a re-join never starts a new free day) and keeps the LEAVE week hold after it', /insert into public\.board_first_joins \(user_id\) values \(uid\) on conflict \(user_id\) do nothing/.test(joinB) && /v_hold\.name_changed_at > now\(\) - interval '7 days' and not public\.board_free_rename\(uid\)/.test(joinB) && !/delete from public\.board_first_joins/.test(sql));
+  check('…same security as the score board migration: RLS on, privileges revoked, definer functions with an empty search_path, the helper no client may call', /alter table public\.board_first_joins enable row level security/.test(sql) && /revoke all on table public\.board_first_joins from public, anon, authenticated/.test(sql) && /revoke all on function public\.board_free_rename\(uuid\) from public, anon, authenticated/.test(sql) && !/grant execute on function public\.board_free_rename/.test(sql) && ['get_board_profile', 'join_boards', 'set_board_profile'].every((f) => /security definer\s+set search_path = ''/.test(fnBody(f))) && /grant execute on function public\.set_board_profile\(text, text\) to authenticated;/.test(sql));
+  const bp = fs.readFileSync(path.join(root, 'components/training-mode/retention/ui/BoardProfile.jsx'), 'utf8');
+  check("Profile's name note says the free first day, then once a week", /Change it freely the first day; after that once a week\./.test(bp) && !/You can change it once a week\./.test(bp));
+}
 
 // ── the waiting scores (the offline queue) ───────────────────────────────────
 // One session that finished offline, waiting on the phone.

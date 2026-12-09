@@ -162,7 +162,7 @@ player's own best). Service role only.
 | `get_board(board)` | anyone, signed in or not | the ten rows: display name, country, level, score, CPU or not. Never a user id or email |
 | `get_my_place(board)` | signed in | my best; my place on the list (house rows included, as `get_board` shows it); my rank among players only; how many players; what the next place needs |
 | `join_boards(name, country)` | signed in | creates my player row after the name check |
-| `set_board_profile(name, country)` | signed in | changes my name (once a week) or country |
+| `set_board_profile(name, country)` | signed in | changes my name (free the first 24 hours after my first join, then once a week) or country |
 | `leave_boards()` | signed in | deletes my player row and every score of mine, at once |
 | `start_board_run(board)` | signed in, joined | a ticket for a session about to start |
 | `submit_score(ticket, value, session_id, level)` | signed in, joined | accepts or refuses one finished session (below) |
@@ -326,6 +326,11 @@ paces for missions (rungs 1, 5 and 9, a lower rung 12).
   40 tickets a day already bound them), so an honest athlete is never locked out by a refusal.
 - **Flags only on a new best** (a score that is not a best is not stored).
 - **A first rename is allowed at once** (`name_changed_at` is empty on joining); after that, once a week.
+  **Since `20261209120000_free_first_day_rename.sql`** (owner, 2026-12-09, not applied yet): names are free to change
+  as often as wanted for 24 hours after the athlete's FIRST join (`board_first_joins`, one timestamp per account, kept
+  through LEAVE BOARDS so a re-join never starts a new free day, gone with the account); after that the 7-day rule
+  from the last rename (every rename still stamps `name_changed_at`, so the LEAVE week hold works as before). Every
+  name still goes through the same filter.
 - **`board_house`** holds the house names and levels (gym gear, from `retention/scoreBoards.js`), and
   **`get_board_profile()`** reads my own name and country for Profile.
 - **The full board shows when the answer comes within 4 s of the end screen** (always right after JOIN). A slower
@@ -382,6 +387,8 @@ Nothing outside the score board depends on it. In the SQL editor:
 
 ```sql
 select cron.unschedule('purge-board-runs');
+drop function if exists public.board_free_rename(uuid);   -- the free first day, if applied
+drop table if exists public.board_first_joins;
 drop function if exists
   public.submit_score(uuid, int, text, int), public.start_board_run(text), public.leave_boards(),
   public.set_board_profile(text, text), public.join_boards(text, text), public.get_board_profile(),

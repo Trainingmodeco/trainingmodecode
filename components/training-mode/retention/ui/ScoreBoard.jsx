@@ -26,6 +26,10 @@ export { ORD, formatScore };
 //          (a new board: "3RD OF 4 PLAYERS", so a place is never read as a rank).
 //   legend: false hides the CPU line under the list (the end-screen card).
 //   bare:   no box of its own (inside a card that has one).
+//   youCell / youEnd / youClass: the arcade board's own row (ArcadeBoard):
+//          what stands in place of YOU (the saved name, or the letter boxes),
+//          what sits at the far right of the row (CHANGE NAME), and a class
+//          for the row (the blink). Left out, the row reads YOU as before.
 // Rows whose places are not next to each other get a ··· between them.
 //
 // A real player shows their display name as they typed it, a two-letter
@@ -77,7 +81,7 @@ function Gap() {
   return <div aria-hidden style={{ textAlign: 'center', color: '#6f6790', font: `900 10px ${ARC.head}`, letterSpacing: '0.4em', lineHeight: 1, padding: '3px 0 4px' }}>···</div>;
 }
 
-function Row({ r, kind, i, pinnedPlace }) {
+function Row({ r, kind, i, pinnedPlace, youCell = null, youEnd = null, youClass = '' }) {
   const tier = levelTier(r.level);
   const place = pinnedPlace || ORD(r.place);
   const you = !!r.you, cpu = !!r.cpu;
@@ -86,7 +90,7 @@ function Row({ r, kind, i, pinnedPlace }) {
     <div
       role="row" data-sb-row={cpu ? 'cpu' : you ? 'you' : 'player'}
       aria-label={`${place}: ${you ? 'you' : r.name}${cpu ? ' (CPU house score)' : ''}, level ${r.level}, ${formatScore(kind, r.value)}`}
-      className="rt-anim sb-row"
+      className={`rt-anim sb-row${you && youClass ? ` ${youClass}` : ''}`}
       style={{
         display: 'flex', alignItems: 'center', gap: 6, height: 32, padding: '0 8px', borderRadius: 8, boxSizing: 'border-box',
         background: you ? 'rgba(253,224,71,0.13)' : cpu ? 'transparent' : 'rgba(255,255,255,0.035)',
@@ -97,26 +101,27 @@ function Row({ r, kind, i, pinnedPlace }) {
     >
       <span className={pinnedPlace ? undefined : 'sb-rank'} style={{ width: pinnedPlace ? 'auto' : 36, minWidth: 36, flexShrink: 0, font: `900 11px ${ARC.head}`, letterSpacing: '0.02em', color: placeColor, fontVariantNumeric: 'tabular-nums' }}>{place}</span>
       <span style={{ flex: 1, minWidth: 0, display: 'flex', alignItems: 'center', gap: 5 }}>
-        <span style={{
+        {you && youCell ? youCell : <span style={{
           whiteSpace: 'nowrap', lineHeight: 1,
           font: cpu ? `700 10.5px ${ARC.head}` : you ? `900 13px ${ARC.head}` : `700 15px ${ARC.body}`,
           letterSpacing: cpu ? '0.06em' : you ? '0.08em' : '0.01em',
           color: you ? ARC.gold : cpu ? '#9d96ba' : '#f5e9ff',
-        }}>{you ? 'YOU' : r.name}</span>
+        }}>{you ? 'YOU' : r.name}</span>}
         {cpu && <Tag>CPU</Tag>}
         {!cpu && !you && r.cc && <Tag tone="cc">{r.cc}</Tag>}
-        {you && r.newBest && <Tag tone="best">NEW BEST</Tag>}
+        {you && r.newBest && !youCell && <Tag tone="best">NEW BEST</Tag>}
       </span>
       <span className="sb-lv" title={tier.label} style={{ width: 42, flexShrink: 0, font: `800 10px ${ARC.head}`, letterSpacing: '0.02em', color: tier.color, opacity: cpu ? 0.6 : 1, whiteSpace: 'nowrap' }}><span className="sb-wide">LV </span>{r.level}</span>
       <span className="sb-score" style={{
         width: 66, flexShrink: 0, textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums',
         font: `900 13px ${ARC.head}`, letterSpacing: '0.01em', color: you ? ARC.gold : cpu ? '#9d96ba' : '#fff',
       }}>{formatScore(kind, r.value)}</span>
+      {you && youEnd}
     </div>
   );
 }
 
-export default function ScoreBoard({ rows = [], kind = 'count', unit = 'SCORE', you = null, legend = true, bare = false, style }) {
+export default function ScoreBoard({ rows = [], kind = 'count', unit = 'SCORE', you = null, legend = true, bare = false, style, youCell = null, youEnd = null, youClass = '' }) {
   const hasCpu = rows.some((r) => r.cpu);
   const head = { font: `700 8px ${ARC.head}`, letterSpacing: '0.14em', color: '#9a90b8' };
   return (
@@ -134,14 +139,14 @@ export default function ScoreBoard({ rows = [], kind = 'count', unit = 'SCORE', 
         {rows.map((r, i) => (
           <Fragment key={`${r.place}-${r.name}`}>
             {i > 0 && r.place > rows[i - 1].place + 1 && <Gap/>}
-            <Row r={r} kind={kind} i={i}/>
+            <Row r={r} kind={kind} i={i} youCell={youCell} youEnd={youEnd} youClass={youClass}/>
           </Fragment>
         ))}
       </div>
       {you && (
         <div data-sb-pinned style={{ marginTop: 2 }}>
           <Gap/>
-          <Row r={{ ...you, you: true }} kind={kind} i={rows.length} pinnedPlace={`#${you.place.toLocaleString('en-US')}`}/>
+          <Row r={{ ...you, you: true }} kind={kind} i={rows.length} pinnedPlace={`#${you.place.toLocaleString('en-US')}`} youCell={youCell} youEnd={youEnd} youClass={youClass}/>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', padding: '5px 8px 0', font: `600 12px ${ARC.body}`, color: '#cbc6e0', lineHeight: 1.3 }}>
             <span>{you.ofLine || `of ${you.of.toLocaleString('en-US')} players`}</span>
             {you.next && <span style={{ color: ARC.gold }}>{you.next}</span>}

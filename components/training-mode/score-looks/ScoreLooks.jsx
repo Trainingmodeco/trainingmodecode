@@ -5,6 +5,7 @@ import MissionComplete from '../shared/MissionComplete';
 import GameOverBoard, { BoardHeader } from '../retention/ui/GameOverBoard';
 import HighScoresCard from '../retention/ui/HighScoresCard';
 import BoardOptIn from '../retention/ui/BoardOptIn';
+import ArcadeBoard from '../retention/ui/ArcadeBoard';
 import { ARC, RETENTION_CSS } from '../retention/ui/tokens';
 import { FIGHT_TOP10, BOSS_EARLY, ROOM_BUSY, STAGE_TIME, RUN_FADE } from '../retention/scoreBoards';
 
@@ -63,6 +64,16 @@ function OptIn() {
   );
 }
 
+// The arcade flow (2026-12-09): the board the end screen glides to. Sample
+// answers: OK joins after a moment; a rename is refused as too soon (the day it opens).
+const wait = (ms) => new Promise((res) => { setTimeout(res, ms); });
+const arcade = (props) => (
+  <ArcadeBoard board={FIGHT_TOP10} onLater={() => go('endcard')} onContinue={() => go('endcard')}
+    onJoin={async (name) => { await wait(400); return { ok: true, name }; }}
+    onRename={async () => { await wait(300); return { ok: false, line: 'You can change your name again on Monday, Dec 14.' }; }}
+    {...props}/>
+);
+
 export const STATES = [
   { s: 'board-top10', group: 'A · Full screen after FINISH', title: 'New best, top 10', note: 'Fight Focus, a beta board at 3 × 3 min, 60 s rest: 4 real players among CPU rows. A new best lands 6th on the list, 3rd of the 4 players. CONTINUE goes to the end screen.', render: () => board(FIGHT_TOP10) },
   { s: 'board-early', group: 'A · Full screen after FINISH', title: 'Brand-new board', note: 'Max Out, BOSS RUSH: you are the first real player; 9 CPU rows hold the other places.', render: () => board(BOSS_EARLY) },
@@ -70,7 +81,10 @@ export const STATES = [
   { s: 'board-busy', group: 'A · Full screen after FINISH', title: 'Outside the top 10', note: 'Quick Mission ROOM 12 with 2,310 players: no CPU left, and your row pinned under the list with your world rank and what the next place needs.', render: () => board(ROOM_BUSY) },
   { s: 'board-time', group: 'A · Full screen after FINISH', title: 'Timed board', note: 'An arcade stage, fit side: less time ranks higher. A new best lands 4th on the list, 2nd of the 3 players.', render: () => board(STAGE_TIME) },
   { s: 'endcard', group: 'B · On the end screen', title: 'HIGH SCORES card', note: 'The real end screen with a HIGH SCORES card: your place, the top 3, VIEW BOARD.', render: () => <EndCard/> },
-  { s: 'optin', group: 'First time', title: 'Join the world board', note: 'Asked once, before the first board: others see the display name and level, the country only if turned on. JOIN or NOT NOW.', render: () => <OptIn/> },
+  { s: 'arcade-join', group: 'Arcade flow', title: 'First time: your row', note: 'The end screen glides to the board, parked on your blinking row: five letter boxes filled from the profile name, OK joins and posts in one tap, NOT NOW goes on.', render: () => arcade({ mode: 'join', startName: 'Trainee' }) },
+  { s: 'arcade-join-short', group: 'Arcade flow', title: 'First time: a short name', note: 'A profile name under 3 letters: the boxes start empty and OK waits for 3 to 5 letters or numbers.', render: () => arcade({ mode: 'join', startName: 'Al' }) },
+  { s: 'arcade-saved', group: 'Arcade flow', title: 'Next sessions: CHANGE NAME', note: 'Your saved name, place and score on the blinking row, CHANGE NAME at its right; CONTINUE goes to the end screen.', render: () => arcade({ mode: 'saved', savedName: 'TRAIN' }) },
+  { s: 'optin', group: 'Profile', title: 'Join the world board', note: "Profile's SCORE BOARD page when not on the board (the end screen asks on the board itself now): the display name, the country only if turned on. JOIN or BACK.", render: () => <OptIn/> },
 ];
 
 // The app's tab shell (ScreenRouter's WithNav): one 100dvh column that

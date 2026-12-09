@@ -38,7 +38,7 @@ export function BoardHeader({ mode, setting, beta = false, eyebrow = '◈ GAME O
   );
 }
 
-function YourScore({ hero, kind, unitLong }) {
+export function YourScore({ hero, kind, unitLong }) {
   if (!hero) return null;
   return (
     <div data-sb-hero style={{
