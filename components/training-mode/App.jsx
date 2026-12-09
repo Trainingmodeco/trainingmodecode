@@ -258,17 +258,21 @@ export default function App() {
   // The world score board (switch `scores`): a ticket at START for a session
   // that could go on a board, its score at FINISH (data/scoreBoardRules,
   // data/scoreBoardCloud). Off: no ticket, no network call, nothing shown.
-  const [scoresOn] = useState(() => retentionOn('scores'));
+  // Read when it is needed, not held from the first render: the owner preview
+  // is turned on by the lab link after the app has opened (and from Strike
+  // Lab), and a value held from the first render kept every board off until
+  // the app was closed and opened again.
+  const scoresOn = () => retentionOn('scores');
   const boardRunRef = useRef(null);
   // A score that finished offline waits on the phone and goes up when the app
   // opens or the phone comes back online (its ticket is good for 24 hours).
   useEffect(() => {
-    if (!scoresOn || typeof window === 'undefined') return undefined;
-    flushBoardQueue();
-    const online = () => { flushBoardQueue(); };
-    window.addEventListener('online', online);
-    return () => window.removeEventListener('online', online);
-  }, [scoresOn]);
+    if (typeof window === 'undefined') return undefined;
+    const flush = () => { if (scoresOn()) flushBoardQueue(); };
+    flush();
+    window.addEventListener('online', flush);
+    return () => window.removeEventListener('online', flush);
+  }, []);
   // The path + stars (switch `path`): a replayed Session 1 of a cleared split
   // level ends on its own SESSION 1 COMPLETE screen (a run is S1 then S2).
   const [pathOn] = useState(() => retentionOn('path'));
@@ -823,7 +827,7 @@ export default function App() {
   // finishes with it.
   const beginBoardRun = (kind, c, d) => {
     boardRunRef.current = null;
-    if (!scoresOn || !c) return;
+    if (!scoresOn() || !c) return;
     const start = kind === 'qm' ? missionBoardStart(c) : fightBoardStart({ mode: kind, cfg: c, discipline: d });
     if (!start.board && !start.reason) return;
     boardRunRef.current = { cfg: c, board: start.board, reason: start.reason, handle: start.board ? startBoardRun(start.board) : null };
@@ -833,7 +837,7 @@ export default function App() {
   const finishBoardRun = (c, { finished, score }) => {
     const run = boardRunRef.current;
     boardRunRef.current = null;
-    if (!scoresOn || !run || run.cfg !== c || !finished) return null;
+    if (!scoresOn() || !run || run.cfg !== c || !finished) return null;
     if (!run.board) return run.reason ? { reason: run.reason } : null;
     const fin = score(run.board);
     if (fin.value == null) return fin.reason ? { board: run.board, reason: fin.reason } : null;
