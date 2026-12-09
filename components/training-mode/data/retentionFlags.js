@@ -29,7 +29,7 @@
 //              makes every one of those taps open at once, no DOM, no timers
 import { isOwnerPreview } from './concepts';
 
-const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: false, favorites: false, ghostStakes: false, ghostSounds: false, tapFx: true };
+const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: true, favorites: false, ghostStakes: false, ghostSounds: false, tapFx: true };
 
 // `tm_preview_off` (a comma list of keys) holds one switch off inside the
 // owner preview: the smoke test keeps the old Quick Mission page under the

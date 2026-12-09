@@ -360,7 +360,7 @@ check('JOIN, all well: the card (and the full board)', jt.done.kind === 'card' &
 // ── the switch ───────────────────────────────────────────────────────────────
 const { retentionOn } = await import('../components/training-mode/data/retentionFlags.js');
 ls.removeItem('tm_owner_preview');
-check("the 'scores' switch is off for everyone", retentionOn('scores') === false);
+check("the 'scores' switch is on for everyone (owner, 2026-12-09: yes)", retentionOn('scores') === true);
 ls.setItem('tm_owner_preview', '1');
 check('…and on with the owner preview', retentionOn('scores') === true);
 const appSrc = fs.readFileSync(path.join(root, 'components/training-mode/App.jsx'), 'utf8');
