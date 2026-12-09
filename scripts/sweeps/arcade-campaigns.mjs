@@ -64,7 +64,6 @@
 // player, which are other sources.
 
 // CampFitSetRunner.jsx:168, copied character for character.
-const stripAnnouncer = (a) => String(a || '').replace(/^\s*3\s*,\s*2\s*,\s*1\s*[.!]?\s*/i, '').replace(/\s*ready\s*[—–-]+\s*go!?\s*$/i, '').trim();
 
 const DIFFS = ['easy', 'normal', 'hard'];
 
@@ -96,7 +95,8 @@ export default async () => {
         if (!plan?.exercises?.length) continue;
         plans.push({ campaignId: series.v2Campaign, stageId: stage.id, diff, exercises: plan.exercises });
         // App.jsx:854
-        announcer.add(stripAnnouncer(S.announcerLine(series.v2Campaign, stage.id, diff, plan.exercises)));
+        // The runner says the script through stageIntroLine (data/arcadeSession.js), the same function here.
+        announcer.add(S.stageIntroLine(S.announcerLine(series.v2Campaign, stage.id, diff, plan.exercises)));
         // Fit finishers, App.jsx:878. No campaign stage has a 'fit' finisher today (stageFinishers returns [] for all
         // of them: the finishers live on the FIGHT modules), so this sweep builds 0 lines. It stays so a finisher
         // added to a fit module is guarded from the day it lands; the ones the app does say are swept below.

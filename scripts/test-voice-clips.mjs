@@ -421,6 +421,34 @@ await test('speakAsync: a line the bank holds plays from clips, a long line goes
   assert.equal(synth.log.cancels.length, 0, 'no cancel() for clip lines');
 });
 
+// Combo Coach starts an encouragement line only where it is said before the
+// next call (a call used to cut its second sentence): lineMs is that length.
+await test('lineMs: a line the bank holds is its clips\' length; before the bank, the engine estimate', async () => {
+  const { vc } = await loadCoach({ fetchFn: null });
+  assert.ok(vc.lineMs('jab cross') >= 1500, 'no bank: the engine estimate (an upper bound)');
+  const loaded = await loadCoach();
+  loaded.vc.setVoiceGender('FEMALE');
+  await loaded.vc.primeSpeech();
+  const b = clips.getLoadedBank('female');
+  const want = Math.round(clips.planMs(clips.planLine(b, 'jab cross').plan, 1));
+  assert.equal(loaded.vc.lineMs('Jab Cross'), want);
+  assert.equal(loaded.vc.lineMs('Jab Cross', 2), Math.round(clips.planMs(clips.planLine(b, 'jab cross').plan, 2)));
+  assert.equal(loaded.vc.lineMs(''), 0);
+});
+
+await test('pickEncouragement: only a line that fits, or none', async () => {
+  const enc = await import('../components/training-mode/data/coachEncouragement.js');
+  const used = new Set();
+  const all = enc.encouragementLines('Boxing');
+  const short = Math.min(...all.map((t) => t.length));
+  for (let i = 0; i < 20; i++) {
+    const q = enc.pickEncouragement('Boxing', 60, 180, used, (x) => x.text.length <= short);
+    assert.ok(q && q.text.length === short, 'the fitting line');
+  }
+  assert.equal(enc.pickEncouragement('Boxing', 60, 180, new Set(), () => false), null, 'nothing fits: no line');
+  assert.ok(enc.pickEncouragement('Boxing', 60, 180, new Set()), 'no filter: as before');
+});
+
 await test('speakAsync: with no bank on this build every line goes to the engine', async () => {
   const { synth, vc } = await loadCoach({ fetchFn: makeFetch([]) });
   await vc.primeSpeech();

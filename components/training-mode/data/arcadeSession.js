@@ -78,6 +78,16 @@ export function announcerLine(campaignId, stageId, difficulty, exercises) {
   return announcerScript({ stageNumber, persona, exercises: list });
 }
 
+// The stage script as the set runner says it after its own count-in: the
+// script opens with "3, 2, 1." and ends "Ready, go!", both just done out loud
+// (the numbers, the bell and GO on screen), so only the middle is said.
+export function stageIntroLine(announcer) {
+  return String(announcer || '')
+    .replace(/^\s*3\s*,\s*2\s*,\s*1\s*[.!]?\s*/i, '')
+    .replace(/\s*ready\s*[,—–-]+\s*go[.!]?\s*$/i, '')
+    .trim();
+}
+
 // ── FIGHT: per-round content (combos for combo rounds, cues for skill rounds) ──
 // combo_spec.generate_combos → generate Combo-Coach combos; otherwise use the
 // authored technique_cues. Every drill resolves to a canonical discipline/move.

@@ -130,10 +130,13 @@ export function encouragementLines(discipline) {
   return ENCOURAGEMENT.filter((q) => q.disciplines.includes('all') || q.disciplines.includes(discipline)).map((q) => q.text);
 }
 
-export function pickEncouragement(discipline, elapsed, roundSec, usedIds) {
+// `fits(q)` (optional): only lines it accepts are picked, and none (null)
+// when no line of the discipline fits. Combo Coach passes "is said before the
+// next combo call", so a call never cuts a line in half.
+export function pickEncouragement(discipline, elapsed, roundSec, usedIds, fits) {
   const phase = getPhaseForTime(elapsed, roundSec);
   const mine = ENCOURAGEMENT.filter(
-    (q) => q.disciplines.includes('all') || q.disciplines.includes(discipline)
+    (q) => (q.disciplines.includes('all') || q.disciplines.includes(discipline)) && (typeof fits !== 'function' || fits(q))
   );
   if (!mine.length) return null;
 
