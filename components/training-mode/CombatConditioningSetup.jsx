@@ -105,7 +105,18 @@ const EQUIPMENT_TIER = { NONE: 'Bodyweight', BAG: 'Bags & Combat Gear', WEIGHTS:
 
 // WARM-UP: exactly four lengths, OFF / 5 / 10 / 15 minutes (data/
 // combatConditioningGenerator CC_WARMUP_CHOICES), 5 for an athlete who never chose.
-const WARMUP_OPTIONS = CC_WARMUP_CHOICES.map((m) => ({ id: m, label: m === 0 ? 'OFF' : `${m} MIN` }));
+// A stepper inside Customize like ROUNDS (owner, 2026-12-09): − and + move by 5, and
+// a typed length snaps to the nearest choice (an empty field keeps the old one).
+const WARMUP_MIN = CC_WARMUP_CHOICES[0];
+const WARMUP_MAX = CC_WARMUP_CHOICES[CC_WARMUP_CHOICES.length - 1];
+const warmupShown = (m) => (m === 0 ? 'OFF' : String(m));
+const warmupTyped = (s) => { const n = parseInt(s, 10); return Number.isFinite(n) ? snapCcWarmup(n) : NaN; };
+
+// The whole setup is one screen (owner, 2026-12-09: no sliding up and down). The
+// rows of Customize are 36px; the page stops above the BETA / resume row over the
+// tab bar (ScreenRouter BETA_ROW_TOP), and START is pinned at its foot.
+const ROW_H = 36;
+const BOTTOM_LANE = 'calc(max(88px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))';
 
 // The circuit's own minutes (no warm-up, no cardio): what the generator is given,
 // so a warm-up or cardio pick never changes which drills are dealt.
@@ -122,18 +133,21 @@ const setupCSS = `
 .cc-rows { scrollbar-width: thin; scrollbar-color: rgba(143,180,255,0.3) transparent; }
 .cc-opt, .cc-custom { transition: border-color .18s ease, box-shadow .18s ease; }
 .cc-opt:hover, .cc-opt:focus-visible, .cc-custom:hover, .cc-custom:focus-visible { border-color: #F2BE45 !important; }
+/* A short phone: START drops its subline and the hero its tag row (the stats
+   under the art say the same). */
+@media (max-height: 700px) { .cc-start-sub, .cc-hero-tag { display: none !important; } }
 `;
 
 const Bolt = () => (
   <svg viewBox="0 0 24 24" aria-hidden="true" style={{ width: 11, height: 11, fill: 'currentColor', flexShrink: 0 }}><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>
 );
 
-// One Customize row: label, then the options as equal buttons. Same 46px,
+// One Customize row: label, then the options as equal buttons. Same 36px,
 // red-bordered row as the timing steppers under it, so the panel reads as one
 // stack.
 function OptionRow({ label, options, value, onChange, styleFor }) {
   return (
-    <div style={{ height: 46, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 8, padding: '0 5px 0 14px', borderRadius: 12, background: '#0B0F22', border: '1px solid rgba(239,68,68,0.32)' }}>
+    <div style={{ height: ROW_H, boxSizing: 'border-box', display: 'flex', alignItems: 'center', gap: 8, padding: '0 5px 0 14px', borderRadius: 12, background: '#0B0F22', border: '1px solid rgba(239,68,68,0.32)' }}>
       <span style={{ width: 84, flexShrink: 0, font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#fff' }}>{label}</span>
       <div role="radiogroup" aria-label={label} style={{ flex: 1, display: 'flex', gap: 4, minWidth: 0 }}>
         {options.map(o => {
@@ -141,7 +155,7 @@ function OptionRow({ label, options, value, onChange, styleFor }) {
           const s = styleFor(o, on);
           return (
             <button key={o.id} type="button" role="radio" aria-checked={on} className="cc-opt" onClick={() => onChange(o.id)} style={{
-              flex: 1, minWidth: 0, height: 34, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3,
+              flex: 1, minWidth: 0, height: ROW_H - 8, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 3,
               borderRadius: 8, background: s.bg, border: `1px solid ${s.border}`, color: s.color, boxShadow: s.shadow,
               font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.08em', cursor: 'pointer', padding: '0 2px',
             }}>{s.bolt && <Bolt/>}{o.label}</button>
@@ -152,7 +166,7 @@ function OptionRow({ label, options, value, onChange, styleFor }) {
   );
 }
 
-function CombatHeroBanner({ preset, rounds, difficulty, durationMin }) {
+function CombatHeroBanner({ preset, rounds, difficulty, durationMin, warmupMin }) {
   const intensity = getIntensity(difficulty);
   const summaryLine = preset
     ? `${preset.label} · ${rounds} ROUNDS · ${intensity.label}`
@@ -165,15 +179,20 @@ function CombatHeroBanner({ preset, rounds, difficulty, durationMin }) {
       border: '1px solid rgba(168,85,247,0.35)',
       boxShadow: '0 6px 22px rgba(0,0,0,0.55), 0 0 22px rgba(168,85,247,0.15)',
       background: '#0a0116',
-      flexShrink: 0,
+      // The one piece of the page that gives way on a short phone: the art
+      // shrinks (never under 64px) so the rest and START still fit.
+      flex: '0 1 auto', minHeight: 0,
+      display: 'flex', flexDirection: 'column',
     }}>
     <div style={{
       position: 'relative',
       // Match the artwork's own 3:1 ratio (2172 x 724) so both baked-in
       // titles — CONDITION HARDER on the left and NEXT ROUND · GO FOR
       // BROKE on the right — sit inside the frame without either side
-      // getting cropped away.
+      // getting cropped away. Shorter than that, the centre crop keeps both
+      // titles: they sit in the middle half of the art.
       aspectRatio: '2172 / 724',
+      flex: '0 1 auto', minHeight: 64,
     }}>
       <img
         src={HERO_ART}
@@ -205,10 +224,10 @@ function CombatHeroBanner({ preset, rounds, difficulty, durationMin }) {
         position: 'relative', zIndex: 2,
         display: 'flex', flexDirection: 'column', justifyContent: 'space-between',
         height: '100%',
-        padding: '9px 11px',
+        padding: '7px 11px',
         color: '#fff',
       }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
+        <div className="cc-hero-tag" style={{ display: 'flex', alignItems: 'center', gap: 7, minWidth: 0 }}>
           <span style={{
             fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 6.5,
             color: '#ff9a9a',
@@ -234,20 +253,23 @@ function CombatHeroBanner({ preset, rounds, difficulty, durationMin }) {
           display: 'grid',
           gridTemplateColumns: '1fr 1fr 1fr',
           gap: 5,
-          padding: 6,
+          padding: 5,
+          flexShrink: 0,
           borderTop: '1px solid rgba(168,85,247,0.25)',
         }}>
           <HeroStat icon={preset ? preset.icon : '🎯'} label={preset ? preset.label.split(' ')[0] : 'PICK'} sub={preset ? preset.focusShort : 'Below'} accent={preset ? preset.tint : C.faint}/>
           <HeroStat icon="▮▮▮" label={`${rounds} ROUNDS`} sub={intensity.short} accent={intensity.color}/>
-          <HeroStat icon="⏱" label={`~${durationMin} MIN`} sub="Est. time" accent={GOLD}/>
+          {/* The warm-up shows here, without a control: every circuit opens with
+              one (5 minutes unless changed in Customize), and the time counts it. */}
+          <HeroStat guide="ccs-warmup" icon="⏱" label={`~${durationMin} MIN`} sub={warmupMin > 0 ? `Incl. ${warmupMin} min warm-up` : 'Est. time'} accent={GOLD}/>
         </div>
     </div>
   );
 }
 
-function HeroStat({ icon, label, sub, accent }) {
+function HeroStat({ icon, label, sub, accent, guide }) {
   return (
-    <div style={{
+    <div data-guide={guide} style={{
       background: 'rgba(6,0,18,0.72)',
       border: `1px solid ${accent}55`,
       borderRadius: 7,
@@ -280,7 +302,8 @@ function HeroStat({ icon, label, sub, accent }) {
 function CircuitPresetSelector({ selected, onSelect, compact }) {
   return (
     <div>
-      <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 5 }}>
+      {/* The title steps aside with the hero while Customize is open. */}
+      {!compact && <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', marginBottom: 5 }}>
         <div style={{
           fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 11,
           color: '#fff', letterSpacing: '0.08em',
@@ -289,7 +312,7 @@ function CircuitPresetSelector({ selected, onSelect, compact }) {
           fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 8,
           color: C.faint, letterSpacing: '0.14em', whiteSpace: 'nowrap',
         }}>PICK A WORKOUT. GET TO WORK. ›</div>
-      </div>
+      </div>}
       <div style={{
         display: 'grid',
         // minmax(0, ..) so a long name wraps inside its card instead of
@@ -321,8 +344,8 @@ function PresetCard({ preset, active, onSelect, compact }) {
         borderRadius: 10,
         cursor: 'pointer',
         textAlign: 'center',
-        padding: compact ? '8px 4px' : '10px 4px 8px',
-        minHeight: compact ? 58 : 122,
+        padding: compact ? '6px 4px' : '10px 4px 8px',
+        minHeight: compact ? 50 : 122,
         justifyContent: compact ? 'center' : undefined,
         background: active
           ? `linear-gradient(160deg, rgba(239,68,68,0.14) 0%, rgba(8,2,18,0.9) 70%)`
@@ -346,7 +369,7 @@ function PresetCard({ preset, active, onSelect, compact }) {
         }}>✓</span>
       )}
       <span style={{
-        fontSize: compact ? 16 : 20, lineHeight: 1,
+        fontSize: compact ? 15 : 20, lineHeight: 1,
         filter: active ? 'drop-shadow(0 0 8px rgba(239,68,68,0.55))' : 'none',
       }}>{preset.icon}</span>
       <span style={{
@@ -378,9 +401,10 @@ function PresetCard({ preset, active, onSelect, compact }) {
 }
 
 // ── The circuit's workouts ─────────────────────────────────────────────
-// A header with the count and, folded, every drill's name on one line; tapped
-// open, one row per drill: its place, its loop thumbnail (or the drill tile's own
-// look), its name and its reps or seconds, in a short scroll area.
+// One 36px row: folded, every drill's name on it (cut short with …) and the count;
+// tapped open, the count and rounds, then one row per drill: its place, its loop
+// thumbnail (or the drill tile's own look), its name and its reps or seconds, in a
+// short scroll area.
 function WorkoutsList({ mission, open, onToggle }) {
   const drills = mission.drills || [];
   return (
@@ -388,24 +412,24 @@ function WorkoutsList({ mission, open, onToggle }) {
       flexShrink: 0, borderRadius: 12, background: '#0B0F22', border: '1px solid rgba(239,68,68,0.32)', overflow: 'hidden',
     }}>
       <button type="button" onClick={onToggle} aria-expanded={open} aria-controls="cc-workout-rows" aria-label={`Workouts, ${drills.length} drills`} className="cc-custom" style={{
-        width: '100%', minHeight: 40, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center', gap: 2,
-        padding: open ? '0 12px 0 14px' : '7px 12px 7px 14px', background: 'none', border: 'none', color: '#fff', cursor: 'pointer', textAlign: 'left',
+        width: '100%', height: ROW_H, display: 'flex', alignItems: 'center', gap: 8,
+        padding: '0 12px 0 14px', background: 'none', border: 'none', color: '#fff', cursor: 'pointer', textAlign: 'left',
       }}>
-        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: open ? 40 : 0 }}>
-          <span style={{ display: 'flex', alignItems: 'baseline', gap: 7, minWidth: 0 }}>
-            <span style={{ font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.12em' }}>WORKOUTS</span>
-            <span style={{ font: "600 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#8E98BC', whiteSpace: 'nowrap' }}>
-              {drills.length} DRILLS · {mission.totalRounds} ROUNDS
-            </span>
+        <span style={{ flexShrink: 0, font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.12em' }}>WORKOUTS</span>
+        {open ? (
+          <span style={{ flex: 1, minWidth: 0, font: "600 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#8E98BC', whiteSpace: 'nowrap' }}>
+            {drills.length} DRILLS · {mission.totalRounds} ROUNDS
           </span>
-          <ChevronDown size={16} color="#8FB4FF" style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}/>
-        </span>
-        {!open && (
-          <span data-cc-names="true" style={{
-            font: "600 12px 'Rajdhani',sans-serif", color: '#C9CFEA', lineHeight: 1.25,
-            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-          }}>{drills.map((d) => d.name).join(' · ')}</span>
+        ) : (
+          <>
+            <span data-cc-names="true" style={{
+              flex: 1, minWidth: 0, font: "600 12px 'Rajdhani',sans-serif", color: '#C9CFEA', lineHeight: 1.25,
+              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+            }}>{drills.map((d) => d.name).join(' · ')}</span>
+            <span style={{ flexShrink: 0, font: "600 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#8E98BC', whiteSpace: 'nowrap' }}>{drills.length} DRILLS</span>
+          </>
         )}
+        <ChevronDown size={16} color="#8FB4FF" style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}/>
       </button>
       {open && (
         <ol id="cc-workout-rows" aria-label="The circuit's workouts" className="cc-rows" style={{
@@ -566,166 +590,179 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
       <style dangerouslySetInnerHTML={{ __html: setupCSS }}/>
       <Embers count={2}/>
 
-      <TrainingHeader
-        title="COMBAT CONDITIONING"
-        subtitle="Fit × Fight · ring-ready circuits"
-        onHome={onBack}
-        showBack
-        onBack={onBack}
-        rightSlot={<HelpButton onClick={() => setHelpOpen(true)}/>}
-      />
+      {/* One screen tall, above the BETA / resume row and the tab bar: the
+          header, then the setup (it scrolls inside only on a very short phone),
+          then START pinned at the foot, so it never needs looking for. */}
+      <div style={{
+        position: 'relative', zIndex: 10, height: '100dvh', boxSizing: 'border-box',
+        display: 'flex', flexDirection: 'column', paddingBottom: BOTTOM_LANE,
+      }}>
+        <TrainingHeader
+          title="COMBAT CONDITIONING"
+          subtitle="Fit × Fight · ring-ready circuits"
+          onHome={onBack}
+          showBack
+          onBack={onBack}
+          // The guide's steps are on the folded page (the warm-up's on the hero).
+          rightSlot={<HelpButton onClick={() => { setCustomizeOpen(false); setHelpOpen(true); }}/>}
+        />
 
-      <div
-        ref={scrollRef}
-        style={{
-          position: 'relative', zIndex: 10,
-          display: 'flex', flexDirection: 'column',
-          padding: '8px 12px calc(max(88px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))',
-          gap: 8,
-        }}
-      >
-        <DisciplineTabs value={disc} onChange={pickDisc} guide="ccs-discipline"/>
-
-        {/* The hero steps aside while Customize is open, so the whole panel
-            and START stay on one screen. */}
-        {!open && (
-          <CombatHeroBanner
-            preset={preset}
-            rounds={rounds}
-            difficulty={difficulty}
-            durationMin={durationMin}
-          />
-        )}
-
-        <div data-guide="ccs-style">
-          <CircuitPresetSelector selected={focus} onSelect={handleSelectPreset} compact={open}/>
-        </div>
-
-        {/* Collapsed until tapped: the preset is already a full workout. The
-            gold estimate says what START will run without opening it. */}
-        {hasPreset && (
-          <button
-            type="button"
-            onClick={() => setCustomizeOpen(v => !v)}
-            aria-expanded={open}
-            aria-controls="cc-customize"
-            className="cc-custom"
-            data-guide="ccs-customize"
-            style={{
-              flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-              padding: '0 12px', height: 38, cursor: 'pointer', borderRadius: 10, color: '#fff',
-              border: '1px solid rgba(239,68,68,0.45)',
-              background: 'linear-gradient(90deg, rgba(239,68,68,0.12), #0B0F22 60%)',
-            }}
-          >
-            <span style={{ display: 'flex', alignItems: 'baseline', gap: 7 }}>
-              <span style={{ font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.12em' }}>CUSTOMIZE</span>
-              <span style={{ font: "600 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#8E98BC' }}>(OPTIONAL)</span>
-            </span>
-            <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-              <span style={{ font: "700 12px 'Chakra Petch',sans-serif", color: '#F2BE45' }}>~{durationMin} MIN</span>
-              <ChevronDown size={16} color="#8FB4FF" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}/>
-            </span>
-          </button>
-        )}
-
-        {open && (
-          <div id="cc-customize" style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
-            <OptionRow
-              label="INTENSITY" options={INTENSITIES} value={difficulty} onChange={setDifficulty}
-              styleFor={(o, on) => (on ? INTENSITY_ON[o.id] : OPT_OFF)}
-            />
-            <OptionRow
-              label="EQUIPMENT" options={EQUIPMENT} value={equipment} onChange={setEquipment}
-              styleFor={(_o, on) => (on ? OPT_SELECTED : OPT_OFF)}
-            />
-            <StepperRow tone="red" label="ROUNDS" value={rounds} min={2} max={12} step={1} parse={s => parseInt(s, 10)} onChange={setRounds}/>
-            <StepperRow tone="red" label="WORK" value={workSec} unit="S" min={10} max={120} step={5} parse={s => parseInt(s, 10)} onChange={setWorkSec}/>
-            <StepperRow tone="red" label="REST" value={restSec} unit="S" min={0} max={90} step={5} parse={s => parseInt(s, 10)} onChange={setRestSec}/>
-          </div>
-        )}
-
-        {/* WARM-UP — always on screen, the same 46 px row as the Customize rows. */}
-        <div data-guide="ccs-warmup">
-          <OptionRow
-            label="WARM-UP" options={WARMUP_OPTIONS} value={warmupMin} onChange={setWarmupMin}
-            styleFor={(_o, on) => (on ? OPT_SELECTED : OPT_OFF)}
-          />
-        </div>
-
-        {/* WORKOUTS — every drill the circuit will run, in order, as dealt above. */}
-        {hasPreset && mission && (
-          <WorkoutsList mission={mission} open={listOpen} onToggle={() => setListOpen((v) => !v)}/>
-        )}
-
-        {/* ADD CARDIO — always visible */}
         <div
-          onClick={() => setCardioSheetOpen(true)}
-          className="cc-tap"
-          role="button"
-          tabIndex={0}
-          onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setCardioSheetOpen(true); }}
+          ref={scrollRef}
+          className="no-scrollbar"
+          data-cc-body="true"
           style={{
-            display: 'flex', alignItems: 'center', gap: 9,
-            padding: '7px 10px 7px 8px', borderRadius: 11, cursor: 'pointer',
-            border: '1px solid rgba(253,224,71,0.4)',
-            background: cardioAddon
-              ? 'linear-gradient(90deg,rgba(253,224,71,0.14),rgba(239,68,68,0.10))'
-              : 'linear-gradient(90deg,rgba(253,224,71,0.08),rgba(239,68,68,0.06))',
-            boxShadow: cardioAddon ? '0 0 12px rgba(253,224,71,0.18)' : 'none',
+            flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden',
+            display: 'flex', flexDirection: 'column',
+            padding: '6px 12px',
+            gap: 5,
           }}
         >
-          <div style={{
-            width: 30, height: 30, borderRadius: 8, flexShrink: 0,
-            background: 'rgba(253,224,71,0.10)',
-            border: '1px solid rgba(253,224,71,0.35)',
-            color: GOLD, fontSize: 15,
-            display: 'flex', alignItems: 'center', justifyContent: 'center',
-          }}>❤</div>
-          <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
-              <div style={{
-                fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 9.5,
-                color: GOLD, letterSpacing: '0.06em',
-              }}>{cardioAddon ? 'CARDIO ADDED' : 'ADD CARDIO'}</div>
-              {!cardioAddon && (
-                <span style={{
-                  fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 6.5,
-                  color: GOLD, border: '1px solid rgba(253,224,71,0.45)', borderRadius: 3,
-                  padding: '1.5px 4px', letterSpacing: '0.12em',
-                }}>OPTIONAL</span>
-              )}
-            </div>
-            <div style={{
-              fontFamily: "'Rajdhani',sans-serif", fontWeight: 500, fontSize: 8.5,
-              color: '#c4a4d8', marginTop: 1, lineHeight: 1.1,
-              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-            }}>{cardioAddon ? summarizeCardioAddon(cardioAddon) : 'Finish with a run — bonus XP'}</div>
+          <DisciplineTabs value={disc} onChange={pickDisc} guide="ccs-discipline"/>
+
+          {/* The hero steps aside while Customize is open, so the whole panel
+              and START stay on one screen. */}
+          {!open && (
+            <CombatHeroBanner
+              preset={preset}
+              rounds={rounds}
+              difficulty={difficulty}
+              durationMin={durationMin}
+              warmupMin={warmupMin}
+            />
+          )}
+
+          <div data-guide="ccs-style" style={{ flexShrink: 0 }}>
+            <CircuitPresetSelector selected={focus} onSelect={handleSelectPreset} compact={open}/>
           </div>
-          {cardioAddon ? (
-            <button onClick={(e) => { e.stopPropagation(); setCardioAddon(null); }} style={{
-              background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)',
-              borderRadius: 6, padding: '3px 8px', cursor: 'pointer', flexShrink: 0,
-              fontFamily: "'Orbitron',sans-serif", fontSize: 7.5, fontWeight: 700, color: C.red,
-              letterSpacing: '0.08em',
-            }}>REMOVE</button>
-          ) : (
-            // A little toggle-shaped affordance to match the reference; opening
-            // the sheet is what actually configures the addon.
-            <div aria-hidden="true" style={{
-              width: 32, height: 18, borderRadius: 999,
-              border: '1px solid rgba(253,224,71,0.4)',
-              background: 'rgba(8,2,18,0.55)',
-              display: 'flex', alignItems: 'center', padding: 2,
-              flexShrink: 0,
-            }}>
-              <div style={{ width: 14, height: 14, borderRadius: '50%', background: '#fff' }}/>
+
+          {/* Collapsed until tapped: the preset is already a full workout. The
+              gold estimate (warm-up included) says what START will run without
+              opening it. */}
+          {hasPreset && (
+            <button
+              type="button"
+              onClick={() => setCustomizeOpen(v => !v)}
+              aria-expanded={open}
+              aria-controls="cc-customize"
+              className="cc-custom"
+              data-guide="ccs-customize"
+              style={{
+                flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+                padding: '0 12px', height: 34, cursor: 'pointer', borderRadius: 10, color: '#fff',
+                border: '1px solid rgba(239,68,68,0.45)',
+                background: 'linear-gradient(90deg, rgba(239,68,68,0.12), #0B0F22 60%)',
+              }}
+            >
+              <span style={{ display: 'flex', alignItems: 'baseline', gap: 7 }}>
+                <span style={{ font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.12em' }}>CUSTOMIZE</span>
+                <span style={{ font: "600 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#8E98BC' }}>(OPTIONAL)</span>
+              </span>
+              <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+                <span style={{ font: "700 12px 'Chakra Petch',sans-serif", color: '#F2BE45' }}>~{durationMin} MIN</span>
+                <ChevronDown size={16} color="#8FB4FF" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}/>
+              </span>
+            </button>
+          )}
+
+          {/* WARM-UP sits between EQUIPMENT and ROUNDS, a stepper like them
+              (owner, 2026-12-09). Never opened, the circuit keeps its warm-up. */}
+          {open && (
+            <div id="cc-customize" style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
+              <OptionRow
+                label="INTENSITY" options={INTENSITIES} value={difficulty} onChange={setDifficulty}
+                styleFor={(o, on) => (on ? INTENSITY_ON[o.id] : OPT_OFF)}
+              />
+              <OptionRow
+                label="EQUIPMENT" options={EQUIPMENT} value={equipment} onChange={setEquipment}
+                styleFor={(_o, on) => (on ? OPT_SELECTED : OPT_OFF)}
+              />
+              <div data-testid="cc-warmup">
+                <StepperRow
+                  tone="red" height={ROW_H} label="WARM-UP" value={warmupMin} unit={warmupMin > 0 ? 'MIN' : undefined}
+                  min={WARMUP_MIN} max={WARMUP_MAX} step={5} display={warmupShown} parse={warmupTyped} onChange={setWarmupMin}
+                />
+              </div>
+              <StepperRow tone="red" height={ROW_H} label="ROUNDS" value={rounds} min={2} max={12} step={1} parse={s => parseInt(s, 10)} onChange={setRounds}/>
+              <StepperRow tone="red" height={ROW_H} label="WORK" value={workSec} unit="S" min={10} max={120} step={5} parse={s => parseInt(s, 10)} onChange={setWorkSec}/>
+              <StepperRow tone="red" height={ROW_H} label="REST" value={restSec} unit="S" min={0} max={90} step={5} parse={s => parseInt(s, 10)} onChange={setRestSec}/>
             </div>
           )}
+
+          {/* WORKOUTS — every drill the circuit will run, in order, as dealt above. */}
+          {hasPreset && mission && (
+            <WorkoutsList mission={mission} open={listOpen} onToggle={() => setListOpen((v) => !v)}/>
+          )}
+
+          {/* ADD CARDIO — always visible */}
+          <div
+            onClick={() => setCardioSheetOpen(true)}
+            className="cc-tap"
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setCardioSheetOpen(true); }}
+            style={{
+              flexShrink: 0, display: 'flex', alignItems: 'center', gap: 9,
+              padding: '4px 10px 4px 8px', borderRadius: 11, cursor: 'pointer',
+              border: '1px solid rgba(253,224,71,0.4)',
+              background: cardioAddon
+                ? 'linear-gradient(90deg,rgba(253,224,71,0.14),rgba(239,68,68,0.10))'
+                : 'linear-gradient(90deg,rgba(253,224,71,0.08),rgba(239,68,68,0.06))',
+              boxShadow: cardioAddon ? '0 0 12px rgba(253,224,71,0.18)' : 'none',
+            }}
+          >
+            <div style={{
+              width: 26, height: 26, borderRadius: 7, flexShrink: 0,
+              background: 'rgba(253,224,71,0.10)',
+              border: '1px solid rgba(253,224,71,0.35)',
+              color: GOLD, fontSize: 13,
+              display: 'flex', alignItems: 'center', justifyContent: 'center',
+            }}>❤</div>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <div style={{ display: 'flex', alignItems: 'center', gap: 5 }}>
+                <div style={{
+                  fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 9.5,
+                  color: GOLD, letterSpacing: '0.06em',
+                }}>{cardioAddon ? 'CARDIO ADDED' : 'ADD CARDIO'}</div>
+                {!cardioAddon && (
+                  <span style={{
+                    fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 6.5,
+                    color: GOLD, border: '1px solid rgba(253,224,71,0.45)', borderRadius: 3,
+                    padding: '1.5px 4px', letterSpacing: '0.12em',
+                  }}>OPTIONAL</span>
+                )}
+              </div>
+              <div style={{
+                fontFamily: "'Rajdhani',sans-serif", fontWeight: 500, fontSize: 8.5,
+                color: '#c4a4d8', marginTop: 1, lineHeight: 1.1,
+                whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+              }}>{cardioAddon ? summarizeCardioAddon(cardioAddon) : 'Finish with a run — bonus XP'}</div>
+            </div>
+            {cardioAddon ? (
+              <button onClick={(e) => { e.stopPropagation(); setCardioAddon(null); }} style={{
+                background: 'rgba(239,68,68,0.12)', border: '1px solid rgba(239,68,68,0.3)',
+                borderRadius: 6, padding: '3px 8px', cursor: 'pointer', flexShrink: 0,
+                fontFamily: "'Orbitron',sans-serif", fontSize: 7.5, fontWeight: 700, color: C.red,
+                letterSpacing: '0.08em',
+              }}>REMOVE</button>
+            ) : (
+              // A little toggle-shaped affordance to match the reference; opening
+              // the sheet is what actually configures the addon.
+              <div aria-hidden="true" style={{
+                width: 32, height: 18, borderRadius: 999,
+                border: '1px solid rgba(253,224,71,0.4)',
+                background: 'rgba(8,2,18,0.55)',
+                display: 'flex', alignItems: 'center', padding: 2,
+                flexShrink: 0,
+              }}>
+                <div style={{ width: 14, height: 14, borderRadius: '50%', background: '#fff' }}/>
+              </div>
+            )}
+          </div>
         </div>
 
-        {/* START CIRCUIT */}
-        <div data-guide="ccs-start">
+        {/* START CIRCUIT — pinned under the setup, above the BETA / resume row. */}
+        <div data-guide="ccs-start" style={{ flexShrink: 0, padding: '6px 12px 0' }}>
           <StartCircuitButton canStart={canStart} onClick={handleStart}/>
         </div>
       </div>
@@ -754,7 +791,7 @@ function StartCircuitButton({ canStart, onClick }) {
       className="cc-tap"
       style={{
         position: 'relative', width: '100%',
-        padding: '13px 18px 15px',
+        padding: '10px 18px 11px',
         borderRadius: 12,
         border: canStart ? '1.5px solid rgba(239,68,68,0.9)' : '1.5px solid rgba(239,68,68,0.3)',
         background: canStart
@@ -776,7 +813,8 @@ function StartCircuitButton({ canStart, onClick }) {
         <span>{canStart ? 'START CIRCUIT' : 'PICK A CIRCUIT'}</span>
         <span style={{ position: 'absolute', right: 14, top: '50%', transform: 'translateY(-50%)', fontSize: 16, opacity: 0.85 }}>›</span>
       </div>
-      <div style={{
+      {/* Dropped on a short phone, so START keeps its place on one screen. */}
+      <div className="cc-start-sub" style={{
         marginTop: 3, textAlign: 'center',
         fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 7.5,
         color: '#ffe6e6', letterSpacing: '0.18em', opacity: 0.9,

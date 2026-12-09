@@ -50,7 +50,7 @@ export const PAGE_TOURS = {
   combat_conditioning: { screen: 'cc_setup', hub: 'fight_hub', steps: [
     { target: 'ccs-discipline', title: 'YOUR DISCIPLINE', body: 'The same pick as the Fight hub. The drills lean toward it.' },
     { target: 'ccs-style', title: 'PICK A CIRCUIT', body: 'Each circuit is a full workout. Pick one after the tour, then START.' },
-    { target: 'ccs-warmup', title: 'WARM-UP', body: 'OFF, 5, 10 or 15 minutes. It runs before round one, and SKIP ends it early.' },
+    { target: 'ccs-warmup', title: 'WARM-UP INCLUDED', body: 'Circuits open with a warm-up, 5 minutes unless changed. CUSTOMIZE sets OFF, 5, 10 or 15.' },
     { target: 'ccs-start', title: 'START CIRCUIT', body: 'Once a circuit is picked, this starts it. The coach calls each drill and counts reps.' },
   ] },
   just_train: { screen: 'just_train', hub: 'fight_hub', steps: [
@@ -393,8 +393,8 @@ export const SCREEN_GUIDES = {
     { target: null, title: '🔥 COMBAT CONDITIONING', body: 'Fight-pace circuits that build your stamina. Pick one and go.' },
     { target: 'ccs-discipline', title: 'YOUR DISCIPLINE', body: 'The same pick as the Fight hub. The drills lean toward it.' },
     { target: 'ccs-style', title: 'PICK A CIRCUIT', body: 'Each circuit is a full workout. Tap one and it is ready to start.' },
-    { target: 'ccs-customize', title: 'CUSTOMIZE (OPTIONAL)', body: 'Optional. Change the intensity, gear, rounds or timing. The gold number is the total time.' },
-    { target: 'ccs-warmup', title: 'WARM-UP', body: 'OFF, 5, 10 or 15 minutes. It runs before round one, and SKIP ends it early.' },
+    { target: 'ccs-warmup', title: 'WARM-UP INCLUDED', body: 'Every circuit opens with a warm-up, 5 minutes unless changed. The time counts it.' },
+    { target: 'ccs-customize', title: 'CUSTOMIZE (OPTIONAL)', body: 'Change the intensity, gear, warm-up or timing. WARM-UP: OFF, 5, 10 or 15 minutes.' },
     { target: 'ccs-workouts', title: 'WORKOUTS', body: 'Every drill this circuit runs, in order. Tap it for reps, seconds and demos.' },
     { target: 'ccs-start', title: 'START CIRCUIT', body: 'Once a circuit is picked, this starts it. The coach calls each drill and counts reps.' },
   ],
