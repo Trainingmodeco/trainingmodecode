@@ -103,7 +103,12 @@ for (const [w, h] of SIZES) {
       wait: (ms) => page.waitForTimeout(ms),
       btn: (re) => page.getByRole('button', { name: re }).first(),
       click: async (loc) => { await loc.waitFor({ state: 'visible', timeout: 8000 }); await loc.click({ timeout: 4000 }); },
-      async boot() { await page.goto(BASE); await page.waitForTimeout(3500); },
+      async boot() {
+        await page.goto(BASE, { waitUntil: 'networkidle' }); await page.waitForTimeout(2000);
+        await page.mouse.click(Math.round(w / 2), 120); await page.waitForTimeout(1800);
+        await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
+        await page.waitForTimeout(400);
+      },
       async mode(label) { await page.locator(`button[aria-label="${label}"]`).first().evaluate((el) => el.click()); await page.waitForTimeout(1800); },
       async fit() { await a.boot(); await a.mode('FIT MODE'); },
       async fight() { await a.boot(); await a.mode('FIGHT MODE'); },
