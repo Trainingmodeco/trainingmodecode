@@ -43,6 +43,8 @@ ok(l1 && l2 && l1.slug === l2.slug, 'Inverted Rows and Inverted Row find the sam
 ok(l3 && l1 && l3.slug === l1.slug, 'brackets are ignored');
 ok(loopFor({ name: 'A Move That Does Not Exist Anywhere' }) === null, 'no loop gives null');
 ok(loopFor(null) === null && loopFor({}) === null, 'loopFor of nothing gives null');
+// a program move named differently from its library move finds the loop by its own name (a program day passes no id; 2026-12-09)
+for (const [name, slug] of [['Torso Twists', 'russian-twists'], ['Tuck-Ins', 'seated-knee-tucks'], ['Alternating Toe Touches', 'alternating-toe-taps']]) ok(loopFor({ name })?.slug === slug, `${name} shows the ${slug} loop`);
 // a loop named outright (`loop`: a Combat Conditioning library entry's slug, passed to ExerciseLoop as `slug`)
 const someSlug = Object.keys(M.loops)[0];
 const otherSlug = Object.keys(M.loops).find((s) => s !== (l1 && l1.slug));

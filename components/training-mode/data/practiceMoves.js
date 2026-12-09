@@ -221,6 +221,13 @@ function stanceClip(clips, discipline) {
     || null;
 }
 
+// A move the shadowboxing clips file under another title (the overhand is a rear-hand shot).
+const CLIP_TITLE = { overhand: 'rear overhand', 'body jab': 'jab to the body', 'body cross': 'cross to the body', 'low kick': 'low roundhouse kicks' };
+// One rule, like the punch rule below (2026-12-09, the owner's filming review: "the strikes are already in Practice"):
+// a strike that is not a shared punch and has no clip in its own style is shown from the same strike filed under a
+// neighbouring style, in this order. Boxing and Muay Thai borrow no strike this way.
+const NEIGHBOUR_STYLES = { Kickboxing: ['Muay Thai'], MMA: ['Kickboxing', 'Muay Thai', 'Boxing'] };
+
 export function watchFor(move, discipline, shadowClips = []) {
   if (!move) return null;
   if (move.tutorialUrl) return { src: move.tutorialUrl, poster: move.tutorialUrl.replace(/\.mp4$/i, '.webp'), kind: 'tutorial' };
@@ -228,13 +235,17 @@ export function watchFor(move, discipline, shadowClips = []) {
   const every = (Array.isArray(shadowClips) ? shadowClips : []).filter((c) => c && c.videoUrl);
   const clips = every.filter((c) => c.discipline === d);
   const want = plain(move.name);
+  const alias = CLIP_TITLE[want];
+  // The clip of the move's own title, else of its other title.
+  const named = (list) => list.find((c) => plain(c.title) === want) || (alias ? list.find((c) => plain(c.title) === alias) : null) || null;
+  const neighbour = () => (isStrikeMove(move) && !move.shared ? (NEIGHBOUR_STYLES[d] || []).map((n) => named(every.filter((c) => c.discipline === n))).find(Boolean) : null);
   // A shared punch is the same punch in every style: with no clip filed under this style, the Boxing clip
   // (or any other style's) of the same name is the one to watch.
   const borrowed = () => every.find((c) => c.discipline === 'Boxing' && plain(c.title) === want) || every.find((c) => plain(c.title) === want);
   // The owner's rule: outside Boxing a shared punch is shown from the kickboxing stance, so Kickboxing, Muay Thai
   // and MMA all use Kickboxing's own punch clips (its "Punches" group), not the Boxing clip filed under them.
   const kickPunch = () => every.find((c) => c.discipline === 'Kickboxing' && plain(c.title) === want && (plain(c.group) === 'punches' || /\/kickboxing-[^/]*$/i.test(c.videoUrl)));
-  const clip = (move.shared && d !== 'Boxing' ? kickPunch() : null) || clips.find((c) => plain(c.title) === want) || (move.kind === 'STANCE' ? stanceClip(clips, d) : null) || (move.shared ? borrowed() : null) || null;
+  const clip = (move.shared && d !== 'Boxing' ? kickPunch() : null) || named(clips) || (move.kind === 'STANCE' ? stanceClip(clips, d) : null) || (move.shared ? borrowed() : null) || neighbour() || null;
   return clip ? { src: clip.videoUrl, poster: clip.posterUrl || '', kind: 'clip' } : null;
 }
 
