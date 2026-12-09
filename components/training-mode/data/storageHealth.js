@@ -78,6 +78,9 @@ function hasSeenCookie() {
 
 /** Write, read back and remove a test key: the one honest way to know a save will stick this visit. */
 export function probeStorage() {
+  // Blocked site data: the page runs on the in-memory stand-in the HTML put in
+  // place (scripts/storage-shim.mjs), which works but keeps nothing.
+  if (typeof window !== 'undefined' && window.__tmStorageBlocked) return false;
   const s = safeStorage();
   if (!s) return false;
   try {
