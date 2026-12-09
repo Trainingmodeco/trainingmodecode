@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import useBackGuard from './hooks/useBackGuard';
 import { C } from './Styles';
 import StageChrome from './shared/StageChrome';
 import BattleHUD from './shared/BattleHUD';
@@ -108,6 +109,7 @@ export default function ArcadeCadenceRepPlayer({
   const [elapsed, setElapsed] = useState(0);
   const [announcerText, setAnnouncerText] = useState('Get ready...');
   const [confirmStop, setConfirmStop] = useState(false);
+  useBackGuard(() => setConfirmStop((c) => !c));
 
   const cadenceVersionRef = useRef(0);
   const elapsedRef = useRef(null);

@@ -1,4 +1,5 @@
 import { useState, useEffect, useLayoutEffect, useRef, useMemo, useCallback } from 'react';
+import useBackGuard from './hooks/useBackGuard';
 import { createPortal } from 'react-dom';
 import PhoneFrame from './PhoneFrame';
 import TrainingHeader from './TrainingHeader';
@@ -168,6 +169,7 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
   const [paused, setPaused] = useState(!!initialPaused);
   const [cadenceSec, setCadenceSec] = useState(2);
   const [confirmEnd, setConfirmEnd] = useState(false); // STOP → shared confirm modal
+  useBackGuard(() => setConfirmEnd((c) => !c));
   const [confirmFinish, setConfirmFinish] = useState(false); // FINISH WORKOUT on the completion map
   // WORKOUT MAP sheet: 'complete' mode is the auto slide-up after an exercise
   // finishes — the just-done row flips ✓ and the next one glows.

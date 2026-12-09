@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
+import useBackGuard from './hooks/useBackGuard';
 import PhoneFrame from './PhoneFrame';
 import { Check, RefreshCw, Dumbbell } from 'lucide-react';
 import PlayerTransport from './shared/PlayerTransport';
@@ -91,6 +92,7 @@ export default function CampFitSetRunner({ cfg, onEnd, initialPaused, onStateCha
   const [countdown, setCountdown] = useState(initialResumeData ? null : '3');
   const [paused, setPaused] = useState(!!initialPaused);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  useBackGuard(() => setConfirmEnd((c) => !c));
   const [inFinisher, setInFinisher] = useState(!!initialResumeData?.inFinisher);
   const [finIdx, setFinIdx] = useState(initialResumeData?.finIdx ?? 0);
 
