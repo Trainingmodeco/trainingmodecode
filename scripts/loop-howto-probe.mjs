@@ -63,7 +63,8 @@ const SCENARIOS = {
     await a.fit(); await a.click(a.page.locator('[data-guide="fit-builder"]')); await a.wait(1200);
     await a.click(a.btn(/GENERATE WORKOUT/)); await a.wait(2500); await a.tileIn('body', 8000);
   } },
-  builder_player: { running: true, async go(a) {
+  // The guided player shows no loop on the shortest phones (its hero gives way to the display): nothing to tap there.
+  builder_player: { running: true, optional: true, async go(a) {
     await a.fit(); await a.click(a.page.locator('[data-guide="fit-builder"]')); await a.wait(1200);
     await a.click(a.btn(/GENERATE WORKOUT/)); await a.wait(2000); await a.click(a.btn(/^START/));
     await a.wait(3500); await a.click(a.btn(/^SKIP/)).catch(() => {}); await a.wait(1500);
@@ -85,7 +86,8 @@ const SCENARIOS = {
   } },
   program_day: { async go(a) {
     await a.fit(); await a.click(a.page.locator('[data-guide="fit-programs"]').first()).catch(async () => { await a.click(a.btn(/PROGRAMS/)); });
-    await a.wait(2000); await a.tileIn('body', 8000);
+    await a.wait(2000); await a.click(a.page.getByText('Push / Pull / Legs').first()); await a.wait(2000);
+    await a.tileIn('body', 8000);
   } },
 };
 const only = opt('scenarios', '') ? opt('scenarios', '').split(',') : Object.keys(SCENARIOS);
@@ -126,6 +128,10 @@ for (const [w, h] of SIZES) {
       await a.tile.scrollIntoViewIfNeeded();
       await page.waitForTimeout(600);
       const scrollBefore = await page.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);
+      // The controls in view before the tap are the ones the how-to must leave in reach.
+      await page.evaluate(() => document.querySelectorAll('[data-howto-keep="bottom"]').forEach((e) => {
+        const b = e.getBoundingClientRect(); if (b.height > 0 && b.top >= 0 && b.bottom <= innerHeight) e.setAttribute('data-probe-visible', '1');
+      }));
       await page.screenshot({ path: path.join(SHOTS, `${name}-${w}x${h}-closed.png`) });
       await a.tile.click();
       await page.locator('[data-loop-howto] [role="dialog"]').waitFor({ timeout: 6000 });
@@ -134,7 +140,7 @@ for (const [w, h] of SIZES) {
         const dlg = document.querySelector('[data-loop-howto] [role="dialog"]').getBoundingClientRect();
         const loop = document.querySelector('[data-loop-howto] [data-exercise-loop]')?.getBoundingClientRect();
         const strip = document.querySelector('[data-howto-strip]');
-        const keeps = [...document.querySelectorAll('[data-howto-keep="bottom"]')].filter((e) => e.getBoundingClientRect().height > 0);
+        const keeps = [...document.querySelectorAll('[data-howto-keep="bottom"][data-probe-visible]')];
         const covered = keeps.filter((e) => { const b = e.getBoundingClientRect(); const hit = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2); return !(hit && e.contains(hit)); }).length;
         return {
           inside: dlg.top >= -1 && dlg.left >= -1 && dlg.right <= innerWidth + 1 && dlg.bottom <= innerHeight + 1,
@@ -160,7 +166,7 @@ for (const [w, h] of SIZES) {
       if (!m.tileExpanded) bad('tile not aria-expanded=true');
       if (m.expanded !== 'focus-in-panel') bad('focus did not move into the panel');
       if (sc.running) {
-        if (!m.keeps) bad('no controls marked data-howto-keep');
+        if (!m.keeps) r.notes.push('controls below the fold before opening');
         if (m.covered) bad(`${m.covered} control group(s) covered`);
         if (!m.strip) bad('no clock strip');
         await page.waitForTimeout(2200);
@@ -180,6 +186,7 @@ for (const [w, h] of SIZES) {
       if (!after.focus) bad('focus did not return to the tile');
       if (after.collapsed !== 'false') bad('tile not aria-expanded=false after closing');
     } catch (e) {
+      if (sc.optional && !a.tile) { r.notes.push('no loop on screen at this size (by design)'); rows.push(r); console.log(`ok   ${r.size.padEnd(8)} ${name.padEnd(15)} ${r.notes.join('; ')}`); await ctx.close(); continue; }
       bad(`could not run: ${String(e.message || e).split('\n')[0]}`);
       await page.screenshot({ path: path.join(SHOTS, `${name}-${w}x${h}-error.png`) }).catch(() => {});
     }

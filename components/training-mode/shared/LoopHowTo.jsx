@@ -37,7 +37,9 @@ function controlsTop(host) {
   let top = null;
   document.querySelectorAll('[data-howto-keep="bottom"]').forEach((el) => {
     const r = el.getBoundingClientRect();
-    if (r.height > 0 && r.top > 0) top = top == null ? r.top : Math.min(top, r.top);
+    // Controls already below the fold (a short phone, behind the player's MORE) keep nothing in view: then the how-to
+    // stops above the tab bar, as it does outside a player.
+    if (r.height > 0 && r.top > 0 && r.bottom <= window.innerHeight) top = top == null ? r.top : Math.min(top, r.top);
   });
   return top;
 }
