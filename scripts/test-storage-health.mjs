@@ -106,5 +106,28 @@ const P = await import('../components/training-mode/data/userProfile.js');
   check('a returning athlete whose flag survived is "onboarded"', s3.returning === 'onboarded');
 }
 
+// Blocked site data at the HTML: the shim (first in <head>) gives the page an
+// in-memory storage and flags it, so the app's first read cannot blank the page.
+{
+  const vm = await import('node:vm');
+  const { STORAGE_SHIM } = await import('./storage-shim.mjs');
+  const code = STORAGE_SHIM.replace(/^<script>/, '').replace(/<\/script>$/, '');
+  const blockedWin = {};
+  for (const n of ['localStorage', 'sessionStorage']) Object.defineProperty(blockedWin, n, { configurable: true, get() { throw new Error('SecurityError'); } });
+  vm.runInNewContext(code, { window: blockedWin });
+  let works = false;
+  try { blockedWin.localStorage.setItem('a', '1'); works = blockedWin.localStorage.getItem('a') === '1' && blockedWin.sessionStorage.getItem('x') === null; } catch { works = false; }
+  check('blocked site data: the HTML shim puts an in-memory storage in place and flags it', works && blockedWin.__tmStorageBlocked === true);
+  const full = { getItem: () => 'kept', setItem: () => { throw Object.assign(new Error('quota'), { name: 'QuotaExceededError' }); } };
+  const fullWin = { localStorage: full, sessionStorage: full };
+  vm.runInNewContext(code, { window: fullWin });
+  check('…a full storage is left alone (what is saved stays readable)', fullWin.localStorage === full && !fullWin.__tmStorageBlocked);
+  const saved = win.__tmStorageBlocked; win.__tmStorageBlocked = true;
+  check('…and the storage check still says nothing will be kept', H.probeStorage() === false);
+  win.__tmStorageBlocked = saved;
+  const cpa = (await import('node:fs')).readFileSync(new URL('./copy-public-assets.mjs', import.meta.url), 'utf8');
+  check('…and the build puts it first in <head>', /html\.replace\('<head>', `<head>\$\{STORAGE_SHIM\}`\)/.test(cpa));
+}
+
 console.log(`\nstorage health: ${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
