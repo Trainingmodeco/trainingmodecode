@@ -261,7 +261,10 @@ function trimDecoded(bank, keep) {
 
 // The decoded clip for `key`, fetched and decoded on first use. A failed
 // fetch is forgotten so the next line tries again (the phone may be back online).
-export function getBuffer(bank, key) {
+// `priority` ('high' for a line being said, 'low' for a preload) is the
+// browser's fetch priority, so a line that is due is not queued behind a
+// preload on a slow connection.
+export function getBuffer(bank, key, priority) {
   if (!bank || !bank.clips || !bank.clips[key]) return Promise.reject(new Error('no clip: ' + key));
   const hit = bank.buffers.get(key);
   if (hit) {
@@ -273,7 +276,7 @@ export function getBuffer(bank, key) {
     const ctx = getAudioContext();
     if (!ctx) throw new Error('no audio context');
     if (typeof fetch !== 'function') throw new Error('no fetch');
-    const res = await fetch(bank.base + bank.clips[key].file);
+    const res = await (priority ? fetch(bank.base + bank.clips[key].file, { priority }) : fetch(bank.base + bank.clips[key].file));
     if (!res || !res.ok) throw new Error('clip ' + (res && res.status));
     const data = await res.arrayBuffer();
     // Safari's decodeAudioData is callback-only on old versions; wrap both.
@@ -320,7 +323,7 @@ async function warmClip(bank, key, held) {
   const url = bank.base + bank.clips[key].file;
   if (held && held.has(url)) { bank.warmed.add(key); return; }
   if (typeof fetch !== 'function') return;
-  const res = await fetch(url);
+  const res = await fetch(url, { priority: 'low' });
   if (!res || !res.ok) return;
   try { await res.arrayBuffer(); } catch { return; }
   bank.warmed.add(key);
@@ -330,7 +333,9 @@ async function warmClip(bank, key, held) {
 // HOT_KEYS) are decoded so the count-in and round calls never wait. The rest
 // of the bank is only fetched, never decoded (see MAX_DECODED): a line
 // decodes its own clips when it is said. opts.onlyFirst stops after the hot
-// keys; opts.gapMs (default 0) idles between clips so the download never
+// keys; opts.warm (a list of keys) downloads only those instead of the whole
+// bank; opts.priority is the fetch priority of the decoded keys (the
+// downloads are always 'low'); opts.gapMs (default 0) idles between clips so the download never
 // crowds out the screen that is starting. Never throws; calling it again
 // only picks up clips that failed before.
 export async function prefetchBank(bank, opts = {}) {
@@ -339,17 +344,18 @@ export async function prefetchBank(bank, opts = {}) {
   const gapMs = Math.max(0, opts.gapMs || 0);
   const first = (opts.first || HOT_KEYS).filter((k) => bank.clips[k]);
   const seen = new Set(first);
-  const rest = opts.onlyFirst ? [] : Object.keys(bank.clips).filter((k) => !seen.has(k));
+  const rest = Array.isArray(opts.warm) ? opts.warm.filter((k) => bank.clips[k] && !seen.has(k))
+    : opts.onlyFirst ? [] : Object.keys(bank.clips).filter((k) => !seen.has(k));
   // Read lazily, so the hot keys never wait for the cache listing.
   let heldP = null;
   const getHeld = () => heldP || (heldP = cachedClipUrls());
-  const jobs = first.filter((k) => !bank.buffers.has(k)).map((k) => () => getBuffer(bank, k))
+  const jobs = first.filter((k) => !bank.buffers.has(k)).map((k) => () => getBuffer(bank, k, opts.priority))
     .concat(rest.map((k) => async () => warmClip(bank, k, await getHeld())));
   let i = 0;
   const worker = async () => {
     while (i < jobs.length) {
       const job = jobs[i++];
-      try { await job(); } catch { /* the line falls back to the speech engine */ }
+      try { await job(); } catch { /* the line fetches it again when it is said */ }
       if (gapMs && i < jobs.length) await wait(gapMs);
     }
   };
@@ -445,7 +451,7 @@ export function playPlan(plan, opts = {}) {
         if (ctx.state !== 'running') throw new Error('context ' + ctx.state);
       }
       const buffers = await Promise.race([
-        Promise.all(plan.map((p) => getBuffer(bank, p.key))),
+        Promise.all(plan.map((p) => getBuffer(bank, p.key, 'high'))),
         wait(Math.max(opts.bufferWaitMs || BUFFER_WAIT_MIN_MS, planMs(plan, rate))).then(() => { throw new Error('clips slow'); }),
       ]);
       if (cancelled()) { finish(); return; }

@@ -3,7 +3,7 @@ import SafeImage from './SafeImage';
 import PhoneFrame from './PhoneFrame';
 import { ChevronLeft, RotateCcw, Square, SkipForward, CircleCheck as CheckCircle } from 'lucide-react';
 import { generateFightFocusSession } from './data/sessionGenerator';
-import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, delay } from './voiceCoach';
+import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, delay, preloadCoachLines } from './voiceCoach';
 import useWakeLock from './hooks/useWakeLock';
 import useLater from './hooks/useLater';
 import { readCarry, carrySeconds } from './data/fightResume';
@@ -33,7 +33,7 @@ import { C } from './Styles';
 import { getCoachCopy } from './data/coachCopy';
 import { RushOverlay, RushPersistentEffects, RushTimerAura, RushGlowBurst } from './RushEffects';
 import { isRushAt, rushPatternLabel } from './shared/rushSchedule';
-import { scheduleEncouragements, pickEncouragement } from './data/coachEncouragement';
+import { scheduleEncouragements, pickEncouragement, encouragementLines } from './data/coachEncouragement';
 import { nextSwitchCall, switchGapSec, SWITCH_CALLS } from './data/multiOpponent';
 import { formatCall } from './data/strikeNumbering';
 import { loadProfile as loadUserProfile } from './data/userProfile';
@@ -315,6 +315,25 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
   const [finisher, setFinisher] = useState(null); // { idx, remaining } | null
   const endArgsRef = useRef(null);
   const finishers = cfg.finishers || [];
+
+  // Everything this session can say, fetched at START (preloadCoachLines), so
+  // a line drawn later from a pool (a cue, a surge call, a rest line) plays
+  // on time from the recorded voice instead of being dropped.
+  useEffect(() => {
+    if (!cfg.voiceOn) return;
+    const lines = ['3', '2', '1', 'Go!', 'Halfway.', RUSH_ACTIVATION, RUSH_COMPLETE, getCoachCopy('fightComplete')];
+    for (let n = 10; n >= 1; n--) lines.push(String(n));
+    rounds.forEach((r, i) => {
+      const nxt = rounds[i + 1];
+      lines.push(`Round ${i + 1}.`, `Round ${i + 1}. ${r?.round_title || 'Free flow'}.${r?.coach_prompt ? ` ${r.coach_prompt}` : ''}`);
+      lines.push(`Rest.${nxt?.round_title ? ` Up next: ${nxt.round_title}.` : ''}`, `Clean round. Plus five. Rest.${nxt?.round_title ? ` Up next: ${nxt.round_title}.` : ''}`);
+    });
+    if (cfg.encouragement !== 'off') lines.push(...encouragementLines(discipline));
+    if (cfg.rushMode) { const caller = createRushCaller({ mix: cfg.rushMix, discipline }); for (let i = 0; i < 30; i++) lines.push(caller.nextLine()); }
+    for (const f of finishers) lines.push(`Finisher. ${f.movement}. ${f.work_sec} seconds. Go!`, `${f.movement}. ${f.work_sec} seconds. Go!`);
+    preloadCoachLines(lines);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const runIntro = useCallback(async (rIdx) => {
     cancelSpeech();

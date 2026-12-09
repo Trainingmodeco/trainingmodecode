@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { C } from './Styles';
 import { Play, Pause, Square, RotateCcw, MoveHorizontal as MoreHorizontal, Zap } from 'lucide-react';
-import { speakAsync, cancelSpeech } from './voiceCoach';
+import { speakAsync, cancelSpeech, preloadCoachLines } from './voiceCoach';
 import useLater from './hooks/useLater';
 import { playBeep } from './data/audioEngine';
 import { speedBoostLine, speakDuration } from './data/runCoach';
@@ -126,6 +126,11 @@ export default function ArcadeCardioPlayer({
   useEffect(() => {
     const config = speedBoostConfig || { enabled: true, minBoosts: 3, maxBoosts: 6, minDurationSeconds: 20, maxDurationSeconds: 60 };
     boostsRef.current = generateSpeedBoosts(totalDuration, config);
+    // Every line this stage can say, fetched now (preloadCoachLines), so each
+    // plays on time from the recorded voice instead of being dropped.
+    const lines = ['Begin cardio. Steady pace.', 'Recover. Return to steady pace.', 'Cardio complete. Great work.', 'Too fast to verify.', 'Cardio complete.'];
+    for (const b of boostsRef.current || []) { try { lines.push(speedBoostLine(b.duration)); } catch { /* not said */ } }
+    preloadCoachLines(lines);
   }, [totalDuration, speedBoostConfig]);
 
   // Countdown

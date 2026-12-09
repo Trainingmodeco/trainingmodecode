@@ -8,7 +8,7 @@ import { waitForGpsLock } from './data/gpsLock';
 import PocketMode, { PocketModeChip } from './shared/PocketMode';
 import useMiniPlayer from './hooks/useMiniPlayer';
 import FloatOnLeave from './shared/FloatOnLeave';
-import { speakAsync, primeSpeech, stopVoiceSession, delay } from './voiceCoach';
+import { speakAsync, primeSpeech, stopVoiceSession, delay, preloadCoachLines } from './voiceCoach';
 import { playBell, playBeep, playRiser, playPowerDown, playExtraLife, unlockAudio } from './data/audioEngine';
 import { pickXpBanner, preloadXpBanners } from './data/xpBanners';
 import { judgeNegativeSplit } from './data/negativeSplit';
@@ -27,7 +27,7 @@ import RouteMap from './shared/RouteMap';
 import SpeedDial from './shared/SpeedDial';
 import SafeImage from './SafeImage';
 import useCadence from './hooks/useCadence';
-import { cadenceCue, strideFromSpeedAndCadence } from './data/cadence';
+import { cadenceCue, strideFromSpeedAndCadence, CADENCE_CUES } from './data/cadence';
 import {
   newSpeedTrack, setSpeedAt, distanceFromSpeed, speedAt, paceFromSpeed,
   defaultSpeed, fmtSpeed, speedUnitLabel, applyMachineCorrection,
@@ -188,6 +188,18 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
   // Keep the screen on while the run is live — a sleeping screen is a frozen
   // page, and a frozen page cannot read GPS.
   useWakeLock(running && phase === 'run');
+
+  // The cue pools (pace, tips, cadence) and the programme's own calls, fetched
+  // at START (preloadCoachLines): a cue is drawn when it is due, and without
+  // this its clips were downloaded only then, too late to be said.
+  useEffect(() => {
+    const strings = (v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
+    const lines = ['Go!', 'Paused.', 'Resume. Go!', 'Sprint in five. Get ready.', 'Surge! Push the pace. Hold it until I call it off.', 'Surge over. Settle back into your pace.'];
+    for (const sg of (program && program.segments) || []) lines.push(sg.start, sg.pre);
+    lines.push(...strings(PACE_CUES), ...strings(RUN_TIPS), ...strings(CADENCE_CUES[run.cfg.cadenceKind || 'run'] || CADENCE_CUES.run));
+    preloadCoachLines(lines.filter(Boolean));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const say = useCallback((text, opts) => {
     if (!text) return Promise.resolve();

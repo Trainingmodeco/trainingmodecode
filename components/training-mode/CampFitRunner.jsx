@@ -9,7 +9,7 @@ import useMiniPlayer from './hooks/useMiniPlayer';
 import FloatOnLeave from './shared/FloatOnLeave';
 import Emoji from './shared/Emoji';
 import { playBell, playBeep, unlockAudio } from './data/audioEngine';
-import { speakOrDelay, speakAsync, cancelSpeech, primeSpeech, stopVoiceSession, delay } from './voiceCoach';
+import { speakOrDelay, speakAsync, cancelSpeech, primeSpeech, stopVoiceSession, delay, preloadCoachLines } from './voiceCoach';
 import { packOpts, packLine } from './data/voicePacks';
 import VoiceMixer from './shared/VoiceMixer';
 import { BossHpBar } from './shared/BossFinale';
@@ -58,6 +58,20 @@ export default function CampFitRunner({ cfg, onEnd, initialPaused, onStateChange
   const flavored = packId !== 'coach';
   const halfwayRef = useRef(null);
   const say = (text) => { if (cfg.voiceOn && text) speakAsync(text, vOpts); };
+
+  // Every block's lines, fetched at START (preloadCoachLines), so each plays on
+  // time from the recorded voice instead of being dropped.
+  useEffect(() => {
+    if (!cfg.voiceOn) return;
+    const lines = ['3', '2', '1', 'Halfway.', 'Work done. Recover well.', 'Rest.'];
+    rounds.forEach((r, i) => {
+      const nxt = rounds[i + 1];
+      lines.push(`${r.round_title}.`, r.coach_prompt, `Round ${i + 1}. ${r.round_title || ''}.`, [`Round ${i + 1}. ${r.round_title || ''}.`, r.coach_prompt || null].filter(Boolean).join(' '));
+      lines.push(`Rest.${nxt?.round_title ? ` Up next: ${nxt.round_title}.` : ''}`);
+    });
+    preloadCoachLines(lines.filter(Boolean));
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // A restored session seeds every clock-bearing value from the stash rather
   // than the top of the block. Without this the athlete came back to the right

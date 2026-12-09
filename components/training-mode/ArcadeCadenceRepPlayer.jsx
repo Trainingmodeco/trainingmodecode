@@ -3,7 +3,7 @@ import { C } from './Styles';
 import StageChrome from './shared/StageChrome';
 import BattleHUD from './shared/BattleHUD';
 import { SkipForward, RotateCcw } from 'lucide-react';
-import { speakAsync, cancelSpeech, delay } from './voiceCoach';
+import { speakAsync, cancelSpeech, delay, preloadCoachLines } from './voiceCoach';
 import { playBeep } from './data/audioEngine';
 import { createBeatClock, waitBeat } from './shared/pausableWait';
 import { CADENCE_MIN_MS as MIN_CADENCE_MS, CADENCE_MAX_MS as MAX_CADENCE_MS, CADENCE_STEP_MS as CADENCE_STEP, snapCadenceMs } from './shared/cadenceGrid';
@@ -138,6 +138,16 @@ export default function ArcadeCadenceRepPlayer({
     elapsedRef.current = setInterval(() => setElapsed(e => e + 1), 1000);
     return () => clearInterval(elapsedRef.current);
   }, [phase, paused]);
+
+  // This task's lines, fetched when it opens (preloadCoachLines), so each plays
+  // on time from the recorded voice instead of being dropped.
+  useEffect(() => {
+    if (!voiceEnabledRef.current) return;
+    const lines = [`${task?.title || 'Exercise'}. ${targetReps} reps. On my count.`, 'Done. Rest.', `Rest for ${restSeconds} seconds. Up next: ${nextTaskTitle || 'the next exercise'}. If you need more rest, pause before the next session.`];
+    for (let n = 1; n <= targetReps && n <= 50; n++) lines.push(String(n));
+    preloadCoachLines(lines);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [task]);
 
   // Countdown phase
   useEffect(() => {

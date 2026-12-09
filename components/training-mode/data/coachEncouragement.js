@@ -125,6 +125,11 @@ export function scheduleEncouragements(roundSec, frequency) {
   return [...new Set(times)].sort((a, b) => a - b);
 }
 
+/** Every line pickEncouragement can say for a discipline (preloaded at START). */
+export function encouragementLines(discipline) {
+  return ENCOURAGEMENT.filter((q) => q.disciplines.includes('all') || q.disciplines.includes(discipline)).map((q) => q.text);
+}
+
 export function pickEncouragement(discipline, elapsed, roundSec, usedIds) {
   const phase = getPhaseForTime(elapsed, roundSec);
   const mine = ENCOURAGEMENT.filter(

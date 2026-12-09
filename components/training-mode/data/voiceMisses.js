@@ -5,17 +5,21 @@
 //
 // Stored under tm_voice_misses: the last MAX_MISSES distinct lines, newest
 // first, each { line, at, reason }. reason:
-//   'no-clip'  some phrase has no clip (the speech engine got the line, or
-//              nothing could say it)
-//   'partial'  the engine could not speak, so only the phrases with clips played
+//   'no-clip'  some phrase has no clip: the phrases that have one played
+//   'partial'  only the phrases with clips played (the same line, said in part)
 //   'dropped'  a newer queued line took its place before it was said
-//   'late'     the clips were not ready in time (bank still loading, a slow or
-//              failed clip, audio not running), so the engine got the line
-// `count` is the number of such lines since the app opened.
+//   'late'     the clips were not ready in time (a slow download, the bank
+//              still loading, audio not running): the line was not said
+//   'phone'    the recorded voice could not load at all, so the phone's own
+//              speech engine said the line (a different voice)
+// A coach line is never handed to the phone's engine while the recorded voice
+// can be used (voiceCoach.js), so 'phone' is the only reason a session line
+// was heard in another voice. `count` is the number of such lines since the
+// app opened.
 
 export const VOICE_MISSES_KEY = 'tm_voice_misses';
 export const MAX_MISSES = 30;
-export const MISS_REASONS = ['no-clip', 'partial', 'dropped', 'late'];
+export const MISS_REASONS = ['no-clip', 'partial', 'dropped', 'late', 'phone'];
 
 let list = null;   // read from storage once
 let count = 0;

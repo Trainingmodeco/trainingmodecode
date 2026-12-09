@@ -11,7 +11,7 @@ import useMiniPlayer from './hooks/useMiniPlayer';
 import FloatOnLeave from './shared/FloatOnLeave';
 import { waitUnpaused, awaitResume, createBeatClock, waitBeat } from './shared/pausableWait';
 import { snapCadenceMs } from './shared/cadenceGrid';
-import { speakAsync, cancelSpeech, primeSpeech, stopVoiceSession, delay, setVoiceGender } from './voiceCoach';
+import { speakAsync, cancelSpeech, primeSpeech, stopVoiceSession, delay, setVoiceGender, preloadCoachLines } from './voiceCoach';
 import { playBell, playBeep, unlockAudio } from './data/audioEngine';
 import { generateQuickMission } from './fit-mode/quickMissionGenerator';
 import { getCoachCopy } from './data/coachCopy';
@@ -407,6 +407,31 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
   const nextSlotOf = (idx, r) => getNextExerciseInfo(allExercises, idx, r, mission.rounds)?.exercise || null;
   // The whitelist count, for slots that are not catalog moves.
   const legacyCountedFor = (ex) => !!ex && !isCatalogSlot(ex) && isCadenceEligible(ex, countCfg);
+
+  // Everything this mission can say, fetched at START (preloadCoachLines): the
+  // lead, count, switch and up-next lines of every move, so each plays on time
+  // from the recorded voice instead of being dropped.
+  useEffect(() => {
+    if (!voiceOn) return;
+    const lines = [getCoachCopy('sessionStart'), mission.introSay, mission.safety, 'Go.', 'Time.', '10 seconds. Get ready.', 'Rest.', 'Still going?', MAX_CAP_CALL, getCoachCopy('sessionComplete')];
+    for (let n = 1; n <= 30; n++) lines.push(String(n));
+    const tryPush = (fn) => { try { const v = fn(); if (Array.isArray(v)) lines.push(...v); else if (v) lines.push(v); } catch { /* a line this mission does not use */ } };
+    const rounds = Math.max(1, Math.min(3, Number(mission.rounds) || 1));
+    for (let r = 1; r <= rounds; r++) {
+      lines.push(roundLine(r), `Round ${r} complete. Rest.`);
+      allExercises.forEach((slot, idx) => tryPush(() => leadLine(slot, { round: r, idx, rounds: mission.rounds, slotsPerRound: allExercises.length, format: mission.format, legacyCounted: legacyCountedFor(slot) })));
+    }
+    allExercises.forEach((slot, idx) => {
+      const next = allExercises[idx + 1] || null;
+      tryPush(() => shortRestLine(slot));
+      tryPush(() => switchLine(slot));
+      tryPush(() => workStartLine(slot, { legacyCounted: legacyCountedFor(slot) }));
+      tryPush(() => `Up next: ${spokenMove(slot)}.`);
+      tryPush(() => (countBeats(slot, { next }) || []).map((b) => b.say));
+    });
+    preloadCoachLines([...new Set(lines.filter((l) => typeof l === 'string' && l.trim()))]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Build the script for a rest before slot `nextIdx` of round `nextRound`,
   // without speaking. kind 'lead' is the intro's GET READY, sized to its lead.
