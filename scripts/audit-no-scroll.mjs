@@ -41,7 +41,8 @@ const server = http.createServer((req, res) => {
 await new Promise((r) => server.listen(0, r));
 const BASE = `http://localhost:${server.address().port}/`;
 const exe = process.env.CHROME_PATH || ['/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p));
-const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'], ...(exe ? { executablePath: exe } : {}) });
+// CI has Chrome installed as a channel (the smoke test launches it the same way); a sandbox passes CHROME_PATH or has /opt/pw-browsers.
+const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'], ...(exe ? { executablePath: exe } : { channel: 'chrome' }) });
 
 function seed({ extra }) {
   if (localStorage.getItem('__audit_seeded')) return;
