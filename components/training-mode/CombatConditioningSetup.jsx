@@ -9,12 +9,14 @@ import { C } from './Styles';
 import { CADENCE_PRESETS } from './shared/CadenceSlider';
 import { summarizeCardioAddon } from './data/cardioAddon';
 import AddCardioSheet from './AddCardioSheet';
-import { loadWarmup } from './shared/WarmupRow';
+import { loadWarmup, saveWarmup } from './shared/WarmupRow';
 import { StepperRow } from './shared/Stepper';
 import DisciplineTabs, { useDiscipline } from './shared/DisciplineTabs';
 import { ChevronDown } from 'lucide-react';
-import { primeSpeech, setVoiceGender } from './voiceCoach';
+import { primeSpeech, setVoiceGender, warmCoachLines } from './voiceCoach';
 import { unlockAudio } from './data/audioEngine';
+import { generateCombatConditioningMission, CC_WARMUP_CHOICES, CC_WARMUP_DEFAULT, snapCcWarmup } from './data/combatConditioningGenerator';
+import CcDrillTile, { ccDose } from './shared/CcDrillTile';
 
 const GOLD = C.gold;
 const RED = '#ef4444';
@@ -101,6 +103,15 @@ const EQUIPMENT = [
 ];
 const EQUIPMENT_TIER = { NONE: 'Bodyweight', BAG: 'Bags & Combat Gear', WEIGHTS: 'Basic Gym' };
 
+// WARM-UP: exactly four lengths, OFF / 5 / 10 / 15 minutes (data/
+// combatConditioningGenerator CC_WARMUP_CHOICES), 5 for an athlete who never chose.
+const WARMUP_OPTIONS = CC_WARMUP_CHOICES.map((m) => ({ id: m, label: m === 0 ? 'OFF' : `${m} MIN` }));
+
+// The circuit's own minutes (no warm-up, no cardio): what the generator is given,
+// so a warm-up or cardio pick never changes which drills are dealt.
+const circuitMinutes = (rounds, workSec, restSec) =>
+  Math.max(1, Math.round((rounds * workSec + Math.max(0, rounds - 1) * restSec) / 60));
+
 const setupCSS = `
 .cc-tap { transition: transform 0.15s ease, box-shadow 0.2s ease, border-color 0.2s ease, background 0.2s ease; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .cc-tap:hover { filter: brightness(1.08); }
@@ -108,6 +119,7 @@ const setupCSS = `
 .cc-preset:active { transform: scale(0.96); }
 .cc-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
 .cc-scroll::-webkit-scrollbar { display: none; }
+.cc-rows { scrollbar-width: thin; scrollbar-color: rgba(143,180,255,0.3) transparent; }
 .cc-opt, .cc-custom { transition: border-color .18s ease, box-shadow .18s ease; }
 .cc-opt:hover, .cc-opt:focus-visible, .cc-custom:hover, .cc-custom:focus-visible { border-color: #F2BE45 !important; }
 `;
@@ -365,6 +377,61 @@ function PresetCard({ preset, active, onSelect, compact }) {
   );
 }
 
+// ── The circuit's workouts ─────────────────────────────────────────────
+// A header with the count and, folded, every drill's name on one line; tapped
+// open, one row per drill: its place, its loop thumbnail (or the drill tile's own
+// look), its name and its reps or seconds, in a short scroll area.
+function WorkoutsList({ mission, open, onToggle }) {
+  const drills = mission.drills || [];
+  return (
+    <div data-guide="ccs-workouts" data-testid="cc-workouts" style={{
+      flexShrink: 0, borderRadius: 12, background: '#0B0F22', border: '1px solid rgba(239,68,68,0.32)', overflow: 'hidden',
+    }}>
+      <button type="button" onClick={onToggle} aria-expanded={open} aria-controls="cc-workout-rows" aria-label={`Workouts, ${drills.length} drills`} className="cc-custom" style={{
+        width: '100%', minHeight: 40, display: 'flex', flexDirection: 'column', alignItems: 'stretch', justifyContent: 'center', gap: 2,
+        padding: open ? '0 12px 0 14px' : '7px 12px 7px 14px', background: 'none', border: 'none', color: '#fff', cursor: 'pointer', textAlign: 'left',
+      }}>
+        <span style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 8, minHeight: open ? 40 : 0 }}>
+          <span style={{ display: 'flex', alignItems: 'baseline', gap: 7, minWidth: 0 }}>
+            <span style={{ font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.12em' }}>WORKOUTS</span>
+            <span style={{ font: "600 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#8E98BC', whiteSpace: 'nowrap' }}>
+              {drills.length} DRILLS · {mission.totalRounds} ROUNDS
+            </span>
+          </span>
+          <ChevronDown size={16} color="#8FB4FF" style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}/>
+        </span>
+        {!open && (
+          <span data-cc-names="true" style={{
+            font: "600 12px 'Rajdhani',sans-serif", color: '#C9CFEA', lineHeight: 1.25,
+            whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+          }}>{drills.map((d) => d.name).join(' · ')}</span>
+        )}
+      </button>
+      {open && (
+        <ol id="cc-workout-rows" aria-label="The circuit's workouts" className="cc-rows" style={{
+          listStyle: 'none', margin: 0, padding: '0 8px 8px', display: 'flex', flexDirection: 'column', gap: 5,
+          maxHeight: 196, overflowY: 'auto', overflowX: 'hidden',
+        }}>
+          {drills.map((d, i) => (
+            <li key={`${i}-${d.name}`} data-cc-drill={d.name} style={{
+              display: 'flex', alignItems: 'center', gap: 9, minHeight: 50, padding: '4px 8px 4px 4px', borderRadius: 9,
+              background: 'rgba(15,19,40,0.9)', border: '1px solid rgba(143,180,255,0.14)',
+            }}>
+              <span style={{ width: 14, flexShrink: 0, textAlign: 'center', font: "700 10px 'Orbitron',sans-serif", color: '#8E98BC' }}>{i + 1}</span>
+              <CcDrillTile drill={d} size={42}/>
+              <span style={{
+                flex: 1, minWidth: 0, font: "700 13px 'Rajdhani',sans-serif", color: '#fff', lineHeight: 1.15,
+                overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+              }}>{d.name}</span>
+              <span style={{ flexShrink: 0, font: "700 11px 'Orbitron',sans-serif", letterSpacing: '0.06em', color: '#F2BE45', whiteSpace: 'nowrap' }}>{ccDose(d)}</span>
+            </li>
+          ))}
+        </ol>
+      )}
+    </div>
+  );
+}
+
 // ── Main screen ─────────────────────────────────────────────────────────
 export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly: _onCardioOnly, profile: _profile, initialPreset = null }) {
   const [helpOpen, setHelpOpen] = useState(false);
@@ -383,7 +450,10 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
   const cadenceMs = CADENCE_PRESETS.moderate;
   const [cardioAddon, setCardioAddon] = useState(null);
   const [cardioSheetOpen, setCardioSheetOpen] = useState(false);
-  const [warmupMin] = useState(() => loadWarmup('combatConditioning'));
+  const [warmupMin, setWarmupMinState] = useState(() => snapCcWarmup(loadWarmup('combatConditioning', CC_WARMUP_DEFAULT)));
+  const setWarmupMin = (m) => { const v = snapCcWarmup(m); saveWarmup('combatConditioning', v); setWarmupMinState(v); };
+  // Folded by default, so START stays on the first screen: the header still names every drill.
+  const [listOpen, setListOpen] = useState(false);
 
   const scrollRef = useRef(null);
   useEffect(() => {
@@ -427,6 +497,48 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
+  // The workouts of the picked circuit are dealt HERE, once, and again only when a
+  // setting that changes them changes. START hands this same mission to the player
+  // (App.goCombatCondActive), so the list on screen is exactly what runs.
+  const circuitMin = circuitMinutes(rounds, workSec, restSec);
+  const dealKey = hasPreset ? [style, focus, difficulty, equipment, rounds, workSec, restSec].join('|') : null;
+  const [deal, setDeal] = useState(null);
+  useEffect(() => {
+    if (!dealKey) return;
+    setDeal((d) => (d && d.key === dealKey ? d : {
+      key: dealKey,
+      mission: generateCombatConditioningMission({
+        style, duration: circuitMin, difficulty,
+        equipment: EQUIPMENT_TIER[equipment] || 'Any',
+        format: 'Auto', focus, rounds, workSec, restSec,
+        voiceOn: true, formPreviewOn: true, cadenceCount: true, cadenceMs,
+      }),
+    }));
+    // dealKey holds every input the generator reads.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dealKey]);
+  const mission = deal && deal.key === dealKey ? deal.mission : null;
+
+  // The coach's first lines, decoded now so they play from the recorded voice the
+  // moment START is tapped (warmCoachLines takes the first 48 clips, in order):
+  // the warm-up's opening, the circuit's opening, the first drill and its count,
+  // then every other drill's call and the rest call into it.
+  useEffect(() => {
+    if (!mission) return;
+    const d0 = mission.drills[0];
+    const start = (d) => (d.workType === 'timed' ? `${d.name}. ${d.workSeconds || 30} seconds. Ready. Begin.` : `${d.name}. ${d.reps || 10} reps. On my count. Begin.`);
+    const lines = [];
+    if (warmupMin > 0) lines.push(`Warm up. ${warmupMin} minutes. Stretch and get loose.`);
+    lines.push(`Combat Conditioning started. ${mission.style} conditioning. Round 1.`);
+    if (d0) {
+      lines.push(start(d0));
+      if (d0.workType === 'reps') for (let i = 1; i <= (d0.reps || 10); i++) lines.push(String(i));
+    }
+    mission.drills.slice(1).forEach((d) => { lines.push(start(d)); lines.push(d.name); });
+    setVoiceGender(_profile?.voiceCoach || 'FEMALE');
+    warmCoachLines(lines);
+  }, [mission, warmupMin, _profile?.voiceCoach]);
+
   const canStart = hasPreset;
   const handleStart = () => {
     if (!hasPreset) return;
@@ -442,8 +554,10 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
       format: 'Auto',
       voiceOn: true, formPreviewOn: true, cadenceCount: true,
       cadencePreset, cadenceMs, cardioAddon,
-      rounds, workSec, restSec, focus,
+      rounds, workSec, restSec, focus, circuitMin,
       blend: preset?.defaults.blend ?? 50, warmupMin,
+      // The workouts shown above, run exactly as listed.
+      mission: mission || undefined,
     });
   };
 
@@ -529,6 +643,19 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
             <StepperRow tone="red" label="WORK" value={workSec} unit="S" min={10} max={120} step={5} parse={s => parseInt(s, 10)} onChange={setWorkSec}/>
             <StepperRow tone="red" label="REST" value={restSec} unit="S" min={0} max={90} step={5} parse={s => parseInt(s, 10)} onChange={setRestSec}/>
           </div>
+        )}
+
+        {/* WARM-UP — always on screen, the same 46 px row as the Customize rows. */}
+        <div data-guide="ccs-warmup">
+          <OptionRow
+            label="WARM-UP" options={WARMUP_OPTIONS} value={warmupMin} onChange={setWarmupMin}
+            styleFor={(_o, on) => (on ? OPT_SELECTED : OPT_OFF)}
+          />
+        </div>
+
+        {/* WORKOUTS — every drill the circuit will run, in order, as dealt above. */}
+        {hasPreset && mission && (
+          <WorkoutsList mission={mission} open={listOpen} onToggle={() => setListOpen((v) => !v)}/>
         )}
 
         {/* ADD CARDIO — always visible */}

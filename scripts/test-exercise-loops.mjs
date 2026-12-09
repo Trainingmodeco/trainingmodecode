@@ -43,6 +43,13 @@ ok(l1 && l2 && l1.slug === l2.slug, 'Inverted Rows and Inverted Row find the sam
 ok(l3 && l1 && l3.slug === l1.slug, 'brackets are ignored');
 ok(loopFor({ name: 'A Move That Does Not Exist Anywhere' }) === null, 'no loop gives null');
 ok(loopFor(null) === null && loopFor({}) === null, 'loopFor of nothing gives null');
+// a loop named outright (`loop`: a Combat Conditioning library entry's slug, passed to ExerciseLoop as `slug`)
+const someSlug = Object.keys(M.loops)[0];
+const otherSlug = Object.keys(M.loops).find((s) => s !== (l1 && l1.slug));
+ok(loopFor({ name: 'A Move That Does Not Exist Anywhere', loop: someSlug })?.slug === someSlug, 'loopFor by an explicit loop slug');
+ok(loopFor({ name: 'Inverted Rows', loop: otherSlug })?.slug === otherSlug, 'an explicit loop slug wins over the name');
+ok(loopFor({ name: 'Inverted Rows', loop: 'no-such-loop' })?.slug === l1?.slug, 'a slug the manifest does not hold falls back to the name');
+ok(loopFor({ name: 'A Move That Does Not Exist Anywhere', loop: 'no-such-loop' }) === null, 'an unknown slug and no name match gives null');
 const u = loopFor({ name: 'Inverted Rows' });
 ok(u && u.url.startsWith(`${LOOP_BASE}/`) && /\.mp4\?h=[0-9a-f]{8}$/.test(u.url), `loop url shape ${u && u.url}`);
 

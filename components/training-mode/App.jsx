@@ -1104,11 +1104,19 @@ export default function App() {
     // TOMORROW / DONE FOR TODAY. The stage is over, so it ends like goArcadeComplete.
     goArcadeDoneToday: () => { endSessionFor(screen); setResumeData(null); activeSessionStateRef.current = null; setScreen('home'); },
     goCombatCondActive: (config) => {
-      rememberSession('cc', config);
+      // The setup deals the circuit and shows it (config.mission): that same mission runs. A replay
+      // (Continue on Home) has only the settings, and deals a fresh one from them, on the circuit's
+      // own minutes (circuitMin) when the setup gave them.
+      const { mission: dealt, ...settings } = config || {};
+      rememberSession('cc', settings);
       trackSessionStart('combatConditioning');
       freshStart('cc_active');
-      const mission = generateCombatConditioningMission(config);
-      if (config?.cardioAddon?.enabled) mission.cardioAddon = config.cardioAddon;
+      const mission = dealt && Array.isArray(dealt.drills) && dealt.drills.length
+        ? { ...dealt }
+        : generateCombatConditioningMission({ ...settings, duration: settings.circuitMin ?? settings.duration });
+      // The warm-up runs in front of the circuit (ScreenRouter: WithWarmup minutes={ccMission.warmupMin}).
+      mission.warmupMin = Math.max(0, Number(settings.warmupMin) || 0);
+      if (settings.cardioAddon?.enabled) mission.cardioAddon = settings.cardioAddon;
       setCcMission(mission);
       setScreen('cc_active');
     },

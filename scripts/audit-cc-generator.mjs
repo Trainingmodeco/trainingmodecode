@@ -6,7 +6,8 @@
 // see when they tap START CIRCUIT. Nothing here reads the generator's
 // internals — it consumes the same shape App.jsx does.
 
-import { generateCombatConditioningMission } from '../components/training-mode/data/combatConditioningGenerator.js';
+import fs from 'node:fs';
+import { generateCombatConditioningMission, ccRepMs, ccCountsReps, CC_DEFAULT_SEC_PER_REP, CC_WARMUP_CHOICES, CC_WARMUP_DEFAULT, snapCcWarmup } from '../components/training-mode/data/combatConditioningGenerator.js';
 import {
   CC_EXERCISE_LIBRARY,
   CC_PREBUILT_WORKOUTS,
@@ -213,6 +214,92 @@ for (const style of STYLES) {
   }
 }
 
+// §7 every rep drill is counted by the coach and ends by itself (owner, 2026-12-08: "it should be
+// counted, not have to rely on saying done"). A drill that is not cadence-safe, or is done at its own
+// pace, carries its own safe seconds a rep, and no cadence counts it faster than that.
+for (const e of CC_EXERCISE_LIBRARY) {
+  const ownPace = !e.isCadenceSafe || e.isManualDone;
+  if (e.workType === 'Reps' && ownPace && !(Number(e.secPerRep) >= 1.5 && Number(e.secPerRep) <= 6)) {
+    failures.push({ what: 'rep drill without a safe pace', style: '-', difficulty: e.difficulty, equipment: e.equipment, focus: '-', detail: `${e.name} (${e.id}) needs secPerRep between 1.5 and 6` });
+  }
+  if (e.secPerRep != null && !(Number(e.secPerRep) >= 1.5 && Number(e.secPerRep) <= 6)) {
+    failures.push({ what: 'safe pace out of range', style: '-', difficulty: e.difficulty, equipment: e.equipment, focus: '-', detail: `${e.name}: ${e.secPerRep}` });
+  }
+}
+const pace = { 'Kettlebell Swings': 2, 'Box Jumps': 3, 'Medicine Ball Slams': 3, 'Dummy Slams': 3, 'Medicine Ball Rotational Throw': 3, 'Bodyweight Dips': 3, 'Pull-Ups': 3, 'Hanging Leg Raises': 3, 'Trap Bar Deadlift': 4, 'Hang Clean': 4 };
+for (const [name, sec] of Object.entries(pace)) {
+  const e = CC_EXERCISE_LIBRARY.find((x) => x.name === name);
+  if (!e || e.secPerRep !== sec) failures.push({ what: 'safe pace not as judged', style: '-', difficulty: '-', equipment: '-', focus: '-', detail: `${name} should count at ${sec} s a rep (has ${e?.secPerRep})` });
+}
+let repDrillsSeen = 0, ownPaceSeen = 0;
+for (const style of STYLES) for (const difficulty of DIFFS) for (const equipment of [...EQUIPS, 'FULL']) for (const focus of PRESETS) {
+  const cfg = buildConfig({ style, difficulty, equipment: equipment === 'FULL' ? 'WEIGHTS' : equipment, focus });
+  if (equipment === 'FULL') cfg.equipment = 'Full Gym';
+  for (let k = 0; k < 4; k++) {
+    const m = generateCombatConditioningMission(cfg);
+    for (const d of m.drills) {
+      if (d.workType === 'timed') {
+        if (!(d.workSeconds > 0)) failures.push({ what: 'timed drill without a time', style, difficulty, equipment, focus, detail: d.name });
+        continue;
+      }
+      repDrillsSeen++;
+      if (!ccCountsReps(d)) failures.push({ what: 'rep drill not counted', style, difficulty, equipment, focus, detail: d.name });
+      if (!(d.reps > 0)) failures.push({ what: 'rep drill without reps', style, difficulty, equipment, focus, detail: d.name });
+      const lib = CC_EXERCISE_LIBRARY.find((e) => e.name === d.name);
+      if (!d.isCadenceSafe || d.isManualDone) {
+        ownPaceSeen++;
+        const floor = Math.round((lib?.secPerRep || CC_DEFAULT_SEC_PER_REP) * 1000);
+        if (d.secPerRep !== (lib?.secPerRep ?? null)) failures.push({ what: 'safe pace not carried to the drill', style, difficulty, equipment, focus, detail: d.name });
+        for (const cad of [250, 1000, 1500, 2000, 3000, 6000]) {
+          if (ccRepMs(d, cad) < floor || ccRepMs(d, cad) !== Math.max(cad, floor)) failures.push({ what: 'own-pace drill counted too fast', style, difficulty, equipment, focus, detail: `${d.name} at cadence ${cad} ms: ${ccRepMs(d, cad)} ms` });
+        }
+      } else {
+        for (const cad of [250, 1000, 2000, 3000]) if (ccRepMs(d, cad) !== cad) failures.push({ what: 'cadence-safe drill off the cadence', style, difficulty, equipment, focus, detail: `${d.name} at ${cad}: ${ccRepMs(d, cad)}` });
+      }
+    }
+  }
+}
+if (!ownPaceSeen) failures.push({ what: 'no own-pace rep drill dealt', style: '-', difficulty: '-', equipment: '-', focus: '-', detail: 'the sweep must reach a manual-done or not cadence-safe rep drill' });
+// A drill the library does not know (a prebuilt names it) is timed; a rep drill with no safe pace of its own gets the default.
+if (ccRepMs({ workType: 'reps', isCadenceSafe: false }, 500) !== CC_DEFAULT_SEC_PER_REP * 1000) failures.push({ what: 'default safe pace', style: '-', difficulty: '-', equipment: '-', focus: '-', detail: String(ccRepMs({ workType: 'reps' }, 500)) });
+
+// §8 the WARM-UP row: OFF, 5, 10, 15; 5 for an athlete who never chose; anything else snaps to the nearest.
+{
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  if (!same(CC_WARMUP_CHOICES, [0, 5, 10, 15])) failures.push({ what: 'warm-up choices', style: '-', difficulty: '-', equipment: '-', focus: '-', detail: JSON.stringify(CC_WARMUP_CHOICES) });
+  if (CC_WARMUP_DEFAULT !== 5) failures.push({ what: 'warm-up default', style: '-', difficulty: '-', equipment: '-', focus: '-', detail: String(CC_WARMUP_DEFAULT) });
+  const want = [[0, 0], [1, 0], [2, 0], [3, 5], [5, 5], [7, 5], [8, 10], [12, 10], [13, 15], [15, 15], [20, 15], [60, 15], [null, 5], [undefined, 5], ['x', 5], [-4, 0]];
+  for (const [inp, out] of want) if (snapCcWarmup(inp) !== out) failures.push({ what: 'warm-up snap', style: '-', difficulty: '-', equipment: '-', focus: '-', detail: `${inp} gave ${snapCcWarmup(inp)}, wanted ${out}` });
+}
+
+// §9 the loop hook: a library entry's optional `loop` is a slug of the loop manifest, and the
+// generator copies it (and the category) onto every drill it deals from that entry.
+{
+  const manifest = JSON.parse(fs.readFileSync(new URL('../components/training-mode/data/exerciseLoops.manifest.json', import.meta.url), 'utf8'));
+  for (const e of CC_EXERCISE_LIBRARY) {
+    if (e.loop != null && !manifest.loops[e.loop]) failures.push({ what: 'loop slug not in the manifest', style: '-', difficulty: '-', equipment: '-', focus: '-', detail: `${e.name}: ${e.loop}` });
+  }
+  const probe = Object.keys(manifest.loops)[0];
+  const saved = CC_EXERCISE_LIBRARY.map((e) => e.loop);
+  try {
+    CC_EXERCISE_LIBRARY.forEach((e) => { e.loop = probe; });
+    let checked = 0;
+    for (const focus of PRESETS) for (const equipment of EQUIPS) {
+      const m = generateCombatConditioningMission(buildConfig({ style: 'MMA', difficulty: 'Hard', equipment, focus }));
+      for (const d of m.drills) {
+        const lib = CC_EXERCISE_LIBRARY.find((e) => e.name === d.name);
+        if (!lib) continue;
+        checked++;
+        if (d.loop !== probe) failures.push({ what: 'loop slug not copied to the drill', style: 'MMA', difficulty: 'Hard', equipment, focus, detail: d.name });
+        if (d.category !== lib.category) failures.push({ what: 'category not copied to the drill', style: 'MMA', difficulty: 'Hard', equipment, focus, detail: d.name });
+      }
+    }
+    if (!checked) failures.push({ what: 'loop hook unchecked', style: '-', difficulty: '-', equipment: '-', focus: '-', detail: 'no library drill dealt' });
+  } finally {
+    CC_EXERCISE_LIBRARY.forEach((e, i) => { if (saved[i] === undefined) delete e.loop; else e.loop = saved[i]; });
+  }
+}
+
 console.log(`\nCombat Conditioning generator audit`);
 console.log(`─────────────────────────────────────────`);
 console.log(`Sessions generated: ${missionsRun}`);
@@ -220,6 +307,7 @@ console.log(`Sessions clean:     ${missionsClean}`);
 console.log(`Failures:           ${failures.length}`);
 console.log(`Difficulty notes:   ${notes.length}`);
 console.log(`Preset overlaps:    ${overlapReport.length}`);
+console.log(`Rep drills checked: ${repDrillsSeen} (${ownPaceSeen} at their own safe pace), all counted by the coach`);
 console.log();
 
 const groups = {};

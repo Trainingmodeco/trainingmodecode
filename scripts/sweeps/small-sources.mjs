@@ -45,15 +45,15 @@ async function harvestCombatConditioning() {
   const FOCI = ['gas-tank', 'power', 'strike-strength', 'fight-athlete'];
   const DIFFS = ['Easy', 'Normal', 'Hard', 'Advanced'];
   const EQUIP = ['Bodyweight', 'Bags & Combat Gear', 'Basic Gym', 'Any', 'Full Gym'];
-  // name -> { reps:Set, shapes:Set } where shape is 'timed' | 'cadence' | 'manual'
+  // name -> { reps:Set, shapes:Set } where shape is 'timed' | 'cadence'. Since 2026-12-08 every rep
+  // drill is counted by the coach (ccCountsReps): there is no "tap done" line any more.
   const seen = new Map();
   const note = (d) => {
     if (!d || !d.name) return;
     const e = seen.get(d.name) || { reps: new Set(), shapes: new Set() };
-    // Same branch order as CombatConditioningActive.jsx:311-328 (startDrill).
+    // Same branch order as CombatConditioningActive.jsx startDrill.
     if (d.workType === 'timed') e.shapes.add('timed');
-    else if (d.workType === 'reps' && d.isCadenceSafe && !d.isManualDone) { e.shapes.add('cadence'); e.reps.add(d.reps || 10); }
-    else { e.shapes.add('manual'); if (d.reps) e.reps.add(d.reps); }
+    else { e.shapes.add('cadence'); e.reps.add(d.reps || 10); }
     seen.set(d.name, e);
   };
   const realRandom = Math.random;
@@ -81,7 +81,7 @@ async function harvestCombatConditioning() {
     if (!lib) e.shapes.add('timed');
     else {
       if (['Timed', 'Time/Distance', 'Timed or Reps'].includes(lib.workType)) e.shapes.add('timed');
-      if (lib.workType === 'Reps' || lib.workType === 'Timed or Reps') e.shapes.add(lib.isManualDone ? 'manual' : (lib.isCadenceSafe ? 'cadence' : 'manual'));
+      if (lib.workType === 'Reps' || lib.workType === 'Timed or Reps') e.shapes.add('cadence');
     }
     if (!e.shapes.size) e.shapes.add('timed');
     seen.set(name, e);
@@ -97,7 +97,7 @@ async function combatConditioning() {
   // Opener, CombatConditioningActive.jsx:160. The style is the mission's style.
   const opener = STYLES.map((style) => `Combat Conditioning started. ${style} conditioning. Round 1.`);
 
-  // Drill start, :312 (timed), :319 (reps on the cadence), :327 (reps, tap done).
+  // Drill start: timed, or reps on the coach's count (every rep drill).
   // Each name with every shape and every rep count the generator dealt for it
   // (work seconds: the default 40 here, every whole second of 10-120 is swept below).
   const drillStart = [];
@@ -107,7 +107,6 @@ async function combatConditioning() {
     const reps = e.reps.size ? [...e.reps] : [10];
     for (const r of reps) {
       if (e.shapes.has('cadence')) drillStart.push(`${name}. ${r} reps. On my count. Begin.`);
-      if (e.shapes.has('manual')) drillStart.push(`${name}. ${r} reps. Move with control. Tap done when complete.`);
     }
   }
 
@@ -123,10 +122,8 @@ async function combatConditioning() {
   const numbers = [];
   for (const name of probe) {
     for (const w of range(10, 120)) numbers.push(`${name}. ${w} seconds. Ready. Begin.`);
-    for (let r = 1; r <= maxReps; r++) numbers.push(`${name}. ${r} reps. On my count. Begin.`, `${name}. ${r} reps. Move with control. Tap done when complete.`);
+    for (let r = 1; r <= maxReps; r++) numbers.push(`${name}. ${r} reps. On my count. Begin.`);
   }
-  // (`${d.reps || '--'}` at :327 says "--" only for a reps drill with no reps; the
-  // generator always gives a reps drill a count, so that line is never built.)
 
   // Rest between drills, CombatConditioningActive.jsx:412, `Rest. ${drill.restSeconds || 15} seconds.`
   // The seconds are the REST field, every whole second of 0-90 (0 is said as 15
@@ -149,8 +146,17 @@ async function combatConditioning() {
   // Closing, :502.
   const closing = ['Conditioning complete. Good work.'];
 
+  // The warm-up in front of the circuit (shared/WarmupTimer, run by ScreenRouter's WithWarmup with the
+  // setup's WARM-UP pick: OFF, 5, 10 or 15 minutes, CombatConditioningSetup.jsx CC_WARMUP_CHOICES).
+  const warmup = [
+    ...[5, 10, 15].map((m) => `Warm up. ${m} minutes. Stretch and get loose.`),
+    'Halfway through the warm up. Keep moving.',
+    'Warm up complete. Here we go.',
+  ];
+
   return [
     { feature: 'Combat Conditioning', name: 'player opener, round end and closing', lines: [...opener, ...rounds, ...closing] },
+    { feature: 'Combat Conditioning', name: 'warm-up before the circuit (5, 10, 15 minutes)', lines: warmup },
     { feature: 'Combat Conditioning', name: 'drill start for every drill the generator can deal', lines: drillStart },
     { feature: 'Combat Conditioning', name: 'drill start numbers (work every second 10-120, reps 1 to max)', lines: numbers },
     { feature: 'Combat Conditioning', name: 'rest call for every drill as next, with its prep sentence (rest every second 0-90)', lines: rest },

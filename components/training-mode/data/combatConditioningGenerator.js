@@ -354,6 +354,9 @@ function prebuiltToMission(workout, config) {
         safetyNote: libMatch.safetyNote,
         isCadenceSafe: libMatch.isCadenceSafe,
         isManualDone: libMatch.isManualDone,
+        category: libMatch.category || null,
+        secPerRep: libMatch.secPerRep || null,
+        loop: libMatch.loop || null,
         mediaUrl: null,
       };
     }
@@ -369,6 +372,9 @@ function prebuiltToMission(workout, config) {
       safetyNote: 'Scale intensity to your level.',
       isCadenceSafe: false,
       isManualDone: false,
+      category: null,
+      secPerRep: null,
+      loop: null,
       mediaUrl: null,
     };
   });
@@ -637,6 +643,9 @@ function buildMissionFromExercises(exercises, template, config, settings) {
       safetyNote: ex.safetyNote,
       isCadenceSafe: ex.isCadenceSafe,
       isManualDone: ex.isManualDone,
+      category: ex.category || null,
+      secPerRep: ex.secPerRep || null,
+      loop: ex.loop || null,
       mediaUrl: null,
     };
   });
@@ -667,6 +676,37 @@ function buildMissionFromExercises(exercises, template, config, settings) {
     sourceId: null,
   };
 }
+
+// ─── Warm-up ───────────────────────────────────────────────────────────────────
+
+// The setup's WARM-UP row: exactly four lengths in minutes. An athlete who never
+// chose gets 5 (the owner: a conditioning circuit should have a warm-up); the pick
+// is saved per feature (shared/WarmupRow saveWarmup), and an older saved length
+// that is not one of the four (a stepper once allowed any minute) snaps to the
+// nearest, the shorter one on a tie.
+export const CC_WARMUP_CHOICES = [0, 5, 10, 15];
+export const CC_WARMUP_DEFAULT = 5;
+export function snapCcWarmup(min) {
+  const n = Number(min);
+  if (min == null || min === '' || !Number.isFinite(n)) return CC_WARMUP_DEFAULT;
+  return CC_WARMUP_CHOICES.reduce((best, c) => (Math.abs(c - n) < Math.abs(best - n) ? c : best), CC_WARMUP_CHOICES[0]);
+}
+
+// ─── Rep counting ──────────────────────────────────────────────────────────────
+
+// Every rep drill is counted aloud by the coach and ends by itself; nothing waits
+// for a DONE tap. A cadence-safe drill keeps the athlete's cadence. Any other rep
+// drill (jumps, slams, throws, dips, pull-ups, heavy lifts) is counted at its own
+// safe pace, the library's secPerRep (3 s when a drill has none), and the cadence
+// can slow it down but never push it under that.
+export const CC_DEFAULT_SEC_PER_REP = 3;
+export function ccRepMs(drill, cadenceMs) {
+  const base = Math.max(250, Number(cadenceMs) || 2000);
+  if (drill && drill.isCadenceSafe && !drill.isManualDone) return base;
+  const floor = Math.round((Number(drill && drill.secPerRep) || CC_DEFAULT_SEC_PER_REP) * 1000);
+  return Math.max(base, floor);
+}
+export const ccCountsReps = (drill) => !!drill && drill.workType === 'reps';
 
 // ─── Main Export ───────────────────────────────────────────────────────────────
 

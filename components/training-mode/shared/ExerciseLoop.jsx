@@ -7,6 +7,7 @@ import { loopFor } from '../data/exerciseLoops';
 //   <ExerciseLoop exercise={ex} size={44} />            a list row thumbnail
 //   <ExerciseLoop name="Burpees" size={92} glow />       a card tile
 //   <ExerciseLoop exercise={ex} size="fill" />           fills its parent's width (square)
+//   <ExerciseLoop name="Box Jumps" slug="box-jump" />     a loop named outright (a slug of the manifest), tried first
 //
 // Loading: nothing is requested until the tile is near the screen (240 px), and a tile that scrolls away pauses, so a long
 // list only ever plays the rows you can see. Until the first frame is in, the tile shows its own dark violet look, so a slow
@@ -16,6 +17,7 @@ import { loopFor } from '../data/exerciseLoops';
 // No loop for the move (most of the library today, more every week): `whenMissing` says what the tile does.
 //   'ghost'  a dim tile with a dumbbell, so a list keeps its columns (default)
 //   'hide'   nothing is rendered, so a hero area closes up and the screen is exactly what it was
+// `placeholder` (a node) replaces the ghost's dumbbell inside the same tile, for a screen with a designed look of its own.
 //
 // Sizing: `size` is CSS pixels. The loop files are 480 px, so up to 240 px is sharp on a 2x phone.
 const VIOLET = '168,85,247';
@@ -47,11 +49,11 @@ function useNear(ref, margin = 240) {
 }
 
 export default function ExerciseLoop({
-  exercise, id, name, size = 'fill', radius, whenMissing = 'ghost', glow = false, bordered = true,
-  borderColor, play = true, label, style,
+  exercise, id, name, slug: loopSlug, size = 'fill', radius, whenMissing = 'ghost', glow = false, bordered = true,
+  borderColor, play = true, label, style, placeholder,
 }) {
   const ex = exercise || { id, name };
-  const loop = loopFor({ id: id ?? ex.id, name: name ?? ex.name });
+  const loop = loopFor({ id: id ?? ex.id, name: name ?? ex.name, loop: loopSlug ?? ex.loop });
   const slug = loop ? loop.slug : null;
   const ref = useRef(null);
   const vref = useRef(null);
@@ -105,6 +107,9 @@ export default function ExerciseLoop({
           onError={() => setFailed(true)}
           style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block', opacity: ready ? 1 : 0, transition: 'opacity 200ms ease', pointerEvents: 'none' }}
         />
+      ) : placeholder ? (
+        // The caller's own look for a move with no loop yet (a large drill tile, where a dim dumbbell reads as a hole).
+        <div style={{ position: 'absolute', inset: 0 }}>{placeholder}</div>
       ) : (
         <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', opacity: 0.38 }}>
           <Dumbbell size={px ? Math.max(12, Math.round(px * 0.34)) : 28} color="#c9a6ff" strokeWidth={1.6} aria-hidden="true"/>
