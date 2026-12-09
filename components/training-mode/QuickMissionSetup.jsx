@@ -209,10 +209,10 @@ input[type=range].qm-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3
   .qm-stack { gap: 5px !important; }
   .qm-lib { min-height: 44px !important; }
 }
-/* 360 x 640: 36px strips and toggle, a 40px START and the closed card's
+/* 360 x 640 (under 660px, so a 375 x 667 phone keeps its 44px START): 36px strips and toggle, a 40px START and the closed card's
    first move (SEE ALL still counts every move). Every button stays 30px or
    more. */
-@media (max-height: 700px) {
+@media (max-height: 660px) {
   .qm-stack { gap: 4px !important; padding-top: 6px !important; }
   .qm-stack > div.qm-mt { gap: 4px !important; }
   .qm-card-in { padding: 6px 12px 8px !important; }
@@ -231,7 +231,7 @@ input[type=range].qm-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3
   [data-paused] .qm-card-in { padding-top: 6px !important; padding-bottom: 7px !important; }
   [data-paused] .qm-lib { min-height: 40px !important; }
 }
-@media (max-height: 700px) {
+@media (max-height: 660px) {
   [data-paused] .qm-stack { gap: 2px !important; }
   [data-paused] .qm-lib { min-height: 36px !important; }
 }

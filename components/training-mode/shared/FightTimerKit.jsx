@@ -26,7 +26,7 @@ export const fightTimerCSS = `
    .ftk-col tightens under 700px tall, rows to 34px (their − + keys 30px),
    so START stays above the tab bar with nothing taken away. A tall phone
    keeps the look above. */
-@media (max-height: 700px) {
+@media (max-height: 660px) {
   .ftk-col { gap: var(--ftk-gap-short, 7px) !important; }
   .ftk-col .ftk-head { height: 42px !important; }
   .ftk-col .ftk-diffbtn { height: 38px !important; }

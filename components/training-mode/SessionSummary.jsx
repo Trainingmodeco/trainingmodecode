@@ -19,7 +19,7 @@ const GOLD = '#fde047';
 // board (the world score board, switch `scores`): App's finish for this
 // session ({ board, value, level, handle } or { reason }), or none.
 export default function SessionSummary({ discipline, rounds, cfg, completedRounds, integrityResult, fightStats, onAgain, onBack, onHome, extraActions = [], retry = null, board = null, challenge = null }) {
-  const [shortPhone] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(max-height: 700px)').matches);
+  const [shortPhone] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(max-height: 660px)').matches);
   const completed = typeof completedRounds === 'number' ? completedRounds : rounds.length;
   const totalPlanned = cfg.rounds || rounds.length;
   // Item 9 — the engine decides how this ended, not a round count. A session
@@ -87,7 +87,7 @@ export default function SessionSummary({ discipline, rounds, cfg, completedRound
 
   // LT-5 — one tight line per round, capped, so a 12-round session can't push
   // the outcome screen past a single viewport.
-  // A phone under 700px tall (360 x 640) lists two, so the whole screen fits
+  // A phone under 660px tall (360 x 640) lists two, so the whole screen fits
   // (owner, 2026-12-09); the line under them counts the rest.
   const RECAP_MAX = 3;
   const recapMax = shortPhone ? 2 : RECAP_MAX;
