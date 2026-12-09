@@ -22,6 +22,20 @@ export const fightTimerCSS = `
 .ftk-diff-word { gap: 3px !important; }
 .ftk-diff svg { width: 11px !important; height: 11px !important; }
 @media (max-width: 380px) { .ftk-diff { font-size: 10px !important; letter-spacing: 0.02em !important; } }
+/* One screen on a short phone (owner, 2026-12-09): a setup column marked
+   .ftk-col tightens under 700px tall, rows to 34px (their − + keys 30px),
+   so START stays above the tab bar with nothing taken away. A tall phone
+   keeps the look above. */
+@media (max-height: 700px) {
+  .ftk-col { gap: var(--ftk-gap-short, 7px) !important; }
+  .ftk-col .ftk-head { height: 42px !important; }
+  .ftk-col .ftk-diffbtn { height: 38px !important; }
+  .ftk-col .ftk-togbtn { height: 32px !important; }
+  .ftk-col .ftk-stack { gap: 3px !important; }
+  .ftk-col .st-row { height: 34px !important; }
+  .ftk-col .st-row .st-btn { width: 30px !important; height: 30px !important; }
+  .ftk-col .st-total { height: 30px !important; }
+}
 `;
 
 // Full-bleed background: a blue glow falling from the top edge.
@@ -38,7 +52,7 @@ export function FightBackdrop() {
 // it so every setting fits on one screen above the tab bar.
 export function FightHeader({ title, sub, onBack, onHelp, helpGuide }) {
   return (
-    <header style={{ display: 'flex', alignItems: 'center', gap: 8, height: 48, flexShrink: 0 }}>
+    <header className="ftk-head" style={{ display: 'flex', alignItems: 'center', gap: 8, height: 48, flexShrink: 0 }}>
       <button type="button" className="ftk-back" aria-label="Back to Fight Mode" onClick={onBack} style={{
         width: 44, height: 44, marginLeft: -12, display: 'flex', alignItems: 'center', justifyContent: 'center',
         background: 'none', border: 'none', color: '#FFFFFF', cursor: 'pointer',
@@ -95,7 +109,7 @@ export function FightDifficulty({ levels, value, onChange, desc, guide, mark, ma
           const own = mark != null && l === mark;
           const capColor = on && s.bolt ? '#1A1204' : '#F2BE45';
           return (
-            <button key={l} type="button" role="radio" aria-checked={on} aria-label={own ? `${l}, ${String(markLabel || '').toLowerCase()}` : l} className={mark != null ? 'ftk-hit ftk-diff' : 'ftk-hit'} onClick={() => onChange(l)} style={{
+            <button key={l} type="button" role="radio" aria-checked={on} aria-label={own ? `${l}, ${String(markLabel || '').toLowerCase()}` : l} className={mark != null ? 'ftk-hit ftk-diffbtn ftk-diff' : 'ftk-hit ftk-diffbtn'} onClick={() => onChange(l)} style={{
               flex: 1, height: 44, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: own ? 1 : 0,
               borderRadius: 10, background: s.bg, border: `1px solid ${s.border}`, color: s.color, boxShadow: s.shadow,
               font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', cursor: 'pointer', minWidth: 0, padding: 0,
@@ -127,7 +141,7 @@ export function FightToggle({ label, options, value, onChange, format = (o) => o
         {options.map(o => {
           const on = o === value;
           return (
-            <button key={o} type="button" role="radio" aria-checked={on} className="ftk-tog" onClick={() => onChange(o)} style={{
+            <button key={o} type="button" role="radio" aria-checked={on} className="ftk-tog ftk-togbtn" onClick={() => onChange(o)} style={{
               flex: 1, height: 36, borderRadius: 7, border: 0, cursor: 'pointer', minWidth: 0,
               background: on ? 'rgba(61,123,255,0.28)' : 'transparent', color: on ? '#FFFFFF' : '#8E98BC',
               boxShadow: on ? 'inset 0 0 0 1px #3D7BFF' : 'none',

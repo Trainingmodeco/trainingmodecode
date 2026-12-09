@@ -265,6 +265,9 @@ function WithNav({ activeTab, onNavigate, pausedSession, onResume, onDiscardPaus
       <div
         ref={containerRef}
         className="no-scrollbar"
+        // A page that packs tighter while the resume pill takes the row over
+        // the tab bar (14px higher than the BETA pill) reads this.
+        data-paused={pausedSession ? '' : undefined}
         style={{
           height: '100dvh',
           overflowY: scrolls ? 'auto' : 'hidden',
@@ -432,7 +435,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
       />
     );
     return (
-      <WithNav activeTab="train" onNavigate={handleNavigate}>
+      <WithNav activeTab="train" onNavigate={handleNavigate} lock>
         <AnswerTheBellHost
           active={bossBell} bossName={cfg.bossName} campaignName={campCtx?.arcade?.campaignName}
           fit={isFitSlot} rounds={cfg.rounds}
@@ -453,7 +456,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
     const bossBellFull = !!campCtx.cfgSkill.bossFinale && !!campCtx?.arcade;
     const fullSession = <CampFullSession discipline={disc} cfgSkill={campCtx.cfgSkill} cfgFit={campCtx.cfgFit} onComplete={goCampFullComplete} initialPaused={!!isResuming} onStateChange={reportSessionState} initialResumeData={resumeData} />;
     return (
-      <WithNav activeTab="train" onNavigate={handleNavigate}>
+      <WithNav activeTab="train" onNavigate={handleNavigate} lock>
         <AnswerTheBellHost
           active={bossBellFull} bossName={campCtx.cfgSkill.bossName} campaignName={campCtx?.arcade?.campaignName}
           fit={false} rounds={campCtx.cfgSkill.rounds}
@@ -494,7 +497,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
         onLeave: goHome,
       } : null;
       return (
-        <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused}>
+        <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
           <MissionComplete
             variant={r.cleared ? 'success' : aVerdict.preset.variant}
             eyebrow={aEyebrow}
@@ -550,7 +553,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
       onRetry: () => { requestCampRetry(r.level); goCampMap(); }, onLeave: goHome,
     };
     return (
-      <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused}>
+      <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
         <MissionComplete
           variant={r.cleared || missionDone ? 'success' : cVerdict.preset.variant}
           eyebrow={eyebrow}
@@ -636,7 +639,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
       );
     }
     return (
-      <WithNav activeTab="train" onNavigate={handleNavigate}>
+      <WithNav activeTab="train" onNavigate={handleNavigate} lock>
         <WithWarmup minutes={cfg.warmupMin} enabled={!isResuming} title={cfg.mode === 'Just Train' ? 'JUST TRAIN' : 'FIGHT FOCUS'}>
           <FightFocusTimer discipline={disc} cfg={cfg} onEnd={goSummary} initialPaused={isResuming} onStateChange={reportSessionState} initialResumeData={resumeData}/>
         </WithWarmup>
@@ -687,7 +690,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
       );
     }
     return (
-      <WithNav activeTab="progress" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused}>
+      <WithNav activeTab="progress" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
         <SessionSummary
           discipline={disc}
           rounds={session.rounds}
@@ -718,7 +721,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
   }
   if (screen === 'combo_active' && comboCfg) {
     return (
-      <WithNav activeTab="train" onNavigate={handleNavigate}>
+      <WithNav activeTab="train" onNavigate={handleNavigate} lock>
         <WithWarmup minutes={comboCfg.warmupMin} enabled={!isResuming} title="COMBO COACH">
           <ComboCoachActive discipline={disc} cfg={comboCfg} onEnd={goComboEnd} initialPaused={isResuming} onStateChange={reportSessionState} initialResumeData={resumeData}/>
         </WithWarmup>
@@ -784,7 +787,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
     // scroll container otherwise, and a list scrolled down to FINISH WORKOUT
     // or COMPLETE WORKOUT opened the summary with its top cut off.
     return (
-      <WithNav key="fit_complete" activeTab="progress" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused}>
+      <WithNav key="fit_complete" activeTab="progress" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
         <FitWorkoutComplete cfg={fitCfg} completedCount={session?.exerciseCount || 0} totalCount={session?.totalCount || 0} cardioResult={cardioResult} onHome={goHome}
           retry={{ token: session, onRetry: () => goFitWorkout(fitCfg), onLeave: goHome }}/>
       </WithNav>
@@ -807,7 +810,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
     const checkOff = (qmCfg.mode === 'solo' && qmCfg.checkOff === true) || (resumeData?.kind === 'solo' && resumeData.checkOff === true);
     const Runner = checkOff ? FitCheckOffSolo : qmCfg.mode === 'solo' || resumeData?.kind === 'solo' ? QuickMissionSolo : QuickMissionActive;
     return (
-      <WithNav activeTab="train" onNavigate={handleNavigate}>
+      <WithNav activeTab="train" onNavigate={handleNavigate} lock>
         <Runner missionCfg={qmCfg} profile={profile} onEnd={goQuickMissionComplete} onBack={(back) => goQuickMissionSetup(back)} onSwitchRun={goQuickMissionAtPace} initialPaused={isResuming} onStateChange={reportSessionState} initialResumeData={resumeData}/>
       </WithNav>
     );
@@ -818,14 +821,14 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
     // the page on a new deal.
     const again = () => goQuickMissionActive({ ...qmCfg, mission: snapshotMission(qmResult.card), card: { ...qmResult.card, startedAt: Date.now() }, mode: qmResult.mode === 'solo' ? 'solo' : 'guided', ...(qmResult.checkOff ? { checkOff: true } : {}) });
     return (
-      <WithNav activeTab="progress" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused}>
+      <WithNav activeTab="progress" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
         <FitCardResults result={qmResult} onRepeat={again} onNew={() => goQuickMissionSetup({ newDeal: true })} onBack={goFitHub}/>
       </WithNav>
     );
   }
   if (screen === 'qm_complete' && qmResult) {
     return (
-      <WithNav activeTab="progress" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused}>
+      <WithNav activeTab="progress" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
         <QuickMissionComplete result={qmResult} cardioResult={cardioResult} onRetry={goQuickMissionSetup} onFitHub={goFitHub} onHome={goHome}
           retry={{ token: qmResult, onRetry: qmCfg ? () => goQuickMissionActive(qmCfg.mission ? qmCfg : { ...qmCfg, mission: qmResult.mission }) : null, onLeave: goHome }}/>
       </WithNav>
@@ -840,7 +843,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
   }
   if (screen === 'cc_active' && ccMission) {
     return (
-      <WithNav activeTab="train" onNavigate={handleNavigate}>
+      <WithNav activeTab="train" onNavigate={handleNavigate} lock>
         <WithWarmup minutes={ccMission.warmupMin} enabled={!isResuming} title="COMBAT CONDITIONING">
           <CombatConditioningActive mission={ccMission} profile={profile} onEnd={goCombatCondComplete} initialPaused={isResuming} onStateChange={reportSessionState} initialResumeData={resumeData}/>
         </WithWarmup>
@@ -849,7 +852,7 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
   }
   if (screen === 'cc_complete' && ccMission && ccResult) {
     return (
-      <WithNav activeTab="progress" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused}>
+      <WithNav activeTab="progress" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
         <CombatConditioningComplete mission={ccMission} result={ccResult} cardioResult={cardioResult} onNewMission={goCombatCondSetup} onFightHub={goFightHub} onHome={goHome}
           retry={{ token: ccResult, onRetry: actions.retryCombatCond, onLeave: goHome }}/>
       </WithNav>

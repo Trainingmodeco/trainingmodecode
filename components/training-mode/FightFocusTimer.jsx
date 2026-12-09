@@ -38,6 +38,7 @@ import { nextSwitchCall, switchGapSec, SWITCH_CALLS } from './data/multiOpponent
 import { formatCall } from './data/strikeNumbering';
 import { loadProfile as loadUserProfile } from './data/userProfile';
 import CoachCaption from './CoachCaption';
+import { PLAYER_LANE, PLAYER_FIT_CSS } from './shared/playerFit';
 import TrainingCTA from './shared/TrainingCTA';
 
 // The switch calls render big and teal, not as a gold combo line.
@@ -48,6 +49,11 @@ const RING_SIZE = 394;
 // Radius tuned so the progress arc sits on the outer edge of ring-fight.png.
 const RING_R = 162;
 const RING_STROKE = 12;
+// Under 700px tall the column's gaps, PAUSE and the button row tighten, so the
+// ring keeps most of its size (it takes up the rest: shared/playerFit).
+const FF_FIT_CSS = `${PLAYER_FIT_CSS}
+@media (max-height: 700px) { .ff-col { --ff-gap: 4px; --ff-chip-pad: 5px; --ff-ctl-gap: 7px; --ff-cta: 48px; --ff-btn: 40px; } }
+`;
 
 function getPhaseColor(remaining, phase, rush) {
   if (phase === 'rest') return '#4f8cff';
@@ -912,11 +918,13 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
         />
       )}
 
-      <div style={{
+      <style dangerouslySetInnerHTML={{ __html: FF_FIT_CSS }}/>
+      {/* One screen (owner, 2026-12-09): the column is the screen's height and
+          stops above the BETA row over the tab bar (the locked router adds no
+          padding of its own); the ring gives way on a short phone. */}
+      <div className="ff-col" style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column',
-        // 128 (was 140): with the router's own clearance this is room enough, and
-        // a 360x740 phone no longer scrolls 8px for nothing (2026-12-01).
-        alignItems: 'center', minHeight: '100dvh', padding: '12px 14px calc(128px + env(safe-area-inset-bottom, 0px))',
+        alignItems: 'center', height: '100dvh', padding: `12px 14px ${PLAYER_LANE}`,
       }}>
 
         {/* Ghost Battles — live VS strip: you vs the ghost's replay at the same
@@ -973,7 +981,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
         )}
 
         {/* Status chips (design 13a) */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 7, marginBottom: 7 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 7, marginBottom: 'var(--ff-gap, 7px)' }}>
           <span style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 8, fontWeight: 700, color: '#facc15', border: '1px solid rgba(253,224,71,0.5)', borderRadius: 6, padding: '4px 9px', letterSpacing: '0.04em' }}>
             ROUND {roundIdx + 1}/{cfg.rounds}
           </span>
@@ -989,13 +997,14 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
         </div>
 
         {/* 1.4 — live motion strike counter */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 6, minHeight: 22 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 'var(--ff-gap, 6px)', minHeight: 22 }}>
           <StrikeHud supported={strike.supported} permission={strike.permission} count={thrownNow} onOpen={() => setStrikeSheetOpen(true)}/>
         </div>
 
         {/* Ring Timer with dimmed art background — responsive so it never clips on
             narrow screens; the SVG viewBox keeps all ring coordinates valid. */}
-        <div style={{ position: 'relative', width: 'min(62vw, 250px)', maxWidth: '100%', aspectRatio: '1 / 1', margin: '0 auto 8px' }}>
+        <div className="pf-ring-box" style={{ height: 'min(62vw, 250px)', marginBottom: 'var(--ff-gap, 8px)' }}>
+        <div className="pf-ring">
           {/* Dimmed ring art behind */}
           <SafeImage
             src="/static/ring-fight.png"
@@ -1048,7 +1057,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
               {phase === 'rest' ? '☕ REST' : rush ? '⚡ RUSH' : '🔔 WORK'}
             </div>
             <div style={{
-              fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 46,
+              fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 'clamp(32px, 18.4cqmin, 46px)',
               color: '#fff', lineHeight: 1, letterSpacing: '0.02em',
               textShadow: `0 0 20px ${ringColor}`,
               transition: 'text-shadow 0.8s ease',
@@ -1077,14 +1086,15 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
             )}
           </div>
         </div>
+        </div>
 
         {/* Elapsed / rounds-left line (design 13a) */}
-        <div style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 8, fontWeight: 700, color: '#8b83a8', letterSpacing: '0.05em', marginBottom: 7, textAlign: 'center' }}>
+        <div style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 8, fontWeight: 700, color: '#8b83a8', letterSpacing: '0.05em', marginBottom: 'var(--ff-gap, 7px)', textAlign: 'center' }}>
           ⏱️ {String(elapsedMins).padStart(2, '0')}:{String(elapsedSecs).padStart(2, '0')} ELAPSED · {roundsLeft} ROUND{roundsLeft === 1 ? '' : 'S'} LEFT{cfg.rushMode ? ` · ⚡ ${rushPatternLabel(cfg.rushPattern)}` : ''}
         </div>
 
         {/* Round indicator dots */}
-        <div style={{ display: 'flex', gap: cfg.rounds > 6 ? 4 : 6, justifyContent: 'center', marginBottom: 7, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: cfg.rounds > 6 ? 4 : 6, justifyContent: 'center', marginBottom: 'var(--ff-gap, 7px)', flexWrap: 'wrap' }}>
           {Array.from({ length: cfg.rounds }, (_, i) => {
             const isCompleted = i < roundIdx;
             const isCurrent = i === roundIdx;
@@ -1106,8 +1116,8 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
         </div>
 
         {/* Up next chip (design 13a) — during rest the UP NEXT card below says it in full. */}
-        {!(phase === 'rest' && rounds[roundIdx + 1]) && <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 7 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(79,140,255,0.1)', border: '1px solid rgba(79,140,255,0.35)', borderRadius: 99, padding: '7px 15px' }}>
+        {!(phase === 'rest' && rounds[roundIdx + 1]) && <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 'var(--ff-gap, 7px)' }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 8, background: 'rgba(79,140,255,0.1)', border: '1px solid rgba(79,140,255,0.35)', borderRadius: 99, padding: 'var(--ff-chip-pad, 7px) 15px' }}>
             <span style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 8, fontWeight: 700, color: '#7fb0ff', letterSpacing: '0.08em' }}>UP NEXT</span>
             <span style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 11, fontWeight: 800, color: '#fff' }}>
               {phase === 'rest'
@@ -1163,25 +1173,25 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
         )}
 
         {/* Controls (design 13a) */}
-        <div style={{ width: '100%', marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ width: '100%', marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--ff-ctl-gap, 10px)' }}>
           <TrainingCTA
             variant={paused ? 'gold' : 'violet'}
             label={paused ? 'RESUME' : 'PAUSE'}
             icon={paused ? '▶' : '❚❚'}
-            height={56}
+            height="var(--ff-cta, 56px)"
             onClick={handlePause}
             style={{ fontSize: 16, letterSpacing: '0.12em' }}
           />
           <div style={{ display: 'flex', gap: 10 }}>
             <button onClick={handleRewind} aria-label="Rewind 10s" style={{
-              width: 52, height: 46, borderRadius: 12, cursor: 'pointer',
+              width: 52, height: 'var(--ff-btn, 46px)', borderRadius: 12, cursor: 'pointer',
               border: '1px solid rgba(168,85,247,0.3)', background: '#130e20', color: C.violet,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
             }}>
               <RotateCcw size={18} />
             </button>
             <button onClick={handleNext} style={{
-              flex: 1, height: 46, borderRadius: 12, cursor: 'pointer',
+              flex: 1, height: 'var(--ff-btn, 46px)', borderRadius: 12, cursor: 'pointer',
               border: isFinalRound ? '1px solid rgba(34,197,94,0.5)' : '1px solid rgba(255,255,255,0.14)',
               background: isFinalRound ? 'rgba(34,197,94,0.1)' : '#130e20',
               color: isFinalRound ? '#22c55e' : '#c9bff0',
@@ -1191,7 +1201,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
               {isFinalRound ? <>FINISH <CheckCircle size={15} /></> : <>SKIP ROUND <SkipForward size={15} /></>}
             </button>
             <button onClick={openConfirmEnd} style={{
-              flex: 1, height: 46, borderRadius: 12, cursor: 'pointer',
+              flex: 1, height: 'var(--ff-btn, 46px)', borderRadius: 12, cursor: 'pointer',
               border: '1px solid rgba(255,90,90,0.4)', background: 'rgba(255,90,90,0.09)', color: '#ff8a8a',
               fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.06em',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,

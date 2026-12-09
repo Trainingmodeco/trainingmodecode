@@ -31,6 +31,7 @@ import ExerciseLoop from './shared/ExerciseLoop';
 import { hasLoop } from './data/exerciseLoops';
 import { RunWatermark } from './shared/RunBar';
 import { QmStyle, QmTicks, qmRaised } from './shared/QmButtons';
+import { PLAYER_LANE, PLAYER_FIT_CSS } from './shared/playerFit';
 // The runner's timing numbers and which moves it counts live in one pure module,
 // so the generator's minutes are these same minutes (data/quickMissionTiming).
 import {
@@ -63,13 +64,13 @@ const GUIDED_CSS = `
   .qma-name { font-size: 22px; }
   .qma-topbar { margin-bottom: 6px !important; }
   .qma-status { margin-bottom: 8px !important; }
-  .qma-ringbox { width: min(38vw, 132px) !important; margin-bottom: 8px !important; --qma-time: 32px; }
+  .qma-ringbox { height: min(38vw, 132px) !important; margin-bottom: 8px !important; --qma-time: 32px; }
   .qma-card { padding: 8px 12px !important; margin-bottom: 8px !important; --qma-loop: 56px; }
   .qma-card[data-rest] { --qma-loop: 76px; }
   .qma-upnext { margin-bottom: 8px !important; }
 }
 @media (max-height: 600px) {
-  .qma-ringbox { width: min(34vw, 112px) !important; --qma-time: 26px; }
+  .qma-ringbox { height: min(34vw, 112px) !important; --qma-time: 26px; }
   .qma-ready { display: none; }
 }
 `;
@@ -82,12 +83,12 @@ const GUIDED_CSS = `
 // generic ready line and tightens the safety card.
 const MAX_COMPACT_CSS = `
 @media (min-height: 781px) and (max-height: 830px) {
-  .qma-mx-ring { width: min(46vw, 172px) !important; margin-bottom: 10px !important; }
+  .qma-mx-ring { height: min(46vw, 172px) !important; margin-bottom: 10px !important; }
 }
 @media (max-height: 780px) {
   .qma-mx-top { margin-bottom: 4px !important; }
   .qma-mx-strip { margin-bottom: 8px !important; padding-top: 5px !important; padding-bottom: 5px !important; }
-  .qma-mx-ring { width: min(36vw, 132px) !important; margin-bottom: 8px !important; }
+  .qma-mx-ring { height: min(36vw, 132px) !important; margin-bottom: 8px !important; }
   .qma-mx-ring-big { font-size: 28px !important; }
   .qma-mx-ring-sub { font-size: 9px !important; letter-spacing: 0.1em !important; margin-top: 2px !important; }
   .qma-mx-card { padding: 10px 14px !important; margin-bottom: 8px !important; }
@@ -104,7 +105,7 @@ const MAX_COMPACT_CSS = `
 /* 320 x 568: a smaller ring and tighter rows, so PAUSE and STOP stay above the
    tab bar's shelf mid-set (the stop line stays). */
 @media (max-height: 600px) {
-  .qma-ringbox.qma-mx-ring { width: min(30vw, 96px) !important; margin-bottom: 6px !important; }
+  .qma-ringbox.qma-mx-ring { height: min(30vw, 96px) !important; margin-bottom: 6px !important; }
   .qma-mx-ring-big { font-size: 22px !important; }
   .qma-mx-ring-sub { font-size: 8px !important; }
   .qma-mx-top { margin-bottom: 2px !important; }
@@ -1568,10 +1569,10 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
 
   // The ring (shared RunRing, drawn in its own SVG space) is RENDERED
   // responsively so it never eats the screen on a phone.
-  const ringBox = {
-    position: 'relative', width: 'min(54vw, 208px)', maxWidth: '100%',
-    aspectRatio: '1 / 1', marginBottom: 14,
-  };
+  // The ring's box (shared/playerFit): its usual size, and the one piece of the
+  // column that gives way when a phone runs out of room; the ring is the largest
+  // square in it. The height tiers above set the box's height.
+  const ringBox = { height: 'min(54vw, 208px)', marginBottom: 14, '--pf-min': '96px' };
   const maxTime = phase === 'rest' ? (v2 ? (restTotal || 1) : (currentEx?.rest || 60)) : (currentEx?.work || 30);
   const pct = maxTime > 0 ? remaining / maxTime : 0;
   const ringColor = phase === 'rest' ? '#4f8cff' : GOLD;
@@ -1620,11 +1621,14 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
       <style dangerouslySetInnerHTML={{ __html: GUIDED_CSS }}/>
       {maxReps && <style dangerouslySetInnerHTML={{ __html: MAX_COMPACT_CSS }}/>}
       <QmStyle/>
+      <style dangerouslySetInnerHTML={{ __html: PLAYER_FIT_CSS }}/>
+      {/* One screen (owner, 2026-12-09): the column is the screen's height and
+          stops above the BETA row over the tab bar (the locked router adds no
+          padding of its own); the ring gives way first on a short phone. */}
       <div style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column',
-        alignItems: 'center', minHeight: '100dvh',
-        // ~22% of the viewport kept clear under the controls (over the tab bar).
-        padding: '16px 16px calc(max(150px, 22dvh) + env(safe-area-inset-bottom, 0px))',
+        alignItems: 'center', height: '100dvh',
+        padding: `16px 16px ${PLAYER_LANE}`,
         overflowX: 'hidden',
       }}>
         {/* The Training Mode T, large and glowing, behind everything (AT YOUR PACE's). */}
@@ -1679,17 +1683,18 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
 
         {/* Timer ring / Cadence display / Reps display: AT YOUR PACE's ring (RunRing:
             a faint track, the glowing arc, the very dim bolt behind it) in every phase. */}
-        <div data-guide="qma-ring" className={maxReps ? 'qma-ringbox qma-mx-ring' : 'qma-ringbox'} style={ringBox}>
+        <div className={maxReps ? 'pf-ring-box qma-ringbox qma-mx-ring' : 'pf-ring-box qma-ringbox'} style={ringBox}>
+        <div data-guide="qma-ring" className="pf-ring">
           {(phase === 'work' && currentEx.mode === 'timed') || phase === 'rest' ? (
             <RunRing fill timer={false} paused={paused} pct={pct} color={ringColor}
-              time={formatTime(remaining)} timeSize="var(--qma-time, clamp(30px, 10vw, 42px))" arcTransition="stroke-dashoffset 0.9s linear"
+              time={formatTime(remaining)} timeSize="var(--qma-time, clamp(26px, min(10vw, 20cqmin), 42px))" arcTransition="stroke-dashoffset 0.9s linear"
               word={phase === 'rest' ? (v2 && restKind === 'lead' ? 'GET READY' : 'REST') : 'WORK'}
               call={phase === 'work' && liveCall ? liveCall : undefined}/>
           ) : phase === 'work' && cadenceActive ? (
             <RunRing fill timer={false} paused={paused} color={GOLD} arcTransition="stroke-dashoffset 0.3s ease"
               pct={currentEx.reps > 0 ? cadenceRep / currentEx.reps : 0}>
               <div style={{
-                fontFamily: HEAD, fontWeight: 700, fontSize: 'clamp(40px, 13vw, 54px)', lineHeight: 1,
+                fontFamily: HEAD, fontWeight: 700, fontSize: 'clamp(28px, min(13vw, 26cqmin), 54px)', lineHeight: 1,
                 color: '#fff', textShadow: '0 0 16px rgba(253,224,71,0.7)', fontVariantNumeric: 'tabular-nums',
               }}>{cadenceRep}</div>
               <div style={{ font: `700 12px ${HEAD}`, color: GOLD, letterSpacing: '0.16em', marginTop: 4 }}>REP {cadenceRep} / {currentEx.reps}</div>
@@ -1713,7 +1718,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
               ) : (
                 <>
                   <div className={maxSet ? 'qma-mx-ring-big' : undefined} style={{
-                    fontFamily: HEAD, fontWeight: 700, fontSize: 'clamp(40px, 13vw, 52px)', lineHeight: 1,
+                    fontFamily: HEAD, fontWeight: 700, fontSize: 'clamp(28px, min(13vw, 25cqmin), 52px)', lineHeight: 1,
                     color: '#fff', textShadow: '0 0 16px rgba(253,224,71,0.7)',
                   }}>{maxSet ? 'MAX' : currentEx.reps}</div>
                   <div className={maxSet ? 'qma-mx-ring-sub' : undefined} style={{
@@ -1723,6 +1728,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
               )}
             </RunRing>
           )}
+        </div>
         </div>
 
         {/* While the coach reads the brief: the same mission AT YOUR PACE

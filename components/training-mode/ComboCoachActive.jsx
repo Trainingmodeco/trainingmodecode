@@ -30,6 +30,7 @@ import { RushOverlay, RushPersistentEffects, RushTimerAura, RushGlowBurst } from
 import { isRushAt } from './shared/rushSchedule';
 import { scheduleEncouragements, pickEncouragement, encouragementLines } from './data/coachEncouragement';
 import CoachCaption from './CoachCaption';
+import { PLAYER_LANE, PLAYER_FIT_CSS } from './shared/playerFit';
 import TrainingCTA from './shared/TrainingCTA';
 import { disciplineSlug, countStrikes } from './data/arsenal';
 import { formatCall, callStyleOf } from './data/strikeNumbering';
@@ -64,6 +65,11 @@ const RING_SIZE = 394;
 // Radius tuned so the progress arc sits on the outer edge of ring-combo.webp.
 const RING_R = 174;
 const RING_STROKE = 12;
+// Under 700px tall the column's gaps, PAUSE and the button row tighten, so the
+// orb keeps most of its size (it takes up the rest: shared/playerFit).
+const CC_FIT_CSS = `${PLAYER_FIT_CSS}
+@media (max-height: 700px) { .cca-col { --cca-gap: 4px; --cca-ctl-gap: 7px; --cca-cta: 48px; --cca-btn: 40px; } }
+`;
 
 function getPhaseColor(remaining, phase, rush) {
   if (phase === 'rest') return '#4f8cff';
@@ -905,9 +911,13 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
       {showRushOverlay && <RushOverlay onDone={() => setShowRushOverlay(false)} />}
       <XpVerdictPlate flash={verdictFlash} />
 
-      <div style={{
+      <style dangerouslySetInnerHTML={{ __html: CC_FIT_CSS }}/>
+      {/* One screen (owner, 2026-12-09): the column is the screen's height and
+          stops above the BETA row over the tab bar (the locked router adds no
+          padding of its own); the orb gives way on a short phone. */}
+      <div className="cca-col" style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column',
-        alignItems: 'center', minHeight: '100dvh', padding: '14px 14px calc(max(140px, 20dvh) + env(safe-area-inset-bottom, 0px))',
+        alignItems: 'center', height: '100dvh', padding: `14px 14px ${PLAYER_LANE}`,
       }}>
 
         {/* LT-1 — cue level, adjustable mid-round without pausing. */}
@@ -928,20 +938,21 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
         </div>
 
         {/* Status chips (design 13b) */}
-        <div style={{ display: 'flex', justifyContent: 'center', gap: 7, marginBottom: 8 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', gap: 7, marginBottom: 'var(--cca-gap, 8px)' }}>
           {[`ROUND ${roundIdx + 1}/${totalRounds}`, String(discipline).toUpperCase(), String(speedLabel).toUpperCase()].map((t, i) => (
             <span key={i} style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 8, fontWeight: 700, color: '#c9a6ff', border: '1px solid rgba(168,85,247,0.5)', borderRadius: 6, padding: '4px 9px', letterSpacing: '0.04em' }}>{t}</span>
           ))}
         </div>
 
         {/* 1.4 — live motion strike counter */}
-        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 10, minHeight: 26 }}>
+        <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 'var(--cca-gap, 10px)', minHeight: 26 }}>
           <StrikeHud supported={strike.supported} permission={strike.permission} count={thrownNow} onOpen={() => setStrikeSheetOpen(true)}/>
         </div>
 
         {/* Pulsing beat-orb (design 13b) — responsive so it never clips on narrow
             screens; the SVG viewBox keeps ring coordinates valid. */}
-        <div style={{ position: 'relative', width: 'min(58vw, 224px)', maxWidth: '100%', aspectRatio: '1 / 1', margin: '0 auto 8px' }}>
+        <div className="pf-ring-box" style={{ height: 'min(58vw, 224px)', marginBottom: 'var(--cca-gap, 8px)' }}>
+        <div className="pf-ring">
           {/* Dimmed art background */}
           <SafeImage
             src="/static/ring-combo.webp"
@@ -1006,7 +1017,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
                 {/* Current call — combos gold, defense calls violet (1.3) */}
                 <div className="anim-fade-up" data-testid="cc-call" key={callTick} style={{
                   fontFamily: "'Orbitron',sans-serif", fontWeight: 900,
-                  fontSize: isDefense ? 34 : (currentCombo?.display || '').length > 20 ? 22 : 28,
+                  fontSize: isDefense ? 'clamp(20px, 15.2cqmin, 34px)' : (currentCombo?.display || '').length > 20 ? 'clamp(15px, 9.8cqmin, 22px)' : 'clamp(18px, 12.5cqmin, 28px)',
                   color: isSwitch ? '#5eead4' : isDefense ? '#a855f7' : '#fde047', lineHeight: 1.2, textAlign: 'center',
                   textShadow: isSwitch ? '0 0 22px rgba(94,234,212,0.6)' : isDefense ? '0 0 22px rgba(168,85,247,0.65)' : '0 0 18px rgba(253,224,71,0.4)',
                   maxWidth: 280,
@@ -1048,7 +1059,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
             ) : phase === 'rest' ? (
               <>
                 <div style={{
-                  fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 38,
+                  fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 'clamp(26px, 17cqmin, 38px)',
                   color: '#fff', lineHeight: 1,
                   textShadow: '0 0 20px #4f8cff',
                 }}>
@@ -1065,7 +1076,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
               </>
             ) : (
               <div style={{
-                fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 48,
+                fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 'clamp(30px, 21.4cqmin, 48px)',
                 color: '#fff', lineHeight: 1,
                 textShadow: `0 0 20px ${ringColor}`,
               }}>
@@ -1074,10 +1085,11 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
             )}
           </div>
         </div>
+        </div>
 
         {/* Cadence beat indicator (design 13b) */}
         {phase === 'round' && countdown === null && (
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 'var(--cca-gap, 10px)' }}>
             <span style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 8, fontWeight: 700, color: '#8b83a8', letterSpacing: '0.08em' }}>CADENCE {(cadenceMs / 1000).toFixed(1)}s</span>
             {[0, 1, 2].map(i => (
               <span key={i} className="combo-beat-dot" style={{ width: 9, height: 9, borderRadius: '50%', background: rush ? '#f97316' : '#b06aff', animationDelay: `${i * (cadenceMs / 3000)}s`, animationDuration: pulseDuration }}/>
@@ -1088,7 +1100,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
         {/* Next combo preview */}
         {phase === 'round' && countdown === null && (
           <div style={{
-            textAlign: 'center', marginBottom: 8, padding: '6px 14px', borderRadius: 8,
+            textAlign: 'center', marginBottom: 'var(--cca-gap, 8px)', padding: '6px 14px', borderRadius: 8,
             background: 'rgba(10,0,20,0.5)', border: '1px solid rgba(168,85,247,0.12)',
             maxWidth: 300,
           }}>
@@ -1104,7 +1116,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
         )}
 
         {/* Round indicator dots */}
-        <div style={{ display: 'flex', gap: totalRounds > 6 ? 4 : 6, justifyContent: 'center', marginBottom: 10, flexWrap: 'wrap' }}>
+        <div style={{ display: 'flex', gap: totalRounds > 6 ? 4 : 6, justifyContent: 'center', marginBottom: 'var(--cca-gap, 10px)', flexWrap: 'wrap' }}>
           {Array.from({ length: totalRounds }, (_, i) => {
             const isCompleted = i < roundIdx;
             const isCurrent = i === roundIdx;
@@ -1126,18 +1138,18 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
         </div>
 
         {/* Controls (design 13b) */}
-        <div style={{ width: '100%', marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 10 }}>
+        <div style={{ width: '100%', marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--cca-ctl-gap, 10px)' }}>
           <TrainingCTA
             variant={paused ? 'gold' : 'violet'}
             label={paused ? 'RESUME' : 'PAUSE'}
             icon={paused ? '▶' : '❚❚'}
-            height={56}
+            height="var(--cca-cta, 56px)"
             onClick={handlePause}
             style={{ fontSize: 16, letterSpacing: '0.12em' }}
           />
           <div style={{ display: 'flex', gap: 10 }}>
             <button onClick={handleRewind} style={{
-              flex: 1, height: 46, borderRadius: 12, cursor: 'pointer',
+              flex: 1, height: 'var(--cca-btn, 46px)', borderRadius: 12, cursor: 'pointer',
               border: '1px solid rgba(255,255,255,0.14)', background: '#130e20', color: '#c9bff0',
               fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.06em',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
@@ -1145,7 +1157,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
               <RotateCcw size={15} /> REPLAY
             </button>
             <button onClick={handleNext} style={{
-              flex: 1, height: 46, borderRadius: 12, cursor: 'pointer',
+              flex: 1, height: 'var(--cca-btn, 46px)', borderRadius: 12, cursor: 'pointer',
               border: isFinalRound ? '1px solid rgba(34,197,94,0.5)' : '1px solid rgba(255,255,255,0.14)',
               background: isFinalRound ? 'rgba(34,197,94,0.1)' : '#130e20',
               color: isFinalRound ? '#22c55e' : '#c9bff0',
@@ -1155,7 +1167,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
               {isFinalRound ? <>FINISH <CheckCircle size={15} /></> : <>SKIP <SkipForward size={15} /></>}
             </button>
             <button onClick={openConfirmEnd} style={{
-              flex: 1, height: 46, borderRadius: 12, cursor: 'pointer',
+              flex: 1, height: 'var(--cca-btn, 46px)', borderRadius: 12, cursor: 'pointer',
               border: '1px solid rgba(255,90,90,0.4)', background: 'rgba(255,90,90,0.09)', color: '#ff8a8a',
               fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.06em',
               display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,

@@ -34,21 +34,55 @@ const mcCSS = `
 }
 @keyframes mc-rays-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes mc-pop { 0% { transform: scale(0.6); opacity: 0; } 60% { transform: scale(1.08); } 100% { transform: scale(1); opacity: 1; } }
+/* One screen (owner, 2026-12-09): the column is the screen's height and stops
+   above the BETA / resume row over the tab bar (the router's locked frame adds
+   no padding of its own). The badge is the piece that gives way: it keeps its
+   size while the stack fits and shrinks (never under 52px) when it does not.
+   Every other card keeps its height. */
+.mc-col { display: flex; flex-direction: column; height: 100dvh; box-sizing: border-box;
+  padding-bottom: calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px)); }
+.mc-top { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; }
+.mc-top > * { flex-shrink: 0; }
+.mc-hero { display: contents; }
+.mc-hero > * { flex-shrink: 0; align-self: center; text-align: center; }
+.mc-hero > .mc-hero-badge { flex: 0 1 auto; min-height: 52px; }
+.mc-hero > :last-child { margin-bottom: 8px; }
+.mc-more { display: flex; flex-direction: column; gap: 6px; }
 /* Content sits well down from the top; badge is a big, prominent emblem. */
 .mc-top { padding: 64px 16px 0; }
 .mc-hero-badge { height: 160px; }
 /* Short phones can't hold the full stack above the tab bar with a big badge —
    pull the top in and shrink the badge. The round recap (or the chips) shows
-   on every phone (owner, 2026-11-23): the screen scrolls to it. Only the
-   beta-feedback link is left out: the BETA pill is on every screen. */
+   on every phone (owner, 2026-11-23). Only the beta-feedback link is left
+   out: the BETA pill is on every screen. Under 812px tall the badge sits
+   near the top (the back button is in the corner, clear of it), the cards
+   pack a little tighter and the quieter buttons share a row, two by two. */
 @media (max-height: 812px) {
-  .mc-top { padding: 44px 16px 0; }
+  .mc-top { padding: 10px 16px 0; }
   .mc-hero-badge { height: 128px; }
   .mc-beta { display: none !important; }
+  .mc-top > [data-mc-gap] { margin-bottom: 5px !important; }
+  .mc-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .mc-more > button:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+  .mc-more > button { font-size: 10px !important; letter-spacing: 0.06em !important; padding: 0 6px !important; line-height: 1.15; }
+  .mc-card { padding: 7px 12px !important; }
+  .mc-card .mc-row { margin-bottom: 5px !important; }
+  .mc-top [data-ui="integrity-banner"] { margin-bottom: 0 !important; }
 }
+/* 360 x 640: the badge may go down to 40px, and the cards, the stat tiles and
+   the buttons tighten a little more (every button stays 36px or more). */
 @media (max-height: 700px) {
-  .mc-top { padding: 28px 16px 0; }
+  .mc-top { padding: 6px 16px 0; }
   .mc-hero-badge { height: 104px; }
+  .mc-hero > .mc-hero-badge { min-height: 40px; }
+  .mc-top > [data-mc-gap] { margin-bottom: 4px !important; }
+  .mc-top [data-ui="integrity-banner"] { padding-top: 5px !important; padding-bottom: 5px !important; }
+  .mc-top [data-ui="mc-stats"] > div { padding-top: 5px !important; padding-bottom: 5px !important; }
+  .mc-card { padding: 5px 12px !important; }
+  .mc-card .mc-row { margin-bottom: 3px !important; }
+  .mc-recap-rows { gap: 2px !important; }
+  .mc-primary { height: 40px !important; }
+  .mc-more > button { height: 36px !important; }
 }
 `;
 
@@ -177,6 +211,9 @@ export default function MissionComplete({
   const shownActions = showNearMiss
     ? actions.filter((a) => a.role !== 'retry' && a.role !== 'home').map((a) => (a.kind === 'primary' ? { ...a, kind: 'secondary' } : a))
     : actions;
+  // The quieter buttons (secondary, then ghost, in their order): one column,
+  // or two by two on a shorter phone (.mc-more).
+  const quietActions = shownActions.filter((a) => a.kind === 'ghost' || a.kind === 'secondary');
 
   const [stats0] = useState(() => loadStats());
   // The share card's streak: the week streak with the switch on (WEEK STREAK on the card).
@@ -200,7 +237,7 @@ export default function MissionComplete({
       <style dangerouslySetInnerHTML={{ __html: mcCSS }}/>
       {achievements.length > 0 && <AchievementToast unlocked={achievements}/>}
       <Embers count={5}/>
-      <div style={{ position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column' }}>
+      <div className="mc-col" style={{ position: 'relative', zIndex: 10 }}>
         {onBack && (
           <button onClick={onBack} aria-label="Back" style={{
             position: 'absolute', top: 10, left: 10, zIndex: 20,
@@ -221,7 +258,7 @@ export default function MissionComplete({
         <div className="mc-top">
 
           {/* Medal hero */}
-          <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', marginBottom: 8 }}>
+          <div className="mc-hero">
             {badge ? (
               // Mode badge art (transparent PNG/WebP) — a ~1.2in emblem sized via
               // .mc-hero-badge; a soft accent glow grounds it and a pop plays it in.
@@ -232,7 +269,7 @@ export default function MissionComplete({
                 <SafeImage src={badge} alt="" style={{ height: '100%', width: 'auto', maxWidth: 210, objectFit: 'contain', filter: `drop-shadow(0 0 16px ${hexA(tone, 0.45)}) drop-shadow(0 4px 10px rgba(0,0,0,0.5))` }}/>
               </div>
             ) : (
-            <div style={{ position: 'relative', width: 76, height: 76, marginBottom: 6 }}>
+            <div style={{ position: 'relative', width: 76, height: 76, marginBottom: 6, flexShrink: 0 }}>
               {!partial && (
                 <div aria-hidden style={{ position: 'absolute', inset: -14, borderRadius: '50%', background: `conic-gradient(from 0deg, transparent 0deg, ${hexA(tone, 0.28)} 20deg, transparent 40deg, transparent 180deg, ${hexA(tone, 0.28)} 200deg, transparent 220deg)`, animation: 'mc-rays-spin 9s linear infinite', filter: 'blur(1px)' }}/>
               )}
@@ -248,20 +285,20 @@ export default function MissionComplete({
               </div>
             </div>
             )}
-            <div style={{ font: "700 7px 'Press Start 2P',monospace", color: v.eyebrowColor, letterSpacing: '0.16em', marginBottom: 4 }}>◈ {label} ◈</div>
-            <div style={{ font: "900 18px 'Orbitron',sans-serif", color: '#fff', letterSpacing: '0.03em', textAlign: 'center', lineHeight: 1.08 }}>{title}</div>
-            {subtitle && <div style={{ font: "600 9.5px 'Rajdhani',sans-serif", color: '#c4a4d8', marginTop: 2, textAlign: 'center' }}>{subtitle}</div>}
+            <div style={{ flexShrink: 0, font: "700 7px 'Press Start 2P',monospace", color: v.eyebrowColor, letterSpacing: '0.16em', marginBottom: 4 }}>◈ {label} ◈</div>
+            <div style={{ flexShrink: 0, font: "900 18px 'Orbitron',sans-serif", color: '#fff', letterSpacing: '0.03em', textAlign: 'center', lineHeight: 1.08 }}>{title}</div>
+            {subtitle && <div style={{ flexShrink: 0, font: "600 9.5px 'Rajdhani',sans-serif", color: '#c4a4d8', marginTop: 2, textAlign: 'center' }}>{subtitle}</div>}
             {unpaid && failReason && (
-              <div style={{ font: "500 10px 'Rajdhani',sans-serif", color: hexA(tone, 0.85), marginTop: 5, textAlign: 'center', maxWidth: 260, lineHeight: 1.45 }}>{failReason}</div>
+              <div style={{ flexShrink: 0, font: "500 10px 'Rajdhani',sans-serif", color: hexA(tone, 0.85), marginTop: 5, textAlign: 'center', maxWidth: 260, lineHeight: 1.45 }}>{failReason}</div>
             )}
           </div>
 
-          {integrityResult && <div style={{ marginBottom: 6 }}><MissionIntegrityBanner integrityResult={integrityResult}/></div>}
+          {integrityResult && <div data-mc-gap="" style={{ marginBottom: 6 }}><MissionIntegrityBanner integrityResult={integrityResult}/></div>}
 
           {/* XP + session stats, one row (LT-5). The XP hero card used to sit
               above the stat grid saying much the same thing; merged, it costs a
               third of the height. */}
-          <div data-ui="mc-stats" style={{ display: 'grid', gridTemplateColumns: `repeat(${1 + stats.length}, 1fr)`, gap: 7, marginBottom: 6, animation: 'mc-pop 0.5s ease both' }}>
+          <div data-ui="mc-stats" data-mc-gap="" style={{ display: 'grid', gridTemplateColumns: `repeat(${1 + stats.length}, 1fr)`, gap: 7, marginBottom: 6, animation: 'mc-pop 0.5s ease both' }}>
             <div style={{ borderRadius: 10, border: `1px solid ${hexA(tone, 0.45)}`, background: `linear-gradient(135deg, ${hexA(tone, 0.14)}, rgba(8,2,18,0.6))`, padding: '8px 10px', textAlign: 'center' }}>
               <div style={{ font: "900 17px 'Orbitron',sans-serif", color: tone, textShadow: `0 0 14px ${hexA(tone, 0.5)}` }}>{unpaid ? '0' : `+${displayXp}`}</div>
               <div style={{ font: "600 7.5px 'Orbitron',sans-serif", color: v.eyebrowColor, letterSpacing: '0.08em', marginTop: 1 }}>{unpaid ? 'NO XP AWARDED' : 'XP EARNED'}</div>
@@ -270,20 +307,20 @@ export default function MissionComplete({
           </div>
 
           {showNearMiss && (
-            <div style={{ marginBottom: 6 }}>
+            <div data-mc-gap="" style={{ marginBottom: 6 }}>
               <NearMissPanel miss={nm.miss} gate={nm.gate} onRetry={nearMiss?.onRetry} retryLabel={nearMiss?.retryLabel} onLeave={nearMiss?.onLeave} raised={raised}/>
             </div>
           )}
-          {summary && <div style={{ marginBottom: 6 }}>{summary}</div>}
-          {board && <div style={{ marginBottom: 6 }}>{board}</div>}
-          {extra && <div className="mc-extra" style={{ marginBottom: 6 }}>{extra}</div>}
+          {summary && <div data-mc-gap="" style={{ marginBottom: 6 }}>{summary}</div>}
+          {board && <div data-mc-gap="" style={{ marginBottom: 6 }}>{board}</div>}
+          {extra && <div className="mc-extra" data-mc-gap="" style={{ marginBottom: 6 }}>{extra}</div>}
 
           <CardioFinisherSummaryCard cardioResult={cardioResult}/>
 
           {/* Your progress */}
-          <div style={{ background: 'rgba(8,2,18,0.88)', border: '1px solid rgba(176,106,255,0.3)', borderRadius: 11, padding: '9px 12px', marginBottom: 6 }}>
-            <div style={{ font: "700 8px 'Orbitron',sans-serif", color: '#b06aff', letterSpacing: '0.16em', marginBottom: 7 }}>YOUR PROGRESS</div>
-            <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 7 }}>
+          <div className="mc-card" data-mc-gap="" style={{ background: 'rgba(8,2,18,0.88)', border: '1px solid rgba(176,106,255,0.3)', borderRadius: 11, padding: '9px 12px', marginBottom: 6 }}>
+            <div className="mc-row" style={{ font: "700 8px 'Orbitron',sans-serif", color: '#b06aff', letterSpacing: '0.16em', marginBottom: 7 }}>YOUR PROGRESS</div>
+            <div className="mc-row" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 7 }}>
               <div style={{ position: rusty ? 'relative' : undefined, width: 30, height: 30, borderRadius: 8, overflow: 'hidden', border: '1px solid rgba(253,224,71,0.5)', flexShrink: 0 }}>
                 <RustyPortraitImage src={tierImage(tier.id, sex)} rusty={rusty} imgStyle={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%' }}/>
               </div>
@@ -303,7 +340,7 @@ export default function MissionComplete({
               0.15), which is enough for the share prompt to think it has a win
               to offer. It does not. */}
           {shareData && !unpaid && (
-            <div style={{ marginBottom: 6 }}>
+            <div data-mc-gap="" style={{ marginBottom: 6 }}>
               <SharePromptModal placement="inline" shareData={{ ...shareData, xpEarned: xp, streak, ...(weeksOn ? { streakUnit: 'week' } : {}), level }}/>
             </div>
           )}
@@ -313,22 +350,22 @@ export default function MissionComplete({
             // Quick Mission (2026-11-25, docs/quick-mission/UNIFIED-LOOK.md): the
             // same raised buttons as the rest of Quick Mission, gold the loudest.
             <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {shownActions.map((a, i) => (a.kind === 'ghost'
-                ? <QmGhost key={i} label={a.label} onClick={a.onClick} height={42} style={{ fontSize: 12, color: '#CFC7E8' }}/>
-                : a.kind === 'secondary'
-                  ? <QmGhost key={i} label={a.label} onClick={a.onClick} height={46} style={{ fontSize: 13, fontWeight: 700, color: '#D9C8FF' }}/>
-                  : <QmGold key={i} label={a.label} onClick={a.onClick} height={50} style={{ fontSize: 16, letterSpacing: '0.14em' }}/>))}
+              {shownActions.filter((a) => a.kind !== 'ghost' && a.kind !== 'secondary').map((a, i) => (
+                <QmGold key={i} label={a.label} onClick={a.onClick} height={50} style={{ fontSize: 16, letterSpacing: '0.14em' }}/>))}
+              {quietActions.length > 0 && <div className="mc-more">
+                {quietActions.map((a, i) => (a.kind === 'ghost'
+                  ? <QmGhost key={i} label={a.label} onClick={a.onClick} height={42} style={{ fontSize: 12, color: '#CFC7E8' }}/>
+                  : <QmGhost key={i} label={a.label} onClick={a.onClick} height={46} style={{ fontSize: 13, fontWeight: 700, color: '#D9C8FF' }}/>))}
+              </div>}
             </div>
           ) : <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {shownActions.map((a, i) => {
-              if (a.kind === 'ghost') {
-                return <button key={i} onClick={a.onClick} style={{ width: '100%', height: 38, border: '1px solid rgba(255,255,255,0.12)', borderRadius: 11, background: 'transparent', color: '#9a90b8', font: "700 11px 'Orbitron',sans-serif", letterSpacing: '0.08em', cursor: 'pointer' }}>{a.label}</button>;
-              }
-              if (a.kind === 'secondary') {
-                return <button key={i} onClick={a.onClick} style={{ width: '100%', height: 40, border: '1px solid rgba(176,106,255,0.4)', borderRadius: 11, background: 'rgba(176,106,255,0.08)', color: '#b06aff', font: "800 12px 'Orbitron',sans-serif", letterSpacing: '0.08em', cursor: 'pointer' }}>{a.label}</button>;
-              }
-              return <button key={i} onClick={a.onClick} style={{ width: '100%', height: 44, border: 'none', borderRadius: 11, background: 'linear-gradient(135deg,#fde047,#f59e0b)', color: '#0a0014', font: "900 13px 'Orbitron',sans-serif", letterSpacing: '0.08em', cursor: 'pointer', boxShadow: '0 0 20px rgba(253,224,71,0.35)' }}>{a.label}</button>;
-            })}
+            {shownActions.filter((a) => a.kind !== 'ghost' && a.kind !== 'secondary').map((a, i) => (
+              <button key={i} className="mc-primary" onClick={a.onClick} style={{ width: '100%', height: 44, border: 'none', borderRadius: 11, background: 'linear-gradient(135deg,#fde047,#f59e0b)', color: '#0a0014', font: "900 13px 'Orbitron',sans-serif", letterSpacing: '0.08em', cursor: 'pointer', boxShadow: '0 0 20px rgba(253,224,71,0.35)' }}>{a.label}</button>))}
+            {quietActions.length > 0 && <div className="mc-more">
+              {quietActions.map((a, i) => (a.kind === 'ghost'
+                ? <button key={i} onClick={a.onClick} style={{ width: '100%', height: 38, border: '1px solid rgba(255,255,255,0.12)', borderRadius: 11, background: 'transparent', color: '#9a90b8', font: "700 11px 'Orbitron',sans-serif", letterSpacing: '0.08em', cursor: 'pointer' }}>{a.label}</button>
+                : <button key={i} onClick={a.onClick} style={{ width: '100%', height: 40, border: '1px solid rgba(176,106,255,0.4)', borderRadius: 11, background: 'rgba(176,106,255,0.08)', color: '#b06aff', font: "800 12px 'Orbitron',sans-serif", letterSpacing: '0.08em', cursor: 'pointer' }}>{a.label}</button>))}
+            </div>}
           </div>)}
 
           <button className="mc-beta" onClick={() => openExternalUrl(BETA_FEEDBACK_FORM_URL)} style={{ margin: '6px auto 0', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, padding: '5px 12px', borderRadius: 8, border: 'none', background: 'rgba(253,224,71,0.06)', cursor: 'pointer' }}>
