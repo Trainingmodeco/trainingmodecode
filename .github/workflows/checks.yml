@@ -148,6 +148,9 @@ jobs:
       - name: Boot glitch
         run: npm run -s test:boot-glitch
 
+      - name: Back guard and screen boundary tests
+        run: npm run -s test:back-guard
+
       - name: Combat Conditioning audit
         run: npm run -s audit:cc
 

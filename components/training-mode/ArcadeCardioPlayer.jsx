@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import useBackGuard from './hooks/useBackGuard';
 import { C } from './Styles';
 import { Play, Pause, Square, RotateCcw, MoveHorizontal as MoreHorizontal, Zap } from 'lucide-react';
 import { speakAsync, cancelSpeech, preloadCoachLines } from './voiceCoach';
@@ -99,6 +100,7 @@ export default function ArcadeCardioPlayer({
   const [paused, setPaused] = useState(false);
   const [announcerText, setAnnouncerText] = useState('Get ready...');
   const [confirmStop, setConfirmStop] = useState(false);
+  useBackGuard(() => setConfirmStop((c) => !c));
   const [showMore, setShowMore] = useState(false);
   const [boostActive, setBoostActive] = useState(false);
   const [boostRemaining, setBoostRemaining] = useState(0);

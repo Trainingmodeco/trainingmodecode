@@ -1,4 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
+import useBackGuard from './hooks/useBackGuard';
 import SafeImage from './SafeImage';
 import PhoneFrame from './PhoneFrame';
 import { ChevronLeft, RotateCcw, Square, SkipForward, CircleCheck as CheckCircle } from 'lucide-react';
@@ -130,6 +131,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
   const confirmPausedRef = useRef(false);
   const openConfirmEnd = () => { if (!paused) { confirmPausedRef.current = true; setPaused(true); } setConfirmEnd(true); };
   const closeConfirmEnd = () => { setConfirmEnd(false); if (confirmPausedRef.current) { confirmPausedRef.current = false; setPaused(false); } };
+  useBackGuard(() => (confirmEnd ? closeConfirmEnd() : openConfirmEnd()));
   // 49c — the boss slam. Fires ONCE per session on the reveal round's first
   // WORK call (round 10 on a 12-round finale; the final circuit on the
   // 9-round gauntlet) and HOLDS THE ROUND CLOCK while it plays, so the

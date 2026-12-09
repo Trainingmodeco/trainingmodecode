@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
+import useBackGuard from './hooks/useBackGuard';
 import SafeImage from './SafeImage';
 import PhoneFrame from './PhoneFrame';
 import { ChevronLeft, Pause, Play, SkipForward, Square, RotateCcw } from 'lucide-react';
@@ -90,6 +91,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
   const [paused, setPaused] = useState(!!initialPaused);
   const [done, setDone] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
+  useBackGuard(() => setConfirmEnd((c) => !c));
   const [helpOpen, setHelpOpen] = useState(false);
   const [drillsCompleted, setDrillsCompleted] = useState(initialResumeData?.drillsCompleted ?? 0);
   const [roundsCompleted, setRoundsCompleted] = useState(initialResumeData?.roundsCompleted ?? 0);
