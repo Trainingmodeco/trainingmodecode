@@ -124,13 +124,13 @@ const DAY = 86400000;
 const stageEntry = (i, extra) => ({ fit: true, fight: true, completed: true, completedAt: NOW_MS - (8 - i) * DAY, ...extra });
 const sagaProgress = (id, entries) => ({ [id]: { completedStages: entries, unlockedStages: [1], currentStage: Object.keys(entries).length + 1, xpEarned: 0, badges: [], statXp: {}, attempts: [] } });
 const OP_SEED = () => ({
-  tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 3, thisWeek: Math.min(2, todayIdx) }), 5200),
+  tm_tapfx_off: '1', tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 3, thisWeek: Math.min(2, todayIdx) }), 5200),
   tm_arcade_progress: JSON.stringify(sagaProgress('one-punch-protocol', Object.fromEntries(OP_STARS.map((st, i) => [`op-stage-${i + 1}`, stageEntry(i, { stars: st, bestTimeSeconds: OP_BEST[i], lastTimeSeconds: OP_BEST[i] })])))),
   tm_last_session_v1: JSON.stringify({ kind: 'arcade', cfg: { seriesId: 'one-punch-protocol', title: 'One Hundred', stageNumber: 5, mode: 'fit', settings: null }, disc: null, at: NOW_MS - DAY }),
 });
 // A multi-path v2 saga (The Grappler): FIT, FIT + FIGHT, all three cleared on stages 1-3; stage 4 is current.
 const GRAP_SEED = () => ({
-  tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 2, thisWeek: Math.min(1, todayIdx) }), 3000),
+  tm_tapfx_off: '1', tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 2, thisWeek: Math.min(1, todayIdx) }), 3000),
   tm_arcade_intro_seen: JSON.stringify({ 'grappler-protocol': true }),
   tm_arcade_progress: JSON.stringify(sagaProgress('grappler-protocol', {
     ARC_GRAPPLER_STG01: stageEntry(0, { paths: ['fit'], stars: 1 }),
@@ -163,7 +163,7 @@ const CAMP_S1_SEED = (dayIdx, hour) => () => ({
   tm_user_stats: stats([...CAMP_STAR_ROWS(), campRowAt(0, dayIdx, hour, 4, 's1'), ...history({ onTarget: 2, thisWeek: Math.min(1, todayIdx) })], 3000),
 });
 const CAMP_SEED = () => ({
-  tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats([...CAMP_STAR_ROWS(), ...history({ onTarget: 2, thisWeek: Math.min(1, todayIdx) })], 3000),
+  tm_tapfx_off: '1', tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats([...CAMP_STAR_ROWS(), ...history({ onTarget: 2, thisWeek: Math.min(1, todayIdx) })], 3000),
   tm_camp_progress: '5', tm_camp_sessions: JSON.stringify({ 4: { s1: true, s2: true }, 5: { s1: true } }),
   tm_last_session_v1: JSON.stringify({ kind: 'camp', cfg: { level: 5, difficulty: 'normal', format: 'single', archetypeName: 'Pressure Fighter' }, disc: 'Boxing', at: NOW_MS - DAY }),
 });
@@ -237,7 +237,7 @@ async function replayV2Stage(page, w) {
 const FF_LAST = { kind: 'timer', cfg: { difficulty: 'Normal', mode: 'Technical', rounds: 3, roundMin: 1, restSec: 20, voiceOn: false, rushMode: false, encouragement: 'normal', warmupMin: 0 }, disc: 'Boxing', at: NOW_MS - DAY };
 const todayAt = (h) => { const d = new Date(NOW); d.setHours(h, 0, 0, 0); return d.getTime() < NOW_MS ? d : new Date(NOW_MS - 3600000); };
 const FF_SEED = (todayRows = 0) => () => ({
-  tm_user_profile: JSON.stringify(FIGHTER),
+  tm_tapfx_off: '1', tm_user_profile: JSON.stringify(FIGHTER),
   tm_user_stats: stats([...history({ onTarget: 3, thisWeek: Math.min(2, todayIdx) }), ...Array.from({ length: todayRows }, (_, i) => row(todayAt(i)))]),
   tm_last_session_v1: JSON.stringify(FF_LAST),
 });
@@ -499,7 +499,7 @@ const BOUT_LAST = { kind: 'timer', cfg: { difficulty: 'Normal', mode: 'Technical
 const BOUT_LAST3 = { ...BOUT_LAST, cfg: { ...BOUT_LAST.cfg, rounds: 3 } };
 // A session left by the tab bar 10 minutes ago (the RESUME pill shows on every page but Home).
 const PAUSED = (screen, cfg = {}) => JSON.stringify([{ screen, disc: 'Boxing', cfg, reason: 'nav', timestamp: NOW_MS - 10 * 60 * 1000 }]);
-const BOUT_SEED = (rows, xp, last = BOUT_LAST) => () => ({ tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(rows, xp), tm_last_session_v1: JSON.stringify(last) });
+const BOUT_SEED = (rows, xp, last = BOUT_LAST) => () => ({ tm_tapfx_off: '1', tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(rows, xp), tm_last_session_v1: JSON.stringify(last) });
 // POWER: a fighter who trained twice a week for a month (never on the week
 // target, so no 1UP news takes the notice slot), the last time `daysAgo` days
 // before the fixed clock; the last session is Today's Bout's 3-minute round.
@@ -580,7 +580,7 @@ const STATES = [
       const rows = [...history({ onTarget: 3, thisWeek: Math.min(2, todayIdx) }), row(paidAt), { id: 'pbonus', type: 'Mission of the Day', completedAt: paidAt.toISOString(), completedCount: 1, totalCount: 1, xpEarned: 25, bout: date }];
       const bout = { date, bonusXp: 25, kind: 'last', side: 'fight', title: 'Fight Focus', parts: ['Boxing · 3 rounds', 'Normal'], cta: 'START', minutes: 11, why: 'Same as last time', run: { type: 'replay', last: BOUT_LAST3 } };
       return {
-        tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(rows, 4200),
+        tm_tapfx_off: '1', tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(rows, 4200),
         tm_last_session_v1: JSON.stringify(BOUT_LAST3),
         tm_daily_mission_v2: JSON.stringify({ v: 3, date, bout, done: true, doneAt: paidAt.toISOString(), xp: 25 }),
         tm_week_moments_v1: JSON.stringify({ day: date, seen: [] }),
@@ -613,13 +613,13 @@ const STATES = [
   {
     name: 'f1-home-freeze-used',
     note: 'Home, the week after a short one: the 1UP-saved pop-up over the dimmed hub (STREAK SAFE, the 1UP SAVED badge, one 1UP left). Trained once in 9 days: POWER is draining, so its slim line shows under it too (its own notice waits: one a visit).',
-    seed: () => ({ tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 9, gapWeeks: [1], thisWeek: 0 }), 6100) }),
+    seed: () => ({ tm_tapfx_off: '1', tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 9, gapWeeks: [1], thisWeek: 0 }), 6100) }),
     open: home, check: NOTICE_CHECK, inView: [NOTICE_CARD], apart: [...HOME_APART, ...POWER_APART], expect: /LV \d+[\s\S]*1UP\s*×1[\s\S]*POWER[\s\S]*A 1UP covered last week: your 9-week streak is safe\./, absent: /[Ff]reeze|❄/,
   },
   {
     name: 'f1-home-freeze-earned',
     note: 'Home: a 1UP earned last week on a screen with no strip (shown once here, as the pop-up over the dimmed hub, both 1UP slots filling). Last trained 5 days ago: the POWER line shows.',
-    seed: () => ({ tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 4, thisWeek: 0 }), 3000) }),
+    seed: () => ({ tm_tapfx_off: '1', tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 4, thisWeek: 0 }), 3000) }),
     open: home, check: NOTICE_CHECK, inView: [NOTICE_CARD], apart: [...HOME_APART, ...POWER_APART], expect: /LV \d+[\s\S]*1UP\s*×2[\s\S]*1UP earned: 4 weeks on target\. You hold 2\s+of\s+2\./, absent: /[Ff]reeze|❄/,
   },
   {
@@ -627,7 +627,7 @@ const STATES = [
     note: 'Home header at its widest: a secret rank name, a 2-digit level and streak, and the compact 1UP mark (1UP over ×2); the rank always on its own line under the level, so the header keeps one height.',
     seed: () => {
       const rows = history({ onTarget: 12, thisWeek: Math.min(3, todayIdx) }).map((r) => ({ ...r, xpEarned: 700 }));
-      return { tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(rows, 33500) };
+      return { tm_tapfx_off: '1', tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(rows, 33500) };
     },
     open: home, check: HOME_CHECK, apart: HOME_APART, expect: /LV \d\d[\s\S]*1UP\s*×2/, absent: /[Ff]reeze|❄/,
     // The longest rank name never breaks in two (it may sit under the level, as at HEAD).
@@ -637,7 +637,7 @@ const STATES = [
     name: 'f1-profile-target',
     note: 'Profile → edit → Game Plan: the weekly target 2 to 6, a change pending for Monday, the 1UPs (1UP 2 OF 2).',
     seed: () => ({
-      tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 2, thisWeek: Math.min(2, todayIdx) }), 2000),
+      tm_tapfx_off: '1', tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(history({ onTarget: 2, thisWeek: Math.min(2, todayIdx) }), 2000),
       tm_game_plan_v1: JSON.stringify({ setup: true, hurdle: 'time', daysPerWeek: 5, sessionMinutes: 20, preferredTime: 'varies', restDays: [], weekTargets: [{ from: '', days: 4 }, { from: iso(monday(-1)), days: 5 }] }),
     }),
     open: profileEditor, check: ['[data-retention="week-target"]'], expect: /GAME PLAN[\s\S]*1UP \d OF 2[\s\S]*DAYS[\s\S]*MINUTES/, absent: /FREEZE|❄|1UPS/,
@@ -708,7 +708,7 @@ const STATES = [
     note: 'Progress: the rank card\'s streak is the week streak, labelled (🔥12 over WEEK STREAK), beside the longest rank name and a 2-digit level.',
     seed: () => {
       const rows = history({ onTarget: 12, thisWeek: Math.min(3, todayIdx) }).map((r) => ({ ...r, xpEarned: 700 }));
-      return { tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(rows, 33500) };
+      return { tm_tapfx_off: '1', tm_user_profile: JSON.stringify(FIGHTER), tm_user_stats: stats(rows, 33500) };
     },
     open: async (page, w) => { await home(page, w); await page.getByRole('button', { name: /^PROGRESS$/ }).first().click({ timeout: 4000 }); await wait(page, 1200); },
     check: ['[data-tour="rank-card"]', '[data-retention="progress-week-streak"]'], expect: /LV\s\d\d[\s\S]*🔥12\s*WEEK STREAK/,

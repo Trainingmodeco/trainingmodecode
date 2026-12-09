@@ -200,6 +200,7 @@ if (!browser) {
     if (!localStorage.getItem('__seeded')) {
       localStorage.setItem('trainingModeOnboardingComplete', 'true'); localStorage.setItem('trainingModeTourComplete', 'true');
       localStorage.setItem('tm_user_profile', JSON.stringify({ name: 'ATHLETE', sex: 'male', age: '30', heightVal: '', heightUnit: 'FT/IN', weightVal: '', weightUnit: 'LBS', experience: 'intermediate' }));
+      localStorage.setItem('tm_tapfx_off', '1');
       localStorage.setItem('tm_arcade_intro_seen', '{}'); localStorage.setItem('tm_camp_parq', JSON.stringify({ done: true, anyYes: false, ts: Date.now() }));
       localStorage.setItem('tm_practice_invite_v1', JSON.stringify({ introShownAt: new Date().toISOString() }));
       if (preview) localStorage.setItem('tm_owner_preview', '1');

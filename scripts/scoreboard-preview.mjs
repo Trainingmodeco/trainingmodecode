@@ -54,6 +54,7 @@ const seed = ({ preview = true, signedIn = true, joined = false, optIn = null, u
   ...(preview ? { tm_owner_preview: '1' } : {}),
   tm_arcade_intro_seen: '{}',
   tm_practice_invite_v1: JSON.stringify({ introShownAt: NOW.toISOString() }),
+  tm_tapfx_off: '1',
   tm_user_profile: JSON.stringify(FIGHTER),
   // Level 14 with 490 XP to go, so the session's XP opens no level-up screen first.
   tm_user_stats: JSON.stringify({ xp: 6510, sessions: ROWS }),
