@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback, useMemo, Fragment } from 'rea
 import PhoneFrame from './PhoneFrame';
 import CornerHUD from './CornerHUD';
 import VoiceMixer from './shared/VoiceMixer';
-import { ChevronLeft, Pause, Play, SkipForward, Square, RotateCcw } from 'lucide-react';
+import { ChevronLeft, Pause, Play, FastForward, Square, Rewind } from 'lucide-react';
 import { C } from './Styles';
 import useWakeLock from './hooks/useWakeLock';
 import useIntegritySession from './hooks/useIntegritySession';
@@ -1933,7 +1933,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
             color: '#D9C8FF', cursor: rewindOff ? 'default' : 'pointer',
             ...(rewindOff ? { opacity: 0.45 } : null),
           }}>
-            <RotateCcw size={22}/>
+            <Rewind size={22} fill="currentColor" strokeWidth={0}/>
           </button>
           <button data-guide="qma-pause" className="qm-raised" onClick={handlePauseToggle} disabled={done} style={{
             // PAUSE raised violet; RESUME raised gold and glowing (AT YOUR PACE's bar).
@@ -1953,7 +1953,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
             color: '#D9C8FF', cursor: 'pointer',
             ...offStyle,
           }}>
-            <SkipForward size={22}/>
+            <FastForward size={22} fill="currentColor" strokeWidth={0}/>
           </button>
           <button data-guide="qma-stop" className="qm-raised" onClick={() => { if (!doneRef.current) setConfirmEnd(true); }} disabled={done} style={{
             ...qmRaised('red', { lift: 4, radius: 14, ticks: true }),

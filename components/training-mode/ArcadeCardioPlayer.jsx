@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { C } from './Styles';
-import { Play, Pause, Square, RotateCcw, MoveHorizontal as MoreHorizontal, Zap } from 'lucide-react';
+import { Play, Pause, Square, Rewind, MoveHorizontal as MoreHorizontal, Zap } from 'lucide-react';
 import { speakAsync, cancelSpeech, preloadCoachLines } from './voiceCoach';
 import useLater from './hooks/useLater';
 import { playBeep } from './data/audioEngine';
@@ -446,7 +446,7 @@ export default function ArcadeCardioPlayer({
           background: 'rgba(10,0,20,0.7)', border: '1px solid rgba(168,85,247,0.3)',
           cursor: 'pointer',
         }}>
-          <RotateCcw size={18} color={C.neon}/>
+          <Rewind size={18} color={C.neon} fill="currentColor" strokeWidth={0} style={{ color: C.neon }}/>
         </button>
 
         {/* Pause/Resume */}
