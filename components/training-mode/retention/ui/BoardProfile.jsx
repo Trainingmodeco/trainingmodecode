@@ -7,7 +7,7 @@ import { ARC, RETENTION_CSS } from './tokens';
 import { fetchBoardProfile, joinBoards, setBoardProfile, leaveBoards, loadBoardState, boardStateNow, dayOf } from '../../data/scoreBoardCloud';
 
 // Profile's SCORE BOARD (switch `scores`): the row on the overview, and its
-// page: join, change the display name (once a week) or the country, LEAVE
+// page: join, change the display name (free the first day, then once a week) or the country, LEAVE
 // BOARDS (every score comes off at once). Nothing here is asked of the server
 // until the page is opened.
 
@@ -143,7 +143,7 @@ export default function BoardProfile({ onBack }) {
                 height: 44, boxSizing: 'border-box', width: '100%', borderRadius: 10, border: '1px solid rgba(176,106,255,0.5)',
                 background: 'rgba(176,106,255,0.08)', color: '#fff', padding: '0 12px', font: `700 16px ${ARC.body}`, outline: 'none',
               }}/>
-              <span id="sbp-name-note" style={{ font: `600 12px ${ARC.body}`, color: '#a9a3c4' }}>Everyone sees it. You can change it once a week.</span>
+              <span id="sbp-name-note" style={{ font: `600 12px ${ARC.body}`, color: '#a9a3c4' }}>Everyone sees it. Change it freely the first day; after that once a week.</span>
             </label>
             {clean.trim() !== p.name && (
               <button type="button" className="rt-go" disabled={busy || clean.trim().length < 3} onClick={() => save(clean.trim(), p.country || null)} style={{ ...btn('gold'), opacity: busy || clean.trim().length < 3 ? 0.5 : 1 }}>SAVE NAME</button>

@@ -6,15 +6,18 @@
 //   node --import ./scripts/extensionless-loader-register.mjs scripts/scoreboard-preview.mjs <out-dir> [--base http://localhost:8086] [--only <regex>]
 //
 // Needs the dev server: CI=1 EXPO_NO_TELEMETRY=1 npx expo start --web --port 8086 --clear
-// (restart it with --clear after an edit). Chrome: CHROME_PATH, or
-// Playwright's "chrome" channel, or /usr/bin/google-chrome.
+// (restart it with --clear after an edit), or the built app (dist/) on any
+// static server that answers unknown paths with index.html. Chrome:
+// CHROME_PATH, or Playwright's "chrome" channel, or /usr/bin/google-chrome.
 //
 // Each end-screen state plays a real Fight Focus session (Home's CONTINUE: 3 ×
 // 3 min, 60 s rest, Normal, Boxing, the board setting) on Playwright's clock,
 // with the phone's motion played in (a punch every 0.6 s of work), signed in
-// with a stand-in session. Then, at 360 × 780, 390 × 844 and 430 × 932: the
-// page never scrolls sideways, nothing passes the viewport's sides, no text
-// in the state's own elements is cut, and the state's words are on screen. A
+// with a stand-in session. Then, at 394 × 716, 360 × 640, 390 × 844 and 430 ×
+// 932: the page never scrolls sideways, nothing passes the viewport's sides, no
+// text in the state's own elements is cut, the state's words are on screen, the
+// arcade board screen never scrolls with the athlete's row on screen, and no
+// page or console error. A
 // state that opens a full-screen board is photographed once more as tall as
 // that board (<state>-<width>-full.png).
 import fs from 'node:fs';
@@ -32,7 +35,9 @@ const BASE = (opt('--base') || 'http://localhost:8086').replace(/\/$/, '') + '/'
 const ONLY = opt('--only') ? new RegExp(opt('--only')) : null;
 if (!OUT) { console.error('usage: scripts/scoreboard-preview.mjs <out-dir> [--base URL] [--only regex]'); process.exit(2); }
 fs.mkdirSync(OUT, { recursive: true });
-const SIZES = [[360, 780], [390, 844], [430, 932]];
+// The flow plays at the first size; the screen is then measured at each (the
+// board screen must not scroll at 394 x 716 or 360 x 640).
+const SIZES = [[394, 716], [360, 640], [390, 844], [430, 932]];
 
 // ── the athlete ──────────────────────────────────────────────────────────────
 const NOW = new Date(2026, 10, 19, 10, 0, 0, 0); // a Thursday morning, local time
@@ -102,6 +107,7 @@ function busyReply(v) {
 
 function stub(state) {
   const calls = [];
+  const joins = [];
   const posted = { value: null };
   const handler = async (route) => {
     const req = route.request();
@@ -118,7 +124,8 @@ function stub(state) {
       const plan = state.server ? state.server(v) : null;
       if (name === 'start_board_run') return json('5b0c1f3e-2d4a-4c6b-9e8f-0a1b2c3d4e5f');
       if (name === 'get_board_profile') return json(plan?.profile ? { name: 'Rafa_K', country: 'US', level: 14, joined_at: NOW.toISOString(), rename_at: null } : state.joinedProfile ? { name: 'Rafa_K', country: 'US', level: 14, joined_at: NOW.toISOString(), rename_at: null } : null);
-      if (name === 'join_boards') return json({ ok: true, name: body.p_name, country: body.p_country || null });
+      if (name === 'join_boards') { joins.push(body); return json({ ok: true, name: body.p_name, country: body.p_country || null }); }
+      if (name === 'set_board_profile' && state.renameSoon && body.p_name !== 'Rafa_K') return json({ ok: false, reason: 'too_soon', rename_at: new Date(NOW_MS + 7 * DAY).toISOString() });
       if (name === 'set_board_profile') return json({ ok: true, name: body.p_name, country: body.p_country || null });
       if (name === 'submit_score' && state.submitStatus) return route.fulfill({ status: state.submitStatus, contentType: 'application/json', body: '{"message":"server error"}' });
       if (name === 'submit_score') {
@@ -147,7 +154,7 @@ function stub(state) {
     if (/\/rest\/v1\//.test(url)) return route.fulfill({ status: 200, contentType: 'application/json', body: '[]' });
     return route.fulfill({ status: 404, body: '' });
   };
-  return { calls, handler };
+  return { calls, joins, handler };
 }
 
 // ── the phone in a fist: a punch every 0.6 s while a round runs ─────────────
@@ -201,45 +208,72 @@ const scrollTo = (sel) => async (page) => {
   await wait(page, 500);
 };
 
+const AB = ['[data-retention="arcade-board"]'];
+const clickOk = async (page) => { await page.locator('[data-ab-ok]').first().click({ timeout: 4000 }); await wait(page, 2500); };
+const closeBoard = async (page) => { await page.getByRole('button', { name: /^CONTINUE$/ }).first().click({ timeout: 4000 }); await wait(page, 800); };
 const STATES = [
   {
-    name: 'optin', note: 'The first eligible finish, signed in, never asked: the opt-in over the end screen (JOIN posts this session; NOT NOW goes on).',
-    seed: seed(), server: SERVER.first, open: playSession, check: ['[data-retention="board-optin"]'], overlay: true,
-    expect: /◈ NEW ◈[\s\S]*HIGH SCORES[\s\S]*FIGHT FOCUS · BOXING[\s\S]*BETA[\s\S]*Put your best scores on the world board\?[\s\S]*Show my country \(US\)[\s\S]*NOT NOW[\s\S]*JOIN/,
+    name: 'first-board', note: 'The first eligible finish, signed in, never asked: the end screen shows for a moment, then the board glides in, parked on the blinking row with five letter boxes from the profile name (Rafa K → RAFAK). OK joins and posts; NOT NOW goes on.',
+    seed: seed(), server: SERVER.first, open: playSession, check: AB, overlay: true, ownRow: true,
+    expect: /◈ ENTER YOUR NAME ◈[\s\S]*HIGH SCORES[\s\S]*FIGHT FOCUS · BOXING[\s\S]*BETA[\s\S]*Shown on the world board: name and level\.[\s\S]*NOT NOW[\s\S]*OK/,
+    absent: /Put your best scores on the world board\?|Show my country/, boxes: 'RAFAK',
   },
   {
-    name: 'optin-joined', note: 'JOIN on the opt-in: the session goes up, the first score on the board, so the full GAME OVER board opens (CONTINUE to the end screen).',
-    seed: seed(), server: SERVER.first, overlay: true,
-    open: async (page, w) => { await playSession(page, w); await page.getByRole('button', { name: /^JOIN$/ }).first().click({ timeout: 4000 }); await wait(page, 2500); },
-    check: ['[data-retention="game-over"]'], expect: /HIGH SCORES[\s\S]*YOUR SCORE[\s\S]*NEW\s*BEST[\s\S]*FIRST|HIGH SCORES[\s\S]*YOUR SCORE[\s\S]*NEW\s*BEST/,
+    name: 'first-board-joined', note: 'OK on the first board: joined with RAFAK (country off) and this session posted in one step; the row now shows the saved name and CHANGE NAME.',
+    seed: seed(), server: SERVER.first, overlay: true, ownRow: true,
+    open: async (page, w) => { await playSession(page, w); await clickOk(page); },
+    check: AB, expect: /◈ GAME OVER ◈[\s\S]*HIGH SCORES[\s\S]*YOUR SCORE[\s\S]*RAFAK[\s\S]*CHANGE[\s\S]*Saved\. You're on the world board as RAFAK\.[\s\S]*CONTINUE/,
+    joinArgs: { p_name: 'RAFAK', p_country: null },
   },
   {
-    name: 'optin-join-retry', note: "JOIN on the opt-in, but the server errs on the post: the overlay closes on a line that says they are on the board and the score tries again (it waits on the phone).",
-    seed: seed(), server: SERVER.first, submitStatus: 500,
-    open: async (page, w) => { await playSession(page, w); await page.getByRole('button', { name: /^JOIN$/ }).first().click({ timeout: 4000 }); await wait(page, 2500); },
+    name: 'first-board-later', note: 'NOT NOW on the first board: back to the end screen with the one line (no tickets until Profile\'s JOIN).',
+    seed: seed(), server: SERVER.first,
+    open: async (page, w) => { await playSession(page, w); await page.locator('[data-ab-later]').click({ timeout: 4000 }); await wait(page, 1200); },
     after: scrollTo('[data-retention="board-line"]'),
-    check: ['[data-retention="board-line"]'], expect: /You're on the world board\. This score tries again next time you open the app\./, absent: /◈ GAME OVER ◈|Put your best scores on the world board\?/,
+    check: ['[data-retention="board-line"]'], expect: /Join the world board on Profile to post your scores\./, absent: /ENTER YOUR NAME/,
   },
   {
-    name: 'new-best', note: 'Joined; a new best that moves up two places: the full board opens straight away, NEW BEST, WAS, the place and the rank.',
-    seed: seed({ joined: true }), server: SERVER.newBest, open: playSession, overlay: true,
-    check: ['[data-retention="game-over"]'], expect: /◈ GAME OVER ◈[\s\S]*HIGH SCORES[\s\S]*BETA[\s\S]*YOUR SCORE[\s\S]*STRIKES ✓[\s\S]*PLACE · \d+(ST|ND|RD|TH) OF 4 PLAYERS[\s\S]*NEW\s*BEST[\s\S]*WAS[\s\S]*CONTINUE/,
+    name: 'first-board-retry', note: "OK on the first board, but the server errs on the post: the board closes on a line that says they are on the board and the score tries again (it waits on the phone).",
+    seed: seed(), server: SERVER.first, submitStatus: 500,
+    open: async (page, w) => { await playSession(page, w); await clickOk(page); },
+    after: scrollTo('[data-retention="board-line"]'),
+    check: ['[data-retention="board-line"]'], expect: /You're on the world board\. This score tries again next time you open the app\./, absent: /◈ GAME OVER ◈|ENTER YOUR NAME/,
   },
   {
-    name: 'end-card', note: 'Joined; not a new best: the end screen with its HIGH SCORES card (top 3, your row, VIEW BOARD). No full board.',
-    seed: seed({ joined: true }), server: SERVER.notBest, open: playSession, after: scrollTo('[data-retention="high-scores-card"]'),
+    name: 'new-best', note: 'Joined; a new best that moves up two places: the same glide to the board, the saved name on the blinking row with CHANGE NAME, NEW BEST, WAS, the place and the rank.',
+    seed: seed({ joined: true }), server: SERVER.newBest, open: playSession, overlay: true, ownRow: true,
+    check: AB, expect: /◈ GAME OVER ◈[\s\S]*HIGH SCORES[\s\S]*BETA[\s\S]*YOUR SCORE[\s\S]*STRIKES ✓[\s\S]*PLACE · \d+(ST|ND|RD|TH) OF 4 PLAYERS[\s\S]*NEW\s*BEST[\s\S]*WAS[\s\S]*Rafa_K[\s\S]*CHANGE[\s\S]*CONTINUE/,
+  },
+  {
+    name: 'change-name', note: 'CHANGE NAME on the row: the name turns back into the blinking boxes (Rafa_K → RAFAK), OK saves (free the first day, then once a week).',
+    seed: seed({ joined: true }), server: SERVER.newBest, overlay: true, ownRow: true,
+    open: async (page, w) => { await playSession(page, w); await page.locator('[data-ab-change]').click({ timeout: 4000 }); await wait(page, 500); },
+    check: AB, expect: /◈ ENTER YOUR NAME ◈[\s\S]*CANCEL[\s\S]*OK/, boxes: 'RAFAK',
+  },
+  {
+    name: 'change-name-soon', note: 'A rename after the first day, inside the week of the last one: the server says too soon; one line under the board with the day it opens.',
+    seed: seed({ joined: true }), server: SERVER.newBest, overlay: true, ownRow: true, renameSoon: true,
+    open: async (page, w) => { await playSession(page, w); await page.locator('[data-ab-change]').click({ timeout: 4000 }); await wait(page, 400); await page.locator('[data-ab-boxes] input').fill('ACE'); await clickOk(page); },
+    check: AB, expect: /You can change your name again on Thursday, Nov 26\./,
+  },
+  {
+    name: 'end-card', note: 'Joined; not a new best: the board glides in (YOUR BEST stays); CONTINUE goes back to the end screen and its HIGH SCORES card (top 3, your row, VIEW BOARD).',
+    seed: seed({ joined: true }), server: SERVER.notBest,
+    open: async (page, w) => { await playSession(page, w); await closeBoard(page); },
+    after: scrollTo('[data-retention="high-scores-card"]'),
     check: ['[data-retention="high-scores-card"]'], expect: /HIGH SCORES[\s\S]*3 × 3 MIN · 60 S REST · NORMAL[\s\S]*YOU[\s\S]*Today: \d+\. Your best \(\d+\) stays on the board\.[\s\S]*VIEW BOARD/, absent: /◈ GAME OVER ◈/,
   },
   {
-    name: 'busy-card', note: 'A busy board (2,310 players), you outside the top 10: the card pins your row (#143 of 2,310) and what the next place needs.',
-    seed: seed({ joined: true }), server: SERVER.notBest, busy: true, open: playSession, after: scrollTo('[data-retention="high-scores-card"]'),
+    name: 'busy-card', note: 'A busy board (2,310 players), you outside the top 10, after CONTINUE: the card pins your row (#143 of 2,310) and what the next place needs.',
+    seed: seed({ joined: true }), server: SERVER.notBest, busy: true,
+    open: async (page, w) => { await playSession(page, w); await closeBoard(page); },
+    after: scrollTo('[data-retention="high-scores-card"]'),
     check: ['[data-retention="high-scores-card"]'], expect: /HIGH SCORES[\s\S]*#143[\s\S]*of 2,310 players[\s\S]*Next place: 4 more strikes[\s\S]*Today: \d+\. Your best \(\d+\) stays on the board\.[\s\S]*VIEW BOARD/,
   },
   {
-    name: 'busy-board', note: 'The same, VIEW BOARD: the full board, ten real players, your row pinned under them, YOUR SCORE says how far short of your best.',
-    seed: seed({ joined: true }), server: SERVER.notBest, busy: true, overlay: true,
-    open: async (page, w) => { await playSession(page, w); await page.getByRole('button', { name: /^VIEW BOARD$/ }).first().click({ timeout: 4000 }); await wait(page, 1200); },
-    check: ['[data-retention="game-over"]'], expect: /HIGH SCORES[\s\S]*22 STRIKES SHORT OF YOUR BEST[\s\S]*YOUR BEST[\s\S]*#143[\s\S]*of 2,310 players[\s\S]*CONTINUE/,
+    name: 'busy-board', note: 'The same board as it glides in: ten real players, your row pinned under them (blinking, CHANGE NAME), YOUR SCORE says how far short of your best.',
+    seed: seed({ joined: true }), server: SERVER.notBest, busy: true, overlay: true, ownRow: true, open: playSession,
+    check: AB, expect: /HIGH SCORES[\s\S]*22 STRIKES SHORT OF YOUR BEST[\s\S]*YOUR BEST[\s\S]*#143[\s\S]*CHANGE[\s\S]*of 2,310 players[\s\S]*CONTINUE/,
   },
   {
     name: 'offline', note: 'Started offline (the ticket could not be asked for): the end screen as ever, and one plain line where the card would be.',
@@ -261,7 +295,7 @@ const STATES = [
     check: ['[data-retention="board-profile-row"]'], expect: /SCORE BOARD[\s\S]*Not on the world board/, absent: /On the world board as Rafa_K/,
   },
   {
-    name: 'profile-page', note: "Profile's SCORE BOARD page: the display name (once a week), the country switch, LEAVE BOARDS.",
+    name: 'profile-page', note: "Profile's SCORE BOARD page: the display name (free the first day, then once a week), the country switch, LEAVE BOARDS.",
     seed: seed({ joined: true }), server: SERVER.notBest, joinedProfile: true,
     open: async (page, w) => {
       await home(page, w); await page.getByRole('button', { name: /^PROFILE$/ }).first().click({ timeout: 4000 }); await wait(page, 1500);
@@ -293,19 +327,21 @@ const STATES = [
       await page.clock.resume();
       await wait(page, 3500);
     },
-    overlay: true, check: ['[data-retention="game-over"]'], expect: /GAME OVER[\s\S]*HIGH SCORES[\s\S]*YOUR SCORE/,
+    overlay: true, check: AB, expect: /GAME OVER[\s\S]*HIGH SCORES[\s\S]*YOUR SCORE/,
   },
   {
-    name: 'switch-off', note: 'The switch off (no owner preview), signed in: the same session ends on the end screen as before. No ticket, no network call to the board, no new UI.',
-    seed: seed({ preview: false, joined: true }), server: SERVER.newBest, open: playSession,
-    check: ['body'], expect: /YOUR PROGRESS[\s\S]*TRAIN AGAIN/, absent: /HIGH SCORES|WORLD BOARD|GAME OVER/, noCalls: true,
+    // Was 'switch-off' (no owner preview = no board). Since the owner's yes of 2026-12-09 (#62) the switch is on
+    // for everyone, so the same session without the owner preview goes on the board like any other.
+    name: 'everyone', note: 'No owner preview (the switch on for everyone since 2026-12-09), signed in: the same session glides to the board.',
+    seed: seed({ preview: false, joined: true }), server: SERVER.newBest, open: playSession, overlay: true, ownRow: true,
+    check: AB, expect: /◈ GAME OVER ◈[\s\S]*HIGH SCORES[\s\S]*YOUR SCORE[\s\S]*CHANGE[\s\S]*CONTINUE/,
   },
 ];
 
 const BOARD_FNS = ['start_board_run', 'submit_score', 'get_board', 'get_my_place', 'get_board_profile', 'join_boards', 'set_board_profile', 'leave_boards'];
 
 // ── the checks (the retention preview's, kept short) ─────────────────────────
-function measure({ checkSelectors }) {
+function measure({ checkSelectors, ownRow, boxes }) {
   const vw = window.innerWidth;
   const fails = [], warns = [];
   const name = (el) => `${el.tagName.toLowerCase()} "${(el.innerText || el.getAttribute('aria-label') || '').trim().replace(/\s+/g, ' ').slice(0, 50)}"`;
@@ -347,12 +383,25 @@ function measure({ checkSelectors }) {
   // Every board row stays one line (a name never wraps under its score).
   for (const r of document.querySelectorAll('[data-sb-row]')) if (shown(r) && r.getBoundingClientRect().height > 40) fails.push(`a board row takes two lines: ${name(r)}`);
   if (!roots.length) fails.push(`none of ${checkSelectors.join(', ')} is on screen`);
+  // The arcade board: the screen itself never scrolls; the athlete's row is on screen.
+  const ab = document.querySelector('[data-retention="arcade-board"]');
+  if (ab && ab.scrollHeight > ab.clientHeight + 1) fails.push(`the board screen scrolls (${ab.scrollHeight} > ${ab.clientHeight})`);
+  if (ownRow) {
+    const row = document.querySelector('[data-sb-row="you"]');
+    const list = document.querySelector('[data-ab-list]');
+    const r = row?.getBoundingClientRect(), lr = list?.getBoundingClientRect();
+    if (!r || !lr || r.top < lr.top - 1 || r.bottom > lr.bottom + 1 || r.bottom > window.innerHeight) fails.push('the athlete\'s row is not on screen');
+  }
+  if (boxes != null) {
+    const got = [...document.querySelectorAll('[data-ab-box]')].map((b) => b.textContent).join('');
+    if (got !== boxes) fails.push(`the letter boxes hold "${got}", not "${boxes}"`);
+  }
   return { fails: [...new Set(fails)], warns: [...new Set(warns)] };
 }
 
 // ── run ──────────────────────────────────────────────────────────────────────
 let browser;
-const tries = process.env.CHROME_PATH ? [{ executablePath: process.env.CHROME_PATH }] : [{ channel: 'chrome' }, { executablePath: '/usr/bin/google-chrome' }];
+const tries = process.env.CHROME_PATH ? [{ executablePath: process.env.CHROME_PATH }] : [{ channel: 'chrome' }, { executablePath: '/usr/bin/google-chrome' }, { executablePath: '/opt/pw-browsers/chromium' }];
 for (const t of tries) { try { browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'], ...t }); break; } catch (e) { if (t === tries.at(-1)) throw e; } }
 
 let failures = 0;
@@ -369,11 +418,12 @@ for (const st of STATES) {
       localStorage.setItem('__sp', '1');
     }
   }, { s: st.seed });
-  const { calls, handler } = stub(st);
+  const { calls, joins, handler } = stub(st);
   await ctx.route(/supabase\.co/, handler);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
+  page.on('console', (m) => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(`console: ${m.text().slice(0, 200)}`); });
   await page.clock.install({ time: NOW_MS });
   try {
     for (let i = 0; i < SIZES.length; i++) {
@@ -383,7 +433,8 @@ for (const st of STATES) {
       if (st.after) await st.after(page);
       await wait(page, 500);
       const t = await page.evaluate(() => document.body.innerText);
-      const res = await page.evaluate(measure, { checkSelectors: st.check });
+      const res = await page.evaluate(measure, { checkSelectors: st.check, ownRow: !!st.ownRow, boxes: st.boxes || null });
+      if (st.joinArgs && JSON.stringify(joins[0]) !== JSON.stringify(st.joinArgs)) res.fails.unshift(`join_boards was sent ${JSON.stringify(joins[0])}, not ${JSON.stringify(st.joinArgs)}`);
       if (st.expect && !st.expect.test(t)) res.fails.unshift(`expected ${st.expect} on screen`);
       if (st.absent && st.absent.test(t)) res.fails.unshift(`not expected on screen: ${t.match(st.absent)[0]}`);
       const boardCalls = calls.filter((c) => BOARD_FNS.includes(c));

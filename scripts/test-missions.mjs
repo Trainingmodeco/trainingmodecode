@@ -387,18 +387,37 @@ check('31 legacy and v2 doses', M.legacyDose({ mode: 'reps', reps: 1, unit: 'MIL
 
 const beatSay = (beats, n) => beats.find(b => b.n === n)?.say;
 const swings = M.countBeats(oneBell.exercises[0], { next: oneBell.exercises[1] });
-check('32 swings → cleans', beatSay(swings, 8) === '8. Two more. Up next: 10 cleans.' && beatSay(swings, 9) === '9' && beatSay(swings, 10) === '10', beatSay(swings, 8));
+check('32 swings → cleans: Up next on beat 6, clear of the last numbers; Two more on 8', beatSay(swings, 6) === '6. Up next: 10 cleans.' && beatSay(swings, 8) === '8. Two more.' && beatSay(swings, 9) === '9' && beatSay(swings, 10) === '10', beatSay(swings, 6));
 const iron = built.iron_clock_16.standard;
-check('32 deadlifts → rows', beatSay(M.countBeats(iron.exercises[0], { next: iron.exercises[1] }), 8) === '8. Two more. Up next: 10 rows.');
+check('32 deadlifts → rows', beatSay(M.countBeats(iron.exercises[0], { next: iron.exercises[1] }), 6) === '6. Up next: 10 rows.' && beatSay(M.countBeats(iron.exercises[0], { next: iron.exercises[1] }), 8) === '8. Two more.');
 check('32 burpees → burpees, and the final slot', beatSay(M.countBeats(quota.exercises[0], { next: quota.exercises[0] }), 8) === '8. Two more.'
   && beatSay(M.countBeats(quota.exercises[0], { next: null }), 8) === '8. Two more.');
 const cleans = M.countBeats(oneBell.exercises[1], { next: oneBell.exercises[2] });
 check('32 cleans switch at 5, 10 × 2.5 s + 3 s', beatSay(cleans, 5) === '5. Switch.' && cleans.reduce((n, b) => n + b.ms, 0) === 10 * 2500 + 3000
-  && cleans[5].ms === 2500 + 3000 && beatSay(cleans, 8) === '8. Two more. Up next: 10 presses.');
+  && cleans[5].ms === 2500 + 3000 && beatSay(cleans, 8) === '8. Two more.' && beatSay(cleans, 6) === '6. Up next: 10 presses.');
 check('32 front squats: beat 1 includes cleaning the bar up', M.countBeats(iron.exercises[2])[0].ms === 4000 + 2750);
 const fourRep = M.countBeats({ ...oneBell.exercises[0], reps: 4 }, { next: oneBell.exercises[1] });
 const twoRep = M.countBeats({ ...oneBell.exercises[0], reps: 2 }, { next: oneBell.exercises[1] });
-check('32 4-rep and 2-rep tails', beatSay(fourRep, 3) === '3. One more. Up next: 10 cleans.' && beatSay(twoRep, 2) === '2. Up next: 10 cleans.' && beatSay(twoRep, 1) === '1');
+check('32 4-rep and 2-rep tails', beatSay(fourRep, 1) === '1. Up next: 10 cleans.' && beatSay(fourRep, 3) === '3. One more.' && beatSay(twoRep, 2) === '2. Up next: 10 cleans.' && beatSay(twoRep, 1) === '1');
+// "Up next" must never ride a beat the next number would cut off: for every rep count, it is said once, on a beat
+// whose line (estimated) is over before the next spoken beat, or on the old beat when the set is too short to move it.
+{
+  const nextSlot = { mode: 'reps', reps: 10, name: 'Goblet Squats' };
+  const bad = [];
+  for (let reps = 1; reps <= 40; reps += 1) {
+    const b = M.countBeats({ mode: 'reps', reps, name: 'Push-Ups' }, { next: nextSlot });
+    const at = b.map((x, i) => (/Up next/.test(x.say) ? i : -1)).filter(i => i >= 0);
+    if (at.length !== 1) { bad.push(`${reps} reps: ${at.length} Up next`); continue; }
+    const i = at[0];
+    const nextSpoken = b.findIndex((x, j) => j > i && /\D/.test(x.say));
+    const until = nextSpoken < 0 ? b.length - 1 : nextSpoken;
+    const gap = b.slice(i + 1, until + 1).reduce((n, x) => n + (x.ms ?? 2000), 0);
+    const tail = b.findIndex(x => /more\./.test(x.say));
+    const oldPlace = tail >= 0 ? tail : b.length - 1;
+    if (i !== oldPlace && gap < M.speechSeconds(b[i].say) * 1000) bad.push(`${reps} reps: beat ${i + 1} too short a gap`);
+  }
+  check('32 Up next is said once per set and finishes before the next spoken beat', bad.length === 0, bad.join('; '));
+}
 const steel = built.steel_plating.standard;
 const steelBeats = M.countBeats(steel.exercises[0], { next: steel.exercises[1] });
 check('32 steel left complex', steelBeats.length === 6 && steelBeats[1].say === '2. Press.' && steelBeats[2].say === '1. Front squats.'
@@ -810,19 +829,19 @@ const SWAP_HASH = {
   oxygen_debt: ['d5111087744e', '7742ffa03f6c', 'f5db11c79ca5'], hot_laps: ['029fecbf338a', '0a0bc70a019c', '49ead546e8b1'],
 };
 const VOICE_HASH = {
-  iron_clock_16: ['356b967744e8', '6d5c239d2bfc', '53e5f064ac17'], one_bell_300: ['d42b2642a649', '6db1051648d0', '564848192d56'],
+  iron_clock_16: ['bb3e94379a5c', '10ceef4a5b87', 'a1b8bb2348e5'], one_bell_300: ['f5c20a4eb7f9', '3acf65d6b4db', 'b0567da5b2a2'],
   five_round_bout: ['37b142748ca0', '799ea20b394c', '799ea20b394c'], best_of_3: ['dbf2ad2f830f', '7c5a3fa183de', '63cb8981d62c'],
-  steel_plating: ['4cc2e57e00ba', '552d8e7f0785', '1c3f2a4134cc'], checkpoint_20: ['f654b15728f5', '36daced529d4', 'd0260f37aba1'],
+  steel_plating: ['4cc2e57e00ba', '552d8e7f0785', '1c3f2a4134cc'], checkpoint_20: ['e083ff30b57f', '619edb3b1826', 'bd030c8a427b'],
   room_12: ['9c8f415ff7e9', 'ec23e2211e1a', '54146d90552d'], hit_combo_21: ['e74e5b145aed', '4b8bdd8c4217', '4b8bdd8c4217'],
   tutorial_stage: ['2bc2df9e4372', 'c1f75ed7b6ee', 'a3c9111066b2'], turbo_button: ['1c2a2628c805', '9151311d4782', '7d4e61df0fc2'],
-  quota_300: ['f3d260bd72b0', 'a60d070908ef', '94bacfd85c4a'], honor_rounds: ['4b9fe94db39e', 'c281004689cc', '9e659ea33215'],
-  ko_sprint_30: ['1c3693f6b865', 'b72fb112f32c', '6ce583864f83'], overhead_rush: ['c4e034f90b72', 'bde3bebda235', '0652da16de55'],
+  quota_300: ['f3d260bd72b0', 'a60d070908ef', '94bacfd85c4a'], honor_rounds: ['7619a6da6e8e', '95e45da0bfc0', 'a7b8d74a08e5'],
+  ko_sprint_30: ['1c3693f6b865', 'b72fb112f32c', '6ce583864f83'], overhead_rush: ['c4e034f90b72', 'bde3bebda235', 'edc3ddf1e6e4'],
   burnout_21: ['42bfe1ccbc3d', '7f744877f698', '2148eabc85f9'], stance_breaker_9: ['703b350360b0', '1ea7f84d2c1e', '1ea7f84d2c1e'],
-  rookie_round_8: ['dc8d3f4bcff7', '71d9b6e8c855', '71d9b6e8c855'], first_bell: ['81d88a56be23', 'd4e92f114198', 'ef5a78f5eb51'],
+  rookie_round_8: ['dc8d3f4bcff7', '71d9b6e8c855', '71d9b6e8c855'], first_bell: ['1192b6867463', 'ce3dfa3dec15', '3e2fa46b48c4'],
   continue_bell: ['ef59b503265d', '36aec6ae7cbe', 'd311b3666013'], carry_on_15: ['90a2c0b4086f', '65123920c752', '65123920c752'],
   surge_20_10: ['92ac5424d5f4', '647484b5d919', '647484b5d919'], midline_lock: ['0115f51238fc', '5c7ba2acbb1d', '5c7ba2acbb1d'],
   leg_sweep: ['15cf673663de', '95be09d12abc', '95be09d12abc'], charge_up_12: ['c3db233e0e02', '7d4e2e62a564', '7d4e2e62a564'],
-  oxygen_debt: ['61939f62a4e5', '0f90e3053f3d', '92902c2f9f79'], hot_laps: ['06917e62e76f', '70b8b60567c5', 'd7ec6f960329'],
+  oxygen_debt: ['61939f62a4e5', '0f90e3053f3d', '92902c2f9f79'], hot_laps: ['29d14ae7b087', 'fcb40d8e1d3b', 'a4ec58d415cb'],
 };
 const swapPrint = (m) => L.cardRows(m).map(r => ({ key: r.swapKey, opts: L.swapOptions(m, r.swapKey), reach: [...L.reachableMoves(m, r.swapKey).entries()] }));
 const voicePrint = (m) => {

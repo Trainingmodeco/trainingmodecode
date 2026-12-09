@@ -1,6 +1,7 @@
 // The score board's migration, applied for real to a local Postgres (PGlite,
 // Postgres 17 in WebAssembly, in memory) and checked as each client role
-// would meet it. Never the live database.
+// would meet it, then …_free_first_day_rename.sql on top (section 11). Never
+// the live database.
 //
 //   PGLITE_DIR=<dir with node_modules/@electric-sql/pglite> npm run -s test:scoreboard-sql
 //
@@ -483,6 +484,99 @@ await admin(() => q("insert into public.board_holds (user_id, hidden) values ($1
 await admin(() => one('select public.purge_board_runs()'));
 check('the purge drops a hold whose block ran out', (await holdsOf('S')) === 0);
 check('…and keeps a hidden one', (await holdsOf('N')) === 1);
+
+// ── 11. the free first day (…_free_first_day_rename.sql, on top) ────────────
+// Names are free to change for 24 hours after the FIRST join; after that the
+// 7-day rule from the last rename. LEAVE and a re-join never start a new day.
+const freeFile = fs.readdirSync(path.join(root, 'supabase/migrations')).find((n) => /_free_first_day_rename\.sql$/.test(n));
+const freeSql = fs.readFileSync(path.join(root, 'supabase/migrations', freeFile), 'utf8');
+for (const [k, n] of [['T', 20], ['V', 21], ['W', 22], ['X', 23], ['Y', 24], ['Z', 25]]) {
+  U[k] = `00000000-0000-4000-8000-${String(n).padStart(12, '0')}`;
+  await admin(() => q('insert into auth.users (id, email) values ($1, $2)', [U[k], `${k.toLowerCase()}@example.com`]));
+}
+// Y left the boards before this migration, inside a rename's week (a hold, no player row).
+await admin(() => q("insert into public.board_holds (user_id, name_changed_at, left_at) values ($1, now() - interval '1 hour', now() - interval '30 minutes')", [U.Y]));
+await as('admin');
+await db.exec(freeSql);
+check(`${freeFile} applies on top`, true);
+await db.exec(freeSql);
+check('…and applies twice without error', true);
+for (const role of ['anon', 'A']) {
+  await as(role);
+  check(`${role === 'A' ? 'a signed-in user' : 'anon'} cannot read board_first_joins`, await denied('select * from public.board_first_joins'));
+  check(`${role === 'A' ? 'a signed-in user' : 'anon'} cannot call board_free_rename`, await denied('select public.board_free_rename($1)', [U.A]));
+}
+const firstJoin = (user) => admin(() => one('select first_joined_at from public.board_first_joins where user_id = $1', [U[user]]));
+const ageFirstJoin = (user, hours) => admin(() => q("update public.board_first_joins set first_joined_at = now() - make_interval(hours => $2) where user_id = $1", [U[user], hours]));
+check('the players on the boards keep their join time as their first join', String(await firstJoin('F')) === String(await admin(() => one('select joined_at from public.board_players where user_id = $1', [U.F]))));
+check('a player who left before it, with a hold, gets no free day back (first join set over 24 hours ago)', (await admin(() => one("select first_joined_at < now() - interval '24 hours' from public.board_first_joins where user_id = $1", [U.Y]))) === true);
+res = await join('Y', 'Yankee');
+check('…so their re-join under a new name inside the rename week is still refused', res.ok === false && res.reason === 'too_soon', JSON.stringify(res));
+// A new player: rename as often as wanted the first day.
+res = await join('T', 'Tango');
+check('JOIN remembers the first join', res.ok === true && !!(await firstJoin('T')));
+await as('T');
+const renames = [];
+for (const n of ['TANGO', 'TNG', 'TANGO2']) renames.push(await rpc('public.set_board_profile($1, $2)', [n, null]));
+check('the first day: three renames in a row are all taken', renames.every((r) => r.ok === true) && renames.at(-1).name === 'TANGO2', JSON.stringify(renames));
+check('…each still stamps name_changed_at (the week after the first day counts from the last)', (await admin(() => one("select name_changed_at > now() - interval '1 minute' from public.board_players where user_id = $1", [U.T]))) === true);
+await as('T');
+const prof = await rpc('public.get_board_profile()');
+check('get_board_profile: no rename_at while names are free, free_until 24 hours after the first join', prof.rename_at === null && !!prof.free_until && Math.abs(new Date(prof.free_until) - new Date(await firstJoin('T')) - 86400000) < 1000, JSON.stringify(prof));
+res = await rpc('public.set_board_profile($1, $2)', ['Dumbbell', null]);
+check('the first day still runs the name filter: a house name is refused', res.ok === false && res.reason === 'name_refused');
+res = await rpc('public.set_board_profile($1, $2)', ['Kenji.T', null]);
+check('…and a taken name is refused', res.ok === false && res.reason === 'name_taken');
+res = await rpc('public.set_board_profile($1, $2)', ['x', null]);
+check('…and a name of the wrong shape', res.ok === false && res.reason === 'name_invalid');
+// After the first day: the 7-day rule from the last rename.
+await ageFirstJoin('T', 25);
+await as('T');
+res = await rpc('public.set_board_profile($1, $2)', ['TANGO3', null]);
+check('after 24 hours: a rename inside 7 days of the last one is refused, with the day it opens', res.ok === false && res.reason === 'too_soon' && !!res.rename_at, JSON.stringify(res));
+check('…and get_board_profile says that day', !!(await rpc('public.get_board_profile()')).rename_at);
+await admin(() => q("update public.board_players set name_changed_at = now() - interval '8 days' where user_id = $1", [U.T]));
+await as('T');
+res = await rpc('public.set_board_profile($1, $2)', ['TANGO3', null]);
+check('…and taken once the week is over', res.ok === true && res.name === 'TANGO3');
+res = await rpc('public.set_board_profile($1, $2)', ['TANGO4', null]);
+check('…then once a week again', res.ok === false && res.reason === 'too_soon');
+// LEAVE and JOIN again do not start a new free day, nor wash away the rename week.
+res = await join('V', 'Victor');
+await as('V');
+await rpc('public.set_board_profile($1, $2)', ['VICKY', null]);
+await rpc('public.leave_boards()');
+res = await join('V', 'VIC');
+check('inside the first day, a rename, LEAVE, then JOIN under another name is free (the same first day)', res.ok === true && res.name === 'VIC', JSON.stringify(res));
+const vFirst = String(await firstJoin('V'));
+await as('V');
+await rpc('public.leave_boards()');
+await ageFirstJoin('V', 25);
+res = await join('V', 'VICTR');
+check('after the first day: a rename, LEAVE, then JOIN as someone new is still refused until a week after the rename', res.ok === false && res.reason === 'too_soon' && !!res.rename_at, JSON.stringify(res));
+check('…and the hold keeps the rename week', (await holdsOf('V')) === 1);
+res = await join('W', 'Whisky');
+const wFirst = String(await firstJoin('W'));
+await as('W');
+await rpc('public.leave_boards()');
+await ageFirstJoin('W', 30);
+const wAged = String(await firstJoin('W'));
+res = await join('W', 'Whisky');
+check('a re-join keeps the first join (no new free day)', res.ok === true && String(await firstJoin('W')) === wAged && wAged !== wFirst);
+await as('W');
+res = await rpc('public.set_board_profile($1, $2)', ['WHSKY', null]);
+const res2 = await rpc('public.set_board_profile($1, $2)', ['WHSKY2', null]);
+check('…so after it, one rename and then the week (no free renames)', res.ok === true && res2.ok === false && res2.reason === 'too_soon', JSON.stringify([res, res2]));
+check('…and V kept its first join through LEAVE and JOIN', vFirst !== 'undefined' && String(await firstJoin('V')) !== vFirst && (await admin(() => one("select first_joined_at < now() - interval '24 hours' from public.board_first_joins where user_id = $1", [U.V]))) === true);
+// Deleting the account takes the first join with it.
+await join('X', 'Xray');
+await admin(() => q('delete from auth.users where id = $1', [U.X]));
+check('deleting an account deletes its first join', (await admin(() => one('select count(*)::int from public.board_first_joins where user_id = $1', [U.X]))) === 0);
+// The grants did not widen: the same functions for the same roles.
+await as('anon');
+check('anon still cannot join, rename or read a profile', await denied("select public.join_boards('Anon1', null)") && await denied("select public.set_board_profile('Anon1', null)") && await denied('select public.get_board_profile()'));
+const freeDefs = await admin(() => q("select p.proname, p.prosecdef, p.proconfig from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('join_boards', 'set_board_profile', 'get_board_profile', 'board_free_rename')"));
+check('the three client functions stay security definer; every one has an empty search_path', freeDefs.length === 4 && freeDefs.filter((d) => d.proname !== 'board_free_rename').every((d) => d.prosecdef) && freeDefs.every((d) => String(d.proconfig).includes('search_path=""')), JSON.stringify(freeDefs));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 await db.close();
