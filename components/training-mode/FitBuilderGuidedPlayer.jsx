@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import PhoneFrame from './PhoneFrame';
 import TrainingHeader from './TrainingHeader';
 import Embers from './Embers';
-import { Play, Pause, FastForward, Check, Square, ChevronsRight, Rewind, X } from 'lucide-react';
+import { Play, Check, Square, ChevronsRight, X } from 'lucide-react';
+import PlayerTransport from './shared/PlayerTransport';
 import { C, fixedColumnBar, NAV_H } from './Styles';
 import { FLOAT_BACKDROP, floatPanel } from './shared/BottomSheet';
 import { trackSessionStart } from './data/analytics';
@@ -1093,27 +1094,27 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', gap: 8 }}>
-          {/* 3b — REWIND: previous set, or previous exercise from set 1 */}
-          <button onClick={handleRewind} disabled={set === 1 && exerciseIdx === 0} aria-label="Previous" style={{ ...ctlBtn, width: 52, cursor: (set === 1 && exerciseIdx === 0) ? 'not-allowed' : 'pointer', background: 'rgba(16,4,30,0.85)', border: '1.5px solid rgba(168,85,247,0.4)', opacity: (set === 1 && exerciseIdx === 0) ? 0.4 : 1 }}>
-            <Rewind size={17} color={VIOLET} fill="currentColor" strokeWidth={0}/>
-          </button>
-          <button onClick={handlePauseToggle} aria-label={paused ? 'Resume' : 'Pause'} style={{ ...ctlBtn, width: 52, background: paused ? 'rgba(253,224,71,0.14)' : 'rgba(16,4,30,0.85)', border: `1.5px solid ${paused ? GOLD : 'rgba(168,85,247,0.4)'}` }}>
-            {paused ? <Play size={18} color={GOLD}/> : <Pause size={18} color="#e6d4ff"/>}
-          </button>
-          {(plan.kind !== 'reps' && phase === 'active') ? (
-            <button onClick={handleDoneEarly} style={{ ...ctlBtn, flex: 1, border: 'none', background: `linear-gradient(135deg, ${GOLD}, #f59e0b)`, color: '#0a0014', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 12, letterSpacing: '0.1em', gap: 7, boxShadow: '0 0 16px rgba(253,224,71,0.35)' }}>
+        <>
+          {(plan.kind !== 'reps' && phase === 'active') && (
+            <button onClick={handleDoneEarly} style={{ ...ctlBtn, width: '100%', border: 'none', background: `linear-gradient(135deg, ${GOLD}, #f59e0b)`, color: '#0a0014', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 12, letterSpacing: '0.1em', gap: 7, boxShadow: '0 0 16px rgba(253,224,71,0.35)' }}>
               <Check size={16} strokeWidth={3}/> SET DONE
             </button>
-          ) : (
-            <button onClick={handleSkipSet} style={{ ...ctlBtn, flex: 1, background: 'rgba(16,4,30,0.85)', border: '1px solid rgba(168,85,247,0.35)', color: '#d9d1ef', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 11, letterSpacing: '0.1em', gap: 7 }}>
-              <FastForward size={15} color={VIOLET} fill="currentColor" strokeWidth={0}/> {phase === 'rest' ? 'SKIP REST' : 'SKIP SET'}
-            </button>
           )}
-        </div>
+          {/* The one control row of every player (owner, 2026-12-10): rewind goes back a
+              set (or to the previous exercise from set 1), fast forward skips the set
+              or the rest, the red square stops (after a confirm). */}
+          <PlayerTransport
+            paused={paused} onToggle={handlePauseToggle} onRewind={handleRewind}
+            onForward={handleSkipSet} onStop={() => { if (!tooSoon()) setConfirmEnd(true); }}
+            rewindDisabled={set === 1 && exerciseIdx === 0}
+            rewindLabel={set > 1 ? 'Previous set' : 'Previous exercise'}
+            forwardLabel={phase === 'rest' ? 'Skip rest' : 'Skip set'}
+          />
+        </>
       )}
       {/* Item 3 SKIP EXERCISE (never completes it; UNDO for a few seconds) ·
           Item 2 STOP (confirm → end) */}
+      {phase === 'getready' ? (
       <div style={{ display: 'flex', gap: 8 }}>
         <button onClick={handleSkipExercise} style={{ ...ctlBtn, flex: 1, height: 40, background: 'rgba(16,4,30,0.7)', border: '1px solid rgba(168,85,247,0.3)', color: '#c9a6ff', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10, letterSpacing: '0.08em', gap: 6 }}>
           <ChevronsRight size={15} color={VIOLET}/> SKIP EXERCISE
@@ -1122,6 +1123,11 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
           <Square size={12}/> STOP
         </button>
       </div>
+      ) : (
+        <button onClick={handleSkipExercise} style={{ ...ctlBtn, width: '100%', height: 34, background: 'rgba(16,4,30,0.7)', border: '1px solid rgba(168,85,247,0.3)', color: '#c9a6ff', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10, letterSpacing: '0.08em', gap: 6 }}>
+          <ChevronsRight size={15} color={VIOLET}/> SKIP EXERCISE
+        </button>
+      )}
     </div>
   );
 
