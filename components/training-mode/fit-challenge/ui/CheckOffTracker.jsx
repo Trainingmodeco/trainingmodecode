@@ -44,10 +44,12 @@ function TickBox({ on, next }) {
 }
 
 // The move's looping demo, 40px, in place of the row's number (a dim tile when it has no loop yet, so the rows keep their
-// columns). The move in hand has a gold border and glow, like its row.
-function MoveTile({ move, next }) {
+// columns). The move in hand has a gold border and glow, like its row. The tile is its own button (tap: how to do it), so
+// it sits over the row's tick button, on a 40px gap the row leaves for it, never inside it (no button in a button). Only
+// the tile itself takes a tap: the rest of the row still ticks.
+function MoveTile({ move, next, on }) {
   return (
-    <span aria-hidden="true" style={{ display: 'block', flexShrink: 0 }}>
+    <span style={{ position: 'absolute', left: 58, top: '50%', transform: 'translateY(-50%)', display: 'block', pointerEvents: 'none', opacity: on ? 0.55 : 1 }}>
       <ExerciseLoop exercise={move} size={40} radius={9}
         style={next ? { border: '2px solid #fde047', boxShadow: '0 0 12px rgba(253,224,71,0.45)' } : undefined}/>
     </span>
@@ -56,20 +58,21 @@ function MoveTile({ move, next }) {
 
 function TickRow({ move, on, next, onTick }) {
   return (
-    <li style={{ listStyle: 'none' }}>
+    <li style={{ listStyle: 'none', position: 'relative' }}>
       <button type="button" role="checkbox" aria-checked={on ? 'true' : 'false'} aria-label={`${move.name}, ${doseWord(move)}`} data-now={next ? 'true' : undefined} onClick={onTick} style={{
         width: '100%', minHeight: 52, display: 'flex', alignItems: 'center', gap: 10, padding: '6px 8px', borderRadius: 8,
         boxSizing: 'border-box', border: 'none', cursor: 'pointer', textAlign: 'left',
         background: next ? 'linear-gradient(90deg, rgba(242,190,69,0.26) 0%, rgba(242,190,69,0.08) 100%)' : 'transparent', boxShadow: next ? `inset 4px 0 0 ${GOLD}, 0 0 16px rgba(242,190,69,0.28)` : 'none', opacity: on ? 0.55 : 1,
       }}>
         <TickBox on={on} next={next}/>
-        <MoveTile move={move} next={next}/>
+        <span aria-hidden="true" style={{ width: 40, height: 40, flexShrink: 0 }}/>
         {/* A done move is dimmed, not struck through: the gold check says done,
             and a strike made the name hard to read. */}
         {/* Readable from a couple of feet (owner, 2026-11-24): the name 20 px bold, the dose 20 px gold. */}
         <span style={{ flex: 1, minWidth: 0, font: `700 20px ${HEAD}`, lineHeight: 1.15, color: on ? MUTED : '#fff', overflowWrap: 'anywhere' }}>{move.name}</span>
         <span style={{ flexShrink: 0, font: `800 20px ${HEAD}`, color: on ? MUTED : GOLD, whiteSpace: 'nowrap' }}>{doseWord(move)}</span>
       </button>
+      <MoveTile move={move} next={next} on={on}/>
     </li>
   );
 }

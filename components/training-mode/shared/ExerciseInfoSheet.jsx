@@ -71,7 +71,7 @@ function DemoPanel({ exercise }) {
           }),
     }}>
       {loop ? (
-        side > 0 && <ExerciseLoop exercise={exercise} size={side} radius={14} glow whenMissing="hide"/>
+        side > 0 && <ExerciseLoop exercise={exercise} size={side} radius={14} glow whenMissing="hide" expandable={false}/>
       ) : (
         <div style={{ textAlign: 'center', padding: '0 16px' }}>
           <div style={{

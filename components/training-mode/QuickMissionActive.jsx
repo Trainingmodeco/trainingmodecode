@@ -27,6 +27,7 @@ import MaxRepsSheet from './shared/MaxRepsSheet';
 // One look with AT YOUR PACE (owner, 2026-11-25, docs/quick-mission/UNIFIED-LOOK.md):
 // the same ring (with its very dim bolt), the Training Mode T behind, raised buttons.
 import RunRing from './shared/RunRing';
+import { LoopHowToHost } from './shared/loopHowToHost';
 import ExerciseLoop from './shared/ExerciseLoop';
 import { hasLoop } from './data/exerciseLoops';
 import { RunWatermark } from './shared/RunBar';
@@ -1607,8 +1608,20 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
   // The finish bell: the run is over, so nothing on the bar works (or looks like it does).
   const offStyle = done ? { opacity: 0.45, cursor: 'default' } : null;
   const rewindOff = done || (v2 && phase === 'intro');
+  // An open loop how-to covers the ring: this strip keeps the same clock in view (shared/loopHowToHost.js).
+  const timedNow = (phase === 'work' && currentEx?.mode === 'timed') || phase === 'rest';
+  const howToHost = {
+    strip: {
+      label: paused ? 'PAUSED' : phase === 'rest' ? (v2 && restKind === 'lead' ? 'GET READY' : 'REST') : phase === 'work' ? 'WORK' : '',
+      value: timedNow ? formatTime(remaining)
+        : phase === 'work' && cadenceActive && currentEx?.reps > 0 ? `${cadenceRep}/${currentEx.reps}`
+        : clocked ? mmss(runSec) : '',
+      right: untilDown ? `${dc.ONE} ${exercisesCompleted + 1}` : (minuteLabel || `ROUND ${round}/${mission.rounds}`),
+    },
+  };
 
   return (
+    <LoopHowToHost.Provider value={howToHost}>
     <PhoneFrame useBrandBg>
       <CornerHUD color="rgba(253,224,71,0.3)" size={20} inset={10}/>
       {/* Universal layout: How-to (O) sits top-right in the header row below;
@@ -1873,7 +1886,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
             screen. It holds the count and asks first (NOT YET takes it
             back), so a mis-tap never ends a run. */}
         {untilDown && !done && phase !== 'intro' && (
-          <button type="button" onClick={askDown} style={{
+          <button type="button" data-howto-keep="bottom" onClick={askDown} style={{
             ...qmRaised('red', { lift: 5, radius: 14, ticks: true }),
             width: '100%', maxWidth: 360, height: 56, marginBottom: 14, cursor: 'pointer',
             fontFamily: HEAD, fontWeight: 700, fontSize: 16, letterSpacing: '0.14em',
@@ -1884,7 +1897,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
             first MIN_SET_SEC of the set, so a stray tap cannot save a set that
             never happened. */}
         {maxSet && !done && (
-          <button type="button" data-guide="qma-done" className="qma-mx-done" onClick={handleCompleteRep} disabled={!setReady} aria-label="Done. Enter your reps" style={{
+          <button type="button" data-guide="qma-done" data-howto-keep="bottom" className="qma-mx-done" onClick={handleCompleteRep} disabled={!setReady} aria-label="Done. Enter your reps" style={{
             ...qmRaised('gold', { lift: 5, radius: 14, glow: setReady ? 'rgba(242,190,69,0.4)' : undefined, ticks: true }),
             width: '100%', maxWidth: 360, height: 56, marginBottom: 14,
             cursor: setReady ? 'pointer' : 'default', opacity: setReady ? 1 : 0.4, color: '#1A1204',
@@ -1893,7 +1906,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
         )}
 
         {/* Controls */}
-        <div style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
+        <div data-howto-keep="bottom" style={{ display: 'flex', gap: 14, alignItems: 'center' }}>
           {showDone && (
             <button onClick={handleCompleteRep} className="qm-raised" style={{
               ...qmRaised('teal', { lift: 4, radius: 16, ticks: true }),
@@ -2067,5 +2080,6 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
       })()}
       {helpOpen && <ScreenGuide steps={SCREEN_GUIDES.quick_mission_active} onClose={() => setHelpOpen(false)}/>}
     </PhoneFrame>
+    </LoopHowToHost.Provider>
   );
 }

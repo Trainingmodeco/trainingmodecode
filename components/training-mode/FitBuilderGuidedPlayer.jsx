@@ -16,6 +16,7 @@ import ScreenGuide from './shared/ScreenGuide';
 import { SCREEN_GUIDES } from './shared/screenGuides';
 import { HelpButton } from './shared/WorkoutHelpPanel';
 import ExerciseInfoSheet from './shared/ExerciseInfoSheet';
+import { LoopHowToHost } from './shared/loopHowToHost';
 import ExerciseLoop from './shared/ExerciseLoop';
 import { hasLoop } from './data/exerciseLoops';
 import { sideSuffix } from './fit-mode/sideRule';
@@ -1356,7 +1357,19 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
   };
   const tabPointerUp = () => { tabDown.current = null; };
 
+  // An open loop how-to covers the display: this strip keeps the clock (or the rep count) in view (shared/loopHowToHost.js).
+  const howToFrame = miniFrame();
+  const howToLive = phase === 'active' || phase === 'rest';
+  const howToHost = {
+    strip: {
+      label: paused ? 'PAUSED' : phase === 'rest' ? 'REST' : phase === 'active' ? 'WORK' : '',
+      value: !howToLive ? '' : howToFrame.reps != null ? `${howToFrame.reps} REPS` : howToFrame.clock,
+      right: chainCtx ? `ROUND ${chainCtx.round}/${chainCtx.rounds}` : `SET ${set}/${totalSets}`,
+    },
+  };
+
   return (
+    <LoopHowToHost.Provider value={howToHost}>
     <PhoneFrame useBrandBg>
       <Embers count={2}/>
       {/* Below the header, matching the other players — the header's right
@@ -1580,7 +1593,7 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
 
           {/* Footer — the pinned control strip, the same height in every phase
               (empty on the ✓ for the moment before the map slides up). */}
-          <div data-guide="fg-controls" style={{ flexShrink: 0, height: 96, marginTop: 12, display: 'flex', justifyContent: 'center' }}>
+          <div data-guide="fg-controls" data-howto-keep="bottom" style={{ flexShrink: 0, height: 96, marginTop: 12, display: 'flex', justifyContent: 'center' }}>
             {phase === 'done' ? null : controls}
           </div>
 
@@ -1778,5 +1791,6 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
         />
       )}
     </PhoneFrame>
+    </LoopHowToHost.Provider>
   );
 }

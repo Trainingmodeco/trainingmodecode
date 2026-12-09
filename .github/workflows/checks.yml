@@ -168,6 +168,11 @@ jobs:
       - name: Exercise loops
         run: npm run -s test:loops
 
+      # The tap-to-expand how-to of every move with a loop: 1 to 3 bullets
+      # (SET UP, MOVE, TIPS), each 12 words or fewer, and never spoken.
+      - name: Loop how-to text
+        run: npm run -s test:howto
+
       # The production bundle carries only the lucide icons the app imports; this
       # fails on an import style the build could not see (namespace, require, dynamic)
       # or an icon the installed version does not have.

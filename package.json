@@ -49,6 +49,7 @@
     "test:path": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-path-stars.mjs",
     "test:camp": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-camp-stars.mjs",
     "test:loops": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-exercise-loops.mjs",
+    "test:howto": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-loop-howto.mjs",
     "build:loops": "node scripts/build-exercise-loops.mjs",
     "test:nearmiss": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-near-miss.mjs",
     "test:fonts": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-fonts.mjs",
