@@ -1425,6 +1425,8 @@ export const CC_EXERCISE_LIBRARY = [
     id: 'CC068',
     name: 'Bodyweight Dips',
     slug: 'bodyweight-dips',
+    // loop: the owner's own Dips loop, a bodyweight dip between bars (frames checked 2026-12-09)
+    loop: 'dips',
     disciplineTags: ['Universal', 'Boxing'],
     category: 'Strength',
     subcategory: 'Upper Body Push',
