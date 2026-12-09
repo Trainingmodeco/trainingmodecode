@@ -19,8 +19,9 @@ jobs:
     # The full gate (build + production smoke) takes 55-60 minutes now; at 20 every
     # run on `app` was cancelled before it finished, so nothing was checked, and at
     # 60 the run for pull request 19 passed every step (the smoke ended at 59m57s)
-    # and was marked cancelled 3 seconds before the limit.
-    timeout-minutes: 90
+    # and was marked cancelled 3 seconds before the limit. The no-scroll audit (5 sizes, every
+    # screen) runs after the smoke and the run for pull request 59 was cancelled inside it at 90.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
