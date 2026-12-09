@@ -281,6 +281,21 @@ const STATES = [
     check: ['[data-retention="board-leave"]'], expect: /Leave the world board\?[\s\S]*STAY[\s\S]*LEAVE/,
   },
   {
+    name: 'preview-after-open', note: "The owner preview turned on after the app opened (the lab link and Strike Lab do this) and the app not reopened: the next session still goes on the board.",
+    seed: seed({ preview: false, joined: true }), server: SERVER.newBest,
+    open: async (page, w) => {
+      await home(page, w);
+      await page.evaluate(() => localStorage.setItem('tm_owner_preview', '1'));
+      await page.evaluate(MOTION);
+      await page.clock.pauseAt((await page.evaluate(() => Date.now())) + 500);
+      await page.locator('[data-guide="home-continue"] button.hm-go').first().click({ timeout: 4000 });
+      await runClock(page, (t) => /YOUR PROGRESS|GAME OVER/.test(t));
+      await page.clock.resume();
+      await wait(page, 3500);
+    },
+    overlay: true, check: ['[data-retention="game-over"]'], expect: /GAME OVER[\s\S]*HIGH SCORES[\s\S]*YOUR SCORE/,
+  },
+  {
     name: 'switch-off', note: 'The switch off (no owner preview), signed in: the same session ends on the end screen as before. No ticket, no network call to the board, no new UI.',
     seed: seed({ preview: false, joined: true }), server: SERVER.newBest, open: playSession,
     check: ['body'], expect: /YOUR PROGRESS[\s\S]*TRAIN AGAIN/, absent: /HIGH SCORES|WORLD BOARD|GAME OVER/, noCalls: true,
