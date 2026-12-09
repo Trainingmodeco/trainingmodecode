@@ -364,12 +364,22 @@ check("the 'scores' switch is off for everyone", retentionOn('scores') === false
 ls.setItem('tm_owner_preview', '1');
 check('…and on with the owner preview', retentionOn('scores') === true);
 const appSrc = fs.readFileSync(path.join(root, 'components/training-mode/App.jsx'), 'utf8');
-check('App asks for no ticket and posts nothing with the switch off (every path checks scoresOn)', /if \(!scoresOn \|\| !c\) return;/.test(appSrc) && /if \(!scoresOn \|\| !run/.test(appSrc) && /if \(!scoresOn \|\| typeof window/.test(appSrc));
+check('App asks for no ticket and posts nothing with the switch off (every path checks scoresOn)', /if \(!scoresOn\(\) \|\| !c\) return;/.test(appSrc) && /if \(!scoresOn\(\) \|\| !run/.test(appSrc) && /if \(scoresOn\(\)\) flushBoardQueue\(\)/.test(appSrc));
 
 // ── the migration is the app's data today ────────────────────────────────────
 let fresh = true;
 try { execFileSync(process.execPath, ['--no-warnings', '--import', './scripts/extensionless-loader-register.mjs', 'scripts/score-board-rules.mjs', '--check'], { cwd: root, stdio: 'pipe' }); } catch (e) { fresh = false; console.log(String(e.stdout || ''), String(e.stderr || '')); }
 check("the migration's generated rows match the app's data (scripts/score-board-rules.mjs --check)", fresh);
+
+// The switch is read when a session starts, not held from the app's first
+// render: the owner preview (lab link, Strike Lab) is turned on after the app
+// opens, and a held value kept every board off until the app was reopened.
+{
+  const app = fs.readFileSync(path.join(root, 'components/training-mode/App.jsx'), 'utf8');
+  check("App does not hold the scores switch from its first render", !/useState\(\s*\(\)\s*=>\s*retentionOn\(\s*'scores'/.test(app));
+  const begin = app.slice(app.indexOf('const beginBoardRun'), app.indexOf('const finishBoardRun'));
+  check("…a START reads it then (retentionOn('scores') through scoresOn())", /scoresOn\(\)/.test(begin) && /const scoresOn = \(\) => retentionOn\('scores'\)/.test(app));
+}
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

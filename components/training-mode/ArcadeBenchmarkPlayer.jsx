@@ -260,13 +260,17 @@ export default function ArcadeBenchmarkPlayer({ series, stage, arcadeSettings, o
   useEffect(() => {
     if (phase !== 'intro') return;
     announce('Stage 1. Hero Entry Test. Push-ups, squats, and sit-ups. As many as you can, your pace. This sets your baseline.');
+    // The move to 'choice' runs this cleanup: the intro is still being said
+    // then (it is longer than 4 s) and must finish; leaving earlier cuts it.
+    let movedOn = false;
     const t = setTimeout(() => {
+      movedOn = true;
       benchmarkStartedAtRef.current = Date.now();
       totalPausedMsRef.current = 0;
       pauseStartedAtRef.current = null;
       setPhase('choice');
     }, 4000);
-    return () => { clearTimeout(t); cancelSpeech(); };
+    return () => { clearTimeout(t); if (!movedOn) cancelSpeech(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase]);
 

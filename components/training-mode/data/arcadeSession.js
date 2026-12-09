@@ -78,6 +78,16 @@ export function announcerLine(campaignId, stageId, difficulty, exercises) {
   return announcerScript({ stageNumber, persona, exercises: list });
 }
 
+// The stage script as the set runner says it after its own count-in: the
+// script opens with "3, 2, 1." and ends "Ready, go!", both just done out loud
+// (the numbers, the bell and GO on screen), so only the middle is said.
+export function stageIntroLine(announcer) {
+  return String(announcer || '')
+    .replace(/^\s*3\s*,\s*2\s*,\s*1\s*[.!]?\s*/i, '')
+    .replace(/\s*ready\s*[,—–-]+\s*go[.!]?\s*$/i, '')
+    .trim();
+}
+
 // ── FIGHT: per-round content (combos for combo rounds, cues for skill rounds) ──
 // combo_spec.generate_combos → generate Combo-Coach combos; otherwise use the
 // authored technique_cues. Every drill resolves to a canonical discipline/move.
@@ -122,3 +132,14 @@ export function doseLabel(ex) {
   if (!ex) return '';
   return ex.duration_sec != null ? `${ex.sets} × ${ex.duration_sec}s` : `${ex.sets} × ${ex.reps}`;
 }
+
+// Rep-count pace = difficulty base × movement-category factor (Baki playtest
+// feedback): pull-ups count SLOW (~2.2s/rep at normal), squats moderate
+// (~1.6s), push-ups brisk (~1.2s). Weighted movements are never counted.
+export const CAT_PACE = { pull: 1.55, squat_legs: 1.1, core: 1.0, push: 0.85, explosive: 0.8, carry: 1.0 };
+export const repCadenceMs = (d, category) => {
+  const base = d === 'hard' ? 1150 : d === 'easy' ? 1900 : 1450;
+  return Math.round(base * (CAT_PACE[category] || 1));
+};
+// The rep count is said this much faster than the coach's normal rate.
+export const COUNT_RATE = 1.15;

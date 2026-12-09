@@ -2,10 +2,10 @@ import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { ChevronLeft } from 'lucide-react';
 import { playBell, unlockAudio } from './data/audioEngine';
-import { primeSpeech, setVoiceGender, speakAsync, cancelSpeech, stopVoiceSession } from './voiceCoach';
+import { primeSpeech, setVoiceGender, speakAsync, cancelSpeech, stopVoiceSession, preloadCoachLines } from './voiceCoach';
 import useWakeLock from './hooks/useWakeLock';
 import useAutoPauseOnHidden from './hooks/useAutoPauseOnHidden';
-import { buildRound, PLANS, REST_SEC, mmss, planLine, planSeconds, spokenCall } from './data/practiceRound';
+import { buildRound, PLANS, REST_SEC, mmss, planLine, planSeconds, spokenCall, drillLines } from './data/practiceRound';
 import { planCall, drillSources } from './data/drillClips';
 import DrillVideo, { warmClips, clipUrl, failClip, releaseClips } from './PracticeDrillVideo';
 import { GOLD, GREEN, GOLD_FILL, PLATE, StepChips, Play } from './PracticeParts';
@@ -89,6 +89,10 @@ export default function PracticeRound({ discipline, drill, move, watch, points, 
     return () => { if (watch?.src) releaseClips(sources.filter(src => src === watch.src)); };
   }, [sources, watch]);
   const hasVideo = sources.length > 0;
+  // Every line the drill can say, fetched now: a call is said on its beat or
+  // not at all (a 1.2 s wait), so a call whose clips first load mid-drill was
+  // lost on a slow connection (4 of 14 at 1.5 s, voice probe 2026-12-09).
+  useEffect(() => { preloadCoachLines(drillLines(round)); }, [round]);
 
   const [view, setView] = useState('live');
   const [started, setStarted] = useState(false);

@@ -102,3 +102,12 @@ export function spokenCall(call) {
     .replace(/ → /g, ', ')
     .toLowerCase();
 }
+
+// Every line a drill of this round can say (preloaded when the drill opens):
+// its calls, the bell and the rests, as PracticeRound says them.
+export function drillLines(round) {
+  const lines = [...new Set(round.groups.flatMap((g) => g.calls).map(spokenCall))];
+  lines.push('Time. Round complete.');
+  for (let r = 2; r <= round.plan.rounds; r += 1) lines.push(`Rest. Round ${r} next.`);
+  return lines;
+}

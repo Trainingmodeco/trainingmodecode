@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, cpSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
+import { STORAGE_SHIM } from './storage-shim.mjs';
 
 // Copy the FULL public/ folder (including public/assets) into dist so that
 // every static image referenced by the app is available in the web build.
@@ -83,6 +84,8 @@ if (existsSync(swPath)) {
 const indexPath = join(distDir, 'index.html');
 if (existsSync(indexPath)) {
   let html = readFileSync(indexPath, 'utf8');
+  // First in <head>: blocked site data opens the app on in-memory storage (scripts/storage-shim.mjs).
+  if (!html.includes('__tmStorageBlocked')) html = html.replace('<head>', `<head>${STORAGE_SHIM}`);
   if (!html.includes('rel="manifest"')) {
     const headTags = '<link rel="manifest" href="/manifest.json" /><meta name="theme-color" content="#080012" /><link rel="apple-touch-icon" href="/static/brand/icon-192.png" />';
     html = html.replace('</head>', `${headTags}</head>`);
