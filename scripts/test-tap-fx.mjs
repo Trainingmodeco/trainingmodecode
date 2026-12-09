@@ -161,5 +161,13 @@ const demos = fs.readFileSync(new URL('scripts/test-guide-demos.mjs', root), 'ut
 check('the guide demos hold the effect off too', /tm_tapfx_off/.test(demos));
 check('one smoke check runs the effect with it on', /await check\('tap effect: a Fit row glows, holds and lands once'/.test(smoke));
 
+// Reduced motion is held app-wide, not screen by screen: the splash, the help
+// glow and the player's ring and START looped on a phone set to reduce motion.
+{
+  const styles = src('Styles.js');
+  const block = (styles.match(/@media \(prefers-reduced-motion: reduce\) \{\s*\*, \*::before, \*::after \{([^}]*)\}/) || [])[1] || '';
+  check('reduced motion: one app-wide rule stops every looping animation, inline ones included', /animation-iteration-count: 1 !important/.test(block) && /animation-duration: 0\.01ms !important/.test(block));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
