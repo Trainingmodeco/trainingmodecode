@@ -310,6 +310,13 @@ body { background: #080012; color: #f5e9ff; font-family: 'Rajdhani', sans-serif;
   50% { transform: translateY(3px); opacity: 1; }
 }
 
+/* Reduced motion, app-wide: a phone set to reduce motion gets no looping
+   glow, shimmer, spark or spin anywhere, inline animations included (a rule
+   marked important here wins over a plain inline style). Each animation runs
+   once, at once, so anything that fades in still lands where it ends. */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
 .no-scrollbar::-webkit-scrollbar { display: none; }
 .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 button { -webkit-tap-highlight-color: transparent; cursor: pointer; }
