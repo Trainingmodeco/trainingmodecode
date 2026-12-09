@@ -781,6 +781,9 @@ export function workStartLine(slot, { announcedBy = null, legacyCounted = false 
 // SKIP in a rest jumps here: room for the short line, then the 3-2-1.
 export function skipRestTarget(next) { return Math.max(4, 3 + speechSeconds(shortRestLine(next))); }
 
+// A beat's length when the slot has none of its own (the slider sets it): the Moderate preset.
+const UPNEXT_BEAT_MS = 2000;
+
 // The coach's count for a reps slot. Beat = { n, say, ms, step? }; ms is the
 // wait BEFORE the beat (null = a legacy slot: the runner uses the slider).
 export function countBeats(slot, { next = null } = {}) {
@@ -820,7 +823,23 @@ export function countBeats(slot, { next = null } = {}) {
   const tail = reps >= 5 ? reps - 2 : reps >= 3 ? reps - 1 : reps;
   if (reps >= 5) extra[tail].push(' Two more.');
   else if (reps >= 3) extra[tail].push(' One more.');
-  if (upNext) extra[tail].push(upNext);
+  // "Up next: ..." used to ride on the "Two more." beat, and the next count (the last two
+  // numbers outrank everything) cut it off mid-line. It now goes on the latest beat whose
+  // line is over before the next thing the coach says: the following number, or the "Two more."
+  // beat when it has to come earlier. A short set that has no room keeps the old place.
+  if (upNext) {
+    let at = tail;
+    if (reps >= 3) {
+      for (let k = tail; k >= 1; k -= 1) {
+        const lineMs = speechSeconds(`${k}.${extra[k].join('')}${upNext}`) * 1000;
+        const until = k === tail ? k + 1 : tail;
+        let gap = 0;
+        for (let n = k + 1; n <= until; n += 1) gap += ms[n] ?? UPNEXT_BEAT_MS;
+        if (gap >= lineMs) { at = k; break; }
+      }
+    }
+    extra[at].push(upNext);
+  }
   const beats = [];
   for (let n = 1; n <= reps; n += 1) {
     beats.push({ n, say: extra[n].length ? `${n}.${extra[n].join('')}` : String(n), ms: ms[n] });
