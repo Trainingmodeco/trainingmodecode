@@ -142,6 +142,10 @@ jobs:
       - name: Tap effect tests
         run: npm run -s test:tap-fx
 
+      # Every session player's controls: rewind, play/pause, fast forward, stop (owner, 2026-12-10).
+      - name: Player transport tests
+        run: npm run -s test:player-transport
+
       - name: Combat Conditioning audit
         run: npm run -s audit:cc
 

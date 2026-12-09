@@ -69,6 +69,7 @@
     "test:cardio": "node --import ./scripts/extensionless-loader-register.mjs scripts/test-cardio-generator.mjs",
     "audit:cc": "node --import ./scripts/extensionless-loader-register.mjs scripts/audit-cc-generator.mjs",
     "audit:tap": "node scripts/audit-tap-targets.mjs",
+    "test:player-transport": "node scripts/test-player-transport.mjs",
     "audit:no-scroll": "node scripts/audit-no-scroll.mjs"
   },
   "dependencies": {

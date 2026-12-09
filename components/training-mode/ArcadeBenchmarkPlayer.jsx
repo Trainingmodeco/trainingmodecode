@@ -3,7 +3,7 @@ import PhoneFrame from './PhoneFrame';
 import StageChrome from './shared/StageChrome';
 import useMiniPlayer from './hooks/useMiniPlayer';
 import FloatOnLeave from './shared/FloatOnLeave';
-import { RotateCcw, MoveHorizontal as MoreHorizontal, Zap, Play, Pause } from 'lucide-react';
+import { Rewind, MoveHorizontal as MoreHorizontal, Zap, Play, Pause } from 'lucide-react';
 import { C } from './Styles';
 import { markBlockComplete, completeStage, recordInvalidAttempt } from './data/arcadeProgress';
 import { getStarsForTime } from './data/trainingArcadeData';
@@ -992,7 +992,7 @@ export default function ArcadeBenchmarkPlayer({ series, stage, arcadeSettings, o
             {paused ? '▶ RESUME' : '⏸ PAUSE'}
           </button>
           <button onClick={handleRewind} style={{ ...btnSecondary, flex: 1, padding: '10px 0', fontSize: 10 }}>
-            <RotateCcw size={10} color="#c9a6ff" style={{ marginRight: 4, verticalAlign: -1 }}/>−5
+            <Rewind size={10} fill="currentColor" strokeWidth={0} color="#c9a6ff" style={{ marginRight: 4, verticalAlign: -1 }}/>−5
           </button>
         </div>
 

@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import SafeImage from './SafeImage';
 import PhoneFrame from './PhoneFrame';
-import { ChevronLeft, Pause, Play, SkipForward, Square, RotateCcw } from 'lucide-react';
+import { ChevronLeft, Pause, Play, FastForward, Square, Rewind } from 'lucide-react';
 import { C } from './Styles';
 import useWakeLock from './hooks/useWakeLock';
 import useIntegritySession from './hooks/useIntegritySession';
@@ -869,7 +869,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
               background: 'rgba(20,5,40,0.8)', border: '1px solid rgba(168,85,247,0.3)',
               color: C.neon, cursor: 'pointer',
             }}>
-              <RotateCcw size={22}/>
+              <Rewind size={22} fill="currentColor" strokeWidth={0}/>
             </button>
 
             <button data-guide="cca-pause" onClick={handlePauseToggle} style={{
@@ -889,7 +889,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
               background: 'rgba(20,5,40,0.8)', border: '1px solid rgba(168,85,247,0.3)',
               color: C.neon, cursor: 'pointer',
             }}>
-              <SkipForward size={22}/>
+              <FastForward size={22} fill="currentColor" strokeWidth={0}/>
             </button>
 
             <button data-guide="cca-stop" onClick={() => setConfirmEnd(true)} style={{
@@ -898,7 +898,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
               background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)',
               color: COMBAT_RED, cursor: 'pointer',
             }}>
-              <Square size={20}/>
+              <Square size={19} fill="currentColor" strokeWidth={0}/>
             </button>
           </div>
         )}

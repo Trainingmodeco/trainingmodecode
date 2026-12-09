@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import PhoneFrame from './PhoneFrame';
 import TrainingHeader from './TrainingHeader';
 import Embers from './Embers';
-import { Play, Pause, SkipForward, Check, Square, ChevronsRight, RotateCcw, X } from 'lucide-react';
+import { Play, Pause, FastForward, Check, Square, ChevronsRight, Rewind, X } from 'lucide-react';
 import { C, fixedColumnBar, NAV_H } from './Styles';
 import { FLOAT_BACKDROP, floatPanel } from './shared/BottomSheet';
 import { trackSessionStart } from './data/analytics';
@@ -1096,7 +1096,7 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
         <div style={{ display: 'flex', gap: 8 }}>
           {/* 3b — REWIND: previous set, or previous exercise from set 1 */}
           <button onClick={handleRewind} disabled={set === 1 && exerciseIdx === 0} aria-label="Previous" style={{ ...ctlBtn, width: 52, cursor: (set === 1 && exerciseIdx === 0) ? 'not-allowed' : 'pointer', background: 'rgba(16,4,30,0.85)', border: '1.5px solid rgba(168,85,247,0.4)', opacity: (set === 1 && exerciseIdx === 0) ? 0.4 : 1 }}>
-            <RotateCcw size={17} color={VIOLET}/>
+            <Rewind size={17} color={VIOLET} fill="currentColor" strokeWidth={0}/>
           </button>
           <button onClick={handlePauseToggle} aria-label={paused ? 'Resume' : 'Pause'} style={{ ...ctlBtn, width: 52, background: paused ? 'rgba(253,224,71,0.14)' : 'rgba(16,4,30,0.85)', border: `1.5px solid ${paused ? GOLD : 'rgba(168,85,247,0.4)'}` }}>
             {paused ? <Play size={18} color={GOLD}/> : <Pause size={18} color="#e6d4ff"/>}
@@ -1107,7 +1107,7 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
             </button>
           ) : (
             <button onClick={handleSkipSet} style={{ ...ctlBtn, flex: 1, background: 'rgba(16,4,30,0.85)', border: '1px solid rgba(168,85,247,0.35)', color: '#d9d1ef', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 11, letterSpacing: '0.1em', gap: 7 }}>
-              <SkipForward size={15} color={VIOLET}/> {phase === 'rest' ? 'SKIP REST' : 'SKIP SET'}
+              <FastForward size={15} color={VIOLET} fill="currentColor" strokeWidth={0}/> {phase === 'rest' ? 'SKIP REST' : 'SKIP SET'}
             </button>
           )}
         </div>
