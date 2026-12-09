@@ -725,6 +725,26 @@
    "entry": "full_body_burpees_core",
    "loop": "push-ups-burpee",
    "why": "STAND-IN (owner said yes to stand-ins, 2026-12-08; two judges saw the frames): Burpees: burpee with a push-up shown for the plain burpee (one judge called it exact)"
+  },
+  {
+   "entry": "mission:slow-climber",
+   "loop": "slow-mountain-climbers",
+   "why": "the owner said slowing the original loop is fine (2026-11-28, confirmed 2026-12-09): Slow Mountain Climbers is the \"mountain-climbers\" loop at half speed (every frame held twice, exercise-loops/factory/tools/slow.mjs), so no new filming"
+  },
+  {
+   "entry": "program:slow-tyson-push-ups",
+   "loop": "slow-tyson-push-ups",
+   "why": "the owner said slowing the original loop is fine (2026-11-28, confirmed 2026-12-09): Slow Tyson Push-Ups is the \"tyson-push-ups\" loop at half speed (every frame held twice, exercise-loops/factory/tools/slow.mjs), so no new filming"
+  },
+  {
+   "entry": "program:slow-dive-bombers",
+   "loop": "slow-dive-bombers",
+   "why": "the owner said slowing the original loop is fine (2026-11-28, confirmed 2026-12-09): Slow Dive Bombers is the \"dive-bomber-push-ups\" loop at half speed (every frame held twice, exercise-loops/factory/tools/slow.mjs), so no new filming"
+  },
+  {
+   "entry": "program:slow-bodyweight-rows",
+   "loop": "slow-bodyweight-rows",
+   "why": "the owner said slowing the original loop is fine (2026-11-28, confirmed 2026-12-09): Slow Bodyweight Rows is the \"inverted-rows\" loop at half speed (every frame held twice, exercise-loops/factory/tools/slow.mjs), so no new filming"
   }
  ]
 }

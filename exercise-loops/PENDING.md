@@ -50,6 +50,7 @@ that were not on the list, or second takes; the owner will send the names (Googl
 uploading. Still to film: 233 moves on the first tab, "Still to film": 30 skipped from the first list (most used: 21 TRX/other moves and the 9
 bag moves) and 203 for after the app is published. The 4 "slow" moves (Slow Mountain Climbers, Slow Tyson Push-Ups, Slow Dive Bombers,
 Slow Bodyweight Rows) need no filming: the owner (2026-11-28) said they can be recreated by slowing the original clip; they are listed at the end of that tab.
+  **Done 2026-12-09** (owner: "any slow stuff you can just do that"): `slow-mountain-climbers`, `slow-tyson-push-ups`, `slow-dive-bombers`, `slow-bodyweight-rows` are the loops of Mountain Climbers, Tyson Push-Ups, Dive Bomber Push-Ups and Inverted Rows at half speed (`factory/tools/slow.mjs`), attached in `loop-match-include.json`; tick them off the filming list.
 
 - Reminders are scheduled as one-shot tasks: **2027-02-01** (Quarter 1) and **2027-04-01** (Quarter 2 fallback), 10:00 Pacific, push to the owner's phone.
   When the owner talks about loops, exercises or recording, say in one line that the rest of the filming is due then.
