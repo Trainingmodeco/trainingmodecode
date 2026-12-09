@@ -315,6 +315,62 @@ await test('normalizeSpeech: brackets, slashes, seconds, hyphens, the multiplica
   assert.equal(vc.normalizeSpeech(null), '');
 });
 
+// 11. A player's line must not be cut by its own hand-over. An effect keyed on
+// `phase` that says a line, then calls setPhase(...), runs its own cleanup at
+// once: an unguarded cancelSpeech() there cut the Arcade/Camp stage intro and
+// the first set's line every time (2026-12-09), and the Hero Entry Test intro
+// 4 s in. Such a cleanup cancels only when the step was left early.
+await test('no player cuts its own line when it hands over to the next phase', async () => {
+  const fsm = await import('node:fs');
+  const pathm = await import('node:path');
+  const root = pathm.join(process.cwd(), 'components', 'training-mode');
+  const dirs = [root, ...fsm.readdirSync(root, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => pathm.join(root, d.name))];
+  const cuts = [];
+  for (const dir of dirs) {
+    for (const f of fsm.readdirSync(dir).filter((x) => x.endsWith('.jsx'))) {
+      const src = fsm.readFileSync(pathm.join(dir, f), 'utf8');
+      const re = /useEffect\(\(\) => \{/g; let m;
+      while ((m = re.exec(src))) {
+        let depth = 0, i = m.index + m[0].length - 1;
+        for (; i < src.length; i++) { const c = src[i]; if (c === '{') depth++; else if (c === '}') { depth--; if (depth === 0) break; } }
+        const body = src.slice(m.index, i + 1);
+        const deps = (src.slice(i + 1, i + 200).match(/^\s*,\s*\[([^\]]*)\]/) || [])[1];
+        if (deps == null) continue;
+        const cleanup = body.match(/return \(\) => \{([^}]*)\};(\s*\/\/[^\n]*)*\s*\}$/);
+        if (!cleanup || !/(^|[;{]\s*)cancelSpeech\(\)/.test(cleanup[1].trim()) || /if \(!/.test(cleanup[1])) continue;
+        const setters = deps.split(',').map((d) => d.trim()).filter(Boolean).map((d) => 'set' + d[0].toUpperCase() + d.slice(1) + '(');
+        const hands = setters.find((x) => body.includes(x));
+        if (/speakAsync\(|say\(|announce\(|speak\(/.test(body) && hands) cuts.push(`${pathm.relative(root, pathm.join(dir, f))}:${src.slice(0, m.index).split('\n').length} (${hands.slice(0, -1)})`);
+      }
+    }
+  }
+  assert.deepEqual(cuts, [], `effects that cancel their own line on hand-over: ${cuts.join(', ')}`);
+});
+
+// 12. The arcade/camp stage intro after the set runner's own count-in: no
+// second "3, 2, 1." and no "Ready, go!" (the script ends with a comma, which
+// the old strip missed, so GO was said twice), and it names the first set.
+await test('stage intro: the script without its count-in and its "Ready, go!"', async () => {
+  const S = await import('../components/training-mode/data/arcadeSession.js');
+  assert.equal(S.stageIntroLine('3, 2, 1. Stage 5: The Juggernaut. 1 workout. Muscle-ups. Set 1. 20 reps. Ready, go!'), 'Stage 5: The Juggernaut. 1 workout. Muscle-ups. Set 1. 20 reps.');
+  assert.equal(S.stageIntroLine('3, 2, 1. Stage 2: Coach. 3 workouts. Squats. Set 1. 30 seconds. Ready — go!'), 'Stage 2: Coach. 3 workouts. Squats. Set 1. 30 seconds.');
+  assert.equal(S.stageIntroLine(''), '');
+  // Every open campaign stage's real script.
+  const A = await import('../components/training-mode/data/trainingArcadeData.js');
+  let n = 0;
+  for (const series of A.TRAINING_ARCADE_SERIES.filter((x) => x.v2Campaign && x.isActive === true && x.status === 'active' && !x.construction)) {
+    for (const stage of series.stages) {
+      const plan = S.resolveFitPrescription(series.v2Campaign, stage.id, 'normal');
+      if (!plan?.exercises?.length) continue;
+      const said = S.stageIntroLine(S.announcerLine(series.v2Campaign, stage.id, 'normal', plan.exercises));
+      assert.ok(!/go[.!]?$/i.test(said) && !/^3\b/.test(said), said);
+      assert.ok(/Set 1\./.test(said), `${said}: it names the first set, so the set does not say it again`);
+      n += 1;
+    }
+  }
+  assert.ok(n >= 10, `checked ${n} stages`);
+});
+
 console.log(results.join('\n'));
 if (failures) { console.error(`\n${failures} voice coach test(s) failed`); process.exit(1); }
 console.log(`\nvoice coach: ${results.length} tests passed`);

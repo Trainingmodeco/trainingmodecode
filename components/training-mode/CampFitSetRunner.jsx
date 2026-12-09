@@ -12,7 +12,7 @@ import { speakOrDelay, speakAsync, cancelSpeech, primeSpeech, stopVoiceSession, 
 import { packOpts } from './data/voicePacks';
 import {
   countPolicy, adaptiveRest, initWeightedSetup, canGenerate, generateSession,
-  toBodyweight, toWeighted, doseLabel,
+  toBodyweight, toWeighted, doseLabel, stageIntroLine, repCadenceMs, COUNT_RATE,
 } from './data/arcadeSession';
 import VoiceMixer from './shared/VoiceMixer';
 
@@ -29,14 +29,8 @@ const BLUE = '#4f8cff';
 const GOLD = '#fde047';
 const RING = 264, R = 113, STROKE = 12;
 
-// Rep-count pace = difficulty base × movement-category factor (Baki playtest
-// feedback): pull-ups count SLOW (~2.2s/rep at normal), squats moderate
-// (~1.6s), push-ups brisk (~1.2s). Weighted movements are never counted.
-const CAT_PACE = { pull: 1.55, squat_legs: 1.1, core: 1.0, push: 0.85, explosive: 0.8, carry: 1.0 };
-const repCadenceMs = (d, category) => {
-  const base = d === 'hard' ? 1150 : d === 'easy' ? 1900 : 1450;
-  return Math.round(base * (CAT_PACE[category] || 1));
-};
+// The longest the rep count waits for the set's spoken line before it starts.
+export const SET_LINE_WAIT_MS = 15000;
 
 export default function CampFitSetRunner({ cfg, onEnd, initialPaused, onStateChange, initialResumeData }) {
   // End-of-session lines and the hand-off to the summary are cleared if the
@@ -45,7 +39,10 @@ export default function CampFitSetRunner({ cfg, onEnd, initialPaused, onStateCha
   useWakeLock(true);
   const packId = cfg.voicePack || 'coach';
   const vOpts = packOpts(packId);
-  const say = (t) => { if (cfg.voiceOn && t) speakAsync(t, vOpts); };
+  const say = (t) => (cfg.voiceOn && t ? speakAsync(t, vOpts) : Promise.resolve());
+  // The set's own line ("Push ups. Set 2. 12 reps."): the count starts once it
+  // has been said, so its first numbers are not dropped under it.
+  const setLineRef = useRef(Promise.resolve());
   const difficulty = cfg.difficulty || 'normal';
 
   const basePrescription = useMemo(() => (cfg.prescription || []).filter(Boolean), [cfg.prescription]);
@@ -171,6 +168,10 @@ export default function CampFitSetRunner({ cfg, onEnd, initialPaused, onStateCha
     if (phase !== 'countdown' || !session) return;
     if (!startedRef.current) { startedRef.current = true; integrity.startUnit('circuit'); }
     let cancelled = false;
+    // Set once the count-in hands over to the first set: the phase change that
+    // follows runs this effect's cleanup, which must not cut the stage intro
+    // and the first set's line just asked for (it cancelled both, every time).
+    let handedOver = false;
     (async () => {
       unlockAudio();
       if (cfg.voiceOn) await primeSpeech();
@@ -179,26 +180,32 @@ export default function CampFitSetRunner({ cfg, onEnd, initialPaused, onStateCha
       playBell(1); setCountdown('GO'); await delay(400);
       if (cancelled) return;
       setCountdown(null);
-      // The stage announcer's script opens with its own "3, 2, 1." and closes
-      // on "Ready — go!"; both were just done out loud, so say the middle.
-      const announcer = String(cfg.announcer || '').replace(/^\s*3\s*,\s*2\s*,\s*1\s*[.!]?\s*/i, '').replace(/\s*ready\s*[—–-]+\s*go!?\s*$/i, '').trim();
-      say(announcer || `${cur?.name}. ${doseLabel(cur)}.`);
-      setPhase('work'); beginSet(0, 0);
+      // The stage announcer's script without its "3, 2, 1." and "Ready, go!".
+      const announcer = stageIntroLine(cfg.announcer);
+      // Either line already names the first set ("Push-ups. Set 1. 12 reps."):
+      // the set does not say it again, and its count starts once this is said.
+      const intro = say(announcer || `${cur?.name}. ${doseLabel(cur)}.`);
+      handedOver = true;
+      setPhase('work'); beginSet(0, 0, intro);
     })();
-    return () => { cancelled = true; cancelSpeech(); };
+    return () => { cancelled = true; if (!handedOver) cancelSpeech(); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, session]);
 
-  const beginSet = (ei, si) => {
+  // `said`: the line that already named this set (the stage intro), in place of its own.
+  const beginSet = (ei, si, said) => {
     const ex = session[ei];
     setReps(0); setStartRef.current = Date.now();
+    if (said) { setLineRef.current = Promise.resolve(said).catch(() => {}); return; }
     const pol = countPolicy(ex, cfg.voiceOn);
     // A weighted hold or carry has seconds, not reps: it used to be announced
     // as "undefined reps". The athlete still taps COMPLETE, so it keeps "Go."
-    if (pol.timedCompletion && ex.duration_sec != null) say(`${ex.name}. Set ${si + 1}. Hold ${ex.duration_sec} seconds. Go.`);
-    else if (pol.timedCompletion) say(`${ex.name}. Set ${si + 1}. ${ex.reps} reps. Go.`);
-    else if (ex.duration_sec != null) say(`${ex.name}. Hold ${ex.duration_sec} seconds.`);
-    else say(`${ex.name}. Set ${si + 1}. ${ex.reps} reps.`);
+    let line;
+    if (pol.timedCompletion && ex.duration_sec != null) line = say(`${ex.name}. Set ${si + 1}. Hold ${ex.duration_sec} seconds. Go.`);
+    else if (pol.timedCompletion) line = say(`${ex.name}. Set ${si + 1}. ${ex.reps} reps. Go.`);
+    else if (ex.duration_sec != null) line = say(`${ex.name}. Hold ${ex.duration_sec} seconds.`);
+    else line = say(`${ex.name}. Set ${si + 1}. ${ex.reps} reps.`);
+    setLineRef.current = Promise.resolve(line).catch(() => {});
   };
 
   // ── Auto-counter tick: rep movements count up, holds count seconds ──────────
@@ -209,18 +216,22 @@ export default function CampFitSetRunner({ cfg, onEnd, initialPaused, onStateCha
     const isHold = cur.duration_sec != null;
     const target = isHold ? cur.duration_sec : cur.reps;
     const stepMs = isHold ? 1000 : repCadenceMs(difficulty, cur.category);
-    const id = setInterval(() => {
+    let live = true;
+    let id = null;
+    const tick = () => {
       setReps((n) => {
         const next = n + 1;
         // A number that cannot be said on its beat is dropped, not queued: a
         // count that lags the screen by five is worse than a missed "two".
-        if (!isHold && pol.voiceCount && next <= target) speakAsync(String(next), { ...vOpts, rate: (vOpts.rate || 1) * 1.15, dropIfBusy: true });
+        if (!isHold && pol.voiceCount && next <= target) speakAsync(String(next), { ...vOpts, rate: (vOpts.rate || 1) * COUNT_RATE, dropIfBusy: true });
         if (isHold && next === Math.ceil(target / 2)) say('Halfway.');
         if (next >= target) { setTimeout(() => completeSet(), 60); return target; }
         return next;
       });
-    }, stepMs);
-    return () => clearInterval(id);
+    };
+    // Count once the set's line is said (at most SET_LINE_WAIT_MS later).
+    Promise.race([setLineRef.current, delay(SET_LINE_WAIT_MS)]).then(() => { if (live) id = setInterval(tick, stepMs); });
+    return () => { live = false; if (id) clearInterval(id); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [phase, paused, countdown, exIdx, setIdx, inFinisher]);
 

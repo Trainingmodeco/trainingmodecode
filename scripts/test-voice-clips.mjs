@@ -421,6 +421,34 @@ await test('speakAsync: a line the bank holds plays from clips, a long line goes
   assert.equal(synth.log.cancels.length, 0, 'no cancel() for clip lines');
 });
 
+// Combo Coach starts an encouragement line only where it is said before the
+// next call (a call used to cut its second sentence): lineMs is that length.
+await test('lineMs: a line the bank holds is its clips\' length; before the bank, the engine estimate', async () => {
+  const { vc } = await loadCoach({ fetchFn: null });
+  assert.ok(vc.lineMs('jab cross') >= 1500, 'no bank: the engine estimate (an upper bound)');
+  const loaded = await loadCoach();
+  loaded.vc.setVoiceGender('FEMALE');
+  await loaded.vc.primeSpeech();
+  const b = clips.getLoadedBank('female');
+  const want = Math.round(clips.planMs(clips.planLine(b, 'jab cross').plan, 1));
+  assert.equal(loaded.vc.lineMs('Jab Cross'), want);
+  assert.equal(loaded.vc.lineMs('Jab Cross', 2), Math.round(clips.planMs(clips.planLine(b, 'jab cross').plan, 2)));
+  assert.equal(loaded.vc.lineMs(''), 0);
+});
+
+await test('pickEncouragement: only a line that fits, or none', async () => {
+  const enc = await import('../components/training-mode/data/coachEncouragement.js');
+  const used = new Set();
+  const all = enc.encouragementLines('Boxing');
+  const short = Math.min(...all.map((t) => t.length));
+  for (let i = 0; i < 20; i++) {
+    const q = enc.pickEncouragement('Boxing', 60, 180, used, (x) => x.text.length <= short);
+    assert.ok(q && q.text.length === short, 'the fitting line');
+  }
+  assert.equal(enc.pickEncouragement('Boxing', 60, 180, new Set(), () => false), null, 'nothing fits: no line');
+  assert.ok(enc.pickEncouragement('Boxing', 60, 180, new Set()), 'no filter: as before');
+});
+
 await test('speakAsync: with no bank on this build every line goes to the engine', async () => {
   const { synth, vc } = await loadCoach({ fetchFn: makeFetch([]) });
   await vc.primeSpeech();
@@ -1069,6 +1097,24 @@ await test('voice:coverage names something to record for every phrase that does 
   const long = Array(40).fill('go').join(' ') + ' 5';
   assert.equal(clips.planClips(bank, long), null);
   assert.deepEqual(recordPartsOf(bank, long), [long]);
+});
+
+await test('the bank: every clip length matches its file, and a rep count fits the fastest rep beat', async () => {
+  const { repCadenceMs, CAT_PACE, COUNT_RATE } = await import('../components/training-mode/data/arcadeSession.js');
+  const beat = Math.min(...['hard', 'normal', 'easy'].flatMap((d) => [...Object.keys(CAT_PACE), 'other'].map((c) => repCadenceMs(d, c))));
+  for (const voice of ['female', 'male']) {
+    const dir = new URL(`../public/voice/${voice}/`, import.meta.url);
+    const m = JSON.parse(fs.readFileSync(new URL('manifest.json', dir), 'utf8'));
+    for (const [key, e] of Object.entries(m.clips)) {
+      // 64 kbps CBR: the file's size gives its length, give or take the frame overhead.
+      const est = (fs.statSync(new URL(e.file, dir)).size * 8) / 64;
+      assert.ok(Math.abs(est - e.ms) <= Math.max(120, e.ms * 0.12), `${voice} "${key}": manifest ${e.ms} ms, file ~${Math.round(est)} ms`);
+    }
+    for (let n = 1; n <= 30; n += 1) {
+      const ms = m.clips[String(n)].ms / COUNT_RATE;
+      assert.ok(ms < beat, `${voice} "${n}" lasts ${Math.round(ms)} ms at the count's rate; the fastest rep beat is ${beat} ms`);
+    }
+  }
 });
 
 console.log(results.join('\n'));

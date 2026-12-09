@@ -23,7 +23,7 @@
 //
 // Scenarios (each with FEMALE and with MALE saved, unless the name says the
 // direction): just_train, fight_focus, combo_coach, combat_cond,
-// quick_mission, build_workout, cardio_run, switch_f2m, switch_m2f (change
+// quick_mission, build_workout, cardio_run, camp, arcade, practice, switch_f2m, switch_m2f (change
 // the voice in Profile > Settings, then start Fight Focus without a reload).
 //
 // Usage:
@@ -131,7 +131,30 @@ function pageInit({ voice }) {
     return p;
   };
   const origStart = AudioBufferSourceNode.prototype.start;
-  AudioBufferSourceNode.prototype.start = function (...a) { const url = this.buffer ? bufUrl.get(this.buffer) : null; if (url) rec.plays.push({ t: now(), url }); return origStart.apply(this, a); };
+  // Each clip source: when it is due to sound and when it stops (its own end,
+  // or an earlier stop()), in page time, so two lines that sound at once show.
+  const srcRec = new WeakMap();
+  const ctxNow = (node) => { try { return node.context.currentTime; } catch { return 0; } };
+  AudioBufferSourceNode.prototype.start = function (...a) {
+    const url = this.buffer ? bufUrl.get(this.buffer) : null;
+    if (url) {
+      const lead = Math.max(0, ((Number(a[0]) || 0) - ctxNow(this)) * 1000);
+      let rate = 1; try { rate = this.playbackRate.value || 1; } catch { /* default */ }
+      const from = now() + lead;
+      const r = { t: now(), url, from: Math.round(from), to: Math.round(from + (this.buffer.duration * 1000) / rate) };
+      rec.plays.push(r); srcRec.set(this, r);
+    }
+    return origStart.apply(this, a);
+  };
+  const origStop = AudioBufferSourceNode.prototype.stop;
+  AudioBufferSourceNode.prototype.stop = function (...a) {
+    const r = srcRec.get(this);
+    if (r) { const at = now() + Math.max(0, ((Number(a[0]) || 0) - ctxNow(this)) * 1000); if (at > r.from + 30 && at < r.to - 30) r.midCut = true; if (at < r.to) r.to = Math.max(r.from, Math.round(at)); }
+    return origStop.apply(this, a);
+  };
+  // Tones (beeps, bells made of oscillators): when each sounds.
+  const origOsc = OscillatorNode.prototype.start;
+  OscillatorNode.prototype.start = function (...a) { rec.tones = rec.tones || []; rec.tones.push({ from: Math.round(now() + Math.max(0, ((Number(a[0]) || 0) - ctxNow(this)) * 1000)) }); return origOsc.apply(this, a); };
   window.addEventListener('tm-coach-caption', (e) => rec.captions.push({ t: now(), text: e && e.detail && e.detail.text }));
 }
 
@@ -185,7 +208,10 @@ const SCENARIOS = {
     async drive(a) {
       await a.fight(); await a.click(a.page.locator('.ft.cond'), 'COMBAT CONDITIONING'); await a.wait(1500);
       await a.click(a.page.locator('text=GAS TANK').first(), 'GAS TANK').catch(() => {}); await a.wait(600);
-      await a.click(a.btn(/START CIRCUIT|^START/), 'START'); await a.wait(a.ms);
+      // The warm-up speaks at its start, halfway and end only: 15 s of it, then SKIP to the circuit.
+      await a.click(a.btn(/START CIRCUIT|^START/), 'START'); await a.wait(15000);
+      await a.click(a.btn(/SKIP/), 'SKIP warm-up').catch(() => {});
+      await a.wait(a.ms - 15000);
     },
   },
   quick_mission: {
@@ -213,6 +239,42 @@ const SCENARIOS = {
       await a.fit(); await a.click(a.page.locator('[data-guide="fit-cardio"]'), 'Cardio'); await a.wait(1800);
       await a.click(a.page.getByRole('radiogroup', { name: 'Activity' }).getByRole('radio', { name: /^RUN/ }), 'RUN').catch(() => {});
       await a.wait(400); await a.click(a.btn(/START RUN|^START/), 'START RUN'); await a.wait(a.ms);
+    },
+  },
+  // Training Camp, level 1: readiness, gear, 20 s of the warm-up, SKIP, the session.
+  camp: {
+    async drive(a) {
+      await a.fight(); await a.click(a.page.locator('.fb.camp'), 'TRAINING CAMP'); await a.wait(1500);
+      await a.click(a.btn(/BASICS/), 'level 1'); await a.wait(800);
+      await a.click(a.btn(/START SESSION/), 'START SESSION'); await a.wait(1500);
+      for (const q of ['SLEEP', 'ENERGY', 'SORENESS', 'STRESS', 'MOOD']) await a.click(a.page.getByRole('button', { name: `${q} 4`, exact: true }), null).catch(() => {});
+      await a.click(a.page.getByRole('button', { name: 'NO', exact: true }), null).catch(() => {});
+      await a.click(a.btn(/CHECK IN/), 'CHECK IN'); await a.wait(1500);
+      await a.click(a.btn(/CONTINUE/), 'gear CONTINUE'); await a.wait(20000);
+      await a.click(a.btn(/SKIP/), 'SKIP warm-up').catch(() => {});
+      await a.wait(a.ms - 20000);
+    },
+  },
+  // Training Arcade, Gravity Chamber stage 1 (Fit): 20 s of the warm-up, SKIP, the stage.
+  arcade: {
+    async drive(a) {
+      await a.boot(); await a.click(a.btn(/Training Arcade/), 'Training Arcade'); await a.wait(2500);
+      await a.page.getByRole('button', { name: /^Go to Gravity/i }).first().evaluate((el) => el.click()); await a.wait(1500);
+      await a.click(a.page.locator('.saga-slide[style*="scale(1)"]'), 'saga'); await a.wait(2500);
+      await a.click(a.btn(/START THE CLIMB/), 'START THE CLIMB'); await a.wait(1800);
+      await a.click(a.btn(/ENTER STAGE/), 'ENTER STAGE'); await a.wait(2500);
+      await a.click(a.page.getByRole('button', { name: /^▶ START$/ }), 'START'); await a.wait(20000);
+      await a.click(a.btn(/SKIP/), 'SKIP warm-up').catch(() => {});
+      await a.wait(a.ms - 20000);
+    },
+  },
+  // Practice Mode from Home's START: the first move's DRILL IT (one minute).
+  practice: {
+    async drive(a) {
+      await a.boot(); await a.click(a.page.getByRole('button', { name: 'START', exact: true }), 'Home START'); await a.wait(2500);
+      await a.page.locator('button[aria-label="Close"]').first().click({ timeout: 1500 }).catch(() => {});
+      await a.wait(500);
+      await a.click(a.btn(/DRILL IT/), 'DRILL IT'); await a.wait(a.ms);
     },
   },
   switch_f2m: { voices: ['FEMALE'], to: 'MALE', drive: switchVoice('MALE') },
@@ -256,7 +318,7 @@ async function runOne({ scenario, voice, delayMs }) {
   }
   const got = await page.evaluate(() => ({
     trace: (window.__tmVoiceTrace || []).slice(),
-    probe: window.__probe ? { speaks: window.__probe.speaks.slice(), plays: window.__probe.plays.slice(), fetches: window.__probe.fetches.slice(), captions: window.__probe.captions.slice() } : null,
+    probe: window.__probe ? { speaks: window.__probe.speaks.slice(), plays: window.__probe.plays.slice(), fetches: window.__probe.fetches.slice(), captions: window.__probe.captions.slice(), tones: (window.__probe.tones || []).slice() } : null,
     misses: (() => { try { return JSON.parse(localStorage.getItem('tm_voice_misses') || '[]'); } catch { return []; } })(),
   })).catch(() => null);
   await ctx.close().catch(() => {});
@@ -307,6 +369,35 @@ function analyse(out, { trace, probe, misses }) {
   out.engineLines = open.filter((l) => l.outcome === 'engine').map((l) => `${l.reason} · ${l.text}`);
   out.lostLines = open.filter((l) => l.outcome === 'lost').map((l) => `${l.reason} · ${l.text}`);
   out.beepLines = beeps.map((b) => b.text);
+  // Two clip files sounding at once (more than 30 ms): two lines over each other.
+  const ps = plays.filter((p) => Number.isFinite(p.from)).sort((x, y) => x.from - y.from);
+  const overlaps = [];
+  for (let i = 1; i < ps.length; i++) for (let j = 0; j < i; j++) { const ms = Math.min(ps[j].to, ps[i].to) - ps[i].from; if (ms > 30) overlaps.push({ a: ps[j].url, b: ps[i].url, ms, at: ps[i].from }); }
+  out.overlaps = overlaps.slice(0, 20);
+  out.n.overlaps = overlaps.length;
+  // A clip stopped after it began and before its end: a word cut off (a newer
+  // line, PAUSE, the end of the session).
+  const midCuts = plays.filter((p) => p.midCut);
+  out.n.midCuts = midCuts.length;
+  out.midCutFiles = midCuts.map((p) => p.url).slice(0, 10);
+  // Tones that start while a clip sounds (ducked by design; counted).
+  const tones = (probe && probe.tones) || [];
+  out.n.tonesUnderVoice = tones.filter((t) => ps.some((p) => t.from >= p.from && t.from < p.to)).length;
+  // Count cadence: each run of number-only lines that were said (asked in order).
+  const said = open.filter((l) => l.outcome === 'clips').map((l) => l.text.replace(/[.!]$/, ''));
+  const counts = said.map((x) => (/^\d+$/.test(x) ? Number(x) : null));
+  const cadence = [];
+  for (let i = 1; i < counts.length; i++) {
+    const a0 = counts[i - 1], b0 = counts[i];
+    if (a0 === null || b0 === null) continue;
+    if (b0 === a0 && b0 !== 1) cadence.push(`doubled ${a0}`); // a count-in's 1, then the set's 1, is two counts
+    else if (Math.abs(b0 - a0) > 1 && b0 !== 1 && a0 !== 1 && Math.abs(b0 - a0) < 10) cadence.push(`skip ${a0}->${b0}`);
+  }
+  out.cadence = cadence;
+  out.n.cadence = cadence.length;
+  const lates = open.filter((l) => l.outcome === 'clips' && Number.isFinite(l.lateMs)).map((l) => l.lateMs).sort((x, y) => x - y);
+  out.n.lateP50 = lates.length ? Math.round(lates[Math.floor(lates.length / 2)]) : 0;
+  out.n.lateMax = lates.length ? Math.round(lates[lates.length - 1]) : 0;
   out.otherVoiceFiles = [...new Set(plays.filter((p) => p.url.startsWith(`/voice/${other}/`)).map((p) => p.url))].slice(0, 10);
   return out;
 }
@@ -323,7 +414,7 @@ const worker = async () => {
     try { r = await runOne(job); } catch (e) { r = { ...job, unreached: String(e.message).split('\n')[0] }; }
     results.push(r);
     const n = r.n || {};
-    console.log(`${String(job.delayMs).padStart(5)}ms ${job.scenario.padEnd(14)} ${job.voice.padEnd(6)} asked ${String(n.asked ?? '-').padStart(3)} clips ${String(n.clips ?? '-').padStart(3)} engine ${String(n.engine ?? '-').padStart(2)} lost ${String(n.lost ?? '-').padStart(2)} busy ${String(n.busy ?? '-').padStart(2)} cut ${String(n.cut ?? '-').padStart(2)} late>1s ${String(n.late1s ?? '-').padStart(2)} beeps ${String(n.beeps ?? '-').padStart(2)} otherVoiceFiles ${n.filesOtherVoice ?? '-'}${r.unreached ? `  UNREACHED: ${r.unreached}` : ''}`);
+    console.log(`${String(job.delayMs).padStart(5)}ms ${job.scenario.padEnd(14)} ${job.voice.padEnd(6)} asked ${String(n.asked ?? '-').padStart(3)} clips ${String(n.clips ?? '-').padStart(3)} engine ${String(n.engine ?? '-').padStart(2)} lost ${String(n.lost ?? '-').padStart(2)} busy ${String(n.busy ?? '-').padStart(2)} cut ${String(n.cut ?? '-').padStart(2)} late>1s ${String(n.late1s ?? '-').padStart(2)} beeps ${String(n.beeps ?? '-').padStart(2)} otherVoiceFiles ${n.filesOtherVoice ?? '-'} overlaps ${n.overlaps ?? '-'} midCut ${n.midCuts ?? '-'} cadence ${n.cadence ?? '-'} late p50/max ${n.lateP50 ?? '-'}/${n.lateMax ?? '-'}${r.unreached ? `  UNREACHED: ${r.unreached}` : ''}`);
     try { fs.mkdirSync(path.dirname(OUT), { recursive: true }); fs.writeFileSync(OUT, JSON.stringify({ base: DIST, seconds: SECONDS, results }, null, 2)); } catch { /* keep going */ }
   }
 };

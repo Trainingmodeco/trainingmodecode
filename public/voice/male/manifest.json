@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 69,
+ "version": 70,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -51,16 +51,16 @@
    "ms": 557
   },
   "12": {
-   "file": "12.2ca93b5d.mp3",
-   "ms": 1248
+   "file": "12.95ae3994.mp3",
+   "ms": 720
   },
   "13": {
    "file": "13.a5dab101.mp3",
    "ms": 744
   },
   "14": {
-   "file": "14.79261e6a.mp3",
-   "ms": 1128
+   "file": "14.dc10acba.mp3",
+   "ms": 936
   },
   "15": {
    "file": "15.ab876cca.mp3",
@@ -87,8 +87,8 @@
    "ms": 480
   },
   "21": {
-   "file": "21.4c652ba4.mp3",
-   "ms": 1728
+   "file": "21.14d3ae73.mp3",
+   "ms": 840
   },
   "22": {
    "file": "22.832382d0.mp3",
@@ -103,20 +103,20 @@
    "ms": 936
   },
   "25": {
-   "file": "25.53ab23d7.mp3",
-   "ms": 2304
+   "file": "25.2e5fc502.mp3",
+   "ms": 768
   },
   "26": {
-   "file": "26.61539b13.mp3",
-   "ms": 1717
+   "file": "26.6a731fc5.mp3",
+   "ms": 984
   },
   "27": {
-   "file": "27.0631a569.mp3",
-   "ms": 2287
+   "file": "27.dd3039a3.mp3",
+   "ms": 792
   },
   "28": {
-   "file": "28.ee47c38e.mp3",
-   "ms": 2136
+   "file": "28.d9999b41.mp3",
+   "ms": 744
   },
   "29": {
    "file": "29.7cbcfeef.mp3",
@@ -1712,7 +1712,7 @@
   },
   "farmer\\": {
    "file": "farmer.595d30a6.mp3",
-   "ms": 672
+   "ms": 768
   },
   "fast feet": {
    "file": "fast_feet.31be945f.mp3",
@@ -6479,8 +6479,8 @@
    "ms": 1477
   },
   "immediately follow with a cross": {
-   "file": "immediately_follow_with_a_cross.5f9a22d3.mp3",
-   "ms": 4104
+   "file": "immediately_follow_with_a_cross.e2620a0f.mp3",
+   "ms": 1824
   },
   "in": {
    "file": "in.c6086c3f.mp3",
@@ -8599,8 +8599,8 @@
    "ms": 1176
   },
   "steady breathing cooldown": {
-   "file": "steady_breathing_cooldown.0402a135.mp3",
-   "ms": 3624
+   "file": "steady_breathing_cooldown.846f3578.mp3",
+   "ms": 1632
   },
   "steady cadence": {
    "file": "steady_cadence.31591f98.mp3",

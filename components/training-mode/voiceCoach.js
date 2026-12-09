@@ -799,6 +799,19 @@ function estimateMs(text, rate) {
   return Math.max(1500, Math.max(wordCount * 600, text.length * 85) / rate + 800);
 }
 
+// How long a line takes to say in the selected voice: its clips' own length
+// when the bank is loaded, else the engine's estimate (an upper bound). A
+// player uses it to start a line only where it fits before its next call.
+export function lineMs(rawText, rate = 1) {
+  const text = normalizeSpeech(rawText);
+  if (!text) return 0;
+  const r = rate > 0 ? rate : 1;
+  const bank = readyBank();
+  const lined = bank ? planLine(bank, text) : null;
+  if (lined && lined.plan.length && !lined.missing.length) return Math.round(planMs(lined.plan, r));
+  return Math.round(estimateMs(text, r));
+}
+
 // One utterance on the engine. Resolves when it ends, errors, is cancelled,
 // or its fallback decides it never will. `attempt` (0-3) walks down the voices: one that fails before a word
 // is said is marked bad and the next best is used, then the device's own default.

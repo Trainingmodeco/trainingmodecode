@@ -4,7 +4,7 @@ import PhoneFrame from './PhoneFrame';
 import { ChevronLeft, RotateCcw, Square, SkipForward, CircleCheck as CheckCircle } from 'lucide-react';
 import { generateComboCoachSession, generateComboCoachRoundPlans } from './data/sessionGenerator';
 import { moveLabCallStrings } from './data/customCombos';
-import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, setVoiceGender, delay, preloadCoachLines, TIMED_WAIT_MS } from './voiceCoach';
+import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, setVoiceGender, delay, preloadCoachLines, TIMED_WAIT_MS, lineMs } from './voiceCoach';
 import useWakeLock from './hooks/useWakeLock';
 import useLater from './hooks/useLater';
 import { readCarry, carrySeconds } from './data/fightResume';
@@ -35,6 +35,14 @@ import { disciplineSlug, countStrikes } from './data/arsenal';
 import { formatCall, callStyleOf } from './data/strikeNumbering';
 import { loadProfile } from './data/userProfile';
 import { comboCoachMultiRound, switchEveryCombos, nextSwitchCall, MULTI_ANNOUNCE, SWITCH_CALLS } from './data/multiOpponent';
+
+
+// Encouragement between combo calls: a slot's line may wait this many seconds
+// for a gap it fits in, and ends this long before the next call. The next call
+// comes at most NEXT_CALL_LEAD_MS after the loop's wait (its 300/500 ms lead-in).
+const ENCOURAGE_WINDOW_S = 6;
+const ENCOURAGE_MARGIN_MS = 150;
+const NEXT_CALL_LEAD_MS = 300;
 
 // 1.3 — defense calls mixed between combos (shown in violet). Check is a
 // kick-sport defense; Sprawl is MMA's takedown answer.
@@ -244,6 +252,9 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
   const encourageSchedule = useRef([]);
   const encourageUsedIds = useRef(new Set());
   const encourageFiredSet = useRef(new Set());
+  // When the combo loop's next call is due (ms clock): an encouragement line
+  // starts only if it is said by then.
+  const nextCallAtRef = useRef(0);
   const isSpeakingCombo = useRef(false);
   const skipInitialIntro = useRef(!!initialPaused);
   // A resumed session already restored `remaining` from initialResumeData. The
@@ -497,9 +508,14 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
     const elapsed = roundSec - remaining;
     const schedule = encourageSchedule.current;
     for (const t of schedule) {
-      if (elapsed === t && !encourageFiredSet.current.has(t)) {
+      // A slot's line waits (up to ENCOURAGE_WINDOW_S) for a gap between
+      // combo calls it fits in: a call is priority 2 and used to cut the
+      // line's second sentence nearly every time (voice probe, 2026-12-09).
+      if (elapsed >= t && elapsed <= t + ENCOURAGE_WINDOW_S && !encourageFiredSet.current.has(t)) {
+        const room = nextCallAtRef.current - Date.now() - ENCOURAGE_MARGIN_MS;
+        const quote = pickEncouragement(discipline, elapsed, roundSec, encourageUsedIds.current, (q) => lineMs(q.text, 0.95) <= room);
+        if (!quote) { if (elapsed === t + ENCOURAGE_WINDOW_S) encourageFiredSet.current.add(t); break; }
         encourageFiredSet.current.add(t);
-        const quote = pickEncouragement(discipline, elapsed, roundSec, encourageUsedIds.current);
         if (quote) {
           encourageUsedIds.current.add(quote.id);
           setCaptionText(quote.text);
@@ -692,7 +708,9 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
           }
           if (!active || pausedRef.current) break;
           // Time to turn and square up before the next combo.
-          await delay(Math.max(cadenceMs * 0.6 - swMs, 700));
+          const swWait = Math.max(cadenceMs * 0.6 - swMs, 700);
+          nextCallAtRef.current = Date.now() + swWait + NEXT_CALL_LEAD_MS;
+          await delay(swWait);
           continue;
         }
         // 1.3 — on cadence, a defense call fires instead (violet, quick).
@@ -718,7 +736,9 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
           }
           if (!active || pausedRef.current) break;
           // Defense reactions are snappier than a full combo window.
-          await delay(Math.max(cadenceMs * 0.55 - defSpokenMs, 500));
+          const defWait = Math.max(cadenceMs * 0.55 - defSpokenMs, 500);
+          nextCallAtRef.current = Date.now() + defWait + NEXT_CALL_LEAD_MS;
+          await delay(defWait);
           continue;
         }
 
@@ -756,6 +776,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
         if (!active || pausedRef.current) break;
         const rushSpeedUp = rushRef.current ? 0.7 : 1;
         const waitMs = Math.max((cadenceMs - 500 - spokenMs) * rushSpeedUp, 600);
+        nextCallAtRef.current = Date.now() + waitMs + NEXT_CALL_LEAD_MS;
         await delay(waitMs);
       }
     };
