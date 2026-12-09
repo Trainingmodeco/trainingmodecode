@@ -11,8 +11,8 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 let pass = 0; let fail = 0;
 const ok = (c, m) => { if (c) pass++; else { fail++; console.error('FAIL', m); } };
 
-const SHARED = ['FightFocusTimer.jsx', 'ComboCoachActive.jsx', 'CampFitRunner.jsx', 'CampFitSetRunner.jsx'];
-const OWN = ['CombatConditioningActive.jsx', 'QuickMissionActive.jsx', 'FitBuilderGuidedPlayer.jsx', 'ArcadeCardioPlayer.jsx', 'ArcadeCadenceRepPlayer.jsx', 'ArcadeBenchmarkPlayer.jsx'];
+const SHARED = ['FitBuilderGuidedPlayer.jsx', 'FightFocusTimer.jsx', 'ComboCoachActive.jsx', 'CampFitRunner.jsx', 'CampFitSetRunner.jsx'];
+const OWN = ['CombatConditioningActive.jsx', 'QuickMissionActive.jsx', 'ArcadeCardioPlayer.jsx', 'ArcadeCadenceRepPlayer.jsx', 'ArcadeBenchmarkPlayer.jsx'];
 for (const f of SHARED) {
   const s = read(f);
   ok(/<PlayerTransport\b/.test(s), `${f} draws the shared PlayerTransport row`);
