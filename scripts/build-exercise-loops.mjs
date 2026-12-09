@@ -127,9 +127,16 @@ for (const e of entries) {
 for (const l of sorted) if (l.entryId && !excluded(l.entryId, l.origSlug || l.slug) && byEntry.has(l.entryId) && !byEntry.get(l.entryId).nonExercise) { putId(l.entryId, l.slug); putName(byEntry.get(l.entryId).name, l.slug); }
 // exercise-loops/loop-match-include.json ({ pairs: [{ entry, loop, why }] }): a loop that shows the SAME move as an app exercise the board never
 // matched (the owner's name for the loop differs from the library's: "Landmind single arm row" for "Landmine Single-Arm Rows"). `entry` is the
-// app exercise id, `loop` the loop's slug. It comes last, so it never replaces a match the board already made.
+// app exercise id, `loop` the loop's slug. It comes last, so it never replaces a match the board already made. A program,
+// mission or Quick Mission move has no id on its screen (a program day passes only the name), so such an entry's board name
+// goes to byName too ("Tuck-Ins" finds the Seated Knee Tucks loop).
 const incFile = path.join(EL, 'loop-match-include.json');
-for (const p of (fs.existsSync(incFile) ? rd(incFile).pairs : [])) { const s = factorySlugOf.get(p.loop) || (bySlug.has(p.loop) ? p.loop : null); if (s) putId(p.entry, s); }
+for (const p of (fs.existsSync(incFile) ? rd(incFile).pairs : [])) {
+  const s = factorySlugOf.get(p.loop) || (bySlug.has(p.loop) ? p.loop : null);
+  if (!s) continue;
+  putId(p.entry, s);
+  if (/^(program|mission|quick):/.test(p.entry) && byEntry.has(p.entry)) putName(byEntry.get(p.entry).name, s);
+}
 
 // ── export ──
 fs.mkdirSync(OUT, { recursive: true });

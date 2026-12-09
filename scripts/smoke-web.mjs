@@ -2772,6 +2772,29 @@ await check('practice: a delivered shadowboxing clip is the watch video of the m
   } finally { await page.unroute(SHADOW_LIST); await page.unroute(SHADOW_FILES); }
 }, /PRACTICE MODE/);
 
+// A clip filed under another title or another style (2026-12-09): Boxing's Overhand plays the Rear Overhand clip, and MMA's
+// Lead Teep plays the Muay Thai Lead Teep clip (index entries as delivered).
+await check('practice: Boxing Overhand and MMA Lead Teep play the clip filed as Rear Overhand and under Muay Thai', async () => {
+  const clips = [{ id: 'boxing-rear-overhand', discipline: 'Boxing', group: 'Overhands', title: 'Rear Overhand', video: 'boxing-rear-overhand.mp4', seconds: 7 },
+    { id: 'muay-thai-lead-teep', discipline: 'Muay Thai', group: 'Teeps', title: 'Lead Teep', video: 'muay-thai-lead-teep.mp4', seconds: 6 }];
+  await page.route(SHADOW_LIST, (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({ clips }) }));
+  await page.route(SHADOW_FILES, (r) => (/(boxing-rear-overhand|muay-thai-lead-teep)\.mp4$/.test(r.request().url()) ? r.fulfill({ status: 200, contentType: 'video/mp4', body: shadowVideo() }) : r.fulfill({ status: 404, body: '' })));
+  const plays = async (id, file) => {
+    await openGroupOf(id);
+    if ((await row(id).getAttribute('data-state')) !== 'video') throw new Error(`${id} is not a row with a video`);
+    await row(id).click({ timeout: 4000 }); await S(2500);
+    const v = await page.evaluate(() => { const el = document.querySelector('[data-testid="pm-card"] video'); return el ? { t: el.currentTime, paused: el.paused, src: el.getAttribute('src') } : null; });
+    if (!v || !v.src?.endsWith(`/${file}`) || v.paused || !(v.t > 0.3)) throw new Error(`${id} does not play ${file}: ${JSON.stringify(v)}`);
+    await page.keyboard.press('Escape'); await S(500);
+  };
+  try {
+    await practice(); await S(1200);
+    await plays('boxing:overhand', 'boxing-rear-overhand.mp4');
+    await page.getByRole('tab', { name: /^MMA$/i }).click({ timeout: 4000 }); await S(600);
+    await plays('mma:lead-teep', 'muay-thai-lead-teep.mp4');
+  } finally { await page.unroute(SHADOW_LIST); await page.unroute(SHADOW_FILES); }
+}, /PRACTICE MODE/);
+
 // The Ladder fits (the accordion, owner's "Practice B"): with the group of UP NEXT open, Boxing needs no scroll at
 // 412x811 and 360x740 (on a 320x568 phone the ladder may scroll in its own box). A long group (PUNCHES, 9 moves) scrolls
 // inside itself, its last row ends above the tab bar and the BETA chip, and the header and the switch stay put. With the

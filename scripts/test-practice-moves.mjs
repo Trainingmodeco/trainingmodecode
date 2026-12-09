@@ -232,7 +232,7 @@ check('an unknown discipline gets Boxing, and a list is the same list every call
     same(P.watchFor(knee, 'Muay Thai', [clip('Muay Thai', 'Rear Knee')]), { src: '/static/practice/rear-knee.mp4', poster: '/static/practice/rear-knee.webp', kind: 'tutorial' }));
   const jab = by('Boxing', 'Jab');
   check('no tutorial: the delivered clip of the same discipline with the same title, in any letter case', same(P.watchFor(jab, 'Boxing', [clip('Kickboxing', 'Jab'), clip('Boxing', 'jAB', 'Jab', 'b-jab')]), { src: '/static/practice/shadow/b-jab.mp4', poster: '/static/practice/shadow/b-jab.webp', kind: 'clip' }));
-  check('never a clip of another title; a move of one style never borrows another style\'s clip', P.watchFor(jab, 'Boxing', [clip('Boxing', 'Stiff Jab'), clip('Boxing', 'Jab to the Body')]) === null && P.watchFor(by('Muay Thai', 'Lead Teep'), 'Muay Thai', [clip('Kickboxing', 'Lead Teep', 'Teeps', 'kb-teep')]) === null);
+  check('never a clip of another title; a Muay Thai move never borrows another style\'s clip', P.watchFor(jab, 'Boxing', [clip('Boxing', 'Stiff Jab'), clip('Boxing', 'Jab to the Body')]) === null && P.watchFor(by('Muay Thai', 'Lead Teep'), 'Muay Thai', [clip('Kickboxing', 'Lead Teep', 'Teeps', 'kb-teep')]) === null);
   check('a shared punch with no clip in its own style borrows the Boxing clip, else any style\'s', P.watchFor(by('Muay Thai', 'Rear Hook'), 'Muay Thai', [clip('Kickboxing', 'Rear Hook', 'Hooks', 'kb-rh'), clip('Boxing', 'Rear Hook', 'Hooks', 'b-rh')])?.src.endsWith('/b-rh.mp4') && P.watchFor(by('MMA', 'Lead Hook'), 'MMA', [clip('Kickboxing', 'Lead Hook', 'Hooks', 'kb-lh')])?.src.endsWith('/kb-lh.mp4') && P.watchFor(by('Muay Thai', 'Jab'), 'Muay Thai', [clip('Boxing', 'Jab', 'Jab', 'b-jab'), clip('Muay Thai', 'Jab', 'Jab', 'mt-jab')])?.src.endsWith('/mt-jab.mp4'));
   check('two clips with the title: the first in the file', P.watchFor(by('Muay Thai', 'Lead Teep'), 'Muay Thai', [clip('Muay Thai', 'Lead Teep', 'Teeps', 'one'), clip('Muay Thai', 'Lead Teep', 'Kicks', 'two')]).src.endsWith('/one.mp4'));
   {
@@ -240,6 +240,25 @@ check('an unknown discipline gets Boxing, and a list is the same list every call
     check('outside Boxing a shared punch is Kickboxing\'s own punch clip, in Kickboxing, Muay Thai and MMA', ['Kickboxing', 'Muay Thai', 'MMA'].every((d) => P.watchFor(by(d, 'Jab'), d, delivered)?.src.endsWith('/kickboxing-jab.mp4')));
     check('Boxing keeps the Boxing clip of the punch', P.watchFor(by('Boxing', 'Jab'), 'Boxing', delivered)?.src.endsWith('/boxing-jab.mp4'));
     check('with no Kickboxing punch clip delivered the style\'s own listing is used', P.watchFor(by('Muay Thai', 'Jab'), 'Muay Thai', delivered.slice(0, 4))?.src.endsWith('/boxing-jab.mp4'));
+  }
+  {
+    // The other title of a move, and the neighbouring style's clip of a strike (2026-12-09).
+    const lib = [clip('Boxing', 'Lead Overhand', 'Overhands', 'b-lo'), clip('Boxing', 'Rear Overhand', 'Overhands', 'b-ro'), clip('Boxing', 'Jab to the Body', 'Jab', 'b-jb'), clip('Kickboxing', 'Jab to the Body', 'Body Shots', 'kb-jb'),
+      clip('Muay Thai', 'Rear Teep', 'Teeps', 'mt-rt'), clip('Muay Thai', 'Lead Knee', 'Knees', 'mt-lk'), clip('Kickboxing', 'Lead Teep', 'Teeps', 'kb-lt'), clip('Muay Thai', 'Lead Teep', 'Teeps', 'mt-lt'),
+      clip('Kickboxing', 'Low Roundhouse Kicks', 'Kicks', 'kb-low'), clip('Boxing', 'Slip Outside', 'Defense', 'b-slip')];
+    const src = (d, n, list = lib) => P.watchFor(by(d, n), d, list)?.src.replace(/^.*\//, '').replace('.mp4', '') || null;
+    check('a move filed under another title: Overhand is the Rear Overhand, Body Jab the Jab to the Body, Low Kick the Low Roundhouse Kicks', src('Boxing', 'Overhand') === 'b-ro' && src('Boxing', 'Body Jab') === 'b-jb' && src('Kickboxing', 'Low Kick') === 'kb-low');
+    check('the title itself still wins over the other title', src('Boxing', 'Overhand', [clip('Boxing', 'Rear Overhand', 'Overhands', 'b-ro'), clip('Boxing', 'Overhand', 'Overhands', 'b-o')]) === 'b-o');
+    check('a strike with no clip in its style: Kickboxing takes Muay Thai\'s; MMA takes Kickboxing\'s, then Muay Thai\'s, then Boxing\'s',
+      src('Kickboxing', 'Rear Teep') === 'mt-rt' && src('MMA', 'Rear Teep') === 'mt-rt' && src('MMA', 'Lead Knee') === 'mt-lk' && src('MMA', 'Lead Teep') === 'kb-lt' && src('MMA', 'Overhand') === 'b-ro');
+    check('Boxing and Muay Thai borrow no strike, and nothing but a strike is borrowed', src('Muay Thai', 'Lead Teep', [clip('Kickboxing', 'Lead Teep', 'Teeps', 'kb-lt')]) === null && src('Boxing', 'Body Cross') === null
+      && src('MMA', 'Slip Outside') === null && src('Kickboxing', 'Lead Knee', lib.filter((c) => c.discipline !== 'Muay Thai')) === null);
+    const real = fs.existsSync(root('public/static/practice/shadow/index.json')) ? parseShadowIndex(JSON.parse(read('public/static/practice/shadow/index.json'))) : [];
+    const want = { 'Boxing/Overhand': 'boxing-rear-overhand', 'Boxing/Body Jab': 'boxing-jab-to-the-body', 'Boxing/Body Cross': 'boxing-cross-to-the-body', 'Kickboxing/Rear Teep': 'muay-thai-rear-teep',
+      'Kickboxing/Low Kick': 'kickboxing-low-roundhouse-kicks', 'MMA/Overhand': 'boxing-rear-overhand', 'MMA/Lead Teep': 'muay-thai-lead-teep', 'MMA/Rear Teep': 'muay-thai-rear-teep', 'MMA/Low Kick': 'kickboxing-low-roundhouse-kicks', 'MMA/Lead Knee': 'muay-thai-lead-knee' };
+    const got = Object.keys(want).filter((k) => { const [d, n] = k.split('/'); return src(d, n, real) !== want[k]; });
+    check('the delivered clips: the ten cards linked on 2026-12-09 play the clip of their move', got.length === 0, got.map((k) => `${k}: ${src(...k.split('/'), real)}`).join(' | '));
+    check('the delivered clips: a technique never filmed still has no video (Boxing Parry, MMA Sprawl Defense, Muay Thai Clinch Entry)', src('Boxing', 'Parry', real) === null && src('MMA', 'Sprawl Defense', real) === null && src('Muay Thai', 'Clinch Entry', real) === null);
   }
   check('"&" and "and" are the same title', P.watchFor(by('Boxing', 'Bob and Weave'), 'Boxing', [clip('Boxing', 'Bob & Weave', 'Defense', 'bw')])?.src.endsWith('/bw.mp4'));
   check('nothing delivered: no video (the move is GUIDE only)', P.watchFor(jab, 'Boxing', []) === null && P.watchFor(jab, 'Boxing') === null && P.watchFor(jab, 'Boxing', null) === null && P.watchFor(null, 'Boxing', []) === null);
