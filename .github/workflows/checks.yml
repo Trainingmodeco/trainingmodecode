@@ -155,6 +155,9 @@ jobs:
       - name: Back guard and screen boundary tests
         run: npm run -s test:back-guard
 
+      - name: Arcade END leaves without credit
+        run: npm run -s test:arcade-end
+
       - name: Combat Conditioning audit
         run: npm run -s audit:cc
 

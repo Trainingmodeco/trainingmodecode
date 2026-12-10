@@ -6,6 +6,7 @@ import { speakAsync, cancelSpeech, preloadCoachLines } from './voiceCoach';
 import useLater from './hooks/useLater';
 import { playBeep } from './data/audioEngine';
 import { speedBoostLine, speakDuration } from './data/runCoach';
+import { leaveWithoutCredit } from './data/arcadeLeave';
 import { ARCADE, ArcadeStatusChip } from './ArcadeUI';
 
 const CARDIO_STYLES = `
@@ -298,7 +299,7 @@ export default function ArcadeCardioPlayer({
     clearInterval(timerRef.current);
     clearInterval(boostTimerRef.current);
     cancelSpeech();
-    onExit?.() || onSkip?.();
+    leaveWithoutCredit({ onExit, onSkip });
   }, [onExit, onSkip]);
 
   // Cleanup

@@ -9,6 +9,7 @@ import { playBeep } from './data/audioEngine';
 import { createBeatClock, waitBeat } from './shared/pausableWait';
 import { CADENCE_MIN_MS as MIN_CADENCE_MS, CADENCE_MAX_MS as MAX_CADENCE_MS, CADENCE_STEP_MS as CADENCE_STEP, snapCadenceMs } from './shared/cadenceGrid';
 import useAutoPauseOnHidden from './hooks/useAutoPauseOnHidden';
+import { leaveWithoutCredit } from './data/arcadeLeave';
 
 const CADENCE_STYLES = `
 @keyframes cadence-ring-pulse {
@@ -324,7 +325,7 @@ export default function ArcadeCadenceRepPlayer({
     cancelSpeech();
     clearInterval(restRef.current);
     clearInterval(elapsedRef.current);
-    onExit?.() || onSkip?.();
+    leaveWithoutCredit({ onExit, onSkip });
   }, [onExit, onSkip]);
 
   const handleSkip = useCallback(() => {
