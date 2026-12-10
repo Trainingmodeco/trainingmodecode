@@ -1,6 +1,8 @@
 // The words of the tap-to-expand how-to (data/exerciseHowTo.js explains the keys). Written 2026-12-09 from the app's own
-// cues, coach notes, coaching cues and safety notes (Haiku, in batches; a sample of 40 reviewed by Sonnet). At most three
-// bullets, each 12 words or fewer: scripts/test-loop-howto.mjs. Text only, never spoken.
+// cues, coach notes, coaching cues and safety notes (Haiku, in batches; a sample of 40 reviewed by Sonnet); the moves a
+// family's words did not fit got their own on 2026-12-10 (drafted by Sonnet, each checked by a second Sonnet against the
+// move's loop frames and library note). At most three bullets, each 12 words or fewer: scripts/test-loop-howto.mjs.
+// Text only, never spoken.
 export const HOW_TO = {
   'family:calf-raise': { setup: 'Stand tall with your weight over the balls of your feet.', move: 'Rise onto your toes, pause, then lower slowly.', tips: 'Avoid bouncing, and go up and down through the full range.' },
   'family:chest-press': { setup: 'Pinch your shoulder blades back and down, feet planted.', move: 'Lower to mid-chest, elbows about 45 degrees, then press up.', tips: 'Do not bounce the weight off your chest or flare elbows.' },
@@ -214,4 +216,9 @@ export const HOW_TO = {
   'name:turkish get up': { setup: 'Lie on your back holding a kettlebell locked out overhead.', move: 'Roll up through your elbow to standing, then reverse the move.', tips: 'Keep your eyes on the bell and start with a light weight.' },
   'name:two hand high pull': { setup: 'Stand holding a weight in both hands in front of your thighs.', move: 'Drive your legs, then pull the weight up to chest height.', tips: 'Keep your elbows high and the weight close to your body.' },
   'name:weighted lunge': { setup: 'Hold a weight in each hand and stand tall with feet together.', move: 'Step forward, drop the back knee, then stand back up.', tips: 'Keep your front knee behind your toes and your chest tall.' },
+};
+
+// Moves no family's words fit and that have no words of their own yet: the how-to shows their name, kit and loop and no
+// bullets, rather than a wrong one. Key: why.
+export const NO_HOW_TO = {
 };

@@ -7,13 +7,17 @@
 //   <library id>    a library exercise that no family covers (written from its coach note)
 //   cc:<id>         a Combat Conditioning drill (written from its coaching cue and safety note)
 //   name:<loopKey>  a Quick Mission pool move whose name is in no library entry
-// scripts/test-loop-howto.mjs fails when any move with a loop has none, or more than three, or a bullet over 12 words.
+// An entry may also carry gear and muscles, for a move with no library entry to read them from (a machine in a mission).
+// NO_HOW_TO (same file) lists the moves no family's words fit and nobody has written their own for yet: they show their
+// name, kit and loop with no bullets, never a wrong bullet.
+// scripts/test-loop-howto.mjs fails when any move with a loop has none (unless listed), or more than three, or a bullet
+// over 12 words.
 import { FIT_MODE_EXERCISES } from '../fit-mode/fitModeExerciseData';
 import { CC_EXERCISE_LIBRARY } from './combatConditioningData';
 import { exerciseInfo } from './exerciseInfo';
 import { loopKey } from './exerciseLoops';
 import { equipmentLabel } from '../fit-mode/gearNote';
-import { HOW_TO } from './exerciseHowToText';
+import { HOW_TO, NO_HOW_TO } from './exerciseHowToText';
 
 export const HOW_TO_LABELS = ['SET UP', 'MOVE', 'TIPS'];
 export const HOW_TO_MAX_WORDS = 12;
@@ -70,29 +74,32 @@ export function howToEntry(ex) {
   const lib = (id && (byId.get(id) || byId.get(stripPrefix(id)))) || byName.get(key) || null;
   const cc = ccByName.get(key) || null;
   // The most specific words first: the exercise's own, a drill's, a named move's; a family's shared words last.
-  let entry = (lib && HOW_TO[lib.id]) || (cc && HOW_TO[`cc:${cc.id}`]) || HOW_TO[`name:${key}`] || null;
-  if (!entry) {
-    const fam = exerciseInfo(lib || { name: ex.name }).familyId;
-    entry = fam ? HOW_TO[`family:${fam}`] || null : null;
-  }
-  return entry ? { entry, lib, cc } : null;
+  const own = [lib && String(lib.id), cc && `cc:${cc.id}`, `name:${key}`].filter(Boolean);
+  for (const k of own) if (HOW_TO[k]) return { entry: HOW_TO[k], key: k, lib, cc };
+  // No family's words fit this move: its name, kit and loop, and no bullets.
+  for (const k of own) if (NO_HOW_TO[k]) return { entry: null, key: k, none: true, lib, cc };
+  const fam = exerciseInfo(lib || { name: ex.name }).familyId;
+  const fkey = fam ? `family:${fam}` : null;
+  const entry = fkey ? HOW_TO[fkey] || null : null;
+  return entry ? { entry, key: fkey, lib, cc } : null;
 }
 
-// Everything the expanded view shows: { name, gear, muscles, bullets: [{ label, text }] } (bullets 1 to 3), or null.
+// Everything the expanded view shows: { name, gear, muscles, bullets: [{ label, text }] } (bullets 1 to 3; none for a
+// move of NO_HOW_TO), or null.
 export function howTo(ex) {
   const found = howToEntry(ex);
   const name = String(ex?.name || found?.lib?.name || found?.cc?.name || '');
   if (!found) return null;
   const { entry, lib, cc } = found;
-  const texts = [entry.setup, entry.move, tidyTip(entry.tips, name)];
+  const texts = entry ? [entry.setup, entry.move, tidyTip(entry.tips, name)] : [];
   const bullets = texts
     .map((text, i) => ({ label: HOW_TO_LABELS[i], text: String(text || '').trim() }))
     .filter((b) => b.text)
     .slice(0, 3);
   return {
     name,
-    gear: String(gearLine(lib, cc) || '').toUpperCase(),
-    muscles: muscleLine(lib, cc).toUpperCase(),
+    gear: String(entry?.gear || gearLine(lib, cc) || '').toUpperCase(),
+    muscles: String(entry?.muscles || muscleLine(lib, cc) || '').toUpperCase(),
     bullets,
   };
 }
