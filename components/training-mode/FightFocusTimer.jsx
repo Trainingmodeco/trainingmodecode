@@ -1,13 +1,14 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import SafeImage from './SafeImage';
 import PhoneFrame from './PhoneFrame';
-import { ChevronLeft, RotateCcw, Square, SkipForward, CircleCheck as CheckCircle } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { generateFightFocusSession } from './data/sessionGenerator';
 import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, delay, preloadCoachLines } from './voiceCoach';
 import useWakeLock from './hooks/useWakeLock';
 import useLater from './hooks/useLater';
 import { readCarry, carrySeconds } from './data/fightResume';
 import useIntegritySession from './hooks/useIntegritySession';
+import PlayerTransport from './shared/PlayerTransport';
 import useAutoPauseOnHidden from './hooks/useAutoPauseOnHidden';
 import Emoji from './shared/Emoji';
 import { playBell, playBeep, playRiser, playExtraLife, unlockAudio } from './data/audioEngine';
@@ -39,7 +40,6 @@ import { formatCall } from './data/strikeNumbering';
 import { loadProfile as loadUserProfile } from './data/userProfile';
 import CoachCaption from './CoachCaption';
 import { PLAYER_LANE, PLAYER_FIT_CSS } from './shared/playerFit';
-import TrainingCTA from './shared/TrainingCTA';
 
 // The switch calls render big and teal, not as a gold combo line.
 const SWITCH_DISPLAYS = new Set(SWITCH_CALLS.map(c => c.display));
@@ -1174,41 +1174,10 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
 
         {/* Controls (design 13a) */}
         <div style={{ width: '100%', marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--ff-ctl-gap, 10px)' }}>
-          <TrainingCTA
-            variant={paused ? 'gold' : 'violet'}
-            label={paused ? 'RESUME' : 'PAUSE'}
-            icon={paused ? '▶' : '❚❚'}
-            height="var(--ff-cta, 56px)"
-            onClick={handlePause}
-            style={{ fontSize: 16, letterSpacing: '0.12em' }}
+          <PlayerTransport
+            paused={paused} onToggle={handlePause} onRewind={handleRewind} onForward={handleNext} onStop={openConfirmEnd}
+            finish={isFinalRound} rewindLabel={roundIdx > 0 ? 'Previous round' : 'Restart round'} forwardLabel="Skip round"
           />
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button onClick={handleRewind} aria-label="Rewind 10s" style={{
-              width: 52, height: 'var(--ff-btn, 46px)', borderRadius: 12, cursor: 'pointer',
-              border: '1px solid rgba(168,85,247,0.3)', background: '#130e20', color: C.violet,
-              display: 'flex', alignItems: 'center', justifyContent: 'center',
-            }}>
-              <RotateCcw size={18} />
-            </button>
-            <button onClick={handleNext} style={{
-              flex: 1, height: 'var(--ff-btn, 46px)', borderRadius: 12, cursor: 'pointer',
-              border: isFinalRound ? '1px solid rgba(34,197,94,0.5)' : '1px solid rgba(255,255,255,0.14)',
-              background: isFinalRound ? 'rgba(34,197,94,0.1)' : '#130e20',
-              color: isFinalRound ? '#22c55e' : '#c9bff0',
-              fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.06em',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-            }}>
-              {isFinalRound ? <>FINISH <CheckCircle size={15} /></> : <>SKIP ROUND <SkipForward size={15} /></>}
-            </button>
-            <button onClick={openConfirmEnd} style={{
-              flex: 1, height: 'var(--ff-btn, 46px)', borderRadius: 12, cursor: 'pointer',
-              border: '1px solid rgba(255,90,90,0.4)', background: 'rgba(255,90,90,0.09)', color: '#ff8a8a',
-              fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.06em',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-            }}>
-              <Square size={13} /> END
-            </button>
-          </div>
         </div>
       </div>
 
