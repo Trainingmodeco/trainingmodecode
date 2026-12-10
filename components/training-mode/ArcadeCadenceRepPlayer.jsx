@@ -2,7 +2,7 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 import { C } from './Styles';
 import StageChrome from './shared/StageChrome';
 import BattleHUD from './shared/BattleHUD';
-import { SkipForward, RotateCcw } from 'lucide-react';
+import { FastForward, Rewind } from 'lucide-react';
 import { speakAsync, cancelSpeech, delay, preloadCoachLines } from './voiceCoach';
 import { playBeep } from './data/audioEngine';
 import { createBeatClock, waitBeat } from './shared/pausableWait';
@@ -440,8 +440,8 @@ export default function ArcadeCadenceRepPlayer({
           style={{ width: '100%', height: 5, borderRadius: 999, outline: 'none', background: `linear-gradient(90deg, #a855f7 0%, ${GOLD} ${((cadenceMs - MIN_CADENCE_MS) / (MAX_CADENCE_MS - MIN_CADENCE_MS)) * 100}%, rgba(255,255,255,0.08) ${((cadenceMs - MIN_CADENCE_MS) / (MAX_CADENCE_MS - MIN_CADENCE_MS)) * 100}%, rgba(255,255,255,0.08) 100%)`, cursor: 'pointer' }} />
       </div>
       <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
-        <button onClick={handleRewind} style={{ flex: 1, padding: '7px 0', borderRadius: 6, border: '1px solid rgba(168,85,247,0.3)', cursor: 'pointer', background: 'rgba(10,0,20,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 8, color: C.neon }}><RotateCcw size={11} color={C.neon}/> -5</button>
-        <button onClick={handleSkip} style={{ flex: 1, padding: '7px 0', borderRadius: 6, border: '1px solid rgba(168,85,247,0.3)', cursor: 'pointer', background: 'rgba(10,0,20,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 8, color: C.neon }}><SkipForward size={11} color={C.neon}/> SKIP</button>
+        <button onClick={handleRewind} style={{ flex: 1, padding: '7px 0', borderRadius: 6, border: '1px solid rgba(168,85,247,0.3)', cursor: 'pointer', background: 'rgba(10,0,20,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 8, color: C.neon }}><Rewind size={11} color={C.neon} fill="currentColor" strokeWidth={0}/> -5</button>
+        <button onClick={handleSkip} style={{ flex: 1, padding: '7px 0', borderRadius: 6, border: '1px solid rgba(168,85,247,0.3)', cursor: 'pointer', background: 'rgba(10,0,20,0.7)', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4, fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 8, color: C.neon }}><FastForward size={11} color={C.neon} fill="currentColor" strokeWidth={0}/> SKIP</button>
         <button onClick={handleReset} style={{ flex: 1, padding: '7px 0', borderRadius: 6, border: '1px solid rgba(245,158,11,0.3)', cursor: 'pointer', background: 'rgba(10,0,20,0.7)', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 8, color: '#f59e0b' }}>RST</button>
       </div>
     </div>

@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import PhoneFrame from './PhoneFrame';
 import TrainingHeader from './TrainingHeader';
 import Embers from './Embers';
-import { Play, Pause, SkipForward, Check, Square, ChevronsRight, RotateCcw, X } from 'lucide-react';
+import { Play, Check, Square, ChevronsRight, X } from 'lucide-react';
+import PlayerTransport from './shared/PlayerTransport';
 import { C, fixedColumnBar, NAV_H } from './Styles';
 import { FLOAT_BACKDROP, floatPanel } from './shared/BottomSheet';
 import { trackSessionStart } from './data/analytics';
@@ -1085,7 +1086,11 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
   // primary action is always in the same place.
   const ctlBtn = { height: 48, borderRadius: 11, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' };
   const controls = (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 360 }}>
+    <div className="fbg-ctl" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 360 }}>
+      {/* A 360 x 640 phone (under 660px tall) gives back 20px so the controls and the list above
+          them fit with no scroll even when the exercise name wraps to two lines: SET DONE 40px, SKIP 30px, a 4px gap,
+          the big count 46px. Taller phones keep the sizes. */}
+      <style>{'@media (max-height: 660px) { .fbg-ctl { gap: 4px !important; } .fbg-ctl .fbg-done { height: 40px !important; } .fbg-ctl .fbg-skip { height: 30px !important; } .fbg-big { font-size: 46px !important; } .fbg-clock { font-size: 44px !important; } }'}</style>
       {phase === 'getready' ? (
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={() => setChangeWtOpen(o => !o)} style={{ ...ctlBtn, flex: '0 0 112px', background: changeWtOpen ? 'rgba(168,85,247,0.16)' : 'rgba(16,4,30,0.85)', border: `1.5px solid ${changeWtOpen ? '#a855f7' : 'rgba(168,85,247,0.4)'}`, color: '#c9a6ff', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 11, letterSpacing: '0.08em' }}>CHANGE WT</button>
@@ -1094,27 +1099,27 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
           </button>
         </div>
       ) : (
-        <div style={{ display: 'flex', gap: 8 }}>
-          {/* 3b — REWIND: previous set, or previous exercise from set 1 */}
-          <button onClick={handleRewind} disabled={set === 1 && exerciseIdx === 0} aria-label="Previous" style={{ ...ctlBtn, width: 52, cursor: (set === 1 && exerciseIdx === 0) ? 'not-allowed' : 'pointer', background: 'rgba(16,4,30,0.85)', border: '1.5px solid rgba(168,85,247,0.4)', opacity: (set === 1 && exerciseIdx === 0) ? 0.4 : 1 }}>
-            <RotateCcw size={17} color={VIOLET}/>
-          </button>
-          <button onClick={handlePauseToggle} aria-label={paused ? 'Resume' : 'Pause'} style={{ ...ctlBtn, width: 52, background: paused ? 'rgba(253,224,71,0.14)' : 'rgba(16,4,30,0.85)', border: `1.5px solid ${paused ? GOLD : 'rgba(168,85,247,0.4)'}` }}>
-            {paused ? <Play size={18} color={GOLD}/> : <Pause size={18} color="#e6d4ff"/>}
-          </button>
-          {(plan.kind !== 'reps' && phase === 'active') ? (
-            <button onClick={handleDoneEarly} style={{ ...ctlBtn, flex: 1, border: 'none', background: `linear-gradient(135deg, ${GOLD}, #f59e0b)`, color: '#0a0014', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 12, letterSpacing: '0.1em', gap: 7, boxShadow: '0 0 16px rgba(253,224,71,0.35)' }}>
+        <>
+          {(plan.kind !== 'reps' && phase === 'active') && (
+            <button className="fbg-done" onClick={handleDoneEarly} style={{ ...ctlBtn, width: '100%', border: 'none', background: `linear-gradient(135deg, ${GOLD}, #f59e0b)`, color: '#0a0014', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 12, letterSpacing: '0.1em', gap: 7, boxShadow: '0 0 16px rgba(253,224,71,0.35)' }}>
               <Check size={16} strokeWidth={3}/> SET DONE
             </button>
-          ) : (
-            <button onClick={handleSkipSet} style={{ ...ctlBtn, flex: 1, background: 'rgba(16,4,30,0.85)', border: '1px solid rgba(168,85,247,0.35)', color: '#d9d1ef', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 11, letterSpacing: '0.1em', gap: 7 }}>
-              <SkipForward size={15} color={VIOLET}/> {phase === 'rest' ? 'SKIP REST' : 'SKIP SET'}
-            </button>
           )}
-        </div>
+          {/* The one control row of every player (owner, 2026-12-10): rewind goes back a
+              set (or to the previous exercise from set 1), fast forward skips the set
+              or the rest, the red square stops (after a confirm). */}
+          <PlayerTransport
+            paused={paused} onToggle={handlePauseToggle} onRewind={handleRewind}
+            onForward={handleSkipSet} onStop={() => { if (!tooSoon()) setConfirmEnd(true); }}
+            rewindDisabled={set === 1 && exerciseIdx === 0}
+            rewindLabel={set > 1 ? 'Previous set' : 'Previous exercise'}
+            forwardLabel={phase === 'rest' ? 'Skip rest' : 'Skip set'}
+          />
+        </>
       )}
       {/* Item 3 SKIP EXERCISE (never completes it; UNDO for a few seconds) ·
           Item 2 STOP (confirm → end) */}
+      {phase === 'getready' ? (
       <div style={{ display: 'flex', gap: 8 }}>
         <button onClick={handleSkipExercise} style={{ ...ctlBtn, flex: 1, height: 40, background: 'rgba(16,4,30,0.7)', border: '1px solid rgba(168,85,247,0.3)', color: '#c9a6ff', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10, letterSpacing: '0.08em', gap: 6 }}>
           <ChevronsRight size={15} color={VIOLET}/> SKIP EXERCISE
@@ -1123,6 +1128,11 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
           <Square size={12}/> STOP
         </button>
       </div>
+      ) : (
+        <button className="fbg-skip" onClick={handleSkipExercise} style={{ ...ctlBtn, width: '100%', height: 34, background: 'rgba(16,4,30,0.7)', border: '1px solid rgba(168,85,247,0.3)', color: '#c9a6ff', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10, letterSpacing: '0.08em', gap: 6 }}>
+          <ChevronsRight size={15} color={VIOLET}/> SKIP EXERCISE
+        </button>
+      )}
     </div>
   );
 
@@ -1560,11 +1570,11 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
               </div>
             ) : plan.kind === 'reps' ? (
               <div style={{ lineHeight: 1 }}>
-                <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 62, color: GOLD, textShadow: '0 0 20px rgba(253,224,71,0.5)' }}>{display}</span>
+                <span className="fbg-big" style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 62, color: GOLD, textShadow: '0 0 20px rgba(253,224,71,0.5)' }}>{display}</span>
                 <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 24, color: 'rgba(230,215,255,0.45)' }}>/{plan.reps}</span>
               </div>
             ) : (
-              <div style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 54, color: phase === 'active' ? GOLD : '#fff', lineHeight: 1, textShadow: '0 0 20px rgba(253,224,71,0.45)' }}>
+              <div className="fbg-big fbg-clock" style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 54, color: phase === 'active' ? GOLD : '#fff', lineHeight: 1, textShadow: '0 0 20px rgba(253,224,71,0.45)' }}>
                 {fmtClock(display)}
               </div>
             )}
