@@ -1,4 +1,5 @@
-import { useRef, useState, useEffect, useMemo, lazy } from 'react';
+import { useRef, useState, useEffect, useMemo, lazy, createContext, useContext } from 'react';
+import ScreenBoundary from './shared/ScreenBoundary';
 import { reportError } from './data/analytics';
 import SplashScreen from './SplashScreen';
 import XpVerdictPlate, { useVerdictFlash } from './shared/XpVerdictPlate';
@@ -186,7 +187,12 @@ function CampSessionRunner({ discipline, cfg, label, sub, detail, onEnd, fit, is
   );
 }
 
+// The screen's name, for the per-screen error boundary (ScreenBoundary): a crash on one
+// screen is shown inside the tab bar, and clears when the athlete goes to another.
+const ScreenNameContext = createContext('');
+
 function WithNav({ activeTab, onNavigate, pausedSession, onResume, onDiscardPaused, children, lock = false }) {
+  const screenName = useContext(ScreenNameContext);
   const containerRef = useRef(null);
   const shelfRef = useRef(null);
   const cue = useScrollIndicator(containerRef, shelfRef, children);
@@ -294,7 +300,7 @@ function WithNav({ activeTab, onNavigate, pausedSession, onResume, onDiscardPaus
             : '0px',
         }}
       >
-        {children}
+        <ScreenBoundary name={screenName} onHome={() => onNavigate('home')}>{children}</ScreenBoundary>
       </div>
       <FloatingResumeButton pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} onDiscard={onDiscardPaused} />
       <div style={{
@@ -349,7 +355,7 @@ function StagePlate({ plate }) {
   return <XpVerdictPlate flash={flash} />;
 }
 
-export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg, session, ghostLaunch, ccPreset, comboCfg, fitCfg, qmCfg, qmResult, qmEntry, ccMission, ccResult, cardioContext, cardioResult, cardioEntry, arcadeSeries, arcadeStage, arcadeMode, arcadeOrder, arcadeSettings, campCtx, campResult, profile, updateProfile, levelUp, pausedSession, onResume, onDiscardPaused, pausedAlt, onResumeAlt, onDiscardAlt, rustyTurn, onRustyDone, appPopupOpen, reportSessionState, resumeData, actions }) {
+function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session, ghostLaunch, ccPreset, comboCfg, fitCfg, qmCfg, qmResult, qmEntry, ccMission, ccResult, cardioContext, cardioResult, cardioEntry, arcadeSeries, arcadeStage, arcadeMode, arcadeOrder, arcadeSettings, campCtx, campResult, profile, updateProfile, levelUp, pausedSession, onResume, onDiscardPaused, pausedAlt, onResumeAlt, onDiscardAlt, rustyTurn, onRustyDone, appPopupOpen, reportSessionState, resumeData, actions }) {
   const { goHome, goProgress, goFightHub, goFitHub, goFitSetup, goPrograms, goCardioMode, goQuickMissionSetup, goQuickMissionActive, goQuickMissionAtPace, goQuickMissionComplete, goCombatCondSetup, goCombatCondActive, goCombatCondComplete, goProfile, goBetaFeedback, goPaywall, goGameLink, goSubscription, goSetup, goComboSetup, goJustTrain, goTimer, goSummary, goComboActive, goComboEnd, goFitWorkout, goFitComplete, goPractice, goStartHere, goStartDailyMission, goAfterSplash, completeOnboarding, startFeatureTour, skipOnboardingToHome, goTrainingArcade, goArcadeSeries, goArcadeDetail, goArcadeSession, goArcadeComplete, finishCardioFinisher, skipCardioFinisher, finishLevelUp, goNotifications, goTrainingCamp, goCampSession, goCampComplete, goCampMap, goCampFullComplete , goConcept, startConceptFit, startConceptFight, goTapes } = actions;
 
   const isResuming = pausedSession?.screen === screen;
@@ -956,4 +962,17 @@ export default function ScreenRouter({ conceptView, tapesFrom, screen, disc, cfg
 function BlankScreenHome({ screen, onHome }) {
   useEffect(() => { reportError(new Error(`blank screen: ${screen}`), 'router'); onHome(); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   return null;
+}
+
+// The router, inside a per-screen error boundary (the one in WithNav keeps the tab bar; this one
+// covers the screens that draw without it, and anything around it).
+export default function ScreenRouter(props) {
+  const name = props.screen || '';
+  return (
+    <ScreenNameContext.Provider value={name}>
+      <ScreenBoundary name={name} onHome={props.actions?.goHome}>
+        <ScreenRouterInner {...props} />
+      </ScreenBoundary>
+    </ScreenNameContext.Provider>
+  );
 }

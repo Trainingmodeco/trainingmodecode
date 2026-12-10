@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
+import useBackGuard from './hooks/useBackGuard';
 import SafeImage from './SafeImage';
 import PhoneFrame from './PhoneFrame';
 import { ChevronLeft } from 'lucide-react';
@@ -238,6 +239,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
   const confirmPausedRef = useRef(false);
   const openConfirmEnd = () => { if (!paused) { confirmPausedRef.current = true; setPaused(true); } setConfirmEnd(true); };
   const closeConfirmEnd = () => { setConfirmEnd(false); if (confirmPausedRef.current) { confirmPausedRef.current = false; setPaused(false); } };
+  useBackGuard(() => (confirmEnd ? closeConfirmEnd() : openConfirmEnd()));
   const [showRushOverlay, setShowRushOverlay] = useState(false);
   const [captionText, setCaptionText] = useState('');
   const rushSpoken = useRef(false);
