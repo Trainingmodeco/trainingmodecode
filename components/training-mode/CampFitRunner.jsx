@@ -1,7 +1,7 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import useBackGuard from './hooks/useBackGuard';
 import PhoneFrame from './PhoneFrame';
-import { Square, SkipForward } from 'lucide-react';
+import PlayerTransport from './shared/PlayerTransport';
 import useWakeLock from './hooks/useWakeLock';
 import useLater from './hooks/useLater';
 import useIntegritySession from './hooks/useIntegritySession';
@@ -238,6 +238,16 @@ export default function CampFitRunner({ cfg, onEnd, initialPaused, onStateChange
   // Auto-pause when the app is backgrounded (honest pause, not a cheat flag).
   useAutoPauseOnHidden(!paused && !done && countdown === null, handlePause, integrity);
 
+  // Rewind: back to the previous exercise, or the start of this one on the first.
+  const handleRewind = () => {
+    cancelSpeech();
+    beepRef.current = null;
+    const idx = Math.max(0, roundIdx - 1);
+    setPhase('work');
+    setRoundIdx(idx);
+    setRemaining(roundSecFor(idx));
+  };
+
   const handleSkip = () => {
     cancelSpeech();
     beepRef.current = null;
@@ -326,13 +336,11 @@ export default function CampFitRunner({ cfg, onEnd, initialPaused, onStateChange
 
         {/* Controls */}
         <div style={{ marginTop: 'auto', width: '100%', maxWidth: 360, paddingBottom: 'calc(max(140px, 20dvh) + env(safe-area-inset-bottom, 0px))' }}>
-          <button onClick={handlePause} style={{ width: '100%', height: 46, borderRadius: 12, border: paused ? 'none' : `1px solid ${TEAL}55`, background: paused ? `linear-gradient(135deg,${TEAL},${GREEN})` : 'rgba(45,212,191,0.14)', color: paused ? '#04140f' : TEAL, font: "900 14px 'Orbitron',sans-serif", letterSpacing: '0.08em', cursor: 'pointer' }}>
-            {paused ? '▶ RESUME' : '❚❚ PAUSE'}
-          </button>
-          <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
-            <button onClick={handleSkip} style={{ flex: 1, height: 38, borderRadius: 10, border: '1px solid rgba(168,85,247,0.35)', background: 'rgba(168,85,247,0.08)', color: '#c9a6ff', font: "700 10px 'Orbitron',sans-serif", letterSpacing: '0.06em', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}><SkipForward size={13} /> SKIP</button>
-            <button onClick={() => setConfirmEnd(true)} style={{ flex: 1, height: 38, borderRadius: 10, border: '1px solid rgba(239,68,68,0.4)', background: 'rgba(239,68,68,0.08)', color: '#ff8a8a', font: "700 10px 'Orbitron',sans-serif", letterSpacing: '0.06em', cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6 }}><Square size={12} /> END</button>
-          </div>
+          <PlayerTransport
+            paused={paused} onToggle={handlePause} onRewind={handleRewind} onForward={handleSkip} onStop={() => setConfirmEnd(true)}
+            rewindLabel={roundIdx > 0 ? 'Previous exercise' : 'Restart exercise'} forwardLabel="Skip exercise"
+            finish={roundIdx + 1 >= total}
+          />
         </div>
       </div>
 

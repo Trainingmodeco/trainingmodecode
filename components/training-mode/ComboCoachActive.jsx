@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import useBackGuard from './hooks/useBackGuard';
 import SafeImage from './SafeImage';
 import PhoneFrame from './PhoneFrame';
-import { ChevronLeft, RotateCcw, Square, SkipForward, CircleCheck as CheckCircle } from 'lucide-react';
+import { ChevronLeft } from 'lucide-react';
 import { generateComboCoachSession, generateComboCoachRoundPlans } from './data/sessionGenerator';
 import { moveLabCallStrings } from './data/customCombos';
 import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, setVoiceGender, delay, preloadCoachLines, TIMED_WAIT_MS, lineMs } from './voiceCoach';
@@ -10,6 +10,7 @@ import useWakeLock from './hooks/useWakeLock';
 import useLater from './hooks/useLater';
 import { readCarry, carrySeconds } from './data/fightResume';
 import useIntegritySession from './hooks/useIntegritySession';
+import PlayerTransport from './shared/PlayerTransport';
 import useAutoPauseOnHidden from './hooks/useAutoPauseOnHidden';
 import { playExtraLife, playBell, playBeep, playRiser, unlockAudio } from './data/audioEngine';
 import { newRushTally, judgeRush, tallyRush, rushSummary } from './data/rushVerdict';
@@ -32,7 +33,6 @@ import { isRushAt } from './shared/rushSchedule';
 import { scheduleEncouragements, pickEncouragement, encouragementLines } from './data/coachEncouragement';
 import CoachCaption from './CoachCaption';
 import { PLAYER_LANE, PLAYER_FIT_CSS } from './shared/playerFit';
-import TrainingCTA from './shared/TrainingCTA';
 import { disciplineSlug, countStrikes } from './data/arsenal';
 import { formatCall, callStyleOf } from './data/strikeNumbering';
 import { loadProfile } from './data/userProfile';
@@ -1162,42 +1162,10 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
 
         {/* Controls (design 13b) */}
         <div style={{ width: '100%', marginTop: 'auto', display: 'flex', flexDirection: 'column', gap: 'var(--cca-ctl-gap, 10px)' }}>
-          <TrainingCTA
-            variant={paused ? 'gold' : 'violet'}
-            label={paused ? 'RESUME' : 'PAUSE'}
-            icon={paused ? '▶' : '❚❚'}
-            height="var(--cca-cta, 56px)"
-            onClick={handlePause}
-            style={{ fontSize: 16, letterSpacing: '0.12em' }}
+          <PlayerTransport
+            paused={paused} onToggle={handlePause} onRewind={handleRewind} onForward={handleNext} onStop={openConfirmEnd}
+            finish={isFinalRound} rewindLabel={roundIdx > 0 ? 'Previous round' : 'Restart round'} forwardLabel="Skip round"
           />
-          <div style={{ display: 'flex', gap: 10 }}>
-            <button onClick={handleRewind} style={{
-              flex: 1, height: 'var(--cca-btn, 46px)', borderRadius: 12, cursor: 'pointer',
-              border: '1px solid rgba(255,255,255,0.14)', background: '#130e20', color: '#c9bff0',
-              fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.06em',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-            }}>
-              <RotateCcw size={15} /> REPLAY
-            </button>
-            <button onClick={handleNext} style={{
-              flex: 1, height: 'var(--cca-btn, 46px)', borderRadius: 12, cursor: 'pointer',
-              border: isFinalRound ? '1px solid rgba(34,197,94,0.5)' : '1px solid rgba(255,255,255,0.14)',
-              background: isFinalRound ? 'rgba(34,197,94,0.1)' : '#130e20',
-              color: isFinalRound ? '#22c55e' : '#c9bff0',
-              fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.06em',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-            }}>
-              {isFinalRound ? <>FINISH <CheckCircle size={15} /></> : <>SKIP <SkipForward size={15} /></>}
-            </button>
-            <button onClick={openConfirmEnd} style={{
-              flex: 1, height: 'var(--cca-btn, 46px)', borderRadius: 12, cursor: 'pointer',
-              border: '1px solid rgba(255,90,90,0.4)', background: 'rgba(255,90,90,0.09)', color: '#ff8a8a',
-              fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 11, letterSpacing: '0.06em',
-              display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6,
-            }}>
-              <Square size={13} /> END
-            </button>
-          </div>
         </div>
       </div>
 
