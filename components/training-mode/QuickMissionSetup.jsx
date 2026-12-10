@@ -203,6 +203,38 @@ input[type=range].qm-range:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3
   .qm-start button, .qm-surprise { margin-bottom: 2px !important; }
   .qm-lib { margin-bottom: 1px !important; }
 }
+/* 394 x 716 (owner, 2026-12-09: one screen): with the header and tabs a little
+   lower (FitSetupKit), the stack and the library row give up a few px more. */
+@media (max-height: 730px) {
+  .qm-stack { gap: 5px !important; }
+  .qm-lib { min-height: 44px !important; }
+}
+/* 360 x 640 (under 660px, so a 375 x 667 phone keeps its 44px START): 36px strips and toggle, a 40px START and the closed card's
+   first move (SEE ALL still counts every move). Every button stays 30px or
+   more. */
+@media (max-height: 660px) {
+  .qm-stack { gap: 4px !important; padding-top: 6px !important; }
+  .qm-stack > div.qm-mt { gap: 4px !important; }
+  .qm-card-in { padding: 6px 12px 8px !important; }
+  .qm-moves-closed > li:nth-child(n+2) { display: none !important; }
+  .qm-stack [role="radio"] { height: 36px !important; }
+  .qm-card-in > .qm-toggle { height: 36px !important; }
+  .qm-start button, .qm-surprise { height: 40px !important; }
+  .qm-time-band { padding-top: 12px !important; }
+  input[type=range].qm-range { height: 36px; }
+  .qm-lib { min-height: 40px !important; padding: 2px 12px !important; }
+}
+/* A paused session's resume pill sits 14px higher than the BETA pill: the
+   stack and the library row give those px back. */
+@media (max-height: 730px) {
+  [data-paused] .qm-stack { gap: 3px !important; }
+  [data-paused] .qm-card-in { padding-top: 6px !important; padding-bottom: 7px !important; }
+  [data-paused] .qm-lib { min-height: 40px !important; }
+}
+@media (max-height: 660px) {
+  [data-paused] .qm-stack { gap: 2px !important; }
+  [data-paused] .qm-lib { min-height: 36px !important; }
+}
 `;
 
 // LOADOUT · value rows: the classic card's one LOADOUT line.

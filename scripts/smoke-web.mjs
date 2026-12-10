@@ -3038,7 +3038,9 @@ await check('owner fixes: the BETA pill and the chevron cover nothing; the end-s
     await resizeTo(430, 932);
     await startCircuit(); await endCircuit(); await S(1500);
     const g = await rowClear('cc summary 430x932');
-    if (!g.hasShelf || !g.pillOnShelf) throw new Error('the CC summary has no shelf under the BETA pill');
+    // The summary fits one screen now (owner, 2026-12-09): with no scroll there is no shelf and rowClear already holds that
+    // nothing is under the pill; a summary that does scroll must still seat the pill on its shelf.
+    if (g.hasShelf && !g.pillOnShelf) throw new Error('the CC summary has a shelf but the BETA pill is not on it');
     const al = await page.evaluate(() => { const a = document.querySelector('[data-ui="integrity-banner"]')?.getBoundingClientRect(); const b = document.querySelector('[data-ui="mc-stats"]')?.getBoundingClientRect(); return a && b ? [a.left - b.left, a.right - b.right] : null; });
     if (!al || Math.abs(al[0]) > 1 || Math.abs(al[1]) > 1) throw new Error(`the banner is not the stats row's width (${JSON.stringify(al)})`);
     // Build Workout ended early on a short phone: its SESSION SUMMARY chips show (they were dropped under 812 px).

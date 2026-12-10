@@ -107,6 +107,27 @@ const builderCSS = `
   .wb-long { display: none; }
   .wb-short { display: inline; }
 }
+/* 394 x 716: the rows give up 4px each. */
+@media (max-height: 730px) {
+  .wb-stack .fk-row { min-height: 40px !important; }
+}
+/* 360 x 640 (owner, 2026-12-09: one screen): 36px rows, 30px segments, a
+   tighter card and stack; every button stays 30px or more and keeps its words. */
+@media (max-height: 700px) {
+  .wb-stack { gap: 4px !important; padding-top: 2px !important; padding-bottom: 2px !important; }
+  .wb-stack [data-guide="wb-duration"], .wb-stack [data-guide="wb-difficulty"] { gap: 2px !important; }
+  .wb-stack .fk-row { min-height: 36px !important; }
+  .wb-stack .fk-seg { height: 30px !important; }
+  .wb-stack .fk-gold { height: 40px !important; }
+  .wb-stack .wb-actions button { height: 36px !important; }
+  .wb-hero-in { padding: 6px 12px 8px !important; gap: 4px !important; }
+}
+/* A paused session's resume pill sits 14px higher than the BETA pill. */
+@media (max-height: 730px) { [data-paused] .wb-stack .fk-row { min-height: 38px !important; } }
+@media (max-height: 700px) {
+  [data-paused] .wb-stack { gap: 2px !important; }
+  [data-paused] .wb-stack .fk-row { min-height: 34px !important; }
+}
 .wb-again { transition: border-color .2s, box-shadow .2s; }
 .wb-again:hover, .wb-again:focus-visible { border-color: ${GOLD} !important; box-shadow: 0 0 0 1px rgba(242,190,69,.3), 0 0 22px rgba(157,108,255,.45); }
 `;
@@ -206,7 +227,7 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
           }}>
             <SafeImage src="/static/fitmode/banner-gym-builder.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 60%' }}/>
             <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(7,6,12,0.95) 0%, rgba(7,6,12,0.78) 55%, rgba(7,6,12,0.35) 100%)' }}/>
-            <div style={{ position: 'relative', padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
+            <div className="wb-hero-in" style={{ position: 'relative', padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', textTransform: 'uppercase', color: VIOLET_TEXT }}>Your build</span>
               <h1 style={{ margin: 0, font: `700 21px ${HEAD}`, lineHeight: 1.1, textTransform: 'uppercase', color: chips.length ? '#fff' : '#f87171', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{chips.length ? targetValue : 'Pick muscles below'}</h1>
               <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>

@@ -19,6 +19,7 @@ const GOLD = '#fde047';
 // board (the world score board, switch `scores`): App's finish for this
 // session ({ board, value, level, handle } or { reason }), or none.
 export default function SessionSummary({ discipline, rounds, cfg, completedRounds, integrityResult, fightStats, onAgain, onBack, onHome, extraActions = [], retry = null, board = null, challenge = null }) {
+  const [shortPhone] = useState(() => typeof window !== 'undefined' && !!window.matchMedia?.('(max-height: 660px)').matches);
   const completed = typeof completedRounds === 'number' ? completedRounds : rounds.length;
   const totalPlanned = cfg.rounds || rounds.length;
   // Item 9 — the engine decides how this ended, not a round count. A session
@@ -86,7 +87,10 @@ export default function SessionSummary({ discipline, rounds, cfg, completedRound
 
   // LT-5 — one tight line per round, capped, so a 12-round session can't push
   // the outcome screen past a single viewport.
+  // A phone under 660px tall (360 x 640) lists two, so the whole screen fits
+  // (owner, 2026-12-09); the line under them counts the rest.
   const RECAP_MAX = 3;
+  const recapMax = shortPhone ? 2 : RECAP_MAX;
   // Live verdicts — what the rushes and clean rounds did to the number.
   // A refused session pays no bonus, so none of the +XP lines are shown for it.
   const verdictLines = !refused && (bonusXp !== 0 || rush?.attempts > 0 || cleanRounds > 0) ? (
@@ -114,12 +118,12 @@ export default function SessionSummary({ discipline, rounds, cfg, completedRound
     </div>
   ) : null;
   const recap = displayRounds.length > 0 || verdictLines || rushLog ? (
-    <div style={{ background: 'rgba(8,2,18,0.88)', border: '1px solid rgba(168,85,247,0.25)', borderRadius: 11, padding: '9px 12px' }}>
+    <div className="mc-card" style={{ background: 'rgba(8,2,18,0.88)', border: '1px solid rgba(168,85,247,0.25)', borderRadius: 11, padding: '9px 12px' }}>
       {verdictLines}
       {rushLog}
-      <div style={{ font: "700 8px 'Orbitron',sans-serif", color: '#c4a4d8', letterSpacing: '0.16em', marginBottom: 6 }}>ROUND RECAP</div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {displayRounds.slice(0, RECAP_MAX).map((r, i) => (
+      <div className="mc-row" style={{ font: "700 8px 'Orbitron',sans-serif", color: '#c4a4d8', letterSpacing: '0.16em', marginBottom: 6 }}>ROUND RECAP</div>
+      <div className="mc-recap-rows" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+        {displayRounds.slice(0, recapMax).map((r, i) => (
           <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
             <div style={{ flexShrink: 0, width: 18, height: 18, borderRadius: 4, background: 'rgba(10,0,20,0.8)', border: '1px solid rgba(253,224,71,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
               <span style={{ font: "900 9px 'Orbitron',sans-serif", color: GOLD }}>{i + 1}</span>
@@ -128,9 +132,9 @@ export default function SessionSummary({ discipline, rounds, cfg, completedRound
             <span style={{ font: "6px 'Press Start 2P',monospace", color: '#22c55e', letterSpacing: '0.05em', flexShrink: 0 }}>DONE</span>
           </div>
         ))}
-        {displayRounds.length > RECAP_MAX && (
+        {displayRounds.length > recapMax && (
           <div style={{ font: "600 9.5px 'Rajdhani',sans-serif", color: '#9a90b8', paddingLeft: 26 }}>
-            +{displayRounds.length - RECAP_MAX} more round{displayRounds.length - RECAP_MAX === 1 ? '' : 's'} completed
+            +{displayRounds.length - recapMax} more round{displayRounds.length - recapMax === 1 ? '' : 's'} completed
           </div>
         )}
       </div>

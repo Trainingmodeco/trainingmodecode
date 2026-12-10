@@ -1023,6 +1023,10 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
     return (
       <>
         {topMark}
+        {/* The player is one full screen, but it sits in the list's scrolling page,
+            which pads its foot for the tab bar: give that padding back, or the
+            player can be dragged up into 122px of nothing. */}
+        <div style={{ marginBottom: 'calc(-1 * var(--tm-scroll-pad, 0px))' }}>
         <FitBuilderGuidedPlayer
           key={`guided-${activeUid ?? activeIdx}`}
           exercises={exercises}
@@ -1084,6 +1088,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
           // a set starts. Same sheet as the list rows.
           onEditExercise={(idx, vals) => setExercises(prev => prev.map((ex, i) => (i === idx ? { ...ex, ...vals } : ex)))}
         />
+        </div>
         {skipSnack}
       </>
     );

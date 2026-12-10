@@ -22,6 +22,7 @@ import { SCREEN_GUIDES } from './shared/screenGuides';
 import { LoopHowToHost } from './shared/loopHowToHost';
 import CcDrillTile, { ccDose } from './shared/CcDrillTile';
 import { ccRepMs, ccCountsReps } from './data/combatConditioningGenerator';
+import { PLAYER_LANE, PLAYER_FIT_CSS } from './shared/playerFit';
 
 const GOLD = C.yellow;
 const COMBAT_RED = '#ef4444';
@@ -32,7 +33,14 @@ const COMBAT_RED = '#ef4444';
 // left-aligned. The description and the warning stay below at the card's full width (`last`: nothing follows, as on
 // the UP NEXT card, whose reps or seconds sit by the name). A long name wraps inside its column and never runs under
 // the tile.
-const TILE_BOX = 'min(34vw, 132px)';
+const TILE_BOX = 'var(--cca-tile, min(34vw, 132px))';
+// One screen (owner, 2026-12-09). The ring takes up what the column leaves
+// (shared/playerFit); a phone under 760px tall tightens the column's gaps and
+// the drill card's padding, and under 700px the drill's loop drops to 96px.
+const CCA_FIT_CSS = `${PLAYER_FIT_CSS}
+@media (max-height: 760px) { .cca-col { --cca-gap: 6px; --cca-card-pad: 10px 14px; --cca-ring-gap: 8px; } }
+@media (max-height: 700px) { .cca-col { --cca-gap: 4px; --cca-tile: 96px; --cca-ctl: 48px; --cca-ctl-main: 56px; } }
+`;
 function DrillHead({ drill, children, last = false }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', marginBottom: last ? 0 : 6 }}>
@@ -659,11 +667,13 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
   return (
     <LoopHowToHost.Provider value={howToHost}>
     <PhoneFrame useBrandBg>
-      <div style={{
+      <style dangerouslySetInnerHTML={{ __html: CCA_FIT_CSS }}/>
+      {/* The column is the screen's height and stops above the BETA row over the
+          tab bar: the locked router adds no padding of its own. */}
+      <div className="cca-col" style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column',
-        alignItems: 'center', minHeight: '100dvh',
-        // ~22% of the viewport kept clear under the controls (matches Quick Mission).
-        padding: '16px 16px calc(max(150px, 22dvh) + env(safe-area-inset-bottom, 0px))',
+        alignItems: 'center', height: '100dvh',
+        padding: `16px 16px ${PLAYER_LANE}`,
         overflowX: 'hidden',
       }}>
 
@@ -673,7 +683,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
         <FloatOnLeave {...mini}/>
 
         {/* Top bar */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: 12 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: 'var(--cca-gap, 12px)' }}>
           <button data-guide="cca-back" onClick={() => setConfirmEnd(true)} style={{ background: 'none', border: 'none', color: C.text, padding: 4 }}>
             <ChevronLeft size={24}/>
           </button>
@@ -693,8 +703,8 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
 
         {/* Status strip */}
         <div data-guide="cca-status" style={{
-          display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'center', marginBottom: 16,
-          padding: '7px 14px', borderRadius: 8, flexWrap: 'wrap',
+          display: 'flex', gap: 10, justifyContent: 'center', alignItems: 'center', marginBottom: 'var(--cca-ring-gap, 16px)',
+          padding: 'var(--cca-gap, 7px) 14px', borderRadius: 8, flexWrap: 'wrap',
           background: 'rgba(15,0,0,0.7)', border: '1px solid rgba(239,68,68,0.15)',
         }}>
           <span style={{
@@ -720,7 +730,8 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
         </div>
 
         {/* Main display area — 17c conditioning ring (dimmed) + live progress + content */}
-        <div data-guide="cca-ring" style={{ position: 'relative', width: ringBox, height: ringBox, marginBottom: 18, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div className="pf-ring-box" style={{ height: ringBox, marginBottom: 'var(--cca-ring-gap, 18px)', '--pf-min': '120px' }}>
+        <div data-guide="cca-ring" className="pf-ring" style={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
           {/* Design 17c decorative conditioning ring, dimmed down */}
           <SafeImage
             src="/static/ring-conditioning.png"
@@ -757,29 +768,30 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
               <div style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 22, color: GOLD, letterSpacing: '0.12em', textShadow: '0 0 20px rgba(253,224,71,0.4)' }}>COMPLETE</div>
             ) : (phase === 'working' && isTimed) || phase === 'resting' ? (
               <>
-                <div style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 40, color: '#fff', textShadow: `0 0 20px ${ringColor}` }}>{formatTime(remaining)}</div>
+                <div style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 'clamp(26px, 17.9cqmin, 40px)', color: '#fff', textShadow: `0 0 20px ${ringColor}` }}>{formatTime(remaining)}</div>
                 <div style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 12, fontWeight: 700, color: ringColor, letterSpacing: '0.2em', marginTop: 8 }}>{phase === 'resting' ? 'REST' : 'WORK'}</div>
               </>
             ) : phase === 'working' && isReps && cadenceEnabled(currentDrill) ? (
               <>
-                <div style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 46, color: COMBAT_RED, textShadow: '0 0 20px rgba(239,68,68,0.5)' }}>{repCount}</div>
+                <div style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 'clamp(30px, 20.5cqmin, 46px)', color: COMBAT_RED, textShadow: '0 0 20px rgba(239,68,68,0.5)' }}>{repCount}</div>
                 <div style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 12, fontWeight: 700, color: C.muted, letterSpacing: '0.15em', marginTop: 8 }}>REP {repCount} / {currentDrill.reps || '?'}</div>
               </>
             ) : (
               <>
-                <div style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 40, color: COMBAT_RED }}>{currentDrill.reps || '--'}</div>
+                <div style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 'clamp(26px, 17.9cqmin, 40px)', color: COMBAT_RED }}>{currentDrill.reps || '--'}</div>
                 <div style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 13, fontWeight: 700, color: C.muted, letterSpacing: '0.15em', marginTop: 8 }}>REPS</div>
               </>
             )}
           </div>
         </div>
+        </div>
 
         {/* Current drill / Up Next card */}
         {phase !== 'ready' && phase !== 'complete' && (
           <div data-guide="cca-drillcard" style={{
-            width: '100%', maxWidth: 360, padding: '16px 18px', borderRadius: 12,
+            width: '100%', maxWidth: 360, padding: 'var(--cca-card-pad, 16px 18px)', borderRadius: 12,
             background: 'rgba(15,0,0,0.8)', border: `1px solid ${ringColor}33`,
-            textAlign: 'center', marginBottom: 10,
+            textAlign: 'center', marginBottom: 'var(--cca-gap, 10px)', flexShrink: 0,
           }}>
             {phase === 'resting' && upNextDrill ? (
               <>
@@ -852,7 +864,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
             {/* DONE: an optional "I finished early". The coach counts every rep drill and ends it by itself. */}
             {phase === 'working' && isReps && (
               <button data-guide="cca-done" onClick={handleManualDone} aria-label="Finished early" style={{
-                width: 56, height: 56, borderRadius: 14,
+                width: 'var(--cca-ctl, 56px)', height: 'var(--cca-ctl, 56px)', borderRadius: 14,
                 display: 'flex', alignItems: 'center', justifyContent: 'center',
                 background: 'rgba(34,197,94,0.12)', border: '1px solid rgba(34,197,94,0.4)',
                 color: '#22c55e', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 10,
@@ -864,7 +876,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
 
             {/* REWIND — previous drill (symmetric to SKIP), same as the other players */}
             <button data-guide="cca-rewind" onClick={handleRewind} aria-label="Previous drill" style={{
-              width: 56, height: 56, borderRadius: 14,
+              width: 'var(--cca-ctl, 56px)', height: 'var(--cca-ctl, 56px)', borderRadius: 14,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               background: 'rgba(20,5,40,0.8)', border: '1px solid rgba(168,85,247,0.3)',
               color: C.neon, cursor: 'pointer',
@@ -873,7 +885,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
             </button>
 
             <button data-guide="cca-pause" onClick={handlePauseToggle} style={{
-              width: 70, height: 70, borderRadius: 18,
+              width: 'var(--cca-ctl-main, 70px)', height: 'var(--cca-ctl-main, 70px)', borderRadius: 18,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               background: paused ? 'linear-gradient(180deg,#ffe574,#eaa62a)' : 'linear-gradient(180deg,#d8bcff,#a855f7)',
               border: `1.5px solid ${paused ? 'rgba(255,238,150,0.9)' : 'rgba(224,196,255,0.75)'}`,
@@ -884,7 +896,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
             </button>
 
             <button data-guide="cca-skip" onClick={handleSkip} style={{
-              width: 56, height: 56, borderRadius: 14,
+              width: 'var(--cca-ctl, 56px)', height: 'var(--cca-ctl, 56px)', borderRadius: 14,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               background: 'rgba(20,5,40,0.8)', border: '1px solid rgba(168,85,247,0.3)',
               color: C.neon, cursor: 'pointer',
@@ -893,7 +905,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
             </button>
 
             <button data-guide="cca-stop" onClick={() => setConfirmEnd(true)} style={{
-              width: 56, height: 56, borderRadius: 14,
+              width: 'var(--cca-ctl, 56px)', height: 'var(--cca-ctl, 56px)', borderRadius: 14,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)',
               color: COMBAT_RED, cursor: 'pointer',
@@ -905,7 +917,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
 
         {/* Cadence speed control — only during rep/cadence drills */}
         {phase === 'working' && cadenceEnabled(currentDrill) && (
-          <div style={{ width: '100%', maxWidth: 360, marginTop: 16 }}>
+          <div style={{ width: '100%', maxWidth: 360, marginTop: 'var(--cca-ring-gap, 16px)' }}>
             <div style={{
               fontFamily: "'Orbitron',sans-serif", fontWeight: 700, color: GOLD,
               fontSize: 9, letterSpacing: '0.2em', marginBottom: 6, textAlign: 'center',

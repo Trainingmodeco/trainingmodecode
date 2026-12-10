@@ -19,8 +19,9 @@ jobs:
     # The full gate (build + production smoke) takes 55-60 minutes now; at 20 every
     # run on `app` was cancelled before it finished, so nothing was checked, and at
     # 60 the run for pull request 19 passed every step (the smoke ended at 59m57s)
-    # and was marked cancelled 3 seconds before the limit.
-    timeout-minutes: 90
+    # and was marked cancelled 3 seconds before the limit. The no-scroll audit (5 sizes, every
+    # screen) runs after the smoke and the run for pull request 59 was cancelled inside it at 90.
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
@@ -223,3 +224,11 @@ jobs:
       # tsc, lint and the unit tests cannot see.
       - name: Runtime smoke test (production build)
         run: npm run -s smoke:web
+
+      # The primary screens (Home, hubs, setups, every player and its end screen) fit one phone
+      # screen with no scroll at 394x716, 360x640, 360x740, 390x844 and 430x932, and again with a
+      # paused session's resume pill showing. Profile, History, Settings, long lists and guides may scroll.
+      - name: Screens fit one screen (no scroll)
+        run: |
+          npm run -s audit:no-scroll
+          npm run -s audit:no-scroll -- --paused --sizes 394x716,360x640

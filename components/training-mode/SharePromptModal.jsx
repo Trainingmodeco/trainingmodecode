@@ -81,7 +81,7 @@ export default function SharePromptModal({ shareData, delayMs = 2500, placement 
     : `@keyframes share-prompt-in { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }`;
 
   return (
-    <div style={containerStyle}>
+    <div className={isInline ? 'mc-card' : undefined} style={containerStyle}>
       <style dangerouslySetInnerHTML={{ __html: animKeyframes }}/>
 
       <button onClick={() => setDismissed(true)} style={{
@@ -114,7 +114,7 @@ export default function SharePromptModal({ shareData, delayMs = 2500, placement 
         </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 8, marginTop: isInline ? 8 : 12 }}>
+      <div style={{ display: 'flex', gap: 8, marginTop: isInline ? 6 : 12 }}>
         <button onClick={() => setCardOpen(true)} style={{
           flex: 1, padding: isInline ? '8px 0' : '10px 0', borderRadius: 8, border: 'none',
           background: `linear-gradient(135deg, ${C.yellow}, ${C.yellow})`,

@@ -46,6 +46,14 @@ export const fitKitCSS = `
 .fk-hero img { opacity: .5; filter: brightness(.8); transition: opacity .25s ease, filter .25s ease, transform .3s ease; }
 .fk-hero:hover img { opacity: .8; filter: brightness(1) saturate(1.1); transform: scale(1.02); }
 :focus-visible { outline: 2px solid ${GOLD}; outline-offset: 2px; }
+/* One screen on a short phone (owner, 2026-12-09): under 730px tall the
+   header and the FIT / FIGHT tabs give up a few px; each page tightens its
+   own stack below that. */
+@media (max-height: 730px) {
+  .fk-page .mt { height: 44px; }
+  .fk-page .mt-tab .mt-bar { bottom: 5px; }
+  .fk-page .fk-head { padding-top: 6px !important; padding-bottom: 2px !important; }
+}
 `;
 
 export function LevelBadge() {
@@ -56,7 +64,7 @@ export function LevelBadge() {
 // Back · TITLE · LV n · ?
 export function SetupHeader({ title, onBack, onHelp, right, guide }) {
   return (
-    <div data-guide={guide} style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 16px 6px', flexShrink: 0 }}>
+    <div data-guide={guide} className="fk-head" style={{ display: 'flex', alignItems: 'center', gap: 6, padding: '10px 16px 6px', flexShrink: 0 }}>
       {onBack && (
         <button type="button" className="fk-back" onClick={onBack} aria-label="Back" style={{ width: 44, height: 44, marginLeft: -12, display: 'flex', alignItems: 'center', justifyContent: 'center', background: 'none', border: 'none', cursor: 'pointer', color: '#fff', padding: 0 }}>
           <ChevronLeft size={22}/>
@@ -267,7 +275,7 @@ export function CardioToggleCard({ on, summary, onToggle, onEdit, guide }) {
 export function SetupPage({ children, scroll, footer, watch }) {
   const { ref, fade } = useScrollFade(scroll ? `scroll${watch ?? ''}` : 'still');
   return (
-    <div style={{
+    <div className="fk-page" style={{
       position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column',
       height: '100dvh', boxSizing: 'border-box', overflow: 'hidden',
       paddingBottom: 'calc(max(84px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom,0px))',
