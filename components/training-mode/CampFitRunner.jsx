@@ -95,7 +95,7 @@ export default function CampFitRunner({ cfg, onEnd, initialPaused, onStateChange
   const [countdown, setCountdown] = useState(initialResumeData ? null : '3');
   const [done, setDone] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
-  useBackGuard(() => setConfirmEnd((c) => !c));
+  useBackGuard(() => { if (!slamOpen) setConfirmEnd((c) => !c); }); // not under the 2 s boss slam
   // Rounds cut short with SKIP while the work still ran (the camp's third star
   // asks for none; data/campStars). Reported with the result, kept on a restore.
   const cutRef = useRef(Math.max(0, Math.floor(Number(initialResumeData?.cut)) || 0));

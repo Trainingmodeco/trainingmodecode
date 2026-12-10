@@ -88,7 +88,8 @@ export default function CampFitSetRunner({ cfg, onEnd, initialPaused, onStateCha
   const [countdown, setCountdown] = useState(initialResumeData ? null : '3');
   const [paused, setPaused] = useState(!!initialPaused);
   const [confirmEnd, setConfirmEnd] = useState(false);
-  useBackGuard(() => setConfirmEnd((c) => !c));
+  // Back is armed only where the End prompt is drawn (a hidden prompt would pop up later, unasked).
+  useBackGuard(() => setConfirmEnd((c) => !c), phase !== 'review');
   const [inFinisher, setInFinisher] = useState(!!initialResumeData?.inFinisher);
   const [finIdx, setFinIdx] = useState(initialResumeData?.finIdx ?? 0);
 

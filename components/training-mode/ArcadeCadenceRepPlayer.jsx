@@ -109,7 +109,8 @@ export default function ArcadeCadenceRepPlayer({
   const [elapsed, setElapsed] = useState(0);
   const [announcerText, setAnnouncerText] = useState('Get ready...');
   const [confirmStop, setConfirmStop] = useState(false);
-  useBackGuard(() => setConfirmStop((c) => !c));
+  // Back is armed only where the End prompt is drawn (a hidden prompt would pop up later, unasked).
+  useBackGuard(() => setConfirmStop((c) => !c), phase !== 'countdown' && phase !== 'rest');
 
   const cadenceVersionRef = useRef(0);
   const elapsedRef = useRef(null);

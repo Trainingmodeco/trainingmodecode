@@ -91,8 +91,9 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
   const [paused, setPaused] = useState(!!initialPaused);
   const [done, setDone] = useState(false);
   const [confirmEnd, setConfirmEnd] = useState(false);
-  useBackGuard(() => setConfirmEnd((c) => !c));
   const [helpOpen, setHelpOpen] = useState(false);
+  // Back is armed only where the End prompt is drawn (a hidden prompt would pop up later, unasked).
+  useBackGuard(() => setConfirmEnd((c) => !c), phase !== 'complete' && !helpOpen);
   const [drillsCompleted, setDrillsCompleted] = useState(initialResumeData?.drillsCompleted ?? 0);
   const [roundsCompleted, setRoundsCompleted] = useState(initialResumeData?.roundsCompleted ?? 0);
   const [cadenceMs, setCadenceMs] = useState(snapCadenceMs(mission.cadenceMs || CADENCE_PRESETS.moderate));

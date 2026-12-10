@@ -169,7 +169,6 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
   const [paused, setPaused] = useState(!!initialPaused);
   const [cadenceSec, setCadenceSec] = useState(2);
   const [confirmEnd, setConfirmEnd] = useState(false); // STOP → shared confirm modal
-  useBackGuard(() => setConfirmEnd((c) => !c));
   const [confirmFinish, setConfirmFinish] = useState(false); // FINISH WORKOUT on the completion map
   // WORKOUT MAP sheet: 'complete' mode is the auto slide-up after an exercise
   // finishes — the just-done row flips ✓ and the next one glows.
@@ -185,6 +184,8 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
   const [infoOpen, setInfoOpen] = useState(false);       // spec 13 — "what IS this?"
   const [editOpen, setEditOpen] = useState(false);       // ADJUST — sets / reps / rest for this exercise
   const [helpOpen, setHelpOpen] = useState(false);       // the "?" walkthrough
+  // Back is armed only where the End prompt is drawn (a hidden prompt would pop up later, unasked).
+  useBackGuard(() => setConfirmEnd((c) => !c), !mapOpen && !historyOpen && !infoOpen && !editOpen && !helpOpen);
   const wasRunningRef = useRef(false);                // resume after map close?
   const flowTimers = useRef([]);
 
