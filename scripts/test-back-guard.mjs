@@ -50,7 +50,7 @@ ok(second === 1 && idx === 0, 'with no player, back is the browser\'s own');
 
 // The wiring.
 const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
-for (const f of ['FightFocusTimer.jsx', 'ComboCoachActive.jsx', 'CombatConditioningActive.jsx', 'QuickMissionActive.jsx', 'CampFitRunner.jsx', 'CampFitSetRunner.jsx', 'FitBuilderGuidedPlayer.jsx', 'ArcadeCardioPlayer.jsx', 'ArcadeCadenceRepPlayer.jsx', 'ArcadeBenchmarkPlayer.jsx']) {
+for (const f of ['FightFocusTimer.jsx', 'ComboCoachActive.jsx', 'CombatConditioningActive.jsx', 'QuickMissionActive.jsx', 'QuickMissionSolo.jsx', 'CampFitRunner.jsx', 'CampFitSetRunner.jsx', 'FitBuilderGuidedPlayer.jsx', 'ArcadeCardioPlayer.jsx', 'ArcadeCadenceRepPlayer.jsx', 'ArcadeBenchmarkPlayer.jsx']) {
   ok(/useBackGuard\(/.test(read(f)), `${f} asks "End session?" on back`);
 }
 const router = read('ScreenRouter.jsx');
