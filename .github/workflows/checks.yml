@@ -237,9 +237,50 @@ jobs:
       - name: Runtime smoke test (production build)
         run: npm run -s smoke:web
 
-      # The primary screens (Home, hubs, setups, every player and its end screen) fit one phone
-      # screen with no scroll at 394x716, 360x640, 360x740, 390x844 and 430x932, and again with a
-      # paused session's resume pill showing. Profile, History, Settings, long lists and guides may scroll.
+      # The round recap's "+N more" line on the session summary opens every round in a centered
+      # card: present only when rounds are hidden, zooms from the button (a fade under reduced
+      # motion), closes by X, scrim, Escape and Back, and the page behind never scrolls.
+      - name: Round recap SEE ALL card (built app)
+        run: npm run -s test:recap-modal
+
+      # The no-scroll audit runs in its own job below, in parallel: smoke plus audit in one job
+      # ran past 120 minutes.
+
+  # The primary screens (Home, hubs, setups, every player and its end screen) fit one phone
+  # screen with no scroll at 394x716, 360x640, 360x740, 390x844 and 430x932, and again with a
+  # paused session's resume pill showing. Profile, History, Settings, long lists and guides may scroll.
+  no-scroll:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: Fallback font for the layout checks (Inter)
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq fonts-inter
+          sudo tee /etc/fonts/conf.d/56-prefer-inter.conf > /dev/null <<'XML'
+          <?xml version="1.0"?>
+          <!DOCTYPE fontconfig SYSTEM "urn:fontconfig:fonts.dtd">
+          <fontconfig>
+            <alias><family>system-ui</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>ui-sans-serif</family><prefer><family>Inter</family></prefer></alias>
+            <alias><family>sans-serif</family><prefer><family>Inter</family></prefer></alias>
+          </fontconfig>
+          XML
+          fc-cache -f > /dev/null
+          echo "system-ui -> $(fc-match system-ui)"
+
+      - name: Web build
+        run: npm run -s build:web
+
       - name: Screens fit one screen (no scroll)
         run: |
           npm run -s audit:no-scroll

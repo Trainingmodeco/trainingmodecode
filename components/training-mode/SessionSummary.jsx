@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import MissionComplete from './shared/MissionComplete';
+import RecapAllModal from './shared/RecapAllModal';
 import { C } from './Styles';
 import { settleFightXp, fightSummaryCopy } from './data/fightSessionXp';
 import { retentionOn } from './data/retentionFlags';
@@ -88,7 +89,8 @@ export default function SessionSummary({ discipline, rounds, cfg, completedRound
   // LT-5 — one tight line per round, capped, so a 12-round session can't push
   // the outcome screen past a single viewport.
   // A phone under 660px tall (360 x 640) lists two, so the whole screen fits
-  // (owner, 2026-12-09); the line under them counts the rest.
+  // (owner, 2026-12-09); the line under them counts the rest and is a button
+  // that opens every round in a card over the screen (RecapAllModal).
   const RECAP_MAX = 3;
   const recapMax = shortPhone ? 2 : RECAP_MAX;
   // Live verdicts — what the rushes and clean rounds did to the number.
@@ -117,26 +119,23 @@ export default function SessionSummary({ discipline, rounds, cfg, completedRound
       {rush.results.length > 4 && <div>+{rush.results.length - 4} more</div>}
     </div>
   ) : null;
+  const recapRow = (r, i) => (
+    <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+      <div style={{ flexShrink: 0, width: 18, height: 18, borderRadius: 4, background: 'rgba(10,0,20,0.8)', border: '1px solid rgba(253,224,71,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <span style={{ font: "900 9px 'Orbitron',sans-serif", color: GOLD }}>{i + 1}</span>
+      </div>
+      <div style={{ flex: 1, minWidth: 0, font: "700 10.5px 'Orbitron',sans-serif", color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.round_title}</div>
+      <span style={{ font: "6px 'Press Start 2P',monospace", color: '#22c55e', letterSpacing: '0.05em', flexShrink: 0 }}>DONE</span>
+    </div>
+  );
   const recap = displayRounds.length > 0 || verdictLines || rushLog ? (
     <div className="mc-card" style={{ background: 'rgba(8,2,18,0.88)', border: '1px solid rgba(168,85,247,0.25)', borderRadius: 11, padding: '9px 12px' }}>
       {verdictLines}
       {rushLog}
       <div className="mc-row" style={{ font: "700 8px 'Orbitron',sans-serif", color: '#c4a4d8', letterSpacing: '0.16em', marginBottom: 6 }}>ROUND RECAP</div>
       <div className="mc-recap-rows" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {displayRounds.slice(0, recapMax).map((r, i) => (
-          <div key={i} style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-            <div style={{ flexShrink: 0, width: 18, height: 18, borderRadius: 4, background: 'rgba(10,0,20,0.8)', border: '1px solid rgba(253,224,71,0.4)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-              <span style={{ font: "900 9px 'Orbitron',sans-serif", color: GOLD }}>{i + 1}</span>
-            </div>
-            <div style={{ flex: 1, minWidth: 0, font: "700 10.5px 'Orbitron',sans-serif", color: C.text, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{r.round_title}</div>
-            <span style={{ font: "6px 'Press Start 2P',monospace", color: '#22c55e', letterSpacing: '0.05em', flexShrink: 0 }}>DONE</span>
-          </div>
-        ))}
-        {displayRounds.length > recapMax && (
-          <div style={{ font: "600 9.5px 'Rajdhani',sans-serif", color: '#9a90b8', paddingLeft: 26 }}>
-            +{displayRounds.length - recapMax} more round{displayRounds.length - recapMax === 1 ? '' : 's'} completed
-          </div>
-        )}
+        {displayRounds.slice(0, recapMax).map(recapRow)}
+        <RecapAllModal items={displayRounds} hidden={displayRounds.length - recapMax} renderRow={recapRow}/>
       </div>
     </div>
   ) : null;

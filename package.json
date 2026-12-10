@@ -75,7 +75,8 @@
     "audit:tap": "node scripts/audit-tap-targets.mjs",
     "test:player-transport": "node scripts/test-player-transport.mjs",
     "test:back-guard": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-back-guard.mjs",
-    "audit:no-scroll": "node scripts/audit-no-scroll.mjs"
+    "audit:no-scroll": "node scripts/audit-no-scroll.mjs",
+    "test:recap-modal": "node scripts/test-recap-modal.mjs"
   },
   "dependencies": {
     "@expo/vector-icons": "^15.0.2",
