@@ -27,7 +27,8 @@ import ExerciseLoop from './ExerciseLoop';
 function WorkoutTile({ row, index }) {
   return (
     <span style={{ position: 'relative', display: 'block', width: 56, height: 56, flexShrink: 0, borderRadius: 12, overflow: 'hidden' }}>
-      <span aria-hidden="true" style={{ display: 'block' }}>
+      {/* Not aria-hidden: with a loop the tile is the how-to's button (it hides itself when there is none). */}
+      <span style={{ display: 'block' }}>
         <ExerciseLoop exercise={{ id: row.moveId, name: row.name }} size={56} radius={12}/>
       </span>
       <span style={{
