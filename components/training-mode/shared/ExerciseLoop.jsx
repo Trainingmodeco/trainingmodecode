@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Dumbbell } from 'lucide-react';
+import { Suspense, lazy, useEffect, useRef, useState } from 'react';
+import { Dumbbell, Maximize2, Play } from 'lucide-react';
 import { loopFor } from '../data/exerciseLoops';
 
 // The looping avatar demo of one exercise, as a square tile of any size.
@@ -20,7 +20,14 @@ import { loopFor } from '../data/exerciseLoops';
 // `placeholder` (a node) replaces the ghost's dumbbell inside the same tile, for a screen with a designed look of its own.
 //
 // Sizing: `size` is CSS pixels. The loop files are 480 px, so up to 240 px is sharp on a 2x phone.
+//
+// Tap to expand (2026-12-09): a tile with a loop is a button. It wears a HOW chip (64 px and up) or a corner badge (a
+// list thumbnail), and a tap opens the how-to (shared/LoopHowTo.jsx: the larger loop, the name, at most three bullets).
+// `expandable={false}` for a tile that is itself inside another control or already in an expanded view. Opening it
+// stops nothing: a running workout and its coach carry on. A move that changes under an open how-to closes it.
+// `allowPlay`: where the phone asked for a still, a PLAY button runs the loop on request (the expanded view).
 const VIOLET = '168,85,247';
+const LoopHowTo = lazy(() => import('./LoopHowTo'));
 
 const prefersStill = () => {
   if (typeof window === 'undefined') return false;
@@ -50,7 +57,7 @@ function useNear(ref, margin = 240) {
 
 export default function ExerciseLoop({
   exercise, id, name, slug: loopSlug, size = 'fill', radius, whenMissing = 'ghost', glow = false, bordered = true,
-  borderColor, play = true, label, style, placeholder,
+  borderColor, play = true, label, style, placeholder, expandable = true, allowPlay = false,
 }) {
   const ex = exercise || { id, name };
   const loop = loopFor({ id: id ?? ex.id, name: name ?? ex.name, loop: loopSlug ?? ex.loop });
@@ -62,6 +69,8 @@ export default function ExerciseLoop({
   const [failed, setFailed] = useState(false);
   const [still] = useState(prefersStill);
   const [hidden, setHidden] = useState(typeof document !== 'undefined' && document.hidden);
+  const [open, setOpen] = useState(false);
+  const [asked, setAsked] = useState(false);
 
   useEffect(() => {
     if (typeof document === 'undefined') return undefined;
@@ -70,7 +79,7 @@ export default function ExerciseLoop({
     return () => document.removeEventListener('visibilitychange', on);
   }, []);
 
-  const wantPlay = play && inView && !hidden && !still && ready && !failed;
+  const wantPlay = play && inView && !hidden && (!still || asked) && ready && !failed;
   useEffect(() => {
     const v = vref.current;
     if (!v) return;
@@ -78,7 +87,7 @@ export default function ExerciseLoop({
   }, [wantPlay, slug]);
 
   // a different exercise in the same tile (the next move): start again from the new file
-  useEffect(() => { setReady(false); setFailed(false); }, [slug]);
+  useEffect(() => { setReady(false); setFailed(false); setOpen(false); }, [slug]);
 
   if (!loop && whenMissing === 'hide') return null;
 
@@ -94,9 +103,27 @@ export default function ExerciseLoop({
     ...style,
   };
 
+  const canExpand = expandable && !!loop && !failed;
+  const moveName = ex.name || name || 'Exercise';
+  const close = () => {
+    setOpen(false);
+    setTimeout(() => { try { ref.current?.focus(); } catch { /* gone */ } }, 0);
+  };
+  const Root = canExpand ? 'button' : 'div';
+  const rootProps = canExpand
+    ? {
+        type: 'button', 'aria-label': `How to do ${moveName}`, 'aria-expanded': open ? 'true' : 'false', 'aria-haspopup': 'dialog',
+        'data-loop-howto-tile': 'true',
+        onClick: (e) => { e.stopPropagation(); e.preventDefault(); setOpen(true); },
+        style: { ...box, padding: 0, margin: 0, display: 'block', cursor: 'pointer', pointerEvents: 'auto', font: 'inherit', color: 'inherit', WebkitTapHighlightColor: 'transparent', appearance: 'none' },
+      }
+    : {
+        role: 'img', 'aria-label': label || (loop ? `${moveName} demo` : undefined), 'aria-hidden': loop ? undefined : true, style: box,
+      };
+  const chip = px == null || px >= 64;
+
   return (
-    <div ref={ref} role="img" aria-label={label || (loop ? `${ex.name || name || 'Exercise'} demo` : undefined)} aria-hidden={loop ? undefined : true}
-      data-exercise-loop={loop && !failed ? loop.slug : 'none'} style={box}>
+    <Root ref={ref} {...rootProps} data-exercise-loop={loop && !failed ? loop.slug : 'none'}>
       {loop && !failed ? (
         <video
           ref={vref}
@@ -115,6 +142,33 @@ export default function ExerciseLoop({
           <Dumbbell size={px ? Math.max(12, Math.round(px * 0.34)) : 28} color="#c9a6ff" strokeWidth={1.6} aria-hidden="true"/>
         </div>
       )}
-    </div>
+      {canExpand && (chip ? (
+        <span aria-hidden="true" data-loop-howto-cue="chip" style={{
+          position: 'absolute', right: 5, bottom: 5, display: 'flex', alignItems: 'center', gap: 3,
+          padding: px != null && px < 96 ? '2px 4px' : '3px 6px', borderRadius: 7, background: 'rgba(7,2,15,0.85)',
+          border: '1px solid rgba(253,224,71,0.7)', color: '#fde047', pointerEvents: 'none',
+          font: `700 ${px != null && px < 96 ? 8 : 9}px 'Orbitron',sans-serif`, letterSpacing: '0.1em', lineHeight: 1,
+        }}><Maximize2 size={9} strokeWidth={3}/>HOW</span>
+      ) : (
+        <span aria-hidden="true" data-loop-howto-cue="badge" style={{
+          position: 'absolute', right: 2, bottom: 2, width: 15, height: 15, borderRadius: 5, boxSizing: 'border-box',
+          display: 'flex', alignItems: 'center', justifyContent: 'center', pointerEvents: 'none',
+          background: 'rgba(7,2,15,0.9)', border: '1px solid rgba(253,224,71,0.75)', color: '#fde047',
+        }}><Maximize2 size={8} strokeWidth={3}/></span>
+      ))}
+      {allowPlay && still && loop && !failed && !asked && (
+        <button type="button" onClick={(e) => { e.stopPropagation(); setAsked(true); }} aria-label={`Play the ${moveName} demo`} style={{
+          position: 'absolute', left: '50%', bottom: 10, transform: 'translateX(-50%)', minHeight: 44, padding: '0 14px',
+          display: 'flex', alignItems: 'center', gap: 6, borderRadius: 12, cursor: 'pointer',
+          background: 'rgba(7,2,15,0.88)', border: '1px solid rgba(253,224,71,0.7)', color: '#fde047',
+          font: "700 11px 'Orbitron',sans-serif", letterSpacing: '0.12em',
+        }}><Play size={12} strokeWidth={3} aria-hidden="true"/>PLAY</button>
+      )}
+      {open && (
+        <Suspense fallback={null}>
+          <LoopHowTo exercise={{ ...ex, id: id ?? ex.id, name: moveName, loop: loopSlug ?? ex.loop }} onClose={close}/>
+        </Suspense>
+      )}
+    </Root>
   );
 }

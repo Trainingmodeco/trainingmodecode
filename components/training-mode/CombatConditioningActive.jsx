@@ -19,6 +19,7 @@ import VoiceMixer from './shared/VoiceMixer';
 import { HelpButton } from './shared/WorkoutHelpPanel';
 import ScreenGuide from './shared/ScreenGuide';
 import { SCREEN_GUIDES } from './shared/screenGuides';
+import { LoopHowToHost } from './shared/loopHowToHost';
 import CcDrillTile, { ccDose } from './shared/CcDrillTile';
 import { ccRepMs, ccCountsReps } from './data/combatConditioningGenerator';
 
@@ -645,7 +646,18 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
     : difficulty === 'Normal' ? GOLD
     : '#22c55e';
 
+  // An open loop how-to covers the ring: this strip keeps the same clock (or rep count) in view (shared/loopHowToHost.js).
+  const howToHost = {
+    strip: {
+      label: paused ? 'PAUSED' : phase === 'resting' ? 'REST' : phase === 'working' ? 'WORK' : '',
+      value: (phase === 'working' && isTimed) || phase === 'resting' ? formatTime(remaining)
+        : phase === 'working' && isReps ? `${repCount}/${currentDrill?.reps || '?'}` : '',
+      right: `ROUND ${round}/${totalRounds}`,
+    },
+  };
+
   return (
+    <LoopHowToHost.Provider value={howToHost}>
     <PhoneFrame useBrandBg>
       <div style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column',
@@ -836,7 +848,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
         {/* Controls */}
         {phase !== 'complete' && (
           // Five buttons on a rep drill (DONE joins them): a tighter gap keeps the row inside a 360 px phone.
-          <div style={{ display: 'flex', gap: phase === 'working' && isReps ? 8 : 14, alignItems: 'center', marginTop: 4 }}>
+          <div data-howto-keep="bottom" style={{ display: 'flex', gap: phase === 'working' && isReps ? 8 : 14, alignItems: 'center', marginTop: 4 }}>
             {/* DONE: an optional "I finished early". The coach counts every rep drill and ends it by itself. */}
             {phase === 'working' && isReps && (
               <button data-guide="cca-done" onClick={handleManualDone} aria-label="Finished early" style={{
@@ -971,5 +983,6 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
       )}
       {helpOpen && <ScreenGuide steps={SCREEN_GUIDES.combat_conditioning_active} onClose={() => setHelpOpen(false)}/>}
     </PhoneFrame>
+    </LoopHowToHost.Provider>
   );
 }
