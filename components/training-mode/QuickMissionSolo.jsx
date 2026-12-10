@@ -740,7 +740,10 @@ export default function QuickMissionSolo({ missionCfg, profile, onEnd, onBack, o
   const strip = formatLabelOf(mission);
   const canStop = phase !== 'score';
   // Android back: the END MISSION? prompt, and back again closes it (same as the guided player).
-  useBackGuard(() => { if (confirmStop) setConfirmStop(false); else if (canStop) { cancelSpeech(); setConfirmStop(true); } });
+  // Only where that prompt is drawn (get ready, running, paused): the warm-up and workout screens return early
+  // without it, and YOUR SCORE has no stop, so there back behaves as before (it leaves the app and the run resumes).
+  useBackGuard(() => { if (confirmStop) setConfirmStop(false); else { cancelSpeech(); setConfirmStop(true); } },
+    phase === 'ready' || phase === 'running' || phase === 'paused');
 
   // ── the ring (shared/RunRing): the time, its arc and colour, the word under it ──
   // Fixed clocks (EMOM, intervals, a multi-block AMRAP): the segment's time
