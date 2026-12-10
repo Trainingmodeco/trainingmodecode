@@ -100,7 +100,8 @@ export default function ArcadeCardioPlayer({
   const [paused, setPaused] = useState(false);
   const [announcerText, setAnnouncerText] = useState('Get ready...');
   const [confirmStop, setConfirmStop] = useState(false);
-  useBackGuard(() => setConfirmStop((c) => !c));
+  // Back is armed only where the End prompt is drawn (a hidden prompt would pop up later, unasked).
+  useBackGuard(() => setConfirmStop((c) => !c), phase !== 'countdown');
   const [showMore, setShowMore] = useState(false);
   const [boostActive, setBoostActive] = useState(false);
   const [boostRemaining, setBoostRemaining] = useState(0);

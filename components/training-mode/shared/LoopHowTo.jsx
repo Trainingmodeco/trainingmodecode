@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { NAV_H } from '../Styles';
 import { howTo } from '../data/exerciseHowTo';
+import useBackGuard from '../hooks/useBackGuard';
 import { LoopHowToHost } from './loopHowToHost';
 import ExerciseLoop from './ExerciseLoop';
 
@@ -55,6 +56,9 @@ export default function LoopHowTo({ exercise, onClose }) {
   const strip = host?.strip || null;
 
   useEffect(() => { closeRef.current?.focus(); }, []);
+  // Android Back closes the panel first (it is armed last, so it gets the press before a player's End prompt under it).
+  // The panel only mounts while open, so the guard is held exactly while it is open.
+  useBackGuard(onClose);
 
   // Follow the controls and the phone turning.
   useEffect(() => {

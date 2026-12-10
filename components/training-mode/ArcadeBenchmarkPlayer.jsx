@@ -170,8 +170,8 @@ export default function ArcadeBenchmarkPlayer({ series, stage, arcadeSettings, o
   const [cadenceMs, setCadenceMs] = useState(() => arcadeSettings?.cadenceMs || tasks[0]?.cadenceMs || 2000);
   const [announcerText, setAnnouncerText] = useState('');
   const [confirmStop, setConfirmStop] = useState(false);
-  useBackGuard(() => setConfirmStop((c) => !c));
   const [confirmReset, setConfirmReset] = useState(false);
+  useBackGuard(() => { if (confirmReset) setConfirmReset(false); else setConfirmStop((c) => !c); });
   const [showBackup, setShowBackup] = useState(false);
   // One result per exercise: { key, title, reps, mode }
   const [results, setResults] = useState([]);

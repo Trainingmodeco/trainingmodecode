@@ -2,6 +2,7 @@ import { useState, useEffect, useRef, useMemo, useCallback } from 'react';
 import { ChevronLeft, Minus, Plus, Check } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import useWakeLock from './hooks/useWakeLock';
+import useBackGuard from './hooks/useBackGuard';
 import { stopVoiceSession, speakAsync, cancelSpeech, setVoiceGender, primeSpeech } from './voiceCoach';
 import { playBell, playBeep, unlockAudio, isVoiceMuted } from './data/audioEngine';
 import { getLoadedBank, planClips, planMs } from './data/voiceClips';
@@ -738,6 +739,11 @@ export default function QuickMissionSolo({ missionCfg, profile, onEnd, onBack, o
   // The format only (the level and the rest are on the pre-run screen): it fits one line at 320.
   const strip = formatLabelOf(mission);
   const canStop = phase !== 'score';
+  // Android back: the END MISSION? prompt, and back again closes it (same as the guided player).
+  // Only where that prompt is drawn (get ready, running, paused): the warm-up and workout screens return early
+  // without it, and YOUR SCORE has no stop, so there back behaves as before (it leaves the app and the run resumes).
+  useBackGuard(() => { if (confirmStop) setConfirmStop(false); else { cancelSpeech(); setConfirmStop(true); } },
+    phase === 'ready' || phase === 'running' || phase === 'paused');
 
   // ── the ring (shared/RunRing): the time, its arc and colour, the word under it ──
   // Fixed clocks (EMOM, intervals, a multi-block AMRAP): the segment's time
