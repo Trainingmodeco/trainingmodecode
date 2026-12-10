@@ -143,6 +143,11 @@ jobs:
       - name: Tap effect tests
         run: npm run -s test:tap-fx
 
+      # The splash's boot glitch: ends by 1.2 s, transform and opacity only, never
+      # takes a tap, skipped for reduced motion and a quick re-open, a tap skips it.
+      - name: Boot glitch
+        run: npm run -s test:boot-glitch
+
       - name: Combat Conditioning audit
         run: npm run -s audit:cc
 
