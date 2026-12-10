@@ -10,6 +10,10 @@
 // scripts/boot-glitch/make-mosaic.mjs), then the real splash with two torn
 // slices of the wordmark, a bright band sweeping down and the RGB-split jolt.
 //
+// There is no "tap to enter" (the owner, 2026-12-10): when the boot ends the
+// splash goes straight in, to Home or the welcome pages (App goAfterSplash).
+// With no boot (reduced motion, a quick re-open) it goes in at once.
+//
 // Rules (the owner's): never slows the app. It is an overlay with no pointer
 // events, so the splash under it is live: a tap during it skips it and enters
 // at once. It ends by END_MS (1.2 s) whatever happens. Transforms and opacity
@@ -39,7 +43,7 @@ export const CUES = {
 // screen's height, so on another phone the picture is scaled to the width and
 // moved to put its wordmark on the real one (read once, at mount). Above and
 // below it, its own edge colour.
-export const MOSAIC = { w: 390, h: 844, markY: 455.4, edge: '#3f0b6b' };
+export const MOSAIC = { w: 390, h: 844, markY: 472.7, edge: '#3f0b6b' };
 export function mosaicPlacement(screenW, markCenterY, m = MOSAIC) {
   const scale = screenW > 0 ? screenW / m.w : 1;
   const ty = Number.isFinite(markCenterY) ? markCenterY - m.markY * scale : 0;

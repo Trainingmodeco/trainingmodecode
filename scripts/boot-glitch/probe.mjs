@@ -41,13 +41,21 @@ const check = (name, ok, extra = '') => { if (!ok) fail++; console.log(`  ${ok ?
 const watch = () => {
   const w = (window.__boot = { seen: null, gone: null, gaps: [], long: [] });
   try { new PerformanceObserver((l) => { for (const e of l.getEntries()) w.long.push(Math.round(e.duration)); }).observe({ type: 'longtask', buffered: true }); } catch { /* none */ }
+  // The splash itself: when it first appears and when it hands over (a
+  // MutationObserver, so even a one-frame splash is seen).
+  const mo = new MutationObserver(() => {
+    const here = !!document.querySelector('[data-splash]');
+    if (here && w.sp0 == null) w.sp0 = performance.now();
+    if (!here && w.sp0 != null && w.sp1 == null) w.sp1 = performance.now();
+  });
+  mo.observe(document, { childList: true, subtree: true });
   let last = 0;
   const tick = (t) => {
     const el = document.querySelector('[data-boot-glitch]');
     if (el && w.seen == null) {
       w.seen = t;
       // The splash is already there to tap in the same frame.
-      w.tappableAtSeen = !!document.querySelector('[aria-label="Enter Training Mode"]');
+      w.tappableAtSeen = !!document.querySelector('[data-splash]');
       // The effect's own clock: every animation it runs, and when each ends.
       w.ends = document.getAnimations().filter((a) => /^tmb-/.test(a.animationName || '')).map((a) => a.effect.getComputedTiming().endTime);
     }
@@ -77,7 +85,10 @@ for (const size of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { 
   const b = await page.evaluate(() => window.__boot);
   const up = b.gone != null && b.seen != null ? b.gone - b.seen : null;
   check('it showed at open', b.seen != null);
-  check('the splash is tappable in the frame it first shows (it never stands in the way)', b.tappableAtSeen === true);
+  check('the splash is there to tap in the frame the boot first shows (it never stands in the way)', b.tappableAtSeen === true);
+  // The app goes in by itself: the splash is gone, and Home (or the welcome pages) is up.
+  await page.waitForFunction(() => !document.querySelector('[data-splash]'), null, { timeout: 8000 }).catch(() => {});
+  check('when the boot ends the app goes straight in (no tap)', !(await page.$('[data-splash]')));
   check('every animation of it ends by 1.2 s', b.ends?.length >= 10 && Math.max(...b.ends) <= 1200, `${b.ends?.length} animations, last ends at ${Math.max(...(b.ends || [0]))} ms`);
   // The element goes on a timer, which waits for the main thread: the app's
   // own start-up work can hold it a frame or two past 1.2 s (nothing shows by
@@ -88,28 +99,28 @@ for (const size of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { 
   const scroll = await page.evaluate(() => { const s = document.scrollingElement; return { h: s.scrollHeight, v: window.innerHeight, w: s.scrollWidth, vw: window.innerWidth }; });
   check('the splash does not scroll', scroll.h <= scroll.v && scroll.w <= scroll.vw, `${scroll.w}x${scroll.h} in ${scroll.vw}x${scroll.v}`);
 
-  // For information only (start-up timing under a 4x throttle swings by
-  // hundreds of ms run to run): the same open with the boot held off.
+  // How long until the splash has handed over, with the boot and with it held
+  // off (medians of 5). Information, plus one bound: with the boot it is the
+  // boot's 1.2 s and nothing more.
   const cost = async (off) => {
     const o = await open(size, { off });
-    const t0 = await o.page.waitForSelector('[aria-label="Enter Training Mode"]').then(() => o.page.evaluate(() => performance.now()));
-    await o.page.waitForTimeout(1500);
-    const lt = await o.page.evaluate(() => window.__boot.long.reduce((a, b) => a + b, 0));
+    await o.page.waitForFunction(() => window.__boot.sp1 != null, null, { timeout: 15000 }).catch(() => {});
+    const t = await o.page.evaluate(() => window.__boot.sp1);
     await o.ctx.close();
-    return { ready: t0, lt };
+    return t ?? Infinity;
   };
   const runs = { on: [], off: [] };
   for (let i = 0; i < 5; i++) { runs.on.push(await cost(false)); runs.off.push(await cost(true)); }
   const med = (xs) => xs.slice().sort((a, b) => a - b)[xs.length >> 1];
-  const on = { ready: med(runs.on.map((x) => x.ready)), lt: med(runs.on.map((x) => x.lt)) };
-  const off = { ready: med(runs.off.map((x) => x.ready)), lt: med(runs.off.map((x) => x.lt)) };
-  console.log(`       with it: tappable at ${Math.round(on.ready)} ms, long tasks ${on.lt} ms; without: ${Math.round(off.ready)} ms, ${off.lt} ms (medians of 5)`);
+  const on = med(runs.on), off = med(runs.off);
+  console.log(`       app up after the splash: ${Math.round(on)} ms with the boot, ${Math.round(off)} ms with it held off (medians of 5)`);
+  check('the boot adds at most 1.2 s (plus 150 ms of timer slack)', on - off <= 1350, `${Math.round(on - off)} ms`);
 
   // A quick re-open in the same browser: the art is in memory.
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(800);
   const again = await page.evaluate(() => window.__boot.seen);
-  check('a quick re-open skips it', again == null);
+  check('a quick re-open skips it and goes straight in', again == null && !(await page.$('[data-splash]')));
   await ctx.close();
 
   // A tap during it: gone at once, and the app enters.
@@ -121,14 +132,14 @@ for (const size of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { 
   await t.page.waitForFunction(() => !document.querySelector('[data-boot-glitch]'), null, { timeout: 2000 }).catch(() => {});
   const after = await t.page.evaluate(() => performance.now());
   check('a tap removes it at once', !(await t.page.$('[data-boot-glitch]')) && after - before < 400, `${Math.round(after - before)} ms`);
-  await t.page.waitForFunction(() => !document.querySelector('[aria-label="Enter Training Mode"]'), null, { timeout: 8000 }).catch(() => {});
-  check('and the app enters', !(await t.page.$('[aria-label="Enter Training Mode"]')));
+  await t.page.waitForFunction(() => !document.querySelector('[data-splash]'), null, { timeout: 8000 }).catch(() => {});
+  check('and the app enters', !(await t.page.$('[data-splash]')));
   await t.ctx.close();
 
   const r = await open(size, { reduced: true });
-  await r.page.waitForSelector('[aria-label="Enter Training Mode"]', { timeout: 10000 });
-  await r.page.waitForTimeout(600);
-  check('reduced motion: never shown', (await r.page.evaluate(() => window.__boot.seen)) == null);
+  await r.page.waitForFunction(() => window.__boot.sp1 != null, null, { timeout: 10000 }).catch(() => {});
+  const rm = await r.page.evaluate(() => window.__boot);
+  check('reduced motion: never shown, and the splash hands over at once', rm.seen == null && rm.sp1 != null, `splash gone at ${Math.round(rm.sp1 || 0)} ms`);
   await r.ctx.close();
 
   if (SHOTS) {

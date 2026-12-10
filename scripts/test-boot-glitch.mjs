@@ -65,7 +65,10 @@ check('the mosaic is made with the Arcade tap settings', /tapFxSettings\.json/.t
 console.log('the splash');
 const sp = read('components/training-mode/SplashScreen.jsx');
 check('the splash runs it', /useBootGlitch\(\)/.test(sp) && /<BootScreen markRef=\{markRef\}\/>/.test(sp));
-check('a tap skips it and enters', /if \(boot\.on\) boot\.skip\(\);\s*\n\s*if \(barPhase !== 'idle'\) return;/.test(sp));
+check('a tap skips it', /onClick=\{boot\.skip\}/.test(sp));
+check('when it ends (or there is none) the app goes straight in, once', /if \(boot\.on \|\| entered\.current\) return;\s*\n\s*entered\.current = true;\s*\n\s*onStart\(\);/.test(sp));
+check('no "tap anywhere to enter", loading bar or end blink is left', !/TAP ANYWHERE|barPhase|fillPct|Blink/.test(sp));
+check('the splash is not a button any more (nothing gates the app)', !/role="button"|tabIndex/.test(sp));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
