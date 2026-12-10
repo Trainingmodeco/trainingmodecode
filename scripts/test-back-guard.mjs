@@ -53,6 +53,7 @@ const read = (f) => fs.readFileSync(path.join(ROOT, f), 'utf8');
 for (const f of ['FightFocusTimer.jsx', 'ComboCoachActive.jsx', 'CombatConditioningActive.jsx', 'QuickMissionActive.jsx', 'QuickMissionSolo.jsx', 'CampFitRunner.jsx', 'CampFitSetRunner.jsx', 'FitBuilderGuidedPlayer.jsx', 'ArcadeCardioPlayer.jsx', 'ArcadeCadenceRepPlayer.jsx', 'ArcadeBenchmarkPlayer.jsx']) {
   ok(/useBackGuard\(/.test(read(f)), `${f} asks "End session?" on back`);
 }
+ok(/useBackGuard\(onClose\)/.test(read('shared/LoopHowTo.jsx')), 'the loop how-to panel takes Back first (it closes before a player\'s End prompt opens)');
 const router = read('ScreenRouter.jsx');
 ok(/<ScreenBoundary name=\{screenName\}/.test(router), 'every screen in the tab bar sits in its own error boundary');
 ok(/<ScreenBoundary name=\{name\} onHome=\{props\.actions\?\.goHome\}>/.test(router), 'the router as a whole is inside one too');
