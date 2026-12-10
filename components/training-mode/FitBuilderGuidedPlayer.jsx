@@ -1086,7 +1086,10 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
   // primary action is always in the same place.
   const ctlBtn = { height: 48, borderRadius: 11, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center' };
   const controls = (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 360 }}>
+    <div className="fbg-ctl" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 360 }}>
+      {/* A 360 x 640 phone (under 660px tall) gives back 20px so the controls and the list above
+          them fit with no scroll: SET DONE 40px, SKIP 30px, a 4px gap. Taller phones keep the sizes. */}
+      <style>{'@media (max-height: 660px) { .fbg-ctl { gap: 4px !important; } .fbg-ctl .fbg-done { height: 40px !important; } .fbg-ctl .fbg-skip { height: 30px !important; } }'}</style>
       {phase === 'getready' ? (
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={() => setChangeWtOpen(o => !o)} style={{ ...ctlBtn, flex: '0 0 112px', background: changeWtOpen ? 'rgba(168,85,247,0.16)' : 'rgba(16,4,30,0.85)', border: `1.5px solid ${changeWtOpen ? '#a855f7' : 'rgba(168,85,247,0.4)'}`, color: '#c9a6ff', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 11, letterSpacing: '0.08em' }}>CHANGE WT</button>
@@ -1097,7 +1100,7 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
       ) : (
         <>
           {(plan.kind !== 'reps' && phase === 'active') && (
-            <button onClick={handleDoneEarly} style={{ ...ctlBtn, width: '100%', border: 'none', background: `linear-gradient(135deg, ${GOLD}, #f59e0b)`, color: '#0a0014', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 12, letterSpacing: '0.1em', gap: 7, boxShadow: '0 0 16px rgba(253,224,71,0.35)' }}>
+            <button className="fbg-done" onClick={handleDoneEarly} style={{ ...ctlBtn, width: '100%', border: 'none', background: `linear-gradient(135deg, ${GOLD}, #f59e0b)`, color: '#0a0014', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 12, letterSpacing: '0.1em', gap: 7, boxShadow: '0 0 16px rgba(253,224,71,0.35)' }}>
               <Check size={16} strokeWidth={3}/> SET DONE
             </button>
           )}
@@ -1125,7 +1128,7 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
         </button>
       </div>
       ) : (
-        <button onClick={handleSkipExercise} style={{ ...ctlBtn, width: '100%', height: 34, background: 'rgba(16,4,30,0.7)', border: '1px solid rgba(168,85,247,0.3)', color: '#c9a6ff', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10, letterSpacing: '0.08em', gap: 6 }}>
+        <button className="fbg-skip" onClick={handleSkipExercise} style={{ ...ctlBtn, width: '100%', height: 34, background: 'rgba(16,4,30,0.7)', border: '1px solid rgba(168,85,247,0.3)', color: '#c9a6ff', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10, letterSpacing: '0.08em', gap: 6 }}>
           <ChevronsRight size={15} color={VIOLET}/> SKIP EXERCISE
         </button>
       )}
