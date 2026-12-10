@@ -101,7 +101,7 @@ for (const size of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { 
 
   // How long until the splash has handed over, with the boot and with it held
   // off (medians of 5). Information, plus one bound: the boot's 1.2 s and the
-  // 2 s hold (data/bootGlitch HOLD_MS) and nothing more.
+  // 1.5 s hold (data/bootGlitch HOLD_MS) and the hand-over's cover point, nothing more.
   const cost = async (off) => {
     const o = await open(size, { off });
     await o.page.waitForFunction(() => window.__boot.sp1 != null, null, { timeout: 15000 }).catch(() => {});
@@ -114,7 +114,18 @@ for (const size of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { 
   const med = (xs) => xs.slice().sort((a, b) => a - b)[xs.length >> 1];
   const on = med(runs.on), off = med(runs.off);
   console.log(`       app up after the splash: ${Math.round(on)} ms with the boot, ${Math.round(off)} ms with it held off (medians of 5)`);
-  check('the boot and the 2 s hold add at most 3.2 s (plus 150 ms of timer slack)', on - off <= 3350, `${Math.round(on - off)} ms`);
+  check('the boot, the 1.5 s hold and the hand-over up to its cover add at most 2.97 s (plus 250 ms of timer slack)', on - off <= 3220, `${Math.round(on - off)} ms`);
+
+  // The hand-over: it shows after the hold, the app is under it by its cover
+  // point, and it is gone by its end (640 ms), with Home or the welcome pages up.
+  const h = await open(size);
+  await h.page.waitForSelector('[data-boot-hand]', { state: 'attached', timeout: 12000 });
+  const hs = await h.page.evaluate(() => performance.now());
+  await h.page.waitForFunction(() => !document.querySelector('[data-boot-hand]'), null, { timeout: 3000 }).catch(() => {});
+  const he = await h.page.evaluate(() => performance.now());
+  check('the hand-over ends by 640 ms (plus 150 ms of timer slack)', !(await h.page.$('[data-boot-hand]')) && he - hs <= 790, `${Math.round(he - hs)} ms`);
+  check('the app is up when it ends', !(await h.page.$('[data-splash]')));
+  await h.ctx.close();
 
   // A quick re-open in the same browser: the art is in memory.
   await page.reload({ waitUntil: 'domcontentloaded' });

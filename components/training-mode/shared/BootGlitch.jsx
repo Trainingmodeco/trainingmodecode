@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { CUES, END_MS, HOLD_MS, LAST_KEY, OFF_KEY, MOSAIC, TEARS, mosaicPlacement, pct, shouldBoot, tearClip, tearHoles } from '../data/bootGlitch';
+import { CUES, END_MS, HAND, HAND_PICTURES, HOLD_MS, LAST_KEY, OFF_KEY, ONBOARDING_KEY, MOSAIC, TEARS, handDest, mosaicPlacement, pct, shouldBoot, showFrames, sliceFrames, tearClip, tearHoles } from '../data/bootGlitch';
 
 // The boot glitch over the splash (data/bootGlitch has the cue sheet and the
 // rules). Two pieces, both drawn only while it runs:
@@ -24,7 +24,7 @@ const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* best ef
 
 // Three phases: 'boot' (the overlay plays, END_MS), 'hold' (the finished
 // splash stays HOLD_MS so the eye can take it in), 'done' (the splash hands
-// over). With no boot it is 'done' at once. skip() goes to 'done'.
+// over: the hand-over to the app plays). With no boot it is 'done' at once. skip() goes to 'done'.
 export function useBootGlitch() {
   const [phase, setPhase] = useState(() => {
     if (typeof window === 'undefined') return 'done';
@@ -36,12 +36,18 @@ export function useBootGlitch() {
     if (play) write(LAST_KEY, String(Date.now()));
     return play ? 'boot' : 'done';
   });
+  // Did the boot run its whole course (so the hand-over plays)? A tap, or no
+  // boot at all, goes in without it.
+  const ran = useRef(false);
   useEffect(() => {
     if (phase === 'done') return undefined;
-    const t = setTimeout(() => setPhase(phase === 'boot' ? 'hold' : 'done'), phase === 'boot' ? END_MS : HOLD_MS);
+    const t = setTimeout(() => {
+      if (phase === 'hold') ran.current = true;
+      setPhase(phase === 'boot' ? 'hold' : 'done');
+    }, phase === 'boot' ? END_MS : HOLD_MS);
     return () => clearTimeout(t);
   }, [phase]);
-  return { on: phase === 'boot', done: phase === 'done', skip: () => setPhase('done') };
+  return { on: phase === 'boot', done: phase === 'done', handOver: phase === 'done' && ran.current, skip: () => setPhase('done') };
 }
 
 const C = CUES;
@@ -120,3 +126,79 @@ export function BootWordmark({ text, children }) {
 // has holes where the torn slices are.
 export const BOOT_WORDMARK_ANIMATION = run('jolt', STEP);
 export const BOOT_WORDMARK_CLIP = tearHoles();
+
+// The hand-over: drawn straight on the page (not in the splash's tree: the
+// splash is gone at `cover`). Layers of the splash picture and the next
+// screen's Arcade mosaics, moved by transform and opacity only, over the real
+// screen. `from` is the splash's box, `markRef` its wordmark, `onCovered` is
+// the app going in (once). A tap ends it at once. Returns false (and does
+// nothing) where Web Animations are missing, so the caller goes in itself.
+export function playHandOver({ from, markRef, onCovered }) {
+  if (typeof document === 'undefined' || !from || !from.animate) return false;
+  const box = from.getBoundingClientRect();
+  const dest = handDest((() => { try { return localStorage.getItem(ONBOARDING_KEY) === 'true'; } catch { return false; } })());
+  const [d13, d7] = HAND_PICTURES[dest];
+  const root = document.createElement('div');
+  root.setAttribute('data-boot-hand', dest);
+  root.setAttribute('aria-hidden', 'true');
+  Object.assign(root.style, { position: 'fixed', left: `${box.left}px`, top: '0px', width: `${box.width}px`, height: `${window.innerHeight}px`, overflow: 'hidden', zIndex: '2147483000', pointerEvents: 'auto', cursor: 'default' });
+  const layer = (extra = {}) => {
+    const el = document.createElement('div');
+    Object.assign(el.style, { position: 'absolute', left: '0px', top: '0px', width: '100%', height: '100%', opacity: '0', ...extra });
+    root.appendChild(el); return el;
+  };
+  const picture = (src, extra = {}) => {
+    const el = document.createElement('img');
+    el.src = src; el.alt = ''; el.decoding = 'async';
+    Object.assign(el.style, { position: 'absolute', left: '0px', top: '0px', width: '100%', height: '100%', opacity: '0', ...extra });
+    root.appendChild(el); return el;
+  };
+  const anims = [];
+  const play = (el, frames) => { anims.push(el.animate(frames, { duration: HAND.end, fill: 'both', easing: 'linear' })); };
+  // The splash picture is 390 x 844 with its wordmark at MOSAIC.markY: scaled
+  // to the width and moved to put its wordmark on the real one (as the boot's
+  // mosaic), so on another phone the slices still sit on the real splash.
+  const mark = markRef?.current?.getBoundingClientRect();
+  const place = mosaicPlacement(box.width, mark ? mark.top + mark.height / 2 : NaN);
+  // 1. The splash tears in four slices.
+  for (const s of HAND.slices) {
+    const wrap = document.createElement('div');
+    Object.assign(wrap.style, { position: 'absolute', left: '0px', top: '0px', width: `${place.width}px`, height: `${place.height}px`, transform: `translateY(${place.ty}px)` });
+    const el = document.createElement('img');
+    el.src = HAND_PICTURES.splash; el.alt = ''; el.decoding = 'async';
+    Object.assign(el.style, { position: 'absolute', left: '0px', top: '0px', width: '100%', height: '100%', opacity: '0', clipPath: `inset(${(s.y[0] / 844) * 100}% 0 ${(1 - s.y[1] / 844) * 100}% 0)` });
+    wrap.appendChild(el); root.appendChild(wrap);
+    play(el, sliceFrames(s));
+  }
+  // 2. Its Arcade mosaic, wordmark on the real one, edge colour around it.
+  const mos = layer({ background: MOSAIC.edge });
+  play(mos, showFrames(HAND.splash13));
+  const m = document.createElement('img');
+  m.src = MOSAIC_13; m.alt = '';
+  Object.assign(m.style, { position: 'absolute', left: '0px', top: '0px', width: `${place.width}px`, height: `${place.height}px`, transform: `translateY(${place.ty}px)`, imageRendering: 'pixelated' });
+  mos.appendChild(m);
+  // 3. The next screen's mosaic, 13 px then 7 px.
+  play(picture(d13, { imageRendering: 'pixelated' }), showFrames(HAND.dest13));
+  play(picture(d7, { imageRendering: 'pixelated' }), showFrames(HAND.dest7));
+  play(layer({ background: SCANLINES }), showFrames(HAND.scan));
+  // 4. The real screen, under a white flash that fades.
+  play(layer({ background: '#fff' }), [
+    { offset: 0, opacity: 0 }, { offset: HAND.flash[0] / HAND.end, opacity: 0 }, { offset: HAND.flash[0] / HAND.end, opacity: 0.9 },
+    { offset: HAND.flash[1] / HAND.end, opacity: 0 }, { offset: 1, opacity: 0 },
+  ]);
+  document.body.appendChild(root);
+
+  let covered = false, over = false;
+  const cover = () => { if (covered) return; covered = true; try { onCovered?.(); } catch { /* the app goes in regardless */ } };
+  const finish = () => {
+    if (over) return; over = true;
+    clearTimeout(t1); clearTimeout(t2);
+    cover();
+    anims.forEach((a) => { try { a.cancel(); } catch { /* gone */ } });
+    root.remove();
+  };
+  const t1 = setTimeout(cover, HAND.cover);
+  const t2 = setTimeout(finish, HAND.end);
+  root.addEventListener('click', finish);
+  return true;
+}
