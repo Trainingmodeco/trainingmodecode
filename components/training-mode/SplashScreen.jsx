@@ -1,5 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import SafeImage from './SafeImage';
+import { useBootGlitch, BootScreen, BootWordmark, BOOT_WORDMARK_ANIMATION, BOOT_WORDMARK_CLIP } from './shared/BootGlitch';
 
 function Blink({ onDone }) {
   useEffect(() => { const t = setTimeout(onDone, 300); return () => clearTimeout(t); }, [onDone]);
@@ -45,6 +46,8 @@ const splashCSS = `
 }
 `;
 
+const WORDMARK = { font: "900 44px 'Orbitron',sans-serif", color: '#fff', letterSpacing: '0.03em', lineHeight: 1.18 };
+
 function FireSparks() {
   const sparks = Array.from({ length: 8 }, (_, i) => ({
     left: `${8 + Math.random() * 84}%`,
@@ -89,8 +92,14 @@ export default function SplashScreen({ onStart }) {
   const [barPhase, setBarPhase] = useState('idle');
   const [fillPct, setFillPct] = useState(0);
   const [blink, setBlink] = useState(false);
+  // The boot glitch (shared/BootGlitch, the owner's design D, 2026-12-10):
+  // plays over the splash for at most 1.2 s as the app opens. A tap during it
+  // skips it and enters at once, so it never adds a wait.
+  const boot = useBootGlitch();
+  const markRef = useRef(null);
 
   const handleTap = () => {
+    if (boot.on) boot.skip();
     if (barPhase !== 'idle') return;
     setBarPhase('loading');
   };
@@ -182,8 +191,12 @@ export default function SplashScreen({ onStart }) {
         <SafeImage src="/static/logo-mark.png" alt="" style={{ width: 96, height: 'auto', marginBottom: 22, filter: 'drop-shadow(0 0 18px rgba(245,179,1,0.6))' }}/>
 
         {/* Wordmark — brief glitch burst every few seconds */}
-        <div style={{ font: "900 44px 'Orbitron',sans-serif", color: '#fff', letterSpacing: '0.03em', lineHeight: 1.18, textShadow: '0 0 24px rgba(168,85,247,0.55)', animation: 'wmGlitch 3.4s steps(1,end) infinite' }}>
-          TRAINING<br/>MODE
+        {/* (while the boot runs: its torn slices, RGB ghosts and jolt instead) */}
+        <div ref={markRef} style={{ position: 'relative', animation: boot.on ? BOOT_WORDMARK_ANIMATION : undefined }}>
+          <div style={{ ...WORDMARK, textShadow: '0 0 24px rgba(168,85,247,0.55)', clipPath: boot.on ? BOOT_WORDMARK_CLIP : undefined, animation: boot.on ? undefined : 'wmGlitch 3.4s steps(1,end) infinite' }}>
+            TRAINING<br/>MODE
+          </div>
+          {boot.on && <BootWordmark text={WORDMARK}>TRAINING<br/>MODE</BootWordmark>}
         </div>
 
         {/* Remaining gap before the lower cluster (bottom text stays put) */}
@@ -227,6 +240,7 @@ export default function SplashScreen({ onStart }) {
         </div>
       </div>
 
+      {boot.on && <BootScreen markRef={markRef}/>}
       {blink && <Blink onDone={onStart}/>}
     </div>
   );
