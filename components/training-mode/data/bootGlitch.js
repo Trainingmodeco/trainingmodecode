@@ -11,8 +11,8 @@
 // slices of the wordmark, a bright band sweeping down and the RGB-split jolt.
 //
 // There is no "tap to enter" (the owner, 2026-12-10): when the boot ends the
-// splash goes straight in, to Home or the welcome pages (App goAfterSplash).
-// With no boot (reduced motion, a quick re-open) it goes in at once.
+// splash holds HOLD_MS, then goes in, to Home or the welcome pages (App
+// goAfterSplash). With no boot (reduced motion, a quick re-open) it goes in at once.
 //
 // Rules (the owner's): never slows the app. It is an overlay with no pointer
 // events, so the splash under it is live: a tap during it skips it and enters
@@ -22,6 +22,11 @@
 // does a second splash in the same page load.
 
 export const END_MS = 1200;
+// After the glitch the finished splash holds this long before the app goes in
+// (the owner, 2026-12-10: "a bit too fast for the eye to register after the
+// glitch effect, hold for about 2 seconds"). Only when the boot played: no
+// boot (reduced motion, a quick re-open) goes straight in. A tap skips it.
+export const HOLD_MS = 2000;
 
 // The cue sheet in ms from mount, as the canvas's design D.
 export const CUES = {
@@ -61,8 +66,8 @@ export const tearHoles = (t = TEARS) => {
 };
 export const tearClip = ([y0, y1]) => `inset(${y0 * 100}% 0 ${(1 - y1) * 100}% 0)`;
 
-// Within this long of the last boot, a re-open with the art already in
-// memory goes straight to the splash.
+// Within this long of the last boot, a re-open goes straight in (the app and
+// its art are already on the phone: the service worker holds them).
 export const QUICK_REOPEN_MS = 10 * 60 * 1000;
 export const LAST_KEY = 'tm_boot_glitch_at';
 // Set by the test scripts so a screen check never waits on it; nothing in the
@@ -70,10 +75,10 @@ export const LAST_KEY = 'tm_boot_glitch_at';
 export const OFF_KEY = 'tm_boot_glitch_off';
 
 // Should the boot play? Every input is passed in, so it is testable.
-export function shouldBoot({ reduced = false, off = false, seenThisPage = false, now = 0, lastAt = null, artReady = false } = {}) {
+export function shouldBoot({ reduced = false, off = false, seenThisPage = false, now = 0, lastAt = null } = {}) {
   if (reduced || off || seenThisPage) return false;
   const last = Number(lastAt);
-  if (Number.isFinite(last) && last > 0 && now - last >= 0 && now - last < QUICK_REOPEN_MS && artReady) return false;
+  if (Number.isFinite(last) && last > 0 && now - last >= 0 && now - last < QUICK_REOPEN_MS) return false;
   return true;
 }
 

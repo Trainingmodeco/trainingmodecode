@@ -1,5 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { CUES, END_MS, LAST_KEY, OFF_KEY, MOSAIC, TEARS, mosaicPlacement, pct, shouldBoot, tearClip, tearHoles } from '../data/bootGlitch';
+import { CUES, END_MS, HOLD_MS, LAST_KEY, OFF_KEY, MOSAIC, TEARS, mosaicPlacement, pct, shouldBoot, tearClip, tearHoles } from '../data/bootGlitch';
 
 // The boot glitch over the splash (data/bootGlitch has the cue sheet and the
 // rules). Two pieces, both drawn only while it runs:
@@ -11,7 +11,6 @@ import { CUES, END_MS, LAST_KEY, OFF_KEY, MOSAIC, TEARS, mosaicPlacement, pct, s
 // END_MS or at skip(). Nothing here takes a tap (pointer-events: none), so the
 // splash under it is live the whole time.
 
-const HERO = '/static/hero-enter.webp';
 export const MOSAIC_13 = '/static/boot-mosaic-13.png';
 export const MOSAIC_7 = '/static/boot-mosaic-7.png';
 
@@ -22,27 +21,27 @@ let seenThisPage = false;
 const reducedMotion = () => { try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 const read = (k) => { try { return localStorage.getItem(k); } catch { return null; } };
 const write = (k, v) => { try { localStorage.setItem(k, v); } catch { /* best effort */ } };
-// The splash art already in memory (a re-open of a warm app): a new Image of
-// the same URL is complete at once.
-const artReady = () => { try { const im = new Image(); im.src = HERO; return !!im.complete && im.naturalWidth > 0; } catch { return false; } };
 
+// Three phases: 'boot' (the overlay plays, END_MS), 'hold' (the finished
+// splash stays HOLD_MS so the eye can take it in), 'done' (the splash hands
+// over). With no boot it is 'done' at once. skip() goes to 'done'.
 export function useBootGlitch() {
-  const [on, setOn] = useState(() => {
-    if (typeof window === 'undefined') return false;
+  const [phase, setPhase] = useState(() => {
+    if (typeof window === 'undefined') return 'done';
     const play = shouldBoot({
       reduced: reducedMotion(), off: read(OFF_KEY) === '1', seenThisPage,
-      now: Date.now(), lastAt: read(LAST_KEY), artReady: artReady(),
+      now: Date.now(), lastAt: read(LAST_KEY),
     });
     seenThisPage = true;
     if (play) write(LAST_KEY, String(Date.now()));
-    return play;
+    return play ? 'boot' : 'done';
   });
   useEffect(() => {
-    if (!on) return undefined;
-    const t = setTimeout(() => setOn(false), END_MS);
+    if (phase === 'done') return undefined;
+    const t = setTimeout(() => setPhase(phase === 'boot' ? 'hold' : 'done'), phase === 'boot' ? END_MS : HOLD_MS);
     return () => clearTimeout(t);
-  }, [on]);
-  return { on, skip: () => setOn(false) };
+  }, [phase]);
+  return { on: phase === 'boot', done: phase === 'done', skip: () => setPhase('done') };
 }
 
 const C = CUES;
