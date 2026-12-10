@@ -1088,8 +1088,9 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
   const controls = (
     <div className="fbg-ctl" style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 360 }}>
       {/* A 360 x 640 phone (under 660px tall) gives back 20px so the controls and the list above
-          them fit with no scroll: SET DONE 40px, SKIP 30px, a 4px gap. Taller phones keep the sizes. */}
-      <style>{'@media (max-height: 660px) { .fbg-ctl { gap: 4px !important; } .fbg-ctl .fbg-done { height: 40px !important; } .fbg-ctl .fbg-skip { height: 30px !important; } }'}</style>
+          them fit with no scroll even when the exercise name wraps to two lines: SET DONE 40px, SKIP 30px, a 4px gap,
+          the big count 46px. Taller phones keep the sizes. */}
+      <style>{'@media (max-height: 660px) { .fbg-ctl { gap: 4px !important; } .fbg-ctl .fbg-done { height: 40px !important; } .fbg-ctl .fbg-skip { height: 30px !important; } .fbg-big { font-size: 46px !important; } .fbg-clock { font-size: 44px !important; } }'}</style>
       {phase === 'getready' ? (
         <div style={{ display: 'flex', gap: 8 }}>
           <button onClick={() => setChangeWtOpen(o => !o)} style={{ ...ctlBtn, flex: '0 0 112px', background: changeWtOpen ? 'rgba(168,85,247,0.16)' : 'rgba(16,4,30,0.85)', border: `1.5px solid ${changeWtOpen ? '#a855f7' : 'rgba(168,85,247,0.4)'}`, color: '#c9a6ff', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 11, letterSpacing: '0.08em' }}>CHANGE WT</button>
@@ -1569,11 +1570,11 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
               </div>
             ) : plan.kind === 'reps' ? (
               <div style={{ lineHeight: 1 }}>
-                <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 62, color: GOLD, textShadow: '0 0 20px rgba(253,224,71,0.5)' }}>{display}</span>
+                <span className="fbg-big" style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 62, color: GOLD, textShadow: '0 0 20px rgba(253,224,71,0.5)' }}>{display}</span>
                 <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 24, color: 'rgba(230,215,255,0.45)' }}>/{plan.reps}</span>
               </div>
             ) : (
-              <div style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 54, color: phase === 'active' ? GOLD : '#fff', lineHeight: 1, textShadow: '0 0 20px rgba(253,224,71,0.45)' }}>
+              <div className="fbg-big fbg-clock" style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 54, color: phase === 'active' ? GOLD : '#fff', lineHeight: 1, textShadow: '0 0 20px rgba(253,224,71,0.45)' }}>
                 {fmtClock(display)}
               </div>
             )}
