@@ -68,6 +68,8 @@ const seedStorage = () => {
   // The tap effects are on for everyone and open a screen half a second after the tap; every
   // check but the 'tap effect' ones expects it at once, so they hold the effect off.
   localStorage.setItem('tm_tapfx_off', '1');
+  // The splash's boot glitch would hold the app 1.2 s on every open.
+  localStorage.setItem('tm_boot_glitch_off', '1');
   localStorage.setItem('__smoke', '1');
 };
 await ctx.addInitScript(seedStorage);
@@ -83,7 +85,7 @@ const btn = (re) => page.getByRole('button', { name: re }).first();
 // would otherwise be restored on reload and land the app inside it.
 const boot = async () => {
   await page.goto(BASE + '?__reset=1', { waitUntil: 'networkidle' }); await S(2000);
-  await page.mouse.click(195, 120); await S(1800);
+  await S(1800);
   // A live concept drop greets Home with its pop-up; it would sit over every
   // button the checks tap.
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
@@ -119,7 +121,7 @@ const hubStart = async () => {
 // (which marks it seen), so the drop's progress is reset to bring it back.
 // (The tap effects are held off for every check by the seed, tm_tapfx_off; the
 // "tap effect" checks clear it.)
-const preview = async () => { await home(); await page.evaluate(() => { localStorage.setItem('tm_owner_preview', '1'); localStorage.removeItem('tm_concepts_v1'); }); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1800); };
+const preview = async () => { await home(); await page.evaluate(() => { localStorage.setItem('tm_owner_preview', '1'); localStorage.removeItem('tm_concepts_v1'); }); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1800); };
 
 // SMOKE_ONLY=<regex> runs just the checks whose names match (for working on one).
 const ONLY = process.env.SMOKE_ONLY ? new RegExp(process.env.SMOKE_ONLY) : null;
@@ -157,7 +159,7 @@ const fullFitHub = async ({ atYourPace = false } = {}) => {
     if (solo) localStorage.setItem('tm_qm_shelf_v1', JSON.stringify({ mode: 'solo' }));
     else localStorage.setItem('tm_user_stats', JSON.stringify({ xp: 0, sessions: [{ type: 'Fit Mode', date: new Date().toISOString(), xp: 50 }] }));
   }, atYourPace);
-  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await tapSide(page, 'FIT MODE'); await S(1200);
   if (!/GHOST ACTIVE/.test(await text()) || !(atYourPace ? /At\s+your\s+pace/ : /Recovery Circuit/).test(await text())) throw new Error('the full hub did not come up (ghost badge or long title missing)');
@@ -399,7 +401,7 @@ const guideTo = async (target) => {
 const replayCardio = async () => {
   await boot();
   await page.evaluate(() => localStorage.setItem('tm_last_session_v1', JSON.stringify({ kind: 'cardio', at: Date.now() - 60000, disc: null, cfg: { setup: { categoryId: 'running' } } })));
-  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1800);
+  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1800);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await page.locator('[data-guide="home-continue"] button', { hasText: /START/ }).first().click({ timeout: 4000 });
   // The run clock starts once the coach's intro has played (ELAPSED, END live).
@@ -461,7 +463,7 @@ const overMidnight = async (mode, rerender, lastTarget) => {
   try {
     await p2.clock.install({ time: new Date('2027-11-25T23:59:40') });
     await p2.goto(BASE + '?__reset=1', { waitUntil: 'networkidle' }); await p2.waitForTimeout(2000);
-    await p2.mouse.click(195, 120); await p2.waitForTimeout(1500);
+    await p2.waitForTimeout(1500);
     await p2.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
     await tapSide(p2, mode === 'fit' ? 'FIT MODE' : 'FIGHT MODE'); await p2.waitForTimeout(1200);
     const card = `[data-guide="${mode}-concept"]`;
@@ -1108,7 +1110,7 @@ await check('home: a one-round run (the 5 minute mission) has FINISH only, and i
   await page.evaluate(() => localStorage.setItem('tm_last_session_v1', JSON.stringify({ kind: 'quick_mission', at: Date.now(), disc: null, cfg: {
     workoutType: 'Bodyweight', duration: 5, difficulty: 'Easy', focus: 'Core', format: 'Auto', cardioFinisher: false, cadenceCount: true,
     cadencePreset: 'moderate', cadenceMs: 2000, voiceOn: true, cardioAddon: null, mode: 'solo' } })));
-  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await page.locator('[data-guide="home-continue"] button.hm-go').click({ timeout: 4000 });
   await paceSkip();
@@ -1125,7 +1127,7 @@ await check('home: a one-round run (the 5 minute mission) has FINISH only, and i
 }, /YOUR SCORE/);
 await check('home: the card says AT YOUR PACE when that is saved and START runs it that way; with GUIDED saved it says nothing', async () => {
   const goHome = async () => {
-    await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+    await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1500);
     await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   };
   // Home has no SURPRISE ME any more: the card repeats the last Quick Mission, so seed it.
@@ -1158,7 +1160,7 @@ await check('home: a guided start is remembered as guided, so CONTINUE stays gui
       cadencePreset: 'moderate', cadenceMs: 2000, voiceOn: true, cardioAddon: null, mode: 'guided' } }));
     localStorage.setItem('tm_qm_shelf_v1', JSON.stringify({ mode: 'solo' }));
   });
-  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   const c = await page.evaluate(() => document.querySelector('[data-guide="home-continue"]').innerText);
   if (!/Quick Mission/.test(c) || /AT YOUR PACE/.test(c)) throw new Error(`the Continue card is wrong: ${c.replace(/\n/g, ' | ')}`);
@@ -1338,7 +1340,7 @@ const quickAs = async (xp) => {
   await home();
   await page.evaluate((x) => localStorage.setItem('tm_user_stats', JSON.stringify({ xp: x, sessions: [{ id: 'lv1', type: 'Fit Mode', xpEarned: x, completedAt: new Date().toISOString(), completedCount: 1, totalCount: 1 }] })), xp);
   await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000);
-  await page.mouse.click(195, 120); await S(1500);
+  await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await btn(/REMIND ME NEXT WEEK|EXPLORE ON MY OWN/).click({ timeout: 1200 }).catch(() => {});
   await tapSide(page, 'FIT MODE'); await S(1200);
@@ -1544,7 +1546,7 @@ await check('fit hub: Today\'s Mission starts on the athlete\'s level, and a rec
     await home();
     await page.evaluate((v) => localStorage.setItem('tm_user_stats', JSON.stringify(v)), stats);
     await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000);
-    await page.mouse.click(195, 120); await S(1500);
+    await S(1500);
     await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
     await btn(/REMIND ME NEXT WEEK|EXPLORE ON MY OWN/).click({ timeout: 1200 }).catch(() => {});
     await tapSide(page, 'FIT MODE'); await S(1500);
@@ -2297,7 +2299,7 @@ const profileFor = async (stats) => {
   await home();
   await page.evaluate((v) => localStorage.setItem('tm_user_stats', JSON.stringify(v)), stats);
   await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000);
-  await page.mouse.click(195, 120); await S(1500);
+  await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   // Many sessions and no Practice yet: Home offers the Practice invite first.
   await btn(/REMIND ME NEXT WEEK|EXPLORE ON MY OWN/).click({ timeout: 1200 }).catch(() => {});
@@ -2328,7 +2330,7 @@ const comboAs = async (stats) => {
   await home();
   await page.evaluate((v) => localStorage.setItem('tm_user_stats', JSON.stringify(v)), stats);
   await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000);
-  await page.mouse.click(195, 120); await S(1500);
+  await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await btn(/REMIND ME NEXT WEEK|EXPLORE ON MY OWN/).click({ timeout: 1200 }).catch(() => {});
   await tapSide(page, 'FIGHT MODE'); await S(1200);
@@ -2481,7 +2483,7 @@ await check('practice: the Ladder shows UP NEXT, the progress count and the firs
   if (await page.locator('[data-testid="pm-rule"]').count()) throw new Error('an athlete who is not a beginner learner reads the beginner rule');
   if (await page.getByRole('button', { name: /CONTINUE LEARNING|SEE ALL|DRILL A COMBO/ }).count()) throw new Error('a removed control (CONTINUE LEARNING, SEE ALL, DRILL A COMBO) is still on the screen');
   // A beginner learner is told what drilling does.
-  await asBeginner(); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+  await asBeginner(); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1500);
   await tapSide(page, 'FIGHT MODE'); await S(1200);
   await page.locator('.ft.prac').click(); await S(1500);
   if (!/Drill a strike once and Combo Coach starts calling it\./.test(await text())) throw new Error('a beginner learner does not read the rule');
@@ -2617,7 +2619,7 @@ await check('practice: finishing a drill marks the move LEARNED, moves UP NEXT o
   if ((await page.locator('[data-testid="pm-upnext"]').getAttribute('data-move')) !== 'boxing:guard-footwork') throw new Error('UP NEXT did not move on');
   if (!/\b1 OF \d+ LEARNED/.test(await progressText())) throw new Error('the count did not go to 1: ' + await progressText());
   // The new key outlives a reload.
-  await page.reload({ waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1200);
+  await page.reload({ waitUntil: 'networkidle' }); await S(2000); await S(1200);
   await tapSide(page, 'FIGHT MODE'); await S(1200); await page.locator('.ft.prac').click(); await S(1500);
   if ((await row('boxing:boxing-stance').getAttribute('data-state')) !== 'learned') throw new Error('LEARNED did not survive a reload');
   // NEXT: opens the next move's card (from the done view of a second drill).
@@ -2657,7 +2659,7 @@ await check('practice: a beginner learner\'s Combo Coach calls only jab and cros
     await fight(); await asBeginner();
     // The Fight hub sends a beginner to Practice until a first lesson is done; this athlete has done it, with the starter arsenal only.
     await page.evaluate(() => localStorage.setItem('trainingModeStartHereFirstLessonComplete', 'true'));
-    await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+    await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1500);
     await tapSide(page, 'FIGHT MODE'); await S(1200);
     await page.locator('.fb', { hasText: 'COMBO COACH' }).first().click(); await S(1500);
     await btn(/START COMBOS/).click({ timeout: 4000 }); await S(2500);
@@ -2668,7 +2670,7 @@ await check('practice: a beginner learner\'s Combo Coach calls only jab and cros
     if (bad.length) throw new Error('a beginner learner is called more than jab and cross: ' + bad.join(' | '));
     // Learn Lead Hook in Practice (a fresh start: the run above left a paused session): Combo Coach banks it for every discipline.
     await fight(); await asBeginner();
-    await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+    await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1500);
     await tapSide(page, 'FIGHT MODE'); await S(1200);
     await page.locator('.ft.prac').click(); await S(1800);
     if (!/Drill a strike once and Combo Coach starts calling it\./.test(await text())) throw new Error('the rule is not on the Ladder');
@@ -2899,7 +2901,7 @@ await check('combat conditioning: the warm-up is 5 minutes by default and a WARM
   if ((await field.inputValue()) !== '10' || (await saved()) !== '10') throw new Error('12 typed did not snap to 10: ' + (await field.inputValue()));
   // An older saved length snaps too, and the page says it.
   await page.evaluate(() => localStorage.setItem('tm_warmup_combatConditioning', '12'));
-  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await tapSide(page, 'FIGHT MODE'); await S(1200); await page.locator('.ft.cond').click(); await S(1500);
   if (!/Incl\. 10 min warm-up/.test(await page.locator('[data-guide="ccs-warmup"]').innerText())) throw new Error('12 minutes saved did not snap to 10');
@@ -2955,7 +2957,7 @@ await check('combat conditioning: a manual-done rep drill counts itself to the e
     voiceOn: false, cadenceMs: 2000, cadenceCount: true, warmupMin: 0, sourceType: 'generated',
   };
   await page.evaluate((m) => sessionStorage.setItem('__smoke_seed', JSON.stringify([{ screen: 'cc_active', disc: 'Boxing', cfg: {}, ccMission: m, reason: 'nav', timestamp: Date.now(), internalState: { phase: 'ready', drillIdx: 0, round: 1, roundsCompleted: 0, drillsCompleted: 0, remaining: 0, repCount: 0 } }])), mission);
-  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+  await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await btn(/RESUME/).click({ timeout: 4000 }); await S(1500);
   await page.locator('[data-guide="cca-pause"]').click({ timeout: 4000 });
@@ -3111,7 +3113,7 @@ const inContext = async (name, ctxOpts, initScript, run) => {
   if (initScript) await c.addInitScript(initScript);
   const p = await c.newPage();
   p.on('pageerror', (e) => failures.push(name + ': uncaught ' + String(e.message).slice(0, 200)));
-  try { await p.goto(BASE, { waitUntil: 'networkidle' }); await p.waitForTimeout(2000); await p.mouse.click(195, 120); await p.waitForTimeout(1800); return await run(p); } finally { await c.close(); }
+  try { await p.goto(BASE, { waitUntil: 'networkidle' }); await p.waitForTimeout(2000); await p.waitForTimeout(1800); return await run(p); } finally { await c.close(); }
 };
 const noticeKind = (p) => p.locator('[data-testid="storage-notice"]').first().getAttribute('data-kind', { timeout: 3000 }).catch(() => null);
 await check('storage notice: Instagram in-app browser', async () => {
@@ -3153,7 +3155,7 @@ await check('arcade saga', async () => {
 const fxOn = async () => {
   await preview(); // the concept cards show only in the owner preview; the effect itself is on for everyone
   await page.evaluate(() => { localStorage.removeItem('tm_tapfx_off'); });
-  await page.reload({ waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500);
+  await page.reload({ waitUntil: 'networkidle' }); await S(2000); await S(1500);
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await tapSide(page, 'FIT MODE'); await S(1200);
   await page.evaluate(() => {
@@ -3218,7 +3220,7 @@ await check('concept fight day start', async () => { await preview(); await page
 await check("coach's tapes shelf (owner-only)", async () => { await preview(); await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {}); await tapSide(page, 'FIT MODE'); await S(1200); await page.locator('[data-guide="fit-tapes"]').click({ timeout: 4000 }); await S(1500); }, /COACH'S TAPES/);
 // The gauntlet the carousel opens on is the LIVE drop's, and drops change every two months (data/concepts CONCEPT_SCHEDULE): seed them
 // all as 16 workouts done, so the test does not break the day a window ends (Shoto ended 2026-11-30 and this check went red on Dec 1).
-await check('concept gauntlet stage start', async () => { await preview(); await page.evaluate(() => { const done = { fitDone: 16, popupSeen: true }; localStorage.setItem('tm_concepts_v1', JSON.stringify(Object.fromEntries(['shoto', 'ultra-ego', 'flow-state', 'one-hundred', 'warrior-queen', 'night-vigilante'].map((id) => [id, done])))); }); await page.reload({ waitUntil: 'networkidle' }); await S(2000); await page.mouse.click(195, 120); await S(1500); await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {}); await page.locator('[data-guide="home-arcade"]').first().click({ force: true, timeout: 5000 }); await S(2500); await page.evaluate(() => { const s = [...document.querySelectorAll('.saga-slide')].find((x) => x.style.opacity === '1'); s && s.click(); }); await S(2500); await page.locator('button').filter({ hasText: /GOT IT|LET'S GO|CLOSE/ }).first().click({ force: true, timeout: 1500 }).catch(() => {}); await S(600); await page.locator('.ladder-node').last().click({ force: true, timeout: 4000 }); await S(800); await page.locator('button').filter({ hasText: 'BOTH' }).last().click({ force: true, timeout: 3000 }); await page.locator('button').filter({ hasText: 'ENTER STAGE' }).first().click({ force: true, timeout: 4000 }); await S(4000); }, /ROUND|WARM/i);
+await check('concept gauntlet stage start', async () => { await preview(); await page.evaluate(() => { const done = { fitDone: 16, popupSeen: true }; localStorage.setItem('tm_concepts_v1', JSON.stringify(Object.fromEntries(['shoto', 'ultra-ego', 'flow-state', 'one-hundred', 'warrior-queen', 'night-vigilante'].map((id) => [id, done])))); }); await page.reload({ waitUntil: 'networkidle' }); await S(2000); await S(1500); await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {}); await page.locator('[data-guide="home-arcade"]').first().click({ force: true, timeout: 5000 }); await S(2500); await page.evaluate(() => { const s = [...document.querySelectorAll('.saga-slide')].find((x) => x.style.opacity === '1'); s && s.click(); }); await S(2500); await page.locator('button').filter({ hasText: /GOT IT|LET'S GO|CLOSE/ }).first().click({ force: true, timeout: 1500 }).catch(() => {}); await S(600); await page.locator('.ladder-node').last().click({ force: true, timeout: 4000 }); await S(800); await page.locator('button').filter({ hasText: 'BOTH' }).last().click({ force: true, timeout: 3000 }); await page.locator('button').filter({ hasText: 'ENTER STAGE' }).first().click({ force: true, timeout: 4000 }); await S(4000); }, /ROUND|WARM/i);
 await check('progress', async () => { await home(); await btn(/^PROGRESS$/).click({ timeout: 4000 }); await S(1500); }, /PROGRESS|XP/i);
 await check('profile', async () => { await home(); await btn(/^PROFILE$/).click({ timeout: 4000 }); await S(1500); }, /PROFILE/);
 

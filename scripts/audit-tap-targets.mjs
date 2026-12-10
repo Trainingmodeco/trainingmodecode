@@ -183,7 +183,7 @@ async function land(page) {
     }
   }
   await sleep(1800);
-  // Splash is "TAP ANYWHERE TO ENTER" — a full-bleed handler, not a button.
+  // The splash goes in by itself after its boot glitch (a tap skips it); this only waits it out.
   for (let i = 0; i < 3; i++) {
     const sig = await page.evaluate(() => window.__tmSig()).catch(() => '');
     if (!/TAP ANYWHERE|TACTICAL COMBAT FITNESS SYSTEM/i.test(sig)) break;

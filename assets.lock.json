@@ -455,6 +455,14 @@
     "size": 28812,
     "sha1": "237c352f141744d6f02731108c20a09201ef8190"
   },
+  "static/boot-mosaic-13.png": {
+    "size": 4134,
+    "sha1": "da1dc75c26658e91a471ab7d08be8d8157bcd36d"
+  },
+  "static/boot-mosaic-7.png": {
+    "size": 14316,
+    "sha1": "48aefff0d17125fef8cdf1fe2eb9859684ce50e7"
+  },
   "static/bout-bg.png": {
     "size": 572363,
     "sha1": "9ccfa66b5d79fd8509858c0efd3beef212ed6205"

@@ -747,11 +747,6 @@
    "why": "the owner said slowing the original loop is fine (2026-11-28, confirmed 2026-12-09): Slow Bodyweight Rows is the \"inverted-rows\" loop at half speed (every frame held twice, exercise-loops/factory/tools/slow.mjs), so no new filming"
   },
   {
-   "entry": "program:torso-twists",
-   "loop": "russian-twists",
-   "why": "same move, program name: the program's Torso Twists is the Russian twist (seated, leaning back, rotating side to side), the owner's footage 20230706_120834; frames of the loop checked 2026-12-09 show exactly that"
-  },
-  {
    "entry": "program:tuck-ins",
    "loop": "seated-knee-tucks",
    "why": "same move, program name: Tuck-Ins is the library's Seated Knee Tucks (core_seated_knee_tucks_core: seated, lean back on the hands, knees in, legs out, feet never touch); frames of the loop checked 2026-12-09 show exactly that"

@@ -1,23 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import SafeImage from './SafeImage';
-
-function Blink({ onDone }) {
-  useEffect(() => { const t = setTimeout(onDone, 300); return () => clearTimeout(t); }, [onDone]);
-  return (
-    <div style={{ position: 'fixed', inset: 0, zIndex: 200, pointerEvents: 'none', overflow: 'hidden' }}>
-      <div style={{
-        position: 'absolute', inset: 0,
-        background: 'linear-gradient(90deg, #ff0000 0%, #00ff00 50%, #0000ff 100%)',
-        animation: 'rgb-split 0.15s ease-out forwards',
-      }}/>
-      <div style={{
-        position: 'absolute', inset: 0,
-        background: '#000000',
-        animation: 'blackout-fade 0.15s ease-out 0.1s forwards',
-      }}/>
-    </div>
-  );
-}
+import { useBootGlitch, BootScreen, BootWordmark, BOOT_WORDMARK_ANIMATION, BOOT_WORDMARK_CLIP } from './shared/BootGlitch';
 
 // Matches design 24a (Hero Enter — the splash) exactly.
 const splashCSS = `
@@ -25,15 +8,6 @@ const splashCSS = `
   0%   { transform: translateY(0) translateX(0) scale(0.7); opacity: 0; }
   15%  { opacity: 1; }
   100% { transform: translateY(-92vh) translateX(var(--drift)) scale(1.3); opacity: 0; }
-}
-@keyframes tapGlow {
-  0%, 100% { opacity: 0.5;  text-shadow: 0 0 6px rgba(201,166,255,0.3); }
-  50%      { opacity: 1;    text-shadow: 0 0 16px rgba(201,166,255,0.7); }
-}
-/* White shimmer sweeping across TAP ANYWHERE TO ENTER */
-@keyframes tapShimmer {
-  0%   { background-position: 130% 0; }
-  100% { background-position: -130% 0; }
 }
 /* Brief RGB-split glitch burst on the wordmark every few seconds */
 @keyframes wmGlitch {
@@ -44,6 +18,8 @@ const splashCSS = `
   96% { transform: none; }
 }
 `;
+
+const WORDMARK = { font: "900 44px 'Orbitron',sans-serif", color: '#fff', letterSpacing: '0.03em', lineHeight: 1.18 };
 
 function FireSparks() {
   const sparks = Array.from({ length: 8 }, (_, i) => ({
@@ -86,54 +62,35 @@ function CornerBrackets() {
 }
 
 export default function SplashScreen({ onStart }) {
-  const [barPhase, setBarPhase] = useState('idle');
-  const [fillPct, setFillPct] = useState(0);
-  const [blink, setBlink] = useState(false);
-
-  const handleTap = () => {
-    if (barPhase !== 'idle') return;
-    setBarPhase('loading');
-  };
-
+  // The boot glitch (shared/BootGlitch, the owner's design D, 2026-12-10)
+  // plays over the splash for at most 1.2 s, and when it ends the app goes
+  // straight in: Home, or the welcome pages for a new athlete (goAfterSplash).
+  // There is no "tap to enter": with no boot (reduced motion, a quick re-open,
+  // a second splash in the same page) it goes in at once. A tap during the
+  // boot skips the rest of it and goes in. Nothing here waits on the athlete,
+  // and the tap held no hidden work (the coach's voice and sounds start with
+  // each workout's own START).
+  const boot = useBootGlitch();
+  const markRef = useRef(null);
+  const entered = useRef(false);
   useEffect(() => {
-    if (barPhase !== 'loading') return;
-    const DURATION = 1350;
-    const TICK = 15;
-    const STEP = (TICK / DURATION) * 100;
-    const id = setInterval(() => {
-      setFillPct(p => {
-        const next = p + STEP;
-        if (next >= 100) {
-          clearInterval(id);
-          setBarPhase('done');
-          setBlink(true);
-          return 100;
-        }
-        return next;
-      });
-    }, TICK);
-    return () => clearInterval(id);
-  }, [barPhase]);
+    if (boot.on || entered.current) return;
+    entered.current = true;
+    onStart();
+  }, [boot.on, onStart]);
 
   return (
     <div
-      onClick={handleTap}
-      // Beta TM-11 (WCAG 2.1.1) — the entry gate must be keyboard-operable:
-      // it gates the whole app. Focused on mount; Enter or Space enters.
-      role="button"
-      tabIndex={0}
-      aria-label="Enter Training Mode"
-      ref={(el) => { if (el && barPhase === 'idle') el.focus({ preventScroll: true }); }}
-      onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); handleTap(); } }}
+      onClick={boot.skip}
+      data-splash=""
       style={{
-        outline: 'none',
         position: 'relative', width: '100%', maxWidth: 440,
         minHeight: '100dvh', margin: '0 auto',
         // Beta AN-02 — hidden overflow clipped the splash in landscape with no
-        // way to scroll ("MODE", the tap line and the footer all fell below
-        // the fold). Only HORIZONTAL overflow is clipped now (the glitch
-        // animations need it); vertical content extends and the page scrolls.
-        overflowX: 'hidden', cursor: barPhase === 'idle' ? 'pointer' : 'default',
+        // way to scroll ("MODE" and the footer fell below the fold). Only
+        // HORIZONTAL overflow is clipped (the glitch animations need it);
+        // vertical content extends.
+        overflowX: 'hidden',
         background: '#08010f',
       }}
     >
@@ -182,8 +139,12 @@ export default function SplashScreen({ onStart }) {
         <SafeImage src="/static/logo-mark.png" alt="" style={{ width: 96, height: 'auto', marginBottom: 22, filter: 'drop-shadow(0 0 18px rgba(245,179,1,0.6))' }}/>
 
         {/* Wordmark — brief glitch burst every few seconds */}
-        <div style={{ font: "900 44px 'Orbitron',sans-serif", color: '#fff', letterSpacing: '0.03em', lineHeight: 1.18, textShadow: '0 0 24px rgba(168,85,247,0.55)', animation: 'wmGlitch 3.4s steps(1,end) infinite' }}>
-          TRAINING<br/>MODE
+        {/* (while the boot runs: its torn slices, RGB ghosts and jolt instead) */}
+        <div ref={markRef} style={{ position: 'relative', animation: boot.on ? BOOT_WORDMARK_ANIMATION : undefined }}>
+          <div style={{ ...WORDMARK, textShadow: '0 0 24px rgba(168,85,247,0.55)', clipPath: boot.on ? BOOT_WORDMARK_CLIP : undefined, animation: boot.on ? undefined : 'wmGlitch 3.4s steps(1,end) infinite' }}>
+            TRAINING<br/>MODE
+          </div>
+          {boot.on && <BootWordmark text={WORDMARK}>TRAINING<br/>MODE</BootWordmark>}
         </div>
 
         {/* Remaining gap before the lower cluster (bottom text stays put) */}
@@ -199,25 +160,6 @@ export default function SplashScreen({ onStart }) {
           TRAIN LIKE A FIGHTER
         </div>
 
-        {/* Tap anywhere to enter — white shimmer sweep so it reads as tappable */}
-        {barPhase === 'idle' ? (
-          <div style={{
-            font: "700 10px 'Orbitron',sans-serif", letterSpacing: '0.26em', marginBottom: 18,
-            background: 'linear-gradient(100deg, #c9a6ff 40%, #ffffff 50%, #c9a6ff 60%)',
-            backgroundSize: '250% 100%',
-            WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent',
-            animation: 'tapShimmer 2.4s linear infinite',
-          }}>
-            TAP ANYWHERE TO ENTER
-          </div>
-        ) : (
-          <div style={{ width: '100%', maxWidth: 280, marginBottom: 18 }}>
-            <div style={{ width: '100%', height: 4, borderRadius: 999, background: 'rgba(20,0,40,0.85)', border: '1px solid rgba(168,85,247,0.5)', overflow: 'hidden' }}>
-              <div style={{ height: '100%', borderRadius: 999, width: `${fillPct}%`, background: 'linear-gradient(90deg, #5b21b6, #a855f7, #c084fc)', boxShadow: '0 0 14px rgba(168,85,247,0.9)', transition: 'width 0.02s linear' }}/>
-            </div>
-          </div>
-        )}
-
         {/* Divider — full width, meeting the bottom corner brackets */}
         <div style={{ width: '100%', height: 2, background: 'linear-gradient(90deg,transparent,#b06aff,transparent)', marginBottom: 14 }}/>
 
@@ -227,7 +169,7 @@ export default function SplashScreen({ onStart }) {
         </div>
       </div>
 
-      {blink && <Blink onDone={onStart}/>}
+      {boot.on && <BootScreen markRef={markRef}/>}
     </div>
   );
 }
