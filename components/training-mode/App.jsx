@@ -480,7 +480,7 @@ export default function App() {
     if (endedScreenRef.current && endedScreenRef.current === screen) return null;
     if (!isSessionScreenLive(screen, activeSessionStateRef.current)) return null;
     const internalState = activeSessionStateRef.current
-      ? { ...activeSessionStateRef.current }
+      ? { ...activeSessionStateRef.current, savedAt: Date.now() }
       : null;
     return {
       screen,

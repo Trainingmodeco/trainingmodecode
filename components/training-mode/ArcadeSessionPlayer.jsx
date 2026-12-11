@@ -16,7 +16,7 @@ import { CARDIO_METHODS } from './data/cardioProtocolData';
 import ArcadeStageIntroOverlay from './ArcadeStageIntroOverlay';
 import ArcadeBenchmarkPlayer from './ArcadeBenchmarkPlayer';
 import ArcadeStageClearOverlay from './ArcadeStageClearOverlay';
-import { normalClearResult, stageClockStart, stageClockResume, stageElapsedMs, stageElapsedSeconds, STAGE_CLOCK_RETRY } from './data/arcadeOutcome';
+import { normalClearResult, stageClockStart, stageClockResume, savedStageElapsedMs, stageElapsedSeconds, STAGE_CLOCK_RETRY } from './data/arcadeOutcome';
 import { retentionOn } from './data/retentionFlags';
 import { classicNearMiss, noteAttempt } from './data/nearMissStore';
 import ArcadeCadenceRepPlayer from './ArcadeCadenceRepPlayer';
@@ -219,7 +219,7 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
   // A restore resumes the clock from the elapsed time its autosave kept
   // (data/arcadeOutcome stageClockResume; an old save starts it at the restore).
   const sessionStartedAtRef = useRef(initialResumeData
-    ? stageClockResume(initialResumeData.elapsedMs, Date.now())
+    ? stageClockResume(savedStageElapsedMs(initialResumeData), Date.now())
     : initialPaused ? Date.now() : null);
 
   const progress = getSeriesProgress(series?.id);
@@ -358,9 +358,9 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
         currentSet: between ? 1 : currentSet,
         doneStatuses,
         banked: bankedRef.current,
-        // The stage clock at this report, so a restore resumes it (not the
-        // time the app was dead: nothing reports then).
-        elapsedMs: stageElapsedMs(sessionStartedAtRef.current, Date.now()),
+        // The stage clock's start: App stamps each stash with savedAt, so a restore resumes the clock from
+        // the elapsed time at the stash (not from the last report, and not counting the time the app was dead).
+        clockStartedAt: typeof sessionStartedAtRef.current === 'number' ? sessionStartedAtRef.current : null,
       });
     }
   }, [currentBlock, taskIdx, timer, currentSet, onStateChange, promptNextBlock, secondBlock, doneStatuses]);

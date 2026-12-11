@@ -292,11 +292,11 @@ ok(fs2 >= 14 && fs2 <= 16 && !/color: C\.muted/.test(reasonStyle), `the reason l
 
 // --- 5. The stage clock across a restore ---
 {
-  const { stageElapsedMs, stageClockResume, stageElapsedSeconds, stageClockStart, STAGE_CLOCK_RETRY, STAGE_CLOCK_MAX_MS } = outcome;
-  ok(typeof stageClockResume === 'function' && typeof stageElapsedMs === 'function', 'arcadeOutcome has stageClockResume and stageElapsedMs');
+  const { stageElapsedMs, stageClockResume, savedStageElapsedMs, stageElapsedSeconds, stageClockStart, STAGE_CLOCK_RETRY, STAGE_CLOCK_MAX_MS } = outcome;
+  ok(typeof stageClockResume === 'function' && typeof stageElapsedMs === 'function' && typeof savedStageElapsedMs === 'function', 'arcadeOutcome has stageClockResume, stageElapsedMs and savedStageElapsedMs');
   const now = 1_800_000_000_000;
   const MIN = 60_000;
-  if (typeof stageClockResume === 'function' && typeof stageElapsedMs === 'function') {
+  if (typeof stageClockResume === 'function' && typeof stageElapsedMs === 'function' && typeof savedStageElapsedMs === 'function') {
     ok(stageElapsedMs(now - 30 * MIN, now) === 30 * MIN, 'elapsed: 30 minutes since the start');
     ok(stageElapsedMs(null, now) === null, 'elapsed: no clock gives null');
     ok(stageClockResume(30 * MIN, now) === now - 30 * MIN, 'restore with 30 min elapsed: the start is 30 min earlier');
@@ -313,19 +313,28 @@ ok(fs2 >= 14 && fs2 <= 16 && !/color: C\.muted/.test(reasonStyle), `the reason l
     ok(stageClockResume(Infinity, now) === now, 'Infinity: 0');
     ok(stageClockResume('1800000', now) === now, 'a string: 0');
     ok(stageClockResume(STAGE_CLOCK_MAX_MS, now) === now - STAGE_CLOCK_MAX_MS, 'exactly 12 hours is kept');
-    // Round trip: what a report saves is what a restore resumes from.
-    const saved = JSON.parse(JSON.stringify({ elapsedMs: stageElapsedMs(now - 12 * MIN, now) }));
-    ok(stageClockResume(saved.elapsedMs, now + 999 * MIN) === now + 999 * MIN - 12 * MIN, 'the saved elapsed survives JSON and the dead time is not counted');
+    // The save carries the clock's START and App stamps savedAt, so the elapsed time is current at the stash
+    // however long the player went without a report (R16: 30 minutes inside one cadence task).
+    const rec = JSON.parse(JSON.stringify({ clockStartedAt: now - 30 * MIN, savedAt: now, doneStatuses: ['valid'] }));
+    ok(savedStageElapsedMs(rec) === 30 * MIN, 'a stash made 30 minutes after the start records 30 minutes, with no report in between');
+    ok(stageClockResume(savedStageElapsedMs(rec), now + 999 * MIN) === now + 999 * MIN - 30 * MIN, 'the dead time between the stash and the restore is not counted');
+    ok(savedStageElapsedMs({ clockStartedAt: now - 5 * MIN, elapsedMs: 80_000 }) === 80_000, 'a save without savedAt falls back to elapsedMs');
+    ok(savedStageElapsedMs({ elapsedMs: 80_000 }) === 80_000, 'an older save that carried only elapsedMs is still read');
+    ok(savedStageElapsedMs({ clockStartedAt: null, savedAt: now }) === null && savedStageElapsedMs(null) === null && savedStageElapsedMs(undefined) === null && savedStageElapsedMs({}) === null, 'no clock, no save or an empty save: null (the clock starts at the restore)');
+    ok(savedStageElapsedMs({ clockStartedAt: now, savedAt: now - 1000 }) === null, 'a stash older than the clock start is ignored');
+    ok(stageClockResume(savedStageElapsedMs({ clockStartedAt: 'x', savedAt: now }), now) === now && stageClockResume(savedStageElapsedMs({ clockStartedAt: NaN, savedAt: now }), now) === now, 'bad values: the clock starts at the restore');
     ok(STAGE_CLOCK_RETRY === null && stageElapsedSeconds(STAGE_CLOCK_RETRY, now) === null, 'retry still leaves no clock');
   }
   const p5 = read('ArcadeSessionPlayer.jsx');
-  ok(/import \{[^}]*stageClockResume[^}]*stageElapsedMs[^}]*\} from '\.\/data\/arcadeOutcome'/.test(p5), 'the player imports the clock helpers');
-  ok(/const sessionStartedAtRef = useRef\(initialResumeData\s*\?\s*stageClockResume\(initialResumeData\.elapsedMs, Date\.now\(\)\)\s*:\s*initialPaused \? Date\.now\(\) : null\);/.test(p5),
+  ok(/import \{[^}]*stageClockResume[^}]*savedStageElapsedMs[^}]*\} from '\.\/data\/arcadeOutcome'/.test(p5), 'the player imports the clock helpers');
+  ok(/const sessionStartedAtRef = useRef\(initialResumeData\s*\?\s*stageClockResume\(savedStageElapsedMs\(initialResumeData\), Date\.now\(\)\)\s*:\s*initialPaused \? Date\.now\(\) : null\);/.test(p5),
     'a restore resumes the clock from its saved elapsed; a fresh stage has none until the briefing');
   const report = p5.slice(p5.indexOf('onStateChange({'), p5.indexOf('onStateChange({') + 700);
-  ok(/elapsedMs: stageElapsedMs\(sessionStartedAtRef\.current, Date\.now\(\)\)/.test(report), 'the autosave payload carries the elapsed stage time');
+  ok(/clockStartedAt: typeof sessionStartedAtRef\.current === 'number' \? sessionStartedAtRef\.current : null/.test(report), 'the autosave payload carries the stage clock\'s start');
+  const appSrc = fs.readFileSync(path.join(ROOT, 'App.jsx'), 'utf8');
+  ok(/\{ \.\.\.activeSessionStateRef\.current, savedAt: Date\.now\(\) \}/.test(appSrc), 'App stamps every stash with the time it was made, so the elapsed stage time is current at the stash');
   const deps = (p5.slice(p5.indexOf('onStateChange({')).match(/\}, \[([^\]]*)\]\);/) || [])[1] || '';
-  ok(/timer/.test(deps) && !/elapsed|Date/.test(deps), 'the report runs on the player\'s own changes (no report while paused, so the saved time does not grow then)');
+  ok(/timer/.test(deps) && !/elapsed|Date/.test(deps), 'the report runs on the player\'s own changes (the clock is taken from the stash time, not from a report)');
   const retry5 = p5.slice(p5.indexOf('const handleRetryStage'), p5.indexOf('const tasks = useMemo'));
   ok(/sessionStartedAtRef\.current = STAGE_CLOCK_RETRY;/.test(retry5), 'retry still clears the clock');
 }
