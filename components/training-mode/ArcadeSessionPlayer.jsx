@@ -16,7 +16,7 @@ import { CARDIO_METHODS } from './data/cardioProtocolData';
 import ArcadeStageIntroOverlay from './ArcadeStageIntroOverlay';
 import ArcadeBenchmarkPlayer from './ArcadeBenchmarkPlayer';
 import ArcadeStageClearOverlay from './ArcadeStageClearOverlay';
-import { normalClearResult, stageClockStart, stageElapsedSeconds, STAGE_CLOCK_RETRY } from './data/arcadeOutcome';
+import { normalClearResult, stageClockStart, stageClockResume, stageElapsedMs, stageElapsedSeconds, STAGE_CLOCK_RETRY } from './data/arcadeOutcome';
 import { retentionOn } from './data/retentionFlags';
 import { classicNearMiss, noteAttempt } from './data/nearMissStore';
 import ArcadeCadenceRepPlayer from './ArcadeCadenceRepPlayer';
@@ -216,7 +216,11 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
   // session is built (a retry starts clean).
   const restoreRef = useRef(initialResumeData || null);
   // Wall-clock start of the active session — used for best-time / star tracking.
-  const sessionStartedAtRef = useRef(initialPaused || initialResumeData ? Date.now() : null);
+  // A restore resumes the clock from the elapsed time its autosave kept
+  // (data/arcadeOutcome stageClockResume; an old save starts it at the restore).
+  const sessionStartedAtRef = useRef(initialResumeData
+    ? stageClockResume(initialResumeData.elapsedMs, Date.now())
+    : initialPaused ? Date.now() : null);
 
   const progress = getSeriesProgress(series?.id);
   const currentStageNum = progress?.currentStage || stage?.stageNumber || 1;
@@ -354,6 +358,9 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
         currentSet: between ? 1 : currentSet,
         doneStatuses,
         banked: bankedRef.current,
+        // The stage clock at this report, so a restore resumes it (not the
+        // time the app was dead: nothing reports then).
+        elapsedMs: stageElapsedMs(sessionStartedAtRef.current, Date.now()),
       });
     }
   }, [currentBlock, taskIdx, timer, currentSet, onStateChange, promptNextBlock, secondBlock, doneStatuses]);

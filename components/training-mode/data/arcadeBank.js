@@ -23,8 +23,11 @@ export function blockCredit(units, taskCount) {
 
 // The VALIDATION FAILED screen's line for a stage that did not clear, from the
 // counts banked over its blocks ({ valid, total }). XP is shown on its own line.
+// With XP banked the headline already reads STAGE NOT CLEARED, so the line
+// gives only the count; with nothing banked (headline VALIDATION FAILED) it
+// says the stage was not cleared and that no XP was awarded.
 export function failedStageReason({ valid = 0, total = 0 } = {}) {
-  if (valid > 0) return `Stage not cleared: ${valid} of ${total} tasks counted.`;
+  if (valid > 0) return `${valid} of ${total} tasks counted.`;
   return `Stage not cleared: no task counted. No XP awarded.`;
 }
 

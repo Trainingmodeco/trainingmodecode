@@ -12,6 +12,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { IntegritySession, MODE_RULES, VALIDITY, isStageFullyValid } from '../components/training-mode/utils/missionIntegrity.js';
 import * as bank from '../components/training-mode/data/arcadeBank.js';
+import * as outcome from '../components/training-mode/data/arcadeOutcome.js';
 import { addFitModeSession, addFightFocusSession, loadStats } from '../components/training-mode/data/userStats.js';
 
 const { blockCredit, failedStageReason } = bank;
@@ -141,7 +142,9 @@ for (const mode of ['quickMission', 'fightFocus', 'combatConditioning']) {
 }
 
 // --- The screen copy ---
-ok(failedStageReason({ valid: 2, total: 4 }) === 'Stage not cleared: 2 of 4 tasks counted.', 'partial credit reason');
+ok(failedStageReason({ valid: 2, total: 4 }) === '2 of 4 tasks counted.', 'partial credit reason: just the count (the headline says STAGE NOT CLEARED)');
+ok(failedStageReason({ valid: 1, total: 4 }) === '1 of 4 tasks counted.' && !/not cleared/i.test(failedStageReason({ valid: 1, total: 4 })), 'banked: the reason does not repeat the headline');
+ok(failedStageReason({ valid: 0, total: 4 }) === 'Stage not cleared: no task counted. No XP awarded.', 'nothing banked: the wording is unchanged');
 ok(/no task counted/.test(failedStageReason({ valid: 0, total: 4 })) && /No XP/.test(failedStageReason({ valid: 0, total: 4 })), 'no credit keeps "No XP awarded"');
 ok(!/No XP/i.test(failedStageReason({ valid: 1, total: 4 })), 'partial credit never says "No XP"');
 ok(/no task counted/.test(failedStageReason()), 'no counts at all reads as no credit');
@@ -286,6 +289,46 @@ ok(/const banked = result\?\.xpEarned > 0;/.test(vf2) && /\{banked \? 'STAGE NOT
 const reasonStyle = (vf2.match(/<div style=\{\{([^}]*)\}\}>\s*\{result\?\.reason/) || [])[1] || '';
 const fs2 = Number((reasonStyle.match(/fontSize: (\d+)/) || [])[1]);
 ok(fs2 >= 14 && fs2 <= 16 && !/color: C\.muted/.test(reasonStyle), `the reason line reads at arm's length (${fs2} px, not muted grey)`);
+
+// --- 5. The stage clock across a restore ---
+{
+  const { stageElapsedMs, stageClockResume, stageElapsedSeconds, stageClockStart, STAGE_CLOCK_RETRY, STAGE_CLOCK_MAX_MS } = outcome;
+  ok(typeof stageClockResume === 'function' && typeof stageElapsedMs === 'function', 'arcadeOutcome has stageClockResume and stageElapsedMs');
+  const now = 1_800_000_000_000;
+  const MIN = 60_000;
+  if (typeof stageClockResume === 'function' && typeof stageElapsedMs === 'function') {
+    ok(stageElapsedMs(now - 30 * MIN, now) === 30 * MIN, 'elapsed: 30 minutes since the start');
+    ok(stageElapsedMs(null, now) === null, 'elapsed: no clock gives null');
+    ok(stageClockResume(30 * MIN, now) === now - 30 * MIN, 'restore with 30 min elapsed: the start is 30 min earlier');
+    // R16: cadence 1 valid, 30 minutes, kill, restore, the rest + a 31 min cardio (about 34 min after the restore).
+    const start = stageClockResume(30 * MIN, now);
+    const clear = now + 34 * MIN + 16_000;
+    ok(stageElapsedSeconds(start, clear) === (64 * 60 + 16), `R16: the time counts the 30 minutes before the kill (${stageElapsedSeconds(start, clear)} s)`);
+    ok(stageClockStart(start, now + 1) === start, 'the briefing (or anything else calling stageClockStart) keeps the restored start');
+    ok(stageClockResume(undefined, now) === now, 'old save without the field: the clock starts at the restore');
+    ok(stageClockResume(null, now) === now, 'a save made before the briefing (null): starts at the restore');
+    ok(stageClockResume(NaN, now) === now, 'NaN: 0');
+    ok(stageClockResume(-5000, now) === now, 'negative: 0');
+    ok(stageClockResume(13 * 60 * MIN, now) === now, 'over 12 hours: 0');
+    ok(stageClockResume(Infinity, now) === now, 'Infinity: 0');
+    ok(stageClockResume('1800000', now) === now, 'a string: 0');
+    ok(stageClockResume(STAGE_CLOCK_MAX_MS, now) === now - STAGE_CLOCK_MAX_MS, 'exactly 12 hours is kept');
+    // Round trip: what a report saves is what a restore resumes from.
+    const saved = JSON.parse(JSON.stringify({ elapsedMs: stageElapsedMs(now - 12 * MIN, now) }));
+    ok(stageClockResume(saved.elapsedMs, now + 999 * MIN) === now + 999 * MIN - 12 * MIN, 'the saved elapsed survives JSON and the dead time is not counted');
+    ok(STAGE_CLOCK_RETRY === null && stageElapsedSeconds(STAGE_CLOCK_RETRY, now) === null, 'retry still leaves no clock');
+  }
+  const p5 = read('ArcadeSessionPlayer.jsx');
+  ok(/import \{[^}]*stageClockResume[^}]*stageElapsedMs[^}]*\} from '\.\/data\/arcadeOutcome'/.test(p5), 'the player imports the clock helpers');
+  ok(/const sessionStartedAtRef = useRef\(initialResumeData\s*\?\s*stageClockResume\(initialResumeData\.elapsedMs, Date\.now\(\)\)\s*:\s*initialPaused \? Date\.now\(\) : null\);/.test(p5),
+    'a restore resumes the clock from its saved elapsed; a fresh stage has none until the briefing');
+  const report = p5.slice(p5.indexOf('onStateChange({'), p5.indexOf('onStateChange({') + 700);
+  ok(/elapsedMs: stageElapsedMs\(sessionStartedAtRef\.current, Date\.now\(\)\)/.test(report), 'the autosave payload carries the elapsed stage time');
+  const deps = (p5.slice(p5.indexOf('onStateChange({')).match(/\}, \[([^\]]*)\]\);/) || [])[1] || '';
+  ok(/timer/.test(deps) && !/elapsed|Date/.test(deps), 'the report runs on the player\'s own changes (no report while paused, so the saved time does not grow then)');
+  const retry5 = p5.slice(p5.indexOf('const handleRetryStage'), p5.indexOf('const tasks = useMemo'));
+  ok(/sessionStartedAtRef\.current = STAGE_CLOCK_RETRY;/.test(retry5), 'retry still clears the clock');
+}
 
 Date.now = realNow;
 console.log(`${pass} passed, ${fail} failed`);

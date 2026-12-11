@@ -60,3 +60,27 @@ export function stageClockStart(startedAt, now = Date.now()) {
 export function stageElapsedSeconds(startedAt, now = Date.now()) {
   return startedAt ? Math.round((now - startedAt) / 1000) : null;
 }
+
+// The clock across a restore (a kill, a phone call that closed the app). The
+// clock's definition stays the one above: wall time since the briefing while
+// the stage is open in the app, in-app pauses and the between-blocks prompt
+// included (they always counted in a live run). What the app was dead for
+// does not count. The player's autosave carries the elapsed milliseconds at
+// the time of each report (stageElapsedMs, taken when the report is made; no
+// report is made while paused or waiting on the prompt, so the saved value
+// does not grow then), and a restore starts the clock that far back
+// (stageClockResume), so a run killed before its last task cannot buy a
+// cheaper time. Before, a restore restarted the clock at the restore.
+//   stageElapsedMs(startedAt, now): ms since the start, or null with no clock.
+//   stageClockResume(savedElapsedMs, now): the start for a restored run. An old
+//     save without the field, or a bad value (not a number, negative, over
+//     STAGE_CLOCK_MAX_MS), counts as 0: the clock starts at the restore.
+export const STAGE_CLOCK_MAX_MS = 12 * 60 * 60 * 1000;
+export function stageElapsedMs(startedAt, now = Date.now()) {
+  return startedAt ? Math.max(0, now - startedAt) : null;
+}
+export function stageClockResume(savedElapsedMs, now = Date.now()) {
+  const ms = typeof savedElapsedMs === 'number' && Number.isFinite(savedElapsedMs)
+    && savedElapsedMs > 0 && savedElapsedMs <= STAGE_CLOCK_MAX_MS ? Math.round(savedElapsedMs) : 0;
+  return now - ms;
+}
