@@ -224,6 +224,19 @@ await test('no recorded bank: the engine speaks, and the miss list says the phon
   assert.deepEqual([m.line, m.reason], ['keep your hands up', 'phone']);
 });
 
+await test('voice report: plain text with every section, the kept missed lines, never throws', async () => {
+  const { vc } = await load('real');
+  vc.cancelSpeech();
+  const rep = await import('../components/training-mode/data/voiceReport.js');
+  await vc.speakAsync('Zzz report line nobody recorded');
+  const text = await rep.buildVoiceReport();
+  for (const h of ['TRAINING MODE VOICE REPORT', '-- recorded coach --', '-- phone speech engine --', '-- storage --', '-- lines not fully said']) assert.ok(text.includes(h), `missing ${h}`);
+  assert.ok(/count-in clips ready: (yes|no)/.test(text));
+  assert.ok(/zzz report line nobody recorded/i.test(text), 'the kept missed line is in the report: ' + text.slice(-300));
+  assert.equal(await rep.shareVoiceReport(text), 'unsupported', 'no share sheet in node');
+  assert.equal(await rep.copyVoiceReport(text), false, 'no clipboard in node');
+});
+
 // 6. A voice that fails before a word is said is retried with the device voice.
 await test('real: synthesis-failed on the chosen voice retries with voice = null', async () => {
   const { synth, vc } = await load('real');

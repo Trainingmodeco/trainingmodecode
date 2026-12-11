@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { speakTest, getSpeechHealth, setVoiceGender, onSpeechHealth, resetVoiceChoice, clearVoiceMisses } from '../voiceCoach';
 import { unlockAudio } from '../data/audioEngine';
 import { voiceChipOn, setVoiceChip } from '../data/voiceChipFlag';
+import { buildVoiceReport, copyVoiceReport, shareVoiceReport } from '../data/voiceReport';
 import { getPersistState, requestPersistentStorage } from '../data/persistentStorage';
 import { C } from '../Styles';
 
@@ -69,6 +70,18 @@ export default function VoiceCheck({ voiceCoach }) {
   const [result, setResult] = useState(null);
   const [health, setHealth] = useState(() => getSpeechHealth());
   const [chip, setChip] = useState(() => voiceChipOn());
+  const [report, setReport] = useState('');
+  const [reportNote, setReportNote] = useState('');
+  const makeReport = async (how) => {
+    setReportNote('');
+    const text = await buildVoiceReport();
+    setReport(text);
+    if (how === 'copy') setReportNote((await copyVoiceReport(text)) ? 'Copied. Paste it into a message.' : 'Could not copy: select the text below and copy it.');
+    if (how === 'share') {
+      const r = await shareVoiceReport(text);
+      setReportNote(r === 'shared' ? 'Shared.' : r === 'cancelled' ? '' : 'Sharing is not offered here: use COPY instead.');
+    }
+  };
   const [persist, setPersist] = useState(() => getPersistState());
   useEffect(() => {
     const on = () => setPersist(getPersistState());
@@ -123,6 +136,12 @@ export default function VoiceCheck({ voiceCoach }) {
       <div style={{ fontFamily: FONT, fontWeight: 600, fontSize: 10.5, color: 'rgba(255,255,255,0.5)', marginTop: 4, lineHeight: 1.35 }}>
         Says a test line with the coach voice and shows what your phone did with it.
       </div>
+      <div style={{ display: 'flex', gap: 6, marginTop: 6 }}>
+        <button type="button" data-testid="voice-report-copy" onClick={() => makeReport('copy')} style={{ flex: 1, padding: '10px', borderRadius: 8, cursor: 'pointer', background: 'rgba(168,85,247,0.12)', border: '1px solid rgba(168,85,247,0.6)', color: C.neon, fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 9, letterSpacing: '0.08em' }}>COPY VOICE REPORT</button>
+        <button type="button" data-testid="voice-report-share" onClick={() => makeReport('share')} style={{ flex: 1, padding: '10px', borderRadius: 8, cursor: 'pointer', background: 'rgba(168,85,247,0.12)', border: '1px solid rgba(168,85,247,0.6)', color: C.neon, fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 9, letterSpacing: '0.08em' }}>SHARE</button>
+      </div>
+      {reportNote && <div style={{ fontFamily: FONT, fontWeight: 600, fontSize: 10.5, color: 'rgba(255,255,255,0.7)', marginTop: 4 }}>{reportNote}</div>}
+      {report && <pre data-testid="voice-report-text" style={{ marginTop: 6, maxHeight: 180, overflow: 'auto', padding: 8, borderRadius: 8, background: 'rgba(12,2,24,0.8)', border: '1px solid rgba(168,85,247,0.3)', color: 'rgba(255,255,255,0.75)', fontSize: 9.5, lineHeight: 1.35, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{report}</pre>}
       <button type="button" onClick={() => { setVoiceChip(!chip); setChip(!chip); }} aria-pressed={chip} style={{ marginTop: 6, width: '100%', padding: '8px 10px', borderRadius: 8, cursor: 'pointer', background: 'none', border: '1px dashed rgba(168,85,247,0.4)', color: '#9a90b8', fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 9, letterSpacing: '0.08em' }}>{chip ? 'HIDE THE VOICE CHIP ON SETUP SCREENS' : 'SHOW THE VOICE CHIP ON SETUP SCREENS (THIS PHONE ONLY)'}</button>
       {result && result.engine !== 'clips' && !(result.started || result.ended) && (
         <button type="button" onClick={() => { resetVoiceChoice(); run(); }} style={{ marginTop: 6, width: '100%', padding: '8px 10px', borderRadius: 8, cursor: 'pointer', background: 'none', border: '1px dashed rgba(168,85,247,0.4)', color: '#9a90b8', fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 9, letterSpacing: '0.08em' }}>RESET AND TRY EVERY VOICE AGAIN</button>

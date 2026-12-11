@@ -1,7 +1,8 @@
 // Lines the coach could not say fully from the recorded voice, kept on this
 // device so the VOICE CHECK can show them and the missing phrases can be
 // recorded. Before this a lost line left no trace: the owner found them only
-// by ear. Nothing here leaves the phone.
+// by ear. Nothing here leaves the phone on its own: only when the owner taps COPY or
+// SHARE on the VOICE CHECK report (data/voiceReport.js).
 //
 // Stored under tm_voice_misses: the last MAX_MISSES distinct lines, newest
 // first, each { line, at, reason }. reason:
