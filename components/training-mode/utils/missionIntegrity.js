@@ -134,6 +134,36 @@ export class IntegritySession {
     this.currentUnitIndex = this.units.length - 1;
   }
 
+  // The Arcade player's restore: the tasks finished before the app was killed
+  // come back with the verdict each one had (the statuses its autosave kept),
+  // in order, so the block's credit and the stage verdict see the whole stage.
+  // Only statuses that were saved are restored; a SKIPPED / TOO_FAST / EXPIRED
+  // task stays so. A list holding anything that is not a finished verdict
+  // (INCOMPLETE, an unknown value) seeds nothing → the caller falls back.
+  // → the number of units seeded.
+  seedStatuses(statuses) {
+    if (!Array.isArray(statuses) || statuses.length === 0) return 0;
+    const known = Object.values(VALIDITY).filter(v => v !== VALIDITY.INCOMPLETE);
+    if (statuses.length > Math.max(0, this.totalUnits) || !statuses.every(v => known.includes(v))) return 0;
+    const at = Date.now();
+    statuses.forEach((status, i) => {
+      this.units.push({
+        unitId: `${this.mode}_restored_${i}`, unitType: this.rules.validationMode,
+        startedAt: at, completedAt: at, activeElapsedSeconds: 0, carrySeconds: 0,
+        pausedElapsedSeconds: 0, idleElapsedSeconds: 0,
+        minValidSeconds: this.rules.minValidSeconds, maxValidSeconds: this.rules.maxValidSeconds,
+        validityStatus: status, restored: true, _pausedAt: null,
+      });
+    });
+    this.currentUnitIndex = this.units.length - 1;
+    return statuses.length;
+  }
+
+  // The verdicts of the units finished so far, in order (what seedStatuses takes back).
+  finishedStatuses() {
+    return this.units.filter(u => u.completedAt).map(u => u.validityStatus);
+  }
+
   validCount() {
     return this.units.filter(u => u.validityStatus === VALIDITY.VALID).length;
   }
@@ -161,7 +191,14 @@ export class IntegritySession {
     return unit;
   }
 
-  completeUnit() {
+  // `opts.verdict` (boolean, optional): the unit's own player already judged the
+  // work, and that verdict replaces the wall-time window. Only the Arcade's main
+  // cardio passes it: ArcadeCardioPlayer counts active time (pauses left out)
+  // against 60% of the stage's target, minutes long, so the 12 s floor adds
+  // nothing to a pass and the 1200 s ceiling would fail an honest 20-50 minute
+  // cardio. false (ended under 60%) is TOO_FAST whatever the wall time. A unit
+  // flagged SUSPICIOUS stays so. Every other unit is judged as before.
+  completeUnit(opts) {
     const unit = this.units[this.currentUnitIndex];
     if (!unit || unit.completedAt) return null;
 
@@ -170,7 +207,12 @@ export class IntegritySession {
     const pausedMs = unit.pausedElapsedSeconds * 1000;
     unit.activeElapsedSeconds = Math.max(0, (totalMs - pausedMs) / 1000) + (unit.carrySeconds || 0);
 
-    unit.validityStatus = this._validateUnit(unit);
+    const verdict = opts?.verdict;
+    if (typeof verdict === 'boolean' && unit.validityStatus !== VALIDITY.SUSPICIOUS) {
+      unit.validityStatus = verdict ? VALIDITY.VALID : VALIDITY.TOO_FAST;
+    } else {
+      unit.validityStatus = this._validateUnit(unit);
+    }
     this.lastUserActionAt = Date.now();
     return unit;
   }

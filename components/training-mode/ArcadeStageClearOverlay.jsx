@@ -566,6 +566,9 @@ function PartialCompletionScreen({ stage, result, xpEarned, onRetry, onReturnToA
 // ─── VALIDATION FAILED (stub for P13 anti-cheat) ─────────────────────────────
 
 function ValidationFailedScreen({ stage, result, onRetry, onReturnToArcade }) {
+  // Partial credit: XP was banked for the tasks done, so the headline says the
+  // stage was not cleared rather than that the whole attempt failed.
+  const banked = result?.xpEarned > 0;
   return (
     <div style={{
       position: 'fixed', inset: 0, zIndex: 9999,
@@ -592,14 +595,22 @@ function ValidationFailedScreen({ stage, result, onRetry, onReturnToArcade }) {
         letterSpacing: '0.08em', color: '#f59e0b', textAlign: 'center',
         textShadow: '0 0 14px rgba(245,158,11,0.4)',
         marginBottom: 8,
-      }}>VALIDATION FAILED</div>
+      }}>{banked ? 'STAGE NOT CLEARED' : 'VALIDATION FAILED'}</div>
 
       <div style={{
-        fontFamily: "'Rajdhani',sans-serif", fontSize: 12, fontWeight: 500,
-        color: C.muted, marginBottom: 24, textAlign: 'center', maxWidth: 260, lineHeight: 1.5,
+        fontFamily: "'Rajdhani',sans-serif", fontSize: 15, fontWeight: 600,
+        color: 'rgba(255,255,255,0.86)', marginBottom: banked ? 8 : 24, textAlign: 'center', maxWidth: 290, lineHeight: 1.4,
       }}>
         {result?.reason || 'This attempt could not be verified. No XP awarded.'}
       </div>
+
+      {/* Partial credit: the XP the stage's valid tasks really banked. */}
+      {banked && (
+        <div style={{
+          fontFamily: "'Orbitron',sans-serif", fontSize: 10, fontWeight: 700,
+          color: C.yellow, letterSpacing: '0.12em', marginBottom: 24, textAlign: 'center',
+        }}>+{result.xpEarned} XP FOR THE TASKS DONE</div>
+      )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 300 }}>
         <ArcadePrimaryButton onClick={onRetry} style={{

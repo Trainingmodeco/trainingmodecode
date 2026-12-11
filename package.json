@@ -76,6 +76,7 @@
     "test:player-transport": "node scripts/test-player-transport.mjs",
     "test:back-guard": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-back-guard.mjs",
     "test:arcade-end": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-arcade-end.mjs",
+    "test:arcade-skip": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-arcade-skip.mjs",
     "audit:no-scroll": "node scripts/audit-no-scroll.mjs",
     "test:recap-modal": "node scripts/test-recap-modal.mjs"
   },
