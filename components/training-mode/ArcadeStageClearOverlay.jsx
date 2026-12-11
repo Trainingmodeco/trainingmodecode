@@ -596,10 +596,18 @@ function ValidationFailedScreen({ stage, result, onRetry, onReturnToArcade }) {
 
       <div style={{
         fontFamily: "'Rajdhani',sans-serif", fontSize: 12, fontWeight: 500,
-        color: C.muted, marginBottom: 24, textAlign: 'center', maxWidth: 260, lineHeight: 1.5,
+        color: C.muted, marginBottom: result?.xpEarned > 0 ? 8 : 24, textAlign: 'center', maxWidth: 260, lineHeight: 1.5,
       }}>
         {result?.reason || 'This attempt could not be verified. No XP awarded.'}
       </div>
+
+      {/* Partial credit: the XP the stage's valid tasks really banked. */}
+      {result?.xpEarned > 0 && (
+        <div style={{
+          fontFamily: "'Orbitron',sans-serif", fontSize: 10, fontWeight: 700,
+          color: C.yellow, letterSpacing: '0.12em', marginBottom: 24, textAlign: 'center',
+        }}>+{result.xpEarned} XP FOR THE TASKS DONE</div>
+      )}
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: 8, width: '100%', maxWidth: 300 }}>
         <ArcadePrimaryButton onClick={onRetry} style={{

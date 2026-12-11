@@ -161,7 +161,14 @@ export class IntegritySession {
     return unit;
   }
 
-  completeUnit() {
+  // `opts.verdict` (boolean, optional): the unit's own player already judged the
+  // work, and that verdict replaces the wall-time window. Only the Arcade's main
+  // cardio passes it: ArcadeCardioPlayer counts active time (pauses left out)
+  // against 60% of the stage's target, minutes long, so the 12 s floor adds
+  // nothing to a pass and the 1200 s ceiling would fail an honest 20-50 minute
+  // cardio. false (ended under 60%) is TOO_FAST whatever the wall time. A unit
+  // flagged SUSPICIOUS stays so. Every other unit is judged as before.
+  completeUnit(opts) {
     const unit = this.units[this.currentUnitIndex];
     if (!unit || unit.completedAt) return null;
 
@@ -170,7 +177,12 @@ export class IntegritySession {
     const pausedMs = unit.pausedElapsedSeconds * 1000;
     unit.activeElapsedSeconds = Math.max(0, (totalMs - pausedMs) / 1000) + (unit.carrySeconds || 0);
 
-    unit.validityStatus = this._validateUnit(unit);
+    const verdict = opts?.verdict;
+    if (typeof verdict === 'boolean' && unit.validityStatus !== VALIDITY.SUSPICIOUS) {
+      unit.validityStatus = verdict ? VALIDITY.VALID : VALIDITY.TOO_FAST;
+    } else {
+      unit.validityStatus = this._validateUnit(unit);
+    }
     this.lastUserActionAt = Date.now();
     return unit;
   }

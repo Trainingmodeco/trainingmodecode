@@ -158,6 +158,9 @@ jobs:
       - name: Arcade END leaves without credit
         run: npm run -s test:arcade-end
 
+      - name: Arcade SKIP banks only the tasks done
+        run: npm run -s test:arcade-skip
+
       - name: Combat Conditioning audit
         run: npm run -s audit:cc
 

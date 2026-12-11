@@ -10,6 +10,7 @@ import { getStarsForTime } from './data/trainingArcadeData';
 import { addFitModeSession, addFightFocusSession } from './data/userStats';
 import { latestBaseline, scaleFitTasks } from './data/benchmarkLog';
 import { IntegritySession, MODE_RULES, isStageFullyValid } from './utils/missionIntegrity';
+import { blockCredit, failedStageReason } from './data/arcadeBank';
 import CardioProtocolSelector from './CardioProtocolSelector';
 import { CARDIO_METHODS } from './data/cardioProtocolData';
 import ArcadeStageIntroOverlay from './ArcadeStageIntroOverlay';
@@ -203,6 +204,8 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
   const timerRef = useRef(null);
   const benchmarkRef = useRef(null);
   const integrityRef = useRef(null);
+  // What the blocks of this run banked (data/arcadeBank), for the not-cleared screen.
+  const bankedRef = useRef({ valid: 0, total: 0, xp: 0 });
   // Wall-clock start of the active session — used for best-time / star tracking.
   const sessionStartedAtRef = useRef(initialPaused || initialResumeData ? Date.now() : null);
 
@@ -267,6 +270,7 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
     setCurrentBlock(firstBlock);
     integrityRef.current?.destroy();
     integrityRef.current = null;
+    bankedRef.current = { valid: 0, total: 0, xp: 0 };
   }, [firstBlock]);
 
   const tasks = useMemo(() => buildTaskList(stage, currentBlock, arcadeSettings, series), [stage, currentBlock, arcadeSettings, series]);
@@ -330,13 +334,24 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
       setRapidWarning(actionResult.message);
       setTimeout(() => setRapidWarning(null), 2500);
     }
-    integrityRef.current?.completeUnit();
+    // The main cardio was judged by its own player (60% of the stage target);
+    // that verdict, not the wall-time window, decides its unit.
+    const cardioVerdict = isMainCardio && typeof cardioResult?.valid === 'boolean' ? cardioResult.valid : undefined;
+    integrityRef.current?.completeUnit({ verdict: cardioVerdict });
 
     if (taskIdx + 1 >= tasks.length) {
       if (isBenchmark) setBenchmarkActive(false);
-      markBlockComplete(series.id, stage.id, currentBlock);
-      if (currentBlock === 'fit') addFitModeSession(tasks.length, tasks.length, undefined, { arcade: true });
-      else addFightFocusSession(tasks.length, tasks.length, { arcade: true });
+      // Partial credit: the block banks its valid tasks only, and nothing when none is.
+      const credit = blockCredit(integrityRef.current?.units, tasks.length);
+      if (credit.all) markBlockComplete(series.id, stage.id, currentBlock);
+      let blockXp = 0;
+      if (credit.valid > 0) {
+        blockXp = currentBlock === 'fit'
+          ? addFitModeSession(credit.valid, credit.total, undefined, { arcade: true })
+          : addFightFocusSession(credit.valid, credit.total, { arcade: true });
+      }
+      const banked = bankedRef.current;
+      bankedRef.current = { valid: banked.valid + credit.valid, total: banked.total + credit.total, xp: banked.xp + (blockXp || 0) };
 
       if (secondBlock && currentBlock === firstBlock) {
         setBlockComplete(true);
@@ -355,11 +370,13 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
           setSessionPhase('finish');
           setTimeout(() => handleNormalStageComplete({ elapsedSeconds: elapsedSec, stars, newBest }), 2100);
         } else {
+          // Not cleared: no stage XP, stars or unlock. xpEarned is what the
+          // blocks really banked for their valid tasks (0 when none counted).
           setStageResult({
             invalid: true,
-            reason: 'Mission Validation Failed — No XP Awarded',
+            reason: failedStageReason(bankedRef.current),
             points: 0,
-            xpEarned: 0,
+            xpEarned: bankedRef.current.xp,
             statRewards: null,
           });
           setSessionPhase('clear');
@@ -781,7 +798,7 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
                     {taskIdx + 1 >= tasks.length ? 'COMPLETE STAGE' : 'DONE'}
                   </button>
                 )}
-                <button onClick={handleCompleteTask} style={{
+                <button onClick={() => { integrityRef.current?.skipUnit(); handleCompleteTask(); }} style={{
                   padding: '12px 16px', borderRadius: 8, border: `1px solid rgba(255,255,255,0.1)`, cursor: 'pointer',
                   background: 'transparent', display: 'flex', alignItems: 'center', gap: 4,
                   fontFamily: "'Rajdhani',sans-serif", fontWeight: 700, fontSize: 11, color: C.muted,
