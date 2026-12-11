@@ -363,7 +363,9 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
         clockStartedAt: typeof sessionStartedAtRef.current === 'number' ? sessionStartedAtRef.current : null,
       });
     }
-  }, [currentBlock, taskIdx, timer, currentSet, onStateChange, promptNextBlock, secondBlock, doneStatuses]);
+  // sessionPhase is a dependency so the report is made again when the briefing ends and the stage clock starts:
+  // otherwise a kill inside the FIRST task stashes clockStartedAt null and the restore starts the clock at 0.
+  }, [currentBlock, taskIdx, timer, currentSet, onStateChange, promptNextBlock, secondBlock, doneStatuses, sessionPhase]);
 
   function handleCompleteTask() {
     // The block already banked (a second tap in the same frame): nothing more.

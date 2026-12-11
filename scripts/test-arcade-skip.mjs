@@ -335,6 +335,7 @@ ok(fs2 >= 14 && fs2 <= 16 && !/color: C\.muted/.test(reasonStyle), `the reason l
   ok(/\{ \.\.\.activeSessionStateRef\.current, savedAt: Date\.now\(\) \}/.test(appSrc), 'App stamps every stash with the time it was made, so the elapsed stage time is current at the stash');
   const deps = (p5.slice(p5.indexOf('onStateChange({')).match(/\}, \[([^\]]*)\]\);/) || [])[1] || '';
   ok(/timer/.test(deps) && !/elapsed|Date/.test(deps), 'the report runs on the player\'s own changes (the clock is taken from the stash time, not from a report)');
+  ok(/sessionPhase/.test(deps), 'the report is made again when the briefing ends and the clock starts (a kill inside the first task keeps its clock)');
   const retry5 = p5.slice(p5.indexOf('const handleRetryStage'), p5.indexOf('const tasks = useMemo'));
   ok(/sessionStartedAtRef\.current = STAGE_CLOCK_RETRY;/.test(retry5), 'retry still clears the clock');
 }
