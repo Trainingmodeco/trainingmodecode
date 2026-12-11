@@ -19,6 +19,15 @@ check('it ends by 1.2 s', B.END_MS <= 1200, B.END_MS);
 for (const [k, [a, b]] of Object.entries(B.CUES)) check(`${k} runs inside it (${a}-${b} ms)`, a >= 0 && b > a && b <= B.END_MS);
 check('the screen is open (black gone) by 0.3 s', B.CUES.black[1] <= 300);
 check('the Arcade mosaic is brief (under 0.4 s)', B.CUES.mosaic7[1] - B.CUES.mosaic13[0] <= 400);
+check('the finished splash holds 1.5 s before the hand-over (the owner picked it)', B.HOLD_MS === 1500, B.HOLD_MS);
+const H = B.HAND;
+check('the hand-over runs in order: tear, splash mosaic, 13 px, 7 px, the screen', H.tear[1] <= H.splash13[0] && H.splash13[1] <= H.dest13[0] && H.dest13[1] <= H.dest7[0] && H.dest7[1] <= H.flash[0]);
+check('the app goes in while a mosaic covers it', H.cover >= H.dest13[0] && H.cover < H.dest7[1]);
+check('the hand-over is about half a second', H.end >= 500 && H.end <= 700, H.end);
+check('the four slices cover the picture top to bottom', H.slices[0].y[0] === 0 && H.slices[3].y[1] === 844 && H.slices.every((s, i) => i === 0 || s.y[0] === H.slices[i - 1].y[1]));
+check('showFrames is opacity only and ends hidden', B.showFrames(H.dest7).every((f) => Object.keys(f).every((k) => k === 'offset' || k === 'opacity')) && B.showFrames(H.dest7).at(-1).opacity === 0);
+check('sliceFrames moves by transform and opacity only', B.sliceFrames(H.slices[0]).every((f) => Object.keys(f).every((k) => ['offset', 'opacity', 'transform', 'easing'].includes(k))));
+check('new screen: welcome, set up: home', B.handDest(false) === 'welcome' && B.handDest(true) === 'home');
 check('pct maps the end to 100%', B.pct(B.END_MS) === '100%');
 
 console.log('the mosaic and the tears');
@@ -38,11 +47,10 @@ check('a first open plays', B.shouldBoot({ now }) === true);
 check('reduced motion: no boot', B.shouldBoot({ now, reduced: true }) === false);
 check('held off for the test scripts', B.shouldBoot({ now, off: true }) === false);
 check('a second splash in the same page: no boot', B.shouldBoot({ now, seenThisPage: true }) === false);
-check('a quick re-open with the art in memory: no boot', B.shouldBoot({ now, lastAt: String(now - 60_000), artReady: true }) === false);
-check('a quick re-open still loading the art: plays', B.shouldBoot({ now, lastAt: String(now - 60_000), artReady: false }) === true);
-check('a re-open after the window: plays', B.shouldBoot({ now, lastAt: String(now - B.QUICK_REOPEN_MS - 1), artReady: true }) === true);
-check('a clock that went back: plays', B.shouldBoot({ now, lastAt: String(now + 5000), artReady: true }) === true);
-check('junk in storage: plays', B.shouldBoot({ now, lastAt: 'x', artReady: true }) === true);
+check('a quick re-open (the last boot under 10 minutes ago): no boot', B.shouldBoot({ now, lastAt: String(now - 60_000) }) === false);
+check('a re-open after the window: plays', B.shouldBoot({ now, lastAt: String(now - B.QUICK_REOPEN_MS - 1) }) === true);
+check('a clock that went back: plays', B.shouldBoot({ now, lastAt: String(now + 5000) }) === true);
+check('junk in storage: plays', B.shouldBoot({ now, lastAt: 'x' }) === true);
 
 console.log('the overlay');
 const fx = read('components/training-mode/shared/BootGlitch.jsx');
@@ -54,7 +62,7 @@ check('no filter, blur or backdrop-filter anywhere in it', !/filter|blur\(/i.tes
 check('it never takes a tap (pointer-events: none)', /pointerEvents: 'none'/.test(fx));
 check('it is hidden from screen readers', /aria-hidden="true"/.test(fx));
 check('it plays no sound and speaks no line', !/audio|sound|speak|voiceCoach|playSfx|new Audio/i.test(fx + read('components/training-mode/data/bootGlitch.js').replace(/no sound|spoken/g, '')));
-check('it ends on a timer at END_MS', /setTimeout\(\(\) => setOn\(false\), END_MS\)/.test(fx));
+check('the overlay ends on a timer at END_MS, then the hold on HOLD_MS', /phase === 'boot' \? END_MS : HOLD_MS/.test(fx));
 for (const f of ['boot-mosaic-13.png', 'boot-mosaic-7.png']) {
   const ok = fs.existsSync(new URL(`public/static/${f}`, root));
   check(`${f} exists and is small`, ok && fs.statSync(new URL(`public/static/${f}`, root)).size < 20_000);
@@ -66,7 +74,13 @@ console.log('the splash');
 const sp = read('components/training-mode/SplashScreen.jsx');
 check('the splash runs it', /useBootGlitch\(\)/.test(sp) && /<BootScreen markRef=\{markRef\}\/>/.test(sp));
 check('a tap skips it', /onClick=\{boot\.skip\}/.test(sp));
-check('when it ends (or there is none) the app goes straight in, once', /if \(boot\.on \|\| entered\.current\) return;\s*\n\s*entered\.current = true;\s*\n\s*onStart\(\);/.test(sp));
+check('when the hold ends the hand-over takes the app in, once (no boot or a tap: straight in)', /if \(!boot\.done \|\| entered\.current\) return;\s*\n\s*entered\.current = true;/.test(sp) && /boot\.handOver && playHandOver\(\{ from: rootRef\.current, markRef, onCovered: onStart \}\)\) return;\s*\n\s*onStart\(\);/.test(sp));
+for (const f of ['boot-hand-splash.webp', 'boot-hand-home-13.png', 'boot-hand-home-7.png', 'boot-hand-welcome-13.png', 'boot-hand-welcome-7.png']) {
+  const u = new URL(`public/static/${f}`, root);
+  check(`${f} exists and is small`, fs.existsSync(u) && fs.statSync(u).size < 70_000);
+}
+const hf = read('components/training-mode/shared/BootGlitch.jsx');
+check('the hand-over uses transform and opacity only', !/filter|blur|boxShadow|backdrop/.test(hf.slice(hf.indexOf('export function playHandOver'))));
 check('no "tap anywhere to enter", loading bar or end blink is left', !/TAP ANYWHERE|barPhase|fillPct|Blink/.test(sp));
 check('the splash is not a button any more (nothing gates the app)', !/role="button"|tabIndex/.test(sp));
 

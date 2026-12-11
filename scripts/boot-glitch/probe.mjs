@@ -87,8 +87,8 @@ for (const size of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { 
   check('it showed at open', b.seen != null);
   check('the splash is there to tap in the frame the boot first shows (it never stands in the way)', b.tappableAtSeen === true);
   // The app goes in by itself: the splash is gone, and Home (or the welcome pages) is up.
-  await page.waitForFunction(() => !document.querySelector('[data-splash]'), null, { timeout: 8000 }).catch(() => {});
-  check('when the boot ends the app goes straight in (no tap)', !(await page.$('[data-splash]')));
+  await page.waitForFunction(() => !document.querySelector('[data-splash]'), null, { timeout: 12000 }).catch(() => {});
+  check('after the hold the app goes in by itself (no tap)', !(await page.$('[data-splash]')));
   check('every animation of it ends by 1.2 s', b.ends?.length >= 10 && Math.max(...b.ends) <= 1200, `${b.ends?.length} animations, last ends at ${Math.max(...(b.ends || [0]))} ms`);
   // The element goes on a timer, which waits for the main thread: the app's
   // own start-up work can hold it a frame or two past 1.2 s (nothing shows by
@@ -100,8 +100,8 @@ for (const size of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { 
   check('the splash does not scroll', scroll.h <= scroll.v && scroll.w <= scroll.vw, `${scroll.w}x${scroll.h} in ${scroll.vw}x${scroll.v}`);
 
   // How long until the splash has handed over, with the boot and with it held
-  // off (medians of 5). Information, plus one bound: with the boot it is the
-  // boot's 1.2 s and nothing more.
+  // off (medians of 5). Information, plus one bound: the boot's 1.2 s and the
+  // 1.5 s hold (data/bootGlitch HOLD_MS) and the hand-over's cover point, nothing more.
   const cost = async (off) => {
     const o = await open(size, { off });
     await o.page.waitForFunction(() => window.__boot.sp1 != null, null, { timeout: 15000 }).catch(() => {});
@@ -114,13 +114,24 @@ for (const size of [{ width: 360, height: 640 }, { width: 390, height: 844 }, { 
   const med = (xs) => xs.slice().sort((a, b) => a - b)[xs.length >> 1];
   const on = med(runs.on), off = med(runs.off);
   console.log(`       app up after the splash: ${Math.round(on)} ms with the boot, ${Math.round(off)} ms with it held off (medians of 5)`);
-  check('the boot adds at most 1.2 s (plus 150 ms of timer slack)', on - off <= 1350, `${Math.round(on - off)} ms`);
+  check('the boot, the 1.5 s hold and the hand-over up to its cover add at most 2.97 s (plus 250 ms of timer slack)', on - off <= 3220, `${Math.round(on - off)} ms`);
+
+  // The hand-over: it shows after the hold, the app is under it by its cover
+  // point, and it is gone by its end (640 ms), with Home or the welcome pages up.
+  const h = await open(size);
+  await h.page.waitForSelector('[data-boot-hand]', { state: 'attached', timeout: 12000 });
+  const hs = await h.page.evaluate(() => performance.now());
+  await h.page.waitForFunction(() => !document.querySelector('[data-boot-hand]'), null, { timeout: 3000 }).catch(() => {});
+  const he = await h.page.evaluate(() => performance.now());
+  check('the hand-over ends by 640 ms (plus 150 ms of timer slack)', !(await h.page.$('[data-boot-hand]')) && he - hs <= 790, `${Math.round(he - hs)} ms`);
+  check('the app is up when it ends', !(await h.page.$('[data-splash]')));
+  await h.ctx.close();
 
   // A quick re-open in the same browser: the art is in memory.
   await page.reload({ waitUntil: 'domcontentloaded' });
   await page.waitForTimeout(800);
   const again = await page.evaluate(() => window.__boot.seen);
-  check('a quick re-open skips it and goes straight in', again == null && !(await page.$('[data-splash]')));
+  check('a quick re-open skips it and goes straight in', again == null && !(await page.$('[data-splash]')), `boot seen ${again}, splash still up ${!!(await page.$('[data-splash]'))}`);
   await ctx.close();
 
   // A tap during it: gone at once, and the app enters.

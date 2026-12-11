@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react';
 import SafeImage from './SafeImage';
-import { useBootGlitch, BootScreen, BootWordmark, BOOT_WORDMARK_ANIMATION, BOOT_WORDMARK_CLIP } from './shared/BootGlitch';
+import { useBootGlitch, playHandOver, BootScreen, BootWordmark, BOOT_WORDMARK_ANIMATION, BOOT_WORDMARK_CLIP } from './shared/BootGlitch';
 
 // Matches design 24a (Hero Enter — the splash) exactly.
 const splashCSS = `
@@ -63,8 +63,8 @@ function CornerBrackets() {
 
 export default function SplashScreen({ onStart }) {
   // The boot glitch (shared/BootGlitch, the owner's design D, 2026-12-10)
-  // plays over the splash for at most 1.2 s, and when it ends the app goes
-  // straight in: Home, or the welcome pages for a new athlete (goAfterSplash).
+  // plays over the splash for 1.2 s, the finished splash holds 1.5 s more (HOLD_MS)
+  // so the eye can take it in, then a glitch hand-over (playHandOver) takes it to the app: Home, or the welcome pages for a new athlete (goAfterSplash).
   // There is no "tap to enter": with no boot (reduced motion, a quick re-open,
   // a second splash in the same page) it goes in at once. A tap during the
   // boot skips the rest of it and goes in. Nothing here waits on the athlete,
@@ -73,14 +73,19 @@ export default function SplashScreen({ onStart }) {
   const boot = useBootGlitch();
   const markRef = useRef(null);
   const entered = useRef(false);
+  const rootRef = useRef(null);
   useEffect(() => {
-    if (boot.on || entered.current) return;
+    if (!boot.done || entered.current) return;
     entered.current = true;
+    // After a whole boot the hand-over plays and the app goes in under it;
+    // otherwise (a tap, reduced motion, a quick re-open) straight in.
+    if (boot.handOver && playHandOver({ from: rootRef.current, markRef, onCovered: onStart })) return;
     onStart();
-  }, [boot.on, onStart]);
+  }, [boot.done, boot.handOver, onStart]);
 
   return (
     <div
+      ref={rootRef}
       onClick={boot.skip}
       data-splash=""
       style={{

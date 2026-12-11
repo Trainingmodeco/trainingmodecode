@@ -455,6 +455,26 @@
     "size": 28812,
     "sha1": "237c352f141744d6f02731108c20a09201ef8190"
   },
+  "static/boot-hand-home-13.png": {
+    "size": 4196,
+    "sha1": "384e6c7e23471314abbe4d5479c979664012d001"
+  },
+  "static/boot-hand-home-7.png": {
+    "size": 14766,
+    "sha1": "7bf1af30ae9c9049263084429d49816b197b05e1"
+  },
+  "static/boot-hand-splash.webp": {
+    "size": 58582,
+    "sha1": "8031596d0b2f5d2cdc17335a3149bc5bfbeea0ac"
+  },
+  "static/boot-hand-welcome-13.png": {
+    "size": 3124,
+    "sha1": "153a5f933485022103c0b6839ed1944cf3b50863"
+  },
+  "static/boot-hand-welcome-7.png": {
+    "size": 9880,
+    "sha1": "3d5c0092e79e52fafd968ce1b690b0b354fc0eb2"
+  },
   "static/boot-mosaic-13.png": {
     "size": 4134,
     "sha1": "da1dc75c26658e91a471ab7d08be8d8157bcd36d"
