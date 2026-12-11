@@ -950,7 +950,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
   if (screen === 'arcade_session' && arcadeSeries && arcadeStage) {
     return (
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
-        <ArcadeSessionPlayer series={arcadeSeries} stage={arcadeStage} selectedMode={arcadeMode} modeOrder={arcadeOrder} arcadeSettings={arcadeSettings} onHome={goHome} onComplete={goArcadeComplete} onExit={goArcadeComplete} onDoneForToday={actions.goArcadeDoneToday} initialPaused={isResuming} onStateChange={reportSessionState} initialResumeData={resumeData}/>
+        <ArcadeSessionPlayer series={arcadeSeries} stage={arcadeStage} selectedMode={arcadeMode} modeOrder={arcadeOrder} arcadeSettings={arcadeSettings} onHome={goHome} onComplete={goArcadeComplete} onExit={goArcadeComplete} onDoneForToday={actions.goArcadeDoneToday} initialPaused={isResuming} onStateChange={reportSessionState} initialResumeData={resumeData} onRunEnded={actions.arcadeRunEnded}/>
       </WithNav>
     );
   }

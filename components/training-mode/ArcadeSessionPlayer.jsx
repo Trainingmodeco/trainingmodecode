@@ -10,7 +10,7 @@ import { getStarsForTime } from './data/trainingArcadeData';
 import { addFitModeSession, addFightFocusSession } from './data/userStats';
 import { latestBaseline, scaleFitTasks } from './data/benchmarkLog';
 import { IntegritySession, MODE_RULES, isStageFullyValid } from './utils/missionIntegrity';
-import { blockCredit, failedStageReason } from './data/arcadeBank';
+import { blockCredit, failedStageReason, restoreFromSave } from './data/arcadeBank';
 import CardioProtocolSelector from './CardioProtocolSelector';
 import { CARDIO_METHODS } from './data/cardioProtocolData';
 import ArcadeStageIntroOverlay from './ArcadeStageIntroOverlay';
@@ -156,7 +156,7 @@ function buildTaskList(stage, blockKey, arcadeSettings, series) {
   return tasks;
 }
 
-export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeOrder, arcadeSettings, onComplete, onExit, onHome, onDoneForToday, initialPaused, onStateChange, initialResumeData }) {
+export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeOrder, arcadeSettings, onComplete, onExit, onHome, onDoneForToday, initialPaused, onStateChange, initialResumeData, onRunEnded }) {
   const firstBlock = selectedMode === 'both'
     ? (modeOrder === 'fight-first' ? 'fight' : 'fit')
     : selectedMode;
@@ -182,6 +182,9 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
   const [rapidWarning, setRapidWarning] = useState(null);
   const [benchmarkTimer, setBenchmarkTimer] = useState(0);
   const [benchmarkActive, setBenchmarkActive] = useState(false);
+  // The verdict of each task finished so far this run (block 1 then block 2),
+  // saved with the autosave so a restore mid-stage seeds them back (below).
+  const [doneStatuses, setDoneStatuses] = useState([]);
 
   // Auto-pause a running timer/benchmark task when the app is backgrounded — the
   // user returns to the paused Play button. Un-flag it with the integrity
@@ -206,6 +209,12 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
   const integrityRef = useRef(null);
   // What the blocks of this run banked (data/arcadeBank), for the not-cleared screen.
   const bankedRef = useRef({ valid: 0, total: 0, xp: 0 });
+  // Set when a block banks, so a second call in the same frame (a double tap on
+  // the last task) cannot bank it again; cleared when the next task starts.
+  const blockBankedRef = useRef(false);
+  // The autosave a restore came from, read once when the first integrity
+  // session is built (a retry starts clean).
+  const restoreRef = useRef(initialResumeData || null);
   // Wall-clock start of the active session — used for best-time / star tracking.
   const sessionStartedAtRef = useRef(initialPaused || initialResumeData ? Date.now() : null);
 
@@ -222,9 +231,10 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
   }, []);
 
   const handleBenchmarkComplete = useCallback((result) => {
+    onRunEnded?.(true);
     setStageResult(result);
     setSessionPhase('clear');
-  }, []);
+  }, [onRunEnded]);
 
   // Every task of every block this stage runs: a clear did all of them, and
   // the clear screen judges the run from these counts (data/arcadeOutcome).
@@ -271,13 +281,30 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
     integrityRef.current?.destroy();
     integrityRef.current = null;
     bankedRef.current = { valid: 0, total: 0, xp: 0 };
-  }, [firstBlock]);
+    blockBankedRef.current = false;
+    setDoneStatuses([]);
+    // The run is live again: the app may save it for a restore.
+    onRunEnded?.(false);
+  }, [firstBlock, onRunEnded]);
 
   const tasks = useMemo(() => buildTaskList(stage, currentBlock, arcadeSettings, series), [stage, currentBlock, arcadeSettings, series]);
 
   if (!integrityRef.current) {
-    const totalTasks = tasks.length * (secondBlock ? 2 : 1);
-    integrityRef.current = new IntegritySession('trainingArcade', totalTasks, MODE_RULES.trainingArcade);
+    integrityRef.current = new IntegritySession('trainingArcade', stageTaskCount, MODE_RULES.trainingArcade);
+    // A restore mid-stage: the tasks finished before it come back with their
+    // own saved verdicts, so the block's credit and the stage verdict see the
+    // whole stage. Only when the save holds exactly one verdict per task before
+    // this one; an older save without them restores nothing (those tasks pay 0).
+    const saved = restoreRef.current;
+    restoreRef.current = null;
+    if (saved) {
+      const inSecondBlock = currentBlock !== firstBlock;
+      const before = (inSecondBlock ? buildTaskList(stage, firstBlock, arcadeSettings, series).length : 0) + taskIdx;
+      const back = restoreFromSave(saved, before, inSecondBlock);
+      if (back.statuses && integrityRef.current.seedStatuses(back.statuses) === back.statuses.length && back.banked) {
+        bankedRef.current = back.banked;
+      }
+    }
     integrityRef.current.startUnit('hybrid');
   }
 
@@ -310,16 +337,30 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
   }, [isBenchmark]);
 
   useEffect(() => {
+    // A restore's seeded verdicts (or none) are what the next autosave keeps.
+    setDoneStatuses(integrityRef.current?.finishedStatuses() || []);
     return () => { integrityRef.current?.destroy(); };
   }, []);
 
   useEffect(() => {
     if (typeof onStateChange === 'function') {
-      onStateChange({ currentBlock, taskIdx, timer, currentSet });
+      // Between the blocks of a "both" run, block 1 has banked: a restore
+      // starts block 2 instead of replaying (and re-banking) block 1's last task.
+      const between = promptNextBlock && !!secondBlock;
+      onStateChange({
+        currentBlock: between ? secondBlock : currentBlock,
+        taskIdx: between ? 0 : taskIdx,
+        timer: between ? 0 : timer,
+        currentSet: between ? 1 : currentSet,
+        doneStatuses,
+        banked: bankedRef.current,
+      });
     }
-  }, [currentBlock, taskIdx, timer, currentSet, onStateChange]);
+  }, [currentBlock, taskIdx, timer, currentSet, onStateChange, promptNextBlock, secondBlock, doneStatuses]);
 
   function handleCompleteTask() {
+    // The block already banked (a second tap in the same frame): nothing more.
+    if (blockBankedRef.current) return;
     setTimerActive(false);
     setTimer(0);
     setResting(false);
@@ -338,9 +379,11 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
     // that verdict, not the wall-time window, decides its unit.
     const cardioVerdict = isMainCardio && typeof cardioResult?.valid === 'boolean' ? cardioResult.valid : undefined;
     integrityRef.current?.completeUnit({ verdict: cardioVerdict });
+    setDoneStatuses(integrityRef.current?.finishedStatuses() || []);
 
     if (taskIdx + 1 >= tasks.length) {
       if (isBenchmark) setBenchmarkActive(false);
+      blockBankedRef.current = true;
       // Partial credit: the block banks its valid tasks only, and nothing when none is.
       const credit = blockCredit(integrityRef.current?.units, tasks.length);
       if (credit.all) markBlockComplete(series.id, stage.id, currentBlock);
@@ -357,6 +400,10 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
         setBlockComplete(true);
         setPromptNextBlock(true);
       } else {
+        // The stage is over and banked: the app must not restore it (a replay
+        // of its last task would bank it again).
+        onRunEnded?.(true);
+        setDoneStatuses([]);
         const stageValid = integrityRef.current ? isStageFullyValid(integrityRef.current) : true;
         if (stageValid) {
           const elapsedSec = stageElapsedSeconds(sessionStartedAtRef.current, Date.now());
@@ -383,6 +430,7 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
         }
       }
     } else {
+      blockBankedRef.current = false;
       integrityRef.current?.startUnit('hybrid');
       setTaskIdx(taskIdx + 1);
     }
@@ -408,6 +456,7 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
     setResting(false);
     setBlockComplete(false);
     setPromptNextBlock(false);
+    blockBankedRef.current = false;
     integrityRef.current?.startUnit('hybrid');
   }
 

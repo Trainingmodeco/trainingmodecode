@@ -11,8 +11,10 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { IntegritySession, MODE_RULES, VALIDITY, isStageFullyValid } from '../components/training-mode/utils/missionIntegrity.js';
-import { blockCredit, failedStageReason } from '../components/training-mode/data/arcadeBank.js';
+import * as bank from '../components/training-mode/data/arcadeBank.js';
 import { addFitModeSession, addFightFocusSession, loadStats } from '../components/training-mode/data/userStats.js';
+
+const { blockCredit, failedStageReason } = bank;
 
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'components', 'training-mode');
 let pass = 0; let fail = 0;
@@ -146,7 +148,7 @@ ok(/no task counted/.test(failedStageReason()), 'no counts at all reads as no cr
 
 // --- The wiring ---
 const player = read('ArcadeSessionPlayer.jsx');
-ok(/import \{ blockCredit, failedStageReason \} from '\.\/data\/arcadeBank'/.test(player), 'the player uses data/arcadeBank');
+ok(/import \{ blockCredit, failedStageReason[^}]*\} from '\.\/data\/arcadeBank'/.test(player), 'the player uses data/arcadeBank');
 ok(!/No XP/i.test(player), 'the player no longer hard-codes "No XP Awarded"');
 const handle = player.slice(player.indexOf('function handleCompleteTask()'), player.indexOf('function handleNextSet()'));
 ok(handle.length > 100, 'handleCompleteTask found');
@@ -170,8 +172,120 @@ ok(/<button onClick=\{\(\) => \{ integrityRef\.current\?\.skipUnit\(\); handleCo
   'the generic Skip button marks its task skipped (else it would be paid as done)');
 const overlay = read('ArcadeStageClearOverlay.jsx');
 const vfs = overlay.slice(overlay.indexOf('function ValidationFailedScreen'), overlay.indexOf('// ─── ROUTER'));
-ok(/result\?\.xpEarned > 0 && \([\s\S]*?\+\{result\.xpEarned\} XP FOR THE TASKS DONE/.test(vfs), 'the not-cleared screen shows the XP banked when there is some');
+ok(/(result\?\.xpEarned > 0|banked) && \([\s\S]*?\+\{result\.xpEarned\} XP FOR THE TASKS DONE/.test(vfs), 'the not-cleared screen shows the XP banked when there is some');
 ok(!/NO XP AWARDED/.test(vfs), 'the not-cleared screen has no fixed NO XP line');
+
+// ===== Commit 2: restore keeps credit, an ended stage is not restorable, once-only bank, copy =====
+
+// --- 1. A restore mid-stage seeds the saved verdicts (IntegritySession.seedStatuses) ---
+const restoreFromSave = bank.restoreFromSave || (() => ({ statuses: null, banked: null }));
+const hasSeed = typeof IntegritySession.prototype.seedStatuses === 'function';
+ok(hasSeed && typeof IntegritySession.prototype.finishedStatuses === 'function', 'IntegritySession has seedStatuses / finishedStatuses');
+// What the player does on a restore: a new session, the saved verdicts seeded
+// (when the save lines up), then the current task's own unit.
+function restored(save, before, total, inSecondBlock = false) {
+  const sx = new IntegritySession('trainingArcade', total, MODE_RULES.trainingArcade);
+  const back = restoreFromSave(save, before, inSecondBlock);
+  let banked = { valid: 0, total: 0, xp: 0 };
+  if (hasSeed && back.statuses && sx.seedStatuses(back.statuses) === back.statuses.length && back.banked) banked = back.banked;
+  return { sx, banked };
+}
+const finished = (sx) => (hasSeed ? sx.finishedStatuses() : []);
+{
+  // An honest 4-task run split by a restore after task 1.
+  const a = runBlock([done()], new IntegritySession('trainingArcade', 4, MODE_RULES.trainingArcade));
+  const save = { currentBlock: 'fit', taskIdx: 1, timer: 0, currentSet: 1, doneStatuses: finished(a), banked: { valid: 0, total: 0, xp: 0 } };
+  ok(JSON.stringify(JSON.parse(JSON.stringify(save)).doneStatuses) === JSON.stringify([VALIDITY.VALID]), 'the save keeps one plain verdict per finished task');
+  const { sx } = restored(JSON.parse(JSON.stringify(save)), 1, 4);
+  runBlock([done(), done(), done()], sx);
+  const cr = blockCredit(sx.units, 4);
+  ok(cr.valid === 4 && cr.all, `honest run split by a restore: 4 of 4, block marker (got ${cr.valid})`);
+  ok(isStageFullyValid(sx), 'honest run split by a restore: the stage can clear (units.length reaches totalUnits)');
+}
+{
+  // A task skipped, then the app killed: the skip comes back as a skip.
+  const a = runBlock([done(), skip()], new IntegritySession('trainingArcade', 4, MODE_RULES.trainingArcade));
+  const { sx } = restored({ doneStatuses: finished(a) }, 2, 4);
+  ok(sx.units.length === 2 && sx.units[1]?.validityStatus === VALIDITY.SKIPPED, 'a saved SKIPPED stays SKIPPED after a restore');
+  runBlock([done(), done()], sx);
+  const cr = blockCredit(sx.units, 4);
+  ok(cr.valid === 3 && !cr.all && !isStageFullyValid(sx), 'skip + kill + restore: 3 of 4, no marker, no clear (a skip never turns VALID)');
+}
+for (const st of [VALIDITY.TOO_FAST, VALIDITY.EXPIRED, VALIDITY.SUSPICIOUS]) {
+  const { sx } = restored({ doneStatuses: [VALIDITY.VALID, st] }, 2, 4);
+  ok(sx.units[1]?.validityStatus === st && sx.validCount() === 1, `a saved ${st} stays ${st}`);
+}
+{
+  // An old save (no doneStatuses): today's conservative rule.
+  const { sx } = restored({ currentBlock: 'fit', taskIdx: 1, timer: 0, currentSet: 1 }, 1, 4);
+  ok(sx.units.length === 0, 'an old save without the field seeds nothing');
+  runBlock([done(), done(), done()], sx);
+  ok(blockCredit(sx.units, 4).valid === 3 && !isStageFullyValid(sx), 'old save: the 3 tasks after the restore pay, the stage does not clear');
+}
+ok(restoreFromSave({ doneStatuses: [VALIDITY.VALID] }, 2, false).statuses === null, 'a save that does not line up (1 verdict, 2 tasks behind) restores nothing');
+ok(restoreFromSave({ doneStatuses: [] }, 0, false).statuses === null, 'a restore at the first task restores nothing');
+ok(restoreFromSave(null, 2, false).statuses === null && restoreFromSave(undefined, 2, false).banked === null, 'no save: nothing');
+if (hasSeed) {
+  const sx = new IntegritySession('trainingArcade', 4, MODE_RULES.trainingArcade);
+  ok(sx.seedStatuses([VALIDITY.VALID, VALIDITY.INCOMPLETE]) === 0 && sx.units.length === 0, 'seedStatuses never takes an INCOMPLETE');
+  ok(sx.seedStatuses([VALIDITY.VALID, 'done']) === 0 && sx.units.length === 0, 'seedStatuses never takes an unknown value');
+  ok(sx.seedStatuses([1, 2, 3, 4, 5].map(() => VALIDITY.VALID)) === 0, 'seedStatuses never seeds more than the stage has');
+  ok(sx.seedStatuses('valid') === 0 && sx.seedStatuses(undefined) === 0, 'seedStatuses ignores a non-list');
+  ok(sx.seedStatuses([VALIDITY.SKIPPED, VALIDITY.VALID]) === 2 && sx.units.every((u) => u.completedAt) && sx.finishedStatuses().join() === 'skipped,valid',
+    'seedStatuses restores exactly the saved verdicts, finished, in order');
+} else { ok(false, 'seedStatuses missing (5 checks)'); }
+{
+  // "both" mode: a restore in block 2 keeps block 1's verdicts and its banked tally.
+  const a = runBlock([done(), skip(), done(), done()], new IntegritySession('trainingArcade', 7, MODE_RULES.trainingArcade));
+  const save = { currentBlock: 'fight', taskIdx: 1, doneStatuses: [...finished(a), VALIDITY.VALID], banked: { valid: 3, total: 4, xp: 45 } };
+  const { sx, banked } = restored(save, 4 + 1, 7, true);
+  runBlock([done(), done()], sx);
+  ok(blockCredit(sx.units, 3).all && banked.xp === 45 && banked.valid === 3, 'both mode: a restore in block 2 keeps block 1\'s tally (+45) and pays block 2 in full');
+  ok(!isStageFullyValid(sx), 'both mode: block 1\'s saved skip still keeps the stage from clearing');
+  ok(restoreFromSave(save, 5, false).banked === null, 'a restore in block 1 never restores a banked tally');
+}
+
+// Wiring: the player saves the verdicts and seeds them back once.
+const p2 = read('ArcadeSessionPlayer.jsx');
+const h2 = p2.slice(p2.indexOf('function handleCompleteTask()'), p2.indexOf('function handleNextSet()'));
+const retry2 = p2.slice(p2.indexOf('const handleRetryStage'), p2.indexOf('const tasks = useMemo'));
+ok(/onStateChange\(\{[\s\S]{0,300}doneStatuses,[\s\S]{0,80}banked: bankedRef\.current/.test(p2), 'the autosave carries the finished verdicts and the banked tally');
+ok(/setDoneStatuses\(integrityRef\.current\?\.finishedStatuses\(\) \|\| \[\]\);/.test(h2), 'each finished task updates the saved verdicts');
+ok(/const restoreRef = useRef\(initialResumeData \|\| null\);/.test(p2) && /const saved = restoreRef\.current;\s*restoreRef\.current = null;/.test(p2)
+  && /seedStatuses\(back\.statuses\)/.test(p2), 'a restore seeds the saved verdicts once (a retry starts clean)');
+ok(/new IntegritySession\('trainingArcade', stageTaskCount,/.test(p2), 'the integrity session counts every task of the stage');
+ok(/setDoneStatuses\(\[\]\);/.test(retry2), 'a retry clears the saved verdicts');
+
+// --- 2. A banked stage is not restorable ---
+const finalBranch = h2.slice(h2.indexOf('if (secondBlock && currentBlock === firstBlock)'));
+ok(/\} else \{\s*\/\/[^\n]*\n\s*\/\/[^\n]*\n\s*onRunEnded\?\.\(true\);/.test(finalBranch) && finalBranch.indexOf('onRunEnded?.(true)') < finalBranch.indexOf('isStageFullyValid('),
+  'the stage\'s last bank tells the app the run ended, before either result screen');
+ok(/onRunEnded\?\.\(false\);/.test(retry2), 'RETRY STAGE makes the run live (restorable) again');
+ok(/const handleBenchmarkComplete = useCallback\(\(result\) => \{\s*onRunEnded\?\.\(true\);/.test(p2), 'the benchmark result ends the run too');
+const router = read('ScreenRouter.jsx');
+ok(/<ArcadeSessionPlayer [^\n]*onRunEnded=\{actions\.arcadeRunEnded\}/.test(router), 'the router hands the player arcadeRunEnded');
+const app = read('App.jsx');
+ok(/arcadeRunEnded: \(ended\) => \{\s*if \(ended\) endSessionFor\('arcade_session'\);\s*else if \(endedScreenRef\.current === 'arcade_session'\) endedScreenRef\.current = null;/.test(app),
+  'arcadeRunEnded ends the session through endSessionFor (drops the stash, stops the saver) and a retry undoes it');
+const snapFn = app.slice(app.indexOf('const buildSessionSnapshot'), app.indexOf('const buildSessionSnapshot') + 700);
+ok(/if \(endedScreenRef\.current && endedScreenRef\.current === screen\) return null;/.test(snapFn), 'an ended session gives no snapshot (no stash, no resume banner from Home)');
+ok(/goArcadeComplete: \(\) => \{ endSessionFor\(screen\);/.test(app), 'Return to Arcade still ends the session');
+
+// --- 3. Once-only bank ---
+ok(/function handleCompleteTask\(\) \{\s*\/\/[^\n]*\n\s*if \(blockBankedRef\.current\) return;/.test(p2), 'handleCompleteTask returns at once after its block banked');
+const fb = h2.slice(h2.indexOf('if (taskIdx + 1 >= tasks.length)'));
+ok(fb.indexOf('blockBankedRef.current = true;') > 0 && fb.indexOf('blockBankedRef.current = true;') < fb.indexOf('blockCredit('), 'the guard is set before the block banks');
+ok(/\} else \{\s*blockBankedRef\.current = false;\s*integrityRef\.current\?\.startUnit\('hybrid'\);/.test(h2), 'the next task clears the guard');
+const second2 = p2.slice(p2.indexOf('function handleStartSecondBlock()'), p2.indexOf('function handleSaveForLater()'));
+ok(/blockBankedRef\.current = false;/.test(second2) && /blockBankedRef\.current = false;/.test(retry2), 'block 2 and a retry clear the guard');
+
+// --- 4. The partial-credit screen's copy ---
+const ov2 = read('ArcadeStageClearOverlay.jsx');
+const vf2 = ov2.slice(ov2.indexOf('function ValidationFailedScreen'), ov2.indexOf('// ─── ROUTER'));
+ok(/const banked = result\?\.xpEarned > 0;/.test(vf2) && /\{banked \? 'STAGE NOT CLEARED' : 'VALIDATION FAILED'\}/.test(vf2), 'XP banked: STAGE NOT CLEARED; nothing banked: VALIDATION FAILED');
+const reasonStyle = (vf2.match(/<div style=\{\{([^}]*)\}\}>\s*\{result\?\.reason/) || [])[1] || '';
+const fs2 = Number((reasonStyle.match(/fontSize: (\d+)/) || [])[1]);
+ok(fs2 >= 14 && fs2 <= 16 && !/color: C\.muted/.test(reasonStyle), `the reason line reads at arm's length (${fs2} px, not muted grey)`);
 
 Date.now = realNow;
 console.log(`${pass} passed, ${fail} failed`);

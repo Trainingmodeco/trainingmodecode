@@ -475,6 +475,9 @@ export default function App() {
   // into the player automatically on next launch).
   const buildSessionSnapshot = useCallback((reason) => {
     if (!ACTIVE_SESSION_SCREENS.has(screen)) return null;
+    // A session that ended (endSessionFor) has nothing to resume, from the
+    // lifecycle saver or from a tap on Home while its end screen shows.
+    if (endedScreenRef.current && endedScreenRef.current === screen) return null;
     if (!isSessionScreenLive(screen, activeSessionStateRef.current)) return null;
     const internalState = activeSessionStateRef.current
       ? { ...activeSessionStateRef.current }
@@ -1104,6 +1107,14 @@ export default function App() {
       setScreen('arcade_session');
     },
     goArcadeComplete: () => { endSessionFor(screen); setResumeData(null); activeSessionStateRef.current = null; setScreen('arcade_series'); },
+    // The classic Arcade player stays on its screen for the result (STAGE
+    // CLEARED / not cleared), so it says when its stage has banked: from then
+    // on the run is ended and is never saved for a restore (a replay of its
+    // last task banked it again). RETRY STAGE makes it live again.
+    arcadeRunEnded: (ended) => {
+      if (ended) endSessionFor('arcade_session');
+      else if (endedScreenRef.current === 'arcade_session') endedScreenRef.current = null;
+    },
     // Retention feature 3 (near-miss): the classic clear screen's COME BACK FRESH
     // TOMORROW / DONE FOR TODAY. The stage is over, so it ends like goArcadeComplete.
     goArcadeDoneToday: () => { endSessionFor(screen); setResumeData(null); activeSessionStateRef.current = null; setScreen('home'); },

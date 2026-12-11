@@ -9,8 +9,10 @@ import { VALIDITY } from '../utils/missionIntegrity';
 
 // Each task of a block opens exactly one integrity unit (the first at mount or
 // retry, the rest in handleCompleteTask / handleStartSecondBlock), so the block
-// is the last `taskCount` units. A session restored mid-block holds fewer: the
-// tasks done before the restore have no unit and are not paid twice.
+// is the last `taskCount` units. A session restored mid-block gets the tasks
+// done before the restore back from its autosave, each with its own saved
+// verdict (IntegritySession.seedStatuses); an older save without them holds
+// fewer units, and the tasks before the restore pay nothing.
 // → { valid, total, all }: `all` only when every task of the block is valid.
 export function blockCredit(units, taskCount) {
   const total = Math.max(0, Math.floor(Number(taskCount)) || 0);
@@ -24,4 +26,21 @@ export function blockCredit(units, taskCount) {
 export function failedStageReason({ valid = 0, total = 0 } = {}) {
   if (valid > 0) return `Stage not cleared: ${valid} of ${total} tasks counted.`;
   return `Stage not cleared: no task counted. No XP awarded.`;
+}
+
+// A restore mid-stage (ArcadeSessionPlayer): what its autosave kept of the
+// tasks finished before it. `before` is how many tasks the restored position
+// has behind it (block 1's length when it resumes in block 2, plus its task
+// index). The saved verdicts come back only when there is exactly one per
+// task behind it; an older save without them, or one that does not line up,
+// gives null and those tasks pay nothing (the conservative rule). The banked
+// tally of block 1 comes back only for a restore in block 2.
+// → { statuses: string[] | null, banked: { valid, total, xp } | null }
+export function restoreFromSave(saved, before, inSecondBlock) {
+  const list = saved?.doneStatuses;
+  if (!Array.isArray(list) || !(before > 0) || list.length !== before) return { statuses: null, banked: null };
+  const b = saved.banked;
+  const banked = inSecondBlock && b && [b.valid, b.total, b.xp].every(Number.isFinite)
+    ? { valid: b.valid, total: b.total, xp: b.xp } : null;
+  return { statuses: list.slice(), banked };
 }
