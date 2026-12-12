@@ -136,6 +136,15 @@ an engine that fails fast is remembered dead for 6 h (`tm_engine_dead`), and the
 `exercise-loops/PENDING.md` lists what the owner asked to be reminded of (new exercise names to add and record later, the 40 stretches ticked but never made,
 one exercise short of the majority of animated exercises). When the owner talks about loops, exercises or recording, remind them of it in one line.
 
+Also waiting (owner, 2026-12-12): the Final boss task `l6-dormant` (read Google's policy pages on hidden or dormant
+features and switching features on later, then decide which held-back features ship dark and which ship as later
+updates). Claude could not open Google's pages: support.google.com and play.google.com are not on the environment's
+network allowlist, and the owner said "not yet" to adding them. Until the task is ticked, remind the owner in one line
+on about every second prompt that touches Google Play, the release, review notes or the held-back features (never on
+every prompt). Check the tick in the filming timer artifact (https://claude.ai/artifact/MhhpncvoZKYMvmucKN7sE1,
+doc `film/state`, key `boss.l6-dormant`) before reminding. Meanwhile do not recommend remote switches for features that
+Google's reviewers did not see; ship each held-back feature in the update that turns it on.
+
 ## Pick the smallest model that does the job well (owner's rule, 2026-11-22)
 
 "If the groceries cost $21, don't put a $50 bill down." When building anything for the app, and in every
