@@ -50,6 +50,20 @@ check('a new fighter is a beginner learner', P.isBeginnerLearner(F.firstRunProfi
 check('a fighter who competes is not', !P.isBeginnerLearner(F.firstRunProfile('fight', 'MMA', 'Compete or Coach')));
 check('question 3 names the style', F.questionTitle(F.QUESTIONS.fight[1], 'Muay Thai') === 'How much Muay Thai have you done?');
 
+// The first-visit tips: once per screen (or per shared id), kept across a reload.
+const T = await import('../components/training-mode/data/firstTips.js');
+const G = await import('../components/training-mode/shared/screenGuides.js');
+store.clear();
+check('no tip seen on a fresh phone', T.tipsSeen().length === 0);
+T.markTipSeen('home'); T.markTipSeen('home');
+check('a tip is marked once', T.tipsSeen().join() === 'home');
+check('it stays seen after a restart (read back from storage)', JSON.parse(store.get('tm_first_tips_v1')).includes('home'));
+check('screens of one feature share one tip', G.FIRST_TIPS.setup.id === 'rounds' && G.FIRST_TIPS.just_train.id === 'rounds' && G.FIRST_TIPS.combo_setup.id === 'rounds');
+check('every main screen has a tip', ['home', 'fit_hub', 'fight_hub', 'qm_setup', 'fit_setup', 'programs', 'cardio_mode', 'setup', 'cc_setup', 'training_camp', 'practice', 'arcade', 'progress', 'profile'].every((k) => G.FIRST_TIPS[k]));
+check('the new intro walks only screens that have a tip', G.FIRST_INTRO.length >= 12 && G.FIRST_INTRO.every((k) => G.FIRST_TIPS[k]));
+T.resetTips();
+check('INTRO GUIDE clears them', T.tipsSeen().length === 0);
+
 if (process.argv.includes('--table')) console.log(rows.join('\n'));
 console.log(`firstrun: ${pass} passed, ${fail} failed (${rows.length} paths)`);
 process.exit(fail ? 1 : 0);

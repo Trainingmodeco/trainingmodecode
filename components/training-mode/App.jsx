@@ -25,7 +25,7 @@ import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data
 import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, withFitTabs, withFightHub, withFightRounds, hubGuide, FIRST_TIPS } from './shared/screenGuides';
+import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, withFitTabs, withFightHub, withFightRounds, hubGuide, FIRST_TIPS, FIRST_INTRO } from './shared/screenGuides';
 import { guidePageEntry, hubGuideCloseScreen } from './shared/guideFlow';
 import GuideDemo from './shared/GuideDemo';
 import { scrollGuideTarget } from './shared/hubScroll';
@@ -40,7 +40,7 @@ import { migrateArcadeIds } from './data/arcadeIdMigration';
 import ChallengeInboundModal from './shared/ChallengeInboundModal';
 import ParQSheet from './shared/ParQSheet';
 import FirstTip from './shared/FirstTip';
-import { tipsSeen, markTipSeen, resetTips } from './data/firstTips';
+import { tipsSeen, markTipSeen } from './data/firstTips';
 import { loadParq, saveParq } from './data/parq';
 import { startCloudSync } from './data/cloudSync';
 import { rememberSession, loadLastSession, programFor } from './data/lastSession';
@@ -783,6 +783,13 @@ export default function App() {
   // 'full_intro' replaces the old FeatureTour: it fires after the
   // questionnaire and from Profile → Replay intro guide, and nowhere else.
   const markTourDone = () => { safeSetItem(TOUR_KEY, 'true'); };
+  // The new intro (simplify.onboarding, Profile's INTRO GUIDE): every screen's
+  // tip in turn (FIRST_INTRO), on the tip card. The camp is left out until its
+  // own health check is done (it opens over the page on a first visit).
+  const [tipTour, setTipTour] = useState(null);
+  const goTipTour = (list, i) => { setScreen(list[i]); setTipTour({ list, i }); };
+  const startTipTour = () => goTipTour(FIRST_INTRO.filter((k) => k !== 'training_camp' || loadParq().done), 0);
+  const endTipTour = () => { setTipTour(null); setScreen('profile'); };
   const startFullIntro = () => { setScreen('home'); setPathTour('full_intro'); };
   // With the week streak on, the tour's Home steps name TODAY'S BOUT and the week streak.
   const tourBase = pathTour === 'full_intro' && weeksOn ? SCREEN_GUIDES.full_intro_weeks : SCREEN_GUIDES[pathTour];
@@ -1644,7 +1651,7 @@ export default function App() {
     startFeatureTour: () => {
       // Settings → "Replay intro guide". Under simplify.onboarding: the tips again.
       trackEvent('feature_tour_replay');
-      if (simplifyOn('onboarding')) { resetTips(); setScreen('home'); return; }
+      if (simplifyOn('onboarding')) { startTipTour(); return; }
       startFullIntro();
     },
     skipOnboardingToHome: ({ goal, experience, profile: onboardingProfile }) => {
@@ -1687,11 +1694,14 @@ export default function App() {
   // App pop-up is already up. The ref makes a second answer a no-op.
   // One tip per screen, the first time it is reached (simplify.onboarding).
   const [tipFor, setTipFor] = useState(null);
-  const tipBlocked = appPopupOpen || !!hubTour || rustyTurn;
+  const tipBlocked = appPopupOpen || !!hubTour || rustyTurn || !!tipTour;
   useEffect(() => {
-    if (!simplifyOn('onboarding') || tipBlocked || !FIRST_TIPS[screen] || tipsSeen().includes(screen)) return;
+    const tip = FIRST_TIPS[screen];
+    if (!simplifyOn('onboarding') || tipBlocked || !tip || tipsSeen().includes(tip.id || screen)) return;
     if (safeStorage()?.getItem(ONBOARDING_KEY) !== 'true') return;
-    markTipSeen(screen);
+    // The camp opens its own health check on a first visit: its tip waits for the next one.
+    if (screen === 'training_camp' && !loadParq().done) return;
+    markTipSeen(tip.id || screen);
     setTipFor(screen);
   }, [screen, tipBlocked]);
   const onRustyDone = (shown) => {
@@ -1719,6 +1729,11 @@ export default function App() {
         </div>
       )}
       {tipFor === screen && !tipBlocked && <FirstTip tip={FIRST_TIPS[screen]} onClose={() => setTipFor(null)}/>}
+      {tipTour && tipTour.list[tipTour.i] === screen && (
+        <FirstTip tip={FIRST_TIPS[screen]} step={`${tipTour.i + 1} OF ${tipTour.list.length}`} last={tipTour.i === tipTour.list.length - 1}
+          onClose={endTipTour}
+          onNext={() => (tipTour.i === tipTour.list.length - 1 ? endTipTour() : goTipTour(tipTour.list, tipTour.i + 1))}/>
+      )}
       {hauntIntro && (
         <HauntWelcome
           page={hauntIntro.page}

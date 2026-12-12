@@ -653,13 +653,31 @@ export const arcadeHowTo = (series) => [
 // again. Keyed by the app screen. Never blocks: GOT IT, or just carry on.
 export const FIRST_TIPS = {
   home: { title: '▶ YOUR WORKOUT', body: 'Today\'s workout. One tap on START and you\'re training. Fit and Fight hold the rest.' },
-  fit_hub: { title: '💪 FIT MODE', body: 'Strength and cardio workouts. START runs the top card. The tabs hold the rest.' },
+  fit_hub: { title: '💪 FIT MODE', body: 'Strength and cardio. START runs the top card. Tap ? on any screen for help.' },
   fight_hub: { title: '🥊 FIGHT MODE', body: 'Fight Rounds is your timer. Camp and Practice teach you, step by step.' },
   arcade: { title: '🕹 TRAINING ARCADE', body: 'Each card is a saga with 10 stages and a boss.' },
-  progress: { title: '📈 YOUR PROGRESS', body: 'Every workout you finish shows up here, with stats and trophies.' },
-  profile: { title: '👤 YOUR PROFILE', body: 'Add your name, age and weight here when you like. Settings live here too.' },
+  progress: { title: '📈 YOUR PROGRESS', body: 'Workouts earn XP and raise your level. Stats, trophies and run maps live here.' },
+  profile: { title: '👤 YOUR PROFILE', body: 'Add your name, age and weight when you like. Game Link and settings live here.' },
+  // Setup pages: the card sits at the top (`top`), clear of START. One `id`
+  // shared by screens that are one feature, so it shows once for all of them.
+  qm_setup: { top: true, title: '⚡ QUICK MISSION', body: 'Slide your time and level. START runs the mission shown.' },
+  fit_setup: { top: true, title: '🛠 WORKOUT MAKER', body: 'Pick muscles and time, then build it. CUSTOM has every setting.' },
+  programs: { top: true, title: '📅 PROGRAMS', body: 'Plans you follow week to week. Pick one to start its next day.' },
+  cardio_mode: { top: true, title: '🏃 CARDIO', body: 'A GPS run, a machine or fight rounds. Pick one, then START.' },
+  setup: { id: 'rounds', top: true, title: '⏱ FIGHT ROUNDS', body: 'Set your rounds, then START. Switch the coach on for calls.' },
+  just_train: { id: 'rounds', top: true, title: '⏱ FIGHT ROUNDS', body: 'Set your rounds, then START. Switch the coach on for calls.' },
+  combo_setup: { id: 'rounds', top: true, title: '⏱ FIGHT ROUNDS', body: 'Set your rounds, then START. Switch the coach on for calls.' },
+  cc_setup: { top: true, title: '🔥 FIGHT CONDITIONING', body: 'Pick a circuit, then START CIRCUIT. A warm-up comes first.' },
+  training_camp: { top: true, title: '🏕 TRAINING CAMP', body: '12 levels to a title fight. Tap the gold ring to open yours.' },
+  practice: { id: 'practice', top: true, title: '🥋 PRACTICE', body: 'Learn one move at a time. DRILL IT to try it.' },
+  practice_starthere: { id: 'practice', top: true, title: '🥋 PRACTICE', body: 'Learn one move at a time. DRILL IT to try it.' },
 };
-// Profile's "?" under the switch: INTRO GUIDE shows the tips again.
+// The new intro (Profile's INTRO GUIDE under the switch): the tips above, one
+// screen after another, in this order. It replaces the old 11-step tour; what
+// that tour said is folded into the tips (the ? help, XP and levels, run maps,
+// Game Link, the arcade's stages and boss).
+export const FIRST_INTRO = ['home', 'fit_hub', 'qm_setup', 'fit_setup', 'programs', 'cardio_mode', 'fight_hub', 'setup', 'training_camp', 'practice', 'cc_setup', 'arcade', 'progress', 'profile'];
+// Profile's "?" under the switch: INTRO GUIDE replays that walkthrough.
 export const withOnboarding = (steps) => steps.map((s) => (s.target === 'pr-replay'
-  ? { ...s, title: '🔁 SEE THE TIPS AGAIN', body: 'Each screen shows its first-visit tip again.' }
+  ? { ...s, title: '🔁 INTRO GUIDE', body: 'Walks you through each screen\'s tip again, one by one.' }
   : s));
