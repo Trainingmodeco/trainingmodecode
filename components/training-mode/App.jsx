@@ -1138,6 +1138,7 @@ export default function App() {
       trackSessionStart('combatConditioning');
       freshStart('cc_active');
       const mission = dealt && Array.isArray(dealt.drills) && dealt.drills.length
+      recordKind('fight', 'cond');
         ? { ...dealt }
         : generateCombatConditioningMission({ ...settings, duration: settings.circuitMin ?? settings.duration });
       // The warm-up runs in front of the circuit (ScreenRouter: WithWarmup minutes={ccMission.warmupMin}).
@@ -1255,6 +1256,7 @@ export default function App() {
       rememberSession('camp', { level: ctx.level, difficulty: ctx.difficulty, format: ctx.format || 'single', archetypeName: ctx.archetypeName || null }, ctx.discipline);
       // FULL CAMP runs both blocks in one sitting; cfg holds the skill block so
       // the warm-up wrapper still reads warmupMin.
+      recordKind('fight', 'camp');
       setCfg(ctx.format === 'full' ? ctx.cfgSkill : ctx.cfg);
       setScreen(ctx.format === 'full' ? 'camp_full' : 'camp_session');
     },
@@ -1418,7 +1420,7 @@ export default function App() {
     // once the concept page sees it in the run log (settleConceptRun).
     startConceptFit:   (c) => (c?.conceptRun ? actions.goCardioMode({ goal: c.goal, unit: c.unit }) : actions.goFitWorkout(c)),
     startConceptFight: (c, discipline) => { if (discipline) setDisc(discipline); actions.goTimer(c); },
-    goTimer:       (c, d) => { rememberSession('timer', c, disc); trackSessionStart(c?.mode === 'Just Train' ? 'justTrain' : 'fightFocus'); beginBoardRun(c?.mode === 'Just Train' ? 'jt' : 'ff', c, d || disc); freshStart('timer'); setCfg(c); setScreen('timer'); },
+    goTimer:       (c, d) => { rememberSession('timer', c, disc); if (!c?.conceptId) recordKind('fight', 'rounds'); trackSessionStart(c?.mode === 'Just Train' ? 'justTrain' : 'fightFocus'); beginBoardRun(c?.mode === 'Just Train' ? 'jt' : 'ff', c, d || disc); freshStart('timer'); setCfg(c); setScreen('timer'); },
     goSummary:     (rounds, c, completed, integrityResult, fightSessionStats) => {
       const beforeLevel = getLevel(loadStats().xp);
       endSessionFor(screen); setResumeData(null);
@@ -1460,7 +1462,7 @@ export default function App() {
       setSession({ rounds, cfg: c, completedRounds: completed, sessionSource: 'fightFocus', integrityResult, fightStats: { thrown: fs.thrown || 0, motionUsed: !!fs.motionUsed, rush: fs.rush || null, cleanRounds: fs.cleanRounds || 0, cleanRoundXp: fs.cleanRoundXp || 0, strongFinish: fs.strongFinish || null }, challengeWin, ghostBattled: battleHere, ...(board ? { board } : {}) });
       routeAfterXp(beforeLevel, 'summary');
     },
-    goComboActive: (c) => { rememberSession('combo', c, c?.discipline || disc); trackSessionStart('comboCoach', c?.ownLevel ? { level: String(c.difficulty || '').toUpperCase(), own: c.ownLevel } : undefined); beginBoardRun('cc', c, c?.discipline || disc); freshStart('combo_active'); setComboCfg(c); setScreen('combo_active'); },
+    goComboActive: (c) => { rememberSession('combo', c, c?.discipline || disc); recordKind('fight', 'rounds'); trackSessionStart('comboCoach', c?.ownLevel ? { level: String(c.difficulty || '').toUpperCase(), own: c.ownLevel } : undefined); beginBoardRun('cc', c, c?.discipline || disc); freshStart('combo_active'); setComboCfg(c); setScreen('combo_active'); },
     goComboEnd:    (roundsDone, totalRounds, integrityResult, fightSessionStats) => {
       const beforeLevel = getLevel(loadStats().xp);
       endSessionFor(screen); setResumeData(null);

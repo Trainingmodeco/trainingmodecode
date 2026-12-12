@@ -62,5 +62,15 @@ check('App: Quick Mission start records quick, a plan day prog, not on a switch'
 check('App: a builder start records build, a program day prog, a concept neither', /goFitWorkout:[^\n]*if \(!c\?\.conceptId\) recordKind\('fit', c\?\.programId \? 'prog' : 'build'\)/.test(app));
 check('App: a Cardio start records cardio', /rememberCardio:[^\n]*recordKind\('fit', 'cardio'\)/.test(app));
 
+// Slice 2a: the Fight starts record their kind: Just Train and Fight Focus
+// (goTimer, a concept day is neither), Combo Coach, all three as rounds; a camp
+// session, Combat Conditioning, a Practice drill or group test.
+check('App: Just Train / Fight Focus start records rounds, a concept day not', /goTimer:[^\n]*if \(!c\?\.conceptId\) recordKind\('fight', 'rounds'\)/.test(app));
+check('App: a Combo Coach start records rounds', /goComboActive:[^\n]*recordKind\('fight', 'rounds'\)/.test(app));
+check('App: a camp session records camp', /goCampSession:[\s\S]{0,600}?recordKind\('fight', 'camp'\)/.test(app));
+check('App: a Combat Conditioning start records cond', /goCombatCondActive:[\s\S]{0,500}?recordKind\('fight', 'cond'\)/.test(app));
+const prac = fs.readFileSync(new URL('../components/training-mode/PracticeMode.jsx', import.meta.url), 'utf8');
+check('Practice: a drill and a group test record prac', (prac.match(/primeDrill\(profile\);\n\s*recordKind\('fight', 'prac'\)/g) || []).length === 2);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
