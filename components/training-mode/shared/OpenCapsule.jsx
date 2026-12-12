@@ -15,7 +15,9 @@ import { simplifyOn } from '../data/retentionFlags';
 //          one flash (0.85 at its peak)
 //   quiet  500 ms: the same with no flash (secondary uses)
 //   close  300 ms: the travel back (240), then the halves rejoin (60)
-//   prefers-reduced-motion: no halves, no flash, at once.
+//   the page around the panel is dimmed (0.55 black, in over 80 ms) for the
+//   whole run, flash included, and undimmed when it ends.
+//   prefers-reduced-motion: no halves, no flash, no dim, at once.
 //
 // One engine, two ways in:
 //   <OpenCapsule origin={el} onClosed={fn} quiet? flash?>{({ close }) => panel}</OpenCapsule>
@@ -38,6 +40,7 @@ export const capsuleOn = () => simplifyOn('capsule');
 export const CAPSULE_MS = { open: 820, quiet: 500, close: 300 };
 const SHUTTER = 'cubic-bezier(.77,0,.18,1)';
 const GOLD = '#F2BE45';
+const DIM = 'rgba(0,0,0,0.55)'; // the page around the capsule while it runs
 const SCREEN_BAR = 28; // a screen's bars: no taller than this (a big card's halves would be)
 export const reducedMotion = () => { try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
@@ -144,7 +147,8 @@ function pieces(layer, s, g, lk, { line, flash }) {
   const top = half(0), bot = half(1);
   const ln = line ? div(`top:${g.cy - 1}px;left:${g.r.left + 8}px;width:${Math.max(0, g.r.width - 16)}px;height:2px;background:#FFE9A8;box-shadow:0 0 8px ${GOLD};opacity:0;`) : null;
   const fl = flash ? div('inset:0;background:#fff;opacity:0;') : null;
-  return { top, bot, line: ln, flash: fl, remove: () => [top.el, bot.el, ln, fl].forEach((e) => e?.remove()) };
+  const dims = [];
+  return { top, bot, line: ln, flash: fl, dims, remove: () => [top.el, bot.el, ln, fl, ...dims].forEach((e) => e?.remove()) };
 }
 
 const px = (v) => `${Math.round(v * 100) / 100}px`;
@@ -191,13 +195,24 @@ function play(p, g, lk, mode, { panel, cover, screen }) {
       { transform: 'scaleX(1)', opacity: 1, offset: o(c.line + c.brk * 0.8) }, { transform: 'scaleX(1)', opacity: 0, offset: o(c.line + c.brk) }, { opacity: 0, offset: 1 }], opts));
   }
   if (p.flash && !rev) anims.push(p.flash.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: o(end) }, { opacity: 0.85, offset: o(end + 50) }, { opacity: 0, offset: 1 }], opts));
+  // The dim (owner, 2026-12-12): the page around the panel goes dark for the
+  // whole run (in over 80 ms, then steady), under the halves and the flash and
+  // never over the panel (it has the panel's hole); gone when the run ends.
+  const dim = document.createElement('div');
+  dim.setAttribute('aria-hidden', 'true');
+  dim.style.cssText = `position:fixed;inset:0;pointer-events:none;background:${DIM};opacity:0;`;
+  p.top.el.parentNode?.insertBefore(dim, p.top.el);
+  p.dims.push(dim);
+  anims.push(dim.animate(track({ clipPath: hole(g, lb) }, { clipPath: hole(g, lb) }, { clipPath: hole(g, fb) }), opts),
+    dim.animate([{ opacity: 0, offset: 0 }, { opacity: 1, offset: o(80) }, { opacity: 1, offset: 1 }], { duration: T, fill: 'both' }));
   if (screen && !rev) {
     // The screen has its own header: the bars go under the flash's peak, or fade as they arrive.
     const bars = p.flash ? [{ opacity: 1, offset: 0 }, { opacity: 1, offset: o(end + 45) }, { opacity: 0, offset: o(end + 50) }, { opacity: 0, offset: 1 }]
       : [{ opacity: 1, offset: 0 }, { opacity: 1, offset: o(c.line + c.brk + c.travel * 0.7) }, { opacity: 0, offset: 1 }];
     anims.push(p.top.el.animate(bars, { duration: T, fill: 'both' }), p.bot.el.animate(bars, { duration: T, fill: 'both' }));
   }
-  return Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(() => anims);
+  const off = () => { dim.remove(); const i = p.dims.indexOf(dim); if (i >= 0) p.dims.splice(i, 1); };
+  return Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(() => { off(); return anims; });
 }
 
 // ── The modal ───────────────────────────────────────────────────────────────
