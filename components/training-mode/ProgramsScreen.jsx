@@ -265,11 +265,11 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
                   const on = l === level;
                   return (
                     <button key={l} type="button" className="pg-chip" aria-pressed={on ? 'true' : 'false'} onClick={() => setLevel(l)} style={{
-                      flex: l === 'All' ? '0 0 auto' : '1 1 0', minWidth: 0, height: 36, padding: '0 8px', borderRadius: 18, cursor: 'pointer',
-                      font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.04em', whiteSpace: 'nowrap',
+                      flex: '1 1 auto', minWidth: 0, height: 40, padding: '0 5px', borderRadius: 18, cursor: 'pointer',
+                      font: "600 11px 'Chakra Petch',sans-serif", whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                       color: on ? '#1A1204' : '#DCD7EE', background: on ? GOLD : 'transparent',
                       border: `1px solid ${on ? GOLD : 'rgba(196,168,255,0.35)'}`,
-                    }}>{l.toUpperCase()}</button>
+                    }}>{l}</button>
                   );
                 })}
               </div>

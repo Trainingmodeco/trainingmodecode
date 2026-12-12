@@ -62,7 +62,7 @@ export default function FitHubTabs({ top, quickHero, concept, ghostPill, fx, onQ
   const CARDS = {
     build: { label: 'Build Workout · last used', title: 'Build Workout', line: lastLine(last.build, 'Customize everything'), go: 'START', art: '/static/fitmode/banner-gym-builder.webp', onClick: onWorkoutBuilder },
     prog: { label: prog.current ? 'Program · next day' : 'Start a program', title: titleCase(prog.p.title), line: prog.line, go: prog.current ? 'CONTINUE' : 'START', art: '/static/fitmode/banner-gym-programs.webp', onClick: startDay },
-    cardio: { label: 'Cardio · last used', title: last.cardio?.title || 'Cardio', line: lastLine(last.cardio, 'Run · Jog · Machine · GPS'), go: 'START', art: '/static/fitmode/cardio-mode-banner.webp', onClick: onCardioMode, guide: 'fit-cardio' },
+    cardio: { label: 'Cardio · last used', title: last.cardio?.title || 'Cardio', line: lastLine(last.cardio, 'Run · Jog · Machine · GPS'), go: 'START', art: '/static/fitmode/banner-gym-quick.webp', onClick: onCardioMode, guide: 'fit-cardio' },
   };
 
   const hero = () => {
@@ -104,7 +104,6 @@ export default function FitHubTabs({ top, quickHero, concept, ghostPill, fx, onQ
       <>
         <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
           <div style={{ flex: 1, minWidth: 0 }}>
-            <div style={lbl}>{prog.current ? 'Your program' : 'Start a program'}</div>
             <div style={{ font: "700 15px 'Chakra Petch',sans-serif", color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{titleCase(prog.p.title)}</div>
             <div style={{ fontSize: 12, color: MUTED, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{prog.line}</div>
           </div>
@@ -135,20 +134,20 @@ export default function FitHubTabs({ top, quickHero, concept, ghostPill, fx, onQ
           {concept}
         </>
       )}
-      <div aria-hidden="true" style={{ flex: '0 4 clamp(10px, 2dvh, 16px)', minHeight: 8, pointerEvents: 'none' }}/>
-      <div style={{ ...lbl, flexShrink: 0, marginBottom: 6 }}>Or start something else</div>
+      <div aria-hidden="true" style={{ flex: '0 4 clamp(8px, 1.4dvh, 14px)', minHeight: 6, pointerEvents: 'none' }}/>
+      <div style={{ ...lbl, flexShrink: 0, marginBottom: 4 }}>Or start something else</div>
       <FolderTabs
         label="Ways to train" guide="fit-tabs" active={tab} onPick={setTab}
         items={[{ id: 'quick', label: 'QUICK' }, { id: 'build', label: 'BUILD' }, { id: 'prog', label: 'PROGRAMS' }]}
       />
       <div role="tabpanel" style={{
-        flexShrink: 0, height: 116, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 8, padding: 12,
+        flexShrink: 0, height: 112, boxSizing: 'border-box', display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px',
         background: 'linear-gradient(180deg,#120B24,#0E0B18)', border: '1px solid rgba(183,148,255,0.35)', borderTop: 'none',
         borderRadius: '0 0 14px 14px',
       }}>{panel()}</div>
       {top !== 'cardio' && (
         <>
-          <div aria-hidden="true" style={{ flex: '0 4 clamp(10px, 2dvh, 16px)', minHeight: 8, pointerEvents: 'none' }}/>
+          <div aria-hidden="true" style={{ flex: '0 4 clamp(8px, 1.4dvh, 14px)', minHeight: 6, pointerEvents: 'none' }}/>
           <button type="button" className="fm-row" data-guide="fit-cardio" onClick={fx.wrap('fit', onCardioMode)} style={{
             flexShrink: 0, height: 56, boxSizing: 'border-box', borderRadius: 14, background: '#0E0B18',
             border: '1px solid rgba(255,255,255,0.08)', display: 'flex', alignItems: 'center', gap: 14,
