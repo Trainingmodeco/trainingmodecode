@@ -11,7 +11,7 @@ import { C } from './Styles';
 import { ENCOURAGEMENT_FREQUENCIES, encouragementFrequency, describeEncouragement } from './data/coachEncouragement';
 import { CALL_STYLES, callStyleOf, formatCall } from './data/strikeNumbering';
 import AccountCard from './AccountCard';
-import { hasProEntitlement } from './data/entitlements';
+import { hasProEntitlement, paywallActive } from './data/entitlements';
 import { loadStats, getLevel, getStreak, getLevelProgress } from './data/userStats';
 import { getCurrentTier, tierImage, tierIndexForLevel, trainingSessionCount } from './data/tiers';
 import { getAudioSettings, saveAudioSettings } from './data/audioEngine';
@@ -24,7 +24,7 @@ import { loadProfile } from './data/userProfile';
 import { sharesGhosts, removeMyPoolGhosts } from './data/ghostCloud';
 import LevelView from './LevelView';
 import VoiceCheck from './shared/VoiceCheck';
-import { retentionOn } from './data/retentionFlags';
+import { retentionOn, simplifyOn } from './data/retentionFlags';
 import { setWeekTarget, chosenWeekTarget, loadWeekStreak, saveGamePlanKeepingTarget, weekStreakCount } from './data/weekStreakStore';
 import { OneUpMeter, WEEK_TARGET_HINT, weekTargetNote, oneUpNote } from './retention/ui/WeekTargetRow';
 import { WEEK_TARGETS } from './data/weekStreak';
@@ -487,6 +487,9 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
   // Retention feature 1 (week streak switch): "Days per week" is the weekly
   // target, 2 to 6, and a change starts next Monday.
   const [weeksOn] = useState(() => retentionOn('weeks'));
+  // Simplified app (switch simplify.home): no GO PRO row while there is nothing
+  // to buy (paywall off). With the paywall on it shows exactly as before.
+  const [proHidden] = useState(() => simplifyOn('home') && !paywallActive() && !hasProEntitlement());
   const [gamePlan, setGamePlanState] = useState(loadGamePlan);
   const updateGamePlan = (key, val) => {
     setGamePlanState(weeksOn ? saveGamePlanKeepingTarget({ [key]: val }) : saveGamePlan({ [key]: val }));
@@ -636,7 +639,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
               <div data-guide="pr-google"><AccountCard/></div>
               {scoresOn && <BoardProfileRow onOpen={() => setProfileView('board')}/>}
               {/* Training Mode PRO — prominent upsell / member entry */}
-              {onPaywall && (
+              {onPaywall && !proHidden && (
                 <button data-guide="pr-pro" onClick={onPaywall} style={{
                   display: 'flex', alignItems: 'center', gap: 11, borderRadius: 11, padding: '9px 13px', cursor: 'pointer', textAlign: 'left',
                   border: '1px solid rgba(253,224,71,0.55)',
@@ -697,7 +700,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
           </div>
         </div>
 
-        {helpOpen && <ScreenGuide steps={SCREEN_GUIDES.profile} onClose={() => setHelpOpen(false)}/>}
+        {helpOpen && <ScreenGuide steps={proHidden ? SCREEN_GUIDES.profile.filter(s => s.target !== 'pr-pro') : SCREEN_GUIDES.profile} onClose={() => setHelpOpen(false)}/>}
       </PhoneFrame>
     );
   }
