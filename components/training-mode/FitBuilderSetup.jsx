@@ -52,6 +52,23 @@ function BodyMapFigure({ v, sex, spots, h = 150, fixed = false }) {
   // in an identical 3:4 frame (the art's own 450x600), centred, so the front
   // and back figures are drawn at the same size and place. The art carries
   // its own FRONT / BACK label.
+  // The wide art ({sex}-{view}-wide.webp, 900x600, panel to the edges, the
+  // figure centred) fills the box (cover). The glow spots sit on a 3:2 canvas
+  // that is covered the same way: the old portrait art spans its middle half,
+  // so a spot moves to x' = 25 + x/2, y' = y. No wide art: the portrait frame below.
+  const [wide, setWide] = useState(true);
+  if (fixed && wide) {
+    const H = typeof h === 'number' ? `${h}px` : h;
+    return (
+      <div data-bodymap={v} style={{ flex: '1 1 0', minWidth: 0, height: H, position: 'relative', overflow: 'hidden', borderRadius: 11, border: '1px solid rgba(157,108,255,0.3)', background: '#050010' }}>
+        <div data-bodymap-canvas="" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', aspectRatio: '3 / 2', minWidth: '100%', minHeight: '100%', opacity: loaded ? 1 : 0.25, transition: 'opacity 0.25s ease' }}>
+          <SafeImage src={`/static/bodymap/${sex}-${v}-wide.webp`} alt={v} preferWebp={false} onLoaded={() => setLoaded(true)} onFail={() => { setLoaded(false); setWide(false); }}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}/>
+          {spots.map(([x, y], i) => <MuscleGlow key={i} x={25 + x * 0.5} y={y}/>)}
+        </div>
+      </div>
+    );
+  }
   if (fixed) {
     const H = typeof h === 'number' ? `${h}px` : h;
     return (
