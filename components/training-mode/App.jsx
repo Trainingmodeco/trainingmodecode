@@ -25,7 +25,7 @@ import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data
 import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, withFitTabs, withFightHub, withFightRounds, hubGuide, FIRST_TIPS, FIRST_INTRO } from './shared/screenGuides';
+import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, withFitTabs, withFightHub, withFightRounds, withCardio, hubGuide, FIRST_TIPS, FIRST_INTRO } from './shared/screenGuides';
 import { guidePageEntry, hubGuideCloseScreen } from './shared/guideFlow';
 import GuideDemo from './shared/GuideDemo';
 import { scrollGuideTarget } from './shared/hubScroll';
@@ -808,7 +808,10 @@ export default function App() {
   const tourHub = tourFightHub && tourFit ? withFightHub(tourFit) : tourFit;
   // FIGHT ROUNDS (simplify.fightRounds) folds Fight Focus and Combo Coach into the Rounds setup.
   const tourFightRounds = useMemo(() => tourFightHub && simplifyOn('fightRounds'), [tourFightHub]);
-  const tourSteps = tourFightRounds && tourHub ? withFightRounds(tourHub) : tourHub;
+  const tourRounds = tourFightRounds && tourHub ? withFightRounds(tourHub) : tourHub;
+  // The simplified Cardio (simplify.cardio): tabs, style, goal and ghost in place of EFFORT.
+  const tourCardio = useMemo(() => pathTour === 'full_intro' && simplifyOn('cardio'), [pathTour]);
+  const tourSteps = tourCardio && tourRounds ? withCardio(tourRounds) : tourRounds;
   // The live example a tour step shows (shared/GuideDemo), cleared on close.
   const [tourDemo, setTourDemo] = useState(null);
   // The hubs' own "?" (hub_fit / hub_fight): both tabs and their pages, read
@@ -901,7 +904,7 @@ export default function App() {
     startArcadeGuide: () => setPathTour('arcade_saga_select'),
     startHubGuide: (start) => {
       const live = !!featuredEntry();
-      setHubTour({ key: `hub_${start}`, from: `${start}_hub`, steps: hubGuide(start, { fitConcept: live, fightConcept: live, fitTabs: simplifyOn('fitHub'), fightHub: simplifyOn('fightHub'), fightRounds: simplifyOn('fightRounds') }) });
+      setHubTour({ key: `hub_${start}`, from: `${start}_hub`, steps: hubGuide(start, { fitConcept: live, fightConcept: live, fitTabs: simplifyOn('fitHub'), fightHub: simplifyOn('fightHub'), fightRounds: simplifyOn('fightRounds'), cardio: simplifyOn('cardio') }) });
       setPathTour(`hub_${start}`);
     },
     goFightHub:    () => setScreen('fight_hub'),

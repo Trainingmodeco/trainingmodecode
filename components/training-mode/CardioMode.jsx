@@ -22,7 +22,7 @@ import EmptyState from './EmptyState';
 import { equipmentById, equipmentInGroup, defaultEquipment, tracksDistance } from './data/cardioEquipment';
 import { defaultSpeed, clampSpeed, speedUnitLabel, fmtSpeed } from './data/machineSpeed';
 import { effortPaceSec, effortSpeed, TIER_LABEL, EFFORT_TIERS } from './data/runEffort';
-import { programById, expandProgram, programMinutes } from './data/intervalPrograms';
+import { programById, expandProgram, programMinutes, programsFor } from './data/intervalPrograms';
 import { chaseXp } from './data/chase';
 import DistanceTargetModal from './shared/DistanceTargetModal';
 import MachineChooserModal from './shared/MachineChooserModal';
@@ -32,13 +32,15 @@ import CardioSessionCard from './shared/CardioSessionCard';
 import { generateCardioSession, swapMove, reorderMove, removeMove, sessionToIntervalConfig, canSwap, DEFAULT_CARDIO_KIT } from './data/cardioGenerator';
 import ProgressionNudgeCard from './shared/ProgressionNudgeCard';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES } from './shared/screenGuides';
+import { SCREEN_GUIDES, withCardio } from './shared/screenGuides';
 import TrainingCTA from './shared/TrainingCTA';
 import { loadStats, getLevel } from './data/userStats';
 import ModeTabs from './shared/ModeTabs';
 import { fitKitCSS, SetupHeader, SetupPage, GoldButton, HEAD, BODY, MUTED, VIOLET_TEXT } from './shared/FitSetupKit';
 import BottomSheet from './shared/BottomSheet';
 import { trackEvent } from './data/analytics';
+import FolderTabs from './shared/FolderTabs';
+import { simplifyOn } from './data/retentionFlags';
 
 const GOLD = C.yellow;
 const VIOLET = '#b06aff';
@@ -50,7 +52,8 @@ const cardioCSS = `
 .cm-opt { transition: border-color .18s, background .18s; }
 .cm-opt:hover, .cm-opt:focus-visible { border-color: #F2BE45 !important; }
 .cm-chip { transition: border-color .18s, background .18s; }
-.cm-chip:hover, .cm-chip:focus-visible { border-color: #9D6CFF !important; background: #1E1638 !important; }
+.cm-chip[aria-checked="false"]:not(:disabled):hover, .cm-chip[aria-checked="false"]:focus-visible { border-color: #9D6CFF !important; background: #1E1638 !important; }
+.cm-chip[aria-checked="true"]:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .cm-row { transition: background .18s; }
 .cm-row:hover, .cm-row:focus-visible { background: rgba(157,108,255,.12) !important; }
 .cm-preset { transition: border-color .2s, box-shadow .2s; }
@@ -74,6 +77,21 @@ const cardioCSS = `
 @media (max-height: 700px) {
   .cm-banner .cm-tagline { display: none !important; }
 }
+/* The simplified page (simplify.cardio): locked, rows that grow with the
+   phone so a tall one is not half empty. */
+.cm-simple { --cm-chip: 36px; --cm-gap: 8px; --cm-pad: 8px; --cm-preset: 60px; --cm-row: 46px; --cm-tabs: 44px; }
+@media (min-height: 761px) { .cm-simple { --cm-chip: 42px; --cm-gap: 11px; --cm-pad: 11px; --cm-preset: 80px; --cm-row: 52px; --cm-tabs: 50px; } }
+@media (min-height: 881px) { .cm-simple { --cm-chip: 48px; --cm-gap: 13px; --cm-pad: 13px; --cm-preset: 94px; --cm-row: 56px; --cm-tabs: 54px; } }
+.cm-simple .cm-preset { height: var(--cm-preset) !important; }
+.cm-simple .cm-custom { min-height: var(--cm-row) !important; }
+.cm-simple .ftb { height: var(--cm-tabs); }
+.cm-simple .cm-tier { min-height: calc(var(--cm-chip) + 14px) !important; }
+.cm-range { -webkit-appearance: none; appearance: none; width: 100%; height: 30px; margin: 0; background: transparent; cursor: pointer; display: block; }
+.cm-range::-webkit-slider-runnable-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, #FDE047 var(--p), #2A2442 var(--p)); }
+.cm-range::-moz-range-track { height: 6px; border-radius: 99px; background: linear-gradient(90deg, #FDE047 var(--p), #2A2442 var(--p)); }
+.cm-range::-webkit-slider-thumb { -webkit-appearance: none; width: 24px; height: 24px; margin-top: -9px; border-radius: 50%; background: #FDE047; border: 3px solid #140E26; box-shadow: 0 0 10px rgba(253,224,71,.55); }
+.cm-range::-moz-range-thumb { width: 20px; height: 20px; border-radius: 50%; background: #FDE047; border: 3px solid #140E26; }
+.cm-range:focus-visible { outline: 2px solid #F2BE45; outline-offset: 2px; border-radius: 6px; }
 @media (min-height: 861px) {
   .cm-stack, .cm-select { gap: 10px !important; }
   .cm-act { height: 78px !important; }
@@ -310,6 +328,10 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   // (startCardio reads the setup from the render it was created in).
   // Continue from Home starts straight away, like every other Continue.
   const [pendingStart, setPendingStart] = useState(() => !!(entry?.autoStart && entry?.setup));
+  // The simplified Cardio (simplify.cardio): one locked page with tabs, chips,
+  // a goal slider and the ghost, and a run whose goal is a goal, not a limit.
+  // Read once per visit.
+  const [simple] = useState(() => simplifyOn('cardio'));
 
   const category = METHOD_CATEGORIES.find(c => c.id === categoryId) || METHOD_CATEGORIES[0];
   const hasEquipment = EQUIPMENT_GROUPS.includes(categoryId);
@@ -675,6 +697,8 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
       program,
       machineKind: effMachine,
       noDistance: !!program && effMachine === 'row',
+      // simplify.cardio: the goal distance does not end the run (RunPlayer).
+      keepGoing: simple,
     };
     const isRun = liveRestore ? true : (useDistanceGauge || !!program);
     raceMatchRef.current = isRun && runCfg.ghost && runCfg.goal
@@ -1016,6 +1040,152 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
     </>
   );
 
+  // ── The simplified page (simplify.cardio) ─────────────────────────────────
+  // The quick starts, RUN | MACHINE | ROUNDS, what you are on, the style, the
+  // goal and the ghost, all on one locked page over START. Everything else
+  // the page held (effort, target time, half-mile calls, the equipment, the
+  // rounds session) stays one tap away in MORE OPTIONS (the CUSTOMIZE sheet).
+  const chip = (key, text, on, pick, opts = {}) => (
+    <button key={key} type="button" role="radio" aria-checked={on ? 'true' : 'false'} aria-label={opts.aria} disabled={opts.disabled} className="cm-chip" onClick={pick} style={{
+      minHeight: 'var(--cm-chip)', padding: '0 12px', borderRadius: 99, cursor: opts.disabled ? 'default' : 'pointer', whiteSpace: 'nowrap', flex: opts.grow ? '1 1 0' : '0 0 auto', minWidth: 0,
+      font: `700 11.5px ${HEAD}`, letterSpacing: '0.06em', opacity: opts.disabled ? 0.4 : 1,
+      background: on ? GOLD : '#110E1C', color: on ? '#140E26' : '#E6DEFF', border: on ? `1.5px solid ${GOLD}` : '1px solid rgba(157,108,255,0.35)',
+    }}>{text}</button>
+  );
+  const box = (children, attrs, extra) => (
+    <div {...attrs} style={{ flexShrink: 0, borderRadius: 12, background: 'rgba(17,14,28,0.86)', border: '1px solid rgba(157,108,255,0.3)', padding: 'var(--cm-pad) 10px', display: 'flex', flexDirection: 'column', gap: 'var(--cm-pad)', ...extra }}>{children}</div>
+  );
+  const MACHINES = [['treadmill', 'Treadmill'], ['bike', 'Bike'], ['rower', 'Rower'], ['elliptical', 'Elliptical'], ['stairs', 'Stairs']];
+  const machineId = categoryId === 'machine' ? eqByGroup.machine : eqByGroup.running === 'treadmill' ? 'treadmill' : null;
+  const pickMachine = (id) => {
+    setGenSession(null); setStartSpeed(null);
+    if (id === 'treadmill') { setCategoryId('running'); setEqByGroup(prev => ({ ...prev, running: 'treadmill' })); }
+    else { setCategoryId('machine'); setEqByGroup(prev => ({ ...prev, machine: id })); }
+    if (!['treadmill', 'bike', 'rower'].includes(id)) setMachineMode('free');
+    // A distance machine runs steady or a programme; the protocol chips are
+    // for the timed ones.
+    if (['treadmill', 'bike'].includes(id) || style === 'tabata') setStyle('steady');
+    if (effortMode === 'jog') { setEffortMode('run'); setEffortTier('easy'); }
+  };
+  const pickTab = (id) => {
+    if (id === act) return;
+    if (id === 'run') selectAct('run');
+    else if (id === 'rounds') selectCategory('rounds');
+    else pickMachine(machineId || 'treadmill');
+  };
+  // The styles each selection really has. RUN: steady, or INTERVALS (the
+  // random sprint chases). A treadmill, bike or rower: steady, or INTERVALS
+  // (a guided programme). The timed machines: the three protocols.
+  const progMachine = !isRounds && !!effMachine && (categoryId === 'machine' || eqByGroup.running === 'treadmill');
+  const styleChips = isRounds ? [] : act === 'run'
+    ? [['steady', 'STEADY', !chaseMode, () => setChaseMode(false)], ['intervals', 'INTERVALS', chaseMode, () => setChaseMode(true)]]
+    : progMachine
+      ? [['steady', 'STEADY', machineMode !== 'interval', () => setMachineMode('free')],
+        ['intervals', 'INTERVALS', machineMode === 'interval', () => { setStyle('steady'); setMachineMode('interval'); if (!programId || !programsFor(effMachine).some(pr => pr.id === programId)) setProgramId(programsFor(effMachine)[0].id); }]]
+      : PROTOCOLS.map(pr => [pr.id, pr.label, style === pr.id, () => pickProtocol(pr.id)]);
+  const goalMax = distanceUnit === 'km' ? 21 : 13;
+  const goalVal = effGoalDistance > 0 ? Math.min(goalMax, effGoalDistance) : 0;
+  const goalRow = useDistanceGauge && !program && box(<>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+      <span style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', color: MUTED }}>GOAL</span>
+      <span style={{ font: `500 11.5px ${BODY}`, color: VIOLET_TEXT, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', minWidth: 0 }}>{hasGoal ? 'goal, not a limit' : 'free run · you end it'}</span>
+      <span style={{ marginLeft: 'auto', font: `800 22px ${HEAD}`, color: hasGoal ? GOLD : '#fff', lineHeight: 1 }}>{hasGoal ? effGoalDistance : 'FREE'}</span>
+      <span role="radiogroup" aria-label="Unit" style={{ display: 'flex', gap: 2, flexShrink: 0 }}>
+        {['mi', 'km'].map(u => (
+          <button key={u} type="button" role="radio" aria-checked={distanceUnit === u ? 'true' : 'false'} onClick={() => { setDistanceUnit(u); setCustomDistance(''); }} style={{ minWidth: 30, minHeight: 28, borderRadius: 7, cursor: 'pointer', font: `700 11px ${HEAD}`, background: distanceUnit === u ? 'rgba(253,224,71,0.14)' : 'transparent', color: distanceUnit === u ? GOLD : MUTED, border: distanceUnit === u ? `1px solid ${ARCADE.goldBorder}` : '1px solid transparent' }}>{u}</button>
+        ))}
+      </span>
+    </div>
+    <input type="range" min={0} max={goalMax} step={0.5} value={goalVal} aria-label={`Goal distance in ${distanceUnit === 'km' ? 'kilometres' : 'miles'}, 0 for a free run`}
+      onChange={e => { const v = parseFloat(e.target.value); setGoalDistance(v > 0 ? v : null); setCustomDistance(''); }}
+      className="cm-range" style={{ '--p': `${(goalVal / goalMax) * 100}%` }}/>
+  </>, { 'data-guide': 'cm-goal' });
+  const timeRow = showTimeGoal && box(<>
+    <div style={{ display: 'flex', alignItems: 'baseline', gap: 8 }}>
+      <span style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', color: MUTED }}>TIME</span>
+      <span style={{ marginLeft: 'auto', font: `800 22px ${HEAD}`, color: GOLD, lineHeight: 1 }}>{Math.round(effGoalTime / 60)}</span>
+      <span style={{ font: `500 12px ${BODY}`, color: MUTED }}>min</span>
+    </div>
+    <input type="range" min={5} max={60} step={5} value={Math.min(Math.round(goalTimeSeconds / 60), 60)} aria-label="Target time in minutes"
+      onChange={e => { setGoalTimeSeconds(parseInt(e.target.value, 10) * 60); setCustomTimeMin(''); }}
+      className="cm-range" style={{ '--p': `${((Math.min(Math.round(goalTimeSeconds / 60), 60) - 5) / 55) * 100}%` }}/>
+  </>, { 'data-guide': 'cm-goal' });
+  // A guided programme or an interval setup: what it is, one tap to change it.
+  const planRow = (program || showConfigCard) && (
+    <button type="button" className="cm-opt" data-guide="cm-goal" onClick={() => (program ? setMachineOpen(true) : setConfigOpen(true))} aria-label={program ? `Programme: ${program.label}. Change it` : 'Interval setup. Edit it'} style={{
+      flexShrink: 0, minHeight: 'var(--cm-row)', display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', borderRadius: 12, cursor: 'pointer', textAlign: 'left', width: '100%',
+      background: 'rgba(17,14,28,0.86)', border: '1px solid rgba(157,108,255,0.3)', color: '#fff',
+    }}>
+      <span style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', color: MUTED, flexShrink: 0 }}>{program ? 'PROGRAMME' : 'SETUP'}</span>
+      <span style={{ flex: 1, minWidth: 0, font: `600 13px ${BODY}`, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        {program ? `${program.label} · ${programMinutes(programById(programId))} min` : `${cfg.rounds} × ${fmtClock(cfg.workSec)} / ${fmtClock(cfg.restSec)}`}
+      </span>
+      <span style={{ font: `800 13px ${HEAD}`, color: GOLD, flexShrink: 0 }}>{program ? '' : fmtClock(cfgTargetSeconds(cfg))}</span>
+      <span style={{ font: `700 9px ${HEAD}`, letterSpacing: '0.1em', color: VIOLET_TEXT, flexShrink: 0 }}>{program ? 'CHANGE' : 'EDIT'}</span>
+    </button>
+  );
+  const ghostRow = useDistanceGauge && !program && (usesGps || usesMachine) && box(
+    <div role="radiogroup" aria-label="Ghost" style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
+      <span style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.14em', color: VIOLET_TEXT, whiteSpace: 'nowrap', marginRight: 2 }}>👻 GHOST</span>
+      {chip('off', 'None', !ghostPick, () => setGhostChoice('off'), { grow: true })}
+      {chip('last', 'Last', ghostChoice === 'last' && !!ghostPick, () => setGhostChoice('last'), { grow: true, disabled: !ghostLast, aria: ghostLast ? `Race your last run, ${fmtRunClock(ghostLast.totalSec)}` : 'Last: no run at this distance yet' })}
+      {chip('best', 'Best', ghostChoice === 'best' && !!ghostPick, () => setGhostChoice('best'), { grow: true, disabled: !ghostBest, aria: ghostBest ? `Race your best run, ${fmtRunClock(ghostBest.totalSec)}` : 'Best: no run at this distance yet' })}
+    </div>, { 'data-guide': 'cm-ghost' }, { padding: 'calc(var(--cm-pad) - 2px) 10px' });
+  const fmt = formatById(roundFormat);
+  // One line under the style where the page has room for it: what the run
+  // does, or why a timed machine has no distance.
+  const styleNote = act === 'run'
+    ? (chaseMode ? `Random sprint chases. Escape for +${chaseXp(effortTier).win} XP, caught costs ${chaseXp(effortTier).loss}.` : `The coach calls every ${distanceUnit === 'km' ? 'km' : 'mile'} and your pace.`)
+    : program ? 'The announcer calls every change five seconds early. You set the machine.'
+      : showTimeGoal && style === 'steady' ? 'No distance we can trust on this one, so the goal is time.' : null;
+  // ROUNDS: the generated session (the moves the coach calls), built here or
+  // edited in the sheet.
+  const sessionRow = isRounds && (
+    <button type="button" className="cm-opt" data-guide="cm-session" onClick={() => (genSession ? setOptionsOpen(true) : regenerate())} aria-label={genSession ? `Moves: ${genSession.moves.length}. Edit them` : 'Build me a session of moves'} style={{
+      flexShrink: 0, minHeight: 'var(--cm-row)', display: 'flex', alignItems: 'center', gap: 10, padding: '0 12px', borderRadius: 12, cursor: 'pointer', textAlign: 'left', width: '100%',
+      background: 'rgba(17,14,28,0.86)', border: '1px solid rgba(157,108,255,0.3)', color: '#fff',
+    }}>
+      <span style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', color: MUTED, flexShrink: 0 }}>MOVES</span>
+      <span style={{ flex: 1, minWidth: 0, font: `600 13px ${BODY}`, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+        {genSession ? genSession.moves.map(m => m.name).join(' · ') : 'Clock only. Build me a session'}
+      </span>
+      <span style={{ font: `700 9px ${HEAD}`, letterSpacing: '0.1em', color: VIOLET_TEXT, flexShrink: 0 }}>{genSession ? 'EDIT' : 'BUILD'}</span>
+    </button>
+  );
+  const simplePage = (
+    <div className="cm-simple" style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--cm-gap)', padding: '4px 16px 4px' }}>
+      {liveBanner}
+      {presetRow}
+      <FolderTabs items={[{ id: 'run', label: 'RUN' }, { id: 'machine', label: 'MACHINE' }, { id: 'rounds', label: 'ROUNDS' }]} active={act} onPick={pickTab} label="Activity" guide="cm-method" style={{ marginTop: 2 }}/>
+      {box(<>
+        {act === 'machine' && (
+          <div role="radiogroup" aria-label="Machine" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
+            {MACHINES.map(([id, label]) => chip(id, label, machineId === id, () => pickMachine(id)))}
+          </div>
+        )}
+        {isRounds ? (
+          <>
+            {effortRow}
+            <div style={{ font: `500 12px ${BODY}`, color: MUTED, lineHeight: 1.3 }}>{fmt.blurb}</div>
+          </>
+        ) : (
+          <>
+            <div role="radiogroup" aria-label="Style" style={{ display: 'flex', gap: 6 }}>
+              {styleChips.map(([id, label, on, pick]) => chip(id, label, on, pick, { grow: true }))}
+            </div>
+            {styleNote && <div style={{ font: `500 12px ${BODY}`, color: MUTED, lineHeight: 1.3 }}>{styleNote}</div>}
+          </>
+        )}
+      </>, { 'data-guide': 'cm-style' })}
+      {goalRow}
+      {timeRow}
+      {planRow}
+      {ghostRow}
+      {sessionRow}
+      {customizeRow}
+    </div>
+  );
+
   // Rows at the top of the CUSTOMIZE sheet: what the old review step held.
   const toggle = (on, color = GOLD) => (
     <span aria-hidden="true" style={{ width: 36, height: 20, borderRadius: 99, flexShrink: 0, position: 'relative', background: on ? color : 'rgba(255,255,255,0.12)', transition: 'background .2s' }}>
@@ -1079,6 +1249,12 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   // CALLS) on top, then everything the old page kept under its fold.
   const customize = (
     <div style={{ display: 'flex', flexDirection: 'column', paddingBottom: 4 }}>
+          {simple && !isRounds && (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 6, marginBottom: 10 }}>
+              {sectionHead('EFFORT')}
+              {effortRow}
+            </div>
+          )}
           {sheetRows}
           {/* What you are on: the equipment screen (outdoor or treadmill; or
               which machine, the ones the MACHINE popup does not list too). */}
@@ -1268,7 +1444,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
                   selector, not a code: pick it here or from the hub. Available
                   indoors too now that a machine run is measured rather than
                   estimated, but against INDOOR ghosts only — see runGhosts.js. */}
-              {(usesGps || usesMachine) && (
+              {(usesGps || usesMachine) && !simple && (
                 <div data-guide="cm-ghost" style={{ borderRadius: 10, border: `1px solid ${ghostPick ? 'rgba(176,106,255,0.65)' : 'rgba(168,85,247,0.28)'}`, background: ghostPick ? 'linear-gradient(90deg,rgba(88,28,135,0.35),rgba(16,4,30,0.85))' : 'rgba(16,4,30,0.8)', padding: '8px 12px', marginBottom: 9 }}>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}>
                     {ghostPick ? (
@@ -1370,9 +1546,9 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
     <PhoneFrame useBrandBg>
       <style dangerouslySetInnerHTML={{ __html: fitKitCSS + cardioCSS }}/>
       <Embers count={2}/>
-      <SetupPage scroll watch={`${act}${roundFormat}${genSession ? 1 : 0}${liveRestore ? 1 : 0}`} footer={footer}>
+      <SetupPage scroll={!simple} watch={`${act}${roundFormat}${genSession ? 1 : 0}${liveRestore ? 1 : 0}`} footer={footer}>
         {header}
-        {page}
+        {simple ? simplePage : page}
       </SetupPage>
       {optionsOpen && (
         <BottomSheet title="CUSTOMIZE" accent={VIOLET} onClose={() => setOptionsOpen(false)} maxHeight="78dvh" footer={(
@@ -1404,7 +1580,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
           onClose={() => { setMachineOpen(false); backToSheet(); }}
         />
       )}
-      {helpOpen && <ScreenGuide steps={SCREEN_GUIDES.cardio_mode} onClose={() => setHelpOpen(false)}/>}
+      {helpOpen && <ScreenGuide steps={simple ? withCardio(SCREEN_GUIDES.cardio_mode, { tab: act, goal: !!(goalRow || timeRow || planRow), ghost: !!ghostRow }) : SCREEN_GUIDES.cardio_mode} onClose={() => setHelpOpen(false)}/>}
     </PhoneFrame>
   );
 }

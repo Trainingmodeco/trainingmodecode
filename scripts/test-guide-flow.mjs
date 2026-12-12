@@ -44,6 +44,13 @@ const simple = {
   workout_builder_built: G.withBuilder(G.SCREEN_GUIDES.workout_builder, { built: true }),
   // The simplified first run (simplify.onboarding): Profile's "?".
   profile_onboarding: G.withOnboarding(G.SCREEN_GUIDES.profile),
+  // The simplified Cardio (simplify.cardio): the page's "?" on each tab, the tour and the hubs.
+  cardio_simple_run: G.withCardio(G.SCREEN_GUIDES.cardio_mode, { tab: 'run' }),
+  cardio_simple_machine_timed: G.withCardio(G.SCREEN_GUIDES.cardio_mode, { tab: 'machine', ghost: false }),
+  cardio_simple_rounds: G.withCardio(G.SCREEN_GUIDES.cardio_mode, { tab: 'rounds', goal: false, ghost: false }),
+  full_intro_cardio: G.withCardio(G.withFightRounds(G.withFightHub(G.withFitTabs(G.SCREEN_GUIDES.full_intro)))),
+  hub_fit_cardio: G.hubGuide('fit', { fitTabs: true, fightHub: true, fightRounds: true, cardio: true }),
+  hub_fight_cardio: G.hubGuide('fight', { fitTabs: true, fightHub: true, fightRounds: true, cardio: true }),
 };
 const all = { ...G.SCREEN_GUIDES, ...tours, ...hubs, ...simple };
 

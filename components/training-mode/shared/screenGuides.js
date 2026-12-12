@@ -138,7 +138,7 @@ const TAB_GO = {
 
 // The hub's own "?": the open tab and what is under it, then the other tab
 // and what is under that, ending on the "?" of the hub it ended on.
-export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitTabs = false, fightHub = false, fightRounds = false } = {}) => {
+export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitTabs = false, fightHub = false, fightRounds = false, cardio = false } = {}) => {
   const other = start === 'fit' ? 'fight' : 'fit';
   const side = (k) => (k === 'fit' ? fitSide({ concept: fitConcept }) : fightSide({ concept: fightConcept }));
   const steps = [
@@ -150,7 +150,8 @@ export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitT
   ];
   const fit = fitTabs ? withFitTabs(steps) : steps;
   const hub = fightHub ? withFightHub(fit) : fit;
-  return fightHub && fightRounds ? withFightRounds(hub) : hub;
+  const rounds = fightHub && fightRounds ? withFightRounds(hub) : hub;
+  return cardio ? withCardio(rounds) : rounds;
 };
 
 // The simplified Fit hub (switch simplify.fitHub, FitHubTabs): a top card that
@@ -233,6 +234,30 @@ export const withBuilder = (steps, { tab = 'quick', built = false } = {}) => {
   if (tab === 'quick') return [steps[0], BUILDER_TABS, ...['wb-muscles', 'wb-duration'].map((t) => steps.find((s) => s.target === t)).filter(Boolean), BUILDER_BUILD];
   return [steps[0], BUILDER_TABS, ...steps.slice(1).map((s) => (s.target === 'wb-generate' ? { ...s, ...BUILDER_BUILD } : s))];
 };
+
+// Cardio, simplified (switch simplify.cardio, CardioMode `simple`): RUN |
+// MACHINE | ROUNDS tabs, the style chips, the goal (a distance that is a goal,
+// not a limit; a time; a programme or an interval setup), the ghost. Effort
+// and the rest moved into CUSTOMIZE. `goal` and `ghost`: whether those rows
+// are on the page now (a tour lands on the RUN tab, which has both).
+const CARDIO_SIMPLE = {
+  'cm-method': { title: 'RUN, MACHINE, ROUNDS', body: 'Run outdoors on GPS, use a machine, or do fight rounds. One tab each.' },
+  'cm-style': { title: 'STYLE', body: 'Steady or intervals. A machine picks its kind first. Rounds pick a format.' },
+  'cm-goal': { title: 'GOAL, NOT A LIMIT', body: 'Slide to a distance. Reach it and the run keeps going. STOP ends it.' },
+  'cm-ghost': { title: '👻 GHOST', body: 'Race your last or best run at this distance. Finish one first to make a ghost.' },
+  'cm-options': { title: 'CUSTOMIZE', body: 'Effort, target time, half-mile calls and more. The line shows what is set.' },
+};
+const CARDIO_SIMPLE_ROUNDS_GOAL = { title: 'YOUR NUMBERS', body: 'CUSTOM rounds: set your own work, rest and round count here.' };
+export const withCardio = (steps, { tab = 'run', goal = true, ghost = true } = {}) => steps.flatMap((s) => {
+  if (s.target === 'cm-effort') {
+    const out = [{ ...s, target: 'cm-style', ...CARDIO_SIMPLE['cm-style'] }];
+    if (goal) out.push({ ...s, target: 'cm-goal', ...(tab === 'rounds' ? CARDIO_SIMPLE_ROUNDS_GOAL : CARDIO_SIMPLE['cm-goal']) });
+    if (ghost && tab !== 'rounds') out.push({ ...s, target: 'cm-ghost', ...CARDIO_SIMPLE['cm-ghost'] });
+    return out;
+  }
+  if (CARDIO_SIMPLE[s.target]) return [{ ...s, ...CARDIO_SIMPLE[s.target] }];
+  return [s];
+});
 
 // The intro tour's hub part: it stands on the Fit hub, so the FIGHT MODE tab
 // comes first, then the FIT MODE tab. No concept cards (a drop greets the
