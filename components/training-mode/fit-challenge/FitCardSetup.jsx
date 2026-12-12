@@ -4,7 +4,9 @@ import PhoneFrame from '../PhoneFrame';
 import Embers from '../Embers';
 import ModeTabs from '../shared/ModeTabs';
 import ScreenGuide from '../shared/ScreenGuide';
-import { SCREEN_GUIDES } from '../shared/screenGuides';
+import { SCREEN_GUIDES, withQuickMission } from '../shared/screenGuides';
+import GrowModal from '../shared/GrowModal';
+import { CompactStyle, CompactSlider, CompactChips } from '../shared/CompactControls';
 import MoveSwapSheet from '../shared/MoveSwapSheet';
 import QuickMissionAdjustSheet from '../QuickMissionAdjustSheet';
 import { QM_CSS, GearRow, TimeSlider } from '../QuickMissionSetup';
@@ -20,7 +22,7 @@ import {
   shelfEntries, shelfEntryLine, loadShelfPrefs, saveShelfPrefs,
 } from '../data/loadoutMissions';
 import {
-  fitKitCSS, SetupHeader, SetupPage, Label, HEAD, BODY, MUTED, GOLD_FILL,
+  fitKitCSS, SetupHeader, SetupPage, Label, GoldButton, HEAD, BODY, MUTED, GOLD, GOLD_FILL, VIOLET_TEXT,
 } from '../shared/FitSetupKit';
 import WorkoutCard from './ui/WorkoutCard';
 import ReviewLayout from './ui/ReviewLayout';
@@ -70,6 +72,10 @@ const OPEN_KEY = 'tm_fit_card_open_v1';
 const loadOpen = () => { try { return localStorage.getItem(OPEN_KEY) === '1'; } catch { return false; } };
 const saveOpen = (v) => { try { localStorage.setItem(OPEN_KEY, v ? '1' : '0'); } catch { /* storage full or blocked */ } };
 const notes = (a) => /^[+×]\s/.test(a);
+// The simplified page's CUSTOM modal: how it opens ('full', 'card' or 'grow',
+// shared/GrowModal), for the owner to compare (tm_qm_custom_variant).
+const customVariant = () => { try { const v = localStorage.getItem('tm_qm_custom_variant'); return v === 'card' || v === 'grow' ? v : 'full'; } catch { return 'full'; } };
+const QM_TIME_TICKS = [5, 15, 30, 45, 60];
 // A library row's line in sentence case, the clock words in capitals
 // (QuickMissionSetup's sentence()): "~16 min · barbell · EMOM".
 const CAPS = new Set(['AMRAP', 'EMOM', 'DB', 'MMA']);
@@ -128,11 +134,18 @@ function CheckOffRow({ on, onToggle }) {
   );
 }
 
-export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPaywall }) {
+// simple (switch simplify.qm): the page is the mission in one line, TIME and
+// LEVEL sliders, GEAR and COACH chips, a CUSTOM box and START, on one screen;
+// CUSTOM opens this page's full layout (the card, GEAR, TIME, BONUS, YOUR
+// WORKOUTS and their sheets) in a modal. START runs the same mission either way.
+export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPaywall, simple = false }) {
   const [helpOpen, setHelpOpen] = useState(false);
   // The Fit hub's START (entry.review): the hub card's minutes, focus, gear and level for this visit.
   const [keys, setKeys] = useState(() => keysForReview(loadQuickMissionKeys(), entry?.review));
-  const [review, setReview] = useState(() => !!entry?.review);
+  const [review, setReview] = useState(() => !!entry?.review && !simple);
+  const [custom, setCustom] = useState(false);
+  const [variant] = useState(customVariant);
+  const customRef = useRef(null);
   const { workoutType, duration: savedDuration, focus } = keys;
   const bar = keys.bar !== false;
   const start = useState(() => athleteTier(loadStats(), 'fit'))[0];
@@ -399,7 +412,7 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
     how: { value: runMode, soloOnly: libCard.soloOnly, onPick: pickMode, help: runHelp || 'Just the moves and a timer.' },
   } : null;
 
-  const guideSteps = useMemo(() => SCREEN_GUIDES.quick_mission_card.filter((s) => (s.target !== 'fc-rounds' || !onLibrary) && (s.target !== 'fc-adjust' || open) && (s.target !== 'fc-checkoff' || (solo && !libCard?.soloOnly))), [onLibrary, open, solo, libCard]);
+  const guideSteps = useMemo(() => (simple && !custom ? withQuickMission(SCREEN_GUIDES.quick_mission_card) : SCREEN_GUIDES.quick_mission_card).filter((s) => (s.target !== 'fc-rounds' || !onLibrary) && (s.target !== 'fc-adjust' || open) && (s.target !== 'fc-checkoff' || (solo && !libCard?.soloOnly))), [onLibrary, open, solo, libCard, simple, custom]);
 
   if (view === 'workouts') {
     return (
@@ -436,7 +449,89 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
   // The PULL-UP BAR switch, GEAR, TIME and BONUS TRAINING stay on the full
   // page (the review's ALL OPTIONS), so a normal mission fits with no scroll.
   const reviewExtras = runExtra ? <div style={{ marginTop: 4 }}>{runExtra}</div> : null;
-  const body = review ? (
+  // The full layout's stack: the page itself, or the CUSTOM modal (simple).
+  const fullStack = (
+    <div data-fc="page" className={runMode === 'solo' ? 'fc-stack fc-solo' : 'fc-stack'} style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '14px 16px 0' }}>
+      <WorkoutCard
+        raised
+        cardRef={cardRef} guide="fc-card"
+        eyebrow={eyebrow}
+        eyebrowAction={source.kind !== 'deal' ? { label: 'TODAY', aria: "Back to today's deal", onClick: backToDeal } : null}
+        title={title} tags={tags} notice={notice}
+        onShuffle={onLibrary ? null : shuffle} onChoose={() => setSheet('choose')}
+        totals={totals} stepper={totals ? { min: CARD_MIN_ROUNDS, max: CARD_MAX_ROUNDS, onStep: stepRound } : null}
+        rows={rows}
+        onSwap={mission ? (row) => setSheet({ swap: row.i }) : libCard ? (row) => setSheet({ v2swap: row.swapKey }) : null}
+        onUndo={mission ? undoSwap : libCard ? (row) => setV2swaps((s) => { const n = { ...s }; delete n[row.swapKey]; return n; }) : null}
+        balance={balance?.line || null} details={details}
+        adjust={adjust ? { ...adjust } : null}
+        bar={mission && barAppliesTo(source.kind) && mission.workoutType !== 'Weighted' ? { on: bar, onToggle: toggleBar, summary: bar ? 'Bar moves stay in.' : standIns ? `${standIns} ${standIns === 1 ? 'stand-in' : 'stand-ins'}` : 'No bar moves' } : null}
+        runMode={runMode} onRunMode={pickMode} runOff={runOff} runHelp={runHelp} runExtra={runExtra}
+        onStart={handleStart}
+        open={open} onToggle={toggleOpen}
+      />
+
+      {/* GEAR and TIME: the page's two choices; the time is the input
+          (the rounds and reps are dealt for it). */}
+      <div data-guide="fc-gear" style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
+        <Label right={onLibrary ? <span style={{ font: `500 12px ${BODY}`, color: MUTED }}>for today’s deal</span> : null}>Gear</Label>
+        <GearRow value={onLibrary || source.kind === 'saved' ? null : workoutType} onPick={pickGear}/>
+      </div>
+      <div data-guide="fc-time" style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 2, marginTop: 2 }}>
+        <Label right={<span data-fc="time-note" style={{ font: `500 12px ${BODY}`, color: MUTED, whiteSpace: 'nowrap' }}>{timeNote}</span>}>Time</Label>
+        <TimeSlider value={duration} dim={onLibrary || source.kind === 'saved'} onLive={followTime} onCommit={pickTime}/>
+      </div>
+
+      <div data-guide="fc-bonus">
+        <BonusBlock open={bonusOpen} onToggle={() => setBonusOpen((o) => !o)} items={bonusItems} ticked={bonusTicks}
+          onTick={(id) => setBonusTicks((t) => ({ ...t, [id]: !t[id] }))}/>
+      </div>
+      <WorkoutsRow n={historyRows.length} onClick={() => setView('workouts')} guide="fc-workouts"/>
+    </div>
+  );
+
+  // The simplified page (simple): sliders and chips for what START runs.
+  const levelPick = adjustSheet?.level || null;
+  const levelIdx = levelPick ? Math.max(0, levelPick.options.findIndex((o) => o.id === levelPick.value)) : 0;
+  const simpleBody = (
+    <SetupPage>
+      <SetupHeader title="QUICK MISSION" onBack={back} onHelp={() => setHelpOpen(true)}/>
+      <div style={{ flexShrink: 0, padding: '0 16px' }}>
+        <ModeTabs active="fit" onFight={onFightMode}/>
+      </div>
+      <div className="qs-stack cc-scale" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--cc-gap, 12px)', padding: '12px 16px 0' }}>
+        <div data-guide="fc-card" style={{ flexShrink: 0, borderRadius: 14, padding: '10px 14px', background: 'linear-gradient(135deg, rgba(47,122,75,.28), rgba(17,14,28,.9) 70%)', border: '1px solid rgba(74,222,128,.32)' }}>
+          <div style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', textTransform: 'uppercase', color: VIOLET_TEXT }}>{eyebrow}</div>
+          <div style={{ font: `700 19px ${HEAD}`, lineHeight: 1.15, color: '#fff', textTransform: 'uppercase', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: 2 }}>{title}</div>
+          <div style={{ font: `600 12px ${BODY}`, color: '#CFE9D8', marginTop: 3 }}>{reviewChips[1].value} moves · about {reviewChips[0].value} min · {cap(String(reviewChips[3].value))}</div>
+          <div className="qs-moves" style={{ font: `500 12px ${BODY}`, color: MUTED, marginTop: 2, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{(rows || []).map((r) => r.name).join(' · ')}</div>
+        </div>
+        <CompactSlider guide="fc-time" label="Time" value={duration} min={5} max={60} text={(v) => `${v} MIN`} ticks={QM_TIME_TICKS}
+          dim={onLibrary || source.kind === 'saved'} onLive={followTime} onCommit={pickTime}/>
+        <CompactSlider guide="fc-level" label="Level" value={levelIdx} min={0} max={Math.max(1, (levelPick?.options.length || 1) - 1)}
+          disabled={!levelPick} text={() => (levelPick ? String(levelPick.options[levelIdx]?.label || '') : levelChip)}
+          ticks={levelPick ? levelPick.options.map((o) => cap(String(o.label)).replace('Advanced', 'Adv.')) : null}
+          onCommit={(i) => levelPick?.onPick(levelPick.options[i].id)}/>
+        <CompactChips guide="fc-gear" label="Gear" value={onLibrary || source.kind === 'saved' ? null : workoutType} onPick={pickGear}
+          options={['Bodyweight', 'Weighted', 'Hybrid'].map((t) => ({ id: t, label: t }))}/>
+        <CompactChips guide="fc-how" label="Coach" value={runMode} onPick={pickMode}
+          options={[{ id: 'guided', label: 'Guided', off: !!runOff.guided }, { id: 'solo', label: 'At your pace', off: !!runOff.solo }]}/>
+        <button ref={customRef} type="button" data-guide="qm-custom" aria-haspopup="dialog" onClick={() => setCustom(true)} className="fk-row" style={{
+          flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 48, padding: '6px 12px', boxSizing: 'border-box', textAlign: 'left', cursor: 'pointer',
+          borderRadius: 12, background: '#110E1C', border: '1px solid rgba(157,108,255,0.35)',
+        }}>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: 'block', font: `700 11px ${HEAD}`, letterSpacing: '0.14em', color: VIOLET_TEXT }}>CUSTOM</span>
+            <span style={{ display: 'block', font: `600 13px ${BODY}`, color: '#E6E2F5', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Moves, rounds, library, bonus</span>
+          </span>
+          <span aria-hidden="true" style={{ font: `900 18px ${HEAD}`, color: GOLD }}>⤢</span>
+        </button>
+        <GoldButton guide="fc-start" label="START" onClick={handleStart} height={54} style={{ letterSpacing: '0.2em', fontSize: 17 }}/>
+      </div>
+    </SetupPage>
+  );
+
+  const body = simple ? simpleBody : review ? (
     <ReviewLayout
       title={title} notice={notice}
       eyebrowAction={source.kind !== 'deal' ? { label: 'TODAY', aria: "Back to today's deal", onClick: backToDeal } : null}
@@ -454,43 +549,7 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
           <ModeTabs active="fit" onFight={onFightMode}/>
         </div>
 
-        <div data-fc="page" className={runMode === 'solo' ? 'fc-stack fc-solo' : 'fc-stack'} style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '14px 16px 0' }}>
-          <WorkoutCard
-            raised
-            cardRef={cardRef} guide="fc-card"
-            eyebrow={eyebrow}
-            eyebrowAction={source.kind !== 'deal' ? { label: 'TODAY', aria: "Back to today's deal", onClick: backToDeal } : null}
-            title={title} tags={tags} notice={notice}
-            onShuffle={onLibrary ? null : shuffle} onChoose={() => setSheet('choose')}
-            totals={totals} stepper={totals ? { min: CARD_MIN_ROUNDS, max: CARD_MAX_ROUNDS, onStep: stepRound } : null}
-            rows={rows}
-            onSwap={mission ? (row) => setSheet({ swap: row.i }) : libCard ? (row) => setSheet({ v2swap: row.swapKey }) : null}
-            onUndo={mission ? undoSwap : libCard ? (row) => setV2swaps((s) => { const n = { ...s }; delete n[row.swapKey]; return n; }) : null}
-            balance={balance?.line || null} details={details}
-            adjust={adjust ? { ...adjust } : null}
-            bar={mission && barAppliesTo(source.kind) && mission.workoutType !== 'Weighted' ? { on: bar, onToggle: toggleBar, summary: bar ? 'Bar moves stay in.' : standIns ? `${standIns} ${standIns === 1 ? 'stand-in' : 'stand-ins'}` : 'No bar moves' } : null}
-            runMode={runMode} onRunMode={pickMode} runOff={runOff} runHelp={runHelp} runExtra={runExtra}
-            onStart={handleStart}
-            open={open} onToggle={toggleOpen}
-          />
-
-          {/* GEAR and TIME: the page's two choices; the time is the input
-              (the rounds and reps are dealt for it). */}
-          <div data-guide="fc-gear" style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 8, marginTop: 4 }}>
-            <Label right={onLibrary ? <span style={{ font: `500 12px ${BODY}`, color: MUTED }}>for today’s deal</span> : null}>Gear</Label>
-            <GearRow value={onLibrary || source.kind === 'saved' ? null : workoutType} onPick={pickGear}/>
-          </div>
-          <div data-guide="fc-time" style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', gap: 2, marginTop: 2 }}>
-            <Label right={<span data-fc="time-note" style={{ font: `500 12px ${BODY}`, color: MUTED, whiteSpace: 'nowrap' }}>{timeNote}</span>}>Time</Label>
-            <TimeSlider value={duration} dim={onLibrary || source.kind === 'saved'} onLive={followTime} onCommit={pickTime}/>
-          </div>
-
-          <div data-guide="fc-bonus">
-            <BonusBlock open={bonusOpen} onToggle={() => setBonusOpen((o) => !o)} items={bonusItems} ticked={bonusTicks}
-              onTick={(id) => setBonusTicks((t) => ({ ...t, [id]: !t[id] }))}/>
-          </div>
-          <WorkoutsRow n={historyRows.length} onClick={() => setView('workouts')} guide="fc-workouts"/>
-        </div>
+        {fullStack}
       </SetupPage>
   );
 
@@ -499,6 +558,12 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
       <style dangerouslySetInnerHTML={{ __html: fitKitCSS + QM_CSS + CARD_CSS }}/>
       <Embers count={2}/>
       {body}
+      {simple && <CompactStyle/>}
+      {simple && custom && (
+        <GrowModal title="CUSTOM MISSION" variant={variant} origin={customRef.current} guide="qm-modal" onClose={() => { setCustom(false); setSheet(null); }}>
+          {fullStack}
+        </GrowModal>
+      )}
       {sheet === 'choose' && (
         <ChooseSheet groups={chooseGroups} onPick={choose} onSurprise={surprise} onClose={() => setSheet(null)}/>
       )}
