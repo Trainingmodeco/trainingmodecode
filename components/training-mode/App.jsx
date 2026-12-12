@@ -25,7 +25,7 @@ import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data
 import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, hubGuide } from './shared/screenGuides';
+import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, withFitTabs, hubGuide } from './shared/screenGuides';
 import { guidePageEntry, hubGuideCloseScreen } from './shared/guideFlow';
 import GuideDemo from './shared/GuideDemo';
 import { scrollGuideTarget } from './shared/hubScroll';
@@ -42,6 +42,7 @@ import ParQSheet from './shared/ParQSheet';
 import { loadParq, saveParq } from './data/parq';
 import { startCloudSync } from './data/cloudSync';
 import { rememberSession, loadLastSession, programFor } from './data/lastSession';
+import { recordKind } from './data/lastKind';
 import { startProgramDay, completeProgramDay } from './data/workoutPrograms';
 import { completePlanDay } from './data/workoutLibrary';
 import { qmV2Enabled } from './data/qmV2';
@@ -787,7 +788,10 @@ export default function App() {
   // The simplified Home (simplify.home) hides the shortcut row until YOUR
   // GO-TOS are earned: the tour then has no step for it. Read when it starts.
   const tourNoQuick = useMemo(() => pathTour === 'full_intro' && simplifyOn('home') && !goTosReady(loadStats().sessions), [pathTour]);
-  const tourSteps = tourNoQuick && tourGhost ? withoutQuick(tourGhost) : tourGhost;
+  const tourQuick = tourNoQuick && tourGhost ? withoutQuick(tourGhost) : tourGhost;
+  // The simplified Fit hub (simplify.fitHub): its tabs replace the Build and Programs rows.
+  const tourFitTabs = useMemo(() => pathTour === 'full_intro' && simplifyOn('fitHub'), [pathTour]);
+  const tourSteps = tourFitTabs && tourQuick ? withFitTabs(tourQuick) : tourQuick;
   // The live example a tour step shows (shared/GuideDemo), cleared on close.
   const [tourDemo, setTourDemo] = useState(null);
   // The hubs' own "?" (hub_fit / hub_fight): both tabs and their pages, read
@@ -880,7 +884,7 @@ export default function App() {
     startArcadeGuide: () => setPathTour('arcade_saga_select'),
     startHubGuide: (start) => {
       const live = !!featuredEntry();
-      setHubTour({ key: `hub_${start}`, from: `${start}_hub`, steps: hubGuide(start, { fitConcept: live, fightConcept: live }) });
+      setHubTour({ key: `hub_${start}`, from: `${start}_hub`, steps: hubGuide(start, { fitConcept: live, fightConcept: live, fitTabs: simplifyOn('fitHub') }) });
       setPathTour(`hub_${start}`);
     },
     goFightHub:    () => setScreen('fight_hub'),
@@ -895,7 +899,7 @@ export default function App() {
     // CARDIO MODE straight back into a Tabata they finished yesterday.
     goCardioMode:  (opts) => { setResumeData(null); activeSessionStateRef.current = null; setCardioEntry(opts && typeof opts === 'object' ? opts : null); setScreen('cardio_mode'); },
     // Cardio records itself for Home's Continue card when a session starts.
-    rememberCardio: (setup) => { rememberSession('cardio', { setup }); trackSessionStart('cardio', { kind: setup?.categoryId || null }); },
+    rememberCardio: (setup) => { rememberSession('cardio', { setup }); recordKind('fit', 'cardio'); trackSessionStart('cardio', { kind: setup?.categoryId || null }); },
     // entry: { openLibrary: true, loadout, theme, level } opens the page on the Mission Library with that
     // starting filter and level (Build Workout's MAX OUT); nothing of it is saved. A click event handed in by a button is not an entry.
     goQuickMissionSetup: (entry) => {
@@ -931,6 +935,8 @@ export default function App() {
       const v2On = qmV2Enabled();
       const c = resolveQuickMissionRun(c0, v2On ? loadShelfPrefs().mode : 'guided', { stamp: v2On });
       rememberSession('quick_mission', c);
+      // The simplified Fit hub's top card (data/lastKind): a plan day is a program session.
+      if (!switched) recordKind('fit', c?.mission?.planId ? 'prog' : 'quick');
       if (switched) trackEvent('session_switch', { mode: 'quickMission', to: 'solo' });
       else trackSessionStart('quickMission', c?.v2 ? { mission: c.missionId, solo: c.mode === 'solo' } : c?.mission?.planId ? { plan: c.mission.planId } : {
         // Today's generated mission: the level it started on (EASY to ADVANCED) and the minutes asked.
@@ -1496,7 +1502,7 @@ export default function App() {
       });
       routeAfterXp(beforeLevel, 'summary');
     },
-    goFitWorkout:  (c) => { rememberSession('fit', c); freshStart('fit_workout'); setFitCfg(c); setScreen('fit_workout'); },
+    goFitWorkout:  (c) => { rememberSession('fit', c); if (!c?.conceptId) recordKind('fit', c?.programId ? 'prog' : 'build'); freshStart('fit_workout'); setFitCfg(c); setScreen('fit_workout'); },
     goFitComplete: (c, done, total) => {
       const beforeLevel = getLevel(loadStats().xp);
       endSessionFor(screen); setResumeData(null);

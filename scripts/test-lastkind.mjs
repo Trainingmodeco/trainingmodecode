@@ -54,5 +54,13 @@ store.set(L.LAST_KIND_KEY, JSON.stringify({ fight: { id: 'nope', run: 4, pend: '
 check('unknown top id falls back, pending equal to top is dropped', L.topCardFor('fight') === 'rounds' && L.parseLastKind(store.get(L.LAST_KIND_KEY)).fit.pend === null);
 check('every recorded state round-trips', (() => { store.clear(); seq('fight', ['prac']); return L.parseLastKind(store.get(L.LAST_KIND_KEY)).fight.pend === 'prac'; })());
 
+// Slice 1: the Fit starts record their kind (App.jsx): Quick Mission (a plan day
+// is a program), the builder and program days (a concept day is neither), Cardio.
+const fs = await import('node:fs');
+const app = fs.readFileSync(new URL('../components/training-mode/App.jsx', import.meta.url), 'utf8');
+check('App: Quick Mission start records quick, a plan day prog, not on a switch', /if \(!switched\) recordKind\('fit', c\?\.mission\?\.planId \? 'prog' : 'quick'\)/.test(app));
+check('App: a builder start records build, a program day prog, a concept neither', /goFitWorkout:[^\n]*if \(!c\?\.conceptId\) recordKind\('fit', c\?\.programId \? 'prog' : 'build'\)/.test(app));
+check('App: a Cardio start records cardio', /rememberCardio:[^\n]*recordKind\('fit', 'cardio'\)/.test(app));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
