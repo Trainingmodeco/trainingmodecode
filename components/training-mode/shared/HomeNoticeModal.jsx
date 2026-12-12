@@ -1,8 +1,9 @@
-import { useEffect, useLayoutEffect, useRef } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import swallowNextClick from './swallowNextClick';
 import SafeImage from '../SafeImage';
 import { MAX_FREEZES } from '../data/weekStreak';
+import OpenCapsule from './OpenCapsule';
 
 // Home's four notices as one pop-up (owner, 2026-12-01, the "neon ticket"):
 // a 1UP earned, a 1UP that saved the streak, POWER running low and a revive.
@@ -78,7 +79,25 @@ const css = `
 
 const GUARD_MS = 350; // the tap that opened Home can come again a moment later
 
-export default function HomeNoticeModal({ kind, text, onClose, slots, bar }) {
+// `capsule` (switch simplify.capsule, shared/OpenCapsule): a small pill with
+// the tag appears in the middle and opens quietly (0.5 s, no flash) into the
+// notice; every way of closing shrinks it back into the pill (0.3 s).
+export default function HomeNoticeModal(props) {
+  const k = KINDS[ALIAS[props.kind]];
+  const [pill] = useState(() => {
+    if (!props.capsule || !k || typeof window === 'undefined') return null;
+    const W = window.innerWidth, H = window.innerHeight, w = Math.min(220, W - 80);
+    return { rect: { left: (W - w) / 2, top: H / 2 - 20, width: w, height: 40 }, bg: '#1a1230', border: { width: 2, color: k.edge }, radius: 20, label: k.tag, color: k.edge };
+  });
+  if (!pill) return <NoticeBody {...props}/>;
+  return (
+    <OpenCapsule origin={pill} quiet label={k.label} z={HOME_NOTICE_Z} onClosed={props.onClose} panelStyle={{ background: 'transparent' }}>
+      {({ close }) => <NoticeBody {...props} onClose={close} embedded/>}
+    </OpenCapsule>
+  );
+}
+
+function NoticeBody({ kind, text, onClose, slots, bar, embedded }) {
   const key = ALIAS[kind];
   const k = KINDS[key];
   const openedAt = useRef(0);
@@ -106,21 +125,21 @@ export default function HomeNoticeModal({ kind, text, onClose, slots, bar }) {
   const to = bar?.to ?? (key === 'low' ? 22 : 100);
   const grad = `linear-gradient(90deg,${k.disc},${k.edge})`;
 
-  return createPortal(
+  const body = (
     <div
-      role="dialog" aria-modal="true" aria-label={k.label} data-home-notice={key}
+      role={embedded ? undefined : 'dialog'} aria-modal={embedded ? undefined : 'true'} aria-label={embedded ? undefined : k.label} data-home-notice={key}
       {...(key === 'low' || key === 'revive' ? { 'data-retention': 'power-notice' } : {})}
-      className="hn-scrim"
+      className={embedded ? undefined : 'hn-scrim'}
       onClick={(e) => { if (e.target === e.currentTarget) close(); }}
       style={{
-        position: 'fixed', inset: 0, maxWidth: 440, margin: '0 auto', zIndex: HOME_NOTICE_Z, boxSizing: 'border-box',
+        position: embedded ? 'absolute' : 'fixed', inset: 0, maxWidth: 440, margin: '0 auto', zIndex: HOME_NOTICE_Z, boxSizing: 'border-box',
         display: 'flex', padding: 22, overflowY: 'auto',
         background: 'radial-gradient(circle at 50% 45%, #0b0814aa, #05030bdd)',
         backdropFilter: 'blur(3px)', WebkitBackdropFilter: 'blur(3px)',
       }}
     >
       <style dangerouslySetInnerHTML={{ __html: css }}/>
-      <div className="hn-card" data-home-notice-card="" style={{ position: 'relative', width: '100%', maxWidth: 330, margin: 'auto', textAlign: 'center', color: '#fff' }}>
+      <div className={embedded ? undefined : 'hn-card'} data-home-notice-card="" style={{ position: 'relative', width: '100%', maxWidth: 330, margin: 'auto', textAlign: 'center', color: '#fff' }}>
         <button type="button" className="hn-x" aria-label="Close notice" onClick={close} style={{
           position: 'absolute', top: 6, right: 6, width: 44, height: 44, border: 0, borderRadius: '50%',
           background: '#0006', color: '#fff', fontSize: 20, cursor: 'pointer', zIndex: 6,
@@ -160,7 +179,7 @@ export default function HomeNoticeModal({ kind, text, onClose, slots, bar }) {
               <i style={{ display: 'block', height: '100%', width: `${to}%`, background: grad, '--hn-from': `${from}%`, '--hn-to': `${to}%` }}/>
             </div>
           )}
-          <button ref={ctaRef} type="button" className="hn-cta" onClick={close} style={{
+          <button ref={ctaRef} data-capsule-focus="" type="button" className="hn-cta" onClick={close} style={{
             position: 'relative', overflow: 'hidden', minHeight: 48, width: '100%', marginTop: 18, border: 0, borderRadius: 14,
             background: k.edge, color: '#140c00', boxShadow: `0 0 22px ${k.glow}`,
             font: `900 16px ${H}`, letterSpacing: '0.12em', cursor: 'pointer',
@@ -174,7 +193,7 @@ export default function HomeNoticeModal({ kind, text, onClose, slots, bar }) {
           }}/>
         ))}
       </div>
-    </div>,
-    document.body,
+    </div>
   );
+  return embedded ? body : createPortal(body, document.body);
 }
