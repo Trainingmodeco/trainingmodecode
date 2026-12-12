@@ -439,6 +439,10 @@
     "size": 9368,
     "sha1": "8d876d813bee3bc523e018c0bb6641e42754165c"
   },
+  "static/bodymap/female-back-wide-pink.webp": {
+    "size": 39356,
+    "sha1": "47a0f28a85e6446be75d89103988dd5bca3d0750"
+  },
   "static/bodymap/female-back-wide.webp": {
     "size": 33228,
     "sha1": "a64b8ccf038a213be28a3805dafeb2dc2a2c28b1"
@@ -446,6 +450,10 @@
   "static/bodymap/female-back.webp": {
     "size": 25562,
     "sha1": "73e325431ddfcd6b6b785a0bafc15b9a96973735"
+  },
+  "static/bodymap/female-front-wide-pink.webp": {
+    "size": 36734,
+    "sha1": "810ee3f6b21e2b51fb0218bd672df986c173f0d7"
   },
   "static/bodymap/female-front-wide.webp": {
     "size": 32004,
