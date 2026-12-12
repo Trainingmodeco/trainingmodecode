@@ -36,6 +36,15 @@ import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MO
 // challenge still locks surprise rushes on.
 
 const RUSH_ROW = false;
+// Coach on: the rows a little shorter and the gaps tighter, so START and some
+// free space stay on a 360x740 phone with every coach option on the screen.
+const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{display:none}
+.fr-tight .ftk-head{height:42px!important}
+.fr-tight .ftk-stack{gap:3px!important}
+.fr-tight .st-row{height:34px!important}
+.fr-tight .st-row .st-btn{width:30px!important;height:30px!important}
+.fr-tight .ftk-diffbtn{height:38px!important}
+.fr-tight .ftk-togbtn{height:32px!important}`;
 const BUILT_IN = JUST_TRAIN_PRESETS;
 const SAVED_KEY = 'tm_just_train_presets';
 const MAX_SAVED = 3;
@@ -108,11 +117,11 @@ const initialState = (entry, challenge, saved) => {
 // CADENCE beside MODE: the stepper's − value + in half a row.
 function CadenceCell({ value, onChange }) {
   const set = (v) => onChange(Math.min(8, Math.max(2, Math.round(v * 2) / 2)));
-  const btn = { width: 34, height: 34, borderRadius: 8, border: '1px solid rgba(61,123,255,0.6)', background: 'rgba(61,123,255,0.1)', color: '#8FB4FF', font: "700 18px 'Chakra Petch',sans-serif", lineHeight: 1, cursor: 'pointer', flexShrink: 0, padding: 0 };
+  const btn = { width: 28, height: 28, borderRadius: 7, border: '1px solid rgba(61,123,255,0.6)', background: 'rgba(61,123,255,0.1)', color: '#8FB4FF', font: "700 18px 'Chakra Petch',sans-serif", lineHeight: 1, cursor: 'pointer', flexShrink: 0, padding: 0 };
   return (
     <div style={{ display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0 }}>
       <FightLabel>CADENCE</FightLabel>
-      <div className="ftk-togbtn" style={{ height: 42, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4, padding: '0 3px', borderRadius: 10, background: '#0B0F22', border: '1px solid rgba(143,180,255,0.18)' }}>
+      <div className="ftk-togbtn" style={{ height: 38, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4, padding: '0 3px', borderRadius: 10, background: '#0B0F22', border: '1px solid rgba(143,180,255,0.18)' }}>
         <button type="button" className="st-btn fight" aria-label="Decrease cadence" onClick={() => set(value - 0.5)} style={btn}>−</button>
         <span style={{ font: "700 17px 'Chakra Petch',sans-serif", color: '#fff', whiteSpace: 'nowrap' }}>{value.toFixed(1)}<span style={{ fontSize: 10, color: '#8FB4FF', marginLeft: 2 }}>S</span></span>
         <button type="button" className="st-btn fight" aria-label="Increase cadence" onClick={() => set(value + 0.5)} style={btn}>+</button>
@@ -146,6 +155,8 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const [ccDiff, setCcDiff] = useState(own);
   const [ffDiff, setFfDiff] = useState(() => (challenge ? levelOf(challenge.ghost.source?.difficulty) : 'Normal'));
   const [mode, setMode] = useState('Combo');
+  // MODE and CADENCE fold into one closed line so the coached setup fits one screen.
+  const [more, setMore] = useState(false);
   const [cadenceSec, setCadence] = useState(() => COMBO_CADENCE_BY_DIFF[own] ?? 3.5);
   const [callStyle, setCallStyle] = useState(profile?.callStyle || loadProfile()?.callStyle || 'names');
   const pickCallStyle = (id) => { setCallStyle(id); saveProfile({ ...loadProfile(), callStyle: id }); };
@@ -266,10 +277,10 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   return (
     <PhoneFrame useBrandBg>
       <FightBackdrop/>
-      <style dangerouslySetInnerHTML={{ __html: fightTimerCSS + '.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{display:none}' }}/>
+      <style dangerouslySetInnerHTML={{ __html: fightTimerCSS + FR_CSS }}/>
 
-      <div className="ftk-col" style={{
-        position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: 8,
+      <div className={cfg.coach ? 'ftk-col fr-tight' : 'ftk-col'} style={{
+        position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: cfg.coach ? 6 : 8,
         padding: '6px 16px 0', '--ftk-gap-short': '6px',
         paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))',
       }}>
@@ -308,7 +319,8 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
             onChange={v => set('lenSec', v)}
           />
           <StepperRow label="ROUND REST" height={38} value={cfg.restSec} unit="S" min={0} max={R.sMax} step={R.sStep} parse={toInt} onChange={v => set('restSec', v)}/>
-          <TotalRow label="TOTAL" value={`${Math.round(totalSec / 60)} MIN`}/>
+          {/* With the coach on, the total rides on START to keep one screen. */}
+          {!cfg.coach && <TotalRow label="TOTAL" value={`${Math.round(totalSec / 60)} MIN`}/>}
         </div></div></div>
 
         {cfg.coach && (
@@ -332,9 +344,20 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
                 options={CALL_STYLES.map(cs => cs.id)} value={callStyleId} onChange={pickCallStyle}
                 format={id => CALL_STYLES.find(cs => cs.id === id)?.label || id}
               />
-              {path === 'cc' && <FightToggle label="MODE" guide="cc-mode" options={COMBO_MODES} value={mode} onChange={setMode}/>}
-              {path === 'cc' && <CadenceCell value={cadenceSec} onChange={setCadence}/>}
+              {path === 'cc' && more && <FightToggle label="MODE" guide="cc-mode" options={COMBO_MODES} value={mode} onChange={setMode}/>}
+              {path === 'cc' && more && <CadenceCell value={cadenceSec} onChange={setCadence}/>}
             </div>
+            {path === 'cc' && (
+              <button type="button" className="ftk-hit" aria-expanded={more} onClick={() => setMore(m => !m)} style={{
+                height: 36, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px', borderRadius: 10, cursor: 'pointer',
+                background: '#0B0F22', border: '1px solid rgba(143,180,255,0.18)', color: '#A9B4D6',
+                font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
+              }}>
+                <span style={{ flex: 1, textAlign: 'left' }}>{more ? 'LESS' : 'MODE · CADENCE'}</span>
+                {!more && <span style={{ color: '#fff', letterSpacing: '0.1em' }}>{mode.toUpperCase()} · {cadenceSec.toFixed(1)}S</span>}
+                <span aria-hidden="true" style={{ color: '#8FB4FF' }}>{more ? '▴' : '▾'}</span>
+              </button>
+            )}
             {callStyleId === 'numbers' && <div style={{ fontSize: 12, color: '#A9B4D6', lineHeight: 1.3 }}>{numbersNote}</div>}
             {path === 'cc' && beginner && (
               <div style={{ fontSize: 12, color: '#A9B4D6', lineHeight: 1.3 }}>
@@ -354,7 +377,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
         <VoiceStateChip/>
         <div data-guide="jt-start"><div data-guide="ff-start"><div data-guide="cc-start">
           <TrainingCTA
-            variant="gold" label={startLabel} icon={startIcon} height={48}
+            variant="gold" label={cfg.coach ? `${startLabel} · ${Math.round(totalSec / 60)} MIN` : startLabel} icon={startIcon} height={48}
             style={{ width: '100%', fontSize: 13, letterSpacing: '0.1em' }}
             onClick={start}
           />
