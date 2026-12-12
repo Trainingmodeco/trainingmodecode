@@ -10,8 +10,8 @@
 // Each line is ONE sentence and ONE recording in each voice (bank key: its phrases
 // joined with ", ", e.g. "jab, cross, non stop"). A line shared by several pools is
 // one recording. Edit a line here and it needs a new take in both voices.
-// Final lists from the owner, 2026-12-12 (51 lines, 41 unique): "Go, go, go!" in every
-// pool, and "Hammer fists, non-stop!" in place of "Hammer fists on the bag, non-stop!".
+// Final lists from the owner, 2026-12-12 (55 lines, 42 unique): "Come on, go!" and "Go,
+// come on!" (shouted) in every pool, and "Hammer fists, non-stop!" in place of "Hammer fists on the bag, non-stop!".
 
 export const BOXING = [
   'Speed straights, non-stop!',
@@ -26,7 +26,8 @@ export const BOXING = [
   'Body cross, lead hook, no breaks!',
   'Hands up, keep throwing!',
   'Rear hook, rear uppercut, over and over!',
-  'Go, go, go!',
+  'Come on, go!',
+  'Go, come on!',
 ];
 
 export const KICKBOXING = [
@@ -42,7 +43,8 @@ export const KICKBOXING = [
   'Double jab, cross, low kick, repeat!',
   'Hooks and kicks, keep it flowing!',
   'Hands up, keep throwing!',
-  'Go, go, go!',
+  'Come on, go!',
+  'Go, come on!',
 ];
 
 export const MUAY_THAI = [
@@ -57,7 +59,8 @@ export const MUAY_THAI = [
   'Roundhouse kicks, both legs, non-stop!',
   'Cross, switch knee, cross, switch knee!',
   'Clinch knees, drive them in, non-stop!',
-  'Go, go, go!',
+  'Come on, go!',
+  'Go, come on!',
 ];
 
 export const MMA = [
@@ -73,7 +76,8 @@ export const MMA = [
   'Speed jabs, then overhand!',
   'Jab, low kick, cross, elbow, repeat!',
   'Hands up, keep throwing!',
-  'Go, go, go!',
+  'Come on, go!',
+  'Go, come on!',
 ];
 
 // Discipline name (as the Fight Focus setup writes it) -> its pool.

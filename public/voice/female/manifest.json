@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 72,
+ "version": 74,
  "clips": {
   "0": {
    "file": "0.4aa4d511.mp3",
@@ -29630,11 +29630,15 @@
    "file": "hammer_fists_non_stop__s.e2fe3bdc.mp3",
    "ms": 1896
   },
-  "go, go, go": {
-   "file": "go_go_go__s.052ca25c.mp3",
-   "ms": 1296
+  "come on, go": {
+   "file": "come_on_go__s.b67bfe44.mp3",
+   "ms": 2040
+  },
+  "go, come on": {
+   "file": "go_come_on__s.522eaf4e.mp3",
+   "ms": 1560
   }
  },
- "count": 7406,
+ "count": 7407,
  "builtAt": "2026-12-06T21:20:33.058Z"
 }

@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 74,
+ "version": 76,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -29714,11 +29714,15 @@
    "file": "hammer_fists_non_stop__s.31ebbcb4.mp3",
    "ms": 2208
   },
-  "go, go, go": {
-   "file": "go_go_go__s.fb69c002.mp3",
-   "ms": 1344
+  "come on, go": {
+   "file": "come_on_go__s.e44b4615.mp3",
+   "ms": 1992
+  },
+  "go, come on": {
+   "file": "go_come_on__s.e1d965e0.mp3",
+   "ms": 1848
   }
  },
- "count": 7388,
+ "count": 7428,
  "builtAt": "2026-12-06T21:20:33.443Z"
 }
