@@ -41,7 +41,6 @@ import RustyPopup from './retention/ui/RustyPopup';
 import GuideDemo from './shared/GuideDemo';
 import { useTapFx } from './shared/TapFx';
 import { capsuleOn, openScreen, useCapsuleReturn } from './shared/OpenCapsule';
-import { TAP_FX } from './data/tapFx';
 
 // Home — the Simplify revamp hub.
 //
@@ -268,21 +267,17 @@ export default function HomeDashboard({
   // only delays the call: arming, the routes, REVIVE and the folds are the card's own.
   const fx = useTapFx();
   // OPEN CAPSULE (switch simplify.capsule, shared/OpenCapsule): the TRAINING
-  // ARCADE banner splits open into the Arcade, and the Arcade closes back into
-  // it. tm_capsule_arcade = 'pixel-capsule' plays the pixel transition (TapFx
-  // 'arcade') first; anything else, the capsule alone. The 1UP / POWER notices
-  // open quietly from a small pill. Off: as before.
+  // ARCADE banner splits open into the Arcade (no pixel transition), and the
+  // Arcade closes back into it. The 1UP / POWER notices open quietly from a
+  // small pill. Off: as before (TapFx 'arcade').
   const [capsule] = useState(capsuleOn);
-  const [arcadeFx] = useState(() => { try { return localStorage.getItem('tm_capsule_arcade') === 'pixel-capsule' ? 'pixel-capsule' : 'capsule'; } catch { return 'capsule'; } });
   useCapsuleReturn();
-  const openArcade = (delay) => openScreen({
-    key: 'arcade', origin: document.querySelector('[data-guide="home-arcade"][data-arcade="arcade"]'), go: () => onTrainingArcade?.(),
-    ready: () => import('./TrainingArcade'), delay,
-    back: () => document.querySelector('[data-guide="home-arcade"][data-arcade="arcade"]'),
-  });
   const arcadeTap = !capsule ? fx.wrap('arcade', () => onTrainingArcade?.(), { ready: () => import('./TrainingArcade') })
-    : arcadeFx === 'pixel-capsule' ? fx.wrap('arcade', () => openArcade(fx.on ? TAP_FX.arcade.flash : 0), { ready: () => import('./TrainingArcade') })
-      : () => openArcade(0);
+    : () => openScreen({
+      key: 'arcade', origin: document.querySelector('[data-guide="home-arcade"][data-arcade="arcade"]'), go: () => onTrainingArcade?.(),
+      ready: () => import('./TrainingArcade'),
+      back: () => document.querySelector('[data-guide="home-arcade"][data-arcade="arcade"]'),
+    });
   const TOP_CARD = '[data-guide="home-continue"]';
 
   useEffect(() => {

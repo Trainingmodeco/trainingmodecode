@@ -326,10 +326,9 @@ const gone = (el, cap) => new Promise((res) => {
 });
 
 // Opens a screen with the capsule. `go` navigates; `ready` (a lazy screen's
-// chunk) is waited for first, never more than 1.5 s; `delay` holds the split
-// back (the pixel transition's flash fading first). Returns false when it
+// chunk) is waited for first, never more than 1.5 s. Returns false when it
 // did not run (one at a time, or no origin), after calling go() itself.
-export function openScreen({ key, origin, go, ready, quiet = false, back, delay = 0 }) {
+export function openScreen({ key, origin, go, ready, quiet = false, back }) {
   if (typeof document === 'undefined') return false;
   const s = running || reducedMotion() ? null : spec(origin);
   if (!s) { if (!running) go(); return false; }
@@ -347,7 +346,6 @@ export function openScreen({ key, origin, go, ready, quiet = false, back, delay 
   const finish = () => { root.remove(); running = false; };
   Promise.race([Promise.resolve(typeof ready === 'function' ? ready() : null).catch(() => {}), wait(1500)])
     .then(() => { startTransition(() => { go(); }); return gone(s.face || s.hide, 1200); })
-    .then(() => wait(delay))
     .then(() => play(p, g, lk, quiet ? 'quiet' : 'open', { cover: snap.box, screen: true }))
     .then(finish, finish);
   return true;
