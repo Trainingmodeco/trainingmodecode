@@ -828,8 +828,12 @@ export default function HomeDashboard({
         )}
 
         {/* Quick Access: three shortcuts (no heading; YOUR GO-TOS when simplified). */}
-        {showQuick && simpleHome && <div className="hm-goto-title" style={{ font: "700 9px/1 'Orbitron',sans-serif", letterSpacing: '0.16em', color: 'rgba(255,255,255,0.6)', margin: 'calc(-0.5 * var(--hm-gap)) 0 0 2px' }}>YOUR GO-TOS</div>}
-        {showQuick && <div data-guide="home-quick" className="hm-quick hm-quick-grid">
+        {/* Simplified Home: every block keeps today's size. Before YOUR GO-TOS
+            are earned an empty, unseen row holds the tiles' place; the title
+            sits on the row's top edge, so it takes no height either. */}
+        {!showQuick && <div className="hm-quick-grid hm-quick-spacer" aria-hidden="true" style={{ visibility: 'hidden' }}/>}
+        {showQuick && <div data-guide="home-quick" className="hm-quick hm-quick-grid" style={simpleHome ? { position: 'relative' } : undefined}>
+          {simpleHome && <span className="hm-goto-title" style={{ position: 'absolute', zIndex: 1, top: -6, left: 10, padding: '0 6px', borderRadius: 6, background: '#0E0B18', font: "700 8px/12px 'Orbitron',sans-serif", letterSpacing: '0.16em', color: 'rgba(255,255,255,0.7)', pointerEvents: 'none' }}>YOUR GO-TOS</span>}
           {(favorites ? favoriteTiles : [
             { key: 'qm', label: 'QUICK MISSION', go: onQuickMission },
             { key: 'jt', label: 'JUST TRAIN', go: () => onJustTrain?.(disc) },

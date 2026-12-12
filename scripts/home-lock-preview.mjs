@@ -226,8 +226,10 @@ function measure({ noticeKind, quick }) {
   }
   if (!quick && blocks.some((b) => b.name.startsWith('quick tile'))) fails.push('quick tiles on screen where the simplified Home hides them');
   for (const t of col.querySelectorAll('.hm-goto-title')) {
-    const r = t.getBoundingClientRect(); const q = col.querySelector('.hm-quick-grid')?.getBoundingClientRect();
-    if (shown(t) && (r.bottom > LIMIT + 0.5 || (q && r.bottom > q.top + 0.5))) fails.push('YOUR GO-TOS title overlaps the tiles or the BETA row');
+    // It sits on the row's top edge (no height of its own): clear of the Arcade banner above and of the tiles' labels.
+    const r = t.getBoundingClientRect(); const a = col.querySelector('[data-guide="home-arcade"]')?.getBoundingClientRect();
+    const lab = [...col.querySelectorAll('.hm-quick-tile span')].map((x) => x.getBoundingClientRect());
+    if (shown(t) && ((a && r.top < a.bottom - 0.5) || lab.some((l) => l.top < r.bottom - 0.5 && l.left < r.right && l.right > r.left))) fails.push('YOUR GO-TOS title runs into the Arcade banner or a tile label');
   }
   if (blocks.some((b) => b.name.startsWith('old NEXT UP row'))) fails.push('a separate NEXT UP row is on Home (it lives in the Arcade banner now)');
   // 2a. the Arcade banner's text lines are whole: one line each, cut with an
