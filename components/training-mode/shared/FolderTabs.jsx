@@ -2,18 +2,25 @@
 // tabs (ModeTabs, modeTabsCSS) for a strip inside a screen. The simplified Fit
 // hub's QUICK | BUILD | PROGRAMS and All Programs' FIT | FIGHT use it (switch
 // simplify.fitHub). Straight tabs (owner, 2026-12-12): square corners, no
-// diagonal wings; the active tab is a plain raised rectangle.
+// diagonal wings; the active tab is a plain raised rectangle. `slant` brings
+// back the curved, slanted wings (owner kept them for Cardio's RUN | MACHINE |
+// ROUNDS); the row must not clip its overflow then.
 const FILL = {
   violet: { bg: 'linear-gradient(180deg,#3A2470 0%,#1A1034 55%,#120B24 100%)', line: '#B794FF', soft: 'rgba(183,148,255,.75)', glow: 'rgba(157,108,255,.3)' },
   blue: { bg: 'linear-gradient(180deg,#16307A 0%,#0C1838 55%,#081026 100%)', line: '#7EA6FF', soft: 'rgba(126,166,255,.75)', glow: 'rgba(61,123,255,.3)' },
 };
+
+const wing = (side, f) => `content: ''; position: absolute; top: 0; bottom: 0; ${side}: -15px; width: 30px;
+  background: ${f.bg}; border-top: 1.5px solid ${f.line}; border-${side}: 1.5px solid ${f.line};
+  border-top-${side}-radius: 11px; transform: skewX(${side === 'right' ? 30 : -30}deg); box-sizing: border-box;`;
 
 const tone = (k) => {
   const f = FILL[k];
   return `
 .ftb-${k} .ftb-tab.on { background: ${f.bg};
   box-shadow: inset 0 1.5px 0 ${f.line}, inset 1.5px 0 0 ${f.soft}, inset -1.5px 0 0 ${f.soft}, 0 -3px 14px ${f.glow}; }
-`;
+.ftb-slant.ftb-${k} .ftb-tab.on:not(.l)::after { ${wing('right', f)} }
+.ftb-slant.ftb-${k} .ftb-tab.on:not(.f)::before { ${wing('left', f)} }`;
 };
 
 export const folderTabsCSS = `
@@ -27,19 +34,21 @@ export const folderTabsCSS = `
 .ftb-tab:hover:not(.on), .ftb-tab:focus-visible:not(.on) { color: #C9C4DE; }
 .ftb-tab:focus-visible { outline: 2px solid #F2BE45; outline-offset: -3px; }
 .ftb-tab.on { color: #FFFFFF; z-index: 1; border-radius: 0; }
+.ftb-slant { border-radius: 14px 14px 5px 5px; }
+.ftb-slant .ftb-tab.on { border-radius: 14px 14px 0 0; }
 ${tone('violet')}
 ${tone('blue')}
 `;
 
 // items: [{ id, label, tone? }]: a tab's own tone ('violet' or 'blue') wins
 // over the strip's while it is the active one (FIT violet, FIGHT blue).
-export default function FolderTabs({ items, active, onPick, label, guide, tone = 'violet', style }) {
+export default function FolderTabs({ items, active, onPick, label, guide, tone = 'violet', slant = false, style }) {
   const on = items.find((it) => it.id === active);
   const k = (on && on.tone) || tone;
   return (
     <>
       <style>{folderTabsCSS}</style>
-      <div role="tablist" aria-label={label} data-guide={guide} className={`ftb ftb-${k}`} style={style}>
+      <div role="tablist" aria-label={label} data-guide={guide} className={`ftb ftb-${k}${slant ? ' ftb-slant' : ''}`} style={style}>
         {items.map((it, i) => {
           const pos = i === 0 ? ' f' : i === items.length - 1 ? ' l' : '';
           const sel = it.id === active;

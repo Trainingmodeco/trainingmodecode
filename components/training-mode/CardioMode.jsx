@@ -1156,7 +1156,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
     <div className="cm-simple" style={{ flex: '1 0 auto', display: 'flex', flexDirection: 'column', gap: 'var(--cm-gap)', padding: '4px 16px 4px' }}>
       {liveBanner}
       {presetRow}
-      <FolderTabs items={[{ id: 'run', label: 'RUN' }, { id: 'machine', label: 'MACHINE' }, { id: 'rounds', label: 'ROUNDS' }]} active={act} onPick={pickTab} label="Activity" guide="cm-method" style={{ marginTop: 2 }}/>
+      <FolderTabs items={[{ id: 'run', label: 'RUN' }, { id: 'machine', label: 'MACHINE' }, { id: 'rounds', label: 'ROUNDS' }]} active={act} onPick={pickTab} label="Activity" guide="cm-method" slant style={{ marginTop: 2 }}/>
       {box(<>
         {act === 'machine' && (
           <div role="radiogroup" aria-label="Machine" style={{ display: 'flex', flexWrap: 'wrap', gap: 6 }}>
