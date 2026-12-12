@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 70,
+ "version": 72,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -29553,8 +29553,12 @@
   "front to back, then across": {
    "file": "front_to_back_then_across__s.18b4dd72.mp3",
    "ms": 2037
+  },
+  "goal reached, keep going": {
+   "file": "goal_reached_keep_going__s.baff3dfa.mp3",
+   "ms": 1800
   }
  },
- "count": 7388,
+ "count": 7389,
  "builtAt": "2026-12-06T21:20:33.443Z"
 }
