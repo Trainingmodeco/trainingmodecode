@@ -24,8 +24,8 @@ import { primeSpeech, setVoiceGender } from './voiceCoach';
 import { getActiveChallenge, consumeGhostNudge, GHOST_CHANGE_EVENT } from './data/ghostChallenges';
 import HomeModePicker from './shared/HomeModePicker';
 import { arcadeBannerFor, comingSoonPosterDue, loadProgress as loadConceptProgress, status as conceptStatus } from './data/concepts';
-import { retentionOn } from './data/retentionFlags';
-import { resolveFavorites, candidate, FAVORITES_KEY } from './data/favorites';
+import { retentionOn, simplifyOn } from './data/retentionFlags';
+import { resolveFavorites, candidate, FAVORITES_KEY, goTosReady } from './data/favorites';
 import { loadWeekStreak, takeHomeNotice, markWeekMoments } from './data/weekStreakStore';
 import { noticeCopy, localIso, MAX_FREEZES } from './data/weekStreak';
 import { todaysBout, holdBout, pickTodaysBout, boutMeta, armTodaysBout } from './data/dailyMission';
@@ -224,8 +224,15 @@ export default function HomeDashboard({
   // Home's shortcut row follows what the athlete trains most (data/favorites),
   // behind its switch. Picked once per mount: a new week picks from last
   // week's sessions; the same week keeps the stored pick (never mid-week).
+  // The simplified Home (switch simplify.home): no shortcut row until the
+  // athlete has GO_TOS_AFTER_DAYS and GO_TOS_AFTER_SESSIONS behind them, then
+  // YOUR GO-TOS, picked by the favourites rule whatever its own switch says.
+  const [simpleHome] = useState(() => simplifyOn('home'));
+  const [goTos] = useState(() => simpleHome && goTosReady(stats.sessions, Date.now()));
+  const showQuick = !simpleHome || goTos;
   const [favorites] = useState(() => {
-    if (!retentionOn('favorites')) return null;
+    if (simpleHome && !goTos) return null;
+    if (!retentionOn('favorites') && !goTos) return null;
     let stored = null;
     try { stored = localStorage.getItem(FAVORITES_KEY); } catch { /* blocked */ }
     return resolveFavorites({ sessions: stats.sessions, stored, now: Date.now() });
@@ -820,8 +827,9 @@ export default function HomeDashboard({
           </button>
         )}
 
-        {/* Quick Access: three shortcuts (no heading). */}
-        <div data-guide="home-quick" className="hm-quick hm-quick-grid">
+        {/* Quick Access: three shortcuts (no heading; YOUR GO-TOS when simplified). */}
+        {showQuick && simpleHome && <div className="hm-goto-title" style={{ font: "700 9px/1 'Orbitron',sans-serif", letterSpacing: '0.16em', color: 'rgba(255,255,255,0.6)', margin: 'calc(-0.5 * var(--hm-gap)) 0 0 2px' }}>YOUR GO-TOS</div>}
+        {showQuick && <div data-guide="home-quick" className="hm-quick hm-quick-grid">
           {(favorites ? favoriteTiles : [
             { key: 'qm', label: 'QUICK MISSION', go: onQuickMission },
             { key: 'jt', label: 'JUST TRAIN', go: () => onJustTrain?.(disc) },
@@ -834,7 +842,7 @@ export default function HomeDashboard({
               <span style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', textAlign: 'center', lineHeight: 1.2 }}>{t.label}</span>
             </button>
           ))}
-        </div>
+        </div>}
       </div>
       </div>
 
@@ -880,7 +888,7 @@ export default function HomeDashboard({
         />
       )}
       {helpOpen && guideDemo && <GuideDemo kind={guideDemo} sex={sex}/>}
-      {helpOpen && <ScreenGuide steps={homeGuide({ weeks: weeksOn, power: powerOn, favorites: !!favorites, ghostStakes: ghostStakesOn })}
+      {helpOpen && <ScreenGuide steps={homeGuide({ weeks: weeksOn, power: powerOn, favorites: !!favorites, ghostStakes: ghostStakesOn, quick: showQuick })}
         onStep={(_i, st) => setGuideDemo(st?.demo || null)}
         onClose={() => { setGuideDemo(null); setHelpOpen(false); }}/>}
       {rustyPop && !appPopupOpen && !helpOpen && (

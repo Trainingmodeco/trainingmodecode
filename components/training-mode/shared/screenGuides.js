@@ -514,12 +514,17 @@ export const withFavorites = (steps) => steps.map((s) => (s.target === 'home-qui
   ? { ...s, body: FAVORITES_QUICK_BODY }
   : s));
 
+// The simplified Home (switch simplify.home) has no shortcut row until the
+// athlete has been around a while (data/favorites goTosReady): no step for it.
+export const withoutQuick = (steps) => steps.filter((s) => s.target !== 'home-quick');
+
 // Home's "?" for the switches that are on (each switch off: as before).
-export const homeGuide = ({ weeks = false, power = false, favorites = false, ghostStakes = false } = {}) => {
+export const homeGuide = ({ weeks = false, power = false, favorites = false, ghostStakes = false, quick = true } = {}) => {
   const steps = weeks ? (power ? SCREEN_GUIDES.home_weeks_power : SCREEN_GUIDES.home_weeks)
     : (power ? SCREEN_GUIDES.home_power : SCREEN_GUIDES.home);
   const fav = favorites ? withFavorites(steps) : steps;
-  return ghostStakes ? withGhostStakes(fav) : fav;
+  const all = ghostStakes ? withGhostStakes(fav) : fav;
+  return quick ? all : withoutQuick(all);
 };
 SCREEN_GUIDES.full_intro_weeks = SCREEN_GUIDES.full_intro.map((s) => {
   if (s.screen === 'home' && s.target === 'home-continue') {

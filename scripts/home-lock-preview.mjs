@@ -140,11 +140,14 @@ const STATES = [
   // CAMPAIGN banner, which outranks the next-up line.
   { name: 'on-fullest-new', at: NEW_DROP, seed: (s) => ({ ...s.base({ ...s.ARCADE, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held({ ...s.repeat(s.today), title: 'Fight Focus — 3 Round Starter' }), tm_ghost_challenge_v1: s.ghost(false) }), expect: /NEW CAMPAIGN[\s\S]*running\slow/, banner: 'new', notice: 'low' },
   { name: 'on-fullest', at: LIVE_DROP, seed: (s) => ({ ...s.base({ ...s.ARCADE, at: s.NOW_MS - 19 * DAY }, s.powerRows(19), 2650), tm_arcade_progress: s.opProgress, tm_daily_mission_v2: s.held({ ...s.repeat(s.today), title: 'Fight Focus — 3 Round Starter' }), tm_ghost_challenge_v1: s.ghost(false) }), expect: /Next: One Hundred[\s\S]*running\slow/, banner: 'next', notice: 'low' },
+  // ── the simplified Home (switch simplify.home, owner preview): no shortcut row on day one; YOUR GO-TOS after 14 days and 6 sessions ──
+  { name: 'simplify-day-one', simplify: true, quick: false, at: LIVE_DROP, seed: (s) => s.base(s.FF, [s.row(s.dayAgo(0))], 90), absent: /YOUR GO-TOS|QUICK MISSION|JUST TRAIN/ },
+  { name: 'simplify-go-tos', simplify: true, at: LIVE_DROP, seed: (s) => s.base(s.FF, [20, 17, 14, 10, 7, 3, 1].map((k) => s.row(s.dayAgo(k))), 630), expect: /YOUR GO-TOS/ },
   { name: 'on-rusty', at: LIVE_DROP, seed: (s) => s.base({ ...s.FF, at: s.NOW_MS - 34 * DAY }, s.powerRows(34), 2650), open: async (page, w) => { await home(page, w); await rustyLater(page); }, expect: /RUSTY/ },
 ];
 
 // ── the checks, run in the page ────────────────────────────────────────────
-function measure(noticeKind) {
+function measure({ noticeKind, quick }) {
   const fails = [];
   const H = window.innerHeight; const W = window.innerWidth;
   const shown = (el) => { const r = el.getBoundingClientRect(); const cs = getComputedStyle(el); return r.width > 0 && r.height > 0 && cs.visibility !== 'hidden' && cs.display !== 'none'; };
@@ -218,8 +221,13 @@ function measure(noticeKind) {
     if (r.top < -0.5 || r.left < -0.5 || r.right > W + 0.5) fails.push(`${b.name} off the screen (${Math.round(r.left)},${Math.round(r.top)})`);
     if (r.bottom > LIMIT + 0.5) fails.push(`${b.name} reaches the BETA row / tab bar (bottom ${Math.round(r.bottom)} > ${LIMIT})`);
   }
-  for (const must of ['header', 'top card', 'mode picker', 'arcade', 'quick tile#1', 'quick tile#2', 'quick tile#3']) {
+  for (const must of ['header', 'top card', 'mode picker', 'arcade', ...(quick ? ['quick tile#1', 'quick tile#2', 'quick tile#3'] : [])]) {
     if (!blocks.some((b) => b.name === must)) fails.push(`missing block: ${must}`);
+  }
+  if (!quick && blocks.some((b) => b.name.startsWith('quick tile'))) fails.push('quick tiles on screen where the simplified Home hides them');
+  for (const t of col.querySelectorAll('.hm-goto-title')) {
+    const r = t.getBoundingClientRect(); const q = col.querySelector('.hm-quick-grid')?.getBoundingClientRect();
+    if (shown(t) && (r.bottom > LIMIT + 0.5 || (q && r.bottom > q.top + 0.5))) fails.push('YOUR GO-TOS title overlaps the tiles or the BETA row');
   }
   if (blocks.some((b) => b.name.startsWith('old NEXT UP row'))) fails.push('a separate NEXT UP row is on Home (it lives in the Arcade banner now)');
   // 2a. the Arcade banner's text lines are whole: one line each, cut with an
@@ -340,7 +348,8 @@ for (const st of STATES) {
   if (ONLY && !ONLY.test(st.name)) continue;
   for (const [w, h] of SIZES) {
     const s = S(st.at);
-    const seed = { trainingModeOnboardingComplete: 'true', trainingModeTourComplete: 'true', tm_arcade_intro_seen: '{}', tm_reminder_card_dismissed: st.at.toDateString(), ...(st.owner === false ? {} : { tm_owner_preview: '1' }), ...st.seed(s) };
+    // The owner states before the simplified app keep its switch held off (`simplify`): only the simplify-* states run it.
+    const seed = { trainingModeOnboardingComplete: 'true', trainingModeTourComplete: 'true', tm_arcade_intro_seen: '{}', tm_reminder_card_dismissed: st.at.toDateString(), ...(st.owner === false ? {} : { tm_owner_preview: '1' }), ...(st.simplify ? {} : { tm_preview_off: 'simplify' }), ...st.seed(s) };
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     await ctx.addInitScript((sd) => {
       try { Object.defineProperty(window, 'speechSynthesis', { value: undefined }); } catch { /* read-only */ }
@@ -357,7 +366,7 @@ for (const st of STATES) {
     try {
       await (st.open || home)(page, w);
       await wait(page, 500);
-      res = await page.evaluate(measure, st.notice || null);
+      res = await page.evaluate(measure, { noticeKind: st.notice || null, quick: st.quick !== false });
       const text = await page.evaluate(() => document.body.innerText);
       if (st.expect && !st.expect.test(text)) res.fails.push(`expected ${st.expect} on screen`);
       if (st.absent && st.absent.test(text)) res.fails.push(`not expected on screen: ${st.absent}`);

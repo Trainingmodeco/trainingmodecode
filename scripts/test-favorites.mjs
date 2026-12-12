@@ -205,6 +205,19 @@ console.log('switch, sync, guides, Home');
   store.clear();
   check('simplify: off again outside the preview', R.simplifyOn('arcade') === false);
 }
+{
+  const now = Date.parse('2026-11-30T12:00:00Z');
+  const rows = (days, n, type = 'Fight Focus') => Array.from({ length: n }, (_, i) => ({ type, completedAt: new Date(now - (days - i) * 86400000).toISOString() }));
+  check('go-tos: the two numbers are named', F.GO_TOS_AFTER_DAYS === 14 && F.GO_TOS_AFTER_SESSIONS === 6);
+  check('go-tos: day one, no row', F.goTosReady(rows(0, 1), now) === false && F.goTosReady([], now) === false);
+  check('go-tos: 14 days but 5 sessions, no row', F.goTosReady(rows(14, 5), now) === false);
+  check('go-tos: 6 sessions in 13 days, no row', F.goTosReady(rows(13, 6), now) === false);
+  check('go-tos: 14 days and 6 sessions, the row', F.goTosReady(rows(14, 6), now) === true && F.goTosReady(rows(20, 9), now) === true);
+  check('go-tos: award rows are not sessions', F.goTosReady([...rows(20, 5), ...rows(3, 3, 'Mission of the Day')], now) === false);
+  const g = G.homeGuide({ favorites: true, quick: false });
+  check('go-tos hidden: the Home guide has no shortcut step, the rest as before', !g.some((s) => s.target === 'home-quick') && g.length === G.homeGuide({ favorites: true }).length - 1);
+  check('go-tos hidden: withoutQuick drops the intro tour\'s step too', !G.withoutQuick(G.SCREEN_GUIDES.full_intro).some((s) => s.target === 'home-quick'));
+}
 check('the stored pick is synced with the account', SYNC_KEYS.includes(F.FAVORITES_KEY));
 {
   const off = G.homeGuide({});
@@ -221,7 +234,7 @@ check('the stored pick is synced with the account', SYNC_KEYS.includes(F.FAVORIT
 {
   const home = src('HomeDashboard.jsx');
   check('Home: switch off keeps the three old tiles in order', /\{ key: 'qm', label: 'QUICK MISSION', go: onQuickMission \},\s*\{ key: 'jt', label: 'JUST TRAIN', go: \(\) => onJustTrain\?\.\(disc\) \},\s*\{ key: 'cc', label: 'COMBAT CONDITIONING', go: onCombatConditioning \}/.test(home));
-  check('Home: the pick is read once per mount, behind the switch', /useState\(\(\) => \{\s*if \(!retentionOn\('favorites'\)\) return null;/.test(home));
+  check('Home: the pick is read once per mount, behind the switch', /useState\(\(\) => \{\s*if \(simpleHome && !goTos\) return null;\s*if \(!retentionOn\('favorites'\) && !goTos\) return null;/.test(home));
   check('Home: every candidate\'s handler is passed to the tiles', F.CANDIDATES.every((c) => new RegExp(`favoriteGo = \\{[^}]*\\b${c.go}\\b`).test(home)));
   const router = src('ScreenRouter.jsx');
   const tag = router.match(/<HomeDashboard [^\n]*\/>/)?.[0] || '';

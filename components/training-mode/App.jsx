@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef, Suspense } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef, Suspense } from 'react';
 import { STYLE, C, fixedColumnLeft } from './Styles';
 import ScreenRouter from './ScreenRouter';
 import { addFightFocusSession, addComboCoachSession, addFitModeSession, addQuickMissionSession, quickMissionXp, addQuickMissionSoloSession, addCombatConditioningSession, addDailyMissionBonus, addHybridTrainingBonus, addCampSession, addBonusXp, loadStats, getLevel } from './data/userStats';
@@ -25,7 +25,7 @@ import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data
 import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES, withFavorites, withGhostStakes, hubGuide } from './shared/screenGuides';
+import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, hubGuide } from './shared/screenGuides';
 import { guidePageEntry, hubGuideCloseScreen } from './shared/guideFlow';
 import GuideDemo from './shared/GuideDemo';
 import { scrollGuideTarget } from './shared/hubScroll';
@@ -62,7 +62,8 @@ import { dueComeback, markComebackShown, remindComebackNextWeek } from './data/c
 import { getLastBattle } from './data/ghostBattles';
 import { ghostSexFromProfile } from './data/ghostSounds';
 import { prefetchGhostSounds } from './data/ghostSoundPlayer';
-import { retentionOn } from './data/retentionFlags';
+import { retentionOn, simplifyOn } from './data/retentionFlags';
+import { goTosReady } from './data/favorites';
 import { cardRunDone, cardRowFields } from './data/fitCard';
 import { rememberCardRun } from './data/fitCardStore';
 import { dueRustyPopup } from './data/powerStore';
@@ -782,7 +783,11 @@ export default function App() {
   const tourBase = pathTour === 'full_intro' && weeksOn ? SCREEN_GUIDES.full_intro_weeks : SCREEN_GUIDES[pathTour];
   // With Home's favourites on, the shortcut step says the row follows what you train.
   const tourFav = pathTour === 'full_intro' && favoritesOn && tourBase ? withFavorites(tourBase) : tourBase;
-  const tourSteps = pathTour === 'full_intro' && ghostStakesOn && tourFav ? withGhostStakes(tourFav) : tourFav;
+  const tourGhost = pathTour === 'full_intro' && ghostStakesOn && tourFav ? withGhostStakes(tourFav) : tourFav;
+  // The simplified Home (simplify.home) hides the shortcut row until YOUR
+  // GO-TOS are earned: the tour then has no step for it. Read when it starts.
+  const tourNoQuick = useMemo(() => pathTour === 'full_intro' && simplifyOn('home') && !goTosReady(loadStats().sessions), [pathTour]);
+  const tourSteps = tourNoQuick && tourGhost ? withoutQuick(tourGhost) : tourGhost;
   // The live example a tour step shows (shared/GuideDemo), cleared on close.
   const [tourDemo, setTourDemo] = useState(null);
   // The hubs' own "?" (hub_fit / hub_fight): both tabs and their pages, read
