@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import PhoneFrame from './PhoneFrame';
 import { HelpButton } from './shared/WorkoutHelpPanel';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES } from './shared/screenGuides';
+import { SCREEN_GUIDES, withOnboarding } from './shared/screenGuides';
 import TrainingHeader from './TrainingHeader';
 import WordmarkTM from './WordmarkTM';
 import CornerHUD from './CornerHUD';
@@ -660,7 +660,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
                   onGameLink && { key: 'gamelink', guide: 'pr-gamelink', icon: '🎮', label: 'GAME LINK', sub: 'Reserve your avatar', go: onGameLink, color: '#c9a6ff', border: 'rgba(176,106,255,0.5)', bg: 'linear-gradient(90deg,rgba(176,106,255,0.14),rgba(253,224,71,0.05))', tour: 'game-link' },
                   { key: 'settings', guide: 'pr-settings', icon: '⚙', label: 'SETTINGS', sub: 'Audio · units · privacy', go: () => setProfileView('audio') },
                   onNotifications && { key: 'notifs', guide: 'pr-notifs', icon: '🔔', label: 'NOTIFICATIONS', sub: 'Streak reminders', go: onNotifications },
-                  onReplayTour && { key: 'replay', guide: 'pr-replay', icon: '🔁', label: 'INTRO GUIDE', sub: 'Take the tour again', go: onReplayTour },
+                  onReplayTour && { key: 'replay', guide: 'pr-replay', icon: '🔁', label: 'INTRO GUIDE', sub: simplifyOn('onboarding') ? 'See the tips again' : 'Take the tour again', go: onReplayTour },
                 ].filter(Boolean).map(t => (
                   <button key={t.key} data-tour={t.tour} data-guide={t.guide} onClick={t.go} style={{
                     minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 11, cursor: 'pointer', textAlign: 'left',
@@ -700,7 +700,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
           </div>
         </div>
 
-        {helpOpen && <ScreenGuide steps={proHidden ? SCREEN_GUIDES.profile.filter(s => s.target !== 'pr-pro') : SCREEN_GUIDES.profile} onClose={() => setHelpOpen(false)}/>}
+        {helpOpen && <ScreenGuide steps={(simplifyOn('onboarding') ? withOnboarding : (x) => x)(proHidden ? SCREEN_GUIDES.profile.filter(s => s.target !== 'pr-pro') : SCREEN_GUIDES.profile)} onClose={() => setHelpOpen(false)}/>}
       </PhoneFrame>
     );
   }

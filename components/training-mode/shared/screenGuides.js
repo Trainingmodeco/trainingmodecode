@@ -646,3 +646,20 @@ export const arcadeHowTo = (series) => [
   { target: 'ht-controls', screen: 'timer', title: '🎛 CONTROLS', body: 'PAUSE / RESUME · SKIP to jump a round · END to stop the session early.' },
   { target: 'ht-back', screen: 'timer', title: '‹ BACK', body: 'The back arrow leaves the session and returns you to the ladder any time.' },
 ];
+
+// ── The simplified first run (switch simplify.onboarding) ───────────────────
+// The 11-step intro tour does not run: each screen shows one short tip the
+// first time it is reached (data/firstTips, shared/FirstTip.jsx), then never
+// again. Keyed by the app screen. Never blocks: GOT IT, or just carry on.
+export const FIRST_TIPS = {
+  home: { title: '▶ YOUR WORKOUT', body: 'Today\'s workout. One tap on START and you\'re training. Fit and Fight hold the rest.' },
+  fit_hub: { title: '💪 FIT MODE', body: 'Strength and cardio workouts. START runs the top card. The tabs hold the rest.' },
+  fight_hub: { title: '🥊 FIGHT MODE', body: 'Fight Rounds is your timer. Camp and Practice teach you, step by step.' },
+  arcade: { title: '🕹 TRAINING ARCADE', body: 'Each card is a saga with 10 stages and a boss.' },
+  progress: { title: '📈 YOUR PROGRESS', body: 'Every workout you finish shows up here, with stats and trophies.' },
+  profile: { title: '👤 YOUR PROFILE', body: 'Add your name, age and weight here when you like. Settings live here too.' },
+};
+// Profile's "?" under the switch: INTRO GUIDE shows the tips again.
+export const withOnboarding = (steps) => steps.map((s) => (s.target === 'pr-replay'
+  ? { ...s, title: '🔁 SEE THE TIPS AGAIN', body: 'Each screen shows its first-visit tip again.' }
+  : s));

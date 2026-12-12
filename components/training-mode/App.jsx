@@ -25,7 +25,7 @@ import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data
 import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, withFitTabs, withFightHub, withFightRounds, hubGuide } from './shared/screenGuides';
+import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, withFitTabs, withFightHub, withFightRounds, hubGuide, FIRST_TIPS } from './shared/screenGuides';
 import { guidePageEntry, hubGuideCloseScreen } from './shared/guideFlow';
 import GuideDemo from './shared/GuideDemo';
 import { scrollGuideTarget } from './shared/hubScroll';
@@ -39,6 +39,8 @@ import { challengeFromLocation, resolveChallenge, clearChallengeFromURL } from '
 import { migrateArcadeIds } from './data/arcadeIdMigration';
 import ChallengeInboundModal from './shared/ChallengeInboundModal';
 import ParQSheet from './shared/ParQSheet';
+import FirstTip from './shared/FirstTip';
+import { tipsSeen, markTipSeen, resetTips } from './data/firstTips';
 import { loadParq, saveParq } from './data/parq';
 import { startCloudSync } from './data/cloudSync';
 import { rememberSession, loadLastSession, programFor } from './data/lastSession';
@@ -179,6 +181,8 @@ const ONBOARDING_KEY = 'trainingModeOnboardingComplete';
 const HAUNT_NEWCOMER_KEY = 'tm_haunt_newcomer';
 const HAUNT_BATTLE_SCREENS = new Set(['start', 'onboarding', 'setup', 'timer', 'summary', 'level_up']);
 const TOUR_KEY = 'trainingModeTourComplete';
+// The session starts the health check goes in front of (simplify.onboarding).
+const PARQ_FIRST = ['goQuickMissionActive', 'goFitWorkout', 'goTimer', 'goComboActive', 'goCombatCondActive', 'goCampSession', 'goArcadeSession', 'goStartHere', 'goCardioMode'];
 
 // Arcade ids were renamed off their source franchises (ARC_BAKI → ARC_GRAPPLER,
 // `berserk-struggler` → `struggler-protocol`, and the stage ids inside them).
@@ -1623,6 +1627,10 @@ export default function App() {
       markOnboarded();
       updateProfile(onboardingProfile || { goal, experience });
       trackEvent('onboarding_complete', { goal, experience });
+      // The simplified first run (simplify.onboarding): straight to Home. No
+      // tour (each screen gives one tip) and no health check yet: it comes
+      // right before the first workout (PARQ_FIRST below).
+      if (simplifyOn('onboarding')) { markTourDone(); setScreen('home'); maybePracticeIntro(); return; }
       // Land on the REAL Home and run the one-time full walkthrough.
       // Never auto-show again.
       const finish = () => {
@@ -1634,8 +1642,9 @@ export default function App() {
       else finish();
     },
     startFeatureTour: () => {
-      // Settings → "Replay intro guide".
+      // Settings → "Replay intro guide". Under simplify.onboarding: the tips again.
       trackEvent('feature_tour_replay');
+      if (simplifyOn('onboarding')) { resetTips(); setScreen('home'); return; }
       startFullIntro();
     },
     skipOnboardingToHome: ({ goal, experience, profile: onboardingProfile }) => {
@@ -1656,6 +1665,19 @@ export default function App() {
   for (const name of ['goSummary', 'goComboEnd', 'goFitComplete', 'goCombatCondComplete']) {
     actions[name] = bankOnce(bankedScreenRef, screen, actions[name]);
   }
+  // The simplified first run (simplify.onboarding): the one-time health check
+  // comes right before the first workout starts, whichever way it starts (the
+  // same sheet and the same saving as before). Done once, never asked again.
+  if (simplifyOn('onboarding')) {
+    for (const name of PARQ_FIRST) {
+      const go = actions[name];
+      actions[name] = (...args) => {
+        if (loadParq().done) return go(...args);
+        afterParqRef.current = () => go(...args);
+        setShowParqGate(true);
+      };
+    }
+  }
 
   // Any App-level pop-up up now: the RUSTY pop-up on Home never shows over one
   // (a friend's haunt link can resolve a moment after the open's turn).
@@ -1663,6 +1685,15 @@ export default function App() {
   // Home answers the RUSTY turn once: shown, or not (a paused session or the
   // guide in its way). Not shown, the turn passes down the queue, unless an
   // App pop-up is already up. The ref makes a second answer a no-op.
+  // One tip per screen, the first time it is reached (simplify.onboarding).
+  const [tipFor, setTipFor] = useState(null);
+  const tipBlocked = appPopupOpen || !!hubTour || rustyTurn;
+  useEffect(() => {
+    if (!simplifyOn('onboarding') || tipBlocked || !FIRST_TIPS[screen] || tipsSeen().includes(screen)) return;
+    if (safeStorage()?.getItem(ONBOARDING_KEY) !== 'true') return;
+    markTipSeen(screen);
+    setTipFor(screen);
+  }, [screen, tipBlocked]);
   const onRustyDone = (shown) => {
     if (!rustyTurnRef.current) return;
     rustyTurnRef.current = false;
@@ -1687,6 +1718,7 @@ export default function App() {
           }}/>
         </div>
       )}
+      {tipFor === screen && !tipBlocked && <FirstTip tip={FIRST_TIPS[screen]} onClose={() => setTipFor(null)}/>}
       {hauntIntro && (
         <HauntWelcome
           page={hauntIntro.page}
