@@ -138,7 +138,7 @@ const TAB_GO = {
 
 // The hub's own "?": the open tab and what is under it, then the other tab
 // and what is under that, ending on the "?" of the hub it ended on.
-export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitTabs = false, fightHub = false } = {}) => {
+export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitTabs = false, fightHub = false, fightRounds = false } = {}) => {
   const other = start === 'fit' ? 'fight' : 'fit';
   const side = (k) => (k === 'fit' ? fitSide({ concept: fitConcept }) : fightSide({ concept: fightConcept }));
   const steps = [
@@ -149,7 +149,8 @@ export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitT
     { screen: other === 'fit' ? FIT : FIGHT, target: 'help-icon', title: '❓ ANY SCREEN', body: 'The ? on any screen opens a short guide to it.' },
   ];
   const fit = fitTabs ? withFitTabs(steps) : steps;
-  return fightHub ? withFightHub(fit) : fit;
+  const hub = fightHub ? withFightHub(fit) : fit;
+  return fightHub && fightRounds ? withFightRounds(hub) : hub;
 };
 
 // The simplified Fit hub (switch simplify.fitHub, FitHubTabs): a top card that
@@ -183,6 +184,22 @@ export const withFightHub = (steps) => steps.flatMap((s) => {
   if (s.screen !== FIGHT) return [s];
   const named = FIGHT_RENAMED[s.target] ? { ...s, ...FIGHT_RENAMED[s.target] } : s;
   return s.target === 'fh-just-train' ? [FIGHT_TOP_STEP, named] : [named];
+});
+
+// FIGHT ROUNDS (switch simplify.fightRounds, with simplify.fightHub): Just
+// Train, Fight Focus and Combo Coach are one setup, so the hub's FIGHT FOCUS
+// and COMBO COACH buttons (and their pages' look-inside) go, the Rounds step
+// says the coach can be on, and its page gets a COACH step. The Rush row is
+// held back on that screen: no step pointed at it.
+const ROUNDS_GONE = new Set(['fh-fight-focus', 'fh-combo']);
+const ROUNDS_PAGES_GONE = new Set([PAGE_TOURS.fight_focus.screen, PAGE_TOURS.combo_coach.screen]);
+const ROUNDS_COACH_STEP = { target: 'fr-coach', title: 'COACH OFF OR ON', body: 'OFF: bell, clock and round calls. ON: the coach calls combos or a focus.' };
+export const withFightRounds = (steps) => steps.flatMap((s) => {
+  if (s.screen === FIGHT && ROUNDS_GONE.has(s.target)) return [];
+  if (s.back === FIGHT && ROUNDS_PAGES_GONE.has(s.screen)) return [];
+  if (s.screen === FIGHT && s.target === 'fh-just-train') return [{ ...s, body: 'A round timer for bag, pads or sparring. The coach is yours to switch on.' }];
+  if (s.back === FIGHT && s.screen === PAGE_TOURS.just_train.screen && s.target === 'jt-presets') return [s, { ...s, ...ROUNDS_COACH_STEP }];
+  return [s];
 });
 
 // The intro tour's hub part: it stands on the Fit hub, so the FIGHT MODE tab
@@ -432,6 +449,16 @@ export const SCREEN_GUIDES = {
     { target: 'ccs-customize', title: 'CUSTOMIZE (OPTIONAL)', body: 'Change the intensity, gear, warm-up or timing. WARM-UP: OFF, 5, 10 or 15 minutes.' },
     { target: 'ccs-workouts', title: 'WORKOUTS', body: 'Every drill this circuit runs, in order. Tap it for reps, seconds and demos.' },
     { target: 'ccs-start', title: 'START CIRCUIT', body: 'Once a circuit is picked, this starts it. The coach calls each drill and counts reps.' },
+  ],
+
+  // FIGHT ROUNDS (simplify.fightRounds): only rows that are always on the screen.
+  fight_rounds_setup: [
+    { target: null, title: '⏱ FIGHT ROUNDS', body: 'One round timer for bag, pads or sparring. The coach is yours to switch on.' },
+    { target: 'jt-presets', title: 'PRESETS', body: 'Common setups. Tap one to load it, or save your own.' },
+    { target: 'fr-coach', title: 'COACH OFF OR ON', body: 'OFF: bell, clock and round calls. ON: the coach calls combos or a focus.' },
+    { target: 'jt-steppers', title: 'YOUR ROUNDS', body: 'Rounds, round length and rest. Tap a number to type it. Length is in minutes.' },
+    { target: 'ff-ghost', title: '👻 GHOST BATTLES', body: 'Race a past run: MY BEST or a friend\'s CODE. The coach comes on.' },
+    { target: 'jt-start', title: 'START', body: 'The bell starts round one. Pause, skip or end any time from the timer.' },
   ],
 
   just_train_setup: [
