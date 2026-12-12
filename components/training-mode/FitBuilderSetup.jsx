@@ -52,20 +52,24 @@ function BodyMapFigure({ v, sex, spots, h = 150, fixed = false }) {
   // in an identical 3:4 frame (the art's own 450x600), centred, so the front
   // and back figures are drawn at the same size and place. The art carries
   // its own FRONT / BACK label.
-  // The wide art ({sex}-{view}-wide.webp, 900x600, panel to the edges, the
-  // figure centred) fills the box (cover). The glow spots sit on a 3:2 canvas
-  // that is covered the same way: the old portrait art spans its middle half,
-  // so a spot moves to x' = 25 + x/2, y' = y. No wide art: the portrait frame below.
+  // The wide art ({sex}-{view}-wide.webp, 900x600, the figure centred from
+  // 12.3% to 88.7% of its height, no label) sits whole in the box (contain);
+  // the box wears the art's own edge colour, so the bars on either side do not
+  // show. The glow spots sit on a 3:2 canvas contained the same way (container
+  // units). A spot from the old portrait art (figure 10.5% to 83% of 450x600)
+  // moves to x' = 50 + (x - 50) * 0.524, y' = 12.3 + (y - 10.5) * 1.048. The
+  // FRONT / BACK plaque is text. No wide art: the portrait frame below.
   const [wide, setWide] = useState(true);
   if (fixed && wide) {
     const H = typeof h === 'number' ? `${h}px` : h;
     return (
-      <div data-bodymap={v} style={{ flex: '1 1 0', minWidth: 0, height: H, position: 'relative', overflow: 'hidden', borderRadius: 11, border: '1px solid rgba(157,108,255,0.3)', background: '#050010' }}>
-        <div data-bodymap-canvas="" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', aspectRatio: '3 / 2', minWidth: '100%', minHeight: '100%', opacity: loaded ? 1 : 0.25, transition: 'opacity 0.25s ease' }}>
+      <div data-bodymap={v} style={{ flex: '1 1 0', minWidth: 0, height: H, position: 'relative', overflow: 'hidden', containerType: 'size', borderRadius: 11, border: '1px solid rgba(157,108,255,0.3)', background: '#030014' }}>
+        <div data-bodymap-canvas="" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 'min(100cqw, 150cqh)', height: 'min(100cqh, 66.667cqw)', opacity: loaded ? 1 : 0.25, transition: 'opacity 0.25s ease' }}>
           <SafeImage src={`/static/bodymap/${sex}-${v}-wide.webp`} alt={v} preferWebp={false} onLoaded={() => setLoaded(true)} onFail={() => { setLoaded(false); setWide(false); }}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', display: 'block' }}/>
-          {spots.map(([x, y], i) => <MuscleGlow key={i} x={25 + x * 0.5} y={y}/>)}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}/>
+          {spots.map(([x, y], i) => <MuscleGlow key={i} x={50 + (x - 50) * 0.524} y={12.3 + (y - 10.5) * 1.048}/>)}
         </div>
+        <span aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 3, textAlign: 'center', font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: VIOLET_TEXT, pointerEvents: 'none' }}>{v.toUpperCase()}</span>
       </div>
     );
   }
