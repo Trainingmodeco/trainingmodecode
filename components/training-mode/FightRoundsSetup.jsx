@@ -1,0 +1,386 @@
+import { useEffect, useState } from 'react';
+import PhoneFrame from './PhoneFrame';
+import VoiceStateChip from './shared/VoiceStateChip';
+import ScreenGuide from './shared/ScreenGuide';
+import CodeEntryModal from './shared/CodeEntryModal';
+import { SCREEN_GUIDES } from './shared/screenGuides';
+import { canRunRounds, GATES } from './data/entitlements';
+import ProGateOverlay from './shared/ProGateOverlay';
+import { primeSpeech, setVoiceGender, warmCoachLines } from './voiceCoach';
+import TrainingCTA from './shared/TrainingCTA';
+import { StepperRow, TotalRow } from './shared/Stepper';
+import RushModeRow from './shared/RushMode';
+import WarmupRow, { loadWarmup, saveWarmup } from './shared/WarmupRow';
+import { GhostBattleRow, GhostChallengeRow } from './shared/GhostBattleRow';
+import { getMyBestGhost, importGhostCode } from './data/ghostBattles';
+import { getEffectiveArsenal } from './data/arsenal';
+import { isBeginnerLearner, saveProfile, loadProfile } from './data/userProfile';
+import { CALL_STYLES, callStyleOf } from './data/strikeNumbering';
+import { loadStats } from './data/userStats';
+import { athleteStart } from './data/athleteLevel';
+import { COMBO_MIX } from './data/comboMix';
+import { FightBackdrop, FightHeader, FightLabel, FightDifficulty, FightToggle, fightTimerCSS } from './shared/FightTimerKit';
+import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MODES, FIGHT_DIFFICULTIES } from './data/fightPresets';
+
+// FIGHT ROUNDS (switch simplify.fightRounds, owner only while it is built):
+// Just Train, Fight Focus and Combo Coach as one setup. Nothing new runs or is
+// said: each start builds the exact config its old screen built and hands it to
+// the same runner.
+//   COACH OFF                       → Just Train (FightFocusTimer, free-flow rounds)
+//   COACH ON, ROUND FOCUS NONE      → Combo Coach (ComboCoachActive)
+//   COACH ON, ROUND FOCUS ON, or a ghost battle / ghost challenge
+//                                   → Fight Focus (FightFocusTimer, generated focuses)
+// The old screen names open it (ScreenRouter): just_train on the coach state
+// last started, setup on a round focus (and a ghost challenge), combo_setup on
+// the coach with no focus. Rush Mode's row is held back (RUSH_ROW); a ghost
+// challenge still locks surprise rushes on.
+
+const RUSH_ROW = false;
+const BUILT_IN = JUST_TRAIN_PRESETS;
+const SAVED_KEY = 'tm_just_train_presets';
+const MAX_SAVED = 3;
+const JT_LAST_KEY = 'tm_just_train_last';
+const LAST_KEY = 'tm_fight_rounds_v1';
+
+const readJSON = (k, d) => { try { const v = JSON.parse(localStorage.getItem(k) || 'null'); return v ?? d; } catch { return d; } };
+const loadSaved = () => { const v = readJSON(SAVED_KEY, []); return Array.isArray(v) ? v.slice(0, MAX_SAVED) : []; };
+const okShape = (v) => v && v.rounds > 0 && v.lenSec > 0 && v.restSec >= 0;
+
+const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
+const sameShape = (a, b) => a.rounds === b.rounds && a.lenSec === b.lenSec && a.restSec === b.restSec;
+const toInt = (s) => parseInt(s, 10);
+
+// The stepper ranges: Just Train's with the coach off, Fight Focus and Combo
+// Coach's (the same two) with it on, so a coached round is never set to a
+// length the coach screens never offered.
+const RANGE = {
+  off: { rMax: 20, lMin: 10, lMax: 600, lStep: 30, sMax: 300, sStep: 15 },
+  on: { rMax: 12, lMin: 30, lMax: 480, lStep: 30, sMax: 120, sStep: 5 },
+};
+const fitRange = (v, coach) => {
+  if (!coach) return v;
+  const r = RANGE.on;
+  return {
+    rounds: Math.min(r.rMax, v.rounds),
+    lenSec: Math.min(r.lMax, Math.max(r.lMin, Math.round(v.lenSec / 30) * 30)),
+    restSec: Math.min(r.sMax, Math.round(v.restSec / 5) * 5),
+  };
+};
+
+// Fight Focus's level words and Combo Coach's, as their screens had them.
+const FF_DESC = {
+  Easy: 'Fundamental focuses — clean technique, one cue at a time.',
+  Normal: 'Balanced focuses & combinations across your discipline.',
+  Hard: 'Tougher focuses, faster combinations — sharper pace.',
+};
+const hardKicks = (n) => `${n} hard-kick combo${n === 1 ? '' : 's'}`;
+const ccDesc = (discipline, level) => {
+  const boxing = /^boxing$/i.test(String(discipline || '').trim());
+  switch (level) {
+    case 'Easy': return 'Single strikes and short combos. Relaxed pace.';
+    case 'Normal': return boxing ? 'Longer combos. Steady pace.' : `Longer combos, at most ${hardKicks(COMBO_MIX.NORMAL.maxHardKicks)} a round. Steady pace.`;
+    case 'Hard': return boxing ? 'Mostly hard combos. Semi fight pace.' : 'Mostly hard combos, hard kicks included. Semi fight pace.';
+    default: return 'Singles to the hardest combos. Fight pace.';
+  }
+};
+const speedFor = (sec) => (sec >= 5.5 ? 'slow' : sec <= 3.5 ? 'turbo' : 'medium');
+const levelOf = (d) => {
+  const v = String(d || '').charAt(0).toUpperCase() + String(d || '').slice(1).toLowerCase();
+  return FIGHT_DIFFICULTIES.includes(v) ? v : 'Normal';
+};
+const SURPRISE_RUSH = { on: true, pattern: 'random', mix: 'explosive' };
+const FEATURE = { jt: 'justTrain', ff: 'fightFocus', cc: 'comboCoach' };
+
+// The opening state. `entry` is the old screen name it was opened by.
+const initialState = (entry, challenge, saved) => {
+  const last = readJSON(LAST_KEY, null);
+  const jtLast = readJSON(JT_LAST_KEY, null);
+  const coach = entry === 'just_train' ? !!last?.coach : true;
+  const focus = entry === 'setup' ? true : entry === 'combo_setup' ? false : !!last?.focus;
+  const rc = challenge?.ghost?.source?.roundsConfig;
+  let shape = okShape(last) ? last : okShape(jtLast) ? jtLast : BUILT_IN[0];
+  if (rc) shape = { rounds: rc.rounds || 3, lenSec: rc.roundSec || 180, restSec: rc.restSec ?? 60 };
+  shape = fitRange({ rounds: shape.rounds, lenSec: shape.lenSec, restSec: shape.restSec }, coach || !!challenge);
+  const preset = BUILT_IN.concat(saved).find(p => sameShape(p, shape));
+  return { coach: coach || !!challenge, focus: focus || !!challenge, ...shape, preset: preset ? preset.label : null };
+};
+
+// CADENCE beside MODE: the stepper's − value + in half a row.
+function CadenceCell({ value, onChange }) {
+  const set = (v) => onChange(Math.min(8, Math.max(2, Math.round(v * 2) / 2)));
+  const btn = { width: 34, height: 34, borderRadius: 8, border: '1px solid rgba(61,123,255,0.6)', background: 'rgba(61,123,255,0.1)', color: '#8FB4FF', font: "700 18px 'Chakra Petch',sans-serif", lineHeight: 1, cursor: 'pointer', flexShrink: 0, padding: 0 };
+  return (
+    <div style={{ display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0 }}>
+      <FightLabel>CADENCE</FightLabel>
+      <div className="ftk-togbtn" style={{ height: 42, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4, padding: '0 3px', borderRadius: 10, background: '#0B0F22', border: '1px solid rgba(143,180,255,0.18)' }}>
+        <button type="button" className="st-btn fight" aria-label="Decrease cadence" onClick={() => set(value - 0.5)} style={btn}>−</button>
+        <span style={{ font: "700 17px 'Chakra Petch',sans-serif", color: '#fff', whiteSpace: 'nowrap' }}>{value.toFixed(1)}<span style={{ fontSize: 10, color: '#8FB4FF', marginLeft: 2 }}>S</span></span>
+        <button type="button" className="st-btn fight" aria-label="Increase cadence" onClick={() => set(value + 0.5)} style={btn}>+</button>
+      </div>
+    </div>
+  );
+}
+
+export default function FightRoundsSetup({ entry = 'just_train', discipline, challenge = null, onBack, onStartTimer, onStartCombo, onPaywall, profile }) {
+  const [helpOpen, setHelpOpen] = useState(false);
+  const [proGateOpen, setProGateOpen] = useState(false);
+  const [saved, setSaved] = useState(loadSaved);
+  const [cfg, setCfg] = useState(() => initialState(entry, challenge, saved));
+  const [rush, setRush] = useState(() => (challenge ? SURPRISE_RUSH : { on: false, pattern: 'endRound' }));
+
+  // Ghost Battles: the chosen opponent (null = plain session). A ghost races on
+  // Fight Focus rounds, so picking one turns the coach and the round focus on.
+  const [ghost, setGhost] = useState(() => challenge?.ghost || null);
+  const [ghostCodeOpen, setGhostCodeOpen] = useState(false);
+  const myBest = getMyBestGhost('fight_focus', discipline);
+  const pickGhost = (g) => {
+    setGhost(g);
+    if (g) setCfg(c => ({ ...c, coach: true, focus: true, ...fitRange(c, true) }));
+  };
+
+  // Combo Coach's own: the level opens on the athlete's (data/athleteLevel), a
+  // beginner drills basics plus Practice strikes, CALL STYLE lives on the profile.
+  const beginner = isBeginnerLearner(profile);
+  const arsenal = getEffectiveArsenal(discipline);
+  const [own] = useState(() => COMBO_DIFFICULTIES[athleteStart(loadStats(), 'fight').index] || 'Normal');
+  const [ccDiff, setCcDiff] = useState(own);
+  const [ffDiff, setFfDiff] = useState(() => (challenge ? levelOf(challenge.ghost.source?.difficulty) : 'Normal'));
+  const [mode, setMode] = useState('Combo');
+  const [cadenceSec, setCadence] = useState(() => COMBO_CADENCE_BY_DIFF[own] ?? 3.5);
+  const [callStyle, setCallStyle] = useState(profile?.callStyle || loadProfile()?.callStyle || 'names');
+  const pickCallStyle = (id) => { setCallStyle(id); saveProfile({ ...loadProfile(), callStyle: id }); };
+  const callStyleId = callStyleOf(callStyle).id;
+
+  const path = ghost || challenge || (cfg.coach && cfg.focus) ? 'ff' : cfg.coach ? 'cc' : 'jt';
+  const feature = FEATURE[path];
+  // One WARM-UP row; it opens on the minutes last set for the path it opened on.
+  const [warmupMin, setWarmup] = useState(() => loadWarmup(feature));
+  const R = cfg.coach ? RANGE.on : RANGE.off;
+
+  // Decode the strike names now so the first call of round 1 does not wait.
+  useEffect(() => { if (cfg.coach) warmCoachLines(arsenal); }, [cfg.coach, discipline]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // Touching a stepper means the values no longer match any preset.
+  const set = (k, v) => setCfg(c => ({ ...c, [k]: v, preset: null }));
+  const pick = (p) => setCfg(c => {
+    const shape = fitRange({ rounds: p.rounds, lenSec: p.lenSec, restSec: p.restSec }, c.coach);
+    return { ...c, ...shape, preset: sameShape(shape, p) ? p.label : null };
+  });
+  const setCoach = (on) => {
+    if (challenge && !on) return;
+    if (!on && ghost) setGhost(null);
+    setCfg(c => ({ ...c, coach: on, ...fitRange(c, on) }));
+  };
+  const setFocus = (on) => {
+    if (challenge && !on) return;
+    if (!on && ghost) setGhost(null);
+    setCfg(c => ({ ...c, focus: on }));
+  };
+  const pickLevel = (v) => {
+    if (path === 'ff') { setFfDiff(v); return; }
+    setCcDiff(v); setCadence(c => COMBO_CADENCE_BY_DIFF[v] ?? c);
+  };
+
+  const saveCurrent = () => {
+    const shape = { rounds: cfg.rounds, lenSec: cfg.lenSec, restSec: cfg.restSec };
+    const label = `${shape.rounds}×${mmss(shape.lenSec)}`;
+    const next = [{ label, ...shape }, ...saved.filter(s => !sameShape(s, shape))].slice(0, MAX_SAVED);
+    setSaved(next);
+    try { localStorage.setItem(SAVED_KEY, JSON.stringify(next)); } catch { /* best-effort */ }
+    setCfg(c => ({ ...c, preset: label }));
+  };
+  const alreadySaved = BUILT_IN.concat(saved).some(p => sameShape(p, cfg));
+  const totalSec = warmupMin * 60 + cfg.rounds * cfg.lenSec + Math.max(0, cfg.rounds - 1) * cfg.restSec;
+
+  const start = async () => {
+    if (!canRunRounds(cfg.rounds)) { setProGateOpen(true); return; }
+    try {
+      if (!challenge) localStorage.setItem(LAST_KEY, JSON.stringify({ coach: cfg.coach, focus: cfg.focus, rounds: cfg.rounds, lenSec: cfg.lenSec, restSec: cfg.restSec }));
+      if (path === 'jt') localStorage.setItem(JT_LAST_KEY, JSON.stringify({ rounds: cfg.rounds, lenSec: cfg.lenSec, restSec: cfg.restSec, rush }));
+    } catch { /* best-effort */ }
+    saveWarmup(feature, warmupMin);
+    setVoiceGender(profile?.voiceCoach || 'FEMALE');
+    await primeSpeech();
+    const rushCfg = { rushMode: rush.on, rushPattern: rush.pattern, rushMix: rush.mix || 'explosive' };
+    if (path === 'jt') {
+      // Just Train: every round the same "Free flow" round, encouragement off.
+      onStartTimer({
+        mode: 'Just Train', difficulty: 'Normal',
+        rounds: cfg.rounds, roundMin: cfg.lenSec / 60, restSec: cfg.restSec,
+        blockRounds: Array.from({ length: cfg.rounds }, () => ({ round_title: 'Free flow', coach_prompt: 'Your round, your pace.', description: '', session_type: 'Just Train' })),
+        voiceOn: true, encouragement: 'off', ...rushCfg, warmupMin,
+      });
+    } else if (path === 'ff') {
+      onStartTimer({
+        difficulty: ffDiff, mode: 'Technical', rounds: cfg.rounds,
+        roundMin: cfg.lenSec / 60, restSec: cfg.restSec, voiceOn: true, ...rushCfg,
+        encouragement: profile?.encouragement || 'normal', warmupMin,
+        ghost, ghostChallengeId: challenge?.id || null,
+      });
+    } else {
+      onStartCombo({
+        discipline, difficulty: ccDiff, mode, ownLevel: own.toUpperCase(),
+        speed: speedFor(cadenceSec), speedLabel: `${cadenceSec.toFixed(1)}s`, ms: Math.round(cadenceSec * 1000),
+        rounds: cfg.rounds, roundMin: cfg.lenSec / 60, restSec: cfg.restSec,
+        voiceOn: true, ...rushCfg, encouragement: profile?.encouragement || 'normal',
+        arsenalOnly: beginner, arsenal, warmupMin,
+      });
+    }
+  };
+
+  const chip = (p) => {
+    const on = cfg.preset === p.label;
+    return (
+      <button key={p.label} type="button" className="ftk-hit" onClick={() => pick(p)} aria-pressed={on} style={{
+        height: 34, padding: '0 11px', borderRadius: 3, cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap',
+        background: on ? 'rgba(61,123,255,0.22)' : '#0F1328',
+        border: `1px solid ${on ? 'rgba(110,155,255,0.7)' : 'transparent'}`,
+        color: on ? '#8FB4FF' : '#E6E2F5', font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em',
+      }}>{p.label.toUpperCase()}</button>
+    );
+  };
+  const segBtn = (on, label, onClick, locked) => (
+    <button type="button" role="radio" aria-checked={on} aria-disabled={locked || undefined} className="ftk-tog ftk-togbtn" onClick={onClick} style={{
+      flex: 1, height: 38, borderRadius: 7, border: 0, cursor: locked ? 'default' : 'pointer', minWidth: 0, opacity: locked ? 0.45 : 1,
+      background: on ? 'linear-gradient(180deg,#4F8BFF,#2458E0)' : 'transparent', color: on ? '#FFFFFF' : '#8E98BC',
+      boxShadow: on ? '0 0 14px rgba(61,123,255,0.5)' : 'none',
+      font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.12em',
+    }}>{label}</button>
+  );
+
+  const levels = path === 'ff' ? FIGHT_DIFFICULTIES : COMBO_DIFFICULTIES;
+  const level = path === 'ff' ? ffDiff : ccDiff;
+  const sub = `${discipline} · ${path === 'jt' ? 'round timer' : path === 'ff' ? 'focus calls' : 'combo calls'}`;
+  const coachLine = !cfg.coach
+    ? 'Bell, clock and rest. The coach only calls the rounds.'
+    : path === 'ff' ? 'The coach calls a focus for every round.' : 'The coach calls combos at your cadence.';
+  const numbersNote = String(discipline).toLowerCase() === 'boxing'
+    ? 'Punch combos are called 1-2-3; ones with slips or rolls by name.'
+    : 'Punch-only combos are called 1-2-3; kicks, knees and elbows by name.';
+  const startLabel = path === 'jt' ? 'START TIMER' : path === 'ff' ? 'START SESSION' : 'START COMBOS';
+  const startIcon = path === 'jt' ? '⏱' : path === 'ff' ? '🎯' : '⚡';
+  const gateBody = path === 'jt'
+    ? `Free members run up to ${GATES.freeRoundsPerSession} rounds. Pro takes the cap off, so a full card just starts.`
+    : path === 'ff'
+      ? `Free members train up to ${GATES.freeRoundsPerSession} rounds of Fight Focus. Pro removes the cap so a full 12-round card runs end to end.`
+      : `Free members run up to ${GATES.freeRoundsPerSession} rounds of the coach. Pro takes the cap off, so a five-round Muay Thai session or a full boxing card just starts.`;
+
+  return (
+    <PhoneFrame useBrandBg>
+      <FightBackdrop/>
+      <style dangerouslySetInnerHTML={{ __html: fightTimerCSS + '.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{display:none}' }}/>
+
+      <div className="ftk-col" style={{
+        position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: 8,
+        padding: '6px 16px 0', '--ftk-gap-short': '6px',
+        paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))',
+      }}>
+        <FightHeader title="FIGHT ROUNDS" sub={sub} onBack={onBack} onHelp={() => setHelpOpen(true)}/>
+
+        {/* Presets: one line that scrolls sideways inside itself (the page never
+            does). + SAVE sits at its end when the numbers are not a preset yet. */}
+        <div data-guide="jt-presets" className="fr-chips" style={{ display: 'flex', gap: 6, overflowX: 'auto', flexShrink: 0, margin: '0 -16px', padding: '0 16px' }}>
+          {BUILT_IN.map(chip)}
+          {saved.map(chip)}
+          {!alreadySaved && (
+            <button type="button" className="ftk-tog" onClick={saveCurrent} style={{
+              height: 34, padding: '0 8px', background: 'transparent', border: '1px dashed rgba(143,180,255,0.4)', borderRadius: 3, cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap',
+              color: '#8FB4FF', font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em',
+            }}>+ SAVE</button>
+          )}
+        </div>
+
+        <div data-guide="fr-coach" style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
+          <div role="radiogroup" aria-label="Coach" style={{ display: 'flex', padding: 3, gap: 3, borderRadius: 10, background: '#0B0F22', border: '1px solid rgba(143,180,255,0.18)' }}>
+            {segBtn(!cfg.coach, 'COACH OFF', () => setCoach(false), !!challenge)}
+            {segBtn(cfg.coach, 'COACH ON', () => setCoach(true))}
+          </div>
+          <div style={{ fontSize: 13, color: '#A9B4D6', lineHeight: 1.3 }}>{coachLine}</div>
+        </div>
+
+        {/* One stack for all three: every old anchor stays on it so their page
+            tours still land. */}
+        <div data-guide="jt-steppers"><div data-guide="ff-steppers"><div data-guide="cc-steppers" className="ftk-stack" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+          <WarmupRow feature={feature} value={warmupMin} onChange={setWarmup}/>
+          <StepperRow label="ROUNDS" height={38} value={cfg.rounds} min={1} max={R.rMax} step={1} parse={toInt} onChange={v => set('rounds', v)}/>
+          <StepperRow
+            label="ROUND LENGTH" height={38} value={cfg.lenSec} min={R.lMin} max={R.lMax} step={R.lStep} display={mmss}
+            editDisplay={v => String(+(v / 60).toFixed(2))} parse={s => Math.round(parseFloat(s) * 60)}
+            onChange={v => set('lenSec', v)}
+          />
+          <StepperRow label="ROUND REST" height={38} value={cfg.restSec} unit="S" min={0} max={R.sMax} step={R.sStep} parse={toInt} onChange={v => set('restSec', v)}/>
+          <TotalRow label="TOTAL" value={`${Math.round(totalSec / 60)} MIN`}/>
+        </div></div></div>
+
+        {cfg.coach && (
+          <>
+            {path === 'ff' ? (
+              <FightDifficulty levels={levels} value={level} onChange={pickLevel} desc={FF_DESC[level]} guide="ff-difficulty"/>
+            ) : (
+              <FightDifficulty
+                levels={levels} value={level} desc={ccDesc(discipline, level)} guide="cc-difficulty"
+                mark={own} markLabel="YOUR LEVEL" hint={level === own ? 'STARTS AT YOUR LEVEL' : 'FOR TODAY ONLY'}
+                onChange={pickLevel}
+              />
+            )}
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 10, flexShrink: 0 }}>
+              <FightToggle
+                label="ROUND FOCUS" guide="fr-focus" options={['none', 'on']} value={path === 'ff' ? 'on' : 'none'}
+                onChange={v => setFocus(v === 'on')} format={v => (v === 'on' ? 'On' : 'None')}
+              />
+              <FightToggle
+                label="CALL STYLE" guide="cc-callstyle"
+                options={CALL_STYLES.map(cs => cs.id)} value={callStyleId} onChange={pickCallStyle}
+                format={id => CALL_STYLES.find(cs => cs.id === id)?.label || id}
+              />
+              {path === 'cc' && <FightToggle label="MODE" guide="cc-mode" options={COMBO_MODES} value={mode} onChange={setMode}/>}
+              {path === 'cc' && <CadenceCell value={cadenceSec} onChange={setCadence}/>}
+            </div>
+            {callStyleId === 'numbers' && <div style={{ fontSize: 12, color: '#A9B4D6', lineHeight: 1.3 }}>{numbersNote}</div>}
+            {path === 'cc' && beginner && (
+              <div style={{ fontSize: 12, color: '#A9B4D6', lineHeight: 1.3 }}>
+                <span style={{ font: "700 11px 'Chakra Petch',sans-serif", color: '#8FB4FF', letterSpacing: '0.08em' }}>🔒 BASIC MODE</span>{' '}
+                Basic strikes plus what you&apos;ve learned in Practice. <span style={{ color: '#F2BE45' }}>More Practice unlocks combos.</span>
+              </div>
+            )}
+          </>
+        )}
+
+        {RUSH_ROW && !challenge && <RushModeRow rush={rush} onChange={setRush} discipline={discipline}/>}
+
+        {challenge
+          ? <GhostChallengeRow challenge={challenge} guide="ff-ghost"/>
+          : <GhostBattleRow ghost={ghost} myBest={myBest} onPick={pickGhost} onCode={() => setGhostCodeOpen(true)}/>}
+
+        <VoiceStateChip/>
+        <div data-guide="jt-start"><div data-guide="ff-start"><div data-guide="cc-start">
+          <TrainingCTA
+            variant="gold" label={startLabel} icon={startIcon} height={48}
+            style={{ width: '100%', fontSize: 13, letterSpacing: '0.1em' }}
+            onClick={start}
+          />
+        </div></div></div>
+      </div>
+
+      {helpOpen && <ScreenGuide steps={SCREEN_GUIDES.fight_rounds_setup} onClose={() => setHelpOpen(false)}/>}
+      {ghostCodeOpen && (
+        <CodeEntryModal
+          title="👻 PASTE A GHOST CODE"
+          label="Paste a friend's ghost challenge code to race their run."
+          submitLabel="LOAD GHOST"
+          onSubmit={(code) => { const g = importGhostCode(code); if (!g) return false; pickGhost(g); return true; }}
+          onClose={() => setGhostCodeOpen(false)}
+        />
+      )}
+      <ProGateOverlay
+        open={proGateOpen}
+        title={`${cfg.rounds}-round session is Pro.`}
+        body={gateBody}
+        freeLine={`Up to ${GATES.freeRoundsPerSession} rounds per session.`}
+        proLine={`Any round count. Any format.`}
+        onGoPro={() => { setProGateOpen(false); onPaywall?.(); }}
+        onClose={() => setProGateOpen(false)}
+      />
+    </PhoneFrame>
+  );
+}

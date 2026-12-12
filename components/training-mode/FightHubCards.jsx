@@ -2,6 +2,7 @@ import { useState } from 'react';
 import SafeImage from './SafeImage';
 import { ChevronRight, Play } from 'lucide-react';
 import { loadLastSession, describeSession } from './data/lastSession';
+import { simplifyOn } from './data/retentionFlags';
 
 // The simplified Fight hub's stack (switch simplify.fightHub; FightModeHub
 // renders it in place of its banners and tiles): a top card that leads with
@@ -48,9 +49,12 @@ export default function FightHubCards({ top, campStage, fx, goMode, primeAtTap, 
   });
   const lastLine = (d, fallback) => (d ? [d.sub, d.time].filter(Boolean).join(' · ') || fallback : fallback);
   const camp = `Stage ${campStage} / 12 · Title path`;
+  // FIGHT ROUNDS (simplify.fightRounds) holds the coached timers, so their two buttons go.
+  const [merged] = useState(() => simplifyOn('fightRounds'));
+  const roundsSub = merged ? 'Timer · coach on or off · ghost' : 'Round timer · Saved presets';
 
   const CARDS = {
-    rounds: { key: 'just_train', guide: 'fh-just-train', title: 'FIGHT ROUNDS', label: last.rounds ? 'Last used' : 'Your top card', line: lastLine(last.rounds, 'Round timer · Saved presets'), sub: 'Round timer · Saved presets', go: 'START', art: '/static/revamp/just-train-banner.png', pos: '80% 50%' },
+    rounds: { key: 'just_train', guide: 'fh-just-train', title: 'FIGHT ROUNDS', label: last.rounds ? 'Last used' : 'Your top card', line: lastLine(last.rounds, roundsSub), sub: roundsSub, go: 'START', art: '/static/revamp/just-train-banner.png', pos: '80% 50%' },
     camp: { key: 'training_camp', guide: 'fh-camp', tour: 'mode-camp', title: 'TRAINING CAMP', label: 'Next up', line: camp, sub: camp, go: 'CONTINUE', art: '/static/fight-hub/training-camp.webp', pos: '60% 50%', ready: loadCampMap },
     cond: { key: 'conditioning', guide: 'fh-conditioning', title: 'FIGHT CONDITIONING', label: last.cond ? 'Last used' : 'Your top card', line: lastLine(last.cond, 'Fit × fight circuits'), sub: 'Fit × fight circuits', go: 'START', art: '/static/revamp/combat-hero.webp', pos: '100% 35%', noShift: true },
     prac: { key: 'practice', guide: 'fh-practice', title: 'PRACTICE', label: 'Learn the moves', line: 'Learn & drill techniques', sub: 'Learn & drill techniques', go: 'OPEN', art: '/static/fight-hub/practice.webp', pos: '82% 50%', noShift: true },
@@ -60,7 +64,7 @@ export default function FightHubCards({ top, campStage, fx, goMode, primeAtTap, 
   const go = (c) => fx.wrap('fight', () => goMode(c.key), { onTap: () => primeAtTap(c.key), ready: c.ready });
 
   // Fight Focus and Combo Coach: the coached timers, until 2b folds them into Rounds.
-  const coached = (
+  const coached = merged ? null : (
     <div style={{ display: 'flex', gap: 8, position: 'relative' }}>
       <button type="button" className="fhc-pill" data-guide="fh-fight-focus" onClick={go({ key: 'fight_focus' })} style={pill}>FIGHT FOCUS<ChevronRight size={13}/></button>
       <button type="button" className="fhc-pill" data-guide="fh-combo" onClick={go({ key: 'combo_coach' })} style={pill}>COMBO COACH<ChevronRight size={13}/></button>
@@ -92,7 +96,7 @@ export default function FightHubCards({ top, campStage, fx, goMode, primeAtTap, 
             <Play size={14} fill="currentColor" strokeWidth={0}/>{t.go}
           </button>
         </div>
-        {head === 'rounds' && <div style={{ marginTop: 6 }}>{coached}</div>}
+        {head === 'rounds' && coached && <div style={{ marginTop: 6 }}>{coached}</div>}
       </div>
     </section>
   );
@@ -125,7 +129,7 @@ export default function FightHubCards({ top, campStage, fx, goMode, primeAtTap, 
         <div key={k} style={{ display: 'contents' }}>
           {i > 0 && gap('7px')}
           {row(k)}
-          {k === 'rounds' && <div style={{ flexShrink: 0, marginTop: 6 }}>{coached}</div>}
+          {k === 'rounds' && coached && <div style={{ flexShrink: 0, marginTop: 6 }}>{coached}</div>}
         </div>
       ))}
     </>
