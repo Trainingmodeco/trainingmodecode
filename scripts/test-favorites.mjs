@@ -195,6 +195,16 @@ console.log('switch, sync, guides, Home');
   check('held off inside the preview', R.retentionOn('favorites') === false);
   store.clear();
 }
+{
+  store.clear();
+  check('simplify: off for everyone', R.simplifyOn() === false && R.simplifyOn('home') === false);
+  C.setOwnerPreview(true);
+  check('simplify: on in the owner preview', R.simplifyOn() === true && ['onboarding', 'home', 'fightRounds', 'fitHub', 'qm', 'builder', 'cardio', 'arcade'].every((k) => R.simplifyOn(k)));
+  ls.setItem('tm_preview_off', 'simplify.home');
+  check('simplify: one sub-key held off', R.simplifyOn('home') === false && R.simplifyOn('arcade') === true && R.simplifyOn() === true);
+  store.clear();
+  check('simplify: off again outside the preview', R.simplifyOn('arcade') === false);
+}
 check('the stored pick is synced with the account', SYNC_KEYS.includes(F.FAVORITES_KEY));
 {
   const off = G.homeGuide({});

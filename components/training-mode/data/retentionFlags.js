@@ -27,9 +27,14 @@
 //              EVERYONE since 2026-12-08 (the owner's go). Reduced motion
 //              opens at about 150 ms. `tm_tapfx_off` = '1' (the test scripts)
 //              makes every one of those taps open at once, no DOM, no timers
+//   simplify — the simplified Training Mode (owner only while it is built).
+//              Read through simplifyOn(sub); each part can be held off on its
+//              own with `tm_preview_off=simplify.<sub>`. Sub-keys: onboarding,
+//              home, fightRounds, fitHub, qm, builder, cardio, arcade. Off:
+//              every screen exactly as before
 import { isOwnerPreview } from './concepts';
 
-const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: true, favorites: false, ghostStakes: false, ghostSounds: false, tapFx: true };
+const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: true, favorites: false, ghostStakes: false, ghostSounds: false, tapFx: true, simplify: false };
 
 // `tm_preview_off` (a comma list of keys) holds one switch off inside the
 // owner preview: the smoke test keeps the old Quick Mission page under the
@@ -40,3 +45,7 @@ function heldOff(key) {
 }
 
 export const retentionOn = (key) => !!FOR_EVERYONE[key] || (isOwnerPreview() && !heldOff(key));
+
+// One part of the simplified app: the `simplify` switch, unless that part is
+// held off (`tm_preview_off=simplify.home`). No sub-key: the switch alone.
+export const simplifyOn = (sub) => retentionOn('simplify') && (!sub || !heldOff('simplify.' + sub));
