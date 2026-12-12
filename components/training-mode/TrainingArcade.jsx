@@ -8,6 +8,7 @@ import { C } from './Styles';
 import { VISIBLE_ARCADE_SERIES, isSeriesPlayable } from './data/trainingArcadeData';
 import { conceptSagasForCarousel, conceptSagaProgress, retiredSagaIds, replacedSagaId } from './data/concepts/saga';
 import { simplifyOn } from './data/retentionFlags';
+import { useCapsuleSource } from './shared/OpenCapsule';
 import { getSeriesProgress } from './data/arcadeProgress';
 import { loadStats, getLevel } from './data/userStats';
 import { decodeChallenge, resolveChallenge } from './data/challengeCodes';
@@ -66,6 +67,7 @@ function StarRow({ count = 0, size = 11 }) {
 }
 
 export default function TrainingArcade({ onBack, onSelectSeries, onChallengeCode, onStartGuide, onOpenConcept }) {
+  useCapsuleSource('arcade'); // opened as a capsule from Home: closes back into it (shared/OpenCapsule)
   // Paste a friend's challenge code to jump into the exact stage they set.
   // (window.prompt is unsupported on RN Web — use an in-app modal.)
   const [codeOpen, setCodeOpen] = useState(false);

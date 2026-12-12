@@ -1,6 +1,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import SafeImage from '../SafeImage';
 import { modeTabsCSS } from './ModeTabs';
+import { openScreen } from './OpenCapsule';
 
 // Home's mode picker, "Joined Tabs" (owner, 2026-11-30, layout B3): the FIT
 // MODE | FIGHT MODE tabs of the Fit and Fight pages (shared/ModeTabs, its own
@@ -26,6 +27,19 @@ const MODES = {
 };
 const GAP = 16;
 const FLASH_MS = 500;
+// The FIGHT MODE card as a capsule's origin (switch simplify.capsule): its box
+// on the stage (the card's own box is the whole stage, cut by a clip-path), its
+// copy riding on the halves inside an .hmp (its CSS needs one).
+export function fightCardOrigin() {
+  const stage = typeof document !== 'undefined' && document.querySelector('[data-guide="home-modes"] .hmp-stage');
+  const btn = stage?.querySelector('.mc.fight');
+  if (!btn) return null;
+  const sr = stage.getBoundingClientRect();
+  const w = sr.width;
+  const x = w * (btn.classList.contains('cur') ? 0.4 : 0.6);
+  const left = sr.left + x - Math.min(34, w * 0.09) + GAP / 2;
+  return { rect: { left, top: sr.top, width: sr.right - left, height: sr.height }, face: stage, faceWrap: 'hmp', hide: btn, bg: '#07060c' };
+}
 const reducedMotion = () => { try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
 const CSS = `
@@ -75,7 +89,7 @@ const CSS = `
 @media (prefers-reduced-motion: reduce) { .hmp .mc .clip, .hmp .mc img { transition: none; } .hmp .mc.go .clip { animation: none; } }
 `;
 
-export default function HomeModePicker({ onGo }) {
+export default function HomeModePicker({ onGo, capsule }) {
   const [cur, setCur] = useState(loadPick);
   const [going, setGoing] = useState(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
@@ -96,6 +110,8 @@ export default function HomeModePicker({ onGo }) {
   const pickTab = (k) => { if (going) return; setCur(k); savePick(k); };
   const open = (k) => {
     if (going) return;
+    // FIGHT MODE opens as a quiet capsule (0.5 s, no flash) and the Fight hub closes back into it.
+    if (capsule && k === 'fight') { savePick(k); openScreen({ key: 'fight', origin: fightCardOrigin(), go: () => onGo?.(k), quiet: true, back: fightCardOrigin }); return; }
     setCur(k); savePick(k); setGoing(k);
     timer.current = setTimeout(() => { setGoing(null); onGo?.(k); }, reducedMotion() ? 150 : FLASH_MS);
   };

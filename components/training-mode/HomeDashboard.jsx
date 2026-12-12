@@ -40,6 +40,8 @@ import PowerLine from './retention/ui/PowerLine';
 import RustyPopup from './retention/ui/RustyPopup';
 import GuideDemo from './shared/GuideDemo';
 import { useTapFx } from './shared/TapFx';
+import { capsuleOn, openScreen, useCapsuleReturn } from './shared/OpenCapsule';
+import { TAP_FX } from './data/tapFx';
 
 // Home — the Simplify revamp hub.
 //
@@ -265,6 +267,22 @@ export default function HomeDashboard({
   // tapFx, shared/TapFx): off, fx.wrap hands each handler back as it is. It
   // only delays the call: arming, the routes, REVIVE and the folds are the card's own.
   const fx = useTapFx();
+  // OPEN CAPSULE (switch simplify.capsule, shared/OpenCapsule): the TRAINING
+  // ARCADE banner splits open into the Arcade, and the Arcade closes back into
+  // it. tm_capsule_arcade = 'pixel-capsule' plays the pixel transition (TapFx
+  // 'arcade') first; anything else, the capsule alone. The 1UP / POWER notices
+  // open quietly from a small pill. Off: as before.
+  const [capsule] = useState(capsuleOn);
+  const [arcadeFx] = useState(() => { try { return localStorage.getItem('tm_capsule_arcade') === 'pixel-capsule' ? 'pixel-capsule' : 'capsule'; } catch { return 'capsule'; } });
+  useCapsuleReturn();
+  const openArcade = (delay) => openScreen({
+    key: 'arcade', origin: document.querySelector('[data-guide="home-arcade"][data-arcade="arcade"]'), go: () => onTrainingArcade?.(),
+    ready: () => import('./TrainingArcade'), delay,
+    back: () => document.querySelector('[data-guide="home-arcade"][data-arcade="arcade"]'),
+  });
+  const arcadeTap = !capsule ? fx.wrap('arcade', () => onTrainingArcade?.(), { ready: () => import('./TrainingArcade') })
+    : arcadeFx === 'pixel-capsule' ? fx.wrap('arcade', () => openArcade(fx.on ? TAP_FX.arcade.flash : 0), { ready: () => import('./TrainingArcade') })
+      : () => openArcade(0);
   const TOP_CARD = '[data-guide="home-continue"]';
 
   useEffect(() => {
@@ -750,7 +768,7 @@ export default function HomeDashboard({
         </div>
 
         {/* The two modes: FIT MODE | FIGHT MODE tabs joined to their art. */}
-        <HomeModePicker onGo={(m) => (m === 'fight' ? onFightMode?.() : (onFitMode || onTrain)?.())}/>
+        <HomeModePicker capsule={capsule} onGo={(m) => (m === 'fight' ? onFightMode?.() : (onFitMode || onTrain)?.())}/>
 
         {/* One Arcade banner: NEW CAMPAIGN, COMING SOON, or TRAINING ARCADE (with NEXT UP). */}
         {banner.kind === 'new' ? (
@@ -786,7 +804,7 @@ export default function HomeDashboard({
           </button>
         ) : (
           <button type="button" className={`hm-arcade${arcNext ? ' hm-arc-next' : ''}`} data-guide="home-arcade" data-arcade={arcNext ? 'next' : 'arcade'}
-            onClick={arcNext ? () => onNextUp?.(nextUp) : fx.wrap('arcade', () => onTrainingArcade?.(), { ready: () => import('./TrainingArcade') })}
+            onClick={arcNext ? () => onNextUp?.(nextUp) : arcadeTap}
             title="Training Arcade" aria-label={arcNext ? `Training Arcade. ${arcNext.label}` : 'Training Arcade'} style={{
             position: 'relative', borderRadius: 14, overflow: 'hidden', padding: '0 14px', cursor: 'pointer', textAlign: 'left',
             border: '1px solid rgba(242,190,69,0.35)', background: '#0B0718', display: 'flex', alignItems: 'center', gap: 12, width: '100%',
@@ -873,12 +891,12 @@ export default function HomeDashboard({
       {/* The 1UP / POWER notice: a pop-up over the hub, once a visit. It waits
           while the guide, the RUSTY pop-up or an App pop-up is up. */}
       {homeNotice && !soonPoster && !helpOpen && !rustyPop && !appPopupOpen && (weekNotice ? (
-        <HomeNoticeModal
+        <HomeNoticeModal capsule={capsule}
           key={weekNotice.id} kind={weekNotice.kind} text={noticeCopy(weekNotice)} onClose={() => setWeekNotice(null)}
           slots={{ filled: weekNotice.freezes ?? 1, total: MAX_FREEZES }}
         />
       ) : (
-        <HomeNoticeModal
+        <HomeNoticeModal capsule={capsule}
           key={powerNotice.id} kind={powerNotice.kind} text={powerNoticeCopy(powerNotice)} onClose={() => setPowerNotice(null)}
           bar={powerNotice.kind === 'low' && Number.isFinite(powerNotice.pct) ? { from: Math.max(70, powerNotice.pct), to: powerNotice.pct } : undefined}
         />
