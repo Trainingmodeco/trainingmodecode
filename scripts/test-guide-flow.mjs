@@ -42,6 +42,8 @@ const simple = {
   workout_builder_quick: G.withBuilder(G.SCREEN_GUIDES.workout_builder, { tab: 'quick' }),
   workout_builder_custom: G.withBuilder(G.SCREEN_GUIDES.workout_builder, { tab: 'custom' }),
   workout_builder_built: G.withBuilder(G.SCREEN_GUIDES.workout_builder, { built: true }),
+  // The simplified first run (simplify.onboarding): Profile's "?".
+  profile_onboarding: G.withOnboarding(G.SCREEN_GUIDES.profile),
 };
 const all = { ...G.SCREEN_GUIDES, ...tours, ...hubs, ...simple };
 

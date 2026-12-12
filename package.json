@@ -39,6 +39,7 @@
     "test:sync": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-sync-accounts.mjs",
     "test:favorites": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-favorites.mjs",
     "test:lastkind": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-lastkind.mjs",
+    "test:firstrun": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-firstrun.mjs",
     "test:guide-flow": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-guide-flow.mjs",
     "test:guide-demos": "node --no-warnings --import ./scripts/extensionless-loader-register.mjs scripts/test-guide-demos.mjs",
     "test:guide-copy": "node --no-warnings scripts/test-guide-copy.mjs",
