@@ -16,6 +16,8 @@ import { retentionOn, simplifyOn } from './data/retentionFlags';
 import FolderTabs from './shared/FolderTabs';
 import ProgramDayCard from './fit-challenge/ProgramDayCard';
 import ScrollCue from './shared/ScrollCue';
+import GrowModal from './shared/GrowModal';
+import { capsuleOn } from './shared/OpenCapsule';
 
 // Programs — promoted from a sheet inside the Workout Builder to its own Fit
 // Mode destination (row 03 on the hub).
@@ -77,9 +79,24 @@ const css = `
 }
 `;
 
+// MORE PROGRAMS: the floating sheet, or (switch simplify.capsule) a quiet
+// OPEN CAPSULE out of the MORE PROGRAMS button (0.5 s, no flash; closes in 0.3 s).
+function MoreShell({ capsule, origin, onClose, children }) {
+  if (capsule && origin) {
+    return (
+      <GrowModal variant="split" quiet title="MORE PROGRAMS" origin={origin} guide="pg-more-modal" onClose={onClose}>
+        <div style={{ padding: '0 16px' }}>{children}</div>
+      </GrowModal>
+    );
+  }
+  return <BottomSheet variant="float" title="MORE PROGRAMS" accent="#9D6CFF" onClose={onClose} maxHeight="76dvh">{children}</BottomSheet>;
+}
+
 export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, onStartMission, onPaywall }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [capsule] = useState(capsuleOn);
+  const moreRef = useRef(null);
   const [moreCat, setMoreCat] = useState('fit');
   // The simplified app (switch simplify.fitHub): the sheet gets a search box,
   // FIT | FIGHT binder tabs and level chips. Off: as before.
@@ -232,7 +249,7 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
             </div>
             {/* The owner's own plans — they don't fit the split-builder mould
                 above (fixed exercises, fight days), so they open in a list. */}
-            <button type="button" className="pg-more" data-guide="pg-more" onClick={() => setMoreOpen(true)} style={{
+            <button ref={moreRef} type="button" className="pg-more" data-guide="pg-more" onClick={() => setMoreOpen(true)} style={{
               height: 48, borderRadius: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
               background: 'transparent', border: '1px dashed rgba(196,168,255,0.5)', color: VIOLET,
               font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
@@ -244,7 +261,7 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
       </div>
 
       {moreOpen && (
-        <BottomSheet variant="float" title="MORE PROGRAMS" accent="#9D6CFF" onClose={() => setMoreOpen(false)} maxHeight="76dvh">
+        <MoreShell capsule={capsule} origin={moreRef.current} onClose={() => setMoreOpen(false)}>
           {simple ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
               <input
@@ -315,7 +332,7 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
               );
             })}
           </div>
-        </BottomSheet>
+        </MoreShell>
       )}
       {helpOpen && <ScreenGuide steps={SCREEN_GUIDES.programs} onClose={() => setHelpOpen(false)}/>}
     </PhoneFrame>
