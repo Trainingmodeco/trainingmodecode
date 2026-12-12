@@ -39,7 +39,9 @@ import { simplifyOn } from '../data/retentionFlags';
 export const capsuleOn = () => simplifyOn('capsule');
 export const CAPSULE_MS = { open: 820, quiet: 500, close: 300 };
 const SHUTTER = 'cubic-bezier(.77,0,.18,1)';
-const GOLD = '#F2BE45';
+// The cut (owner, 2026-12-12): a white core, a soft white glow, a thin warm gold fringe outside it.
+const GLOW_WHITE = '0 0 3px 1px #fff, 0 0 9px 2px rgba(255,255,255,0.75)';
+const GLOW_GOLD = `${GLOW_WHITE}, 0 0 14px 4px rgba(242,190,69,0.6)`;
 const DIM = 'rgba(0,0,0,0.55)'; // the page around the capsule while it runs
 const SCREEN_BAR = 28; // a screen's bars: no taller than this (a big card's halves would be)
 export const reducedMotion = () => { try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
@@ -145,7 +147,7 @@ function pieces(layer, s, g, lk, { line, flash }) {
     return { el, face: f };
   };
   const top = half(0), bot = half(1);
-  const ln = line ? div(`top:${g.cy - 1}px;left:${g.r.left + 8}px;width:${Math.max(0, g.r.width - 16)}px;height:2px;background:#FFE9A8;box-shadow:0 0 8px ${GOLD};opacity:0;`) : null;
+  const ln = line ? div(`top:${g.cy - 1}px;left:${g.r.left + 8}px;width:${Math.max(0, g.r.width - 16)}px;height:2px;background:#fff;box-shadow:${GLOW_GOLD};opacity:0;`) : null;
   const fl = flash ? div('inset:0;background:#fff;opacity:0;') : null;
   const dims = [];
   return { top, bot, line: ln, flash: fl, dims, remove: () => [top.el, bot.el, ln, fl, ...dims].forEach((e) => e?.remove()) };
@@ -205,13 +207,40 @@ function play(p, g, lk, mode, { panel, cover, screen }) {
   p.dims.push(dim);
   anims.push(dim.animate(track({ clipPath: hole(g, lb) }, { clipPath: hole(g, lb) }, { clipPath: hole(g, fb) }), opts),
     dim.animate([{ opacity: 0, offset: 0 }, { opacity: 1, offset: o(80) }, { opacity: 1, offset: 1 }], { duration: T, fill: 'both' }));
+  // The cut edges: a white glowing line on the edge of each half that faced
+  // the other, travelling with it. Opening: it shows as the halves break
+  // apart with the gold fringe, the gold fades, the white stays until the run
+  // ends (under the flash's peak). Closing: white while the halves travel
+  // back, gone as they rejoin. Made for this run and removed after it.
+  const edge = (i) => {
+    const e = document.createElement('div');
+    e.setAttribute('aria-hidden', 'true');
+    e.style.cssText = `position:fixed;height:2px;pointer-events:none;background:#fff;box-shadow:${GLOW_WHITE};opacity:0;`;
+    const fringe = document.createElement('div');
+    fringe.style.cssText = `position:absolute;inset:0;box-shadow:0 0 14px 4px rgba(242,190,69,0.6);opacity:0;`;
+    e.append(fringe);
+    const above = p.line || p.flash;
+    if (above) above.parentNode?.insertBefore(e, above); else p.top.el.parentNode?.append(e);
+    p.dims.push(e);
+    const box = (top, s2) => ({ top: px(top - (i ? 0 : 2)), left: s2.left, width: s2.width });
+    const [a, b, z] = i ? [st.bot0, st.botB, st.bot1] : [st.top0, st.topB, st.top1];
+    const at = (s2, h) => box(parseFloat(s2.top) + (i ? 0 : h), s2);
+    anims.push(e.animate(track(at(a, g.top), at(b, g.top), at(z, g.bt)), opts));
+    const hold = p.flash ? o(end + 45) : o(c.line + c.brk + c.travel * 0.85);
+    anims.push(e.animate(rev
+      ? [{ opacity: 1, offset: 0 }, { opacity: 1, offset: o(c.travel) }, { opacity: 0, offset: 1 }]
+      : [{ opacity: 0, offset: 0 }, { opacity: 0, offset: o(c.line) }, { opacity: 1, offset: Math.min(hold, o(c.line + 30)) }, { opacity: 1, offset: hold }, { opacity: 0, offset: p.flash ? o(end + 50) : 1 }, { opacity: 0, offset: 1 }], { duration: T, fill: 'both' }));
+    if (!rev) anims.push(fringe.animate([{ opacity: 0, offset: 0 }, { opacity: 0, offset: o(c.line) }, { opacity: 1, offset: o(c.line + 30) }, { opacity: 1, offset: o(c.line + c.brk) }, { opacity: 0, offset: o(c.line + c.brk + 120) }, { opacity: 0, offset: 1 }], { duration: T, fill: 'both' }));
+    return e;
+  };
+  const edges = [edge(0), edge(1)];
   if (screen && !rev) {
     // The screen has its own header: the bars go under the flash's peak, or fade as they arrive.
     const bars = p.flash ? [{ opacity: 1, offset: 0 }, { opacity: 1, offset: o(end + 45) }, { opacity: 0, offset: o(end + 50) }, { opacity: 0, offset: 1 }]
       : [{ opacity: 1, offset: 0 }, { opacity: 1, offset: o(c.line + c.brk + c.travel * 0.7) }, { opacity: 0, offset: 1 }];
     anims.push(p.top.el.animate(bars, { duration: T, fill: 'both' }), p.bot.el.animate(bars, { duration: T, fill: 'both' }));
   }
-  const off = () => { dim.remove(); const i = p.dims.indexOf(dim); if (i >= 0) p.dims.splice(i, 1); };
+  const off = () => [dim, ...edges].forEach((e) => { e.remove(); const i = p.dims.indexOf(e); if (i >= 0) p.dims.splice(i, 1); });
   return Promise.all(anims.map((a) => a.finished.catch(() => {}))).then(() => { off(); return anims; });
 }
 
