@@ -251,9 +251,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const levels = path === 'ff' ? FIGHT_DIFFICULTIES : COMBO_DIFFICULTIES;
   const level = path === 'ff' ? ffDiff : ccDiff;
   const sub = `${discipline} · ${path === 'jt' ? 'round timer' : path === 'ff' ? 'focus calls' : 'combo calls'}`;
-  const coachLine = !cfg.coach
-    ? 'Bell, clock and rest. The coach only calls the rounds.'
-    : path === 'ff' ? 'The coach calls a focus for every round.' : 'The coach calls combos at your cadence.';
+  const coachLine = 'Bell, clock and rest. The coach only calls the rounds.';
   const numbersNote = String(discipline).toLowerCase() === 'boxing'
     ? 'Punch combos are called 1-2-3; ones with slips or rolls by name.'
     : 'Punch-only combos are called 1-2-3; kicks, knees and elbows by name.';
@@ -295,7 +293,8 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
             {segBtn(!cfg.coach, 'COACH OFF', () => setCoach(false), !!challenge)}
             {segBtn(cfg.coach, 'COACH ON', () => setCoach(true))}
           </div>
-          <div style={{ fontSize: 13, color: '#A9B4D6', lineHeight: 1.3 }}>{coachLine}</div>
+          {/* With the coach on, the DIFFICULTY line below says what it calls. */}
+          {!cfg.coach && <div style={{ fontSize: 13, color: '#A9B4D6', lineHeight: 1.3 }}>{coachLine}</div>}
         </div>
 
         {/* One stack for all three: every old anchor stays on it so their page
