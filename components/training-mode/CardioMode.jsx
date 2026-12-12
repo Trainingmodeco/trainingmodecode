@@ -1001,7 +1001,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   const presetRow = (
     <div data-guide="cm-presets" style={{ flexShrink: 0, display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0, 1fr))', gap: 8 }}>
       {[
-        { id: 'treadmill', title: 'TREADMILL INTERVALS', sub: '20 min · guided', aria: 'Quick start: treadmill intervals, 20 minutes guided', img: '/static/fitmode/cardio-mode-banner.webp', pos: '12% 50%', border: 'rgba(157,108,255,0.45)' },
+        { id: 'treadmill', title: 'TREADMILL INTERVALS', sub: '20 min · guided', aria: 'Quick start: treadmill intervals, 20 minutes guided', img: simple ? '/static/fitmode/cardio-emblem.webp' : '/static/fitmode/cardio-mode-banner.webp', pos: simple ? '50% 50%' : '12% 50%', border: 'rgba(157,108,255,0.45)' },
         { id: 'outdoor', title: 'OUTDOOR RUN', sub: '3 mi · GPS', aria: 'Quick start: 3 mile outdoor run', img: '/static/revamp/cardio-banner.webp', pos: '78% 40%', border: 'rgba(61,123,255,0.5)' },
         { id: 'blast', title: 'CARDIO BLAST', sub: 'Tabata · 5 moves', aria: 'Quick start: cardio blast, Tabata with 5 moves', img: '/static/revamp/cardio-blast.webp', pos: '100% 0%', border: 'rgba(242,190,69,0.55)' },
       ].map(p => (
