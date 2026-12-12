@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 70,
+ "version": 72,
  "clips": {
   "0": {
    "file": "0.4aa4d511.mp3",
@@ -29598,10 +29598,6 @@
    "file": "low_kicks_and_straights_non_stop__s.eabd2bb2.mp3",
    "ms": 3144
   },
-  "hammer fists on the bag, non stop": {
-   "file": "hammer_fists_on_the_bag_non_stop__s.6a49b96d.mp3",
-   "ms": 3144
-  },
   "elbows and knees, both sides": {
    "file": "elbows_and_knees_both_sides__s.2321473e.mp3",
    "ms": 3048
@@ -29629,8 +29625,16 @@
   "jab to the body, jab to the head, non stop": {
    "file": "jab_to_the_body_jab_to_the_head_non_stop__s.77a03291.mp3",
    "ms": 3576
+  },
+  "hammer fists, non stop": {
+   "file": "hammer_fists_non_stop__s.e2fe3bdc.mp3",
+   "ms": 1896
+  },
+  "go, go, go": {
+   "file": "go_go_go__s.052ca25c.mp3",
+   "ms": 1296
   }
  },
- "count": 7367,
+ "count": 7406,
  "builtAt": "2026-12-06T21:20:33.058Z"
 }

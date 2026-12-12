@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 72,
+ "version": 74,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -29709,6 +29709,14 @@
   "jab to the body, jab to the head, non stop": {
    "file": "jab_to_the_body_jab_to_the_head_non_stop__s.d7e5806c.mp3",
    "ms": 3336
+  },
+  "hammer fists, non stop": {
+   "file": "hammer_fists_non_stop__s.31ebbcb4.mp3",
+   "ms": 2208
+  },
+  "go, go, go": {
+   "file": "go_go_go__s.fb69c002.mp3",
+   "ms": 1344
   }
  },
  "count": 7388,
