@@ -103,6 +103,9 @@ export function logRun(result, extra = {}) {
     gps: !!result.gps,
     completed: !!result.completed,
     targetSec: result.targetSec ?? null,
+    // A run that went past its goal (simplify.cardio): the time at the goal,
+    // which the target verdict is about. Absent on every other run.
+    ...(result.goalTimeSeconds > 0 ? { goalSec: Math.round(result.goalTimeSeconds) } : null),
     eliteSec: result.eliteSec ?? null,
     beatTarget: !!result.beatTarget,
     beatElite: !!result.beatElite,
