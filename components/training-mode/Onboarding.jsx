@@ -6,6 +6,7 @@ import { ChevronRight, ChevronLeft, Check } from 'lucide-react';
 import { GOALS, LEVELS, DISCIPLINE_CHOICES } from './data/profileOptions';
 import { firstPick } from './data/recommendations';
 import { loadStats } from './data/userStats';
+import { PATHS, QUESTIONS, questionTitle, firstRunProfile } from './data/firstRun';
 import { fitKitCSS, GOLD, GOLD_FILL, VIOLET, VIOLET_TEXT, MUTED, CARD, HEAD, BODY, chf } from './shared/FitSetupKit';
 
 // The setup questionnaire, in the Revamp's look: Chakra Petch headings over
@@ -80,10 +81,10 @@ function SkipButton({ onClick }) {
 }
 
 // One answer row: label (+ optional line), a check when chosen.
-function Option({ active, onClick, label, desc }) {
+function Option({ active, onClick, label, desc, minHeight }) {
   return (
     <button type="button" role="radio" aria-checked={active ? 'true' : 'false'} className="ob-opt" onClick={onClick} style={{
-      width: '100%', minHeight: desc ? 60 : 52, padding: '10px 14px', borderRadius: 12, boxSizing: 'border-box',
+      width: '100%', minHeight: minHeight || (desc ? 60 : 52), padding: '10px 14px', borderRadius: 12, boxSizing: 'border-box',
       display: 'flex', alignItems: 'center', gap: 12, textAlign: 'left', cursor: 'pointer',
       background: active ? 'rgba(157,108,255,0.2)' : CARD,
       border: `1px solid ${active ? VIOLET : 'rgba(255,255,255,0.09)'}`,
@@ -352,6 +353,66 @@ export default function Onboarding({ onComplete }) {
             </PrimaryButton>
           </div>
         )}
+        </div>
+      </div>
+    </PhoneFrame>
+  );
+}
+
+// The simplified first run (switch simplify.onboarding; data/firstRun): what
+// do you want to do, then two questions that follow the answer. A tap answers
+// and moves on; the third lands on Home. No name, body or health questions
+// here: Profile keeps the first, the health check comes before the first
+// workout (App.jsx), and the screens give one tip each (FIRST_TIPS).
+export function FirstRun({ onComplete }) {
+  const [step, setStep] = useState(0);
+  const [path, setPath] = useState('');
+  const [a2, setA2] = useState('');
+  const q = step > 0 ? QUESTIONS[path][step - 1] : null;
+  const pathLabel = PATHS.find((p) => p.id === path)?.label || '';
+  const choices = step === 0 ? PATHS.map((p) => ({ label: p.label, desc: p.desc, id: p.id })) : q.choices;
+  const picked = step === 0 ? PATHS.find((p) => p.id === path)?.label : step === 1 ? a2 : '';
+  const pick = (c) => {
+    if (step === 0) { if (c.id !== path) setA2(''); setPath(c.id); setStep(1); return; }
+    if (step === 1) { setA2(c.label); setStep(2); return; }
+    const profile = firstRunProfile(path, a2, c.label);
+    if (profile) onComplete({ goal: profile.goal, experience: profile.experience, profile });
+  };
+  // Sizes grow with the phone's height, so each question fills about 85% of it.
+  const optH = 'clamp(60px, 10.6dvh, 104px)';
+  return (
+    <PhoneFrame useBrandBg>
+      <style dangerouslySetInnerHTML={{ __html: fitKitCSS + css }}/>
+      <Embers count={3}/>
+      <div data-guide="fr-page" style={{
+        position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column',
+        minHeight: '100dvh', boxSizing: 'border-box', padding: '14px 20px',
+        paddingBottom: 'calc(24px + env(safe-area-inset-bottom, 0px))', overflowX: 'hidden',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: 12, height: 44, flexShrink: 0 }}>
+          {step > 0 ? (
+            <button type="button" className="fk-back" onClick={() => setStep((s) => s - 1)} aria-label="Back" style={{
+              width: 44, height: 44, marginLeft: -12, display: 'flex', alignItems: 'center', justifyContent: 'center',
+              background: 'none', border: 'none', cursor: 'pointer', color: '#fff', padding: 0,
+            }}><ChevronLeft size={22}/></button>
+          ) : <span style={{ width: 32 }}/>}
+          <div style={{ flex: 1, display: 'flex', gap: 4 }} aria-label={`Question ${step + 1} of 3`}>
+            {[0, 1, 2].map((i) => (
+              <div key={i} style={{ flex: 1, height: 4, borderRadius: 2, background: i <= step ? GOLD : '#1B1730', boxShadow: i === step ? '0 0 8px rgba(242,190,69,0.6)' : 'none' }}/>
+            ))}
+          </div>
+          <span style={{ font: `700 12px ${HEAD}`, color: MUTED, minWidth: 32, textAlign: 'right' }}>{step + 1}/3</span>
+        </div>
+        <div style={{ flex: 1, display: 'flex', flexDirection: 'column', paddingTop: 'clamp(18px, 4dvh, 44px)', width: '100%', maxWidth: 400, margin: '0 auto' }}>
+          {step === 0 && <div style={{ display: 'flex', justifyContent: 'center', marginBottom: 'clamp(10px, 2.4dvh, 26px)' }}><IntroLogo size={44}/></div>}
+          <div style={{ marginBottom: 'clamp(14px, 3dvh, 30px)' }}>
+            <div style={{ font: `600 11px ${HEAD}`, letterSpacing: '0.18em', color: step ? GOLD : VIOLET_TEXT, marginBottom: 8 }}>{step ? pathLabel.toUpperCase() : 'WELCOME TO TRAINING MODE'}</div>
+            <h1 style={{ margin: 0, font: `700 clamp(24px, 3.5dvh, 32px) ${HEAD}`, lineHeight: 1.1, color: '#fff' }}>{step ? questionTitle(q, a2) : 'What do you want to do?'}</h1>
+            <p style={{ margin: '8px 0 0', font: `500 15px ${BODY}`, lineHeight: 1.4, color: MUTED }}>Question {step + 1} of 3. Change it later in Profile.</p>
+          </div>
+          <div role="radiogroup" aria-label={step ? questionTitle(q, a2) : 'What do you want to do?'} style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(8px, 1.4dvh, 14px)' }}>
+            {choices.map((c) => <Option key={c.label} active={picked === c.label} onClick={() => pick(c)} label={c.label} desc={c.desc} minHeight={optH}/>)}
+          </div>
         </div>
       </div>
     </PhoneFrame>

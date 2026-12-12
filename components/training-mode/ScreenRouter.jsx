@@ -3,7 +3,7 @@ import ScreenBoundary from './shared/ScreenBoundary';
 import { reportError } from './data/analytics';
 import SplashScreen from './SplashScreen';
 import XpVerdictPlate, { useVerdictFlash } from './shared/XpVerdictPlate';
-import Onboarding from './Onboarding';
+import Onboarding, { FirstRun } from './Onboarding';
 import Paywall from './Paywall';
 import GameLink from './GameLink';
 import ManageSubscription from './ManageSubscription';
@@ -386,6 +386,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
     return <SplashScreen onStart={goAfterSplash}/>;
   }
   if (screen === 'onboarding') {
+    if (simplifyOn('onboarding')) return <FirstRun onComplete={completeOnboarding}/>;
     return <Onboarding onComplete={completeOnboarding} onHome={skipOnboardingToHome}/>;
   }
   if (screen === 'home') {
