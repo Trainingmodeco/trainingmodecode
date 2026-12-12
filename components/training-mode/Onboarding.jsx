@@ -91,8 +91,8 @@ function Option({ active, onClick, label, desc, minHeight }) {
       boxShadow: active ? '0 0 16px rgba(157,108,255,0.35)' : 'none',
     }}>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: 'block', font: `700 15px ${HEAD}`, letterSpacing: '0.04em', color: '#fff' }}>{label}</span>
-        {desc && <span style={{ display: 'block', font: `500 13px ${BODY}`, color: MUTED, marginTop: 2 }}>{desc}</span>}
+        <span style={{ display: 'block', font: `700 ${minHeight ? 'clamp(15px, 2.2dvh, 20px)' : '15px'} ${HEAD}`, letterSpacing: '0.04em', color: '#fff' }}>{label}</span>
+        {desc && <span style={{ display: 'block', font: `500 ${minHeight ? 'clamp(13px, 1.75dvh, 16px)' : '13px'} ${BODY}`, color: MUTED, marginTop: 2 }}>{desc}</span>}
       </span>
       <span style={{
         width: 22, height: 22, borderRadius: '50%', flexShrink: 0, boxSizing: 'border-box',
@@ -378,8 +378,9 @@ export function FirstRun({ onComplete }) {
     const profile = firstRunProfile(path, a2, c.label);
     if (profile) onComplete({ goal: profile.goal, experience: profile.experience, profile });
   };
-  // Sizes grow with the phone's height, so each question fills about 85% of it.
-  const optH = 'clamp(60px, 10.6dvh, 104px)';
+  // Sizes grow with the phone's height, so each question fills 80 to 90% of
+  // it (the first one also carries the logo).
+  const optH = step === 0 ? 'clamp(60px, 11.6dvh, 120px)' : 'clamp(64px, 13.6dvh, 132px)';
   return (
     <PhoneFrame useBrandBg>
       <style dangerouslySetInnerHTML={{ __html: fitKitCSS + css }}/>
