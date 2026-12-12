@@ -25,7 +25,7 @@ import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data
 import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, withFitTabs, hubGuide } from './shared/screenGuides';
+import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, withFitTabs, withFightHub, hubGuide } from './shared/screenGuides';
 import { guidePageEntry, hubGuideCloseScreen } from './shared/guideFlow';
 import GuideDemo from './shared/GuideDemo';
 import { scrollGuideTarget } from './shared/hubScroll';
@@ -791,7 +791,10 @@ export default function App() {
   const tourQuick = tourNoQuick && tourGhost ? withoutQuick(tourGhost) : tourGhost;
   // The simplified Fit hub (simplify.fitHub): its tabs replace the Build and Programs rows.
   const tourFitTabs = useMemo(() => pathTour === 'full_intro' && simplifyOn('fitHub'), [pathTour]);
-  const tourSteps = tourFitTabs && tourQuick ? withFitTabs(tourQuick) : tourQuick;
+  const tourFit = tourFitTabs && tourQuick ? withFitTabs(tourQuick) : tourQuick;
+  // The simplified Fight hub (simplify.fightHub): a top-card step and the new names.
+  const tourFightHub = useMemo(() => pathTour === 'full_intro' && simplifyOn('fightHub'), [pathTour]);
+  const tourSteps = tourFightHub && tourFit ? withFightHub(tourFit) : tourFit;
   // The live example a tour step shows (shared/GuideDemo), cleared on close.
   const [tourDemo, setTourDemo] = useState(null);
   // The hubs' own "?" (hub_fit / hub_fight): both tabs and their pages, read
@@ -884,7 +887,7 @@ export default function App() {
     startArcadeGuide: () => setPathTour('arcade_saga_select'),
     startHubGuide: (start) => {
       const live = !!featuredEntry();
-      setHubTour({ key: `hub_${start}`, from: `${start}_hub`, steps: hubGuide(start, { fitConcept: live, fightConcept: live, fitTabs: simplifyOn('fitHub') }) });
+      setHubTour({ key: `hub_${start}`, from: `${start}_hub`, steps: hubGuide(start, { fitConcept: live, fightConcept: live, fitTabs: simplifyOn('fitHub'), fightHub: simplifyOn('fightHub') }) });
       setPathTour(`hub_${start}`);
     },
     goFightHub:    () => setScreen('fight_hub'),
@@ -1135,10 +1138,10 @@ export default function App() {
       // own minutes (circuitMin) when the setup gave them.
       const { mission: dealt, ...settings } = config || {};
       rememberSession('cc', settings);
+      recordKind('fight', 'cond');
       trackSessionStart('combatConditioning');
       freshStart('cc_active');
       const mission = dealt && Array.isArray(dealt.drills) && dealt.drills.length
-      recordKind('fight', 'cond');
         ? { ...dealt }
         : generateCombatConditioningMission({ ...settings, duration: settings.circuitMin ?? settings.duration });
       // The warm-up runs in front of the circuit (ScreenRouter: WithWarmup minutes={ccMission.warmupMin}).
@@ -1253,10 +1256,10 @@ export default function App() {
       // When the session started: the camp's third star on a split level asks
       // for Session 2 four to eight hours after Session 1 (data/campStars).
       setCampCtx({ ...ctx, startedAt: new Date().toISOString() }); setDisc(ctx.discipline);
+      recordKind('fight', 'camp');
       rememberSession('camp', { level: ctx.level, difficulty: ctx.difficulty, format: ctx.format || 'single', archetypeName: ctx.archetypeName || null }, ctx.discipline);
       // FULL CAMP runs both blocks in one sitting; cfg holds the skill block so
       // the warm-up wrapper still reads warmupMin.
-      recordKind('fight', 'camp');
       setCfg(ctx.format === 'full' ? ctx.cfgSkill : ctx.cfg);
       setScreen(ctx.format === 'full' ? 'camp_full' : 'camp_session');
     },

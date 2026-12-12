@@ -138,7 +138,7 @@ const TAB_GO = {
 
 // The hub's own "?": the open tab and what is under it, then the other tab
 // and what is under that, ending on the "?" of the hub it ended on.
-export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitTabs = false } = {}) => {
+export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitTabs = false, fightHub = false } = {}) => {
   const other = start === 'fit' ? 'fight' : 'fit';
   const side = (k) => (k === 'fit' ? fitSide({ concept: fitConcept }) : fightSide({ concept: fightConcept }));
   const steps = [
@@ -148,7 +148,8 @@ export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitT
     ...side(other),
     { screen: other === 'fit' ? FIT : FIGHT, target: 'help-icon', title: '❓ ANY SCREEN', body: 'The ? on any screen opens a short guide to it.' },
   ];
-  return fitTabs ? withFitTabs(steps) : steps;
+  const fit = fitTabs ? withFitTabs(steps) : steps;
+  return fightHub ? withFightHub(fit) : fit;
 };
 
 // The simplified Fit hub (switch simplify.fitHub, FitHubTabs): a top card that
@@ -166,6 +167,22 @@ export const withFitTabs = (steps) => steps.flatMap((s) => {
   if (s.screen === FIT && (s.target === 'fit-builder' || s.target === 'fit-programs')) return [];
   if (s.back === FIT && FIT_TAB_PAGES.has(s.screen)) return [];
   return [s];
+});
+
+// The simplified Fight hub (switch simplify.fightHub, FightHubCards): a top
+// card that follows what the athlete did last, the other three under it. Every
+// old anchor is still there (Fight Focus and Combo Coach as two small buttons on
+// the Rounds card), so the steps stay: a top-card step goes in front of them and
+// two take the new names.
+const FIGHT_TOP_STEP = { screen: FIGHT, target: 'fh-top', title: '⭐ YOUR TOP CARD', body: 'What you trained last. It changes after two of the same kind in a row.' };
+const FIGHT_RENAMED = {
+  'fh-just-train': { title: '⏱ FIGHT ROUNDS', body: 'A round timer for bag, pads or sparring. Just the bell, no coach.' },
+  'fh-conditioning': { title: '🔥 FIGHT CONDITIONING', body: 'Fight-pace circuits for your gas tank. Tap it to look inside.' },
+};
+export const withFightHub = (steps) => steps.flatMap((s) => {
+  if (s.screen !== FIGHT) return [s];
+  const named = FIGHT_RENAMED[s.target] ? { ...s, ...FIGHT_RENAMED[s.target] } : s;
+  return s.target === 'fh-just-train' ? [FIGHT_TOP_STEP, named] : [named];
 });
 
 // The intro tour's hub part: it stands on the Fit hub, so the FIGHT MODE tab

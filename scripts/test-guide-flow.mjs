@@ -24,11 +24,14 @@ const tours = {
   full_intro_weeks_favorites: G.withFavorites(G.SCREEN_GUIDES.full_intro_weeks),
   // The simplified Fit hub (simplify.fitHub): its tabs replace the Build and Programs rows.
   full_intro_fit_tabs: G.withFitTabs(G.SCREEN_GUIDES.full_intro),
+  // The simplified Fight hub (simplify.fightHub): a top-card step, two new names.
+  full_intro_fight_hub: G.withFightHub(G.withFitTabs(G.SCREEN_GUIDES.full_intro)),
 };
 const hubs = {};
 for (const start of ['fit', 'fight']) {
   for (const live of [false, true]) hubs[`hub_${start}${live ? '_drop' : ''}`] = G.hubGuide(start, { fitConcept: live, fightConcept: live });
   for (const live of [false, true]) hubs[`hub_${start}${live ? '_drop' : ''}_fit_tabs`] = G.hubGuide(start, { fitConcept: live, fightConcept: live, fitTabs: true });
+  for (const live of [false, true]) hubs[`hub_${start}${live ? '_drop' : ''}_fight_hub`] = G.hubGuide(start, { fitConcept: live, fightConcept: live, fitTabs: true, fightHub: true });
 }
 const all = { ...G.SCREEN_GUIDES, ...tours, ...hubs };
 
