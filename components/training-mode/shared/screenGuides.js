@@ -211,7 +211,7 @@ const QM_SIMPLE = {
   'fc-time': { title: 'TIME', body: '5 to 60 minutes. Slide to your time and the mission rebuilds to fit.' },
   'fc-level': { title: 'LEVEL', body: 'Easy to Advanced. It starts at your level. Your pick lasts for this visit.' },
   'fc-how': { title: 'GUIDED · AT YOUR PACE', body: 'GUIDED: the coach calls every move. AT YOUR PACE: moves and a timer, no coach voice.' },
-  'qm-custom': { title: 'CUSTOM', body: 'Swap a move, change the rounds, pick from the library or add a cool-down.' },
+  'qm-custom': { title: 'MORE', body: 'Swap a move, change the rounds, pick from the library or add a cool-down.' },
 };
 const QM_SIMPLE_ORDER = ['fc-card', 'fc-time', 'fc-level', 'fc-gear', 'fc-how', 'qm-custom', 'fc-start'];
 export const withQuickMission = (steps) => {

@@ -73,8 +73,9 @@ const loadOpen = () => { try { return localStorage.getItem(OPEN_KEY) === '1'; } 
 const saveOpen = (v) => { try { localStorage.setItem(OPEN_KEY, v ? '1' : '0'); } catch { /* storage full or blocked */ } };
 const notes = (a) => /^[+×]\s/.test(a);
 // The simplified page's CUSTOM modal: how it opens ('full', 'card' or 'grow',
-// shared/GrowModal). The owner chose the card on 2026-12-12; tm_qm_custom_variant (full | grow) can still override it.
-const customVariant = () => { try { const v = localStorage.getItem('tm_qm_custom_variant'); return v === 'full' || v === 'grow' ? v : 'card'; } catch { return 'card'; } };
+// shared/GrowModal). The owner's storyboard (2026-12-12): the MORE pill splits
+// open ('split'); tm_qm_custom_variant (card | full | grow) can still override it.
+const customVariant = () => { try { const v = localStorage.getItem('tm_qm_custom_variant'); return v === 'card' || v === 'full' || v === 'grow' ? v : 'split'; } catch { return 'split'; } };
 const QM_TIME_TICKS = [5, 15, 30, 45, 60];
 // A library row's line in sentence case, the clock words in capitals
 // (QuickMissionSetup's sentence()): "~16 min · barbell · EMOM".
@@ -523,14 +524,11 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
         <CompactChips guide="fc-how" label="Coach" value={runMode} onPick={pickMode}
           options={[{ id: 'guided', label: 'Guided', off: !!runOff.guided }, { id: 'solo', label: 'At your pace', off: !!runOff.solo }]}/>
         <button ref={customRef} type="button" data-guide="qm-custom" aria-haspopup="dialog" onClick={() => setCustom(true)} className="fk-row qs-custom" style={{
-          flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 48, padding: '6px 12px', boxSizing: 'border-box', textAlign: 'left', cursor: 'pointer',
-          borderRadius: 12, background: '#110E1C', border: '1px solid rgba(157,108,255,0.35)',
+          flexShrink: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: 1, width: '100%', minHeight: 48, padding: '4px 18px', boxSizing: 'border-box', cursor: 'pointer',
+          borderRadius: 999, background: '#110E1C', border: '1px solid rgba(157,108,255,0.5)',
         }}>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: 'block', font: `700 11px ${HEAD}`, letterSpacing: '0.14em', color: VIOLET_TEXT }}>CUSTOM</span>
-            <span style={{ display: 'block', font: `600 13px ${BODY}`, color: '#E6E2F5', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Moves, rounds, library, bonus</span>
-          </span>
-          <span aria-hidden="true" style={{ font: `900 18px ${HEAD}`, color: GOLD }}>⤢</span>
+          <span style={{ font: `700 15px ${HEAD}`, letterSpacing: '0.24em', color: GOLD }}>MORE</span>
+          <span style={{ maxWidth: '100%', font: `600 12px ${BODY}`, color: '#CFC9E4', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Moves, rounds, library, bonus</span>
         </button>
         <GoldButton guide="fc-start" label="START" onClick={handleStart} height={54} style={{ letterSpacing: '0.2em', fontSize: 17 }}/>
       </div>
@@ -566,7 +564,7 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
       {body}
       {simple && <CompactStyle/>}
       {simple && custom && (
-        <GrowModal title="CUSTOM MISSION" variant={variant} origin={customRef.current} guide="qm-modal" onClose={() => { setCustom(false); setSheet(null); }}>
+        <GrowModal title={variant === 'split' ? 'MORE OPTIONS' : 'CUSTOM MISSION'} variant={variant} origin={customRef.current} guide="qm-modal" onClose={() => { setCustom(false); setSheet(null); }}>
           {fullStack}
         </GrowModal>
       )}
