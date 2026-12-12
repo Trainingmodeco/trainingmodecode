@@ -145,6 +145,11 @@ every prompt). Check the tick in the filming timer artifact (https://claude.ai/a
 doc `film/state`, key `boss.l6-dormant`) before reminding. Meanwhile do not recommend remote switches for features that
 Google's reviewers did not see; ship each held-back feature in the update that turns it on.
 
+Also waiting (owner, 2026-12-12): the Final boss task `l5-web`, update the website to match the app after the
+simplified update (its own prompt). Remind the owner in one line when the simplified update, store screenshots or the
+website come up, until the task is ticked (same check: doc `film/state`, key `boss.l5-web`). The store screenshots
+(`l5-shots`) should be taken after the simplified update so the listing and the website show the same app.
+
 ## Pick the smallest model that does the job well (owner's rule, 2026-11-22)
 
 "If the groceries cost $21, don't put a $50 bill down." When building anything for the app, and in every
