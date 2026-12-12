@@ -76,12 +76,14 @@ for (const weeks of [false, true]) for (const power of [false, true]) for (const
 }
 for (const start of ['fit', 'fight']) for (const fitConcept of [false, true]) for (const fightConcept of [false, true]) {
   guides[`${start} hub "?" (fit drop ${+fitConcept}, fight drop ${+fightConcept})`] = G.hubGuide(start, { fitConcept, fightConcept });
+  guides[`${start} hub "?" (fit drop ${+fitConcept}, fight drop ${+fightConcept}, fit tabs)`] = G.hubGuide(start, { fitConcept, fightConcept, fitTabs: true });
 }
 for (const tour of ['full_intro', 'full_intro_weeks']) {
   const base = G.SCREEN_GUIDES[tour];
   guides[`${tour} + favourites`] = G.withFavorites(base);
   guides[`${tour} + stakes`] = G.withGhostStakes(base);
   guides[`${tour} + favourites + stakes`] = G.withGhostStakes(G.withFavorites(base));
+  guides[`${tour} + fit tabs`] = G.withFitTabs(base);
 }
 for (const v2Campaign of [false, true]) {
   guides[`arcade ladder how-to (v2 campaign ${+v2Campaign})`] = G.arcadeHowTo({ title: 'Saga', description: 'A short campaign blurb.', v2Campaign });

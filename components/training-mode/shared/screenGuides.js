@@ -138,17 +138,35 @@ const TAB_GO = {
 
 // The hub's own "?": the open tab and what is under it, then the other tab
 // and what is under that, ending on the "?" of the hub it ended on.
-export const hubGuide = (start, { fitConcept = false, fightConcept = false } = {}) => {
+export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitTabs = false } = {}) => {
   const other = start === 'fit' ? 'fight' : 'fit';
   const side = (k) => (k === 'fit' ? fitSide({ concept: fitConcept }) : fightSide({ concept: fightConcept }));
-  return [
+  const steps = [
     TAB_HERE[start],
     ...side(start),
     TAB_GO[other],
     ...side(other),
     { screen: other === 'fit' ? FIT : FIGHT, target: 'help-icon', title: '❓ ANY SCREEN', body: 'The ? on any screen opens a short guide to it.' },
   ];
+  return fitTabs ? withFitTabs(steps) : steps;
 };
+
+// The simplified Fit hub (switch simplify.fitHub, FitHubTabs): a top card that
+// follows what the athlete did last, then QUICK | BUILD | PROGRAMS tabs. The
+// Quick Mission step becomes the top card and the tabs; Build and Programs are
+// inside a tab now, so their steps (and their pages' look-inside) go. Cardio
+// stays as it was.
+const FIT_TABS_STEPS = [
+  { screen: FIT, target: 'fit-top', title: '⭐ YOUR TOP CARD', body: 'What you trained last. It changes after two of the same kind in a row.' },
+  { screen: FIT, target: 'fit-tabs', title: '🗂 MORE WAYS', body: 'Quick Mission, Build Workout and Programs, one tab each.' },
+];
+const FIT_TAB_PAGES = new Set([PAGE_TOURS.build_workout.screen, PAGE_TOURS.programs.screen]);
+export const withFitTabs = (steps) => steps.flatMap((s) => {
+  if (s.screen === FIT && s.target === 'fit-today') return FIT_TABS_STEPS;
+  if (s.screen === FIT && (s.target === 'fit-builder' || s.target === 'fit-programs')) return [];
+  if (s.back === FIT && FIT_TAB_PAGES.has(s.screen)) return [];
+  return [s];
+});
 
 // The intro tour's hub part: it stands on the Fit hub, so the FIGHT MODE tab
 // comes first, then the FIT MODE tab. No concept cards (a drop greets the
