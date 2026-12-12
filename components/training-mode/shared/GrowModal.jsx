@@ -3,6 +3,7 @@ import { X } from 'lucide-react';
 import OverlayPortal, { OVERLAY_Z } from './OverlayPortal';
 import { HEAD, GOLD } from './FitSetupKit';
 import { NAV_H } from '../Styles';
+import OpenCapsule, { capsuleOn } from './OpenCapsule';
 
 // A modal that opens from the middle of the screen (the simplified Quick
 // Mission's CUSTOM, switch simplify.qm). No fade: it is uncovered by a
@@ -13,6 +14,8 @@ import { NAV_H } from '../Styles';
 //                   halves part to the top and bottom of the screen as the
 //                   panel grows between them, a single white flash, and the
 //                   halves stay as the panel's top and bottom bars (SplitModal)
+//                   With the switch simplify.capsule on it runs through
+//                   shared/OpenCapsule (closes in 0.3 s; `quiet`: 0.5 s, no flash)
 //           'full'  (default) fills the whole page, opening from the middle line
 //           'card'  a card with a margin over a dim scrim (a tap on the scrim closes)
 //           'grow'  opens out of the box that was tapped (`origin`, an element)
@@ -28,7 +31,31 @@ const css = `
 const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
 export default function GrowModal(props) {
-  return props.variant === 'split' && props.origin?.getBoundingClientRect ? <SplitModal {...props}/> : <ClipModal {...props}/>;
+  if (props.variant !== 'split' || !props.origin?.getBoundingClientRect) return <ClipModal {...props}/>;
+  return capsuleOn() ? <CapsuleModal {...props}/> : <SplitModal {...props}/>;
+}
+
+// 'split' through OPEN CAPSULE: the same panel (title, X, gold corners).
+function CapsuleModal({ title, onClose, origin, children, guide, quiet }) {
+  return (
+    <OpenCapsule origin={origin} quiet={!!quiet} label={title} guide={guide} onClosed={onClose}>
+      {({ close }) => (
+        <div data-variant="split" style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          {['top-left', 'top-right', 'bottom-left', 'bottom-right'].map((p) => <Bracket key={p} pos={p}/>)}
+          <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '14px 18px 8px' }}>
+            <span style={{ flex: 1, minWidth: 0, font: `700 18px ${HEAD}`, letterSpacing: '0.12em', color: '#fff' }}>{title}</span>
+            <button data-capsule-focus="" type="button" onClick={close} aria-label="Close" style={{
+              width: 44, height: 44, borderRadius: 10, border: '1px solid rgba(255,255,255,0.18)', background: '#16131F', color: '#fff',
+              display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
+            }}><X size={20}/></button>
+          </div>
+          <div className="no-scrollbar" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', paddingBottom: 16 }}>
+            {children}
+          </div>
+        </div>
+      )}
+    </OpenCapsule>
+  );
 }
 
 function ClipModal({ title, onClose, variant = 'full', origin, children, guide }) {

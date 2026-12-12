@@ -30,7 +30,9 @@
 //   simplify — the simplified Training Mode (owner only while it is built).
 //              Read through simplifyOn(sub); each part can be held off on its
 //              own with `tm_preview_off=simplify.<sub>`. Sub-keys: onboarding,
-//              home, fightRounds, fightHub, fitHub, qm, builder, cardio, arcade. Off:
+//              home, fightRounds, fightHub, fitHub, qm, builder, cardio, arcade,
+//              capsule (shared/OpenCapsule: the Arcade, Fight Mode, Home's notices,
+//              MORE PROGRAMS and Quick Mission's MORE open as a capsule). Off:
 //              every screen exactly as before
 import { isOwnerPreview } from './concepts';
 
