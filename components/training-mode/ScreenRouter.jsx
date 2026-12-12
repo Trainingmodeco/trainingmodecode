@@ -767,7 +767,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
   if (screen === 'fit_setup') {
     return (
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
-        <FitBuilderSetup onBack={goFitHub} onFightMode={goFightHub} onGenerate={goFitWorkout} profileSex={profile?.sex || 'male'} onMaxOut={(pick) => goQuickMissionSetup({ openLibrary: true, ...maxOutHandoff(pick) })}/>
+        <FitBuilderSetup simple={simplifyOn('builder')} onBack={goFitHub} onFightMode={goFightHub} onGenerate={goFitWorkout} profileSex={profile?.sex || 'male'} onMaxOut={(pick) => goQuickMissionSetup({ openLibrary: true, ...maxOutHandoff(pick) })}/>
       </WithNav>
     );
   }
