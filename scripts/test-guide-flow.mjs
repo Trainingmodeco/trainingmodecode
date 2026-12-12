@@ -36,7 +36,14 @@ for (const start of ['fit', 'fight']) {
   for (const live of [false, true]) hubs[`hub_${start}${live ? '_drop' : ''}_fight_hub`] = G.hubGuide(start, { fitConcept: live, fightConcept: live, fitTabs: true, fightHub: true });
   for (const live of [false, true]) hubs[`hub_${start}${live ? '_drop' : ''}_fight_rounds`] = G.hubGuide(start, { fitConcept: live, fightConcept: live, fitTabs: true, fightHub: true, fightRounds: true });
 }
-const all = { ...G.SCREEN_GUIDES, ...tours, ...hubs };
+// Quick Mission and the Workout maker, simplified (simplify.qm, simplify.builder): screen guides.
+const simple = {
+  quick_mission_simple: G.withQuickMission(G.SCREEN_GUIDES.quick_mission_card),
+  workout_builder_quick: G.withBuilder(G.SCREEN_GUIDES.workout_builder, { tab: 'quick' }),
+  workout_builder_custom: G.withBuilder(G.SCREEN_GUIDES.workout_builder, { tab: 'custom' }),
+  workout_builder_built: G.withBuilder(G.SCREEN_GUIDES.workout_builder, { built: true }),
+};
+const all = { ...G.SCREEN_GUIDES, ...tours, ...hubs, ...simple };
 
 // Walk a guide: NEXT only, or tapping into every look-inside. Returns the indices visited.
 const walk = (steps, tapIn) => {

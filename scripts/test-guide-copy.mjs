@@ -89,6 +89,10 @@ for (const tour of ['full_intro', 'full_intro_weeks']) {
   guides[`${tour} + fit tabs + fight hub`] = G.withFightHub(G.withFitTabs(base));
   guides[`${tour} + fit tabs + fight hub + fight rounds`] = G.withFightRounds(G.withFightHub(G.withFitTabs(base)));
 }
+// The simplified Quick Mission and Workout maker (simplify.qm, simplify.builder).
+guides['quick_mission_card + simple'] = G.withQuickMission(G.SCREEN_GUIDES.quick_mission_card);
+for (const tab of ['quick', 'custom']) guides[`workout_builder + simple ${tab}`] = G.withBuilder(G.SCREEN_GUIDES.workout_builder, { tab });
+guides['workout_builder + simple built'] = G.withBuilder(G.SCREEN_GUIDES.workout_builder, { built: true });
 for (const v2Campaign of [false, true]) {
   guides[`arcade ladder how-to (v2 campaign ${+v2Campaign})`] = G.arcadeHowTo({ title: 'Saga', description: 'A short campaign blurb.', v2Campaign });
 }

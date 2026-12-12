@@ -202,6 +202,38 @@ export const withFightRounds = (steps) => steps.flatMap((s) => {
   return [s];
 });
 
+// Quick Mission, simplified (switch simplify.qm, FitCardSetup `simple`): the
+// card, the swaps, the bonus and the workouts move into the CUSTOM modal, so
+// the page's "?" walks the mission line, the sliders, the chips, CUSTOM and START.
+const QM_SIMPLE = {
+  'fc-card': { title: 'TODAY\'S MISSION', body: 'What START runs: its moves, its time and the gear it needs.' },
+  'fc-time': { title: 'TIME', body: '5 to 60 minutes. Slide to your time and the mission rebuilds to fit.' },
+  'fc-level': { title: 'LEVEL', body: 'Easy to Advanced. It starts at your level. Your pick lasts for this visit.' },
+  'fc-how': { title: 'GUIDED · AT YOUR PACE', body: 'GUIDED: the coach calls every move. AT YOUR PACE: moves and a timer, no coach voice.' },
+  'qm-custom': { title: 'CUSTOM', body: 'Swap a move, change the rounds, pick from the library or add a cool-down.' },
+};
+const QM_SIMPLE_ORDER = ['fc-card', 'fc-time', 'fc-level', 'fc-gear', 'fc-how', 'qm-custom', 'fc-start'];
+export const withQuickMission = (steps) => {
+  const by = (t) => steps.find((s) => s.target === t) || {};
+  return [steps[0], ...QM_SIMPLE_ORDER.map((t) => ({ ...by(t), target: t, ...QM_SIMPLE[t] }))];
+};
+
+// Workout maker, simplified (switch simplify.builder, FitBuilderSetup
+// `simple`): QUICK | CUSTOM tabs, and a built workout shown in place of the
+// settings. QUICK has the muscles, the time and BUILD WORKOUT; CUSTOM keeps
+// every step; a built workout gets its summary line and its list.
+const BUILDER_TABS = { target: 'wb-tabs', title: 'QUICK OR CUSTOM', body: 'QUICK: muscles and time. CUSTOM: every setting, your routines and MAX OUT.' };
+const BUILDER_BUILD = { target: 'wb-generate', title: 'BUILD WORKOUT', body: 'Builds it right here. Check the moves, then open it to start.' };
+export const withBuilder = (steps, { tab = 'quick', built = false } = {}) => {
+  if (built) {
+    return [steps[0],
+      { target: 'wb-summary', title: 'YOUR SETTINGS', body: 'Your build in one line. Tap it to change a setting and build again.' },
+      { target: 'wb-built', title: 'YOUR WORKOUT', body: 'The moves it built. OPEN WORKOUT shows them with swaps, a warm-up and START.' }];
+  }
+  if (tab === 'quick') return [steps[0], BUILDER_TABS, ...['wb-muscles', 'wb-duration'].map((t) => steps.find((s) => s.target === t)).filter(Boolean), BUILDER_BUILD];
+  return [steps[0], BUILDER_TABS, ...steps.slice(1).map((s) => (s.target === 'wb-generate' ? { ...s, ...BUILDER_BUILD } : s))];
+};
+
 // The intro tour's hub part: it stands on the Fit hub, so the FIGHT MODE tab
 // comes first, then the FIT MODE tab. No concept cards (a drop greets the
 // athlete with its own pop-up).
