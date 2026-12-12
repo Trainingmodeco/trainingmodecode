@@ -17,6 +17,9 @@ import { featuredEntry } from './data/concepts';
 import { useScrollFade } from './shared/hubScroll';
 import QuickBolt from './shared/QuickBolt';
 import { useTapFx } from './shared/TapFx';
+import { simplifyOn } from './data/retentionFlags';
+import { topCardFor } from './data/lastKind';
+import FitHubTabs from './FitHubTabs';
 
 // Fit Mode — the Simplify revamp layout.
 //
@@ -83,8 +86,13 @@ const hubCSS = `
 
 export default function FitModeHub({
   onGuide, onHome, onBack, onFightMode, onWorkoutBuilder, onQuickMission,
-  onCombatConditioning, onCardioMode, onGhostMode, onPrograms, onOpenConcept, onTapes,
+  onCombatConditioning, onCardioMode, onGhostMode, onPrograms, onOpenConcept, onTapes, onStartProgramDay,
 }) {
+  // The simplified hub (switch simplify.fitHub, owner only while it is built):
+  // the top card follows the kind of session done last (data/lastKind), then
+  // QUICK | BUILD | PROGRAMS tabs and Cardio (FitHubTabs). Off: as before.
+  const [simple] = useState(() => simplifyOn('fitHub'));
+  const [top] = useState(() => (simple ? topCardFor('fit') : 'quick'));
   const [profile] = useState(() => loadProfile());
   const [stats] = useState(() => loadStats());
   // "GHOST ACTIVE" is a claim that a ghost is waiting, so it only shows when
@@ -184,6 +192,61 @@ export default function FitModeHub({
     </button>
   );
 
+  // Ghost is a state of today's mission now, not a separate row below it:
+  // it only shows when a ghost is actually waiting.
+  const ghostPill = onGhostMode && hasGhost ? (
+    <button type="button" className="fm-ghost" onClick={onGhostMode} style={{
+      height: 28, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 0 6px',
+      borderRadius: 14, cursor: 'pointer', background: 'rgba(157,108,255,0.22)',
+      border: '1px solid rgba(196,168,255,0.6)', color: '#D2BCFF',
+      font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
+    }}>
+      <span style={{ fontSize: 15, lineHeight: 1, letterSpacing: 0 }}>👻</span>GHOST ACTIVE
+    </button>
+  ) : null;
+
+  // Today's mission — the one thing on this screen with a gold button.
+  // It sizes by its own content (label row, title, detail + START), so
+  // a long title or the GHOST ACTIVE badge makes it taller instead of
+  // cutting the title. The minimum is the look on a tall phone.
+  const quickHero = (
+    <section className="fm-hero" data-guide="fit-today" style={{
+      position: 'relative', flexShrink: 0, display: 'flex', flexDirection: 'column',
+      minHeight: 'clamp(112px, 15.5dvh, 134px)', borderRadius: 16, overflow: 'hidden',
+      border: '1px solid rgba(255,255,255,0.08)', background: '#0D0A18',
+    }}>
+      {/* Real art, not the page background: with app-bg here the card
+          read as empty, which beta called "the banner is missing". */}
+      <SafeImage src="/static/fitmode/banner-gym-mission.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '70% 50%' }}/>
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(7,6,12,0.96) 0%, rgba(7,6,12,0.8) 52%, rgba(7,6,12,0.18) 100%)' }}/>
+      {isQuick && <QuickBolt size={50} style={{ left: 14, top: '50%', marginTop: -25 }}/>}
+      <div style={{ position: 'relative', flex: '1 0 auto', boxSizing: 'border-box', padding: isQuick ? '8px 14px 10px 74px' : '8px 14px 10px', display: 'flex', flexDirection: 'column', gap: 3 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
+          <span style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.16em', textTransform: 'uppercase', color: isQuick ? GOLD : MUTED }}>{label}</span>
+          {ghostPill}
+        </div>
+        {/* Never shrinks, and the box ends a hair below the last line so a
+            descender is not sliced; two lines at most, then an ellipsis. */}
+        <h1 style={{ margin: 0, flexShrink: 0, paddingBottom: 2, font: "700 19px 'Chakra Petch',sans-serif", lineHeight: 1.12, color: '#fff', textWrap: 'balance', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{title}</h1>
+        {isQuick && <div style={{ flexShrink: 0, font: "500 13px 'Barlow',system-ui,sans-serif", lineHeight: 1.3, color: '#D6CDF2' }}>Today’s workout, built for you in seconds.</div>}
+        {/* The detail line on the left, a compact START on the right of
+            the bottom row, so the card stays short. */}
+        <div style={{ marginTop: 'auto', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
+          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
+            <div className="fm-line" style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.2, display: '-webkit-box', WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{line}</div>
+          </div>
+          <button type="button" className="fm-go" data-guide="fit-quick" onClick={fx.wrap('fit', startPick, { glow: '[data-guide="fit-today"]' })} style={{
+            height: 44, padding: '0 18px', borderRadius: 11, border: 'none', cursor: 'pointer', flexShrink: 0,
+            display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+            background: 'linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%)', color: '#1A1204',
+            font: "700 14px 'Chakra Petch',sans-serif", letterSpacing: '0.18em',
+            boxShadow: '0 0 22px rgba(242,190,69,0.35), inset 0 1px 0 rgba(255,255,255,0.6)',
+          }}><Play size={14} fill="currentColor" strokeWidth={0}/>START</button>
+        </div>
+      </div>
+    </section>
+  );
+
   // When even the floors cannot fit (about 700px tall and under) the stack
   // scrolls. A fade on its lower edge says there is more; it goes at the end.
   const { ref: stackRef, fade } = useScrollFade(`${hasGhost ? 1 : 0}${hasConcept ? 1 : 0}`);
@@ -221,56 +284,11 @@ export default function FitModeHub({
         }}>
           <div aria-hidden="true" style={{ flex: '0 4 clamp(8px, 2dvh, 16px)', minHeight: GAP_MIN, pointerEvents: 'none' }}/>
 
-          {/* Today's mission — the one thing on this screen with a gold button.
-              It sizes by its own content (label row, title, detail + START), so
-              a long title or the GHOST ACTIVE badge makes it taller instead of
-              cutting the title. The minimum is the look on a tall phone. */}
-          <section className="fm-hero" data-guide="fit-today" style={{
-            position: 'relative', flexShrink: 0, display: 'flex', flexDirection: 'column',
-            minHeight: 'clamp(112px, 15.5dvh, 134px)', borderRadius: 16, overflow: 'hidden',
-            border: '1px solid rgba(255,255,255,0.08)', background: '#0D0A18',
-          }}>
-            {/* Real art, not the page background: with app-bg here the card
-                read as empty, which beta called "the banner is missing". */}
-            <SafeImage src="/static/fitmode/banner-gym-mission.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '70% 50%' }}/>
-            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(7,6,12,0.96) 0%, rgba(7,6,12,0.8) 52%, rgba(7,6,12,0.18) 100%)' }}/>
-            {isQuick && <QuickBolt size={50} style={{ left: 14, top: '50%', marginTop: -25 }}/>}
-            <div style={{ position: 'relative', flex: '1 0 auto', boxSizing: 'border-box', padding: isQuick ? '8px 14px 10px 74px' : '8px 14px 10px', display: 'flex', flexDirection: 'column', gap: 3 }}>
-              <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', flexShrink: 0 }}>
-                <span style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.16em', textTransform: 'uppercase', color: isQuick ? GOLD : MUTED }}>{label}</span>
-                {/* Ghost is a state of today's mission now, not a separate row
-                    below it — it only shows when a ghost is actually waiting. */}
-                {onGhostMode && hasGhost && (
-                  <button type="button" className="fm-ghost" onClick={onGhostMode} style={{
-                    height: 28, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 0 6px',
-                    borderRadius: 14, cursor: 'pointer', background: 'rgba(157,108,255,0.22)',
-                    border: '1px solid rgba(196,168,255,0.6)', color: '#D2BCFF',
-                    font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
-                  }}>
-                    <span style={{ fontSize: 15, lineHeight: 1, letterSpacing: 0 }}>👻</span>GHOST ACTIVE
-                  </button>
-                )}
-              </div>
-              {/* Never shrinks, and the box ends a hair below the last line so a
-                  descender is not sliced; two lines at most, then an ellipsis. */}
-              <h1 style={{ margin: 0, flexShrink: 0, paddingBottom: 2, font: "700 19px 'Chakra Petch',sans-serif", lineHeight: 1.12, color: '#fff', textWrap: 'balance', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{title}</h1>
-              {isQuick && <div style={{ flexShrink: 0, font: "500 13px 'Barlow',system-ui,sans-serif", lineHeight: 1.3, color: '#D6CDF2' }}>Today’s workout, built for you in seconds.</div>}
-              {/* The detail line on the left, a compact START on the right of
-                  the bottom row, so the card stays short. */}
-              <div style={{ marginTop: 'auto', flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10 }}>
-                <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column' }}>
-                  <div className="fm-line" style={{ fontSize: 12.5, color: MUTED, lineHeight: 1.2, display: '-webkit-box', WebkitBoxOrient: 'vertical', overflow: 'hidden' }}>{line}</div>
-                </div>
-                <button type="button" className="fm-go" data-guide="fit-quick" onClick={fx.wrap('fit', startPick, { glow: '[data-guide="fit-today"]' })} style={{
-                  height: 44, padding: '0 18px', borderRadius: 11, border: 'none', cursor: 'pointer', flexShrink: 0,
-                  display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-                  background: 'linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%)', color: '#1A1204',
-                  font: "700 14px 'Chakra Petch',sans-serif", letterSpacing: '0.18em',
-                  boxShadow: '0 0 22px rgba(242,190,69,0.35), inset 0 1px 0 rgba(255,255,255,0.6)',
-                }}><Play size={14} fill="currentColor" strokeWidth={0}/>START</button>
-              </div>
-            </div>
-          </section>
+          {simple ? (
+            <FitHubTabs top={top} quickHero={quickHero} ghostPill={ghostPill} fx={fx} onQuickMission={onQuickMission} onWorkoutBuilder={onWorkoutBuilder} onPrograms={onPrograms} onStartProgramDay={onStartProgramDay} onCardioMode={onCardioMode}
+              concept={hasConcept ? <ConceptFeatureCard mode="fit" entry={concept} onOpen={onOpenConcept} style={{ flex: '0 2 76px', height: 'auto', minHeight: 64 }}/> : null}/>
+          ) : (<>
+          {quickHero}
 
           {hasConcept && (
             <>
@@ -299,6 +317,7 @@ export default function FitModeHub({
               <Play size={13} fill="currentColor" strokeWidth={0}/>START
             </span>
           </button>
+          </>)}
         </div>
       </div>
 

@@ -114,6 +114,13 @@ export function saveCurrentProgram(id) {
   try { localStorage.setItem(CURRENT_KEY, id); } catch { /* storage is best-effort */ }
 }
 
+// The gear the Programs screen generates with (its BODYWEIGHT | WEIGHTS |
+// HYBRID row); the simplified Fit hub starts a program day on the same.
+export const PROGRAM_EQUIP_KEY = 'tm_programs_equipment';
+export function loadProgramEquipment() {
+  try { const v = localStorage.getItem(PROGRAM_EQUIP_KEY); return ['Bodyweight', 'Weighted', 'Hybrid'].includes(v) ? v : 'Weighted'; } catch { return 'Weighted'; }
+}
+
 // A program's next day as the config the builder hands to the generator. It
 // becomes the current program, but the split does NOT advance here: quitting
 // halfway would skip the day. completeProgramDay moves it on at the finish.
