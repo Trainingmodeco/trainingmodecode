@@ -46,8 +46,23 @@ const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
 // Beta ND-09 — the anatomy panels rendered as bare dark boxes while the art
 // decoded, which read as broken. A pulsing silhouette placeholder holds the
 // space until SafeImage reports the figure has real pixels.
-function BodyMapFigure({ v, sex, spots, h = 150 }) {
+function BodyMapFigure({ v, sex, spots, h = 150, fixed = false }) {
   const [loaded, setLoaded] = useState(false);
+  // fixed (the simplified builder): two identical boxes, each holding the art
+  // in an identical 3:4 frame (the art's own 450x600), centred, so the front
+  // and back figures are drawn at the same size and place. The art carries
+  // its own FRONT / BACK label.
+  if (fixed) {
+    const H = typeof h === 'number' ? `${h}px` : h;
+    return (
+      <div style={{ flex: '1 1 0', minWidth: 0, height: H, boxSizing: 'content-box', padding: 6, borderRadius: 11, border: '1px solid rgba(157,108,255,0.3)', background: '#050010', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ position: 'relative', height: H, width: `calc(${H} * 0.75)`, flexShrink: 0, opacity: loaded ? 1 : 0.25, transition: 'opacity 0.25s ease' }}>
+          <SafeImage src={`/static/bodymap/${sex}-${v}.webp`} alt={v} onLoaded={() => setLoaded(true)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}/>
+          {spots.map(([x, y], i) => <MuscleGlow key={i} x={x} y={y}/>)}
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={{ flex: 1, position: 'relative', borderRadius: 11, overflow: 'hidden', border: '1px solid rgba(157,108,255,0.3)', background: '#050010', display: 'flex', justifyContent: 'center' }}>
       {!loaded && (
@@ -321,7 +336,7 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
     </div>
   ) : (
     <div className={`wb-simple cc-scale${tab === 'custom' ? ' wb-stack' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--cc-gap, 12px)', padding: '12px 16px 0' }}>
-      <FolderTabs label="Workout maker" guide="wb-tabs" active={tab} onPick={setTab} items={[{ id: 'quick', label: 'QUICK' }, { id: 'custom', label: 'CUSTOM' }]}/>
+      <FolderTabs label="Workout builder" guide="wb-tabs" active={tab} onPick={setTab} items={[{ id: 'quick', label: 'QUICK' }, { id: 'custom', label: 'CUSTOM' }]}/>
       {tab === 'quick' ? (
         <>
           {heroCard(null)}
@@ -330,7 +345,7 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
               tall as the phone leaves room for. */}
           <div aria-hidden="true" style={{ display: 'flex', gap: 9, flexShrink: 0 }}>
             {['front', 'back'].map(v => (
-              <BodyMapFigure key={v} v={v} sex={sex} h="max(72px, calc(39dvh - 208px))" spots={chips.flatMap(id => GLOW_MAP[id]?.[v] || [])}/>
+              <BodyMapFigure key={v} v={v} sex={sex} fixed h="max(72px, calc(39dvh - 220px))" spots={chips.flatMap(id => GLOW_MAP[id]?.[v] || [])}/>
             ))}
           </div>
           <CompactSlider guide="wb-duration" label="Time" value={durIdx} min={0} max={DURATIONS.length - 1} text={(i) => `${DURATIONS[i]} MIN`}
@@ -357,7 +372,7 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
       <Embers count={2}/>
       {simple && <CompactStyle/>}
       <SetupPage scroll={!simple}>
-        <SetupHeader title={simple ? 'WORKOUT MAKER' : 'BUILD WORKOUT'} onBack={onBack} onHelp={() => setHelpOpen(true)}/>
+        <SetupHeader title={simple ? 'WORKOUT BUILDER' : 'BUILD WORKOUT'} onBack={onBack} onHelp={() => setHelpOpen(true)}/>
         <div style={{ flexShrink: 0, padding: '0 16px' }}>
           <ModeTabs active="fit" onFight={onFightMode}/>
         </div>
@@ -425,7 +440,7 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
           note="Tap the groups you want to hit — they light up on the body map. Fewer groups means more volume on each.">
           <div style={{ display: 'flex', gap: 9, marginTop: 14 }}>
             {['front', 'back'].map(v => (
-              <BodyMapFigure key={v} v={v} sex={sex} spots={chips.flatMap(id => GLOW_MAP[id]?.[v] || [])}/>
+              <BodyMapFigure key={v} v={v} sex={sex} fixed={simple} spots={chips.flatMap(id => GLOW_MAP[id]?.[v] || [])}/>
             ))}
           </div>
         </ChoiceSheet>
