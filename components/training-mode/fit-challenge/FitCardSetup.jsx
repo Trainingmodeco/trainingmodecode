@@ -6,6 +6,7 @@ import ModeTabs from '../shared/ModeTabs';
 import ScreenGuide from '../shared/ScreenGuide';
 import { SCREEN_GUIDES, withQuickMission } from '../shared/screenGuides';
 import GrowModal from '../shared/GrowModal';
+import { capsuleOn, openScreen } from '../shared/OpenCapsule';
 import { CompactStyle, CompactSlider, CompactChips } from '../shared/CompactControls';
 import MoveSwapSheet from '../shared/MoveSwapSheet';
 import QuickMissionAdjustSheet from '../QuickMissionAdjustSheet';
@@ -307,6 +308,15 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
 
   // ── START ────────────────────────────────────────────────────────────────
   const cardioAddon = bonusTicks.cardio ? coolDownAddon() : null;
+  // PROTOTYPE (switch simplify.capsule): the big START opens the timer as a
+  // quiet capsule (0.5 s, no flash, open only). handleStart still runs at the
+  // tap, in the same task (`now`), so the coach's voice and the start are not
+  // delayed; one capsule at a time, so a second tap does nothing.
+  const [capsule] = useState(capsuleOn);
+  const startTap = (e) => {
+    if (!capsule) { handleStart(); return; }
+    openScreen({ key: 'qm-start', origin: e?.currentTarget, go: handleStart, quiet: true, now: true });
+  };
   const handleStart = () => {
     if (v2Mission) {
       const m = v2Mission;
@@ -530,7 +540,7 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
           <span style={{ font: `700 15px ${HEAD}`, letterSpacing: '0.24em', color: GOLD }}>MORE</span>
           <span style={{ maxWidth: '100%', font: `600 12px ${BODY}`, color: '#CFC9E4', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>Moves, rounds, library, bonus</span>
         </button>
-        <GoldButton guide="fc-start" label="START" onClick={handleStart} height={54} style={{ letterSpacing: '0.2em', fontSize: 17 }}/>
+        <GoldButton guide="fc-start" label="START" onClick={startTap} height={54} style={{ letterSpacing: '0.2em', fontSize: 17 }}/>
       </div>
     </SetupPage>
   );

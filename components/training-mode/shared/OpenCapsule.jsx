@@ -326,9 +326,12 @@ const gone = (el, cap) => new Promise((res) => {
 });
 
 // Opens a screen with the capsule. `go` navigates; `ready` (a lazy screen's
-// chunk) is waited for first, never more than 1.5 s. Returns false when it
+// chunk) is waited for first, never more than 1.5 s. `now` calls go() at the
+// tap itself, in the same task (a start that primes the coach's voice needs the
+// tap's gesture): the copy is up first, so the change is under it. With no
+// `back` nothing closes back (a screen that ends elsewhere). Returns false when it
 // did not run (one at a time, or no origin), after calling go() itself.
-export function openScreen({ key, origin, go, ready, quiet = false, back }) {
+export function openScreen({ key, origin, go, ready, quiet = false, back, now = false }) {
   if (typeof document === 'undefined') return false;
   const s = running || reducedMotion() ? null : spec(origin);
   if (!s) { if (!running) go(); return false; }
@@ -342,8 +345,13 @@ export function openScreen({ key, origin, go, ready, quiet = false, back }) {
   const p = pieces(root, s, g, lk, { line: true, flash: !quiet });
   document.body.append(root);
   snap.restore();
-  pending[key] = { back };
+  if (back) pending[key] = { back };
   const finish = () => { root.remove(); running = false; };
+  if (now) {
+    try { go(); } catch (e) { finish(); throw e; }
+    gone(s.face || s.hide, 1200).then(() => play(p, g, lk, quiet ? 'quiet' : 'open', { cover: snap.box, screen: true })).then(finish, finish);
+    return true;
+  }
   Promise.race([Promise.resolve(typeof ready === 'function' ? ready() : null).catch(() => {}), wait(1500)])
     .then(() => { startTransition(() => { go(); }); return gone(s.face || s.hide, 1200); })
     .then(() => play(p, g, lk, quiet ? 'quiet' : 'open', { cover: snap.box, screen: true }))
