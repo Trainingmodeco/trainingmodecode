@@ -94,8 +94,23 @@ const Bolt = () => (
 // `mark` names the level to caption (the athlete's own, markLabel under its
 // chip) and `hint` is a few words beside DIFFICULTY (both optional: Fight Focus
 // passes neither, and its chips look as they did).
-export function FightDifficulty({ levels, value, onChange, desc, guide, mark, markLabel, hint }) {
-  const word = (DIFF_ON[value] || DIFF_ON.Normal).word;
+// `ramp` (Fight Rounds, simplify.fightRounds): colour the levels green to red
+// instead (rampStyles); without it the chips look as they always did.
+const RAMP = { 3: ['#22C55E', '#F59E0B', '#EF4444'], 4: ['#22C55E', '#EAB308', '#F97316', '#EF4444'] };
+const rampStyles = (levels) => {
+  const cols = RAMP[levels.length] || RAMP[4];
+  const on = {}, off = {};
+  levels.forEach((l, i) => {
+    const c = cols[Math.min(i, cols.length - 1)];
+    on[l] = { bg: c, border: c, color: '#120606', shadow: `0 0 14px ${c}88`, bolt: false, word: c };
+    off[l] = { bg: `${c}1F`, border: `${c}80`, color: c, shadow: 'none', bolt: false };
+  });
+  return { on, off };
+};
+
+export function FightDifficulty({ levels, value, onChange, desc, guide, mark, markLabel, hint, ramp = false }) {
+  const rs = ramp ? rampStyles(levels) : null;
+  const word = rs ? rs.on[value]?.word : (DIFF_ON[value] || DIFF_ON.Normal).word;
   return (
     <div data-guide={guide} style={{ display: 'flex', flexDirection: 'column', gap: mark != null ? 6 : 7, flexShrink: 0 }}>
       <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
@@ -105,9 +120,9 @@ export function FightDifficulty({ levels, value, onChange, desc, guide, mark, ma
       <div role="radiogroup" aria-label="Difficulty" style={{ display: 'flex', gap: 6 }}>
         {levels.map(l => {
           const on = l === value;
-          const s = on ? DIFF_ON[l] : DIFF_OFF;
+          const s = rs ? (on ? rs.on[l] : rs.off[l]) : on ? DIFF_ON[l] : DIFF_OFF;
           const own = mark != null && l === mark;
-          const capColor = on && s.bolt ? '#1A1204' : '#F2BE45';
+          const capColor = rs ? (on ? '#120606' : '#F2BE45') : on && s.bolt ? '#1A1204' : '#F2BE45';
           return (
             <button key={l} type="button" role="radio" aria-checked={on} aria-label={own ? `${l}, ${String(markLabel || '').toLowerCase()}` : l} className={mark != null ? 'ftk-hit ftk-diffbtn ftk-diff' : 'ftk-hit ftk-diffbtn'} onClick={() => onChange(l)} style={{
               flex: 1, height: 44, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', gap: own ? 1 : 0,

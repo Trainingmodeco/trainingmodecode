@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { ChevronDown } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import VoiceStateChip from './shared/VoiceStateChip';
 import ScreenGuide from './shared/ScreenGuide';
@@ -39,7 +40,8 @@ const RUSH_ROW = false;
 // Coach on: the rows a little shorter and the gaps tighter, so START and some
 // free space stay on a 360x740 phone with every coach option on the screen.
 const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{display:none}
-.fr-tight .ftk-head{height:42px!important}
+.fr-tight .ftk-head{height:40px!important}
+.fr-tight .fr-chips button{height:30px!important}
 .fr-tight .ftk-stack{gap:3px!important}
 .fr-tight .st-row{height:34px!important}
 .fr-tight .st-row .st-btn{width:30px!important;height:30px!important}
@@ -280,7 +282,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       <style dangerouslySetInnerHTML={{ __html: fightTimerCSS + FR_CSS }}/>
 
       <div className={cfg.coach ? 'ftk-col fr-tight' : 'ftk-col'} style={{
-        position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: cfg.coach ? 6 : 8,
+        position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: cfg.coach ? 5 : 8,
         padding: '6px 16px 0', '--ftk-gap-short': '6px',
         paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))',
       }}>
@@ -326,10 +328,10 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
         {cfg.coach && (
           <>
             {path === 'ff' ? (
-              <FightDifficulty levels={levels} value={level} onChange={pickLevel} desc={FF_DESC[level]} guide="ff-difficulty"/>
+              <FightDifficulty levels={levels} value={level} onChange={pickLevel} desc={FF_DESC[level]} guide="ff-difficulty" ramp/>
             ) : (
               <FightDifficulty
-                levels={levels} value={level} desc={ccDesc(discipline, level)} guide="cc-difficulty"
+                levels={levels} value={level} desc={ccDesc(discipline, level)} guide="cc-difficulty" ramp
                 mark={own} markLabel="YOUR LEVEL" hint={level === own ? 'STARTS AT YOUR LEVEL' : 'FOR TODAY ONLY'}
                 onChange={pickLevel}
               />
@@ -347,17 +349,26 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
               {path === 'cc' && more && <FightToggle label="MODE" guide="cc-mode" options={COMBO_MODES} value={mode} onChange={setMode}/>}
               {path === 'cc' && more && <CadenceCell value={cadenceSec} onChange={setCadence}/>}
             </div>
-            {path === 'cc' && (
-              <button type="button" className="ftk-hit" aria-expanded={more} onClick={() => setMore(m => !m)} style={{
-                height: 36, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '0 12px', borderRadius: 10, cursor: 'pointer',
-                background: '#0B0F22', border: '1px solid rgba(143,180,255,0.18)', color: '#A9B4D6',
-                font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
-              }}>
-                <span style={{ flex: 1, textAlign: 'left' }}>{more ? 'LESS' : 'MODE · CADENCE'}</span>
-                {!more && <span style={{ color: '#fff', letterSpacing: '0.1em' }}>{mode.toUpperCase()} · {cadenceSec.toFixed(1)}S</span>}
-                <span aria-hidden="true" style={{ color: '#8FB4FF' }}>{more ? '▴' : '▾'}</span>
-              </button>
-            )}
+            {/* MODE and CADENCE: Combo Coach's own. On the round focus (or a
+                ghost) Fight Focus does not read them, so the line stays, dimmed
+                and shut, and their values come back with the combos. */}
+            {(() => {
+              const off = path !== 'cc';
+              const open = more && !off;
+              return (
+                <button type="button" className="ftk-hit" aria-expanded={open} aria-disabled={off || undefined} disabled={off} onClick={() => setMore(m => !m)} style={{
+                  height: 36, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 0 12px', borderRadius: 10, cursor: off ? 'default' : 'pointer',
+                  background: '#0B0F22', border: `1px solid ${open ? 'rgba(110,155,255,0.6)' : 'rgba(143,180,255,0.28)'}`, color: '#A9B4D6', opacity: off ? 0.38 : 1,
+                  font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', whiteSpace: 'nowrap', minWidth: 0,
+                }}>
+                  <span style={{ flex: 1, minWidth: 0, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' }}>MODE · CADENCE</span>
+                  {!open && <span style={{ color: '#fff' }}>{mode.toUpperCase()} · {cadenceSec.toFixed(1)}S</span>}
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 2, color: '#8FB4FF', font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.08em' }}>
+                    {open ? 'DONE' : 'CHANGE'}<ChevronDown size={14} style={{ transform: open ? 'rotate(180deg)' : 'none' }}/>
+                  </span>
+                </button>
+              );
+            })()}
             {callStyleId === 'numbers' && <div style={{ fontSize: 12, color: '#A9B4D6', lineHeight: 1.3 }}>{numbersNote}</div>}
             {path === 'cc' && beginner && (
               <div style={{ fontSize: 12, color: '#A9B4D6', lineHeight: 1.3 }}>
