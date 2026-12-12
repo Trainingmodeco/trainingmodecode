@@ -7,19 +7,20 @@ import { HEAD, BODY, MUTED, GOLD, VIOLET, VIOLET_TEXT } from './FitSetupKit';
 // them fits one phone screen with room to spare.
 
 const css = `
-.cc-range { -webkit-appearance: none; appearance: none; width: 100%; height: 26px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
-.cc-range:focus-visible { outline: 2px solid ${GOLD}; outline-offset: 2px; border-radius: 6px; }
-.cc-range::-webkit-slider-runnable-track { height: 6px; border-radius: 3px;
+input.cc-range[type=range] { -webkit-appearance: none; appearance: none; width: 100%; height: 24px; margin: 0; background: transparent; cursor: pointer; touch-action: pan-y; }
+input.cc-range[type=range]:focus-visible { outline: 2px solid ${GOLD}; outline-offset: 2px; border-radius: 6px; }
+input.cc-range[type=range]::-webkit-slider-runnable-track { height: 6px; border-radius: 3px;
   background: linear-gradient(90deg, ${GOLD} calc(var(--p) * 100%), rgba(157,108,255,.28) calc(var(--p) * 100%)); }
-.cc-range::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(157,108,255,.28); }
-.cc-range::-moz-range-progress { height: 6px; border-radius: 3px; background: ${GOLD}; }
-.cc-range::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -7px; border-radius: 50%;
+input.cc-range[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: rgba(157,108,255,.28); }
+input.cc-range[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: ${GOLD}; }
+input.cc-range[type=range]::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; margin-top: -6px; border-radius: 50%;
   background: #FFE9A8; border: 2px solid ${GOLD}; box-shadow: 0 0 10px rgba(242,190,69,.5); }
-.cc-range::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #FFE9A8; border: 2px solid ${GOLD}; }
-.cc-range.dim { opacity: .55; }
+input.cc-range[type=range]::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #FFE9A8; border: 2px solid ${GOLD}; }
+input.cc-range[type=range].dim { opacity: .55; }
 .cc-scale { --cc-gap: 12px; --cc-chip: 34px; --cc-row: 36px; }
+@media (max-height: 760px) { .cc-scale { --cc-gap: 9px; } }
 @media (min-height: 800px) { .cc-scale { --cc-gap: 16px; --cc-chip: 40px; --cc-row: 40px; } }
-@media (min-height: 900px) { .cc-scale { --cc-gap: 20px; --cc-chip: 44px; --cc-row: 44px; } }
+@media (min-height: 900px) { .cc-scale { --cc-gap: 24px; --cc-chip: 44px; --cc-row: 48px; } }
 .cc-chip { transition: border-color .18s ease, background .18s ease, color .18s ease; }
 .cc-chip:not([aria-checked="true"]):not([aria-disabled="true"]):hover, .cc-chip:not([aria-checked="true"]):not([aria-disabled="true"]):focus-visible { border-color: ${VIOLET} !important; color: #fff !important; }
 `;
@@ -43,15 +44,15 @@ export function CompactSlider({ label, value, min, max, step = 1, text, ticks, o
         <span style={{ font: `700 15px ${HEAD}`, letterSpacing: '0.06em', color: disabled ? MUTED : GOLD, whiteSpace: 'nowrap' }}>{text ? text(shown) : shown}</span>
       </div>
       <input type="range" className={`cc-range${dim ? ' dim' : ''}`} min={min} max={max} step={step} value={shown} disabled={disabled}
-        aria-label={ariaLabel || label} aria-valuetext={text ? String(text(shown)) : undefined} style={{ '--p': p }}
+        aria-label={ariaLabel || label} aria-valuetext={text ? String(text(shown)) : undefined} style={{ '--p': p, height: 24 }}
         onChange={(e) => { const v = Number(e.target.value); if (onLive) { setDraft(v); onLive(v); } else onCommit(v); }}
         onPointerUp={commit} onTouchEnd={commit} onKeyUp={commit} onBlur={commit}/>
       {ticks && (
-        <div aria-hidden="true" style={{ position: 'relative', height: 13, marginTop: 1 }}>
+        <div aria-hidden="true" style={{ position: 'relative', height: 13, marginTop: -1 }}>
           {ticks.map((t, i) => {
             const at = typeof t === 'number' ? (t - min) / (max - min) : i / Math.max(1, ticks.length - 1);
             const near = ticks.every((u, j) => Math.abs((typeof u === 'number' ? (u - min) / (max - min) : j / Math.max(1, ticks.length - 1)) - p) >= Math.abs(at - p));
-            return <span key={t} style={{ position: 'absolute', top: 0, left: `calc(10px + ${at} * (100% - 20px))`, transform: `translateX(${i === 0 && at === 0 ? '-10px' : i === ticks.length - 1 && at === 1 ? 'calc(-100% + 10px)' : '-50%'})`, font: `600 10px ${BODY}`, color: near ? '#fff' : '#7D7799', whiteSpace: 'nowrap' }}>{t}</span>;
+            return <span key={t} style={{ position: 'absolute', top: 0, left: `calc(9px + ${at} * (100% - 18px))`, transform: `translateX(${i === 0 && at === 0 ? '-9px' : i === ticks.length - 1 && at === 1 ? 'calc(-100% + 9px)' : '-50%'})`, font: `600 10px ${BODY}`, color: near ? '#fff' : '#7D7799', whiteSpace: 'nowrap' }}>{t}</span>;
           })}
         </div>
       )}

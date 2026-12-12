@@ -46,7 +46,7 @@ const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
 // Beta ND-09 — the anatomy panels rendered as bare dark boxes while the art
 // decoded, which read as broken. A pulsing silhouette placeholder holds the
 // space until SafeImage reports the figure has real pixels.
-function BodyMapFigure({ v, sex, spots }) {
+function BodyMapFigure({ v, sex, spots, h = 150 }) {
   const [loaded, setLoaded] = useState(false);
   return (
     <div style={{ flex: 1, position: 'relative', borderRadius: 11, overflow: 'hidden', border: '1px solid rgba(157,108,255,0.3)', background: '#050010', display: 'flex', justifyContent: 'center' }}>
@@ -56,8 +56,8 @@ function BodyMapFigure({ v, sex, spots }) {
           <div style={{ width: 52, height: 74, borderRadius: 12, border: '2px solid rgba(157,108,255,0.4)' }}/>
         </div>
       )}
-      <div style={{ position: 'relative', height: 150, opacity: loaded ? 1 : 0, transition: 'opacity 0.25s ease' }}>
-        <SafeImage src={`/static/bodymap/${sex}-${v}.webp`} alt={v} onLoaded={() => setLoaded(true)} style={{ height: 150, width: 'auto', objectFit: 'contain', display: 'block' }}/>
+      <div style={{ position: 'relative', height: h, opacity: loaded ? 1 : 0, transition: 'opacity 0.25s ease' }}>
+        <SafeImage src={`/static/bodymap/${sex}-${v}.webp`} alt={v} onLoaded={() => setLoaded(true)} style={{ height: h, width: 'auto', objectFit: 'contain', display: 'block' }}/>
         {spots.map(([x, y], i) => <MuscleGlow key={i} x={x} y={y}/>)}
       </div>
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, textAlign: 'center', font: `600 9px ${HEAD}`, color: VIOLET_TEXT, letterSpacing: '0.16em', background: 'linear-gradient(0deg,rgba(8,1,15,.9),transparent)', padding: '5px 0 3px' }}>{v.toUpperCase()}</div>
@@ -326,6 +326,13 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
         <>
           {heroCard(null)}
           <CompactChips guide="wb-muscles" label="Target muscles" multi value={chips} onPick={toggleChip} options={CHIP_IDS.map((id) => ({ id, label: cap(id) }))}/>
+          {/* The muscles picked, lit on the body maps (the TARGET sheet's), as
+              tall as the phone leaves room for. */}
+          <div aria-hidden="true" style={{ display: 'flex', gap: 9, flexShrink: 0 }}>
+            {['front', 'back'].map(v => (
+              <BodyMapFigure key={v} v={v} sex={sex} h="max(72px, calc(39dvh - 208px))" spots={chips.flatMap(id => GLOW_MAP[id]?.[v] || [])}/>
+            ))}
+          </div>
           <CompactSlider guide="wb-duration" label="Time" value={durIdx} min={0} max={DURATIONS.length - 1} text={(i) => `${DURATIONS[i]} MIN`}
             ticks={DURATIONS.map(String)} onCommit={(i) => setDuration(DURATIONS[i])}/>
         </>

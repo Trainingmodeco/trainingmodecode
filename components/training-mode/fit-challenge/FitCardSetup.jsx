@@ -98,6 +98,12 @@ const CARD_CSS = `
   .fc-moves-closed > li:nth-child(n+3) { display: none !important; }
   .fc-how { gap: 4px !important; }
 }
+/* The simplified page (simple) on a taller phone: a taller CUSTOM box, and
+   from 900px the moves take two lines. */
+@media (min-height: 800px) { .qs-custom { min-height: 58px !important; } }
+@media (min-height: 900px) {
+  .qs-moves { white-space: normal !important; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+}
 /* 360x640: the raised run switch keeps a lip under it, so START is a touch
    shorter, and the closed card shows its first move only (SEE ALL has them
    all), so START stays on the first screen with CHECK-OFF showing too. */
@@ -516,7 +522,7 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
           options={['Bodyweight', 'Weighted', 'Hybrid'].map((t) => ({ id: t, label: t }))}/>
         <CompactChips guide="fc-how" label="Coach" value={runMode} onPick={pickMode}
           options={[{ id: 'guided', label: 'Guided', off: !!runOff.guided }, { id: 'solo', label: 'At your pace', off: !!runOff.solo }]}/>
-        <button ref={customRef} type="button" data-guide="qm-custom" aria-haspopup="dialog" onClick={() => setCustom(true)} className="fk-row" style={{
+        <button ref={customRef} type="button" data-guide="qm-custom" aria-haspopup="dialog" onClick={() => setCustom(true)} className="fk-row qs-custom" style={{
           flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 48, padding: '6px 12px', boxSizing: 'border-box', textAlign: 'left', cursor: 'pointer',
           borderRadius: 12, background: '#110E1C', border: '1px solid rgba(157,108,255,0.35)',
         }}>
