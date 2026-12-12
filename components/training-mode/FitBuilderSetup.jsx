@@ -7,7 +7,6 @@ import BottomSheet from './shared/BottomSheet';
 import ScreenGuide from './shared/ScreenGuide';
 import { SCREEN_GUIDES, withBuilder } from './shared/screenGuides';
 import FolderTabs from './shared/FolderTabs';
-import { bodyMapArt } from './shared/bodyMapStyle';
 import { CompactStyle, CompactSlider, CompactChips } from './shared/CompactControls';
 import { applySetScheme, builderWorkoutMinutes } from './data/builderTiming';
 import { sideSuffix } from './fit-mode/sideRule';
@@ -47,8 +46,6 @@ const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
 // Beta ND-09 — the anatomy panels rendered as bare dark boxes while the art
 // decoded, which read as broken. A pulsing silhouette placeholder holds the
 // space until SafeImage reports the figure has real pixels.
-// The pink art's rim faded out: its sides (15%) and its top and bottom edges (3%).
-const SIDE_FADE = 'linear-gradient(90deg, transparent 0, #000 15%, #000 85%, transparent 100%), linear-gradient(180deg, transparent 0, #000 3%, #000 97%, transparent 100%)';
 function BodyMapFigure({ v, sex, spots, h = 150, fixed = false }) {
   const [loaded, setLoaded] = useState(false);
   // fixed (the simplified builder): two identical boxes, each holding the art
@@ -59,20 +56,18 @@ function BodyMapFigure({ v, sex, spots, h = 150, fixed = false }) {
   // 12.3% to 88.7% of its height, no label) sits whole in the box (contain);
   // the box wears the art's own edge colour, so the bars on either side do not
   // show. The glow spots sit on a 3:2 canvas contained the same way (container
-  // units); each spot moves from the old portrait art onto the figure. The
-  // FRONT / BACK plaque is text. No wide art: the portrait frame below. Which
-  // art (blue, or pink for the female figure) and where its figure sits:
-  // shared/bodyMapStyle.
+  // units). A spot from the old portrait art (figure 10.5% to 83% of 450x600)
+  // moves to x' = 50 + (x - 50) * 0.524, y' = 12.3 + (y - 10.5) * 1.048. The
+  // FRONT / BACK plaque is text. No wide art: the portrait frame below.
   const [wide, setWide] = useState(true);
   if (fixed && wide) {
     const H = typeof h === 'number' ? `${h}px` : h;
-    const art = bodyMapArt(sex, v);
     return (
-      <div data-bodymap={v} style={{ flex: '1 1 0', minWidth: 0, height: H, position: 'relative', overflow: 'hidden', containerType: 'size', borderRadius: 11, border: '1px solid rgba(157,108,255,0.3)', background: art.bg }}>
+      <div data-bodymap={v} style={{ flex: '1 1 0', minWidth: 0, height: H, position: 'relative', overflow: 'hidden', containerType: 'size', borderRadius: 11, border: '1px solid rgba(157,108,255,0.3)', background: '#030014' }}>
         <div data-bodymap-canvas="" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 'min(100cqw, 150cqh)', height: 'min(100cqh, 66.667cqw)', opacity: loaded ? 1 : 0.25, transition: 'opacity 0.25s ease' }}>
-          <SafeImage src={art.src} alt={v} preferWebp={false} onLoaded={() => setLoaded(true)} onFail={() => { setLoaded(false); setWide(false); }}
-            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block', ...(art.fade ? { WebkitMaskImage: SIDE_FADE, maskImage: SIDE_FADE, WebkitMaskComposite: 'source-in', maskComposite: 'intersect' } : null) }}/>
-          {spots.map((p, i) => { const [x, y] = art.spot(p); return <MuscleGlow key={i} x={x} y={y}/>; })}
+          <SafeImage src={`/static/bodymap/${sex}-${v}-wide.webp`} alt={v} preferWebp={false} onLoaded={() => setLoaded(true)} onFail={() => { setLoaded(false); setWide(false); }}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}/>
+          {spots.map(([x, y], i) => <MuscleGlow key={i} x={50 + (x - 50) * 0.524} y={12.3 + (y - 10.5) * 1.048}/>)}
         </div>
         <span aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 3, textAlign: 'center', font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: VIOLET_TEXT, pointerEvents: 'none' }}>{v.toUpperCase()}</span>
       </div>
