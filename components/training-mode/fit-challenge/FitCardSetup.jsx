@@ -73,8 +73,8 @@ const loadOpen = () => { try { return localStorage.getItem(OPEN_KEY) === '1'; } 
 const saveOpen = (v) => { try { localStorage.setItem(OPEN_KEY, v ? '1' : '0'); } catch { /* storage full or blocked */ } };
 const notes = (a) => /^[+×]\s/.test(a);
 // The simplified page's CUSTOM modal: how it opens ('full', 'card' or 'grow',
-// shared/GrowModal), for the owner to compare (tm_qm_custom_variant).
-const customVariant = () => { try { const v = localStorage.getItem('tm_qm_custom_variant'); return v === 'card' || v === 'grow' ? v : 'full'; } catch { return 'full'; } };
+// shared/GrowModal). The owner chose the card on 2026-12-12; tm_qm_custom_variant (full | grow) can still override it.
+const customVariant = () => { try { const v = localStorage.getItem('tm_qm_custom_variant'); return v === 'full' || v === 'grow' ? v : 'card'; } catch { return 'card'; } };
 const QM_TIME_TICKS = [5, 15, 30, 45, 60];
 // A library row's line in sentence case, the clock words in capitals
 // (QuickMissionSetup's sentence()): "~16 min · barbell · EMOM".
