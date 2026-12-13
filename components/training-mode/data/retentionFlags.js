@@ -31,8 +31,8 @@
 //              Read through simplifyOn(sub); each part can be held off on its
 //              own with `tm_preview_off=simplify.<sub>`. Sub-keys: onboarding,
 //              home, fightRounds, fightHub, fitHub, qm, builder, cardio, arcade,
-//              capsule (shared/OpenCapsule: the Arcade, Fight Mode, Home's notices,
-//              MORE PROGRAMS and Quick Mission's MORE open as a capsule). Off:
+//              capsule (shared/OpenCapsule: the Arcade, Home's notices, MORE PROGRAMS,
+//              Quick Mission's MORE and the big STARTs open as a capsule). Off:
 //              every screen exactly as before
 import { isOwnerPreview } from './concepts';
 

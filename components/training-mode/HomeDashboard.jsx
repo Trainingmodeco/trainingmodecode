@@ -763,7 +763,7 @@ export default function HomeDashboard({
         </div>
 
         {/* The two modes: FIT MODE | FIGHT MODE tabs joined to their art. */}
-        <HomeModePicker capsule={capsule} onGo={(m) => (m === 'fight' ? onFightMode?.() : (onFitMode || onTrain)?.())}/>
+        <HomeModePicker onGo={(m) => (m === 'fight' ? onFightMode?.() : (onFitMode || onTrain)?.())}/>
 
         {/* One Arcade banner: NEW CAMPAIGN, COMING SOON, or TRAINING ARCADE (with NEXT UP). */}
         {banner.kind === 'new' ? (
