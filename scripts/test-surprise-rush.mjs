@@ -182,7 +182,7 @@ for (const [name, s] of [['FightFocusTimer', ff], ['ComboCoachActive', cc]]) {
   check(`${name} uses the hook`, /useSurpriseRush\(/.test(s));
   check(`${name} preloads the pool at START`, /lines\.push\(\.\.\.burst\.lines\);\s*\n\s*preloadCoachLines\(lines\)/.test(s));
   check(`${name} says the line as written, through speakAsync`, /speakAsync\(burst\.plan\.line, \{ priority: 2 \}\)/.test(s));
-  check(`${name} marks it fired before saying it`, /burst\.markFired\(\);[\s\S]{0,300}speakAsync\(burst\.plan\.line/.test(s));
+  check(`${name} marks it fired before saying it`, /burst\.markFired\(\);[\s\S]{0,500}speakAsync\(burst\.plan\.line/.test(s));
   check(`${name} keeps fired in its resume snapshot`, /burst: burst\.snapshot\(\)/.test(s));
   // It IS Rush Mode on screen (owner, 2026-12-13): the same RushOverlay card
   // ("RUSH MODE"), embers, ring, aura and labels, through its own flag.
@@ -191,7 +191,7 @@ for (const [name, s] of [['FightFocusTimer', ff], ['ComboCoachActive', cc]]) {
   check(`${name} never touches Rush Mode's state, strike window or XP when it fires`, fire.length > 0 && !/setRush\(|rushRef|rushWinRef|closeRush|tallyRush|judgeRush/.test(fire));
   check(`${name} draws every Rush visual from rush || the burst`, /const rushLook = rush \|\| burstRush;/.test(s) && /<RushPersistentEffects active=\{rushLook\}/.test(s) && /\{rushLook && <RushTimerAura/.test(s) && /\{rushLook && <RushGlowBurst/.test(s) && /\{showRushOverlay && <RushOverlay/.test(s));
   // (the card's subtitle reads `!rush` on purpose: a surge keeps its own line)
-  const render = s.slice(s.indexOf('const rushLook = rush || burstRush;') + 40).replace('burstRush && !rush ? burst.plan?.line', '');
+  const render = s.slice(s.indexOf('const rushLook = rush || burstRush;') + 40).replace('burstRush && !rush ? {', '');
   check(`${name}: no Rush visual still reads the bare rush state`, !/(?<![\.\w])rush(?![\w-])/.test(render));
   check(`${name}: the Rush XP baseline still follows Rush Mode only`, /if \(!rushRef\.current\) \{\s*\n\s*baseSecRef\.current \+= 1;/.test(s));
   check(`${name}: the look ends with the hold and at the round's end`, /if \(burstRush && !inBurstHold\(roundSec - remaining\)\) setBurstRush\(false\);/.test(s) && /setRush\(false\);\s*\n\s*setBurstRush\(false\);/.test(s));
@@ -199,10 +199,20 @@ for (const [name, s] of [['FightFocusTimer', ff], ['ComboCoachActive', cc]]) {
 // The card names the call (owner, 2026-12-13): RUSH MODE over the burst's own
 // line in quotes; a Rush Mode surge keeps its line.
 const fx = src('RushEffects.jsx');
-check('RushOverlay takes a subtitle: the line in quotes, else the surge line', /export function RushOverlay\(\{ onDone, subtitle \}\)/.test(fx) && /\{subtitle \? `“\$\{subtitle\}”` : 'Strike with everything you have — speed and power\.'\}/.test(fx));
-check('the card still holds 1.3 s', /\}, 1300\);/.test(fx));
+check('RushOverlay: a burst shows its call in quotes, a surge keeps its line', /export function RushOverlay\(\{ onDone, subtitle, holdOpen \}\)/.test(fx) && /\{subtitle \? `“\$\{subtitle\}”` : 'Strike with everything you have — speed and power\.'\}/.test(fx));
+// The order on screen (owner, 2026-12-13): RUSH MODE + the call, held until the
+// call has been said; then GO! GO!; then the flurry's Rush look.
+const num = (k) => Number((fx.match(new RegExp(`export const ${k} = (\\d+);`)) || [])[1]);
+check('a surge card: 1.3 s, its own fade, closed by its one timer', num('RUSH_CARD_MS') === 1300 && /if \(burstCard\) \{ setMinDone\(true\); return; \}\s*\n\s*setVisible\(false\);\s*\n\s*onDone\?\.\(\);\s*\n\s*\}, RUSH_CARD_MS\);/.test(fx) && /burstCard \? 'rush-overlay-hold 0\.2s ease-out forwards' : 'rush-overlay-in 1\.3s ease-out forwards'/.test(fx));
+check('a burst card is a burst only when holdOpen is passed', /const burstCard = holdOpen !== undefined;/.test(fx));
+check('a burst card stays up while its call is said (1.3 s at least)', /if \(burstCard && minDone && !go && \(!holdOpen \|\| capped\)\) setGo\(true\);/.test(fx));
+check('then GO! GO! (no subtitle) for about a second, then it clears', /\{go \? 'GO! GO!' : 'RUSH MODE'\}/.test(fx) && /\{!go && <div className="rush-subtitle"/.test(fx) && num('RUSH_GO_MS') >= 900 && num('RUSH_GO_MS') <= 1000 && /setTimeout\(\(\) => \{ setVisible\(false\); onDone\?\.\(\); \}, RUSH_GO_MS\)/.test(fx));
+check('GO! GO! replays the Rush slam, shake and flash (remounted)', /key=\{go \? 'go' : 'card'\}/.test(fx) && /key=\{go \? 'go-flash' : 'flash'\}/.test(fx));
+check('the longest card (cap + GO! GO!) ends inside the call + flurry the planner keeps clear of the last seconds', num('RUSH_CARD_MAX_MS') + num('RUSH_GO_MS') <= (BURST.lineSec + BURST.flurrySec) * 1000);
+check('reduced motion: a held card fades in only and GO! GO! clears without a fade, so both end readable', /@keyframes rush-overlay-hold \{\s*\n\s*0%\s+\{ opacity: 0; \}\s*\n\s*100% \{ opacity: 1; \}/.test(fx));
 for (const [name, s] of [['FightFocusTimer', ff], ['ComboCoachActive', cc]]) {
-  check(`${name}: the card's subtitle is the burst line, and nothing for a surge`, /<RushOverlay onDone=\{\(\) => setShowRushOverlay\(false\)\} subtitle=\{burstRush && !rush \? burst\.plan\?\.line : undefined\} \/>/.test(s));
+  check(`${name}: the card gets the call and holds while it is said; a surge passes nothing`, /<RushOverlay onDone=\{\(\) => setShowRushOverlay\(false\)\} \{\.\.\.\(burstRush && !rush \? \{ subtitle: burst\.plan\?\.line, holdOpen: burstCalling \} : \{\}\)\} \/>/.test(s));
+  check(`${name}: "calling" ends with the call itself (the spoken line's own promise)`, /setBurstCalling\(true\);[\s\S]{0,120}speakAsync\(burst\.plan\.line, \{ priority: 2 \}\)[\s\S]{0,40}setBurstCalling\(false\)/.test(s));
   check(`${name}: the line spoken is the same string`, /speakAsync\(burst\.plan\.line, \{ priority: 2 \}\)/.test(s));
 }
 check('the hook plans only with the feature switch on', /if \(!surpriseRushOn\(\)\) return \{ seed, plan: null, lines: \[\] \}/.test(hook));

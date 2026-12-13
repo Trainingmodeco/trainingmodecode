@@ -135,6 +135,9 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
   // own flag, so the visuals are a real surge's while Rush Mode's state, its
   // strike window and its XP verdict stay untouched.
   const [burstRush, setBurstRush] = useState(false);
+  // True while the burst's call is being said: its RUSH MODE card stays up
+  // until the call ends (then GO! GO!, then the flurry's Rush look).
+  const [burstCalling, setBurstCalling] = useState(false);
   const [countdown, setCountdown] = useState(initialPaused ? null : '3');
   const [countdownSub, setCountdownSub] = useState('');
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -595,7 +598,8 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
           burstHoldRef.current = burstHold(roundIdxRef.current, elapsed);
           setBurstRush(true); setShowRushOverlay(true); playRiser();
           setCaptionText(burst.plan.line);
-          speakAsync(burst.plan.line, { priority: 2 });
+          setBurstCalling(true);
+          Promise.resolve(speakAsync(burst.plan.line, { priority: 2 })).finally(() => setBurstCalling(false));
         }
       }
       // The closing count: ten seconds on a real round, three on a short one
@@ -949,7 +953,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
       )}
 
       <RushPersistentEffects active={rushLook} remaining={remaining} />
-      {showRushOverlay && <RushOverlay onDone={() => setShowRushOverlay(false)} subtitle={burstRush && !rush ? burst.plan?.line : undefined} />}
+      {showRushOverlay && <RushOverlay onDone={() => setShowRushOverlay(false)} {...(burstRush && !rush ? { subtitle: burst.plan?.line, holdOpen: burstCalling } : {})} />}
       <XpVerdictPlate flash={verdictFlash} />
       {slamOpen && (
         <BossSlam

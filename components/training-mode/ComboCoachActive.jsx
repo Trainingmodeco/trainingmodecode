@@ -227,6 +227,9 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
   // own flag, so the visuals are a real surge's while Rush Mode's state, its
   // strike window and its XP verdict stay untouched.
   const [burstRush, setBurstRush] = useState(false);
+  // True while the burst's call is being said: its RUSH MODE card stays up
+  // until the call ends (then GO! GO!, then the flurry's Rush look).
+  const [burstCalling, setBurstCalling] = useState(false);
   const [countdown, setCountdown] = useState(initialPaused ? null : '3');
   const [countdownSub, setCountdownSub] = useState('');
   // PROMPT N — CALL STYLE: stored combos stay words; conversion happens here
@@ -732,8 +735,9 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
             setBurstRush(true); setShowRushOverlay(true); playRiser();
             setCaptionText(burst.plan.line);
             isSpeakingCombo.current = true;
+            setBurstCalling(true);
             const t0 = Date.now();
-            await speakAsync(burst.plan.line, { priority: 2 });
+            try { await speakAsync(burst.plan.line, { priority: 2 }); } finally { setBurstCalling(false); }
             const saidMs = Date.now() - t0;
             isSpeakingCombo.current = false;
             if (!active || pausedRef.current) break;
@@ -978,7 +982,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
       )}
 
       <RushPersistentEffects active={rushLook} remaining={remaining} />
-      {showRushOverlay && <RushOverlay onDone={() => setShowRushOverlay(false)} subtitle={burstRush && !rush ? burst.plan?.line : undefined} />}
+      {showRushOverlay && <RushOverlay onDone={() => setShowRushOverlay(false)} {...(burstRush && !rush ? { subtitle: burst.plan?.line, holdOpen: burstCalling } : {})} />}
       <XpVerdictPlate flash={verdictFlash} />
 
       <style dangerouslySetInnerHTML={{ __html: CC_FIT_CSS }}/>
