@@ -1,6 +1,6 @@
 # Training Mode content kit
 
-Generated 2026-12-04 from the app's own data by `npm run content:kit`. Don't edit by hand; the JSON next to this file has every field.
+Generated 2026-12-13 from the app's own data by `npm run content:kit`. Don't edit by hand; the JSON next to this file has every field.
 
 ## Rules
 
@@ -37,7 +37,7 @@ Generated 2026-12-04 from the app's own data by `npm run content:kit`. Don't edi
 | Gravity Chamber | Tempo Protocol | open | — |
 | Martial Monster | Martial Monster Protocol | open | — |
 | The Destroyer | Destroyer Protocol | open | 2027-01-26 → THE DESTROYER |
-| The Grappler | Strongest Teen Protocol | open | — |
+| The Grappler | Young Champion Protocol | open | — |
 | Struggler | Greatsword Protocol | locked | — |
 | The Vigilante | Peak Human Protocol | locked | 2027-07-27 → NIGHT VIGILANTE |
 | Flow State | Flow State Protocol | locked | 2027-03-29 → FLOW STATE |

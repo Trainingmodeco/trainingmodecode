@@ -262,7 +262,7 @@
     },
     {
       "id": "ACH_UI_MASTERED",
-      "name": "Mastered Instinct",
+      "name": "Pure Instinct",
       "trigger": "Clear Fit and Fight for all 10 stages"
     }
   ],
@@ -323,7 +323,7 @@
       "Reflex burst — react on cue, freestyle",
       "Flow state — moderate pace, minimum thought",
       "Flow under fire — high pace, stay loose",
-      "Mastered instinct — effortless freestyle finish"
+      "Pure instinct — effortless freestyle finish"
     ],
     "timing": {
       "easy": {

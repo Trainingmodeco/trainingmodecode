@@ -2,7 +2,7 @@
   {
     "stage_id": "ARC_STRUGGLER_STG01",
     "campaign_id": "ARC_STRUGGLER",
-    "title": "The Sword Bigger Than Himself",
+    "title": "The Heavy Blade",
     "phase": "foundation",
     "stage_number": 1,
     "persona": "The Young Mercenary",
@@ -622,7 +622,7 @@
         ]
       }
     },
-    "mission_target": "Endure to the target and live to fight the armor — never grind to failure.",
+    "mission_target": "Endure to the target and live to face the beast — never grind to failure.",
     "equipment": {
       "required": [
         "OPEN_SPACE",
@@ -664,10 +664,10 @@
   {
     "stage_id": "ARC_STRUGGLER_STG10",
     "campaign_id": "ARC_STRUGGLER",
-    "title": "Trial of the Fury Armor",
+    "title": "Trial of the Inner Beast",
     "phase": "final_boss",
     "stage_number": 10,
-    "persona": "The Inner Beast / The Fury Armor",
+    "persona": "The Inner Beast",
     "load": "boss",
     "purpose": "Controlled-fury finale — maximal output that FAILS you the moment form collapses.",
     "fit_available": true,

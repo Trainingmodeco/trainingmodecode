@@ -142,10 +142,10 @@
   {
     "stage_id": "ARC_GRAPPLER_STG03",
     "campaign_id": "ARC_GRAPPLER",
-    "title": "Underground Arena",
+    "title": "Into the Arena",
     "phase": "development",
     "stage_number": 3,
-    "persona": "Underground Arena",
+    "persona": "Into the Arena",
     "purpose": "Striking base — boxing power, the jab, and explosiveness.",
     "fit_available": true,
     "fight_available": true,
@@ -206,7 +206,7 @@
   {
     "stage_id": "ARC_GRAPPLER_STG04",
     "campaign_id": "ARC_GRAPPLER",
-    "title": "One-Punch Power",
+    "title": "Knockout Power",
     "phase": "development",
     "stage_number": 4,
     "persona": "The Karate Prodigy",
@@ -559,12 +559,12 @@
   {
     "stage_id": "ARC_GRAPPLER_STG09",
     "campaign_id": "ARC_GRAPPLER",
-    "title": "The Primal Man — The Strongest Teen",
+    "title": "The Primal Man — The Young Champion",
     "phase": "peak",
     "stage_number": 9,
     "persona": "The Primal Man / The Underground Peak",
     "load": "peak_1",
-    "purpose": "Primal functional strength at peak volume — the hardest stage before the Ogre. Capped to targets, never to collapse.",
+    "purpose": "Primal functional strength at peak volume — the hardest stage before the Titan. Capped to targets, never to collapse.",
     "fit_available": true,
     "fight_available": true,
     "full_arc_available": true,
@@ -592,7 +592,7 @@
         ]
       }
     },
-    "mission_target": "Peak output to target. Prove you’re ready for the Ogre — in control, not in pieces.",
+    "mission_target": "Peak output to target. Prove you’re ready for the Titan — in control, not in pieces.",
     "equipment": {
       "required": [
         "OPEN_SPACE",
@@ -626,10 +626,10 @@
   {
     "stage_id": "ARC_GRAPPLER_STG10",
     "campaign_id": "ARC_GRAPPLER",
-    "title": "The Ogre",
+    "title": "The Titan",
     "phase": "final_boss",
     "stage_number": 10,
-    "persona": "The Ogre",
+    "persona": "The Titan",
     "load": "boss",
     "purpose": "The father-son boss — twelve rounds cycling every skill, gated on form and composure.",
     "fit_available": true,

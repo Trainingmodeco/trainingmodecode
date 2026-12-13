@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 79,
+ "version": 80,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -29725,8 +29725,12 @@
   "goal reached, keep going": {
    "file": "goal_reached_keep_going__s.baff3dfa.mp3",
    "ms": 1800
+  },
+  "rush hour": {
+   "file": "rush_hour.a878ecf7.mp3",
+   "ms": 888
   }
  },
- "count": 7431,
+ "count": 7432,
  "builtAt": "2026-12-06T21:20:33.443Z"
 }
