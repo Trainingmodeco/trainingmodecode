@@ -128,29 +128,16 @@ check('no hold, no look', !inBurstHold(null, 1, 41));
 console.log('the switches');
 const { surpriseRushOn, burstsSettingOn, surpriseDemoOn } = S;
 store.clear();
-// The switch follows data/retentionFlags.js as it stands: `simplify` owner-only
-// (held off with tm_preview_off=simplify.surpriseRush), or on for everyone
-// (off with the classic screens, tm_classic_ui=1, where that key exists).
-const flagsSrc = src('data/retentionFlags.js');
-if (/simplify: true/.test(flagsSrc)) {
-  check('feature switch on for everyone', surpriseRushOn() === true);
-  if (/tm_classic_ui/.test(flagsSrc)) {
-    store.set('tm_classic_ui', '1');
-    check('held off with the classic screens (tm_classic_ui=1)', surpriseRushOn() === false);
-    store.delete('tm_classic_ui');
-  }
-  store.set('tm_owner_preview', '1');
-  store.set('tm_preview_off', 'simplify.surpriseRush');
-  check('held off by tm_preview_off=simplify.surpriseRush in the owner preview', surpriseRushOn() === false);
-  store.delete('tm_preview_off');
-} else {
-  check('feature switch off for everyone (no owner preview)', surpriseRushOn() === false);
-  store.set('tm_owner_preview', '1');
-  check('on in the owner preview', surpriseRushOn() === true);
-  store.set('tm_preview_off', 'simplify.surpriseRush');
-  check('held off by tm_preview_off=simplify.surpriseRush', surpriseRushOn() === false);
-  store.delete('tm_preview_off');
-}
+check('feature switch on for everyone (simplify, 2026-12-13)', surpriseRushOn() === true);
+store.set('tm_preview_off', 'simplify.surpriseRush');
+check('tm_preview_off=simplify.surpriseRush holds nothing outside the owner preview', surpriseRushOn() === true);
+store.set('tm_owner_preview', '1');
+check('held off by tm_preview_off=simplify.surpriseRush inside the owner preview', surpriseRushOn() === false);
+store.delete('tm_preview_off');
+check('on in the owner preview', surpriseRushOn() === true);
+store.set('tm_classic_ui', '1');
+check('held off with the classic screens (tm_classic_ui=1)', surpriseRushOn() === false);
+store.delete('tm_classic_ui');
 check('Settings "Surprise bursts" on by default', burstsSettingOn({}) === true);
 check('Settings switch off', burstsSettingOn({ surpriseBursts: false }) === false);
 check('the off switch stops a due burst (read live)', burstDecision(p, { ...at, enabled: false }) === 'no');

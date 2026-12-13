@@ -24,7 +24,7 @@ import { COMBO_MIX } from './data/comboMix';
 import { FightBackdrop, FightHeader, FightLabel, FightDifficulty, FightToggle, fightTimerCSS } from './shared/FightTimerKit';
 import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MODES, FIGHT_DIFFICULTIES } from './data/fightPresets';
 
-// FIGHT ROUNDS (switch simplify.fightRounds, owner only while it is built):
+// FIGHT ROUNDS (switch simplify.fightRounds, on for everyone since 2026-12-13):
 // Just Train, Fight Focus and Combo Coach as one setup. Nothing new runs or is
 // said: each start builds the exact config its old screen built and hands it to
 // the same runner.

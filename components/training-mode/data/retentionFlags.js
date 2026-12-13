@@ -27,18 +27,25 @@
 //              EVERYONE since 2026-12-08 (the owner's go). Reduced motion
 //              opens at about 150 ms. `tm_tapfx_off` = '1' (the test scripts)
 //              makes every one of those taps open at once, no DOM, no timers
-//   simplify — the simplified Training Mode (owner only while it is built).
-//              Read through simplifyOn(sub); each part can be held off on its
-//              own with `tm_preview_off=simplify.<sub>`. Sub-keys: onboarding,
-//              home, fightRounds, fightHub, fitHub, qm, builder, cardio, arcade,
-//              capsule (shared/OpenCapsule: the Arcade, Home's notices, MORE PROGRAMS,
-//              Quick Mission's MORE and the big STARTs open as a capsule),
-//              surpriseRush (data/surpriseRush: one burst call per coach-on
-//              Fight Rounds session, Settings' "Surprise bursts" row). Off:
-//              every screen exactly as before
+//   simplify — the simplified Training Mode. ON FOR EVERYONE since
+//              2026-12-13 (the owner's go). Read through simplifyOn(sub).
+//              Sub-keys: onboarding, home, fightRounds, fightHub, fitHub, qm,
+//              builder, cardio, arcade, capsule (shared/OpenCapsule: the
+//              Arcade, Home's notices, MORE PROGRAMS, Quick Mission's MORE and
+//              the big STARTs open as a capsule), surpriseRush
+//              (data/surpriseRush: one burst call per coach-on Fight Rounds
+//              session, Settings' "Surprise bursts" row). Like tapFx,
+//              `tm_preview_off=simplify` no longer holds it off. Two holds
+//              remain, both debug / test aids, never reached from a screen:
+//              `tm_preview_off=simplify.<sub>` holds one part off, inside the
+//              owner preview only (outside it everyone gets every part), and
+//              `tm_classic_ui` = '1' holds the whole switch off for anyone:
+//              every screen exactly as before the simplified app (the
+//              production smoke test runs its classic-screen checks this way).
+//              Both show only what every user saw until 2026-12-13
 import { isOwnerPreview } from './concepts';
 
-const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: true, favorites: false, ghostStakes: false, ghostSounds: false, tapFx: true, simplify: false };
+const FOR_EVERYONE = { weeks: false, path: false, nearMiss: false, power: false, fitCard: false, scores: true, favorites: false, ghostStakes: false, ghostSounds: false, tapFx: true, simplify: true };
 
 // `tm_preview_off` (a comma list of keys) holds one switch off inside the
 // owner preview: the smoke test keeps the old Quick Mission page under the
@@ -50,6 +57,17 @@ function heldOff(key) {
 
 export const retentionOn = (key) => !!FOR_EVERYONE[key] || (isOwnerPreview() && !heldOff(key));
 
-// One part of the simplified app: the `simplify` switch, unless that part is
-// held off (`tm_preview_off=simplify.home`). No sub-key: the switch alone.
-export const simplifyOn = (sub) => retentionOn('simplify') && (!sub || !heldOff('simplify.' + sub));
+// The classic screens, for the test scripts (and a debugging owner): not a
+// setting, no screen writes it. It hides nothing: they are the screens every
+// user had before the simplified app shipped.
+const CLASSIC_UI_KEY = 'tm_classic_ui';
+function classicUi() {
+  try { return localStorage.getItem(CLASSIC_UI_KEY) === '1'; } catch { return false; }
+}
+
+// One part of the simplified app: the `simplify` switch (on for everyone)
+// unless the classic screens are asked for (`tm_classic_ui=1`), or, inside the
+// owner preview, that part is held off (`tm_preview_off=simplify.home`). No
+// sub-key: the switch alone.
+export const simplifyOn = (sub) => retentionOn('simplify') && !classicUi()
+  && (!sub || !(isOwnerPreview() && heldOff('simplify.' + sub)));

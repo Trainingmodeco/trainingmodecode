@@ -98,7 +98,7 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
   // The chosen discipline persists to the profile and drives every feature
   // below (call sets, opponent art, lesson lists).
   const [disc, pickDisc] = useDiscipline();
-  // The simplified hub (switch simplify.fightHub, owner only while it is built):
+  // The simplified hub (switch simplify.fightHub, on for everyone since 2026-12-13):
   // the top card follows the kind of session done last (data/lastKind), the
   // other three under it (FightHubCards); Coach's Tapes wait. Off: as before.
   const [simple] = useState(() => simplifyOn('fightHub'));

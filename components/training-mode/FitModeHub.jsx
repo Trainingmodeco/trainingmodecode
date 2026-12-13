@@ -88,7 +88,7 @@ export default function FitModeHub({
   onGuide, onHome, onBack, onFightMode, onWorkoutBuilder, onQuickMission,
   onCombatConditioning, onCardioMode, onGhostMode, onPrograms, onOpenConcept, onTapes, onStartProgramDay,
 }) {
-  // The simplified hub (switch simplify.fitHub, owner only while it is built):
+  // The simplified hub (switch simplify.fitHub, on for everyone since 2026-12-13):
   // the top card follows the kind of session done last (data/lastKind), then
   // QUICK | BUILD | PROGRAMS tabs and Cardio (FitHubTabs). Off: as before.
   const [simple] = useState(() => simplifyOn('fitHub'));

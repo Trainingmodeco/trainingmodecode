@@ -1,4 +1,4 @@
-// SURPRISE RUSH (switch simplify.surpriseRush, owner only while it is built):
+// SURPRISE RUSH (switch simplify.surpriseRush, on for everyone since 2026-12-13):
 // once in a coach-on Fight Rounds session the coach calls a burst, one line of
 // the athlete's discipline (data/surpriseRushLines.js, one recorded take each),
 // and the athlete throws a short flurry. Pure logic here (when, which line,
@@ -24,8 +24,9 @@ import { simplifyOn } from './retentionFlags';
 import { isOwnerPreview } from './concepts';
 import { loadProfile } from './userProfile';
 
-// The feature switch (owner only while it is built; `tm_preview_off=simplify.surpriseRush`
-// holds it off). Off: no plan, no preload, no Settings row: everything as before.
+// The feature switch (simplify, on for everyone since 2026-12-13; inside the owner
+// preview `tm_preview_off=simplify.surpriseRush` holds it off, and `tm_classic_ui=1`
+// holds the whole simplified app off). Off: no plan, no preload, no Settings row.
 export const surpriseRushOn = () => simplifyOn('surpriseRush');
 // The Settings switch "Surprise bursts": on unless the athlete switched it off.
 export const SETTING_KEY = 'surpriseBursts';

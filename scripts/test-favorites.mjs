@@ -197,13 +197,22 @@ console.log('switch, sync, guides, Home');
 }
 {
   store.clear();
-  check('simplify: off for everyone', R.simplifyOn() === false && R.simplifyOn('home') === false);
+  const SUBS = ['onboarding', 'home', 'fightRounds', 'fightHub', 'fitHub', 'qm', 'builder', 'cardio', 'arcade', 'capsule', 'surpriseRush'];
+  check('simplify: on for everyone (the owner, 2026-12-13)', R.simplifyOn() === true && SUBS.every((k) => R.simplifyOn(k)));
+  ls.setItem('tm_preview_off', 'simplify,simplify.home');
+  check('simplify: tm_preview_off holds nothing outside the owner preview', R.simplifyOn() === true && R.simplifyOn('home') === true);
   C.setOwnerPreview(true);
-  check('simplify: on in the owner preview', R.simplifyOn() === true && ['onboarding', 'home', 'fightRounds', 'fitHub', 'qm', 'builder', 'cardio', 'arcade'].every((k) => R.simplifyOn(k)));
-  ls.setItem('tm_preview_off', 'simplify.home');
-  check('simplify: one sub-key held off', R.simplifyOn('home') === false && R.simplifyOn('arcade') === true && R.simplifyOn() === true);
+  check('simplify: tm_preview_off=simplify no longer holds the whole switch, even in the preview', R.simplifyOn() === true && R.simplifyOn('arcade') === true);
+  check('simplify: one sub-key held off inside the preview', R.simplifyOn('home') === false && R.simplifyOn('arcade') === true);
   store.clear();
-  check('simplify: off again outside the preview', R.simplifyOn('arcade') === false);
+  ls.setItem('tm_classic_ui', '1');
+  check('simplify: tm_classic_ui=1 holds the whole switch off (the test hook)', R.simplifyOn() === false && SUBS.every((k) => !R.simplifyOn(k)));
+  C.setOwnerPreview(true);
+  check('simplify: tm_classic_ui=1 holds it off in the owner preview too', R.simplifyOn() === false && R.simplifyOn('home') === false);
+  store.clear();
+  ls.setItem('tm_classic_ui', '0');
+  check('simplify: any other value of tm_classic_ui leaves it on', R.simplifyOn('home') === true);
+  store.clear();
 }
 {
   const now = Date.parse('2026-11-30T12:00:00Z');
