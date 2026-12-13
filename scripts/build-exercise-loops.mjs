@@ -21,7 +21,8 @@
 //           find their loop by name.
 // A name that two loops share goes to the first of: a library loop, then the newest factory loop.
 // exercise-loops/loop-match-exclude.json ({ pairs: [{ entry: <entry id>, loop: <loop slug>, why }] }) removes matches that audit judged to show a
-// different move (a clasped-hand push-up is not a push-up): showing the wrong demo is worse than showing none. The loop still shows for its own name.
+// different move (a clasped-hand push-up is not a push-up): showing the wrong demo is worse than showing none. The loop still shows for its own name
+// (unless the file's `names` list drops that too). loop-match-include.json also has `aliases` (names to loops) beside `pairs` (ids to loops).
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -136,6 +137,18 @@ for (const p of (fs.existsSync(incFile) ? rd(incFile).pairs : [])) {
   if (!s) continue;
   putId(p.entry, s);
   if (/^(program|mission|quick):/.test(p.entry) && byEntry.has(p.entry)) putName(byEntry.get(p.entry).name, s);
+}
+// exclude `names` ({ name, loop, why }): a loop whose own name says a move it does not show ("Kettlebell Hip Thrust" is a standing swing). Drops that
+// byName key when it still points at that loop, before the aliases below can put a better loop on it.
+for (const p of (fs.existsSync(exFile) ? rd(exFile).names || [] : [])) {
+  const k = loopKey(p.name); const s = factorySlugOf.get(p.loop) || p.loop;
+  if (byName[k] === s) delete byName[k];
+}
+// include `aliases` ({ name, loop, why }, 2026-12-13, the loop map): a move with no id and no board entry (a Quick Mission pool name, a timer move, a
+// program row) that a loop shows honestly. The name goes to byName and never replaces a name already set.
+for (const p of (fs.existsSync(incFile) ? rd(incFile).aliases || [] : [])) {
+  const s = bySlug.has(p.loop) ? p.loop : factorySlugOf.get(p.loop) || null; // a slug is the loop's final slug here: "squats" is the library loop, "squats-f" the factory's
+  if (s) putName(p.name, s);
 }
 
 // ── export ──

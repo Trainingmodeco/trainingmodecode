@@ -352,7 +352,7 @@ export const FIT_MODE_LOOP_EXERCISES = [
     'Hold the bell at the chest with the elbows tucked, sit deep between the knees and drive up through the heels.', 'Loaded leg strength for a heavier, lower stance.', { reps: '8-12', rest: 75 }),
   // loop: goblet-reverse-lunges
   ex('Kettlebell Hold Static Lunges', 'Quads', ['Glutes', 'Core'], 'Weighted', 'Normal', 'Compound',
-    'Hold the kettlebell at the chest, feet split and planted, lower the back knee toward the floor and drive up, each side.', 'Loaded single-leg strength and a braced core for holding a stance under pressure.', { reps: '8-12', rest: 60 }),
+    'Hold the kettlebell at the chest, feet split and planted, lower the back knee toward the floor and drive up, each side.', 'Loaded single-leg strength and a braced core for holding a stance under pressure.', { reps: '8-12', rest: 60, retired: 'a loaded lunge variant; Barbell Forward, Barbell Walking and Dumbbell Lunges stay, unused' }),
   // loop: kettlebell-kneel-to-stand
   ex('Kettlebell Kneel to Stand', 'Quads', ['Glutes', 'Core'], 'Weighted', 'Normal', 'Compound',
     'Bell at the chest, rise from the knees by stepping one foot up, stand tall, lower back down and alternate feet.', 'Getting up from the floor under load, a base skill for scrambles and returning to your feet.', { reps: '8-10', rest: 60 }),
@@ -461,7 +461,7 @@ export const FIT_MODE_LOOP_EXERCISES = [
   // ── Glutes ────────────────────────────────────────────────────────
   // loop: kettlebell-hip-thrust
   ex('Kettlebell Hip Thrusts', 'Glutes', ['Hamstrings', 'Core'], 'Weighted', 'Normal', 'Compound',
-    'Drive the hips forward with the bell held close, squeeze the glutes hard at the top and lower with control.', 'The hip drive behind every knee strike and every push off the floor.', { reps: '8-12', rest: 60 }),
+    'Drive the hips forward with the bell held close, squeeze the glutes hard at the top and lower with control.', 'The hip drive behind every knee strike and every push off the floor.', { reps: '8-12', rest: 60, retired: 'the same move as Dumbbell Hip Thrusts, unused' }),
   // loop: kettlebell-kneeling-hip-thrust
   ex('Kettlebell Kneeling Hip Thrusts', 'Glutes', ['Quads', 'Core'], 'Weighted', 'Normal', 'Compound',
     'Kneel tall with the bell at the chest, sit the hips back, then drive them forward and squeeze the glutes.', 'Hip drive for knee strikes and for powering out of the ground.', { reps: '10-15', rest: 45 }),

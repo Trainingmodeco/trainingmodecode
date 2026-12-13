@@ -26,10 +26,10 @@ Not added, and why (21 names = 10 added + 3 already there + 6 extra loops + 2 ca
 
 When the owner says push the loops, attach them to these entries (the `// loop:` comments name them).
 
-## 2. Where things stand (276 of 552 exercises have a loop; a majority is 277)
+## 2. Where things stand (updated 2026-12-13; the old "276 of 552" count is long out of date)
 
-One more exercise with a loop reaches a majority. Lunge Hops was left out on purpose (two checks disagreed, the app does not describe it): the owner can say it is the same move as Jumping Lunges.
-Nothing is shipped to the app until the owner says push.
+Measured with the app's own `loopFor` over the active library (434 exercises after 40 were retired on 2026-12-13): **387 have a loop today, and 430 will once the staged loop map is pushed** (a majority passed long ago). The map is in `LOOPMAP-2026-12-13.md`: 180 reuse aliases, 6 loops derived from existing ones, 40 redundant or unused exercises retired. 4 library exercises stay without a loop (Front Raises, Dumbbell Kickbacks, Fire Hydrants, Band Pull-Aparts); the doc says why.
+Nothing about loops is shipped to the app until the owner says push.
 
 ## 3. Ticked on the board but never made (40 stretches)
 

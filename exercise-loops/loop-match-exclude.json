@@ -1,5 +1,5 @@
 {
- "note": "Matches the 2026-11-30 name audit judged to show a different move than the app exercise. build-exercise-loops.mjs skips them (the loop still shows for its own name). Remove a pair to bring the match back.",
+ "note": "Matches the 2026-11-30 name audit judged to show a different move than the app exercise. build-exercise-loops.mjs skips them (the loop still shows for its own name). Remove a pair to bring the match back. `names` (added 2026-12-13): { name, loop, why } drops the byName key of that name when it points at that loop, for a loop whose own name says a move it does not show.",
  "pairs": [
   {
    "entry": "chest_push_ups_core",
@@ -140,6 +140,32 @@
    "app": "Kettlebell Goblet Squats",
    "loopName": "Kettlebell",
    "why": "loop name too vague"
+  },
+  {
+   "entry": "quads_goblet_squats_core",
+   "loop": "elevator-kettlebell-swings",
+   "app": "Goblet Squats",
+   "loopName": "Elevator Kettlebell Swings",
+   "why": "loop map 2026-12-13: a kettlebell swing is not a goblet squat; Goblet Squats shows dumbbell-goblet-squats (loop-match-include.json)"
+  },
+  {
+   "entry": "glutes_kettlebell_hip_thrusts_core",
+   "loop": "kettlebell-hip-thrust",
+   "app": "Kettlebell Hip Thrusts",
+   "loopName": "Kettlebell Hip Thrust",
+   "why": "loop map 2026-12-13: the loop shows a standing hinge and kettlebell swing, not a hip thrust; Kettlebell Hip Thrusts shows weighted-glute-bridges (loop-match-include.json)"
+  }
+ ],
+ "names": [
+  {
+   "name": "Kettlebell Hip Thrust",
+   "loop": "kettlebell-hip-thrust",
+   "why": "loop map 2026-12-13: the loop is named Kettlebell Hip Thrust but shows a standing hinge and swing; drop the name so no move called that finds it"
+  },
+  {
+   "name": "Barbell Concentration Curls",
+   "loop": "barbell-concentration-curls",
+   "why": "loop map 2026-12-13: the loop is named Barbell Concentration Curls but shows a plain standing barbell curl (it stays attached to Barbell Curls by id); a move called Concentration Curls shows seated-dumbbell-curls instead"
   }
  ]
 }

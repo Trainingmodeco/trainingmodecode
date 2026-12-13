@@ -1,5 +1,5 @@
 {
- "note": "A loop that shows the SAME move as an app exercise the board never matched. entry = app exercise id, loop = loop slug. Read by scripts/build-exercise-loops.mjs, last in line (never replaces a board match). Written 2026-12-01 from the library-entries drafts (second batch).",
+ "note": "A loop that shows the SAME move as an app exercise the board never matched. entry = app exercise id, loop = loop slug. Read by scripts/build-exercise-loops.mjs, last in line (never replaces a board match). Written 2026-12-01 from the library-entries drafts (second batch). Aliases added 2026-12-13 (the loop map): `aliases` is a list of { name, loop, why }; the name goes to byName (never replacing a name already set), so Quick Mission pools, programs, missions and timer moves that have no id and no board entry find the loop by their name. Both lists are staged: nothing reaches the app until `npm run build:loops` is run on the day the owner says push.",
  "pairs": [
   {
    "entry": "core_alternating_medicine_ball_pivot_throws_core",
@@ -755,6 +755,1028 @@
    "entry": "program:alternating-toe-touches",
    "loop": "alternating-toe-taps",
    "why": "same move, program name: Alternating Toe Touches is the library's Alternating Toe Taps (lying, one hand reaches the opposite raised foot, sides alternate); frames of the loop checked 2026-12-09 show exactly that"
+  },
+  {
+   "entry": "chest_assisted_wall_handstand_push_up_0006",
+   "loop": "decline-pike-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Feet-up inverted press; head moves toward floor the same way. Band not visible."
+  },
+  {
+   "entry": "chest_band_assisted_push_ups_0009",
+   "loop": "chest-to-floor-push-ups",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same push-up; band is not visible on the avatar."
+  },
+  {
+   "entry": "back_archer_inverted_rows_0203",
+   "loop": "wide-inverted-rows",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Wide inverted row; one arm straightens, close enough on a small loop."
+  },
+  {
+   "entry": "back_assisted_pull_ups_0209",
+   "loop": "pull-ups",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same pull-up; assistance band is not visible."
+  },
+  {
+   "entry": "shoulders_cable_shrugs_0434",
+   "loop": "dumbbell-shrugs",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same shrug, cable instead of dumbbells."
+  },
+  {
+   "entry": "biceps_alternating_hammer_curl_to_press_0475",
+   "loop": "barbell-curl-to-press",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Curl then overhead press; grip and implement differ only."
+  },
+  {
+   "entry": "biceps_bicep_curl_with_static_hold_usin_0479",
+   "loop": "bicep-curls",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Same curl with a pause at the top."
+  },
+  {
+   "entry": "biceps_cable_concentration_curls_0483",
+   "loop": "seated-dumbbell-curls",
+   "why": "loop map 2026-12-13 (high confidence, library move): Seated one-arm curl braced on the thigh matches."
+  },
+  {
+   "entry": "triceps_barbell_overhead_triceps_extensi_0532",
+   "loop": "overhead-dumbbell-extension",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same overhead extension, different implement."
+  },
+  {
+   "entry": "triceps_cable_rope_overhead_triceps_exte_0537",
+   "loop": "overhead-dumbbell-extension",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Same overhead extension; rope vs dumbbell is invisible."
+  },
+  {
+   "entry": "triceps_cable_v_bar_pushdown_0538",
+   "loop": "triceps-extensions",
+   "why": "loop map 2026-12-13 (high confidence, library move): Loop shows a standing cable pushdown."
+  },
+  {
+   "entry": "core_adductor_plank_0596",
+   "loop": "elevated-side-plank",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Side plank with legs raised on a bench."
+  },
+  {
+   "entry": "core_barbell_landmine_rotations_0599",
+   "loop": "reverse-axe-chops",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Weight swung in a rotating arc from hip; same trunk rotation."
+  },
+  {
+   "entry": "core_barbell_torque_0600",
+   "loop": "reverse-axe-chops",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Loaded rotation of the trunk; closest rotational loop."
+  },
+  {
+   "entry": "core_cable_oblique_pushdown_0604",
+   "loop": "dumbbell-side-bends",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Standing side bend against load."
+  },
+  {
+   "entry": "quads_alternating_reverse_lunge_with_h_0732",
+   "loop": "reverse-lunge-knee-drives",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Reverse lunge into an explosive single-leg finish."
+  },
+  {
+   "entry": "quads_barbell_forward_lunges_0733",
+   "loop": "alternating-foreward-lunges",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same forward lunge; bar not needed."
+  },
+  {
+   "entry": "quads_barbell_overhead_lunges_0734",
+   "loop": "lunges",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Same lunge; arms overhead is the only difference."
+  },
+  {
+   "entry": "quads_battle_ropes_x_jump_lunge_0737",
+   "loop": "jumping-lunges-2",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Jump lunge is the visible work; ropes are an add-on."
+  },
+  {
+   "entry": "quads_bike_sprints_0739",
+   "loop": "assault-bike",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same stationary bike effort."
+  },
+  {
+   "entry": "hamstrings_cable_pull_throughs_0871",
+   "loop": "kettlebell-deadlifts",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Hip hinge with weight hanging between the legs."
+  },
+  {
+   "entry": "hamstrings_falling_tower_0874",
+   "loop": "push-ups-off-knees",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Straight body from knees falling forward to hands; same line as kneeling push-up."
+  },
+  {
+   "entry": "glutes_weighted_hip_thrusts_0887",
+   "loop": "weighted-glute-bridges",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Weighted hip drive from the floor; bench is not essential."
+  },
+  {
+   "entry": "calves_single_leg_calf_raises_0890",
+   "loop": "calf-raises",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same calf raise; one leg is a small difference."
+  },
+  {
+   "entry": "full_body_air_boxing_combos_0892",
+   "loop": "shadowbox-hands-only",
+   "why": "loop map 2026-12-13 (high confidence, library move): Shadowboxing punches."
+  },
+  {
+   "entry": "full_body_battle_bike_0897",
+   "loop": "assault-bike",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same air-bike machine."
+  },
+  {
+   "entry": "shoulders_wall_arm_raises_easy_1005",
+   "loop": "lateral-raises",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Arms rise and lower in the same frontal plane."
+  },
+  {
+   "entry": "biceps_isometric_towel_curls_easy_1006",
+   "loop": "bicep-curls",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Curl motion; the hold is the same arm position."
+  },
+  {
+   "entry": "biceps_towel_curls_easy_1007",
+   "loop": "bicep-curls",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Curl motion; towel resistance is invisible."
+  },
+  {
+   "entry": "core_modified_plank_easy_1012",
+   "loop": "plank-hold-2",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Forearm plank; knees down is a small difference."
+  },
+  {
+   "entry": "hamstrings_lying_bridge_easy_1014",
+   "loop": "glute-bridges-2",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same bridge with heels near the glutes."
+  },
+  {
+   "entry": "glutes_standing_kickbacks_easy_1016",
+   "loop": "donkey-kicks",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Leg drives straight back; body is upright instead of on all fours."
+  },
+  {
+   "entry": "back_light_db_row_easy_1019",
+   "loop": "single-arm-dumbbell-row",
+   "why": "loop map 2026-12-13 (high confidence, library move): Bench-supported one-arm row."
+  },
+  {
+   "entry": "back_supported_db_row_easy_1020",
+   "loop": "dumbbell-bent-over-rows",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Chest-supported dumbbell row, same pull."
+  },
+  {
+   "entry": "quads_supported_split_squat_easy_1028",
+   "loop": "split-squats",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same split squat; support is a prop."
+  },
+  {
+   "entry": "shoulders_shoulder_taps_core",
+   "loop": "arm-march-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, library move): High plank with an alternating hand lift."
+  },
+  {
+   "entry": "shoulders_handstand_hold_core",
+   "loop": "handstand-hold-should-tap",
+   "why": "loop map 2026-12-13 (high confidence, library move): Wall handstand; the hold is the base of that loop."
+  },
+  {
+   "entry": "biceps_reverse_curls_core",
+   "loop": "barbell-curls",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Same curl with an overhand grip."
+  },
+  {
+   "entry": "biceps_concentration_curls_core",
+   "loop": "seated-dumbbell-curls",
+   "why": "loop map 2026-12-13 (high confidence, library move): Seated one-arm curl braced on the thigh."
+  },
+  {
+   "entry": "biceps_incline_dumbbell_curls_core",
+   "loop": "seated-dumbbell-curls",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Seated, back supported, curling dumbbells."
+  },
+  {
+   "entry": "biceps_band_curls_core",
+   "loop": "bicep-curls",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same standing curl; band is invisible."
+  },
+  {
+   "entry": "hamstrings_single_leg_romanian_deadlift_core",
+   "loop": "single-side-dumbbell-deadliff",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Hip hinge with a dumbbell; balance leg is not shown."
+  },
+  {
+   "entry": "hamstrings_nordic_curl_negatives_core",
+   "loop": "push-ups-off-knees",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Straight line from knees lowering to hands; matches kneeling push-up."
+  },
+  {
+   "entry": "hamstrings_romanian_deadlifts_core",
+   "loop": "dumbbell-romanian-deadlifts",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same hinge; barbell vs dumbbells."
+  },
+  {
+   "entry": "hamstrings_stiff_leg_deadlifts_core",
+   "loop": "dumbbell-romanian-deadlifts",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Same hinge with straighter legs."
+  },
+  {
+   "entry": "hamstrings_sumo_deadlifts_core",
+   "loop": "deadlifts",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Deadlift with a wider stance only."
+  },
+  {
+   "entry": "glutes_frog_pumps_core",
+   "loop": "glute-bridges-2",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Same bridge with soles together."
+  },
+  {
+   "entry": "glutes_dumbbell_hip_thrusts_core",
+   "loop": "weighted-glute-bridges",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Weighted hip drive from the floor."
+  },
+  {
+   "entry": "glutes_band_lateral_walks_core",
+   "loop": "side-shuffles",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Low sideways steps in a quarter squat."
+  },
+  {
+   "entry": "glutes_kettlebell_hip_thrusts_core",
+   "loop": "weighted-glute-bridges",
+   "why": "loop map 2026-12-13 (medium confidence, library move): the loop \"kettlebell-hip-thrust\" is really a standing hinge and swing (see loop-match-exclude.json), so the library's Kettlebell Hip Thrusts shows the weighted floor bridge, the same stand-in as Weighted Hip Thrusts: hips drive up with a weight on them; the bench is not shown"
+  }
+ ],
+ "aliases": [
+  {
+   "name": "Assisted Wall Handstand Push-Up",
+   "loop": "decline-pike-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Feet-up inverted press; head moves toward floor the same way. Band not visible."
+  },
+  {
+   "name": "Band-Assisted Push-Ups",
+   "loop": "chest-to-floor-push-ups",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same push-up; band is not visible on the avatar."
+  },
+  {
+   "name": "Archer Inverted Rows",
+   "loop": "wide-inverted-rows",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Wide inverted row; one arm straightens, close enough on a small loop."
+  },
+  {
+   "name": "Assisted Pull-Ups",
+   "loop": "pull-ups",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same pull-up; assistance band is not visible."
+  },
+  {
+   "name": "Cable Shrugs",
+   "loop": "dumbbell-shrugs",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same shrug, cable instead of dumbbells."
+  },
+  {
+   "name": "Alternating Hammer Curl to Press",
+   "loop": "barbell-curl-to-press",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Curl then overhead press; grip and implement differ only."
+  },
+  {
+   "name": "Bicep Curl with Static Hold (using dumbbells)",
+   "loop": "bicep-curls",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Same curl with a pause at the top."
+  },
+  {
+   "name": "Cable Concentration Curls",
+   "loop": "seated-dumbbell-curls",
+   "why": "loop map 2026-12-13 (high confidence, library move): Seated one-arm curl braced on the thigh matches."
+  },
+  {
+   "name": "Barbell Overhead Triceps Extension",
+   "loop": "overhead-dumbbell-extension",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same overhead extension, different implement."
+  },
+  {
+   "name": "Cable Rope Overhead Triceps Extension",
+   "loop": "overhead-dumbbell-extension",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Same overhead extension; rope vs dumbbell is invisible."
+  },
+  {
+   "name": "Cable V-Bar Pushdown",
+   "loop": "triceps-extensions",
+   "why": "loop map 2026-12-13 (high confidence, library move): Loop shows a standing cable pushdown."
+  },
+  {
+   "name": "Adductor Plank",
+   "loop": "elevated-side-plank",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Side plank with legs raised on a bench."
+  },
+  {
+   "name": "Barbell Landmine Rotations",
+   "loop": "reverse-axe-chops",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Weight swung in a rotating arc from hip; same trunk rotation."
+  },
+  {
+   "name": "Barbell Torque",
+   "loop": "reverse-axe-chops",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Loaded rotation of the trunk; closest rotational loop."
+  },
+  {
+   "name": "Cable Oblique Pushdown",
+   "loop": "dumbbell-side-bends",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Standing side bend against load."
+  },
+  {
+   "name": "Alternating Reverse Lunge with Hop",
+   "loop": "reverse-lunge-knee-drives",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Reverse lunge into an explosive single-leg finish."
+  },
+  {
+   "name": "Barbell Forward Lunges",
+   "loop": "alternating-foreward-lunges",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same forward lunge; bar not needed."
+  },
+  {
+   "name": "Barbell Overhead Lunges",
+   "loop": "lunges",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Same lunge; arms overhead is the only difference."
+  },
+  {
+   "name": "Battle Ropes x Jump Lunge",
+   "loop": "jumping-lunges-2",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Jump lunge is the visible work; ropes are an add-on."
+  },
+  {
+   "name": "Bike Sprints",
+   "loop": "assault-bike",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same stationary bike effort."
+  },
+  {
+   "name": "Cable Pull Throughs",
+   "loop": "kettlebell-deadlifts",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Hip hinge with weight hanging between the legs."
+  },
+  {
+   "name": "Falling Tower",
+   "loop": "push-ups-off-knees",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Straight body from knees falling forward to hands; same line as kneeling push-up."
+  },
+  {
+   "name": "Weighted Hip Thrusts",
+   "loop": "weighted-glute-bridges",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Weighted hip drive from the floor; bench is not essential."
+  },
+  {
+   "name": "Single Leg Calf Raises",
+   "loop": "calf-raises",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same calf raise; one leg is a small difference."
+  },
+  {
+   "name": "Air Boxing Combos",
+   "loop": "shadowbox-hands-only",
+   "why": "loop map 2026-12-13 (high confidence, library move): Shadowboxing punches."
+  },
+  {
+   "name": "Battle Bike",
+   "loop": "assault-bike",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same air-bike machine."
+  },
+  {
+   "name": "Wall Arm Raises",
+   "loop": "lateral-raises",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Arms rise and lower in the same frontal plane."
+  },
+  {
+   "name": "Isometric Towel Curls",
+   "loop": "bicep-curls",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Curl motion; the hold is the same arm position."
+  },
+  {
+   "name": "Resistance Towel Curls",
+   "loop": "bicep-curls",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Curl motion; towel resistance is invisible."
+  },
+  {
+   "name": "Knee Plank Hold",
+   "loop": "plank-hold-2",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Forearm plank; knees down is a small difference."
+  },
+  {
+   "name": "Lying Hamstring Bridge",
+   "loop": "glute-bridges-2",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same bridge with heels near the glutes."
+  },
+  {
+   "name": "Standing Glute Kickbacks",
+   "loop": "donkey-kicks",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Leg drives straight back; body is upright instead of on all fours."
+  },
+  {
+   "name": "Light Dumbbell Row",
+   "loop": "single-arm-dumbbell-row",
+   "why": "loop map 2026-12-13 (high confidence, library move): Bench-supported one-arm row."
+  },
+  {
+   "name": "Supported Dumbbell Row",
+   "loop": "dumbbell-bent-over-rows",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Chest-supported dumbbell row, same pull."
+  },
+  {
+   "name": "Supported Split Squat",
+   "loop": "split-squats",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same split squat; support is a prop."
+  },
+  {
+   "name": "Shoulder Taps",
+   "loop": "arm-march-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, library move): High plank with an alternating hand lift."
+  },
+  {
+   "name": "Handstand Hold",
+   "loop": "handstand-hold-should-tap",
+   "why": "loop map 2026-12-13 (high confidence, library move): Wall handstand; the hold is the base of that loop."
+  },
+  {
+   "name": "Reverse Curls",
+   "loop": "barbell-curls",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Same curl with an overhand grip."
+  },
+  {
+   "name": "Concentration Curls",
+   "loop": "seated-dumbbell-curls",
+   "why": "loop map 2026-12-13 (high confidence, library move): Seated one-arm curl braced on the thigh."
+  },
+  {
+   "name": "Incline Dumbbell Curls",
+   "loop": "seated-dumbbell-curls",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Seated, back supported, curling dumbbells."
+  },
+  {
+   "name": "Band Curls",
+   "loop": "bicep-curls",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same standing curl; band is invisible."
+  },
+  {
+   "name": "Single-Leg Romanian Deadlift",
+   "loop": "single-side-dumbbell-deadliff",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Hip hinge with a dumbbell; balance leg is not shown."
+  },
+  {
+   "name": "Nordic Curl Negatives",
+   "loop": "push-ups-off-knees",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Straight line from knees lowering to hands; matches kneeling push-up."
+  },
+  {
+   "name": "Romanian Deadlifts",
+   "loop": "dumbbell-romanian-deadlifts",
+   "why": "loop map 2026-12-13 (high confidence, library move): Same hinge; barbell vs dumbbells."
+  },
+  {
+   "name": "Stiff-Leg Deadlifts",
+   "loop": "dumbbell-romanian-deadlifts",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Same hinge with straighter legs."
+  },
+  {
+   "name": "Sumo Deadlifts",
+   "loop": "deadlifts",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Deadlift with a wider stance only."
+  },
+  {
+   "name": "Frog Pumps",
+   "loop": "glute-bridges-2",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Same bridge with soles together."
+  },
+  {
+   "name": "Dumbbell Hip Thrusts",
+   "loop": "weighted-glute-bridges",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Weighted hip drive from the floor."
+  },
+  {
+   "name": "Band Lateral Walks",
+   "loop": "side-shuffles",
+   "why": "loop map 2026-12-13 (medium confidence, library move): Low sideways steps in a quarter squat."
+  },
+  {
+   "name": "Hollow Hold",
+   "loop": "hollow-body-hold",
+   "why": "loop map 2026-12-13 (high confidence, pool move): Same hold under another name."
+  },
+  {
+   "name": "Burpees",
+   "loop": "push-ups-burpee",
+   "why": "loop map 2026-12-13 (high confidence, pool move): full_body_burpees_core uses this loop; pool name lacks the alias."
+  },
+  {
+   "name": "Shadowbox Sprint",
+   "loop": "speed-punches",
+   "why": "loop map 2026-12-13 (medium confidence, pool move): Fast punching at sprint pace."
+  },
+  {
+   "name": "Knee Strikes",
+   "loop": "shadowbox-knees-only",
+   "why": "loop map 2026-12-13 (high confidence, pool move): Same knee strikes."
+  },
+  {
+   "name": "Squat to Front Kick",
+   "loop": "squat-to-flick-kick",
+   "why": "loop map 2026-12-13 (medium confidence, pool move): Squat into a kick; flick kick is the nearest."
+  },
+  {
+   "name": "Elbow Strikes",
+   "loop": "shadowbox-elbows-only",
+   "why": "loop map 2026-12-13 (high confidence, pool move): Same elbow strikes."
+  },
+  {
+   "name": "Floor Press",
+   "loop": "barbell-floor-press",
+   "why": "loop map 2026-12-13 (high confidence, pool move): Same floor press; library already uses this loop."
+  },
+  {
+   "name": "Weighted Sit-Ups",
+   "loop": "weight-sit-ups",
+   "why": "loop map 2026-12-13 (high confidence, pool move): Library entry uses this loop; pool name key differs by one letter."
+  },
+  {
+   "name": "Shuttle Runs",
+   "loop": "side-shuffles-to-touch-downs",
+   "why": "loop map 2026-12-13 (medium confidence, pool move): Short back-and-forth runs touching the floor."
+  },
+  {
+   "name": "Superman Pulls",
+   "loop": "reverse-snow-angels",
+   "why": "loop map 2026-12-13 (medium confidence, pool move): Prone arms sweeping back toward the hips."
+  },
+  {
+   "name": "Level-Change Drops",
+   "loop": "power-squats",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Quick drop of the hips and back up."
+  },
+  {
+   "name": "Step-Back Burpees",
+   "loop": "eight-counts-burpees",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Burpee with a step back; same eight-count shape."
+  },
+  {
+   "name": "Typewriter Push-Ups",
+   "loop": "around-the-world-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Push-up with the chest travelling side to side."
+  },
+  {
+   "name": "Kick-Out Push-Ups",
+   "loop": "spiderman-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Push-up with one leg kicking out to the side."
+  },
+  {
+   "name": "Sissy Push-Ups",
+   "loop": "push-ups-off-knees",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Kneeling push-up."
+  },
+  {
+   "name": "Hindu Push-Ups on Fists",
+   "loop": "hindu-push-ups",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Same Hindu push-up; hands in fists."
+  },
+  {
+   "name": "Knee Dive Bombers",
+   "loop": "dive-bomber-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Dive bomber from the knees; same sweep."
+  },
+  {
+   "name": "Knee Hindu Push-Ups",
+   "loop": "hindu-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Hindu push-up from the knees."
+  },
+  {
+   "name": "Door Frame Rows",
+   "loop": "slow-bodyweight-rows",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Leaning-back bodyweight row."
+  },
+  {
+   "name": "Single-Arm Door Rows",
+   "loop": "trx-single-arm-row-with-reach",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): One-arm leaning row."
+  },
+  {
+   "name": "Jumping Pull-Ups",
+   "loop": "pull-ups",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Pull-up with a jump assist; same pull."
+  },
+  {
+   "name": "Ring Rows",
+   "loop": "inverted-rows",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Same inverted row."
+  },
+  {
+   "name": "Plank Up-Downs",
+   "loop": "alternating-arm-level-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Plank changing between hand and arm levels."
+  },
+  {
+   "name": "Banana Hold",
+   "loop": "hollow-body-hold",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Banana is the hollow hold shape."
+  },
+  {
+   "name": "Tiptoe Hack Squats",
+   "loop": "tippy-toe-squats",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Squat on the toes."
+  },
+  {
+   "name": "Half Hindu Squats",
+   "loop": "tiptoe-down-squats",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Squat up on the toes with arm swing."
+  },
+  {
+   "name": "Heels-Down Hindu Squats",
+   "loop": "squats",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Same squat with the heels down."
+  },
+  {
+   "name": "Hindu Squat to Knee Strike",
+   "loop": "squat-to-knee",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Squat into a knee drive."
+  },
+  {
+   "name": "Squats to a Bench",
+   "loop": "squats",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Same squat; bench is a depth cue."
+  },
+  {
+   "name": "Side Lunges",
+   "loop": "front-back-side-to-sode-lunge",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Library entry Side Lunges already shows this loop."
+  },
+  {
+   "name": "Hindu Squats",
+   "loop": "tiptoe-down-squats",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Squat up on the toes with arm swing."
+  },
+  {
+   "name": "Plie Squats",
+   "loop": "sumo-squats",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Plie is the wide toes-out squat."
+  },
+  {
+   "name": "90 Degree Squat Hold",
+   "loop": "wall-sit-2",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Hold at 90 degrees; wall is a minor difference."
+  },
+  {
+   "name": "Hack Squats",
+   "loop": "barbell-hack-squat",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Bodyweight hack squat; same bar-behind-legs shape."
+  },
+  {
+   "name": "Kneeling Diamond Push-Ups",
+   "loop": "diamond-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Diamond push-up from the knees."
+  },
+  {
+   "name": "Kneeling Tucked Tricep Push-Ups",
+   "loop": "tricep-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Elbows-in triceps push-up from the knees."
+  },
+  {
+   "name": "Narrow Push-Up to Tuck",
+   "loop": "close-grip-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Narrow push-up; the tuck is a small add-on."
+  },
+  {
+   "name": "Sphinx Push-Ups",
+   "loop": "alternating-arm-level-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Forearm-to-hand level changes in plank."
+  },
+  {
+   "name": "Wide Dips",
+   "loop": "parallel-bar-dips",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Same dip; grip width only."
+  },
+  {
+   "name": "Single-Arm Wall Triceps Extensions",
+   "loop": "single-arm-triceps-extension",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Library entry already shows this loop."
+  },
+  {
+   "name": "Cherry Pickers",
+   "loop": "bodyweight-good-mornings",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Standing hip-hinge reach toward the floor."
+  },
+  {
+   "name": "Shadow Deadlifts",
+   "loop": "deadlifts",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Deadlift pattern without the bar."
+  },
+  {
+   "name": "Pike Military Press",
+   "loop": "pike-push-ups",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Same pike press."
+  },
+  {
+   "name": "Sprints",
+   "loop": "tredmill-sprint",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Sprint running."
+  },
+  {
+   "name": "Jumping Bulgarian Lunge",
+   "loop": "bulgarian-jump-lunges-with-high-knee",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Rear-foot-elevated jump lunge; high knee is the only addition."
+  },
+  {
+   "name": "Hurdle Jumps",
+   "loop": "box-jumps",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Explosive two-foot jump up and over."
+  },
+  {
+   "name": "Explosive Pull-Ups",
+   "loop": "high-pull-ups",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Pull-up pulled explosively high."
+  },
+  {
+   "name": "Running Man",
+   "loop": "high-knees",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Running in place with big knee lift."
+  },
+  {
+   "name": "Forward Jacks",
+   "loop": "front-arm-jacks",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Jack with the arms forward."
+  },
+  {
+   "name": "Ice Skater Jumps",
+   "loop": "skater-hops",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Same side-to-side skater hop."
+  },
+  {
+   "name": "Broad Jumps",
+   "loop": "jumping-squats",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Two-foot jump from a squat; travel is not shown."
+  },
+  {
+   "name": "180 Jump Squats",
+   "loop": "jumping-squats",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Jump squat; the half turn is not shown."
+  },
+  {
+   "name": "Seated One-Two",
+   "loop": "one-two",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Jab-cross; seated posture is not shown."
+  },
+  {
+   "name": "One-Two + Slip",
+   "loop": "slip-and-rip",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Slip with a counter punch."
+  },
+  {
+   "name": "Half-Arc Wiper Punches",
+   "loop": "speed-punches",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Arcing punches at speed."
+  },
+  {
+   "name": "Seated Windshield Wiper Punches",
+   "loop": "speed-punches",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Arcing punches; seated posture is not shown."
+  },
+  {
+   "name": "Lunge to Teep",
+   "loop": "check-to-teep",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Teep push kick; lunge entry not shown."
+  },
+  {
+   "name": "Lunge to Teep + Chamber Hold",
+   "loop": "static-chamber-kick-hold",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Kick held at the chamber."
+  },
+  {
+   "name": "Short Combo + Burpee",
+   "loop": "sprawl-to-jab-cross",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Combo then drop to the floor."
+  },
+  {
+   "name": "Weighted Kicks",
+   "loop": "alternating-roundhouse-kicks",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Light kicks; ankle weights not shown."
+  },
+  {
+   "name": "Rope Ducking",
+   "loop": "duck-and-counter",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Slip and duck motion."
+  },
+  {
+   "name": "Heavy Bag Power Punch Intervals",
+   "loop": "shadowbox-hands-only",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Hard punching; bag not shown."
+  },
+  {
+   "name": "Heavy Bag Kick Burnouts",
+   "loop": "shadowbox-kicks-only",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Repeated kicks."
+  },
+  {
+   "name": "Speed Bag Work",
+   "loop": "speed-punches",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Fast small punches."
+  },
+  {
+   "name": "1-2-3-4 Combo Sprints on Heavy Bag",
+   "loop": "shadowbox-hands-only",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Fast punching combo."
+  },
+  {
+   "name": "Round-Based Bag Work",
+   "loop": "shadowbox-rounds",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Round of mixed striking."
+  },
+  {
+   "name": "Heavy Bag One-Two",
+   "loop": "one-two",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Jab-cross."
+  },
+  {
+   "name": "Speed Punches on the Heavy Bag",
+   "loop": "speed-punches",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Same fast punches."
+  },
+  {
+   "name": "Switch Kicks on the Heavy Bag",
+   "loop": "check-to-switch-kicks",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Switch kicks."
+  },
+  {
+   "name": "Check to Roundhouse",
+   "loop": "alternating-check-roundhouse-kicks",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Same check then roundhouse."
+  },
+  {
+   "name": "4-Level Roundhouse",
+   "loop": "alternating-roundhouse-kicks",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Roundhouse kicks; heights differ only."
+  },
+  {
+   "name": "Alternating Teep",
+   "loop": "check-to-teep",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Teep push kick."
+  },
+  {
+   "name": "Teep, Switch Back Step, Roundhouse",
+   "loop": "check-to-switch-kicks",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Teep, switch step, roundhouse; nearest kick chain."
+  },
+  {
+   "name": "Teep, Switch Back Step, Knee",
+   "loop": "check-to-knee-drives",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Teep, step, knee; nearest chain."
+  },
+  {
+   "name": "Hard Striking Blitz",
+   "loop": "shadowbox-rounds",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Fast mixed striking."
+  },
+  {
+   "name": "Combo Blitz with Sprawl",
+   "loop": "sprawl-to-jab-cross",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Combo with a sprawl."
+  },
+  {
+   "name": "Bag Sit-Up to Get-Up",
+   "loop": "sit-ups-2",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Sit-up; the get-up is a small add-on."
+  },
+  {
+   "name": "Speed 1-2",
+   "loop": "speed-punches",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Fast jab-cross."
+  },
+  {
+   "name": "Blitz: 1-2 Switch Kick Stance, 2-3 Rear Kick",
+   "loop": "check-to-switch-kicks",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Punches then switch kick."
+  },
+  {
+   "name": "Knee Blitz on the Bag",
+   "loop": "shadowbox-knees-only",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Rapid knee strikes."
+  },
+  {
+   "name": "Teep to Roundhouse",
+   "loop": "alternating-roundhouse-kicks",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Kick chain; nearest roundhouse loop."
+  },
+  {
+   "name": "Teep to Knee",
+   "loop": "check-to-knee-drives",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Kick then knee."
+  },
+  {
+   "name": "1-2-3 Low Kick",
+   "loop": "shadowbox-rounds",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Punches then low kick."
+  },
+  {
+   "name": "1-2-3 Low Kick, Sprawl",
+   "loop": "sprawl-to-jab-cross",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Punches then sprawl."
+  },
+  {
+   "name": "1-2-3 Low Kick, Sprawl, Clinch Bag Lift",
+   "loop": "sprawl-to-jab-cross",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Punch, sprawl; lift not shown."
+  },
+  {
+   "name": "Sandbag Bear Hug Carries",
+   "loop": "farmer-carries",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Loaded walk; hold position differs."
+  },
+  {
+   "name": "Dummy Slams",
+   "loop": "medicine-ball-slam",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Overhead slam."
+  },
+  {
+   "name": "Dummy Carries",
+   "loop": "farmer-carries",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Loaded walk; hold position differs."
+  },
+  {
+   "name": "Plank x Arm Shuffles",
+   "loop": "arm-march-push-ups",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): High plank with alternating hand movement."
+  },
+  {
+   "name": "Body Saw Planks",
+   "loop": "plank-hold-2",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Forearm plank; rocking is a small motion."
+  },
+  {
+   "name": "Cossack Squats",
+   "loop": "lateral-lunges",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Deep side-to-side lunge."
+  },
+  {
+   "name": "Agility Ladder Drills",
+   "loop": "high-knees",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Quick light steps; ladder not shown."
+  },
+  {
+   "name": "T-Drill Sprints",
+   "loop": "side-shuffles-to-touch-downs",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Sprint, shuffle and touch drill."
+  },
+  {
+   "name": "Trap Bar Deadlift",
+   "loop": "deadlifts",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Same deadlift; bar type only."
+  },
+  {
+   "name": "Plate Goblet Squats",
+   "loop": "dumbbell-goblet-squats",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Goblet squat; plate vs dumbbell."
+  },
+  {
+   "name": "Plate Push Presses",
+   "loop": "dumbbell-shoulder-press",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Overhead press; leg drive is minor."
+  },
+  {
+   "name": "Weighted Plank",
+   "loop": "plank-hold",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Library entry already shows this loop."
+  },
+  {
+   "name": "Plate Punch-Outs",
+   "loop": "weighted-punches",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Weighted punching."
+  },
+  {
+   "name": "Plate Uppercuts",
+   "loop": "barbell-uppercuts",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Weighted uppercuts."
+  },
+  {
+   "name": "Plate Ground-to-Overheads",
+   "loop": "dumbbell-snatch",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Floor to overhead lift."
+  },
+  {
+   "name": "Sandbag Good Mornings",
+   "loop": "bodyweight-good-mornings",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Library entry already shows this loop."
+  },
+  {
+   "name": "Sandbag Slam",
+   "loop": "medicine-ball-slam",
+   "why": "loop map 2026-12-13 (high confidence, timer move): Overhead slam."
+  },
+  {
+   "name": "Sandbag Clean and Press",
+   "loop": "kettlebell-clean-press",
+   "why": "loop map 2026-12-13 (medium confidence, timer move): Clean then press."
+  },
+  {
+   "name": "Kettlebell Hip Thrusts",
+   "loop": "weighted-glute-bridges",
+   "why": "loop map 2026-12-13: replaces the kettlebell-hip-thrust loop, which shows a standing swing (see pairs and loop-match-exclude.json)"
+  },
+  {
+   "name": "Goblet Squats",
+   "loop": "dumbbell-goblet-squats",
+   "why": "loop map 2026-12-13: Goblet Squats resolved to elevator-kettlebell-swings (see loop-match-exclude.json); the dumbbell goblet squat loop is the real one"
   }
  ]
 }
