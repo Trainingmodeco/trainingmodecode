@@ -279,7 +279,7 @@ await check('new screens: a Fight Focus stopped after round 1 shows the near-mis
     const t = await p.evaluate(() => document.body.innerText);
     if (!/7 ROUNDS TO GO[\s\S]*RETRY[\s\S]*COME BACK FRESH TOMORROW/.test(t)) throw new Error('the panel does not say 7 ROUNDS TO GO, RETRY, COME BACK FRESH TOMORROW');
   } finally { await c.close(); }
-}, /FIT MODE|TRAIN/);
+}); // (its own context: the main page's text says nothing about it)
 await check('new screens: fit hub has the top card, QUICK / BUILD / PROGRAMS and Cardio, each tab fits, locked', async () => {
   await fitNew(); await locked('Fit hub');
   if (!/OR START SOMETHING ELSE/.test(await text())) throw new Error('no top card');
