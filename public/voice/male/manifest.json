@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 72,
+ "version": 77,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -29554,11 +29554,179 @@
    "file": "front_to_back_then_across__s.18b4dd72.mp3",
    "ms": 2037
   },
+  "jab, cross, non stop": {
+   "file": "jab_cross_non_stop__s.cc868eee.mp3",
+   "ms": 2088
+  },
+  "machine gun jabs, fast hands": {
+   "file": "machine_gun_jabs_fast_hands__s.99e57022.mp3",
+   "ms": 2880
+  },
+  "body hooks, non stop": {
+   "file": "body_hooks_non_stop__s.0ea6a480.mp3",
+   "ms": 1560
+  },
+  "uppercuts, both hands, non stop": {
+   "file": "uppercuts_both_hands_non_stop__s.82662125.mp3",
+   "ms": 2880
+  },
+  "cross, lead hook, cross, again and again": {
+   "file": "cross_lead_hook_cross_again_and_again__s.1a6c4c22.mp3",
+   "ms": 3816
+  },
+  "triple jab, cross, repeat": {
+   "file": "triple_jab_cross_repeat__s.d32326a6.mp3",
+   "ms": 2496
+  },
+  "body cross, lead hook, no breaks": {
+   "file": "body_cross_lead_hook_no_breaks__s.da958c87.mp3",
+   "ms": 2424
+  },
+  "hands up, keep throwing": {
+   "file": "hands_up_keep_throwing__s.c1aec4e5.mp3",
+   "ms": 1824
+  },
+  "rear hook, rear uppercut, over and over": {
+   "file": "rear_hook_rear_uppercut_over_and_over__s.a0b053e5.mp3",
+   "ms": 3624
+  },
+  "jab, cross, low kick, non stop": {
+   "file": "jab_cross_low_kick_non_stop__s.2870113c.mp3",
+   "ms": 3336
+  },
+  "low kicks, alternate legs, non stop": {
+   "file": "low_kicks_alternate_legs_non_stop__s.42930ca7.mp3",
+   "ms": 3288
+  },
+  "switch kicks, non stop": {
+   "file": "switch_kicks_non_stop__s.0d1d4701.mp3",
+   "ms": 1752
+  },
+  "front kicks, alternate legs, fast": {
+   "file": "front_kicks_alternate_legs_fast__s.6f3d4d16.mp3",
+   "ms": 3480
+  },
+  "check kicks, alternate legs, non stop": {
+   "file": "check_kicks_alternate_legs_non_stop__s.29ea8c5b.mp3",
+   "ms": 3696
+  },
+  "check, then roundhouse, non stop": {
+   "file": "check_then_roundhouse_non_stop__s.f6821d19.mp3",
+   "ms": 3432
+  },
+  "body kicks, both legs, non stop": {
+   "file": "body_kicks_both_legs_non_stop__s.9b25013f.mp3",
+   "ms": 3096
+  },
+  "cross, lead hook, low kick, again and again": {
+   "file": "cross_lead_hook_low_kick_again_and_again__s.2f5c0ec7.mp3",
+   "ms": 4464
+  },
+  "double jab, cross, low kick, repeat": {
+   "file": "double_jab_cross_low_kick_repeat__s.c56eb599.mp3",
+   "ms": 3216
+  },
+  "hooks and kicks, keep it flowing": {
+   "file": "hooks_and_kicks_keep_it_flowing__s.acdacd5d.mp3",
+   "ms": 2160
+  },
+  "teeps, alternate legs, non stop": {
+   "file": "teeps_alternate_legs_non_stop__s.d2b1f28e.mp3",
+   "ms": 2472
+  },
+  "knees, alternate legs, non stop": {
+   "file": "knees_alternate_legs_non_stop__s.3e56e6ba.mp3",
+   "ms": 3312
+  },
+  "switch knees, as fast as you can": {
+   "file": "switch_knees_as_fast_as_you_can__s.a773d2ff.mp3",
+   "ms": 2424
+  },
+  "elbows, both sides, non stop": {
+   "file": "elbows_both_sides_non_stop__s.1541e146.mp3",
+   "ms": 3288
+  },
+  "low kicks, switch and repeat": {
+   "file": "low_kicks_switch_and_repeat__s.a57fae56.mp3",
+   "ms": 2448
+  },
+  "teep, cross, low kick, repeat": {
+   "file": "teep_cross_low_kick_repeat__s.cd959a8f.mp3",
+   "ms": 3288
+  },
+  "jab, cross, knee, elbow, again and again": {
+   "file": "jab_cross_knee_elbow_again_and_again__s.d4945159.mp3",
+   "ms": 4032
+  },
+  "roundhouse kicks, both legs, non stop": {
+   "file": "roundhouse_kicks_both_legs_non_stop__s.e46f555a.mp3",
+   "ms": 3888
+  },
+  "cross, switch knee, cross, switch knee": {
+   "file": "cross_switch_knee_cross_switch_knee__s.612ea0e9.mp3",
+   "ms": 3744
+  },
+  "clinch knees, drive them in, non stop": {
+   "file": "clinch_knees_drive_them_in_non_stop__s.23dedafe.mp3",
+   "ms": 3312
+  },
+  "jab, cross, level change, repeat": {
+   "file": "jab_cross_level_change_repeat__s.55aa3f92.mp3",
+   "ms": 3264
+  },
+  "overhand, knee, non stop": {
+   "file": "overhand_knee_non_stop__s.7caac4ef.mp3",
+   "ms": 2568
+  },
+  "low kicks and straights, non stop": {
+   "file": "low_kicks_and_straights_non_stop__s.6592c85a.mp3",
+   "ms": 2784
+  },
+  "elbows and knees, both sides": {
+   "file": "elbows_and_knees_both_sides__s.ec82d6fa.mp3",
+   "ms": 2472
+  },
+  "level change, cross, hook, repeat": {
+   "file": "level_change_cross_hook_repeat__s.31b373c7.mp3",
+   "ms": 3576
+  },
+  "speed jabs, then overhand": {
+   "file": "speed_jabs_then_overhand__s.eeede009.mp3",
+   "ms": 2160
+  },
+  "jab, low kick, cross, elbow, repeat": {
+   "file": "jab_low_kick_cross_elbow_repeat__s.62b8e035.mp3",
+   "ms": 3696
+  },
+  "speed straights, non stop": {
+   "file": "speed_straights_non_stop__s.27424d32.mp3",
+   "ms": 1800
+  },
+  "lead hook, rear hook, keep them coming": {
+   "file": "lead_hook_rear_hook_keep_them_coming__s.610b8f80.mp3",
+   "ms": 2616
+  },
+  "jab to the body, jab to the head, non stop": {
+   "file": "jab_to_the_body_jab_to_the_head_non_stop__s.d7e5806c.mp3",
+   "ms": 3336
+  },
+  "hammer fists, non stop": {
+   "file": "hammer_fists_non_stop__s.31ebbcb4.mp3",
+   "ms": 2208
+  },
+  "come on, go": {
+   "file": "come_on_go__s.e44b4615.mp3",
+   "ms": 1992
+  },
+  "go, come on": {
+   "file": "go_come_on__s.e1d965e0.mp3",
+   "ms": 1848
+  },
   "goal reached, keep going": {
    "file": "goal_reached_keep_going__s.baff3dfa.mp3",
    "ms": 1800
   }
  },
- "count": 7389,
+ "count": 7431,
  "builtAt": "2026-12-06T21:20:33.443Z"
 }

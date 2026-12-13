@@ -194,7 +194,13 @@ export function planDetail(bank, line) {
     // A skipped phrase leaves no silence of its own: the first phrase that
     // plays starts at once, the others keep their usual gap.
     const first = sent[0];
-    const plainOnly = sent.every((e) => e.kind === 'text');
+    // A phrase may also be ONE strike ("Lead hook, rear hook, keep them coming!", the
+    // Surprise Rush calls). A combo ("jab cross") is still said strike by strike on the
+    // beat, so a sentence holding one never plays from a sentence take. No key in the
+    // banks before 2026-12-12 held a strike phrase, so this only finds takes recorded since.
+    const perPhrase = new Map();
+    for (const e of sent) perPhrase.set(e.phrase, (perPhrase.get(e.phrase) || 0) + 1);
+    const plainOnly = sent.every((e) => e.kind === 'text' || (e.kind === 'strike' && perPhrase.get(e.phrase) === 1));
     const whole = first.phrases >= 2 && plainOnly ? sentenceKey(sent) : null;
     if (whole && has(bank, whole)) {
       push([whole], plan.length ? first.gap : 0);
