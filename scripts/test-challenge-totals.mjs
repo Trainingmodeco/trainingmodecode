@@ -261,7 +261,7 @@ section('the switch off: Fit Mode exactly as before');
   })));
   check('the generator without `balanced` deals exactly what it did (no new field, the same draws)', same);
   check('a mission dealt without the card carries no pattern or card fields', !JSON.stringify(G.generateQuickMission({ duration: 20, rng: rng(3) })).match(/pattern|noBarFor|counted|"card"/));
-  check('the Quick Mission page: QuickMissionSetup unless the switch is on (read once per mount)', /useState\(\(\) => retentionOn\('fitCard'\)\)/.test(code('fit-challenge/QuickMissionScreen.jsx')) && /card \? <FitCardSetup \{\.\.\.props\}\/> : <QuickMissionSetup \{\.\.\.props\}\/>/.test(code('fit-challenge/QuickMissionScreen.jsx')));
+  check('the Quick Mission page: QuickMissionSetup unless the switch is on (read once per mount)', /useState\(\(\) => retentionOn\('fitCard'\)\)/.test(code('fit-challenge/QuickMissionScreen.jsx')) && /card \? <FitCardSetup \{\.\.\.props\} simple=\{simple\}\/> : <QuickMissionSetup \{\.\.\.props\}\/>/.test(code('fit-challenge/QuickMissionScreen.jsx')));
   const R = code('ScreenRouter.jsx');
   check('the router: CHECK-OFF and the card results only for a cfg, stash or result that says so', /qmCfg\.checkOff === true/.test(R) && /resumeData\.checkOff === true/.test(R) && /screen === 'qm_complete' && qmResult\?\.card/.test(R));
   check('Programs and Progress read the switch once per mount', /useState\(\(\) => retentionOn\('fitCard'\)\)/.test(code('ProgramsScreen.jsx')) && /useState\(\(\) => retentionOn\('fitCard'\)\)/.test(code('ProgressScreen.jsx')));
