@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 76,
+ "version": 77,
  "clips": {
   "0": {
    "file": "0.4aa4d511.mp3",
@@ -695,8 +695,8 @@
    "ms": 672
   },
   "finisher": {
-   "file": "finisher.e3409760.mp3",
-   "ms": 1152
+   "file": "finisher.dfc3904c.mp3",
+   "ms": 744
   },
   "free flow": {
    "file": "free_flow.35c57214.mp3",
@@ -731,8 +731,8 @@
    "ms": 720
   },
   "plus": {
-   "file": "plus.507f7ce3.mp3",
-   "ms": 1104
+   "file": "plus.deb2c12e.mp3",
+   "ms": 648
   },
   "ready": {
    "file": "ready.95ef7f71.mp3",
@@ -1403,8 +1403,8 @@
    "ms": 1608
   },
   "feet": {
-   "file": "feet.9fd8c34e.mp3",
-   "ms": 1047
+   "file": "feet.5b404a05.mp3",
+   "ms": 528
   },
   "finish the round like you": {
    "file": "finish_the_round_like_you.f3a158be.mp3",
@@ -8439,8 +8439,8 @@
    "ms": 1536
   },
   "squats": {
-   "file": "squats.b253cd12.mp3",
-   "ms": 1344
+   "file": "squats.68d3c408.mp3",
+   "ms": 840
   },
   "squats to a bench": {
    "file": "squats_to_a_bench.bcfbbb94.mp3",

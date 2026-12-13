@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 78,
+ "version": 79,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -1507,8 +1507,8 @@
    "ms": 1272
   },
   "done": {
-   "file": "done.9e2986e5.mp3",
-   "ms": 1117
+   "file": "done.1f6b671f.mp3",
+   "ms": 504
   },
   "double jab": {
    "file": "double_jab.5376d0fc.mp3",
@@ -1707,12 +1707,12 @@
    "ms": 936
   },
   "farmer": {
-   "file": "farmer.595d30a6.mp3",
-   "ms": 768
+   "file": "farmer.c49a036b.mp3",
+   "ms": 648
   },
   "farmer\\": {
-   "file": "farmer.595d30a6.mp3",
-   "ms": 768
+   "file": "farmer.c49a036b.mp3",
+   "ms": 648
   },
   "fast feet": {
    "file": "fast_feet.31be945f.mp3",
@@ -3915,8 +3915,8 @@
    "ms": 864
   },
   "sprints": {
-   "file": "sprints.f672ddb1.mp3",
-   "ms": 1632
+   "file": "sprints.16dd3aa8.mp3",
+   "ms": 888
   },
   "squat": {
    "file": "squat.aa6c938a.mp3",
@@ -11143,8 +11143,8 @@
    "ms": 1224
   },
   "engage": {
-   "file": "engage.97eed330.mp3",
-   "ms": 1560
+   "file": "engage.de0bfc2e.mp3",
+   "ms": 648
   },
   "enter": {
    "file": "enter.d47e6e19.mp3",
