@@ -61,6 +61,27 @@
    "note": ""
   },
   {
+   "segId": "alt-one-leg-wall-sit",
+   "name": "Alt One Leg Wall Sit",
+   "slug": "alt-one-leg-wall-sit",
+   "file": "alt-one-leg-wall-sit.mp4",
+   "poster": "alt-one-leg-wall-sit.webp",
+   "loopAsset": null,
+   "bytes": 194222,
+   "durationSec": 4.5,
+   "width": 640,
+   "height": 640,
+   "cost": 0,
+   "folder": null,
+   "video": null,
+   "from": null,
+   "to": null,
+   "entryId": null,
+   "approvedAt": "2026-12-13T12:00:00.000Z",
+   "note": "Derived 2026-12-13 from the existing loop \"cross-legged-wall-sit\" (owner, 2026-12-13: moves that are a modification of the same workout can be recreated): cross-legged-wall-sit mirrored left to right (hflip), so the other leg is crossed. No new filming, no credits. Made with `node factory/tools/derive.mjs factory-loops/cross-legged-wall-sit.mp4 factory-loops/alt-one-leg-wall-sit --hflip` (exercise-loops/factory/tools/derive.mjs). Staged only: not in public/ and not attached to an exercise until the owner says push.",
+   "derivedOf": "cross-legged-wall-sit"
+  },
+  {
    "segId": "27ffec4e70-03",
    "name": "Alternating Arm Level Push-Ups",
    "slug": "alternating-arm-level-push-ups",
@@ -1219,6 +1240,27 @@
    "entryId": "core_bird_dogs_easy_1011",
    "approvedAt": "2026-11-30T15:00:00.763Z",
    "note": ""
+  },
+  {
+   "segId": "boat-pose",
+   "name": "Boat Pose",
+   "slug": "boat-pose",
+   "file": "boat-pose.mp4",
+   "poster": "boat-pose.webp",
+   "loopAsset": null,
+   "bytes": 46716,
+   "durationSec": 1.33,
+   "width": 640,
+   "height": 640,
+   "cost": 0,
+   "folder": null,
+   "video": null,
+   "from": null,
+   "to": null,
+   "entryId": null,
+   "approvedAt": "2026-12-13T12:00:00.000Z",
+   "note": "Derived 2026-12-13 from the existing loop \"v-ups\" (owner, 2026-12-13: moves that are a modification of the same workout can be recreated): frames 14-24 of v-ups (the top of the V), played forward and back (ping-pong), every frame held twice. No new filming, no credits. Made with `node factory/tools/derive.mjs factory-loops/v-ups.mp4 factory-loops/boat-pose --seq \"14-24,23-15\" --hold 2` (exercise-loops/factory/tools/derive.mjs). Staged only: not in public/ and not attached to an exercise until the owner says push.",
+   "derivedOf": "v-ups"
   },
   {
    "segId": "4e8bedc4b5-01",
@@ -2459,6 +2501,27 @@
    "entryId": "chest_decline_push_ups_core",
    "approvedAt": "2026-11-19T18:03:43.907Z",
    "note": ""
+  },
+  {
+   "segId": "deep-squat-hold",
+   "name": "Deep Squat Hold",
+   "slug": "deep-squat-hold",
+   "file": "deep-squat-hold.mp4",
+   "poster": "deep-squat-hold.webp",
+   "loopAsset": null,
+   "bytes": 35791,
+   "durationSec": 0.93,
+   "width": 640,
+   "height": 640,
+   "cost": 0,
+   "folder": null,
+   "video": null,
+   "from": null,
+   "to": null,
+   "entryId": null,
+   "approvedAt": "2026-12-13T12:00:00.000Z",
+   "note": "Derived 2026-12-13 from the existing loop \"squats-2\" (owner, 2026-12-13: moves that are a modification of the same workout can be recreated): frames 156-163 of squats-2 (the bottom of the last squat), played forward and back (ping-pong), every frame held twice. No new filming, no credits. Made with `node factory/tools/derive.mjs factory-loops/squats-2.mp4 factory-loops/deep-squat-hold --seq \"156-163,162-157\" --hold 2` (exercise-loops/factory/tools/derive.mjs). Staged only: not in public/ and not attached to an exercise until the owner says push.",
+   "derivedOf": "squats-2"
   },
   {
    "segId": "637f092408-01",
@@ -3841,6 +3904,27 @@
    "note": "Rename to half archer pull ups"
   },
   {
+   "segId": "half-turkish-get-up",
+   "name": "Half Turkish Get-Up",
+   "slug": "half-turkish-get-up",
+   "file": "half-turkish-get-up.mp4",
+   "poster": "half-turkish-get-up.webp",
+   "loopAsset": null,
+   "bytes": 188981,
+   "durationSec": 2.67,
+   "width": 640,
+   "height": 640,
+   "cost": 0,
+   "folder": null,
+   "video": null,
+   "from": null,
+   "to": null,
+   "entryId": null,
+   "approvedAt": "2026-12-13T12:00:00.000Z",
+   "note": "Derived 2026-12-13 from the existing loop \"turkish-get-up\" (owner, 2026-12-13: moves that are a modification of the same workout can be recreated): frames 0-40 of turkish-get-up (lying to half-kneeling), then back down the same frames (ping-pong). No new filming, no credits. Made with `node factory/tools/derive.mjs factory-loops/turkish-get-up.mp4 factory-loops/half-turkish-get-up --seq \"0-40,39-1\"` (exercise-loops/factory/tools/derive.mjs). Staged only: not in public/ and not attached to an exercise until the owner says push.",
+   "derivedOf": "turkish-get-up"
+  },
+  {
    "segId": "e39bbb0d6b-01",
    "name": "Hamstring Barbell Extension",
    "slug": "hamstring-barbell-extension",
@@ -4059,6 +4143,27 @@
    "entryId": "core_hollow_body_hold_core",
    "approvedAt": "2026-11-30T14:51:42.269Z",
    "note": ""
+  },
+  {
+   "segId": "horse-stance",
+   "name": "Horse Stance",
+   "slug": "horse-stance",
+   "file": "horse-stance.mp4",
+   "poster": "horse-stance.webp",
+   "loopAsset": null,
+   "bytes": 61584,
+   "durationSec": 1.6,
+   "width": 640,
+   "height": 640,
+   "cost": 0,
+   "folder": null,
+   "video": null,
+   "from": null,
+   "to": null,
+   "entryId": null,
+   "approvedAt": "2026-12-13T12:00:00.000Z",
+   "note": "Derived 2026-12-13 from the existing loop \"wide-squats\" (owner, 2026-12-13: moves that are a modification of the same workout can be recreated): frames 13-25 of wide-squats (the low position), played forward and back (ping-pong), every frame held twice. No new filming, no credits. Made with `node factory/tools/derive.mjs factory-loops/wide-squats.mp4 factory-loops/horse-stance --seq \"13-25,24-14\" --hold 2` (exercise-loops/factory/tools/derive.mjs). Staged only: not in public/ and not attached to an exercise until the owner says push.",
+   "derivedOf": "wide-squats"
   },
   {
    "segId": "f4d3d6ad71-01",
@@ -6619,6 +6724,27 @@
    "entryId": null,
    "approvedAt": "2026-11-30T14:58:22.001Z",
    "note": ""
+  },
+  {
+   "segId": "run",
+   "name": "Run",
+   "slug": "run",
+   "file": "run.mp4",
+   "poster": "run.webp",
+   "loopAsset": null,
+   "bytes": 184628,
+   "durationSec": 2.07,
+   "width": 640,
+   "height": 640,
+   "cost": 0,
+   "folder": null,
+   "video": null,
+   "from": null,
+   "to": null,
+   "entryId": null,
+   "approvedAt": "2026-12-13T12:00:00.000Z",
+   "note": "Derived 2026-12-13 from the existing loop \"tredmill-sprint\" (owner, 2026-12-13: moves that are a modification of the same workout can be recreated): tredmill-sprint at 0.6x speed (frames held, never blended). No new filming, no credits. Made with `node factory/tools/derive.mjs factory-loops/tredmill-sprint.mp4 factory-loops/run --speed 0.6` (exercise-loops/factory/tools/derive.mjs). Staged only: not in public/ and not attached to an exercise until the owner says push.",
+   "derivedOf": "tredmill-sprint"
   },
   {
    "segId": "2fa31c2b45-01",
@@ -9405,5 +9531,5 @@
    "note": ""
   }
  ],
- "updatedAt": "2026-12-09T06:01:37.376Z"
+ "updatedAt": "2026-12-13T12:00:00.000Z"
 }
