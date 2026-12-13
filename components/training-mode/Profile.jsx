@@ -25,6 +25,7 @@ import { sharesGhosts, removeMyPoolGhosts } from './data/ghostCloud';
 import LevelView from './LevelView';
 import VoiceCheck from './shared/VoiceCheck';
 import { retentionOn, simplifyOn } from './data/retentionFlags';
+import { surpriseRushOn, SETTING_KEY as BURSTS_KEY } from './data/surpriseRush';
 import { setWeekTarget, chosenWeekTarget, loadWeekStreak, saveGamePlanKeepingTarget, weekStreakCount } from './data/weekStreakStore';
 import { OneUpMeter, WEEK_TARGET_HINT, weekTargetNote, oneUpNote } from './retention/ui/WeekTargetRow';
 import { WEEK_TARGETS } from './data/weekStreak';
@@ -287,8 +288,10 @@ function StepSlider({ label, head, values, value, onPick, tick = String, big = S
 // The slider's stops for MID-ROUND ENCOURAGEMENT, in seconds (0 is off).
 const ENCOURAGE_STOPS = [0, 20, 30, 60];
 
-function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encouragement, setEncouragement, callStyle, setCallStyle, weightUnit, setWeightUnit, audioSettings, persistProfile }) {
+function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encouragement, setEncouragement, callStyle, setCallStyle, weightUnit, setWeightUnit, audioSettings, persistProfile, surpriseBursts, setSurpriseBursts }) {
   const [saved, setSaved] = useState(false);
+  // SURPRISE RUSH (switch simplify.surpriseRush): its row shows only with the switch on.
+  const [burstsRow] = useState(() => surpriseRushOn());
 
   // Voice coach, call style and encouragement live on the PROFILE, but this
   // screen once only called saveAudioSettings(), so every pick here was thrown
@@ -392,6 +395,23 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encourag
               </div>
             </div>
 
+            {/* Surprise bursts (switch simplify.surpriseRush): once in a
+                coach-on Fight Rounds session the coach calls a short flurry.
+                On unless switched off; saved on the profile at the tap and
+                read live by the round, so a change counts at once. */}
+            {burstsRow && (
+              <div>
+                <SectionLabel text="SURPRISE BURSTS"/>
+                <PillRow opts={['ON', 'OFF']} val={surpriseBursts ? 'ON' : 'OFF'} onPick={(v) => pick(setSurpriseBursts, BURSTS_KEY)(v === 'ON')}/>
+                <div style={{
+                  fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11,
+                  color: 'rgba(255,255,255,0.5)', marginTop: 2, lineHeight: 1.35,
+                }}>
+                  Surprise bursts: once a session, the coach calls a short flurry mid-round.
+                </div>
+              </div>
+            )}
+
             {/* Volume lives only inside the timer overlay (speaker icon,
                 mid-session, no pause). Ducking is always on at the usual level
                 (data/audioEngine.js), so there is no switch for it here. */}
@@ -481,6 +501,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
   const [voiceCoach,  setVoiceCoach ] = useState(p.voiceCoach  ?? 'FEMALE');
   const [encouragement, setEncouragement] = useState(p.encouragement ?? 'normal');
   const [callStyle, setCallStyle] = useState(p.callStyle ?? 'names');
+  const [surpriseBursts, setSurpriseBursts] = useState(p[BURSTS_KEY] !== false);
 
   const [audioSettings] = useState(getAudioSettings);
   const [reminderSettings, setReminderSettingsState] = useState(loadReminderSettings);
@@ -738,6 +759,8 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
         weightUnit={weightUnit}
         setWeightUnit={setWeightUnit}
         audioSettings={audioSettings}
+        surpriseBursts={surpriseBursts}
+        setSurpriseBursts={setSurpriseBursts}
       />
     );
   }
