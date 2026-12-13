@@ -181,7 +181,8 @@ const SCREENS = !CLASSIC ? {
   camp_warmup: CLASSIC_SCREENS.camp_warmup,
   camp_player: CLASSIC_SCREENS.camp_player,
   arcade_player: CLASSIC_SCREENS.arcade_player,
-  practice_drill: CLASSIC_SCREENS.practice_drill,
+  // Through the Fight hub's PRACTICE (Home's START is RESUME while a session is paused).
+  practice_drill: async (a) => { await fight(a); await tap(a, a.page.locator('[data-guide="fh-practice"]')); await a.page.locator('button[aria-label="Close"]').first().click({ timeout: 1500 }).catch(() => {}); await tap(a, btn(a, /DRILL IT/)); await run(a, 5000); },
   // end screens: the session played out on the page's clock
   just_train_end: async (a) => { await rounds(a, 'off'); await tap(a, btn(a, /START TIMER/)); await run(a, 60 * 60 * 1000); await a.wait(2500); },
   fight_focus_end: async (a) => { await rounds(a, 'focus'); await tap(a, btn(a, /START SESSION/)); await skipWarm(a); await run(a, 60 * 60 * 1000); await a.wait(2500); },
