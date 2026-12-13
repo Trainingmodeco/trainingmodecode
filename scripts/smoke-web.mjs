@@ -49,6 +49,8 @@ const seedStorage = () => {
   const newUi = location.search.includes('__new_ui');
   const fresh = location.search.includes('__fresh');
   const tips = location.search.includes('__tips');
+  // __owner: the owner preview (every retention switch on), with every concept drop's pop-up seen.
+  const owner = location.search.includes('__owner');
   // A check can hand a reset boot extra saved data (bootNew's `ls`): read before the wipe.
   let extra = null;
   try { extra = JSON.parse(sessionStorage.getItem('__smoke_ls') || 'null'); sessionStorage.removeItem('__smoke_ls'); } catch {}
@@ -88,6 +90,10 @@ const seedStorage = () => {
   // was with the test hook tm_classic_ui (the simplified app off, the retention switches owner
   // preview only); the 'new screens' checks below boot without it (bootNew, ?__new_ui).
   if (!newUi) localStorage.setItem('tm_classic_ui', '1');
+  if (owner) {
+    localStorage.setItem('tm_owner_preview', '1');
+    localStorage.setItem('tm_concepts_v1', JSON.stringify(Object.fromEntries(['shoto', 'ultra-ego', 'flow-state', 'one-hundred', 'warrior-queen', 'night-vigilante'].map((id) => [id, { popupSeen: true }]))));
+  }
   for (const [k, v] of Object.entries(extra || {})) localStorage.setItem(k, v);
   localStorage.setItem('__smoke', '1');
 };
@@ -208,45 +214,75 @@ await check('new screens: first run asks three questions, lands on Home with its
   await page.getByRole('button', { name: /^GOT IT$/ }).first().click({ timeout: 1500 }).catch(() => {});
   await btn(/^START$/).click({ timeout: 4000 }); await S(1500);
 }, /HEALTH CHECK/);
-await check('new screens: home shows today\'s bout, the week chip and 1UP, both modes and the Arcade, no shortcut row for a new athlete, locked', async () => {
+await check('new screens: home shows today\'s card, both modes and the Arcade, no shortcut row and none of the held features, locked', async () => {
   await bootNew();
   if (await page.locator('[data-guide="home-quick"]').count()) throw new Error('a shortcut row on day one');
   for (const g of ['home-continue', 'home-modes', 'home-arcade']) if (!(await page.locator(`[data-guide="${g}"]`).count())) throw new Error(`no ${g}`);
-  if (!/WK\s*0\/4 DAYS[\s\S]*1UP\s*×1/.test(await text())) throw new Error('no week chip (WK 0/4 DAYS) and 1UP ×1');
+  const t = await text();
+  if (/WK\s*\d\/4 DAYS|1UP|\+25 XP|POWER/.test(t)) throw new Error('a held feature shows on Home (week chip, 1UP, the bout bonus or POWER)');
   await locked('Home');
+}, /TODAY'S/);
+// The retention features are held until their release (data/retentionFlags, the owner 2026-12-13):
+// a normal athlete with a history sees none of them, and nothing stacks on Home's open.
+await check('new screens: held for everyone: back after a month with a saga in progress, no RUSTY, POWER, week chip, GO-TOS or NEXT UP, and the saga is not a path', async () => {
+  const now = Date.now();
+  const e = (i, st) => ({ fit: true, fight: true, completed: true, completedAt: now - (8 - i) * DAY_MS, stars: st });
+  await bootNew('&__tips=1', { close: false, ls: {
+    tm_user_stats: history([58, 55, 51, 48, 44, 41, 37, 34], 2650),
+    tm_arcade_progress: JSON.stringify({ 'one-punch-protocol': { completedStages: Object.fromEntries([3, 3, 2, 1, 3].map((st, i) => [`op-stage-${i + 1}`, e(i, st)])), unlockedStages: [1], currentStage: 6, xpEarned: 0, badges: [], statXp: {}, attempts: [] } }),
+    tm_last_session_v1: JSON.stringify({ kind: 'arcade', cfg: { seriesId: 'one-punch-protocol', title: 'One Hundred', stageNumber: 5, mode: 'fit', settings: null }, disc: null, at: now - 34 * DAY_MS }),
+  } });
+  for (const sel of ['[data-retention="rusty-card"]', '[data-retention="power"]', '[data-retention="power-notice"]', '[data-retention="next-up"]', '[data-guide="home-quick"]']) if (await has(sel)) throw new Error(`held feature on Home: ${sel}`);
+  if (/WK\s*\d\/4 DAYS|1UP/.test(await text())) throw new Error('the week chip or 1UP on Home');
+  if (!(await has('[data-guide="first-tip"]'))) throw new Error('no first-visit tip on Home (nothing should hold it)');
+  await page.getByRole('button', { name: /^GOT IT$/ }).first().click({ timeout: 3000 }); await S(400);
+  await page.locator('[data-guide="home-arcade"]').first().click({ timeout: 5000 }); await S(3000);
+  await page.evaluate(() => { const sl = [...document.querySelectorAll('.saga-slide')].find((x) => x.style.opacity === '1'); sl && sl.click(); }); await S(2500);
+  await page.locator('button').filter({ hasText: /GOT IT|LET'S GO|CLOSE/ }).first().click({ force: true, timeout: 1200 }).catch(() => {});
+  if (await has('[data-retention="path-map"]')) throw new Error('the saga opens as a path');
+}, /ONE HUNDRED|STAGE|TRAINING ARCADE/i);
+await check('new screens: held for everyone: a friend\'s ghost challenge is the classic reveal, no stakes', async () => {
+  const now = Date.now();
+  await bootNew('', { close: false, ls: { tm_ghost_challenge_v1: JSON.stringify({ active: { id: 'smoke', kind: 'fight', from: 'friend', seen: false, disc: 'Boxing', offeredAt: now, ghost: { totalStrikes: 312, createdAt: now - 9 * DAY_MS, source: { roundsConfig: { rounds: 3, roundSec: 180 }, difficulty: 'normal' } } }, lastOffered: {}, beaten: 0 }) } });
+  const t = await text();
+  if (!/HAUNTED/.test(t)) throw new Error('no ghost challenge');
+  if (/LOSE[\s\S]*\+\d+ XP|DECLINE · −/.test(t)) throw new Error('the challenge shows stakes');
+}, /HAUNTED/);
+// The same features in the owner preview (tm_owner_preview=1), as before the flip.
+await check('new screens: owner preview: home shows TODAY\'S BOUT, the week chip and 1UP', async () => {
+  await bootNew('&__owner=1');
+  if (!/WK\s*0\/4 DAYS[\s\S]*1UP\s*×1/.test(await text())) throw new Error('no week chip (WK 0/4 DAYS) and 1UP ×1');
 }, /TODAY'S BOUT[\s\S]*\+25 XP/);
-// What every switch on brings to an athlete with a history (weeks, power, favorites, path,
-// near-miss, ghost stakes): the main path of each, and nothing stacked on Home's open.
-await check('new screens: back after a month, Home opens on RUSTY with POWER in the header, the first tip waits, LATER brings it', async () => {
-  await bootNew('&__tips=1', { ls: { tm_user_stats: history([58, 55, 51, 48, 44, 41, 37, 34], 2650) }, close: false });
+await check('new screens: owner preview: back after a month, Home opens on RUSTY with POWER in the header, the first tip waits, LATER brings it', async () => {
+  await bootNew('&__tips=1&__owner=1', { ls: { tm_user_stats: history([58, 55, 51, 48, 44, 41, 37, 34], 2650) }, close: false });
   if (!(await has('[data-retention="rusty-card"]'))) throw new Error('no RUSTY pop-up');
   if (await has('[data-guide="first-tip"]')) throw new Error('the first tip is stacked on the RUSTY pop-up');
   if (!(await has('[data-retention="power"]'))) throw new Error('no POWER on the header');
   await page.locator('[data-retention="rusty-card"] button', { hasText: 'LATER' }).first().click({ timeout: 4000 }); await S(1500);
   if (await has('[data-retention="rusty-card"]')) throw new Error('LATER did not close RUSTY');
 }, /YOUR WORKOUT/);
-await check('new screens: POWER running low opens its notice alone (no tip on top)', async () => {
-  await bootNew('&__tips=1', { ls: { tm_user_stats: history([43, 40, 36, 33, 29, 26, 22, 19], 2650) }, close: false });
+await check('new screens: owner preview: POWER running low opens its notice alone (no tip on top)', async () => {
+  await bootNew('&__tips=1&__owner=1', { ls: { tm_user_stats: history([43, 40, 36, 33, 29, 26, 22, 19], 2650) }, close: false });
   if (!(await has('[data-retention="power-notice"]'))) throw new Error('no POWER notice');
   if (await has('[data-guide="first-tip"]')) throw new Error('the first tip is stacked on the POWER notice');
 }, /POWER/);
-await check('new screens: YOUR GO-TOS on Home after 14 days and 6 sessions', async () => {
-  await bootNew('', { ls: { tm_user_stats: history([20, 17, 14, 10, 7, 3, 1]) } });
+await check('new screens: owner preview: YOUR GO-TOS on Home after 14 days and 6 sessions', async () => {
+  await bootNew('&__owner=1', { ls: { tm_user_stats: history([20, 17, 14, 10, 7, 3, 1]) } });
   if ((await page.locator('[data-guide="home-quick"] button').count()) < 3) throw new Error('fewer than three go-to tiles');
 }, /YOUR GO-TOS/);
-await check('new screens: a ghost challenge opens with its stakes (WIN, LOSE, DECLINE), no tip on top, and DECLINE goes back to Home', async () => {
+await check('new screens: owner preview: a ghost challenge opens with its stakes (WIN, LOSE, DECLINE), no tip on top, and DECLINE goes back to Home', async () => {
   const now = Date.now();
-  await bootNew('&__tips=1', { close: false, ls: { tm_ghost_challenge_v1: JSON.stringify({ active: { id: 'smoke', kind: 'fight', from: 'friend', seen: false, disc: 'Boxing', offeredAt: now, ghost: { totalStrikes: 312, createdAt: now - 9 * DAY_MS, source: { roundsConfig: { rounds: 3, roundSec: 180 }, difficulty: 'normal' } } }, lastOffered: {}, beaten: 0 }) } });
+  await bootNew('&__tips=1&__owner=1', { close: false, ls: { tm_ghost_challenge_v1: JSON.stringify({ active: { id: 'smoke', kind: 'fight', from: 'friend', seen: false, disc: 'Boxing', offeredAt: now, ghost: { totalStrikes: 312, createdAt: now - 9 * DAY_MS, source: { roundsConfig: { rounds: 3, roundSec: 180 }, difficulty: 'normal' } } }, lastOffered: {}, beaten: 0 }) } });
   const t = await text();
   if (!/WIN[\s\S]*LOSE[\s\S]*DECLINE[\s\S]*FIGHT THE GHOST/.test(t)) throw new Error('no stakes on the ghost challenge');
   if (await has('[data-guide="first-tip"]')) throw new Error('the first tip is stacked on the ghost challenge');
   await page.locator('[role="alertdialog"] button', { hasText: /^DECLINE/ }).first().click({ timeout: 4000 }); await S(1500);
   if (await has('[role="alertdialog"]')) throw new Error('DECLINE did not close the challenge');
 }, /FIT MODE/);
-await check('new screens: the path: Home\'s bout continues the saga, which opens as a path with its stars', async () => {
+await check('new screens: owner preview: the path: Home\'s bout continues the saga, which opens as a path with its stars', async () => {
   const now = Date.now();
   const e = (i, st) => ({ fit: true, fight: true, completed: true, completedAt: now - (8 - i) * DAY_MS, stars: st });
-  await bootNew('', { ls: {
+  await bootNew('&__owner=1', { ls: {
     tm_arcade_progress: JSON.stringify({ 'one-punch-protocol': { completedStages: Object.fromEntries([3, 3, 2, 1, 3].map((st, i) => [`op-stage-${i + 1}`, e(i, st)])), unlockedStages: [1], currentStage: 6, xpEarned: 0, badges: [], statXp: {}, attempts: [] } }),
     tm_last_session_v1: JSON.stringify({ kind: 'arcade', cfg: { seriesId: 'one-punch-protocol', title: 'One Hundred', stageNumber: 5, mode: 'fit', settings: null }, disc: null, at: now - DAY_MS }),
   } });
@@ -255,14 +291,17 @@ await check('new screens: the path: Home\'s bout continues the saga, which opens
   await page.locator('button').filter({ hasText: /GOT IT|LET'S GO|CLOSE/ }).first().click({ force: true, timeout: 1200 }).catch(() => {});
   if (!(await has('[data-retention="path-map"]'))) throw new Error('no path map');
 }, /★\s*12\/30/);
-await check('new screens: a Fight Focus stopped after round 1 shows the near-miss panel (fake clock)', async () => {
+// A Fight Focus stopped after round 1 (TABATA, fake clock): the near-miss panel in the owner
+// preview, none for everyone else.
+const stopAfterRound1 = async (flags) => {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   try {
     await c.addInitScript(seedStorage);
     const p = await c.newPage();
     p.on('pageerror', (e) => failures.push('near-miss: uncaught ' + String(e.message).slice(0, 200)));
     await p.clock.install();
-    await p.goto(BASE + '?__reset=1&__new_ui=1', { waitUntil: 'networkidle' }); await p.waitForTimeout(2500);
+    await p.goto(BASE + '?__reset=1&__new_ui=1' + flags, { waitUntil: 'networkidle' }); await p.waitForTimeout(2500);
+    await p.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1200 }).catch(() => {});
     await tapSide(p, 'FIGHT MODE'); await p.waitForTimeout(1200);
     await p.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first().click({ timeout: 4000 }); await p.waitForTimeout(1200);
     await p.getByRole('button', { name: /^TABATA/ }).click({ timeout: 4000 });
@@ -275,11 +314,21 @@ await check('new screens: a Fight Focus stopped after round 1 shows the near-mis
     await p.getByRole('button', { name: /^END SESSION$/ }).first().dispatchEvent('click', {}, { timeout: 4000 });
     for (let i = 0; i < 40; i++) { await p.clock.runFor(1000); if (/YOUR PROGRESS/.test(await p.evaluate(() => document.body.innerText))) break; }
     await p.waitForTimeout(1200);
-    if (!(await p.locator('[data-retention="near-miss"]').count())) throw new Error('no near-miss panel');
     const t = await p.evaluate(() => document.body.innerText);
-    if (!/7 ROUNDS TO GO[\s\S]*RETRY[\s\S]*COME BACK FRESH TOMORROW/.test(t)) throw new Error('the panel does not say 7 ROUNDS TO GO, RETRY, COME BACK FRESH TOMORROW');
+    if (!/YOUR PROGRESS/.test(t)) throw new Error('no end screen');
+    return { panel: await p.locator('[data-retention="near-miss"]').count(), text: t };
   } finally { await c.close(); }
-}); // (its own context: the main page's text says nothing about it)
+};
+// (each in its own context: the main page's text says nothing about them)
+await check('new screens: held for everyone: a Fight Focus stopped after round 1 shows no near-miss panel (fake clock)', async () => {
+  const r = await stopAfterRound1('');
+  if (r.panel || /ROUNDS TO GO/.test(r.text)) throw new Error('a near-miss panel for a normal athlete');
+});
+await check('new screens: owner preview: a Fight Focus stopped after round 1 shows the near-miss panel (fake clock)', async () => {
+  const r = await stopAfterRound1('&__owner=1');
+  if (!r.panel) throw new Error('no near-miss panel');
+  if (!/7 ROUNDS TO GO[\s\S]*RETRY[\s\S]*COME BACK FRESH TOMORROW/.test(r.text)) throw new Error('the panel does not say 7 ROUNDS TO GO, RETRY, COME BACK FRESH TOMORROW');
+});
 await check('new screens: fit hub has the top card, QUICK / BUILD / PROGRAMS and Cardio, each tab fits, locked', async () => {
   await fitNew(); await locked('Fit hub');
   if (!/OR START SOMETHING ELSE/.test(await text())) throw new Error('no top card');
@@ -330,11 +379,17 @@ await check('new screens: cardio setup fits and START RUN starts a GPS run', asy
   await btn(/START RUN|^START$/).click({ timeout: 4000 });
   for (let i = 0; i < 25; i++) { await S(1000); if (/ELAPSED|LOCKING GPS/.test(await text())) break; }
 }, /GPS LIVE|GPS ACQUIRING|LOCKING GPS|ELAPSED/);
-await check('new screens: settings fits one screen at 390x844 and 360x740, with the Surprise bursts row', async () => {
+await check('new screens: settings fits one screen at 390x844 and 360x740; the Surprise bursts row is held (owner preview only)', async () => {
   await bootNew(); await btn(/^PROFILE$/).click({ timeout: 4000 }); await S(1500);
   await btn(/^⚙ SETTINGS/).click({ timeout: 4000 }); await S(1500);
-  if (!/SURPRISE BURSTS/.test(await text())) throw new Error('no Surprise bursts row');
+  if (/SURPRISE BURSTS/.test(await text())) throw new Error('the held Surprise bursts row shows');
   await locked('Settings 390x844');
+  try { await page.setViewportSize({ width: 360, height: 740 }); await S(900); await locked('Settings 360x740'); } finally { await page.setViewportSize({ width: 390, height: 844 }); await S(300); }
+}, /SAVE AUDIO SETTINGS/);
+await check('new screens: owner preview: settings has the Surprise bursts row and still fits at 360x740', async () => {
+  await bootNew('&__owner=1'); await btn(/^PROFILE$/).click({ timeout: 4000 }); await S(1500);
+  await btn(/^⚙ SETTINGS/).click({ timeout: 4000 }); await S(1500);
+  if (!/SURPRISE BURSTS/.test(await text())) throw new Error('no Surprise bursts row');
   try { await page.setViewportSize({ width: 360, height: 740 }); await S(900); await locked('Settings 360x740'); } finally { await page.setViewportSize({ width: 390, height: 844 }); await S(300); }
 }, /SAVE AUDIO SETTINGS/);
 await check('new screens: the Arcade opens as a capsule from Home and closes back to Home', async () => {

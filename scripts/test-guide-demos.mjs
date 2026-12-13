@@ -336,14 +336,14 @@ if (!browser) {
     check(`6 ${at} no request left the app's own server`, !r.away.length, r.away.join(', '));
     check(`6 ${at} closing the guide removes the example`, r.left === 0);
   }
-  // Every switch is on for everyone since 2026-12-13: a phone with no owner preview sees what the
-  // preview sees. The switches-off forms are the classic app's (the test hook tm_classic_ui, under
-  // which the retention switches keep their old owner-preview-only rule).
+  // The retention switches are held for everyone until their release (data/retentionFlags, the
+  // owner 2026-12-13): a phone with no owner preview gets no RUSTY / REVIVE and the classic ghost,
+  // on the simplified app as on the classic one (the test hook tm_classic_ui).
   const everyone = await walk({ W: 390, H: 844, preview: false, shoot: false });
-  check('6 no owner preview, switches on for everyone: RUSTY, REVIVE and the stakes ghost', everyone.seen.join() === 'rusty,revive,ghost_stakes', everyone.seen.join());
+  check('6 no owner preview (held for everyone): no RUSTY or REVIVE, the classic ghost', everyone.seen.join() === 'ghost', everyone.seen.join());
   check('6 no owner preview: the walk wrote and sent nothing', !everyone.log.length && !everyone.away.length, [...everyone.log, ...everyone.away].join(', '));
-  const classic = await walk({ W: 360, H: 640, preview: true, off: 'ghostStakes', shoot: true, classic: true });
-  check('6 stakes held off (classic app, owner preview): the classic ghost reveal, no stakes', classic.seen.join() === 'rusty,revive,ghost', classic.seen.join());
+  const classic = await walk({ W: 360, H: 640, preview: true, off: 'ghostStakes', shoot: true });
+  check('6 stakes held off (owner preview): the classic ghost reveal, no stakes', classic.seen.join() === 'rusty,revive,ghost', classic.seen.join());
   const plain = await walk({ W: 390, H: 844, preview: false, shoot: false, classic: true });
   check('6 switches off (classic app, no owner preview): no RUSTY or REVIVE, the classic ghost', plain.seen.join() === 'ghost', plain.seen.join());
   check('6 switches off: the walk wrote and sent nothing', !plain.log.length && !plain.away.length, [...plain.log, ...plain.away].join(', '));
