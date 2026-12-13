@@ -221,7 +221,9 @@ const ago = (days) => W.addDaysIso(TODAY, -days);
   const home = src('HomeDashboard.jsx');
   check('Home: REVIVE runs the top card\'s START (Today\'s Bout\'s, armed, so its bonus rules apply)', /const startTop = \(\) => \{\s*if \(b\) \{ armBout\(\); runBout\(b\.run\); return; \}\s*card\.onGo\?\.\(\);/.test(home) && /onRevive=\{\(\) => \{ setRustyPop\(null\); startTop\(\); \}\}/.test(home));
   check('Home: never over a paused session, the guide or an App pop-up', /const due = powerOn && !pausedSession && !helpOpen && !appPopupOpen \? dueRustyPopup\(\) : null;/.test(home) && /rustyPop && !appPopupOpen && !helpOpen &&/.test(home));
-  check('Home: answers the turn with whether the pop-up showed', /if \(due\) \{ markPowerMoments\(\[due\.id\]\); setRustyPop\(due\); \}\s*onRustyDone\?\.\(!!due\);/.test(home));
+  check('Home: answers the turn with whether the pop-up showed', /if \(due\) \{ markPowerMoments\(\[due\.id\]\); onPopupChange\?\.\(true\); setRustyPop\(due\); \}\s*onRustyDone\?\.\(!!due\);/.test(home));
+// Home's own pop-ups (RUSTY, the 1UP / POWER notice, COMING SOON) hold App's first-visit tip, so none stacks on an open.
+check('Home: says when one of its pop-ups is up, and App holds the first tip for it', /const popupUp = !!\(homeNotice \|\| soonPoster \|\| rustyPop\);/.test(home) && /useEffect\(\(\) => \{ onPopupChange\?\.\(popupUp\); \}, \[popupUp\]\)/.test(home) && /tipBlocked = [^;]*\(screen === 'home' && homePopup\)/.test(app) && /onHomePopup=\{setHomePopup\}/.test(app));
   const pop = src('retention/ui/RustyPopup.jsx');
   check('the pop-up eats the click after REVIVE and LATER, and ignores its first moment', /swallowNextClick\(\);\s*if \(reducedMotion\(\)\) \{ onRevive/.test(pop) && /swallowNextClick\(\);\s*onLater/.test(pop) && /GUARD_MS/.test(pop) && /guard=\{armed\}/.test(pop));
   check('REVIVE plays once: taps on REVIVE, LATER or the backdrop do nothing while the comeback plays', (pop.match(/if \(reviving \|\| \(guard && !guard\(\)\)\) return;/g) || []).length === 2 && /!armed\(\) \|\| busy\.current\) return/.test(pop) && /onReviveStart=\{\(\) => \{ busy\.current = true; \}\}/.test(pop));
