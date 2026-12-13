@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 77,
+ "version": 78,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -1019,8 +1019,8 @@
    "ms": 2237
   },
   "boxing": {
-   "file": "boxing.22b8cdb5.mp3",
-   "ms": 1896
+   "file": "boxing.42efc266.mp3",
+   "ms": 696
   },
   "boxing round circuit": {
    "file": "boxing_round_circuit.6417cad5.mp3",

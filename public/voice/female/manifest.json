@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 75,
+ "version": 76,
  "clips": {
   "0": {
    "file": "0.4aa4d511.mp3",
@@ -519,8 +519,8 @@
    "ms": 902
   },
   "boxing": {
-   "file": "boxing.88905df4.mp3",
-   "ms": 1232
+   "file": "boxing.4be51c06.mp3",
+   "ms": 672
   },
   "check": {
    "file": "check.cddeaae8.mp3",
@@ -587,8 +587,8 @@
    "ms": 480
   },
   "jab": {
-   "file": "jab.95f7e2d1.mp3",
-   "ms": 412
+   "file": "jab.7425ee8e.mp3",
+   "ms": 528
   },
   "kick": {
    "file": "kick.5560ca84.mp3",
