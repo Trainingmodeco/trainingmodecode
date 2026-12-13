@@ -5,7 +5,9 @@ import PhoneFrame from './PhoneFrame';
 import { ChevronLeft } from 'lucide-react';
 import { generateComboCoachSession, generateComboCoachRoundPlans } from './data/sessionGenerator';
 import { moveLabCallStrings } from './data/customCombos';
-import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, setVoiceGender, delay, preloadCoachLines, TIMED_WAIT_MS, lineMs } from './voiceCoach';
+import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, setVoiceGender, delay, preloadCoachLines, TIMED_WAIT_MS, lineMs, isSpeechBusy } from './voiceCoach';
+import useSurpriseRush from './hooks/useSurpriseRush';
+import { BURST } from './data/surpriseRush';
 import useWakeLock from './hooks/useWakeLock';
 import useLater from './hooks/useLater';
 import { readCarry, carrySeconds } from './data/fightResume';
@@ -215,6 +217,12 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
   const [paused, setPaused] = useState(!!initialPaused);
   const [rush, setRush] = useState(false);
   const [done, setDone] = useState(false);
+  // SURPRISE RUSH (switch simplify.surpriseRush): the session's one burst call,
+  // planned at START, said by the combo loop in place of a call. Off: no plan.
+  const burst = useSurpriseRush({ cfg, discipline, roundSecs: Array.from({ length: totalRounds }, () => roundSec), initialResumeData });
+  // While the burst's call and flurry run, no other line is said over them.
+  const burstHoldRef = useRef(null);
+  const inBurstHold = (elapsed) => !!burstHoldRef.current && burstHoldRef.current.roundIdx === roundIdxRef.current && elapsed < burstHoldRef.current.until;
   const [countdown, setCountdown] = useState(initialPaused ? null : '3');
   const [countdownSub, setCountdownSub] = useState('');
   // PROMPT N — CALL STYLE: stored combos stay words; conversion happens here
@@ -369,6 +377,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
     if (typeof onStateChange === 'function') {
       onStateChange({
         phase, roundIdx, remaining,
+        ...(burst.plan ? { burst: burst.snapshot() } : {}),
         carry: {
           valid: integrity.validCount(), thrown: thrownRef.current, roundStart: verdictRoundStartRef.current,
           clean: cleanRoundsRef.current, perRound: verdictRoundStrikesRef.current,
@@ -514,6 +523,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
     if (cfg.encouragement === 'off' || cfg.voiceOn === false) return;
     if (isSpeakingCombo.current) return;
     const elapsed = roundSec - remaining;
+    if (inBurstHold(elapsed)) return;
     const schedule = encourageSchedule.current;
     for (const t of schedule) {
       // A slot's line waits (up to ENCOURAGE_WINDOW_S) for a gap between
@@ -682,6 +692,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
     lines.push(...defensePool, ...SWITCH_CALLS.map((c) => c.speech));
     if (cfg.encouragement !== 'off') lines.push(...encouragementLines(discipline));
     if (cfg.rushMode) { const caller = createRushCaller({ mix: cfg.rushMix, discipline, strikePool: pool }); for (let i = 0; i < 30; i++) lines.push(caller.nextLine()); }
+    lines.push(...burst.lines);
     preloadCoachLines(lines);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -698,6 +709,32 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
 
     const loop = async () => {
       while (active && comboLoopRef.current && !pausedRef.current) {
+        // SURPRISE RUSH: in its round's safe window, the burst call takes this
+        // call's turn (the mic is free: the last call has been said), then the
+        // flurry runs with no call over it. Once a session.
+        if (burst.plan && cfg.voiceOn !== false) {
+          const elapsed = roundSec - remainingRef.current;
+          const d = burst.decide({
+            roundIdx: roundIdxRef.current, elapsedSec: elapsed,
+            inRound: phaseRef.current === 'round' && !doneRef.current && !pausedRef.current,
+            busy: isSpeechBusy(), rushActive: rushRef.current,
+          });
+          if (d === 'fire') {
+            burst.markFired();
+            burstHoldRef.current = { roundIdx: roundIdxRef.current, until: elapsed + BURST.lineSec + BURST.flurrySec };
+            setCaptionText(burst.plan.line);
+            isSpeakingCombo.current = true;
+            const t0 = Date.now();
+            await speakAsync(burst.plan.line, { priority: 2 });
+            const saidMs = Date.now() - t0;
+            isSpeakingCombo.current = false;
+            if (!active || pausedRef.current) break;
+            const holdMs = BURST.flurrySec * 1000 + Math.max(0, BURST.lineSec * 1000 - saidMs);
+            nextCallAtRef.current = Date.now() + holdMs + NEXT_CALL_LEAD_MS;
+            await delay(holdMs);
+            continue;
+          }
+        }
         if (roundIdxRef.current === multiRound && !rushRef.current && switchInRef.current <= 0) {
           const sw = nextSwitchCall();
           switchInRef.current = switchEveryCombos(cfg.difficulty);

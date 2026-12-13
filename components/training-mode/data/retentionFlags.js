@@ -32,7 +32,9 @@
 //              own with `tm_preview_off=simplify.<sub>`. Sub-keys: onboarding,
 //              home, fightRounds, fightHub, fitHub, qm, builder, cardio, arcade,
 //              capsule (shared/OpenCapsule: the Arcade, Home's notices, MORE PROGRAMS,
-//              Quick Mission's MORE and the big STARTs open as a capsule). Off:
+//              Quick Mission's MORE and the big STARTs open as a capsule),
+//              surpriseRush (data/surpriseRush: one burst call per coach-on
+//              Fight Rounds session, Settings' "Surprise bursts" row). Off:
 //              every screen exactly as before
 import { isOwnerPreview } from './concepts';
 

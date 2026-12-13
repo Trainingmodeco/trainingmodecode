@@ -4,7 +4,9 @@ import SafeImage from './SafeImage';
 import PhoneFrame from './PhoneFrame';
 import { ChevronLeft } from 'lucide-react';
 import { generateFightFocusSession } from './data/sessionGenerator';
-import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, delay, preloadCoachLines } from './voiceCoach';
+import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, delay, preloadCoachLines, isSpeechBusy } from './voiceCoach';
+import useSurpriseRush from './hooks/useSurpriseRush';
+import { BURST } from './data/surpriseRush';
 import useWakeLock from './hooks/useWakeLock';
 import useLater from './hooks/useLater';
 import { readCarry, carrySeconds } from './data/fightResume';
@@ -123,6 +125,12 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
   ));
   const [rush, setRush] = useState(false);
   const [done, setDone] = useState(false);
+  // SURPRISE RUSH (switch simplify.surpriseRush): the session's one burst call,
+  // planned at START. Off: no plan, nothing below runs.
+  const burst = useSurpriseRush({ cfg, discipline, roundSecs: rounds.map(r => r?.length_sec || baseRoundSec), initialResumeData });
+  // While the burst's call and flurry run, no other line is said over them.
+  const burstHoldRef = useRef(null);
+  const inBurstHold = (elapsed) => !!burstHoldRef.current && burstHoldRef.current.roundIdx === roundIdxRef.current && elapsed < burstHoldRef.current.until;
   const [countdown, setCountdown] = useState(initialPaused ? null : '3');
   const [countdownSub, setCountdownSub] = useState('');
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -259,6 +267,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
     if (typeof onStateChange === 'function') {
       onStateChange({
         phase, roundIdx, remaining, sessionElapsed, rounds: cfg.blockRounds?.length ? undefined : rounds,
+        ...(burst.plan ? { burst: burst.snapshot() } : {}),
         carry: {
           valid: integrity.validCount(), thrown: thrownRef.current, roundStart: verdictRoundStartRef.current,
           clean: cleanRoundsRef.current, perRound: verdictRoundStrikesRef.current, cut: cutRoundsRef.current,
@@ -339,6 +348,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
     if (cfg.encouragement !== 'off') lines.push(...encouragementLines(discipline));
     if (cfg.rushMode) { const caller = createRushCaller({ mix: cfg.rushMix, discipline }); for (let i = 0; i < 30; i++) lines.push(caller.nextLine()); }
     for (const f of finishers) lines.push(`Finisher. ${f.movement}. ${f.work_sec} seconds. Go!`, `${f.movement}. ${f.work_sec} seconds. Go!`);
+    lines.push(...burst.lines);
     preloadCoachLines(lines);
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -477,6 +487,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
     if (phase !== 'round' || paused || done || countdown !== null) return;
     if (cfg.encouragement === 'off' || !cfg.voiceOn) return;
     const elapsed = roundSec - remaining;
+    if (inBurstHold(elapsed)) return;
     const schedule = encourageSchedule.current;
     for (const t of schedule) {
       if (elapsed === t && !encourageFiredSet.current.has(t)) {
@@ -563,6 +574,23 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
           }
         }
       }
+      // SURPRISE RUSH: the burst call, once, in its round's safe window, only
+      // while no other line is being said and no surge runs (else it waits a
+      // second and asks again). Said as its one recorded take.
+      if (burst.plan && phaseRef.current === 'round' && !doneRef.current) {
+        const elapsed = roundSec - remaining;
+        const d = burst.decide({
+          roundIdx: roundIdxRef.current, elapsedSec: elapsed,
+          inRound: countdown === null && !paused && !slamOpen,
+          busy: isSpeechBusy(), rushActive: rushRef.current,
+        });
+        if (d === 'fire') {
+          burst.markFired();
+          burstHoldRef.current = { roundIdx: roundIdxRef.current, until: elapsed + BURST.lineSec + BURST.flurrySec };
+          setCaptionText(burst.plan.line);
+          speakAsync(burst.plan.line, { priority: 2 });
+        }
+      }
       // The closing count: ten seconds on a real round, three on a short one
       // (a 20 s Tabata round was half counting).
       const countFrom = roundSec >= 60 ? 10 : 3;
@@ -579,7 +607,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
       if (
         phaseRef.current === 'round' && cfg.voiceOn && roundSec >= 90 &&
         remaining === Math.ceil(roundSec / 2) && !rushRef.current &&
-        halfwayRef.current !== roundIdxRef.current
+        halfwayRef.current !== roundIdxRef.current && !inBurstHold(roundSec - remaining)
       ) {
         halfwayRef.current = roundIdxRef.current;
         speakAsync('Halfway.', { ...vOpts, priority: 2, dropIfBusy: true });
