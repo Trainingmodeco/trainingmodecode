@@ -14,7 +14,7 @@ import { BETA_FEEDBACK_FORM_URL, openExternalUrl } from '../data/links';
 import AchievementToast from './AchievementToast';
 import { retentionOn } from '../data/retentionFlags';
 import { takeEndScreenStrip, markEndScreenStrip, weekStreakCount } from '../data/weekStreakStore';
-import WeekMomentStrip from '../retention/ui/WeekMomentStrip';
+import WeekMomentStrip, { WeekMomentChip } from '../retention/ui/WeekMomentStrip';
 import { settleNearMiss, noteAttempt } from '../data/nearMissStore';
 import NearMissPanel from '../retention/ui/NearMissPanel';
 import { takeReviveMoment, markPowerMoments, loadPower } from '../data/powerStore';
@@ -83,6 +83,30 @@ const mcCSS = `
   .mc-recap-rows { gap: 2px !important; }
   .mc-primary { height: 40px !important; }
   .mc-more > button { height: 36px !important; }
+}
+/* compact (the Just Train, Fight Focus and Combo Coach end screens, which carry the most cards:
+   the round recap, the score board line, the week strip, the share row): one screen at every
+   size with every retention switch on (2026-12-13). On a tall phone they take the 812px look
+   above (the badge near the top, the cards a little tighter, the quieter buttons two by two);
+   under 700px the rules above already apply. */
+@media (min-height: 701px) {
+  .mc-compact .mc-top { padding: 10px 16px 0; }
+  .mc-compact .mc-hero-badge { height: 128px; }
+  .mc-compact .mc-beta { display: none !important; }
+  .mc-compact .mc-top > [data-mc-gap] { margin-bottom: 5px !important; }
+  .mc-compact .mc-more { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+  .mc-compact .mc-more > button:last-of-type:nth-of-type(odd) { grid-column: 1 / -1; }
+  .mc-compact .mc-more > button { font-size: 10px !important; letter-spacing: 0.06em !important; padding: 0 6px !important; line-height: 1.15; }
+  .mc-compact .mc-card { padding: 7px 12px !important; }
+  .mc-compact .mc-card .mc-row { margin-bottom: 5px !important; }
+  .mc-compact .mc-top [data-ui="integrity-banner"] { margin-bottom: 0 !important; }
+}
+@media (max-height: 700px) {
+  .mc-compact .mc-top > [data-mc-gap] { margin-bottom: 3px !important; }
+  .mc-compact .mc-card { padding: 4px 12px !important; }
+  .mc-compact .mc-hero > .mc-hero-badge { min-height: 28px; }
+  .mc-compact .mc-share-row button { height: 36px !important; }
+  .mc-compact .rcm-more.rcm-side { min-height: 40px; }
 }
 `;
 
@@ -159,6 +183,9 @@ export default function MissionComplete({
                             // { key, token, unit, done, total, outcome, boss?, maxEffort?,
                             //   onRetry, onLeave, retryLabel? } (data/nearMissStore), or a
                             // settled { miss, gate, show } (the gallery)
+  compact = false,          // the fight end screens (SessionSummary): the tighter look at every
+                            // height, the week strip's title as a chip in YOUR PROGRESS's
+                            // header, the share card as one row (see .mc-compact)
 }) {
   const v = VARIANT[variant] || VARIANT.success;
   const failed = variant === 'fail' || variant === 'validation_failed';
@@ -237,7 +264,7 @@ export default function MissionComplete({
       <style dangerouslySetInnerHTML={{ __html: mcCSS }}/>
       {achievements.length > 0 && <AchievementToast unlocked={achievements}/>}
       <Embers count={5}/>
-      <div className="mc-col" style={{ position: 'relative', zIndex: 10 }}>
+      <div className={compact ? 'mc-col mc-compact' : 'mc-col'} style={{ position: 'relative', zIndex: 10 }}>
         {onBack && (
           <button onClick={onBack} aria-label="Back" style={{
             position: 'absolute', top: 10, left: 10, zIndex: 20,
@@ -319,7 +346,12 @@ export default function MissionComplete({
 
           {/* Your progress */}
           <div className="mc-card" data-mc-gap="" style={{ background: 'rgba(8,2,18,0.88)', border: '1px solid rgba(176,106,255,0.3)', borderRadius: 11, padding: '9px 12px', marginBottom: 6 }}>
-            <div className="mc-row" style={{ font: "700 8px 'Orbitron',sans-serif", color: '#b06aff', letterSpacing: '0.16em', marginBottom: 7 }}>YOUR PROGRESS</div>
+            {compact && weekStrip?.moment ? (
+              <div className="mc-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'space-between', gap: '4px 8px', marginBottom: 7 }}>
+                <span style={{ font: "700 8px 'Orbitron',sans-serif", color: '#b06aff', letterSpacing: '0.16em' }}>YOUR PROGRESS</span>
+                <WeekMomentChip moment={weekStrip.moment}/>
+              </div>
+            ) : <div className="mc-row" style={{ font: "700 8px 'Orbitron',sans-serif", color: '#b06aff', letterSpacing: '0.16em', marginBottom: 7 }}>YOUR PROGRESS</div>}
             <div className="mc-row" style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 7 }}>
               <div style={{ position: rusty ? 'relative' : undefined, width: 30, height: 30, borderRadius: 8, overflow: 'hidden', border: '1px solid rgba(253,224,71,0.5)', flexShrink: 0 }}>
                 <RustyPortraitImage src={tierImage(tier.id, sex)} rusty={rusty} imgStyle={{ width: '100%', height: '100%', objectFit: 'cover', objectPosition: 'center 20%' }}/>
@@ -330,7 +362,7 @@ export default function MissionComplete({
               </div>
             </div>
             {revive && <ReviveLine sex={sex}/>}
-            {weekStrip && <WeekMomentStrip moment={weekStrip.moment} missionXp={weekStrip.missionXp}/>}
+            {weekStrip && <WeekMomentStrip moment={weekStrip.moment} missionXp={weekStrip.missionXp} compact={compact}/>}
             <div style={{ font: "600 9px 'Rajdhani',sans-serif", color: '#9a90b8' }}>This week: <span style={{ color: '#fff', fontWeight: 700 }}>{weekSess.length} session{weekSess.length === 1 ? '' : 's'}</span> · <span style={{ color: '#fde047', fontWeight: 700 }}>{weekXp.toLocaleString()} XP</span> · <span style={{ color: '#fff', fontWeight: 700 }}>{weekModes} mode{weekModes === 1 ? '' : 's'}</span></div>
           </div>
 
@@ -341,7 +373,7 @@ export default function MissionComplete({
               to offer. It does not. */}
           {shareData && !unpaid && (
             <div data-mc-gap="" style={{ marginBottom: 6 }}>
-              <SharePromptModal placement="inline" shareData={{ ...shareData, xpEarned: xp, streak, ...(weeksOn ? { streakUnit: 'week' } : {}), level }}/>
+              <SharePromptModal placement={compact ? 'row' : 'inline'} shareData={{ ...shareData, xpEarned: xp, streak, ...(weeksOn ? { streakUnit: 'week' } : {}), level }}/>
             </div>
           )}
 

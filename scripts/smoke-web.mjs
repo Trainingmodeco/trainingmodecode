@@ -44,6 +44,14 @@ const seedStorage = () => {
   // A reset flag on the URL wipes storage at document start — AFTER the
   // previous page unloaded (the app re-saves its live session on unload, so
   // clearing before navigation is undone) and BEFORE the app boots.
+  // The 'new screens' checks (bootNew): no classic hold, every first-visit tip already seen
+  // unless __tips, and with __fresh a brand-new visitor (no questionnaire, no health check).
+  const newUi = location.search.includes('__new_ui');
+  const fresh = location.search.includes('__fresh');
+  const tips = location.search.includes('__tips');
+  // A check can hand a reset boot extra saved data (bootNew's `ls`): read before the wipe.
+  let extra = null;
+  try { extra = JSON.parse(sessionStorage.getItem('__smoke_ls') || 'null'); sessionStorage.removeItem('__smoke_ls'); } catch {}
   if (location.search.includes('__reset')) {
     try { localStorage.clear(); sessionStorage.clear(); } catch {}
     history.replaceState(null, '', location.pathname);
@@ -56,6 +64,11 @@ const seedStorage = () => {
     if (seed) { sessionStorage.removeItem('__smoke_seed'); localStorage.setItem('trainingModePausedSession', seed); }
   } catch {}
   if (localStorage.getItem('__smoke')) return;
+  if (newUi && !tips) localStorage.setItem('tm_first_tips_v1', JSON.stringify(['home', 'fit_hub', 'fight_hub', 'arcade', 'progress', 'profile', 'qm_setup', 'fit_setup', 'programs', 'cardio_mode', 'rounds', 'cc_setup', 'training_camp', 'practice']));
+  if (fresh) {
+    localStorage.setItem('tm_tapfx_off', '1'); localStorage.setItem('tm_boot_glitch_off', '1'); localStorage.setItem('__smoke', '1');
+    return;
+  }
   localStorage.setItem('trainingModeOnboardingComplete', 'true');
   localStorage.setItem('trainingModeTourComplete', 'true');
   // A finished questionnaire, like every real user: without a profile the
@@ -70,6 +83,12 @@ const seedStorage = () => {
   localStorage.setItem('tm_tapfx_off', '1');
   // The splash's boot glitch would hold the app 1.2 s on every open.
   localStorage.setItem('tm_boot_glitch_off', '1');
+  // The simplified app and every retention switch are on for everyone (data/retentionFlags,
+  // 2026-12-13). The checks written before drive the classic screens, so they hold all of it as it
+  // was with the test hook tm_classic_ui (the simplified app off, the retention switches owner
+  // preview only); the 'new screens' checks below boot without it (bootNew, ?__new_ui).
+  if (!newUi) localStorage.setItem('tm_classic_ui', '1');
+  for (const [k, v] of Object.entries(extra || {})) localStorage.setItem(k, v);
   localStorage.setItem('__smoke', '1');
 };
 await ctx.addInitScript(seedStorage);
@@ -121,9 +140,9 @@ const hubStart = async () => {
 // (which marks it seen), so the drop's progress is reset to bring it back.
 // (The tap effects are held off for every check by the seed, tm_tapfx_off; the
 // "tap effect" checks clear it.)
-// The owner checks drive the app as it was before the simplified app (switch
-// simplify, built behind the preview): they hold it off (tm_preview_off).
-const preview = async () => { await home(); await page.evaluate(() => { localStorage.setItem('tm_owner_preview', '1'); localStorage.setItem('tm_preview_off', 'simplify'); localStorage.removeItem('tm_concepts_v1'); }); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1800); };
+// The owner checks drive the app as it was before the simplified app, like every
+// classic check: the seed's tm_classic_ui hold stays on through the preview.
+const preview = async () => { await home(); await page.evaluate(() => { localStorage.setItem('tm_owner_preview', '1'); localStorage.removeItem('tm_concepts_v1'); }); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1800); };
 
 // SMOKE_ONLY=<regex> runs just the checks whose names match (for working on one).
 const ONLY = process.env.SMOKE_ONLY ? new RegExp(process.env.SMOKE_ONLY) : null;
@@ -137,6 +156,192 @@ async function check(name, fn, expectRe) {
   else if (expectRe && !expectRe.test(t)) failures.push(`${name}: expected ${expectRe} on screen`);
   else console.log(`ok   ${name}`);
 }
+
+// ── The simplified app's screens (switch simplify, on for everyone) ──────────
+// The checks above and below drive the classic screens (the seed's tm_classic_ui
+// hold); these drive what every user gets now, with nothing held: no owner
+// preview, the other retention switches as they ship. SMOKE_ONLY='new screens'
+// runs just these. A screen is locked (no page scroll) where the owner's rule says so.
+// `ls`: saved data for the boot (an athlete's history, a ghost challenge), written at document
+// start of the reset load. `close: false` leaves an open's pop-up up (the checks of the pop-ups).
+const bootNew = async (flags = '', { ls = null, close = true } = {}) => {
+  if (ls && !page.url().startsWith(BASE)) await page.goto(BASE, { waitUntil: 'domcontentloaded' });
+  if (ls) await page.evaluate((x) => sessionStorage.setItem('__smoke_ls', JSON.stringify(x)), ls);
+  await page.goto(BASE + '?__reset=1&__new_ui=1' + flags, { waitUntil: 'networkidle' }); await S(2000); await S(1800);
+  if (close) await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
+  await S(300);
+};
+// Sessions `daysAgo` before now, as the stats store keeps them.
+const DAY_MS = 86400000;
+const history = (daysAgo, xp = 900) => JSON.stringify({ xp, sessions: daysAgo.map((d, i) => ({ id: `smoke${i}`, type: i % 2 ? 'Quick Mission' : 'Fight Focus', completedAt: new Date(Date.now() - d * DAY_MS).toISOString(), completedCount: 3, totalCount: 3, xpEarned: 90 })) });
+const has = (sel) => page.locator(sel).count();
+const pageScroll = () => page.evaluate(() => document.scrollingElement.scrollHeight - innerHeight);
+const locked = async (what) => { const over = await pageScroll(); if (over > 1) throw new Error(`${what}: the page scrolls by ${over}px`); };
+const fitNew = async () => { await bootNew(); await tapSide(page, 'FIT MODE'); await S(1200); };
+const fightNew = async () => { await bootNew(); await tapSide(page, 'FIGHT MODE'); await S(1200); };
+const roundsNew = async () => { await fightNew(); await page.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first().click({ timeout: 4000 }); await S(1500); };
+const radio = (group, name) => page.getByRole('radiogroup', { name: group }).getByRole('radio', { name });
+// A started session: the round runner's count-in or first round (after the capsule's 820 ms).
+const RUNNING = /ROUND|WARM|GET READY|PREPARING/i;
+
+await check('new screens: first run asks three questions, lands on Home with its one tip, and the health check waits for the first workout', async () => {
+  await bootNew('&__fresh=1&__tips=1');
+  if (!/What do you want to do\?/.test(await text())) throw new Error('no first question');
+  await page.getByRole('radio', { name: /^Get Fit/ }).click({ timeout: 4000 }); await S(900);
+  await page.getByRole('radio', { name: /^Get Stronger/ }).click({ timeout: 4000 }); await S(900);
+  await page.getByRole('radio', { name: /^Not Yet/ }).click({ timeout: 4000 }); await S(900);
+  await page.getByRole('button', { name: /^(LET'S GO|START|CONTINUE|DONE|FINISH)\b/ }).first().click({ timeout: 1500 }).catch(() => {});
+  await S(2000);
+  // A beginner is invited to Practice first (SETUP COMPLETE · WELCOME); SKIP leaves Home's tip.
+  if (/SETUP COMPLETE/.test(await text())) { await btn(/^SKIP/).click({ timeout: 3000 }); await S(1500); }
+  const t = await text();
+  if (!/FIT MODE/.test(t) || !/YOUR WORKOUT/.test(t)) throw new Error('not on Home with its tip');
+  const saved = await page.evaluate(() => ({ ob: localStorage.getItem('trainingModeOnboardingComplete'), p: JSON.parse(localStorage.getItem('tm_user_profile') || '{}'), parq: localStorage.getItem('tm_camp_parq') }));
+  if (saved.ob !== 'true' || saved.p.goal !== 'Build Strength' || saved.p.experience !== 'Beginner') throw new Error('answers not saved: ' + JSON.stringify(saved.p));
+  if (saved.parq) throw new Error('the health check was asked before any workout');
+  await page.getByRole('button', { name: /^GOT IT$/ }).first().click({ timeout: 3000 }); await S(400);
+  await locked('Home');
+  // The first workout's START asks the health check first.
+  await tapSide(page, 'FIT MODE'); await S(1200);
+  await page.getByRole('button', { name: /^GOT IT$/ }).first().click({ timeout: 1500 }).catch(() => {});
+  await page.locator('[data-guide="fit-today"] button', { hasText: /^START$/ }).first().click({ timeout: 4000 }); await S(1500);
+  await page.getByRole('button', { name: /^GOT IT$/ }).first().click({ timeout: 1500 }).catch(() => {});
+  await btn(/^START$/).click({ timeout: 4000 }); await S(1500);
+}, /HEALTH CHECK/);
+await check('new screens: home shows today\'s bout, the week chip and 1UP, both modes and the Arcade, no shortcut row for a new athlete, locked', async () => {
+  await bootNew();
+  if (await page.locator('[data-guide="home-quick"]').count()) throw new Error('a shortcut row on day one');
+  for (const g of ['home-continue', 'home-modes', 'home-arcade']) if (!(await page.locator(`[data-guide="${g}"]`).count())) throw new Error(`no ${g}`);
+  if (!/WK\s*0\/4 DAYS[\s\S]*1UP\s*×1/.test(await text())) throw new Error('no week chip (WK 0/4 DAYS) and 1UP ×1');
+  await locked('Home');
+}, /TODAY'S BOUT[\s\S]*\+25 XP/);
+// What every switch on brings to an athlete with a history (weeks, power, favorites, path,
+// near-miss, ghost stakes): the main path of each, and nothing stacked on Home's open.
+await check('new screens: back after a month, Home opens on RUSTY with POWER in the header, the first tip waits, LATER brings it', async () => {
+  await bootNew('&__tips=1', { ls: { tm_user_stats: history([58, 55, 51, 48, 44, 41, 37, 34], 2650) }, close: false });
+  if (!(await has('[data-retention="rusty-card"]'))) throw new Error('no RUSTY pop-up');
+  if (await has('[data-guide="first-tip"]')) throw new Error('the first tip is stacked on the RUSTY pop-up');
+  if (!(await has('[data-retention="power"]'))) throw new Error('no POWER on the header');
+  await page.locator('[data-retention="rusty-card"] button', { hasText: 'LATER' }).first().click({ timeout: 4000 }); await S(1500);
+  if (await has('[data-retention="rusty-card"]')) throw new Error('LATER did not close RUSTY');
+}, /YOUR WORKOUT/);
+await check('new screens: POWER running low opens its notice alone (no tip on top)', async () => {
+  await bootNew('&__tips=1', { ls: { tm_user_stats: history([43, 40, 36, 33, 29, 26, 22, 19], 2650) }, close: false });
+  if (!(await has('[data-retention="power-notice"]'))) throw new Error('no POWER notice');
+  if (await has('[data-guide="first-tip"]')) throw new Error('the first tip is stacked on the POWER notice');
+}, /POWER/);
+await check('new screens: YOUR GO-TOS on Home after 14 days and 6 sessions', async () => {
+  await bootNew('', { ls: { tm_user_stats: history([20, 17, 14, 10, 7, 3, 1]) } });
+  if ((await page.locator('[data-guide="home-quick"] button').count()) < 3) throw new Error('fewer than three go-to tiles');
+}, /YOUR GO-TOS/);
+await check('new screens: a ghost challenge opens with its stakes (WIN, LOSE, DECLINE), no tip on top, and DECLINE goes back to Home', async () => {
+  const now = Date.now();
+  await bootNew('&__tips=1', { close: false, ls: { tm_ghost_challenge_v1: JSON.stringify({ active: { id: 'smoke', kind: 'fight', from: 'friend', seen: false, disc: 'Boxing', offeredAt: now, ghost: { totalStrikes: 312, createdAt: now - 9 * DAY_MS, source: { roundsConfig: { rounds: 3, roundSec: 180 }, difficulty: 'normal' } } }, lastOffered: {}, beaten: 0 }) } });
+  const t = await text();
+  if (!/WIN[\s\S]*LOSE[\s\S]*DECLINE[\s\S]*FIGHT THE GHOST/.test(t)) throw new Error('no stakes on the ghost challenge');
+  if (await has('[data-guide="first-tip"]')) throw new Error('the first tip is stacked on the ghost challenge');
+  await page.locator('[role="alertdialog"] button', { hasText: /^DECLINE/ }).first().click({ timeout: 4000 }); await S(1500);
+  if (await has('[role="alertdialog"]')) throw new Error('DECLINE did not close the challenge');
+}, /FIT MODE/);
+await check('new screens: the path: Home\'s bout continues the saga, which opens as a path with its stars', async () => {
+  const now = Date.now();
+  const e = (i, st) => ({ fit: true, fight: true, completed: true, completedAt: now - (8 - i) * DAY_MS, stars: st });
+  await bootNew('', { ls: {
+    tm_arcade_progress: JSON.stringify({ 'one-punch-protocol': { completedStages: Object.fromEntries([3, 3, 2, 1, 3].map((st, i) => [`op-stage-${i + 1}`, e(i, st)])), unlockedStages: [1], currentStage: 6, xpEarned: 0, badges: [], statXp: {}, attempts: [] } }),
+    tm_last_session_v1: JSON.stringify({ kind: 'arcade', cfg: { seriesId: 'one-punch-protocol', title: 'One Hundred', stageNumber: 5, mode: 'fit', settings: null }, disc: null, at: now - DAY_MS }),
+  } });
+  if (!(await has('[data-retention="next-up"]'))) throw new Error('Home\'s bout is not NEXT UP');
+  await page.locator('[data-retention="next-up"] button', { hasText: 'CONTINUE' }).first().click({ timeout: 4000 }); await S(3000);
+  await page.locator('button').filter({ hasText: /GOT IT|LET'S GO|CLOSE/ }).first().click({ force: true, timeout: 1200 }).catch(() => {});
+  if (!(await has('[data-retention="path-map"]'))) throw new Error('no path map');
+}, /★\s*12\/30/);
+await check('new screens: a Fight Focus stopped after round 1 shows the near-miss panel (fake clock)', async () => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+  try {
+    await c.addInitScript(seedStorage);
+    const p = await c.newPage();
+    p.on('pageerror', (e) => failures.push('near-miss: uncaught ' + String(e.message).slice(0, 200)));
+    await p.clock.install();
+    await p.goto(BASE + '?__reset=1&__new_ui=1', { waitUntil: 'networkidle' }); await p.waitForTimeout(2500);
+    await tapSide(p, 'FIGHT MODE'); await p.waitForTimeout(1200);
+    await p.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first().click({ timeout: 4000 }); await p.waitForTimeout(1200);
+    await p.getByRole('button', { name: /^TABATA/ }).click({ timeout: 4000 });
+    await p.getByRole('radiogroup', { name: 'Coach' }).getByRole('radio', { name: /^COACH ON$/ }).click({ timeout: 4000 });
+    await p.getByRole('radiogroup', { name: 'ROUND FOCUS' }).getByRole('radio', { name: /^ON$/ }).click({ timeout: 4000 });
+    await p.getByRole('button', { name: /START SESSION/ }).click({ timeout: 4000 }); await p.waitForTimeout(1500);
+    await p.getByRole('button', { name: /SKIP/ }).first().click({ timeout: 1500 }).catch(() => {});
+    await p.clock.runFor(40000); await p.waitForTimeout(400);
+    await p.getByRole('button', { name: /^End session$/ }).first().dispatchEvent('click', {}, { timeout: 4000 }); await p.waitForTimeout(300);
+    await p.getByRole('button', { name: /^END SESSION$/ }).first().dispatchEvent('click', {}, { timeout: 4000 });
+    for (let i = 0; i < 40; i++) { await p.clock.runFor(1000); if (/YOUR PROGRESS/.test(await p.evaluate(() => document.body.innerText))) break; }
+    await p.waitForTimeout(1200);
+    if (!(await p.locator('[data-retention="near-miss"]').count())) throw new Error('no near-miss panel');
+    const t = await p.evaluate(() => document.body.innerText);
+    if (!/7 ROUNDS TO GO[\s\S]*RETRY[\s\S]*COME BACK FRESH TOMORROW/.test(t)) throw new Error('the panel does not say 7 ROUNDS TO GO, RETRY, COME BACK FRESH TOMORROW');
+  } finally { await c.close(); }
+}); // (its own context: the main page's text says nothing about it)
+await check('new screens: fit hub has the top card, QUICK / BUILD / PROGRAMS and Cardio, each tab fits, locked', async () => {
+  await fitNew(); await locked('Fit hub');
+  if (!/OR START SOMETHING ELSE/.test(await text())) throw new Error('no top card');
+  await page.locator('[data-guide="fit-tabs-build"]').click({ timeout: 4000 }); await S(600);
+  if (!/NEW WORKOUT/.test(await text())) throw new Error('BUILD tab shows no NEW WORKOUT'); await locked('Fit hub BUILD');
+  await page.locator('[data-guide="fit-tabs-prog"]').click({ timeout: 4000 }); await S(600);
+  if (!/SEE ALL PROGRAMS/.test(await text())) throw new Error('PROGRAMS tab shows no SEE ALL PROGRAMS'); await locked('Fit hub PROGRAMS');
+}, /Cardio/);
+await check('new screens: workout builder (BUILD › NEW WORKOUT) opens, locked', async () => {
+  await fitNew(); await page.locator('[data-guide="fit-tabs-build"]').click({ timeout: 4000 }); await S(600);
+  await btn(/^NEW WORKOUT$/).click({ timeout: 4000 }); await S(1500); await locked('Workout Builder');
+}, /BUILD|WORKOUT/);
+await check('new screens: programs (SEE ALL PROGRAMS) opens', async () => {
+  await fitNew(); await page.locator('[data-guide="fit-tabs-prog"]').click({ timeout: 4000 }); await S(600);
+  await btn(/^SEE ALL PROGRAMS/).click({ timeout: 4000 }); await S(1800);
+}, /PROGRAM/i);
+await check('new screens: quick mission start (Fit hub START, then START)', async () => {
+  await fitNew(); await page.locator('[data-guide="fit-today"] button', { hasText: /^START$/ }).first().click({ timeout: 4000 }); await S(1500);
+  await locked('Quick Mission');
+  await btn(/^START$/).click({ timeout: 4000 }); await S(4500);
+}, /ROUND|WORK|EXERCISE|GET READY/);
+await check('new screens: fight hub has the disciplines, FIGHT ROUNDS on top and Camp / Conditioning / Practice, locked', async () => {
+  await fightNew(); await locked('Fight hub');
+  for (const g of ['fh-disciplines', 'fh-top', 'fh-camp', 'fh-conditioning', 'fh-practice']) if (!(await page.locator(`[data-guide="${g}"]`).count())) throw new Error(`no ${g}`);
+}, /FIGHT ROUNDS/);
+await check('new screens: fight rounds COACH OFF starts the timer (Just Train)', async () => {
+  await roundsNew(); await locked('Fight Rounds, coach off');
+  await radio('Coach', /^COACH OFF$/).click({ timeout: 4000 }); await S(300);
+  await btn(/START TIMER/).click({ timeout: 4000 }); await S(4500);
+}, RUNNING);
+await check('new screens: fight rounds COACH ON, ROUND FOCUS NONE starts the combos (Combo Coach)', async () => {
+  await roundsNew();
+  await radio('Coach', /^COACH ON$/).click({ timeout: 4000 }); await S(300);
+  await radio('ROUND FOCUS', /^NONE$/).click({ timeout: 4000 }); await S(300);
+  await locked('Fight Rounds, coach on');
+  await btn(/START COMBOS/).click({ timeout: 4000 }); await S(4500);
+}, RUNNING);
+await check('new screens: fight rounds COACH ON, ROUND FOCUS ON starts the session (Fight Focus)', async () => {
+  await roundsNew();
+  await radio('Coach', /^COACH ON$/).click({ timeout: 4000 }); await S(300);
+  await radio('ROUND FOCUS', /^ON$/).click({ timeout: 4000 }); await S(300);
+  await locked('Fight Rounds, round focus');
+  await btn(/START SESSION/).click({ timeout: 4000 }); await S(4500);
+}, RUNNING);
+await check('new screens: cardio setup fits and START RUN starts a GPS run', async () => {
+  await fitNew(); await page.locator('[data-guide="fit-cardio"]').click({ timeout: 4000 }); await S(1800);
+  await locked('Cardio setup');
+  await btn(/START RUN|^START$/).click({ timeout: 4000 });
+  for (let i = 0; i < 25; i++) { await S(1000); if (/ELAPSED|LOCKING GPS/.test(await text())) break; }
+}, /GPS LIVE|GPS ACQUIRING|LOCKING GPS|ELAPSED/);
+await check('new screens: settings fits one screen at 390x844 and 360x740, with the Surprise bursts row', async () => {
+  await bootNew(); await btn(/^PROFILE$/).click({ timeout: 4000 }); await S(1500);
+  await btn(/^⚙ SETTINGS/).click({ timeout: 4000 }); await S(1500);
+  if (!/SURPRISE BURSTS/.test(await text())) throw new Error('no Surprise bursts row');
+  await locked('Settings 390x844');
+  try { await page.setViewportSize({ width: 360, height: 740 }); await S(900); await locked('Settings 360x740'); } finally { await page.setViewportSize({ width: 390, height: 844 }); await S(300); }
+}, /SAVE AUDIO SETTINGS/);
+await check('new screens: the Arcade opens as a capsule from Home and closes back to Home', async () => {
+  await bootNew(); await page.locator('[data-guide="home-arcade"]').first().click({ timeout: 5000 }); await S(3000);
+  if (!/TRAINING ARCADE/.test(await text())) throw new Error('the Arcade did not open');
+  await page.getByRole('button', { name: /^Back$/ }).first().click({ timeout: 4000 }); await S(1500);
+}, /FIT MODE/);
 
 await check('home', async () => { await home(); }, /FIT MODE/);
 await check('fit hub', async () => { await fit(); }, /Quick Mission/i);
@@ -499,7 +704,7 @@ const quick = async () => { await fit(); await qmPage(); };
 // about the Mission Library page, so they hold the card off (tm_preview_off).
 const ownerQuick = async () => {
   await preview();
-  await page.evaluate(() => localStorage.setItem('tm_preview_off', 'fitCard,simplify'));
+  await page.evaluate(() => localStorage.setItem('tm_preview_off', 'fitCard'));
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {});
   await tapSide(page, 'FIT MODE'); await S(1200);
   await qmPage();

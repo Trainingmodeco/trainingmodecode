@@ -215,7 +215,7 @@ export default function HomeDashboard({
   onCardioMode, onTrainingCamp,
   pausedSession, onResume, onDiscardPaused,
   pausedAlt, onResumeAlt, onDiscardAlt, onOpenConcept, onNextUp,
-  rustyTurn = false, onRustyDone, appPopupOpen = false,
+  rustyTurn = false, onRustyDone, appPopupOpen = false, onPopupChange,
 }) {
   // Retention feature 1 (weekly streak + daily mission), behind its switch.
   const [weeksOn] = useState(() => retentionOn('weeks'));
@@ -344,8 +344,9 @@ export default function HomeDashboard({
     if (!n) return;
     markWeekMoments({ seen: [n.id] });
     weekNoticeShown.current = true;
+    onPopupChange?.(true);
     setWeekNotice(n);
-  }, [weeksOn, week]);
+  }, [weeksOn, week]); // eslint-disable-line react-hooks/exhaustive-deps
   // POWER (switch on): recomputed from the rows, never stored. Its notice
   // (a revive not yet shown, else the low notice once per drain) is the same
   // pop-up, one notice a visit: never after a 1UP notice.
@@ -356,6 +357,7 @@ export default function HomeDashboard({
     const n = takePowerNotice(dayAt, stats.sessions);
     if (!n) return;
     markPowerMoments([n.id]);
+    onPopupChange?.(true);
     setPowerNotice(n);
   }, [powerOn, power]); // eslint-disable-line react-hooks/exhaustive-deps
   // The RUSTY pop-up, on the open App gave it the turn for (App's one
@@ -368,7 +370,7 @@ export default function HomeDashboard({
   useEffect(() => {
     if (!rustyTurn) return;
     const due = powerOn && !pausedSession && !helpOpen && !appPopupOpen ? dueRustyPopup() : null;
-    if (due) { markPowerMoments([due.id]); setRustyPop(due); }
+    if (due) { markPowerMoments([due.id]); onPopupChange?.(true); setRustyPop(due); }
     onRustyDone?.(!!due);
   }, [rustyTurn]); // eslint-disable-line react-hooks/exhaustive-deps
   // TODAY'S BOUT: picked once a day and held (saved from the effect); re-read
@@ -578,6 +580,12 @@ export default function HomeDashboard({
   // pop-up over the hub instead; while one shows, the slot over the header
   // stays empty (one thing at a time).
   const homeNotice = weekNotice || powerNotice;
+  // App's first-visit tip waits while one of Home's own pop-ups is up (the 1UP / POWER
+  // notice, the COMING SOON poster, RUSTY), so two never stack on an open. Each pop-up's
+  // effect above says so in the same commit it opens in; this keeps App in step after.
+  const popupUp = !!(homeNotice || soonPoster || rustyPop);
+  useEffect(() => { onPopupChange?.(popupUp); }, [popupUp]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => () => onPopupChange?.(false), []); // eslint-disable-line react-hooks/exhaustive-deps
   const nudge = homeNotice
     ? null
     : comboFlash

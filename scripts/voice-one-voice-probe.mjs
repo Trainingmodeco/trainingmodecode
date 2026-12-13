@@ -170,6 +170,8 @@ function seed({ voice, extras }) {
   localStorage.setItem('tm_arcade_intro_seen', '{}');
   localStorage.setItem('tm_camp_parq', JSON.stringify({ done: true, anyYes: false, ts: Date.now() }));
   localStorage.setItem('tm_practice_invite_v1', JSON.stringify({ introShownAt: new Date().toISOString() }));
+  // The simplified app (on for everyone since 2026-12-13): its first-visit tips already seen.
+  localStorage.setItem('tm_first_tips_v1', JSON.stringify(['home', 'fit_hub', 'fight_hub', 'arcade', 'progress', 'profile', 'qm_setup', 'fit_setup', 'programs', 'cardio_mode', 'rounds', 'cc_setup', 'training_camp', 'practice']));
   for (const [k, v] of Object.entries(extras || {})) localStorage.setItem(k, v);
   localStorage.setItem('__probe_seeded', '1');
 }
@@ -191,25 +193,26 @@ const switchVoice = (to) => async (a) => {
   await a.click(a.page.getByRole('button', { name: /^HOME$/ }).first(), 'HOME tab').catch(async () => { await a.page.goBack(); });
   await a.wait(1500);
   await a.mode('FIGHT MODE');
-  await a.tile('FIGHT FOCUS');
+  await a.rounds('focus');
   await shorten(a);
   await a.click(a.btn(/START SESSION/), 'START SESSION');
   await a.wait(a.ms);
 };
 const SCENARIOS = {
+  // The simplified app (on for everyone since 2026-12-13): Just Train, Fight Focus and Combo Coach
+  // are FIGHT ROUNDS with the coach off, on with a round focus, and on with none.
   just_train: {
-    extras: { tm_just_train_last: JSON.stringify({ rounds: 2, lenSec: 45, restSec: 15, rush: { on: true, pattern: 'endRound' } }) },
-    async drive(a) { await a.fight(); await a.tile('JUST TRAIN'); await a.click(a.btn(/START TIMER|^START/), 'START'); await a.wait(a.ms); },
+    async drive(a) { await a.fight(); await a.rounds('off'); await shorten(a, { rounds: 4, len: 9, rest: 9 }); await a.click(a.btn(/START TIMER/), 'START TIMER'); await a.wait(a.ms); },
   },
   fight_focus: {
-    async drive(a) { await a.fight(); await a.tile('FIGHT FOCUS'); await shorten(a); await a.click(a.btn(/START SESSION/), 'START SESSION'); await a.wait(a.ms); },
+    async drive(a) { await a.fight(); await a.rounds('focus'); await shorten(a); await a.click(a.btn(/START SESSION/), 'START SESSION'); await a.wait(a.ms); },
   },
   combo_coach: {
-    async drive(a) { await a.fight(); await a.tile('COMBO COACH'); await shorten(a); await a.click(a.btn(/START COMBOS/), 'START COMBOS'); await a.wait(a.ms); },
+    async drive(a) { await a.fight(); await a.rounds('combos'); await shorten(a); await a.click(a.btn(/START COMBOS/), 'START COMBOS'); await a.wait(a.ms); },
   },
   combat_cond: {
     async drive(a) {
-      await a.fight(); await a.click(a.page.locator('.ft.cond'), 'COMBAT CONDITIONING'); await a.wait(1500);
+      await a.fight(); await a.click(a.page.locator('[data-guide="fh-conditioning"]'), 'COMBAT CONDITIONING'); await a.wait(1500);
       await a.click(a.page.locator('text=GAS TANK').first(), 'GAS TANK').catch(() => {}); await a.wait(600);
       // The warm-up speaks at its start, halfway and end only: 15 s of it, then SKIP to the circuit.
       await a.click(a.btn(/START CIRCUIT|^START/), 'START'); await a.wait(15000);
@@ -220,15 +223,17 @@ const SCENARIOS = {
   quick_mission: {
     extras: { tm_qm_shelf_v1: JSON.stringify({ mode: 'guided' }) },
     async drive(a) {
-      await a.fit(); await a.click(a.page.locator('[data-guide="fit-quick"]'), 'Quick Mission'); await a.wait(1200);
-      await a.click(a.page.getByRole('radiogroup', { name: 'Run mode' }).getByRole('radio', { name: 'GUIDED', exact: true }), 'GUIDED').catch(() => {});
+      await a.fit(); await a.click(a.page.locator('[data-guide="fit-today"] button', { hasText: /^START$/ }).first(), 'Quick Mission'); await a.wait(1500);
+      await a.click(a.page.getByRole('button', { name: 'GUIDED', exact: true }).first(), 'GUIDED').catch(() => {});
       await a.wait(300); await a.click(a.btn(/^START$/), 'START'); await a.wait(a.ms);
     },
   },
   build_workout: {
     async drive(a) {
-      await a.fit(); await a.click(a.page.locator('[data-guide="fit-builder"]'), 'Build Workout'); await a.wait(1200);
-      await a.click(a.btn(/GENERATE WORKOUT/), 'GENERATE'); await a.wait(2000);
+      await a.fit(); await a.click(a.page.locator('[data-guide="fit-tabs-build"]'), 'BUILD'); await a.wait(600);
+      await a.click(a.btn(/^NEW WORKOUT$/), 'NEW WORKOUT'); await a.wait(1200);
+      await a.click(a.btn(/^BUILD WORKOUT$/), 'BUILD WORKOUT'); await a.wait(2000);
+      await a.click(a.btn(/OPEN WORKOUT/), 'OPEN WORKOUT'); await a.wait(1500);
       await a.click(a.btn(/^START/), 'START');
       await a.page.getByText('WARM UP · WORKOUT').first().waitFor({ timeout: 8000 }).catch(() => {});
       await a.wait(3000);
@@ -247,8 +252,10 @@ const SCENARIOS = {
   // Training Camp, level 1: readiness, gear, 20 s of the warm-up, SKIP, the session.
   camp: {
     async drive(a) {
-      await a.fight(); await a.click(a.page.locator('.fb.camp'), 'TRAINING CAMP'); await a.wait(1500);
-      await a.click(a.btn(/BASICS/), 'level 1'); await a.wait(800);
+      await a.fight(); await a.click(a.page.locator('[data-guide="fh-camp"]'), 'TRAINING CAMP'); await a.wait(1500);
+      // Level 1: the path's node (switch path, on for everyone since 2026-12-13), else the classic BASICS row.
+      const node = a.page.locator('[aria-label^="Level 1,"]').first();
+      await a.click((await node.count()) ? node : a.btn(/BASICS/), 'level 1'); await a.wait(800);
       await a.click(a.btn(/START SESSION/), 'START SESSION'); await a.wait(1500);
       for (const q of ['SLEEP', 'ENERGY', 'SORENESS', 'STRESS', 'MOOD']) await a.click(a.page.getByRole('button', { name: `${q} 4`, exact: true }), null).catch(() => {});
       await a.click(a.page.getByRole('button', { name: 'NO', exact: true }), null).catch(() => {});
@@ -313,6 +320,14 @@ async function runOne({ scenario, voice, delayMs }) {
     async fight() { await a.boot(); await a.mode('FIGHT MODE'); },
     async fit() { await a.boot(); await a.mode('FIT MODE'); },
     async tile(label) { await a.click(page.locator('.fb', { hasText: label }).first(), label); await page.waitForTimeout(1200); },
+    // FIGHT ROUNDS from the Fight hub's top card: 'off', 'combos' (coach on, no focus) or 'focus'.
+    async rounds(kind) {
+      await a.click(page.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first(), 'FIGHT ROUNDS'); await page.waitForTimeout(1200);
+      const radio = (g, re) => page.getByRole('radiogroup', { name: g }).getByRole('radio', { name: re });
+      if (kind === 'off') { await a.click(radio('Coach', /^COACH OFF$/), 'COACH OFF'); return; }
+      await a.click(radio('Coach', /^COACH ON$/), 'COACH ON');
+      await a.click(radio('ROUND FOCUS', kind === 'focus' ? /^ON$/ : /^NONE$/), kind === 'focus' ? 'ROUND FOCUS ON' : 'ROUND FOCUS NONE');
+    },
   };
   try { await spec.drive(a); } catch (e) {
     out.unreached = String(e.message).split('\n')[0].slice(0, 200);

@@ -1,5 +1,9 @@
 # The workout card: build notes (2026-11-23)
 
+> **Status, 2026-12-13:** every switch in `FOR_EVERYONE` (`data/retentionFlags.js`) is ON FOR EVERYONE (the owner's go).
+> Where these notes say "off for everyone, on with the owner preview", that was the rule until then; it now holds only
+> under the test hook `tm_classic_ui=1` (the production smoke's classic checks), which gives the app as it was.
+
 The Fit WORKOUT CARD the owner approved as looks (LOOKS-NOTES.md), built into the app: Quick
 Mission, a library mission on the card, a program day's preview, the AT YOUR PACE CHECK-OFF run, its
 results, SAVE WORKOUT and YOUR WORKOUTS. Everything sits behind one switch; with it off, Fit Mode is

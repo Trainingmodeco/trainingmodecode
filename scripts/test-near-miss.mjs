@@ -280,9 +280,12 @@ check('taken once', S.takeCampRetry() === 5 && S.takeCampRetry() === null);
 
 section('the switch');
 store.clear();
-check('off for everyone', F.retentionOn('nearMiss') === false);
+check('on for everyone (2026-12-13)', F.retentionOn('nearMiss') === true);
+store.set('tm_classic_ui', '1');
+check('off with the classic screens (tm_classic_ui=1, no preview)', F.retentionOn('nearMiss') === false);
 store.set('tm_owner_preview', '1');
 check('on with the owner preview', F.retentionOn('nearMiss') === true);
+store.clear();
 
 section('pure parts write nothing');
 const w0 = writes;

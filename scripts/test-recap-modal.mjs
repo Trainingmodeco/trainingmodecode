@@ -100,10 +100,12 @@ function seed() {
   localStorage.setItem('tm_camp_parq', JSON.stringify({ done: true, anyYes: false, ts: Date.now() }));
   localStorage.setItem('tm_practice_invite_v1', JSON.stringify({ introShownAt: new Date().toISOString() }));
   localStorage.setItem('tm_tapfx_off', '1');
+  // The simplified app (on for everyone): its first-visit tips already seen.
+  localStorage.setItem('tm_first_tips_v1', JSON.stringify(['home', 'fight_hub', 'rounds']));
   localStorage.setItem('__recap_seeded', '1');
 }
 
-// Fight Focus played out to its summary, as audit-no-scroll reaches it.
+// Fight Focus played out to its summary.
 async function endScreen([w, h], { reduced = false } = {}) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, reducedMotion: reduced ? 'reduce' : 'no-preference' });
   await ctx.addInitScript(seed);
@@ -118,7 +120,14 @@ async function endScreen([w, h], { reduced = false } = {}) {
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await wait(300);
   await page.locator('button[aria-label="FIGHT MODE"]').first().evaluate((el) => el.click()); await wait(1800);
-  await tap(page.locator('.fb', { hasText: 'FIGHT FOCUS' }));
+  // Fight Focus is FIGHT ROUNDS with the coach and a round focus on (the simplified Fight hub).
+  await tap(page.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first());
+  await tap(page.getByRole('radiogroup', { name: 'Coach' }).getByRole('radio', { name: /^COACH ON$/ }));
+  await tap(page.getByRole('radiogroup', { name: 'ROUND FOCUS' }).getByRole('radio', { name: /^ON$/ }));
+  // Three rounds, as the classic Fight Focus setup opened on (FIGHT ROUNDS opens on the last rounds
+  // used): down to the minimum of 1, then up two.
+  for (let i = 0; i < 12; i += 1) { await page.getByRole('button', { name: 'Decrease rounds' }).click(); await wait(60); }
+  for (let i = 0; i < 2; i += 1) { await page.getByRole('button', { name: 'Increase rounds' }).click(); await wait(60); }
   await tap(page.getByRole('button', { name: /START SESSION/ }).first());
   await page.getByRole('button', { name: /SKIP/ }).first().click({ timeout: 4000 }).catch(() => {}); await wait(1500);
   await page.clock.runFor(60 * 60 * 1000); await wait(2500);
@@ -157,7 +166,8 @@ const results = await Promise.all([
     if (!s.btn) { await ctx.close(); return out; }
     t(s.btn.h >= 36, 'button at least 36px tall', s.btn.h);
     t(/^Show all \d+ rounds?$/.test(s.btn.label), 'button aria-label', s.btn.label);
-    t(/\+\d+ more rounds? completed/.test(s.btn.text) && /SEE ALL/.test(s.btn.text), 'button text', s.btn.text);
+    // On the fight end screens the button sits beside the rows (side): "+N more rounds" over "▾ SEE ALL".
+    t(/\+\d+ more rounds?/.test(s.btn.text) && /SEE ALL/.test(s.btn.text), 'button text', s.btn.text);
     const before = s;
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'closed-360x640.png') });
     // open, mid-zoom, open

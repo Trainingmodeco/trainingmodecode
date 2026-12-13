@@ -23,6 +23,7 @@ const HIST_KEY = 'tmRecapModal';
 
 const CSS = `
 .rcm-more { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 36px; margin-top: 4px; padding: 0 12px; box-sizing: border-box; background: rgba(168,85,247,0.14); border: 1px solid rgba(168,85,247,0.45); border-radius: 8px; color: #e9ddf5; font: 600 11px 'Rajdhani',sans-serif; letter-spacing: 0.02em; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.rcm-more.rcm-side { flex-direction: column; justify-content: center; align-items: flex-end; gap: 2px; width: auto; min-height: 44px; margin-top: 0; padding: 4px 10px; text-align: right; }
 .rcm-more:focus-visible { outline: 2px solid #fde047; outline-offset: 2px; }
 .rcm-more i { font: 800 8.5px 'Orbitron',sans-serif; font-style: normal; color: #fde047; letter-spacing: 0.12em; white-space: nowrap; flex-shrink: 0; }
 .rcm-wrap { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; padding: 0 24px; box-sizing: border-box; }
@@ -55,7 +56,7 @@ const ourEntry = () => {
   try { return !!window.history.state?.[HIST_KEY]; } catch { return false; }
 };
 
-export default function RecapAllModal({ items, hidden, renderRow, title = 'ROUND RECAP', unit = 'round', doneWord = 'completed' }) {
+export default function RecapAllModal({ items, hidden, renderRow, title = 'ROUND RECAP', unit = 'round', doneWord = 'completed', side = false }) {
   // phase: null (closed) | 'enter' (mounted small) | 'open' | 'exit' (zooming back)
   const [phase, setPhase] = useState(null);
   const btnRef = useRef(null);
@@ -163,14 +164,14 @@ export default function RecapAllModal({ items, hidden, renderRow, title = 'ROUND
       <button
         ref={btnRef}
         type="button"
-        className="rcm-more"
+        className={side ? 'rcm-more rcm-side' : 'rcm-more'}
         data-ui="recap-see-all"
         aria-haspopup="dialog"
         aria-expanded={shown && phase !== 'exit'}
         aria-label={`Show all ${plural(total)}`}
         onClick={open}
       >
-        <span>+{hidden} more {unit}{hidden === 1 ? '' : 's'} {doneWord}</span>
+        <span>+{hidden} more {unit}{hidden === 1 ? '' : 's'}{side ? '' : ` ${doneWord}`}</span>
         <i aria-hidden="true">▾ SEE ALL</i>
       </button>
       {shown && (

@@ -24,7 +24,7 @@ import { COMBO_MIX } from './data/comboMix';
 import { FightBackdrop, FightHeader, FightLabel, FightDifficulty, FightToggle, fightTimerCSS } from './shared/FightTimerKit';
 import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MODES, FIGHT_DIFFICULTIES } from './data/fightPresets';
 
-// FIGHT ROUNDS (switch simplify.fightRounds, owner only while it is built):
+// FIGHT ROUNDS (switch simplify.fightRounds, on for everyone since 2026-12-13):
 // Just Train, Fight Focus and Combo Coach as one setup. Nothing new runs or is
 // said: each start builds the exact config its old screen built and hands it to
 // the same runner.
@@ -47,7 +47,25 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 .fr-tight .st-row{height:34px!important}
 .fr-tight .st-row .st-btn{width:30px!important;height:30px!important}
 .fr-tight .ftk-diffbtn{height:38px!important}
-.fr-tight .ftk-togbtn{height:32px!important}`;
+.fr-tight .ftk-togbtn{height:32px!important}
+/* A short phone (under 700px tall, 360x640) with the coach on: the same rows, in the same order and
+   colours, packed closer so START stays above the tab bar. Gaps and paddings first, then the
+   DIFFICULTY and MODE · CADENCE rows a little shorter; no text is cut. 360x740 and taller never reach this. */
+@media (max-height: 699px){
+.fr-tight.ftk-col{gap:3px!important}
+.fr-tight .ftk-head{height:34px!important}
+.fr-tight .fr-chips button{height:28px!important}
+.fr-tight [data-guide="fr-coach"] .ftk-togbtn{height:32px!important}
+.fr-tight .st-row{height:30px!important}
+.fr-tight .ftk-stack{gap:2px!important}
+.fr-tight [data-guide$="-difficulty"]{gap:3px!important}
+.fr-tight .ftk-diffbtn{height:32px!important}
+.fr-tight [data-guide="fr-focus"],.fr-tight [data-guide="cc-callstyle"],.fr-tight [data-guide="cc-mode"]{gap:3px!important}
+.fr-tight .ftk-togbtn{height:30px!important}
+.fr-tight>button.ftk-hit[aria-expanded]{height:30px!important}
+.fr-tight [data-guide="ff-ghost"]{padding:5px 13px!important}
+.fr-tight [data-guide="jt-start"] button{height:44px!important}
+}`;
 const BUILT_IN = JUST_TRAIN_PRESETS;
 const SAVED_KEY = 'tm_just_train_presets';
 const MAX_SAVED = 3;

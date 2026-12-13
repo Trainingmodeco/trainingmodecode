@@ -1,5 +1,9 @@
 # Retention build notes
 
+> **Status, 2026-12-13:** every switch in `FOR_EVERYONE` (`data/retentionFlags.js`) is ON FOR EVERYONE (the owner's go).
+> Where these notes say "off for everyone, on with the owner preview", that was the rule until then; it now holds only
+> under the test hook `tm_classic_ui=1` (the production smoke's classic checks), which gives the app as it was.
+
 What was built for each feature of `BUILD-SPEC.md`, what was decided along the way, and what needs the owner's
 answer. Newest feature last.
 

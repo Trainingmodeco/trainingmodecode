@@ -1697,7 +1697,9 @@ export default function App() {
   // App pop-up is already up. The ref makes a second answer a no-op.
   // One tip per screen, the first time it is reached (simplify.onboarding).
   const [tipFor, setTipFor] = useState(null);
-  const tipBlocked = appPopupOpen || !!hubTour || rustyTurn || !!tipTour;
+  // Home's own pop-ups (1UP / POWER notice, COMING SOON, RUSTY) hold the tip too (HomeDashboard onPopupChange).
+  const [homePopup, setHomePopup] = useState(false);
+  const tipBlocked = appPopupOpen || !!hubTour || rustyTurn || !!tipTour || (screen === 'home' && homePopup);
   useEffect(() => {
     const tip = FIRST_TIPS[screen];
     if (!simplifyOn('onboarding') || tipBlocked || !tip || tipsSeen().includes(tip.id || screen)) return;
@@ -1835,7 +1837,7 @@ export default function App() {
             profile={profile} updateProfile={updateProfile} levelUp={levelUp}
             pausedSession={pausedSession} onResume={resumeSession} onDiscardPaused={discardPausedSession}
             pausedAlt={pausedAlt} onResumeAlt={resumeAltSession} onDiscardAlt={discardAltSession}
-            rustyTurn={rustyTurn} onRustyDone={onRustyDone} appPopupOpen={appPopupOpen}
+            rustyTurn={rustyTurn} onRustyDone={onRustyDone} appPopupOpen={appPopupOpen} onHomePopup={setHomePopup}
             reportSessionState={reportSessionState} resumeData={resumeData}
             actions={actions}
           />

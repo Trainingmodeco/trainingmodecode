@@ -28,7 +28,10 @@ export default function SharePromptModal({ shareData, delayMs = 2500, placement 
 
   if (!visible || dismissed || (shareData?.xpEarned ?? 0) === 0) return null;
 
-  const isInline = placement === 'inline';
+  // 'row' (the fight end screens, one screen with every switch on): the inline card as one row,
+  // SHARE YOUR WIN on its button, COPY, QR and the close beside it.
+  const isRow = placement === 'row';
+  const isInline = placement === 'inline' || isRow;
 
   // LT-4 — everything the rendered card needs, read at share time so it always
   // reflects the stats the athlete just earned.
@@ -60,7 +63,7 @@ export default function SharePromptModal({ shareData, delayMs = 2500, placement 
   // screen. The parent column is the width authority.
   const containerStyle = isInline ? {
     width: '100%', boxSizing: 'border-box',
-    borderRadius: 11, padding: '9px 12px',
+    borderRadius: 11, padding: isRow ? '6px 8px' : '9px 12px',
     background: 'rgba(12,2,24,0.97)',
     border: '1.5px solid rgba(253,224,71,0.3)',
     boxShadow: '0 0 30px rgba(253,224,71,0.12), 0 8px 30px rgba(0,0,0,0.6)',
@@ -81,18 +84,18 @@ export default function SharePromptModal({ shareData, delayMs = 2500, placement 
     : `@keyframes share-prompt-in { from { opacity: 0; transform: translateX(-50%) translateY(12px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }`;
 
   return (
-    <div className={isInline ? 'mc-card' : undefined} style={containerStyle}>
+    <div className={isRow ? 'mc-card mc-share-row' : isInline ? 'mc-card' : undefined} style={containerStyle}>
       <style dangerouslySetInnerHTML={{ __html: animKeyframes }}/>
 
-      <button onClick={() => setDismissed(true)} style={{
+      {!isRow && <button onClick={() => setDismissed(true)} style={{
         position: 'absolute', top: 10, right: 10,
         background: 'transparent', border: 'none', cursor: 'pointer',
         color: 'rgba(255,255,255,0.6)', padding: 4,
       }}>
         <X size={14}/>
-      </button>
+      </button>}
 
-      <div style={{ display: 'flex', alignItems: 'center', gap: isInline ? 8 : 10 }}>
+      {!isRow && <div style={{ display: 'flex', alignItems: 'center', gap: isInline ? 8 : 10 }}>
         <div style={{
           width: isInline ? 28 : 36, height: isInline ? 28 : 36, borderRadius: 8, flexShrink: 0,
           background: 'rgba(253,224,71,0.08)', border: '1px solid rgba(253,224,71,0.2)',
@@ -112,32 +115,43 @@ export default function SharePromptModal({ shareData, delayMs = 2500, placement 
             }}>Let your crew know you showed up today.</div>
           )}
         </div>
-      </div>
+      </div>}
 
-      <div style={{ display: 'flex', gap: 8, marginTop: isInline ? 6 : 12 }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: isRow ? 6 : 8, marginTop: isRow ? 0 : isInline ? 6 : 12 }}>
+        {isRow && (
+          <div aria-hidden style={{ width: 28, height: 28, borderRadius: 8, flexShrink: 0, background: 'rgba(253,224,71,0.08)', border: '1px solid rgba(253,224,71,0.2)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+            <Share2 size={15} color={C.yellow}/>
+          </div>
+        )}
         <button onClick={() => setCardOpen(true)} style={{
-          flex: 1, padding: isInline ? '8px 0' : '10px 0', borderRadius: 8, border: 'none',
+          flex: 1, minWidth: 0, ...(isRow ? { height: 40, whiteSpace: 'nowrap' } : {}), padding: isInline ? '8px 0' : '10px 0', borderRadius: 8, border: 'none',
           background: `linear-gradient(135deg, ${C.yellow}, ${C.yellow})`,
           color: C.bg, fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 10,
           letterSpacing: '0.1em', cursor: 'pointer',
           boxShadow: '0 0 14px rgba(253,224,71,0.3)',
-        }}>SHARE</button>
+        }}>{isRow ? 'SHARE YOUR WIN' : 'SHARE'}</button>
         <button onClick={() => { copyShareText(buildShareText(shareData)); }} style={{
-          padding: isInline ? '8px 10px' : '10px 12px', borderRadius: 8,
+          ...(isRow ? { height: 40, width: 44, justifyContent: 'center' } : {}), padding: isRow ? 0 : isInline ? '8px 10px' : '10px 12px', borderRadius: 8,
           background: 'rgba(168,85,247,0.08)',
           border: '1px solid rgba(168,85,247,0.25)',
           color: C.neon, fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 9,
           letterSpacing: '0.06em', cursor: 'pointer',
           display: 'flex', alignItems: 'center', gap: 4,
-        }}><Copy size={12}/> COPY</button>
+        }} aria-label={isRow ? 'Copy' : undefined}><Copy size={isRow ? 14 : 12}/>{isRow ? null : ' COPY'}</button>
         <button onClick={() => setShowQr(!showQr)} style={{
-          padding: isInline ? '8px 10px' : '10px 12px', borderRadius: 8,
+          ...(isRow ? { height: 40, width: 44, justifyContent: 'center' } : {}), padding: isRow ? 0 : isInline ? '8px 10px' : '10px 12px', borderRadius: 8,
           background: showQr ? 'rgba(253,224,71,0.1)' : 'transparent',
           border: '1px solid rgba(253,224,71,0.2)',
           color: C.yellow, fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 9,
           letterSpacing: '0.06em', cursor: 'pointer',
           display: 'flex', alignItems: 'center', gap: 4,
-        }}><QrCode size={12}/> QR</button>
+        }} aria-label={isRow ? 'QR code' : undefined}><QrCode size={isRow ? 14 : 12}/>{isRow ? null : ' QR'}</button>
+        {isRow && (
+          <button aria-label="Dismiss share" onClick={() => setDismissed(true)} style={{
+            width: 32, height: 40, flexShrink: 0, background: 'transparent', border: 'none', cursor: 'pointer', color: 'rgba(255,255,255,0.6)',
+            display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 0,
+          }}><X size={14}/></button>
+        )}
       </div>
 
       {showQr && (

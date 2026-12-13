@@ -196,7 +196,7 @@ if (!browser) {
   // Seeds a returning athlete (male, so the female example is the constant's
   // doing) and wraps storage, analytics, fetch and beacons; the wrappers log
   // only while window.__armed is set (the guide is open).
-  const init = ({ preview, off }) => {
+  const init = ({ preview, off, classic }) => {
     if (!localStorage.getItem('__seeded')) {
       localStorage.setItem('trainingModeOnboardingComplete', 'true'); localStorage.setItem('trainingModeTourComplete', 'true');
       localStorage.setItem('tm_user_profile', JSON.stringify({ name: 'ATHLETE', sex: 'male', age: '30', heightVal: '', heightUnit: 'FT/IN', weightVal: '', weightUnit: 'LBS', experience: 'intermediate' }));
@@ -209,6 +209,7 @@ if (!browser) {
       // Every concept drop's pop-up already seen: it would open over Home.
       localStorage.setItem('tm_concepts_v1', JSON.stringify(Object.fromEntries(['shoto', 'ultra-ego', 'flow-state', 'one-hundred', 'warrior-queen', 'night-vigilante'].map((id) => [id, { popupSeen: true }]))));
       if (off) localStorage.setItem('tm_preview_off', off);
+      if (classic) localStorage.setItem('tm_classic_ui', '1');
       localStorage.setItem('__seeded', '1');
     }
     window.__log = [];
@@ -226,10 +227,10 @@ if (!browser) {
 
   // Home's "?" (tour false) or the intro tour from Profile → INTRO GUIDE (tour
   // true; the replay itself is tracked, so the spies are armed after it).
-  const walk = async ({ W, H, preview, off, shoot, tour = false }) => {
+  const walk = async ({ W, H, preview, off, shoot, tour = false, classic = false }) => {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     await ctx.clock.install({ time: new Date('2026-12-05T12:00:00') });
-    await ctx.addInitScript(init, { preview, off });
+    await ctx.addInitScript(init, { preview, off, classic });
     const page = await ctx.newPage();
     const away = [];
     let armed = false;
@@ -335,10 +336,16 @@ if (!browser) {
     check(`6 ${at} no request left the app's own server`, !r.away.length, r.away.join(', '));
     check(`6 ${at} closing the guide removes the example`, r.left === 0);
   }
-  const classic = await walk({ W: 360, H: 640, preview: true, off: 'ghostStakes', shoot: true });
-  check('6 stakes held off: the classic ghost reveal, no stakes', classic.seen.join() === 'rusty,revive,ghost', classic.seen.join());
-  const plain = await walk({ W: 390, H: 844, preview: false, shoot: false });
-  check('6 switches off (no owner preview): no RUSTY or REVIVE, the classic ghost', plain.seen.join() === 'ghost', plain.seen.join());
+  // Every switch is on for everyone since 2026-12-13: a phone with no owner preview sees what the
+  // preview sees. The switches-off forms are the classic app's (the test hook tm_classic_ui, under
+  // which the retention switches keep their old owner-preview-only rule).
+  const everyone = await walk({ W: 390, H: 844, preview: false, shoot: false });
+  check('6 no owner preview, switches on for everyone: RUSTY, REVIVE and the stakes ghost', everyone.seen.join() === 'rusty,revive,ghost_stakes', everyone.seen.join());
+  check('6 no owner preview: the walk wrote and sent nothing', !everyone.log.length && !everyone.away.length, [...everyone.log, ...everyone.away].join(', '));
+  const classic = await walk({ W: 360, H: 640, preview: true, off: 'ghostStakes', shoot: true, classic: true });
+  check('6 stakes held off (classic app, owner preview): the classic ghost reveal, no stakes', classic.seen.join() === 'rusty,revive,ghost', classic.seen.join());
+  const plain = await walk({ W: 390, H: 844, preview: false, shoot: false, classic: true });
+  check('6 switches off (classic app, no owner preview): no RUSTY or REVIVE, the classic ghost', plain.seen.join() === 'ghost', plain.seen.join());
   check('6 switches off: the walk wrote and sent nothing', !plain.log.length && !plain.away.length, [...plain.log, ...plain.away].join(', '));
   // The intro tour hosts its own example (App.jsx), on the Fight hub.
   for (const [W, H] of [[360, 640], [390, 844]]) {
