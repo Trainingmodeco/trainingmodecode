@@ -360,7 +360,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Upper Back",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Arm Circles. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "back_arm_haulers_0206",
@@ -720,7 +720,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Shoulders",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Crab Walks (the one a program uses). Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "biceps_alternating_hammer_curl_to_press_0475",
@@ -744,7 +744,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Biceps",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Barbell Curl to Press, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "biceps_barbell_curl_to_press_0476",
@@ -840,7 +840,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Biceps",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Dumbbell Curls with a pause, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "biceps_bodyweight_curls_0480",
@@ -864,7 +864,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Biceps",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): no program, mission or pool uses it. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "biceps_cable_bicep_curl_with_straight_b_0481",
@@ -888,7 +888,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Biceps",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Cable Bicep Curls, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "biceps_cable_bicep_curls_0482",
@@ -960,7 +960,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Biceps",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Cable Hammer Curls, a set scheme, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "triceps_archer_push_ups_focusing_on_one__0530",
@@ -984,7 +984,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Triceps",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Archer Push-Ups. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "triceps_aztec_push_ups_focusing_on_explo_0531",
@@ -1008,7 +1008,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Triceps",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Aztec Push-Ups. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "triceps_barbell_overhead_triceps_extensi_0532",
@@ -1032,7 +1032,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Triceps",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Overhead Dumbbell Extension, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "triceps_barbell_skull_crushers_0533",
@@ -1224,7 +1224,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Core",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): no program, mission or pool uses it. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "core_adductor_plank_0596",
@@ -1562,7 +1562,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Quads",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): a loaded lunge variant; Barbell Forward, Barbell Walking and Dumbbell Lunges stay, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "quads_barbell_reverse_lunges_0735",
@@ -1922,7 +1922,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Hamstrings",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Barbell Good Mornings, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "glutes_elevated_hip_bridges_0881",
@@ -2018,7 +2018,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Glutes",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): no program, mission or pool uses it. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "glutes_single_leg_glute_bridges_0885",
@@ -2090,7 +2090,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Glutes",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Dumbbell Hip Thrusts, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "calves_calf_raises_0888",
@@ -2138,7 +2138,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Calves",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Calf Raises. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "calves_single_leg_calf_raises_0890",
@@ -2332,7 +2332,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Full Body",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same machine move as Bike Sprints, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "full_body_battle_ropes_0898",
@@ -2821,7 +2821,7 @@ export const FIT_MODE_EXERCISES = [
     bodyMapRegion: "Hamstrings",
     videoUrl: "",
     previewTip: "Squeeze at the top and lower with control.",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Glute Bridges, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
 
   // Easy Bodyweight Glutes
@@ -2925,7 +2925,7 @@ export const FIT_MODE_EXERCISES = [
     bodyMapRegion: "Chest",
     videoUrl: "",
     previewTip: "Let your upper arms rest lightly on the floor between reps.",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Barbell Floor Press, only lighter, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
 
   // Easy Weighted Back
@@ -2952,7 +2952,7 @@ export const FIT_MODE_EXERCISES = [
     bodyMapRegion: "Back",
     videoUrl: "",
     previewTip: "Keep a flat back and lead with your elbow.",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Single-Arm Dumbbell Row, only lighter, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "back_supported_db_row_easy_1020",
@@ -3004,7 +3004,7 @@ export const FIT_MODE_EXERCISES = [
     bodyMapRegion: "Shoulders",
     videoUrl: "",
     previewTip: "Lead with your elbows and keep a slight bend in the arms.",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Lateral Raises, only lighter, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "shoulders_seated_light_press_easy_1022",
@@ -3056,7 +3056,7 @@ export const FIT_MODE_EXERCISES = [
     bodyMapRegion: "Biceps",
     videoUrl: "",
     previewTip: "Keep your elbows still and avoid swinging the weights.",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Dumbbell Curls, only lighter, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "biceps_seated_light_curls_easy_1024",
@@ -3081,7 +3081,7 @@ export const FIT_MODE_EXERCISES = [
     bodyMapRegion: "Biceps",
     videoUrl: "",
     previewTip: "Sit tall and keep your upper arms fixed at your sides.",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Dumbbell Curls, only lighter, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
 
   // Easy Weighted Triceps
@@ -3108,7 +3108,7 @@ export const FIT_MODE_EXERCISES = [
     bodyMapRegion: "Triceps",
     videoUrl: "",
     previewTip: "Keep your elbows pointing forward, not flaring out.",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Overhead Dumbbell Extension, only lighter, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "triceps_light_kickbacks_easy_1026",
@@ -3160,7 +3160,7 @@ export const FIT_MODE_EXERCISES = [
     bodyMapRegion: "Quads",
     videoUrl: "",
     previewTip: "Keep your chest up and knees tracking over your toes.",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Goblet Squats, only lighter, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "quads_supported_split_squat_easy_1028",
@@ -3212,7 +3212,7 @@ export const FIT_MODE_EXERCISES = [
     bodyMapRegion: "Hamstrings",
     videoUrl: "",
     previewTip: "Push your hips back and keep the weights close to your legs.",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Romanian Deadlifts, only lighter, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "hamstrings_light_db_good_mornings_easy_1030",
@@ -3237,7 +3237,7 @@ export const FIT_MODE_EXERCISES = [
     bodyMapRegion: "Hamstrings",
     videoUrl: "",
     previewTip: "Keep a soft bend in the knees and stop when your back wants to round.",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner: too much variety): the same move as Barbell Good Mornings, only lighter, unused. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
 
   // Easy Weighted Glutes

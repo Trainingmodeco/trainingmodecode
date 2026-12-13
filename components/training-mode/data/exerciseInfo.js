@@ -222,7 +222,7 @@ const FAMILIES = [
       'Lower until the arms are straight again.',
     ],
     mistakes: ['Letting the hips drop first.', 'Yanking with the arms instead of pulling the chest to the bar.'],
-    easier: 'Light Dumbbell Row', harder: 'Archer Inverted Rows',
+    easier: 'Supported Dumbbell Row', harder: 'Archer Inverted Rows',
   },
   {
     id: 'row',
@@ -234,7 +234,7 @@ const FAMILIES = [
       'Lower slowly — do not drop it.',
     ],
     mistakes: ['Rounding the back to reach further.', 'Twisting the torso to help the weight up.'],
-    easier: 'Light Dumbbell Row', harder: 'Supported Dumbbell Row',
+    easier: 'Supported Dumbbell Row', harder: 'Single-Arm Dumbbell Row',
   },
   {
     id: 'dip',
@@ -282,7 +282,7 @@ const FAMILIES = [
       'Press up and slightly back over the shoulders.',
     ],
     mistakes: ['Elbows flared straight out to the sides.', 'Bouncing the bar off the chest.'],
-    easier: 'Light Dumbbell Floor Press', harder: 'Barbell Bench Press (Flat/Incline/Decline)',
+    easier: 'Light Dumbbell Chest Press', harder: 'Barbell Bench Press (Flat/Incline/Decline)',
   },
   {
     id: 'curl',
@@ -294,7 +294,7 @@ const FAMILIES = [
       'Lower all the way to straight arms.',
     ],
     mistakes: ['Rocking the body to throw the weight up.', 'Stopping short at the bottom.'],
-    easier: 'Seated Light Curls', harder: 'Bicep Curl 21s (Barbell)',
+    easier: 'Band Curls', harder: 'Bicep Curl 21s (Barbell)',
   },
   {
     id: 'lunge',
@@ -318,7 +318,7 @@ const FAMILIES = [
       'Drive through the whole foot to stand tall.',
     ],
     mistakes: ['Heels lifting off the floor.', 'Knees caving inward on the way up.'],
-    easier: 'Light Goblet Squat', harder: 'Supported Split Squat',
+    easier: 'Squats', harder: 'Supported Split Squat',
   },
   {
     id: 'hinge',
@@ -330,7 +330,7 @@ const FAMILIES = [
       'Squeeze the glutes to stand up tall.',
     ],
     mistakes: ['Rounding the lower back.', 'Squatting down instead of hinging back.'],
-    easier: 'Bodyweight Good Mornings', harder: 'Light Romanian Deadlift',
+    easier: 'Bodyweight Good Mornings', harder: 'Romanian Deadlifts',
   },
   {
     id: 'glute-bridge',
@@ -378,7 +378,7 @@ const FAMILIES = [
       'Lower slowly on a two count.',
     ],
     mistakes: ['Shrugging the shoulders up to the ears.', 'Using the whole body to fling the weight up.'],
-    easier: 'Wall Arm Raises', harder: 'Light Dumbbell Lateral Raise',
+    easier: 'Wall Arm Raises', harder: 'Lateral Raises',
   },
   {
     id: 'shrug',
@@ -402,7 +402,7 @@ const FAMILIES = [
       'Pull with the belly to come back.',
     ],
     mistakes: ['Going out too far and arching the lower back.', 'Letting the hips pike up to make the return easy.'],
-    easier: 'Dead Bugs', harder: 'Ab Rollouts',
+    easier: 'Dead Bugs', harder: 'Hollow Body Hold',
   },
   {
     id: 'plank',
@@ -450,7 +450,7 @@ const FAMILIES = [
       'Keep the hips low and level — no rocking.',
     ],
     mistakes: ['Hips swinging side to side.', 'Letting the hips ride up high.'],
-    easier: 'Bear Squat', harder: 'Crab Walk',
+    easier: 'Bear Squat', harder: 'Crab Walks',
   },
   {
     id: 'conditioning',
