@@ -252,7 +252,8 @@ section('SHUFFLE inside a CHECK-OFF run: the card becomes the new deal');
 section('the switch off: Fit Mode exactly as before');
 {
   const F = read('data/retentionFlags.js');
-  check('fitCard is off for everyone (FOR_EVERYONE), on only with the owner preview', /fitCard: false/.test(F) && /retentionOn = \(key\) => !!FOR_EVERYONE\[key\] \|\| \(isOwnerPreview\(\) && !heldOff\(key\)\)/.test(F));
+  // On for everyone since 2026-12-13; the switch-off path below is the classic app (tm_classic_ui=1 keeps fitCard to the owner preview).
+  check('fitCard is on for everyone (FOR_EVERYONE), and off under tm_classic_ui outside the owner preview', /fitCard: true/.test(F) && /FLIPPED_2026_12_13 = \[[^\]]*'fitCard'/.test(F) && /classicUi\(\) && FLIPPED_2026_12_13\.includes\(key\)\s*\n\s*\? isOwnerPreview\(\) && !heldOff\(key\)/.test(F));
   const rng = (n) => G.seededRng(n);
   const same = [5, 9, 20, 37, 60].every((d) => ['Bodyweight', 'Weighted', 'Hybrid'].every((g) => ['Full Body', 'Upper', 'Core'].every((f) => {
     const a = G.generateQuickMission({ workoutType: g, duration: d, focus: f, difficulty: 'Normal', rng: rng(d * 7 + 1) });

@@ -188,11 +188,17 @@ console.log('rows the app records');
 console.log('switch, sync, guides, Home');
 {
   store.clear();
-  check('switch off for everyone', R.retentionOn('favorites') === false);
-  C.setOwnerPreview(true);
-  check('switch on in the owner preview', R.retentionOn('favorites') === true);
+  check('switch on for everyone (2026-12-13)', R.retentionOn('favorites') === true);
   ls.setItem('tm_preview_off', 'favorites');
-  check('held off inside the preview', R.retentionOn('favorites') === false);
+  C.setOwnerPreview(true);
+  check('tm_preview_off no longer holds it off', R.retentionOn('favorites') === true);
+  store.clear();
+  ls.setItem('tm_classic_ui', '1');
+  check('classic screens (tm_classic_ui=1): off without the preview', R.retentionOn('favorites') === false);
+  C.setOwnerPreview(true);
+  check('classic screens: on in the owner preview', R.retentionOn('favorites') === true);
+  ls.setItem('tm_preview_off', 'favorites');
+  check('classic screens: held off inside the preview', R.retentionOn('favorites') === false);
   store.clear();
 }
 {

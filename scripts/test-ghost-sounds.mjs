@@ -82,7 +82,10 @@ console.log('the switch');
 const C = await import('../components/training-mode/data/concepts/index.js');
 const R = await import('../components/training-mode/data/retentionFlags.js');
 C.setOwnerPreview(false);
-check('ghostSounds is off for everyone', R.retentionOn('ghostSounds') === false);
+check('ghostSounds is on for everyone (2026-12-13)', R.retentionOn('ghostSounds') === true);
+ls.setItem('tm_classic_ui', '1');
+check('ghostSounds is off with the classic screens (tm_classic_ui=1, no preview)', R.retentionOn('ghostSounds') === false);
+ls.removeItem('tm_classic_ui');
 C.setOwnerPreview(true);
 check('ghostSounds is on in the owner preview', R.retentionOn('ghostSounds') === true);
 
@@ -109,10 +112,12 @@ const P = await import('../components/training-mode/data/ghostSoundPlayer.js');
 const A = await import('../components/training-mode/data/audioEngine.js');
 
 C.setOwnerPreview(false);
+ls.setItem('tm_classic_ui', '1');
 P.playGhostSound('appear', 'female');
 P.prefetchGhostSounds('female');
 await settle();
 check('switch off: no context, no fetch, no sound', log.ctx === 0 && log.fetches.length === 0 && log.sources.length === 0);
+ls.removeItem('tm_classic_ui');
 C.setOwnerPreview(true);
 tapped = false;
 P.playGhostSound('appear', 'female');

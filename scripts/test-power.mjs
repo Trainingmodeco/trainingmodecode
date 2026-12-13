@@ -194,7 +194,7 @@ const ago = (days) => W.addDaysIso(TODAY, -days);
   check('an unreadable marker key reads as nothing shown', eq(PS.loadPowerMoments(), { seen: [] }));
   check('tm_power_moments_v1 is synced (cloudSync SYNC_KEYS)', SYNC_KEYS.includes('tm_power_moments_v1'));
   const flags = fs.readFileSync(new URL('../components/training-mode/data/retentionFlags.js', import.meta.url), 'utf8');
-  check('the power switch is off for everyone', /FOR_EVERYONE = \{[^}]*\bpower: false/.test(flags));
+  check('the power switch is on for everyone (2026-12-13)', /FOR_EVERYONE = \{[^}]*\bpower: true/.test(flags));
 }
 
 // ── the wiring: the open's one pop-up turn, REVIVE is the top START ───────
