@@ -350,8 +350,8 @@ for (const st of STATES) {
   if (ONLY && !ONLY.test(st.name)) continue;
   for (const [w, h] of SIZES) {
     const s = S(st.at);
-    // The owner states before the simplified app keep its switch held off (`simplify`): only the simplify-* states run it.
-    const seed = { trainingModeOnboardingComplete: 'true', trainingModeTourComplete: 'true', tm_arcade_intro_seen: '{}', tm_reminder_card_dismissed: st.at.toDateString(), ...(st.owner === false ? {} : { tm_owner_preview: '1' }), ...(st.simplify ? {} : { tm_preview_off: 'simplify' }), ...st.seed(s) };
+    // The owner states before the simplified app hold it off with the test hook (`tm_classic_ui`): only the simplify-* states run it.
+    const seed = { trainingModeOnboardingComplete: 'true', trainingModeTourComplete: 'true', tm_arcade_intro_seen: '{}', tm_reminder_card_dismissed: st.at.toDateString(), ...(st.owner === false ? {} : { tm_owner_preview: '1' }), ...(st.simplify ? {} : { tm_classic_ui: '1' }), ...st.seed(s) };
     const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
     await ctx.addInitScript((sd) => {
       try { Object.defineProperty(window, 'speechSynthesis', { value: undefined }); } catch { /* read-only */ }
