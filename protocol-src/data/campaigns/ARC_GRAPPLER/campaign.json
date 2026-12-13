@@ -1,6 +1,6 @@
 {
   "campaign_id": "ARC_GRAPPLER",
-  "name": "THE GRAPPLER — STRONGEST TEEN PROTOCOL",
+  "name": "THE GRAPPLER — YOUNG CHAMPION PROTOCOL",
   "type": "fit_fight",
   "combat_style": "All-around striker-grappler — calisthenics mastery + boxing power + karate/kung-fu striking + grappling + grip",
   "stage_count": 10,
@@ -14,8 +14,8 @@
     "normal",
     "hard"
   ],
-  "fantasy": "Chase the monsters of the underground arena — build absurd bodyweight strength, an iron core, and a fighter's whole toolbox, all through real, safe training.",
-  "tagline": "Fight the phantom. Chase the ogre.",
+  "fantasy": "Chase the monsters of the arena — build absurd bodyweight strength, an iron core, and a fighter's whole toolbox, all through real, safe training.",
+  "tagline": "Fight the phantom. Chase the titan.",
   "core_rule": "Chase the monster, train like a human.",
   "core_rule_enforcement": "Every prescription is real, scaled, and safe. The anime feats (Demon Back, super-steroids, titanium teeth, 30-hour training, bare-handed bear kills) are lore and imagery ONLY — they appear as flavor with a fantasy tag, never as goals, and are never reproduced as training content.",
   "sourcing_note": "Grounded in the deep-research report (saved at protocol-src/research/baki-research-report.md). Fan/creator structure from a published fan calisthenics program (Upper/Lower/Full-Body split + HIIT + dedicated core + shadow-boxing for the 'phantom' theme) and its per-archetype library (karate, kung fu, grip). NO claims were refuted, but the research explicitly FLAGGED as non-trainable fantasy: the Juggernaut's PED lore and 30-hr training, the Ogre's genetic Demon Back, and all superhuman feats — these are handled as lore only. Makiwara/knuckle 'conditioning' safety was NOT well-sourced, so this campaign replaces bare-knuckle board conditioning with safe heavy-bag work + wrist/structure alignment and flags makiwara as traditional-but-injury-risky.",
@@ -30,7 +30,7 @@
       "theme": "Calisthenics base and the iron core — bodyweight mastery, first phantom rounds"
     },
     {
-      "persona": "Underground Arena",
+      "persona": "Into the Arena",
       "stages": [
         3
       ],
@@ -41,7 +41,7 @@
       "stages": [
         4
       ],
-      "theme": "One-punch power — karate striking (SAFE bag conditioning, not bare knuckles)"
+      "theme": "Knockout power — karate striking (SAFE bag conditioning, not bare knuckles)"
     },
     {
       "persona": "The Kung Fu Master",
@@ -79,7 +79,7 @@
       "theme": "Primal functional strength at peak volume — the hardest stage before the boss"
     },
     {
-      "persona": "The Ogre",
+      "persona": "The Titan",
       "stages": [
         10
       ],
@@ -100,7 +100,7 @@
   "fight_focus": [
     "Shadow-fighting the phantom (imagined opponent)",
     "Boxing power and the jab",
-    "Karate one-punch power",
+    "Karate knockout power",
     "Kung-fu stances, forms and speed",
     "Grip-based clinch and control",
     "Solo grappling and submission flow",
@@ -306,7 +306,7 @@
     },
     {
       "id": "ACH_BH_ONE_PUNCH",
-      "name": "One-Punch Power",
+      "name": "Knockout Power",
       "trigger": "Clear the karate stage (4) with form intact"
     },
     {
@@ -322,16 +322,16 @@
     {
       "id": "ACH_BH_GROUND_FLOW",
       "name": "Ground Flow",
-      "trigger": "Clear the Izou jiu-jitsu stage (7) cleanly"
+      "trigger": "Clear the jiu-jitsu stage (7) cleanly"
     },
     {
       "id": "ACH_BH_THE_OGRE",
-      "name": "Beat the Ogre",
-      "trigger": "Defeat Stage 10 (the Ogre) without a control-breakdown fail"
+      "name": "Beat the Titan",
+      "trigger": "Defeat Stage 10 (the Titan) without a control-breakdown fail"
     },
     {
       "id": "ACH_BH_STRONGEST",
-      "name": "Strongest Teen",
+      "name": "Young Champion",
       "trigger": "Clear Fit and Fight for all 10 stages"
     }
   ],
@@ -379,12 +379,12 @@
   "final_boss": {
     "stage_id": "ARC_GRAPPLER_STG10",
     "no_hard_morning_workout": true,
-    "fight_trial_name": "The Ogre — The Final Trial",
-    "control_mechanic": "The all-around test: twelve rounds cycling every skill of the campaign (strike, grapple, grip, phantom, power). Form/control is gated — output scores only while technique holds. The Ogre's edge is mental as much as physical, so composure counts: rushing and flailing fails the round.",
+    "fight_trial_name": "The Titan — The Final Trial",
+    "control_mechanic": "The all-around test: twelve rounds cycling every skill of the campaign (strike, grapple, grip, phantom, power). Form/control is gated — output scores only while technique holds. The Titan's edge is mental as much as physical, so composure counts: rushing and flailing fails the round.",
     "round_objectives": [
-      "Face the Ogre — stance, breath, composure",
+      "Face the Titan — stance, breath, composure",
       "The jab — boxing base",
-      "One-punch power — karate straight",
+      "Knockout power — karate straight",
       "Kung-fu speed combination",
       "Phantom round — read and counter the imagined attack",
       "Clinch and grip control",
@@ -429,7 +429,7 @@
     "full_arc_flow": [
       "Composure and breath activation",
       "Transition period",
-      "The Ogre — 12-round final trial",
+      "The Titan — 12-round final trial",
       "Cooldown and readiness report"
     ]
   },

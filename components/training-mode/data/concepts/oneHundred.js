@@ -261,8 +261,8 @@ export const ONE_HUNDRED = {
     fit: [
       { title: 'DAY ONE', format: '3 rounds', plan: { rounds: 3, len: 180, rest: 60 }, items: ['10 push-ups', '10 sit-ups', '10 squats', '200 m run'], easyItems: ['5 push-ups', '5 sit-ups', '10 squats', '200 m run-walk'] },
       { title: 'MORNING ROUTINE', format: '4 rounds', plan: { rounds: 4, len: 150, rest: 45 }, items: ['15 push-ups', '15 sit-ups', '15 squats'], easyItems: ['8 push-ups', '10 sit-ups', '12 squats'] },
-      { title: 'THE SUPERMARKET SALE', format: '5 × 2:00', plan: { rounds: 5, len: 120, rest: 45 }, items: ['10 jump squats', '10 clap push-ups', '200 m sprint'], easyItems: ['10 squat to calf raises', '10 explosive incline push-ups', '200 m run-walk'] },
-      { title: 'NO AIR CONDITIONING', format: '4 rounds', plan: { rounds: 4, len: 180, rest: 60 }, items: ['20 push-ups', '20 sit-ups', '20 squats', '30 s plank'], easyItems: ['10 push-ups', '10 sit-ups', '15 squats', '20 s plank'] },
+      { title: 'RUSH HOUR', format: '5 × 2:00', plan: { rounds: 5, len: 120, rest: 45 }, items: ['10 jump squats', '10 clap push-ups', '200 m sprint'], easyItems: ['10 squat to calf raises', '10 explosive incline push-ups', '200 m run-walk'] },
+      { title: 'NO SHORTCUTS', format: '4 rounds', plan: { rounds: 4, len: 180, rest: 60 }, items: ['20 push-ups', '20 sit-ups', '20 squats', '30 s plank'], easyItems: ['10 push-ups', '10 sit-ups', '15 squats', '20 s plank'] },
       { title: 'THE HILL', format: '5 rounds', plan: { rounds: 5, len: 150, rest: 60 }, items: ['200 m hill or incline run', '10 Bulgarian split squats each leg'], easyItems: ['200 m hill walk', '5 split squats each leg'] },
       { title: 'HALFWAY THERE', format: '5 rounds', plan: { rounds: 5, len: 180, rest: 45 }, items: ['10 push-ups', '10 sit-ups', '10 squats', '400 m run'], easyItems: ['6 push-ups', '6 sit-ups', '10 squats', '200 m run-walk'] },
       { title: 'SIT-UP SUPREMACY', format: '5 × 2:30', plan: { rounds: 5, len: 150, rest: 45 }, items: ['10 V-ups', '10 decline or slow sit-ups', '10 cross-body sit-ups', '20 flutter kicks'], easyItems: ['10 tuck-ups', '10 slow sit-ups', '10 cross-body sit-ups', '10 flutter kicks'] },
@@ -273,8 +273,8 @@ export const ONE_HUNDRED = {
     fight: [
       { title: 'DAY ONE', format: '3 × 2:00', plan: { rounds: 3, len: 120, rest: 60 }, items: ['jab, rear straight on the bag', '10 push-ups between rounds'] },
       { title: 'MORNING ROUTINE', format: '4 × 2:00', plan: { rounds: 4, len: 120, rest: 45 }, items: ['shadow: jab, rear straight, step out', '10 squats between rounds'] },
-      { title: 'THE SUPERMARKET SALE', format: '4 × 2:30', plan: { rounds: 4, len: 150, rest: 45 }, items: ['fast hands: jab, jab, rear straight', '20 s all-out punches at the end'] },
-      { title: 'NO AIR CONDITIONING', format: '3 × 3:00', plan: { rounds: 3, len: 180, rest: 60 }, items: ['power straights: plant and sit down', '10 sit-ups between rounds'] },
+      { title: 'RUSH HOUR', format: '4 × 2:30', plan: { rounds: 4, len: 150, rest: 45 }, items: ['fast hands: jab, jab, rear straight', '20 s all-out punches at the end'] },
+      { title: 'NO SHORTCUTS', format: '3 × 3:00', plan: { rounds: 3, len: 180, rest: 60 }, items: ['power straights: plant and sit down', '10 sit-ups between rounds'] },
       { title: 'THE HILL', format: '4 × 2:30', plan: { rounds: 4, len: 150, rest: 45 }, items: ['slip, rear straight', 'pull back, rear straight, hook'] },
       { title: 'HALFWAY THERE', format: '4 × 3:00', plan: { rounds: 4, len: 180, rest: 60 }, items: ['body work: lead body hook, rear straight', 'body straight, hook'] },
       { title: 'SIT-UP SUPREMACY', format: '4 × 3:00', plan: { rounds: 4, len: 180, rest: 45 }, items: ['jab, rear straight, hook, rear straight', '10 sit-up punches between rounds'] },
@@ -285,8 +285,8 @@ export const ONE_HUNDRED = {
     stages: [
       { title: 'DAY ONE', format: '3 rounds', plan: { rounds: 3, len: 180, rest: 60 }, items: ['10 push-ups', '10 squats', '1:00 jab, rear straight'], easyItems: ['5 push-ups', '10 squats', '1:00 jab, rear straight'] },
       { title: 'MORNING ROUTINE', format: '4 rounds', plan: { rounds: 4, len: 150, rest: 45 }, items: ['15 sit-ups', '15 squats', '1:00 shadow: jab, rear straight, step out'], easyItems: ['10 sit-ups', '12 squats', '1:00 shadow: jab, rear straight'] },
-      { title: 'THE SUPERMARKET SALE', format: '5 × 2:00', plan: { rounds: 5, len: 120, rest: 45 }, items: ['10 jump squats', '10 clap push-ups', '30 s all-out punches'], easyItems: ['10 squat to calf raises', '10 explosive incline push-ups', '30 s fast punches'] },
-      { title: 'NO AIR CONDITIONING', format: '4 rounds', plan: { rounds: 4, len: 180, rest: 60 }, items: ['20 push-ups', '20 sit-ups', '1:00 power straights'], easyItems: ['10 push-ups', '10 sit-ups', '1:00 power straights'] },
+      { title: 'RUSH HOUR', format: '5 × 2:00', plan: { rounds: 5, len: 120, rest: 45 }, items: ['10 jump squats', '10 clap push-ups', '30 s all-out punches'], easyItems: ['10 squat to calf raises', '10 explosive incline push-ups', '30 s fast punches'] },
+      { title: 'NO SHORTCUTS', format: '4 rounds', plan: { rounds: 4, len: 180, rest: 60 }, items: ['20 push-ups', '20 sit-ups', '1:00 power straights'], easyItems: ['10 push-ups', '10 sit-ups', '1:00 power straights'] },
       { title: 'THE HILL', format: '4 rounds', plan: { rounds: 4, len: 180, rest: 60 }, items: ['200 m hill or incline run', '1:00 slip, rear straight'], easyItems: ['200 m hill walk', '1:00 slip, rear straight'] },
       { title: 'HALFWAY THERE', format: '4 rounds', plan: { rounds: 4, len: 180, rest: 45 }, items: ['400 m run', '10 squats', '1:00 body work'], easyItems: ['200 m run-walk', '10 squats', '1:00 body work'] },
       { title: 'SIT-UP SUPREMACY', format: '4 rounds', plan: { rounds: 4, len: 180, rest: 45 }, items: ['10 V-ups', '10 sit-up punches', '1:00 jab, rear straight, hook, rear straight'], easyItems: ['10 tuck-ups', '10 sit-up punches', '1:00 jab, rear straight, hook'] },

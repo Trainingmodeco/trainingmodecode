@@ -27,9 +27,13 @@ Use the cheapest model that does each job (CLAUDE.md). Ship only by PR into `app
    my original replacements are kept in git history (`df9b7063`) if they change their mind.
    **Still open (the owner has not asked for them yet):** the marketing website's saga cards (`website/assets/arcade/sagas/*.webp`, spiky-haired silhouettes in the same gold
    frame as the old posters), the remaining silhouette posters (`the-wall-crawler`, `the-dragon`, `grappler-protocol`, `hero-hunter`, `the-contender`, `demon-back`, `warrior-queen`,
-   `night-vigilante`), stage names that echo franchises in the Grappler (Underground Arena, The Ogre, Strongest Teen, One-Punch Power), Destroyer (Ego Unleashed), Vigilante, Struggler
-   (The Sword Bigger Than Himself, Trial of the Fury Armor) and Martial Monster ("one-punch" in a reward line), and the code comments that name the franchises (not shown to athletes).
-   Stage names of OPEN campaigns are spoken: renaming them needs new coach clips in both voices (CLAUDE.md).
+   `night-vigilante`) and the code comments that name the franchises (not shown to athletes).
+   **Names renamed 2026-12-13 (display text only, ids unchanged; branch `claude/rename-franchise-names`):** Grappler: Underground Arena -> Into the Arena, The Ogre -> The Titan
+   (Beat the Titan, The Titan — The Final Trial, "Chase the titan"), Strongest Teen -> Young Champion (badge, Young Champion Protocol, The Primal Man — The Young Champion),
+   One-Punch Power -> Knockout Power, "the Izou jiu-jitsu stage" -> "the jiu-jitsu stage"; Destroyer: Ego Unleashed -> Pride Unleashed; Struggler: The Sword Bigger Than Himself ->
+   The Heavy Blade, Trial of the Fury Armor -> Trial of the Inner Beast; Martial Monster: 'one-punch' knockout -> single knockout blow (reward line), The Hunter's Engine ->
+   The Fighter's Engine; Vigilante: World's Greatest -> World Class; Flow State: Mastered Instinct -> Pure Instinct; One Hundred days: THE SUPERMARKET SALE -> RUSH HOUR,
+   NO AIR CONDITIONING -> NO SHORTCUTS; website saga cards and badge tile: Young Champion. Spoken ones reuse bank clips ("into the arena", "no shortcuts") or got a new clip ("rush hour", both voices).
 
 ## Tier 2 (days)
 Payments live on the web (SETUP-MONETIZATION.md steps, then flip `PAYWALL_ENABLED`); Sign in with Apple or email sign-in (Apple requires it next to Google sign-in);

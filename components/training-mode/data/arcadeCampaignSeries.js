@@ -11,7 +11,7 @@ const MAP = {
   ARC_VIGILANTE:    { id: 'vigilante-protocol',    subtitle: 'Peak Human Protocol',  stars: 4, type: 'Hybrid', title: 'The Vigilante' },
   ARC_FLOWSTATE: { id: 'flow-state-protocol', subtitle: 'Flow State Protocol',   stars: 4, type: 'Hybrid / Fight', title: 'Flow State' },
   ARC_DESTROYER:      { id: 'destroyer-protocol',         subtitle: 'Destroyer Protocol',    stars: 5, type: 'Fit / Hybrid', title: 'The Destroyer' },
-  ARC_GRAPPLER:          { id: 'grappler-protocol',           subtitle: 'Strongest Teen Protocol', stars: 5, type: 'Hybrid', title: 'The Grappler' },
+  ARC_GRAPPLER:          { id: 'grappler-protocol',           subtitle: 'Young Champion Protocol', stars: 5, type: 'Hybrid', title: 'The Grappler' },
   ARC_STRUGGLER:       { id: 'struggler-protocol',       subtitle: 'Greatsword Protocol', stars: 5, type: 'Hybrid', title: 'Struggler' },
   ARC_GRAVITY:       { id: 'gravity-chamber-protocol', subtitle: 'Tempo Protocol',          stars: 4, type: 'Fit', title: 'Gravity Chamber' },
   ARC_BLUEBLUR:         { id: 'blue-blur-protocol', subtitle: 'Speed Protocol',          stars: 4, type: 'Fit / Cardio', title: 'Speed Demon' },

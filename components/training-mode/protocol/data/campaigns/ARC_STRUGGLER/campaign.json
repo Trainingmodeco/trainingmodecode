@@ -27,7 +27,7 @@
         1,
         2
       ],
-      "theme": "The sword bigger than himself — fundamentals and survival base"
+      "theme": "The heavy blade — fundamentals and survival base"
     },
     {
       "persona": "The War Captain",
@@ -67,7 +67,7 @@
       "theme": "Survival under overwhelming odds — the hardest block, SAFETY-CAPPED"
     },
     {
-      "persona": "The Inner Beast / The Fury Armor",
+      "persona": "The Inner Beast",
       "stages": [
         10
       ],
@@ -391,7 +391,7 @@
   "final_boss": {
     "stage_id": "ARC_STRUGGLER_STG10",
     "no_hard_morning_workout": true,
-    "fight_trial_name": "Trial of the Fury Armor",
+    "fight_trial_name": "Trial of the Inner Beast",
     "control_mechanic": "This is a controlled-fury test: output is rewarded ONLY while form holds. Each round tracks technique-breakdown flags; exceeding the breakdown limit = the Beast takes over = round fails. Winning means maximal output WITHOUT losing control.",
     "round_objectives": [
       "Don the armor — brace, breathe, controlled stance",
@@ -441,7 +441,7 @@
     "full_arc_flow": [
       "Brace and breathe activation",
       "Transition period",
-      "Trial of the Fury Armor (12 controlled-fury rounds)",
+      "Trial of the Inner Beast (12 controlled-fury rounds)",
       "Cooldown and readiness report (includes rhabdo stop-criteria reminder)"
     ]
   },

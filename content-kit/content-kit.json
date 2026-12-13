@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04",
+  "generatedAt": "2026-12-13",
   "source": "npm run content:kit (scripts/content-kit.mjs) — do not edit by hand",
   "brand": {
     "name": "Training Mode",
@@ -1111,13 +1111,13 @@
         },
         {
           "stage": 3,
-          "title": "THE SUPERMARKET SALE",
+          "title": "RUSH HOUR",
           "boss": false,
           "format": "5 × 2:00"
         },
         {
           "stage": 4,
-          "title": "NO AIR CONDITIONING",
+          "title": "NO SHORTCUTS",
           "boss": false,
           "format": "4 rounds"
         },
@@ -1777,7 +1777,7 @@
         "Dutch Rhythm",
         "Centerline",
         "Ballistic Power",
-        "The Hunter's Engine",
+        "The Fighter's Engine",
         "Contrast",
         "Real Evolution",
         "The Martial Monster"
@@ -1805,7 +1805,7 @@
         "Roll Through Fire",
         "Titan Engine",
         "No Hesitation",
-        "Ego Unleashed",
+        "Pride Unleashed",
         "Controlled Destruction — Calm Before the Storm",
         "Destroyer's Trial"
       ],
@@ -1817,21 +1817,21 @@
     {
       "id": "grappler-protocol",
       "title": "The Grappler",
-      "subtitle": "Strongest Teen Protocol",
+      "subtitle": "Young Champion Protocol",
       "playable": true,
       "status": "open",
       "retires": null,
       "stages": [
         "The Iron Core",
         "Fight the Phantom",
-        "Underground Arena",
-        "One-Punch Power",
+        "Into the Arena",
+        "Knockout Power",
         "The Master's Fist",
         "Iron Grip",
         "Ground Flow",
         "Raw Power — The Arena’s Strongest",
-        "The Primal Man — The Strongest Teen",
-        "The Ogre"
+        "The Primal Man — The Young Champion",
+        "The Titan"
       ],
       "poster": {
         "path": "/static/series/posters/grappler-protocol.png",
@@ -1846,7 +1846,7 @@
       "status": "locked",
       "retires": null,
       "stages": [
-        "The Sword Bigger Than Himself",
+        "The Heavy Blade",
         "Mercenary Camp",
         "The Captain's Blade",
         "The General's Blade — Precision and Tempo",
@@ -1855,7 +1855,7 @@
         "The Immortal",
         "The Longest Night — A Thousand Foes",
         "Sacrifice",
-        "Trial of the Fury Armor"
+        "Trial of the Inner Beast"
       ],
       "poster": {
         "path": "/static/series/posters/struggler-protocol.png",

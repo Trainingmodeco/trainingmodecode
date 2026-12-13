@@ -2453,7 +2453,7 @@
       "format": "single",
       "duration_min": 28,
       "eclipse_safety": true,
-      "title": "Fury Armor — Fit Final Test",
+      "title": "Inner Beast — Fit Final Test",
       "tier": "T4",
       "prescription": [
         {
@@ -2569,7 +2569,7 @@
       "duration_min": 32,
       "tier": "T4",
       "eclipse_safety": true,
-      "title": "Trial of the Fury Armor",
+      "title": "Trial of the Inner Beast",
       "round_source": "fight_focus",
       "boss": true,
       "control_mechanic": "Output is rewarded only while form holds. Each round tracks technique-breakdown flags; exceeding the limit = the Beast takes over = round fails. Win by staying in control.",
