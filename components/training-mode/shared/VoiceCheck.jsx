@@ -64,7 +64,9 @@ function clipsLabel(health) {
   return 'not on this build';
 }
 
-export default function VoiceCheck({ voiceCoach }) {
+// `compact` (Settings, which fits one screen): the test and the voice-chip
+// switch side by side over one short line; the report opens below as before.
+export default function VoiceCheck({ voiceCoach, compact = false }) {
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState(null);
   const [health, setHealth] = useState(() => getSpeechHealth());
@@ -105,25 +107,46 @@ export default function VoiceCheck({ voiceCoach }) {
     </div>
   );
 
+  const testBtn = (
+    <button
+      type="button"
+      onClick={run}
+      disabled={busy}
+      aria-label="Test the coach voice"
+      style={{
+        width: '100%', padding: compact ? '9px 8px' : '11px 12px', borderRadius: 10, cursor: busy ? 'default' : 'pointer',
+        background: busy ? 'rgba(168,85,247,0.08)' : 'rgba(168,85,247,0.14)',
+        border: '1px solid rgba(168,85,247,0.5)',
+        color: C.neon, fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: compact ? 9 : 10, letterSpacing: compact ? '0.06em' : '0.1em',
+      }}>
+      {busy ? 'SPEAKING…' : '🔊 TEST THE VOICE'}
+    </button>
+  );
+  const chipBtn = (
+    <button type="button" onClick={() => { setVoiceChip(!chip); setChip(!chip); }} aria-pressed={chip} style={{ marginTop: compact ? 0 : 6, width: '100%', padding: compact ? '4px 6px' : '8px 10px', borderRadius: 8, cursor: 'pointer', background: 'none', border: '1px dashed rgba(168,85,247,0.4)', color: '#9a90b8', fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: compact ? 7.5 : 9, letterSpacing: compact ? '0.04em' : '0.08em', lineHeight: 1.25 }}>{compact ? (chip ? 'HIDE THE VOICE CHIP ON SETUP' : 'SHOW THE VOICE CHIP ON SETUP') : (chip ? 'HIDE THE VOICE CHIP ON SETUP SCREENS' : 'SHOW THE VOICE CHIP ON SETUP SCREENS (THIS PHONE ONLY)')}</button>
+  );
+
   return (
-    <div style={{ marginTop: 6 }}>
-      <button
-        type="button"
-        onClick={run}
-        disabled={busy}
-        aria-label="Test the coach voice"
-        style={{
-          width: '100%', padding: '11px 12px', borderRadius: 10, cursor: busy ? 'default' : 'pointer',
-          background: busy ? 'rgba(168,85,247,0.08)' : 'rgba(168,85,247,0.14)',
-          border: '1px solid rgba(168,85,247,0.5)',
-          color: C.neon, fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10, letterSpacing: '0.1em',
-        }}>
-        {busy ? 'SPEAKING…' : '🔊 TEST THE VOICE'}
-      </button>
-      <div style={{ fontFamily: FONT, fontWeight: 600, fontSize: 10.5, color: 'rgba(255,255,255,0.5)', marginTop: 4, lineHeight: 1.35 }}>
-        Says a test line with the coach voice and shows what your phone did with it.
-      </div>
-      <button type="button" onClick={() => { setVoiceChip(!chip); setChip(!chip); }} aria-pressed={chip} style={{ marginTop: 6, width: '100%', padding: '8px 10px', borderRadius: 8, cursor: 'pointer', background: 'none', border: '1px dashed rgba(168,85,247,0.4)', color: '#9a90b8', fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 9, letterSpacing: '0.08em' }}>{chip ? 'HIDE THE VOICE CHIP ON SETUP SCREENS' : 'SHOW THE VOICE CHIP ON SETUP SCREENS (THIS PHONE ONLY)'}</button>
+    <div style={{ marginTop: compact ? 0 : 6 }}>
+      {compact ? (
+        <>
+          <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', columnGap: 10, alignItems: 'stretch' }}>
+            {testBtn}
+            {chipBtn}
+          </div>
+          <div style={{ fontFamily: FONT, fontWeight: 600, fontSize: 10.5, color: 'rgba(255,255,255,0.5)', marginTop: 3, lineHeight: 1.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
+            Test plays a coach line. The chip: this phone only.
+          </div>
+        </>
+      ) : (
+        <>
+          {testBtn}
+          <div style={{ fontFamily: FONT, fontWeight: 600, fontSize: 10.5, color: 'rgba(255,255,255,0.5)', marginTop: 4, lineHeight: 1.35 }}>
+            Says a test line with the coach voice and shows what your phone did with it.
+          </div>
+          {chipBtn}
+        </>
+      )}
       {result && result.engine !== 'clips' && !(result.started || result.ended) && (
         <button type="button" onClick={() => { resetVoiceChoice(); run(); }} style={{ marginTop: 6, width: '100%', padding: '8px 10px', borderRadius: 8, cursor: 'pointer', background: 'none', border: '1px dashed rgba(168,85,247,0.4)', color: '#9a90b8', fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 9, letterSpacing: '0.08em' }}>RESET AND TRY EVERY VOICE AGAIN</button>
       )}
