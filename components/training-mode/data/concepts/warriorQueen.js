@@ -99,7 +99,7 @@ export const WARRIOR_QUEEN = {
         exercises: [
           R('Barbell Hip Thrusts', 4, 15, 90, 'barbell', { note: 'Shoulders on the bench, chin tucked. Drive through the heels, squeeze a full second at the top.',
             hard: { sets: 4, reps: 12, note: 'Heavier. Pause two seconds at the top.' },
-            easy: { name: 'Light Dumbbell Hip Thrust', sets: 3, reps: 12, equip: 'dumbbell', note: 'Dumbbell on the hips. Squeeze at the top.' },
+            easy: { name: 'Dumbbell Hip Thrusts', sets: 3, reps: 12, equip: 'dumbbell', note: 'Dumbbell on the hips. Squeeze at the top.' },
             home: { name: 'Single-Leg Glute Bridges', equip: 'bodyweight', note: 'Each leg. Shoulders on the sofa edge for more range.' } }),
           R('Bulgarian Split Squats', 3, 10, 75, 'dumbbell', { note: 'Each leg. Back foot on the bench, front shin vertical, lean slightly forward for glutes.',
             easy: { name: 'Supported Split Squat', sets: 3, reps: 10, equip: 'bodyweight', note: 'Each leg. Both feet on the floor, hand on a wall.' },
@@ -161,7 +161,7 @@ export const WARRIOR_QUEEN = {
             easy: { name: 'Ring Rows', sets: 3, reps: 12, note: 'Feet on the floor, body straight. Rung 3 of the pull-up ladder.' },
             home: { name: 'Towel Pull-Ups', note: 'Towel over a door bar, grip the towel, pull.' } }),
           R('Barbell Hip Thrusts', 4, 12, 90, 'barbell', { note: 'Heavier than the sculpt day. Squeeze a full second at the top.',
-            easy: { name: 'Light Dumbbell Hip Thrust', sets: 3, reps: 12, equip: 'dumbbell', note: 'Dumbbell on the hips.' },
+            easy: { name: 'Dumbbell Hip Thrusts', sets: 3, reps: 12, equip: 'dumbbell', note: 'Dumbbell on the hips.' },
             home: { name: 'Single-Leg Glute Bridges', equip: 'bodyweight', note: 'Each leg. Shoulders on the sofa edge.' } }),
           R('Incline Dumbbell Press', 3, 10, 75, 'dumbbell', { note: 'Bench at 30°. Lower to the upper chest, press up and slightly in.',
             easy: { name: 'Light Dumbbell Chest Press', sets: 3, reps: 10, note: 'Flat bench or floor, light dumbbells.',

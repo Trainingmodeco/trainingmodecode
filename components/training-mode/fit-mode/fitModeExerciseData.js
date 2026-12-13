@@ -480,7 +480,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Upper Back",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner): redundant, the same move as Assisted Pull-Ups. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "shoulders_arm_circles_0426",
@@ -672,7 +672,7 @@ export const FIT_MODE_EXERCISES = [
     cardioFinisher: false,
     bodyMapRegion: "Shoulders",
     videoUrl: "",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner): redundant, the same raise as Front Raises (the kept entry). Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "shoulders_cable_shrugs_0434",
@@ -3133,7 +3133,7 @@ export const FIT_MODE_EXERCISES = [
     bodyMapRegion: "Triceps",
     videoUrl: "",
     previewTip: "Keep your upper arm parallel to the floor and still.",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner): redundant, the same move as Dumbbell Kickbacks, only lighter. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
 
   // Easy Weighted Quads
@@ -3264,7 +3264,7 @@ export const FIT_MODE_EXERCISES = [
     bodyMapRegion: "Glutes",
     videoUrl: "",
     previewTip: "Squeeze your glutes at the top and keep your ribs down.",
-    active: true,
+    active: false, // Retired 2026-12-13 (owner): redundant, the same move as Dumbbell Hip Thrusts, only lighter. Kept (not deleted) so saved ids still resolve; no generator deals it.
   },
   {
     id: "glutes_light_step_ups_easy_1032",
