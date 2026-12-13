@@ -148,6 +148,12 @@ jobs:
       - name: Tap effect tests
         run: npm run -s test:tap-fx
 
+      # Surprise Rush (switch simplify.surpriseRush): one burst call per coach-on Fight Rounds session, never
+      # in a round's first 10 s nor its last 25% / 20 s, the discipline's own pool, clear of Rush surges and
+      # other lines, the same plan for a seed, the Settings switch and the owner's demo hook.
+      - name: Surprise Rush tests
+        run: npm run -s test:surprise-rush
+
       # Every session player's controls: rewind, play/pause, fast forward, stop (owner, 2026-12-10).
       - name: Player transport tests
         run: npm run -s test:player-transport
