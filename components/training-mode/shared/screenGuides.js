@@ -138,17 +138,126 @@ const TAB_GO = {
 
 // The hub's own "?": the open tab and what is under it, then the other tab
 // and what is under that, ending on the "?" of the hub it ended on.
-export const hubGuide = (start, { fitConcept = false, fightConcept = false } = {}) => {
+export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitTabs = false, fightHub = false, fightRounds = false, cardio = false } = {}) => {
   const other = start === 'fit' ? 'fight' : 'fit';
   const side = (k) => (k === 'fit' ? fitSide({ concept: fitConcept }) : fightSide({ concept: fightConcept }));
-  return [
+  const steps = [
     TAB_HERE[start],
     ...side(start),
     TAB_GO[other],
     ...side(other),
     { screen: other === 'fit' ? FIT : FIGHT, target: 'help-icon', title: '❓ ANY SCREEN', body: 'The ? on any screen opens a short guide to it.' },
   ];
+  const fit = fitTabs ? withFitTabs(steps) : steps;
+  const hub = fightHub ? withFightHub(fit) : fit;
+  const rounds = fightHub && fightRounds ? withFightRounds(hub) : hub;
+  return cardio ? withCardio(rounds) : rounds;
 };
+
+// The simplified Fit hub (switch simplify.fitHub, FitHubTabs): a top card that
+// follows what the athlete did last, then QUICK | BUILD | PROGRAMS tabs. The
+// Quick Mission step becomes the top card and the tabs; Build and Programs are
+// inside a tab now, so their steps (and their pages' look-inside) go. Cardio
+// stays as it was.
+const FIT_TABS_STEPS = [
+  { screen: FIT, target: 'fit-top', title: '⭐ YOUR TOP CARD', body: 'What you trained last. It changes after two of the same kind in a row.' },
+  { screen: FIT, target: 'fit-tabs', title: '🗂 MORE WAYS', body: 'Quick Mission, Build Workout and Programs, one tab each.' },
+];
+const FIT_TAB_PAGES = new Set([PAGE_TOURS.build_workout.screen, PAGE_TOURS.programs.screen]);
+export const withFitTabs = (steps) => steps.flatMap((s) => {
+  if (s.screen === FIT && s.target === 'fit-today') return FIT_TABS_STEPS;
+  if (s.screen === FIT && (s.target === 'fit-builder' || s.target === 'fit-programs')) return [];
+  if (s.back === FIT && FIT_TAB_PAGES.has(s.screen)) return [];
+  return [s];
+});
+
+// The simplified Fight hub (switch simplify.fightHub, FightHubCards): a top
+// card that follows what the athlete did last, the other three under it. Every
+// old anchor is still there (Fight Focus and Combo Coach as two small buttons on
+// the Rounds card), so the steps stay: a top-card step goes in front of them and
+// two take the new names.
+const FIGHT_TOP_STEP = { screen: FIGHT, target: 'fh-top', title: '⭐ YOUR TOP CARD', body: 'What you trained last. It changes after two of the same kind in a row.' };
+const FIGHT_RENAMED = {
+  'fh-just-train': { title: '⏱ FIGHT ROUNDS', body: 'A round timer for bag, pads or sparring. Just the bell, no coach.' },
+  'fh-conditioning': { title: '🔥 FIGHT CONDITIONING', body: 'Fight-pace circuits for your gas tank. Tap it to look inside.' },
+};
+export const withFightHub = (steps) => steps.flatMap((s) => {
+  if (s.screen !== FIGHT) return [s];
+  const named = FIGHT_RENAMED[s.target] ? { ...s, ...FIGHT_RENAMED[s.target] } : s;
+  return s.target === 'fh-just-train' ? [FIGHT_TOP_STEP, named] : [named];
+});
+
+// FIGHT ROUNDS (switch simplify.fightRounds, with simplify.fightHub): Just
+// Train, Fight Focus and Combo Coach are one setup, so the hub's FIGHT FOCUS
+// and COMBO COACH buttons (and their pages' look-inside) go, the Rounds step
+// says the coach can be on, and its page gets a COACH step. The Rush row is
+// held back on that screen: no step pointed at it.
+const ROUNDS_GONE = new Set(['fh-fight-focus', 'fh-combo']);
+const ROUNDS_PAGES_GONE = new Set([PAGE_TOURS.fight_focus.screen, PAGE_TOURS.combo_coach.screen]);
+const ROUNDS_COACH_STEP = { target: 'fr-coach', title: 'COACH OFF OR ON', body: 'OFF: bell, clock and round calls. ON: the coach calls combos or a focus.' };
+export const withFightRounds = (steps) => steps.flatMap((s) => {
+  if (s.screen === FIGHT && ROUNDS_GONE.has(s.target)) return [];
+  if (s.back === FIGHT && ROUNDS_PAGES_GONE.has(s.screen)) return [];
+  if (s.screen === FIGHT && s.target === 'fh-just-train') return [{ ...s, body: 'A round timer for bag, pads or sparring. The coach is yours to switch on.' }];
+  if (s.back === FIGHT && s.screen === PAGE_TOURS.just_train.screen && s.target === 'jt-presets') return [s, { ...s, ...ROUNDS_COACH_STEP }];
+  return [s];
+});
+
+// Quick Mission, simplified (switch simplify.qm, FitCardSetup `simple`): the
+// card, the swaps, the bonus and the workouts move into the CUSTOM modal, so
+// the page's "?" walks the mission line, the sliders, the chips, CUSTOM and START.
+const QM_SIMPLE = {
+  'fc-card': { title: 'TODAY\'S MISSION', body: 'What START runs: its moves, its time and the gear it needs.' },
+  'fc-time': { title: 'TIME', body: '5 to 60 minutes. Slide to your time and the mission rebuilds to fit.' },
+  'fc-level': { title: 'LEVEL', body: 'Easy to Advanced. It starts at your level. Your pick lasts for this visit.' },
+  'fc-how': { title: 'GUIDED · AT YOUR PACE', body: 'GUIDED: the coach calls every move. AT YOUR PACE: moves and a timer, no coach voice.' },
+  'qm-custom': { title: 'MORE', body: 'Swap a move, change the rounds, pick from the library or add a cool-down.' },
+};
+const QM_SIMPLE_ORDER = ['fc-card', 'fc-time', 'fc-level', 'fc-gear', 'fc-how', 'qm-custom', 'fc-start'];
+export const withQuickMission = (steps) => {
+  const by = (t) => steps.find((s) => s.target === t) || {};
+  return [steps[0], ...QM_SIMPLE_ORDER.map((t) => ({ ...by(t), target: t, ...QM_SIMPLE[t] }))];
+};
+
+// Workout maker, simplified (switch simplify.builder, FitBuilderSetup
+// `simple`): QUICK | CUSTOM tabs, and a built workout shown in place of the
+// settings. QUICK has the muscles, the time and BUILD WORKOUT; CUSTOM keeps
+// every step; a built workout gets its summary line and its list.
+const BUILDER_TABS = { target: 'wb-tabs', title: 'QUICK OR CUSTOM', body: 'QUICK: muscles and time. CUSTOM: every setting, your routines and MAX OUT.' };
+const BUILDER_BUILD = { target: 'wb-generate', title: 'BUILD WORKOUT', body: 'Builds it right here. Check the moves, then open it to start.' };
+export const withBuilder = (steps, { tab = 'quick', built = false } = {}) => {
+  if (built) {
+    return [steps[0],
+      { target: 'wb-summary', title: 'YOUR SETTINGS', body: 'Your build in one line. Tap it to change a setting and build again.' },
+      { target: 'wb-built', title: 'YOUR WORKOUT', body: 'The moves it built. OPEN WORKOUT shows them with swaps, a warm-up and START.' }];
+  }
+  if (tab === 'quick') return [steps[0], BUILDER_TABS, ...['wb-muscles', 'wb-duration'].map((t) => steps.find((s) => s.target === t)).filter(Boolean), BUILDER_BUILD];
+  return [steps[0], BUILDER_TABS, ...steps.slice(1).map((s) => (s.target === 'wb-generate' ? { ...s, ...BUILDER_BUILD } : s))];
+};
+
+// Cardio, simplified (switch simplify.cardio, CardioMode `simple`): RUN |
+// MACHINE | ROUNDS tabs, the style chips, the goal (a distance that is a goal,
+// not a limit; a time; a programme or an interval setup), the ghost. Effort
+// and the rest moved into CUSTOMIZE. `goal` and `ghost`: whether those rows
+// are on the page now (a tour lands on the RUN tab, which has both).
+const CARDIO_SIMPLE = {
+  'cm-method': { title: 'RUN, MACHINE, ROUNDS', body: 'Run outdoors on GPS, use a machine, or do fight rounds. One tab each.' },
+  'cm-style': { title: 'STYLE', body: 'Steady or intervals. A machine picks its kind first. Rounds pick a format.' },
+  'cm-goal': { title: 'GOAL, NOT A LIMIT', body: 'Slide to a distance. Reach it and the run keeps going. STOP ends it.' },
+  'cm-ghost': { title: '👻 GHOST', body: 'Race your last or best run at this distance. Finish one first to make a ghost.' },
+  'cm-options': { title: 'CUSTOMIZE', body: 'Effort, target time, half-mile calls and more. The line shows what is set.' },
+};
+const CARDIO_SIMPLE_ROUNDS_GOAL = { title: 'YOUR NUMBERS', body: 'CUSTOM rounds: set your own work, rest and round count here.' };
+export const withCardio = (steps, { tab = 'run', goal = true, ghost = true } = {}) => steps.flatMap((s) => {
+  if (s.target === 'cm-effort') {
+    const out = [{ ...s, target: 'cm-style', ...CARDIO_SIMPLE['cm-style'] }];
+    if (goal) out.push({ ...s, target: 'cm-goal', ...(tab === 'rounds' ? CARDIO_SIMPLE_ROUNDS_GOAL : CARDIO_SIMPLE['cm-goal']) });
+    if (ghost && tab !== 'rounds') out.push({ ...s, target: 'cm-ghost', ...CARDIO_SIMPLE['cm-ghost'] });
+    return out;
+  }
+  if (CARDIO_SIMPLE[s.target]) return [{ ...s, ...CARDIO_SIMPLE[s.target] }];
+  return [s];
+});
 
 // The intro tour's hub part: it stands on the Fit hub, so the FIGHT MODE tab
 // comes first, then the FIT MODE tab. No concept cards (a drop greets the
@@ -399,6 +508,16 @@ export const SCREEN_GUIDES = {
     { target: 'ccs-start', title: 'START CIRCUIT', body: 'Once a circuit is picked, this starts it. The coach calls each drill and counts reps.' },
   ],
 
+  // FIGHT ROUNDS (simplify.fightRounds): only rows that are always on the screen.
+  fight_rounds_setup: [
+    { target: null, title: '⏱ FIGHT ROUNDS', body: 'One round timer for bag, pads or sparring. The coach is yours to switch on.' },
+    { target: 'jt-presets', title: 'PRESETS', body: 'Common setups. Tap one to load it, or save your own.' },
+    { target: 'fr-coach', title: 'COACH OFF OR ON', body: 'OFF: bell, clock and round calls. ON: the coach calls combos or a focus.' },
+    { target: 'jt-steppers', title: 'YOUR ROUNDS', body: 'Rounds, round length and rest. Tap a number to type it. Length is in minutes.' },
+    { target: 'ff-ghost', title: '👻 GHOST BATTLES', body: 'Race a past run: MY BEST or a friend\'s CODE. The coach comes on.' },
+    { target: 'jt-start', title: 'START', body: 'The bell starts round one. Pause, skip or end any time from the timer.' },
+  ],
+
   just_train_setup: [
     { target: null, title: '⏱ JUST TRAIN', body: 'A plain round timer for bag, pads or sparring. Just the bell, no coach.' },
     { target: 'jt-presets', title: 'SAVED PRESETS', body: 'Common setups. Tap one to load it, or save your own.' },
@@ -514,12 +633,17 @@ export const withFavorites = (steps) => steps.map((s) => (s.target === 'home-qui
   ? { ...s, body: FAVORITES_QUICK_BODY }
   : s));
 
+// The simplified Home (switch simplify.home) has no shortcut row until the
+// athlete has been around a while (data/favorites goTosReady): no step for it.
+export const withoutQuick = (steps) => steps.filter((s) => s.target !== 'home-quick');
+
 // Home's "?" for the switches that are on (each switch off: as before).
-export const homeGuide = ({ weeks = false, power = false, favorites = false, ghostStakes = false } = {}) => {
+export const homeGuide = ({ weeks = false, power = false, favorites = false, ghostStakes = false, quick = true } = {}) => {
   const steps = weeks ? (power ? SCREEN_GUIDES.home_weeks_power : SCREEN_GUIDES.home_weeks)
     : (power ? SCREEN_GUIDES.home_power : SCREEN_GUIDES.home);
   const fav = favorites ? withFavorites(steps) : steps;
-  return ghostStakes ? withGhostStakes(fav) : fav;
+  const all = ghostStakes ? withGhostStakes(fav) : fav;
+  return quick ? all : withoutQuick(all);
 };
 SCREEN_GUIDES.full_intro_weeks = SCREEN_GUIDES.full_intro.map((s) => {
   if (s.screen === 'home' && s.target === 'home-continue') {
@@ -547,3 +671,38 @@ export const arcadeHowTo = (series) => [
   { target: 'ht-controls', screen: 'timer', title: '🎛 CONTROLS', body: 'PAUSE / RESUME · SKIP to jump a round · END to stop the session early.' },
   { target: 'ht-back', screen: 'timer', title: '‹ BACK', body: 'The back arrow leaves the session and returns you to the ladder any time.' },
 ];
+
+// ── The simplified first run (switch simplify.onboarding) ───────────────────
+// The 11-step intro tour does not run: each screen shows one short tip the
+// first time it is reached (data/firstTips, shared/FirstTip.jsx), then never
+// again. Keyed by the app screen. Never blocks: GOT IT, or just carry on.
+export const FIRST_TIPS = {
+  home: { title: '▶ YOUR WORKOUT', body: 'Today\'s workout. One tap on START and you\'re training. Fit and Fight hold the rest.' },
+  fit_hub: { title: '💪 FIT MODE', body: 'Strength and cardio. START runs the top card. Tap ? on any screen for help.' },
+  fight_hub: { title: '🥊 FIGHT MODE', body: 'Fight Rounds is your timer. Camp and Practice teach you, step by step.' },
+  arcade: { title: '🕹 TRAINING ARCADE', body: 'Each card is a saga with 10 stages and a boss.' },
+  progress: { title: '📈 YOUR PROGRESS', body: 'Workouts earn XP and raise your level. Stats, trophies and run maps live here.' },
+  profile: { title: '👤 YOUR PROFILE', body: 'Add your name, age and weight when you like. Game Link and settings live here.' },
+  // Setup pages: the card sits at the top (`top`), clear of START. One `id`
+  // shared by screens that are one feature, so it shows once for all of them.
+  qm_setup: { top: true, title: '⚡ QUICK MISSION', body: 'Slide your time and level. START runs the mission shown.' },
+  fit_setup: { top: true, title: '🛠 WORKOUT MAKER', body: 'Pick muscles and time, then build it. CUSTOM has every setting.' },
+  programs: { top: true, title: '📅 PROGRAMS', body: 'Plans you follow week to week. Pick one to start its next day.' },
+  cardio_mode: { top: true, title: '🏃 CARDIO', body: 'A GPS run, a machine or fight rounds. Pick one, then START.' },
+  setup: { id: 'rounds', top: true, title: '⏱ FIGHT ROUNDS', body: 'Set your rounds, then START. Switch the coach on for calls.' },
+  just_train: { id: 'rounds', top: true, title: '⏱ FIGHT ROUNDS', body: 'Set your rounds, then START. Switch the coach on for calls.' },
+  combo_setup: { id: 'rounds', top: true, title: '⏱ FIGHT ROUNDS', body: 'Set your rounds, then START. Switch the coach on for calls.' },
+  cc_setup: { top: true, title: '🔥 FIGHT CONDITIONING', body: 'Pick a circuit, then START CIRCUIT. A warm-up comes first.' },
+  training_camp: { top: true, title: '🏕 TRAINING CAMP', body: '12 levels to a title fight. Tap the gold ring to open yours.' },
+  practice: { id: 'practice', top: true, title: '🥋 PRACTICE', body: 'Learn one move at a time. DRILL IT to try it.' },
+  practice_starthere: { id: 'practice', top: true, title: '🥋 PRACTICE', body: 'Learn one move at a time. DRILL IT to try it.' },
+};
+// The new intro (Profile's INTRO GUIDE under the switch): the tips above, one
+// screen after another, in this order. It replaces the old 11-step tour; what
+// that tour said is folded into the tips (the ? help, XP and levels, run maps,
+// Game Link, the arcade's stages and boss).
+export const FIRST_INTRO = ['home', 'fit_hub', 'qm_setup', 'fit_setup', 'programs', 'cardio_mode', 'fight_hub', 'setup', 'training_camp', 'practice', 'cc_setup', 'arcade', 'progress', 'profile'];
+// Profile's "?" under the switch: INTRO GUIDE replays that walkthrough.
+export const withOnboarding = (steps) => steps.map((s) => (s.target === 'pr-replay'
+  ? { ...s, title: '🔁 INTRO GUIDE', body: 'Walks you through each screen\'s tip again, one by one.' }
+  : s));

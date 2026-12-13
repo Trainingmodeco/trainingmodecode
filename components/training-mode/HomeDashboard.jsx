@@ -24,8 +24,8 @@ import { primeSpeech, setVoiceGender } from './voiceCoach';
 import { getActiveChallenge, consumeGhostNudge, GHOST_CHANGE_EVENT } from './data/ghostChallenges';
 import HomeModePicker from './shared/HomeModePicker';
 import { arcadeBannerFor, comingSoonPosterDue, loadProgress as loadConceptProgress, status as conceptStatus } from './data/concepts';
-import { retentionOn } from './data/retentionFlags';
-import { resolveFavorites, candidate, FAVORITES_KEY } from './data/favorites';
+import { retentionOn, simplifyOn } from './data/retentionFlags';
+import { resolveFavorites, candidate, FAVORITES_KEY, goTosReady } from './data/favorites';
 import { loadWeekStreak, takeHomeNotice, markWeekMoments } from './data/weekStreakStore';
 import { noticeCopy, localIso, MAX_FREEZES } from './data/weekStreak';
 import { todaysBout, holdBout, pickTodaysBout, boutMeta, armTodaysBout } from './data/dailyMission';
@@ -40,6 +40,7 @@ import PowerLine from './retention/ui/PowerLine';
 import RustyPopup from './retention/ui/RustyPopup';
 import GuideDemo from './shared/GuideDemo';
 import { useTapFx } from './shared/TapFx';
+import { capsuleOn, openScreen, useCapsuleReturn } from './shared/OpenCapsule';
 
 // Home — the Simplify revamp hub.
 //
@@ -224,8 +225,15 @@ export default function HomeDashboard({
   // Home's shortcut row follows what the athlete trains most (data/favorites),
   // behind its switch. Picked once per mount: a new week picks from last
   // week's sessions; the same week keeps the stored pick (never mid-week).
+  // The simplified Home (switch simplify.home): no shortcut row until the
+  // athlete has GO_TOS_AFTER_DAYS and GO_TOS_AFTER_SESSIONS behind them, then
+  // YOUR GO-TOS, picked by the favourites rule whatever its own switch says.
+  const [simpleHome] = useState(() => simplifyOn('home'));
+  const [goTos] = useState(() => simpleHome && goTosReady(stats.sessions, Date.now()));
+  const showQuick = !simpleHome || goTos;
   const [favorites] = useState(() => {
-    if (!retentionOn('favorites')) return null;
+    if (simpleHome && !goTos) return null;
+    if (!retentionOn('favorites') && !goTos) return null;
     let stored = null;
     try { stored = localStorage.getItem(FAVORITES_KEY); } catch { /* blocked */ }
     return resolveFavorites({ sessions: stats.sessions, stored, now: Date.now() });
@@ -258,6 +266,18 @@ export default function HomeDashboard({
   // tapFx, shared/TapFx): off, fx.wrap hands each handler back as it is. It
   // only delays the call: arming, the routes, REVIVE and the folds are the card's own.
   const fx = useTapFx();
+  // OPEN CAPSULE (switch simplify.capsule, shared/OpenCapsule): the TRAINING
+  // ARCADE banner splits open into the Arcade (no pixel transition), and the
+  // Arcade closes back into it. The 1UP / POWER notices open quietly from a
+  // small pill. Off: as before (TapFx 'arcade').
+  const [capsule] = useState(capsuleOn);
+  useCapsuleReturn();
+  const arcadeTap = !capsule ? fx.wrap('arcade', () => onTrainingArcade?.(), { ready: () => import('./TrainingArcade') })
+    : () => openScreen({
+      key: 'arcade', origin: document.querySelector('[data-guide="home-arcade"][data-arcade="arcade"]'), go: () => onTrainingArcade?.(),
+      ready: () => import('./TrainingArcade'),
+      back: () => document.querySelector('[data-guide="home-arcade"][data-arcade="arcade"]'),
+    });
   const TOP_CARD = '[data-guide="home-continue"]';
 
   useEffect(() => {
@@ -779,7 +799,7 @@ export default function HomeDashboard({
           </button>
         ) : (
           <button type="button" className={`hm-arcade${arcNext ? ' hm-arc-next' : ''}`} data-guide="home-arcade" data-arcade={arcNext ? 'next' : 'arcade'}
-            onClick={arcNext ? () => onNextUp?.(nextUp) : fx.wrap('arcade', () => onTrainingArcade?.(), { ready: () => import('./TrainingArcade') })}
+            onClick={arcNext ? () => onNextUp?.(nextUp) : arcadeTap}
             title="Training Arcade" aria-label={arcNext ? `Training Arcade. ${arcNext.label}` : 'Training Arcade'} style={{
             position: 'relative', borderRadius: 14, overflow: 'hidden', padding: '0 14px', cursor: 'pointer', textAlign: 'left',
             border: '1px solid rgba(242,190,69,0.35)', background: '#0B0718', display: 'flex', alignItems: 'center', gap: 12, width: '100%',
@@ -820,8 +840,13 @@ export default function HomeDashboard({
           </button>
         )}
 
-        {/* Quick Access: three shortcuts (no heading). */}
-        <div data-guide="home-quick" className="hm-quick hm-quick-grid">
+        {/* Quick Access: three shortcuts (no heading; YOUR GO-TOS when simplified). */}
+        {/* Simplified Home: every block keeps today's size. Before YOUR GO-TOS
+            are earned an empty, unseen row holds the tiles' place; the title
+            sits on the row's top edge, so it takes no height either. */}
+        {!showQuick && <div className="hm-quick-grid hm-quick-spacer" aria-hidden="true" style={{ visibility: 'hidden' }}/>}
+        {showQuick && <div data-guide="home-quick" className="hm-quick hm-quick-grid" style={simpleHome ? { position: 'relative' } : undefined}>
+          {simpleHome && <span className="hm-goto-title" style={{ position: 'absolute', zIndex: 1, top: -6, left: 10, padding: '0 6px', borderRadius: 6, background: '#0E0B18', font: "700 8px/12px 'Orbitron',sans-serif", letterSpacing: '0.16em', color: 'rgba(255,255,255,0.7)', pointerEvents: 'none' }}>YOUR GO-TOS</span>}
           {(favorites ? favoriteTiles : [
             { key: 'qm', label: 'QUICK MISSION', go: onQuickMission },
             { key: 'jt', label: 'JUST TRAIN', go: () => onJustTrain?.(disc) },
@@ -834,7 +859,7 @@ export default function HomeDashboard({
               <span style={{ font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', textAlign: 'center', lineHeight: 1.2 }}>{t.label}</span>
             </button>
           ))}
-        </div>
+        </div>}
       </div>
       </div>
 
@@ -861,12 +886,12 @@ export default function HomeDashboard({
       {/* The 1UP / POWER notice: a pop-up over the hub, once a visit. It waits
           while the guide, the RUSTY pop-up or an App pop-up is up. */}
       {homeNotice && !soonPoster && !helpOpen && !rustyPop && !appPopupOpen && (weekNotice ? (
-        <HomeNoticeModal
+        <HomeNoticeModal capsule={capsule}
           key={weekNotice.id} kind={weekNotice.kind} text={noticeCopy(weekNotice)} onClose={() => setWeekNotice(null)}
           slots={{ filled: weekNotice.freezes ?? 1, total: MAX_FREEZES }}
         />
       ) : (
-        <HomeNoticeModal
+        <HomeNoticeModal capsule={capsule}
           key={powerNotice.id} kind={powerNotice.kind} text={powerNoticeCopy(powerNotice)} onClose={() => setPowerNotice(null)}
           bar={powerNotice.kind === 'low' && Number.isFinite(powerNotice.pct) ? { from: Math.max(70, powerNotice.pct), to: powerNotice.pct } : undefined}
         />
@@ -880,7 +905,7 @@ export default function HomeDashboard({
         />
       )}
       {helpOpen && guideDemo && <GuideDemo kind={guideDemo} sex={sex}/>}
-      {helpOpen && <ScreenGuide steps={homeGuide({ weeks: weeksOn, power: powerOn, favorites: !!favorites, ghostStakes: ghostStakesOn })}
+      {helpOpen && <ScreenGuide steps={homeGuide({ weeks: weeksOn, power: powerOn, favorites: !!favorites, ghostStakes: ghostStakesOn, quick: showQuick })}
         onStep={(_i, st) => setGuideDemo(st?.demo || null)}
         onClose={() => { setGuideDemo(null); setHelpOpen(false); }}/>}
       {rustyPop && !appPopupOpen && !helpOpen && (

@@ -14,6 +14,9 @@ import ConceptFeatureCard from './shared/ConceptFeatureCard';
 import { featuredEntry } from './data/concepts';
 import { useScrollFade } from './shared/hubScroll';
 import { useTapFx } from './shared/TapFx';
+import { simplifyOn } from './data/retentionFlags';
+import { topCardFor } from './data/lastKind';
+import FightHubCards from './FightHubCards';
 
 // Fight Mode hub — the Simplify revamp layout, royal blue and gold.
 //
@@ -95,6 +98,11 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
   // The chosen discipline persists to the profile and drives every feature
   // below (call sets, opponent art, lesson lists).
   const [disc, pickDisc] = useDiscipline();
+  // The simplified hub (switch simplify.fightHub, owner only while it is built):
+  // the top card follows the kind of session done last (data/lastKind), the
+  // other three under it (FightHubCards); Coach's Tapes wait. Off: as before.
+  const [simple] = useState(() => simplifyOn('fightHub'));
+  const [top] = useState(() => (simple ? topCardFor('fight') : 'rounds'));
 
   const [toast, setToast] = useState(false);
   // The tap effect on the rows (switch tapFx, shared/TapFx): off, fx.wrap
@@ -120,7 +128,7 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
 
   const campStage = Math.min(loadCampProgress(), 12);
 
-  const banners = onTapes ? [...BANNERS, TAPES_BANNER] : BANNERS;
+  const banners = onTapes && !simple ? [...BANNERS, TAPES_BANNER] : BANNERS;
   // The guide's concept step points at the concept card; with no drop live the
   // card is not there, so the step goes too (a step with no target stalls).
   // Read on every render and handed to the card, so a drop that starts or ends
@@ -196,6 +204,9 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
           </>
         )}
 
+        {simple ? (
+          <FightHubCards top={top} campStage={campStage} fx={fx} goMode={goMode} primeAtTap={primeAtTap} loadCampMap={loadCampMap}/>
+        ) : (<>
         {banners.map((b, i) => (
           <Fragment key={b.key}>
             {i > 0 && gap('g-' + b.key, '7px')}
@@ -264,6 +275,7 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
             </span>
           </button>
         </div>
+        </>)}
         </div>
       </div>
 

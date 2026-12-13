@@ -40,7 +40,7 @@ export default function ProgramDayCard({ program, current, equipment, onStart })
       onShuffle={() => setDeal((n) => n + 1)} shuffleLabel="SHUFFLE THIS DAY"
       rows={rows} moveTiles
       runHelp={`The program’s sets and reps. ${startLabel} opens the list.`}
-      onStart={() => onStart?.({ ...cfg, savedExercises: exercises })} startLabel={startLabel}
+      onStart={(e) => onStart?.({ ...cfg, savedExercises: exercises }, e)} startLabel={startLabel}
       art="/static/fitmode/banner-gym-programs.webp"
       open={open} onToggle={() => setOpen((o) => !o)}
     />

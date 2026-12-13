@@ -139,7 +139,8 @@ check("Home: today's card loads a lazy destination at the tap (camp map, saga, p
   const reached = ['TrainingArcade', 'ConceptScreen', 'TrainingCampMap', 'ArcadeSeriesDetail', 'ArcadeSessionPlayer'];
   check('the lazy screens the targets reach are lazy in ScreenRouter and loaded at the tap', reached.every((n) => lazies.includes(n) && loaded.has(n)));
 }
-check('Home: the Training Arcade banner, only when it opens the Arcade', /onClick=\{arcNext \? \(\) => onNextUp\?\.\(nextUp\) : fx\.wrap\('arcade', \(\) => onTrainingArcade\?\.\(\), \{ ready: \(\) => import\('\.\/TrainingArcade'\) \}\)\}/.test(home));
+// The banner's tap is `arcadeTap`: the tap effect while the open capsule is off, the capsule (openScreen) when simplify.capsule is on.
+check('Home: the Training Arcade banner, only when it opens the Arcade', /onClick=\{arcNext \? \(\) => onNextUp\?\.\(nextUp\) : arcadeTap\}/.test(home) && /const arcadeTap = !capsule \? fx\.wrap\('arcade', \(\) => onTrainingArcade\?\.\(\), \{ ready: \(\) => import\('\.\/TrainingArcade'\) \}\)/.test(home));
 check('Home: the Fit and Fight cards and the three tiles stay instant', /<HomeModePicker onGo=\{\(m\) =>/.test(home) && /className="hm-tile hm-quick-tile" onClick=\{t\.go\}/.test(home) && (home.match(/fx\.wrap\(/g) || []).length === 3);
 check('Home: REVIVE still runs the card straight (no effect from a pop-up)', /const startTop = \(\) => \{\s*if \(b\) \{ armBout\(\); runBout\(b\.run\); return; \}\s*card\.onGo\?\.\(\);/.test(home));
 check('Home: NEW CAMPAIGN and COMING SOON (the poster) keep their own taps', /data-arcade="new" onClick=\{\(\) => onOpenConcept\?\.\('fit'\)\}/.test(home) && /onClick=\{\(\) => \(comingSoonPosterDue\(banner\.entry\) \? setSoonPoster\(banner\) : openSoon\(banner\)\)\}/.test(home));

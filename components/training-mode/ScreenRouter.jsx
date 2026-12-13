@@ -3,7 +3,7 @@ import ScreenBoundary from './shared/ScreenBoundary';
 import { reportError } from './data/analytics';
 import SplashScreen from './SplashScreen';
 import XpVerdictPlate, { useVerdictFlash } from './shared/XpVerdictPlate';
-import Onboarding from './Onboarding';
+import Onboarding, { FirstRun } from './Onboarding';
 import Paywall from './Paywall';
 import GameLink from './GameLink';
 import ManageSubscription from './ManageSubscription';
@@ -19,7 +19,7 @@ import GhostVsScreen from './shared/GhostVsScreen';
 import GhostResultScreen from './shared/GhostResultScreen';
 import { getLastBattle, getMyBestGhost, getLastRecordedGhost } from './data/ghostBattles';
 import MissionComplete from './shared/MissionComplete';
-import { retentionOn } from './data/retentionFlags';
+import { retentionOn, simplifyOn } from './data/retentionFlags';
 import { openNextUp, arcadeEndStars, campSessionEndStars } from './data/pathNextUp';
 import StageStarsCard from './retention/ui/StageStarsCard';
 import { playStarTone } from './data/audioEngine';
@@ -31,6 +31,7 @@ import CampFitRunner from './CampFitRunner';
 import CampFitSetRunner from './CampFitSetRunner';
 import CampFullSession from './CampFullSession';
 import ComboCoachSetup from './ComboCoachSetup';
+import FightRoundsSetup from './FightRoundsSetup';
 import ComboCoachActive from './ComboCoachActive';
 import FitModeHub from './FitModeHub';
 import ProgramsScreen from './ProgramsScreen';
@@ -385,6 +386,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
     return <SplashScreen onStart={goAfterSplash}/>;
   }
   if (screen === 'onboarding') {
+    if (simplifyOn('onboarding')) return <FirstRun onComplete={completeOnboarding}/>;
     return <Onboarding onComplete={completeOnboarding} onHome={skipOnboardingToHome}/>;
   }
   if (screen === 'home') {
@@ -617,6 +619,16 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
       />
     );
   }
+  // FIGHT ROUNDS (simplify.fightRounds): Just Train, Fight Focus and Combo
+  // Coach as one setup. The three old names open it, each on its own path.
+  if ((screen === 'setup' || screen === 'just_train' || screen === 'combo_setup') && simplifyOn('fightRounds')) {
+    const challenge = screen === 'setup' ? ghostLaunch : null;
+    return (
+      <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
+        <FightRoundsSetup key={`${screen}-${challenge?.id || 'plain'}`} entry={screen} discipline={disc} challenge={challenge} onBack={goFightHub} onStartTimer={c => goTimer(c)} onStartCombo={goComboActive} onPaywall={goPaywall} profile={profile}/>
+      </WithNav>
+    );
+  }
   if (screen === 'setup') {
     return (
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
@@ -740,7 +752,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
     // whole page drag up and leave a gap under it.
     return (
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
-        <FitModeHub onGuide={() => actions.startHubGuide('fit')} onTapes={tapesEnabled() ? () => goTapes('fit') : undefined} onOpenConcept={(tab) => goConcept(tab, null, 'fit')} onHome={goHome} onBack={goHome} onFightMode={goFightHub} onWorkoutBuilder={goFitSetup} onQuickMission={goQuickMissionSetup} onPrograms={goPrograms} onCombatConditioning={goCombatCondSetup} onCardioMode={() => goCardioMode()} onGhostMode={() => goCardioMode({ ghost: 'best' })}/>
+        <FitModeHub onGuide={() => actions.startHubGuide('fit')} onTapes={tapesEnabled() ? () => goTapes('fit') : undefined} onOpenConcept={(tab) => goConcept(tab, null, 'fit')} onHome={goHome} onBack={goHome} onFightMode={goFightHub} onWorkoutBuilder={goFitSetup} onQuickMission={goQuickMissionSetup} onPrograms={goPrograms} onStartProgramDay={goFitWorkout} onCombatConditioning={goCombatCondSetup} onCardioMode={() => goCardioMode()} onGhostMode={() => goCardioMode({ ghost: 'best' })}/>
       </WithNav>
     );
   }
@@ -756,7 +768,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
   if (screen === 'fit_setup') {
     return (
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
-        <FitBuilderSetup onBack={goFitHub} onFightMode={goFightHub} onGenerate={goFitWorkout} profileSex={profile?.sex || 'male'} onMaxOut={(pick) => goQuickMissionSetup({ openLibrary: true, ...maxOutHandoff(pick) })}/>
+        <FitBuilderSetup simple={simplifyOn('builder')} onBack={goFitHub} onFightMode={goFightHub} onGenerate={goFitWorkout} profileSex={profile?.sex || 'male'} onMaxOut={(pick) => goQuickMissionSetup({ openLibrary: true, ...maxOutHandoff(pick) })}/>
       </WithNav>
     );
   }

@@ -126,6 +126,11 @@ jobs:
       - name: Home favourites tests
         run: npm run -s test:favorites
 
+      # The simplified app's top card (data/lastKind): two sessions of the same kind in a row to switch,
+      # the top kind clearing a pending one, a third kind replacing it, bad stored data ignored.
+      - name: Top card (last kind) tests
+        run: npm run -s test:lastkind
+
       # Ghost challenge stakes (switch ghostStakes): win, loss, quit and decline amounts, the taper, the
       # decline never dropping a level, once per challenge, reload and abandoned races, switch off unchanged.
       - name: Ghost stakes tests
@@ -142,6 +147,12 @@ jobs:
       # one shared hook and none still navigating straight from its onClick.
       - name: Tap effect tests
         run: npm run -s test:tap-fx
+
+      # Surprise Rush (switch simplify.surpriseRush): one burst call per coach-on Fight Rounds session, never
+      # in a round's first 10 s nor its last 25% / 20 s, the discipline's own pool, clear of Rush surges and
+      # other lines, the same plan for a seed, the Settings switch and the owner's demo hook.
+      - name: Surprise Rush tests
+        run: npm run -s test:surprise-rush
 
       # Every session player's controls: rewind, play/pause, fast forward, stop (owner, 2026-12-10).
       - name: Player transport tests

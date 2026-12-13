@@ -8,7 +8,7 @@
 import fs from 'node:fs';
 import process from 'node:process';
 
-export const NEW_SWEEP_MODULES = ['loadout-missions', 'named-workouts', 'concept-fit-days', 'concept-fight-days', 'arcade-campaigns', 'small-sources', 'practice-and-extras', 'builder-numbers', 'fit-card', 'pace-voice'];
+export const NEW_SWEEP_MODULES = ['loadout-missions', 'named-workouts', 'concept-fit-days', 'concept-fight-days', 'arcade-campaigns', 'small-sources', 'practice-and-extras', 'builder-numbers', 'fit-card', 'pace-voice', 'surprise-rush'];
 
 const TM = new URL('../components/training-mode/', import.meta.url);
 
@@ -161,6 +161,9 @@ export async function spokenSweeps() {
   }
   for (const t of ELAPSED) finish.push(`Under target: ${rc.speakDuration(t)}. Good work.`, `Over target: ${rc.speakDuration(t)}. Next time we take it.`);
   sweep(CARDIO, 'finish', finish);
+  // simplify.cardio: the line said as a goal that is not a limit is passed (the
+  // run then ends at STOP with the free-run end line, swept below).
+  sweep(CARDIO, 'goal reached, keep going (goal, not a limit)', [rc.GOAL_REACHED_LINE]);
   sweep(CARDIO, 'ghost finish (own ghost)', range(-900, 900).map((d) => rc.ghostFinishLine({ elapsedSec: 1800 + d, ghostTotalSec: 1800, ownerName: 'MARCUS', ownerId: 'me' })));
   sweep(CARDIO, 'ghost finish (ghost pool run)', range(-900, 900).map((d) => rc.ghostFinishLine({ elapsedSec: 1800 + d, ghostTotalSec: 1800, ownerName: 'A WARRIOR', ownerId: 'stranger' })));
   sweep(CARDIO, 'ghost finish (another owner, name left out)', range(-900, 900).map((d) => withoutName(rc.ghostFinishLine({ elapsedSec: 1800 + d, ghostTotalSec: 1800, ownerName: UNKNOWN_NAME, ownerId: 'stranger' }))));

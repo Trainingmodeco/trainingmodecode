@@ -19,6 +19,7 @@ import {
 import { buildRound, mmss, planSeconds } from './data/practiceRound';
 import { drillSources } from './data/drillClips';
 import { claimWeeklyBonus, notePracticed } from './data/practiceInvite';
+import { recordKind } from './data/lastKind';
 
 // Practice Mode: the Ladder. A discipline's MOVES in the order they are
 // learned (data/practiceMoves.js), as an accordion (owner's concept
@@ -102,14 +103,17 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
   }, [ahead, moves, learned, discipline]);
 
   // DRILL IT: the drill opens with round 1 running. The tap wakes the sound.
+  // A drill is a Practice session for the Fight hub's top card (data/lastKind).
   const startDrill = (move) => {
     const ready = primeDrill(profile);
+    recordKind('fight', 'prac');
     setCardId(null);
     setDrill({ key: Date.now(), ready, move, input: drillFor(moves, move, getLearned()), points: isStanceMove(move) ? move.steps : move.cues });
   };
   // TEST OUT: one drill of a whole group's calls.
   const startGroup = (group) => {
     const ready = primeDrill(profile);
+    recordKind('fight', 'prac');
     const input = groupDrill(moves, group, getLearned());
     setDrill({ key: Date.now(), ready, move: null, input, points: input.moves.map(m => m.cues[0]).filter(Boolean) });
   };

@@ -32,10 +32,11 @@ import {
   newSpeedTrack, setSpeedAt, distanceFromSpeed, speedAt, paceFromSpeed,
   defaultSpeed, fmtSpeed, speedUnitLabel, applyMachineCorrection,
 } from './data/machineSpeed';
+import { goalStep, stopCompletes, estimateShown, goalMark, ghostAtGoal } from './data/goalNotLimit';
 import {
   metersPerUnit, fmtClock, fmtPace, fmtSignedDelta,
   buildRunIntro, machineSpeedLine, chaseIntroLine, chaseStartLine, chaseResultLine, chaseSummaryLine,
-  ghostIntroLine, runResumedLine, programmeEndLine, freeRunEndLine, runEndedLine, crossedMarkers, crossedTenths, spokenMarkers, splitScript, freeRunSplitScript, finishScript,
+  ghostIntroLine, runResumedLine, programmeEndLine, freeRunEndLine, runEndedLine, crossedMarkers, crossedTenths, spokenMarkers, splitScript, freeRunSplitScript, finishScript, GOAL_REACHED_LINE,
   paceVerdict, PACE_CUES, RUN_TIPS, pickCue, shouldCue, nextCueGap,
   createGpsTracker, GPS_MAX_ACCURACY_M, GPS_WEAK_SIGNAL_MS, rollingPaceSec, projectedFinish,
   ghostGap, ghostVerdict, ghostCue, ghostSplitLine, ghostFinishLine,
@@ -156,6 +157,10 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
   const noDistance = !!run.cfg.noDistance;
   const useGps = !!run.cfg.useGps;
   const ghost = run.cfg.ghost || null;
+  // simplify.cardio: the goal distance is a goal, not a limit. Set by the
+  // setup when the run starts (and kept with the run, so a reload keeps it).
+  // Only a run to a distance: a programme ends where it ends.
+  const keepGoing = !!run.cfg.keepGoing && !!goal && !program;
 
   const [phase, setPhase] = useState(restore ? 'run' : (autoStart ? 'intro' : 'ready'));
   const [running, setRunning] = useState(restore ? !restore.pausedAt : false);
@@ -177,6 +182,8 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
   const [chaseUi, setChaseUi] = useState(null);
   const [chaseFlash, setChaseFlash] = useVerdictFlash();
   const [progIdx, setProgIdx] = useState(restore?.programIdx ?? -1);
+  // The goal moment once it is passed on a keep-going run: { sec, dist, paceSec }.
+  const [goalHit, setGoalHit] = useState(restore?.goalReached || null);
   const aliveRef = useRef(true);
   const runningRef = useRef(running);
   const phaseRef = useRef(phase);
@@ -195,6 +202,7 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
   useEffect(() => {
     const strings = (v) => (typeof v === 'string' ? [v] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.values(v).flatMap(strings) : []);
     const lines = ['Go!', 'Paused.', 'Resume. Go!', 'Sprint in five. Get ready.', 'Surge! Push the pace. Hold it until I call it off.', 'Surge over. Settle back into your pace.'];
+    if (keepGoing) lines.push(GOAL_REACHED_LINE);
     for (const sg of (program && program.segments) || []) lines.push(sg.start, sg.pre);
     lines.push(...strings(PACE_CUES), ...strings(RUN_TIPS), ...strings(CADENCE_CUES[run.cfg.cadenceKind || 'run'] || CADENCE_CUES.run));
     preloadCoachLines(lines.filter(Boolean));
@@ -246,7 +254,7 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
   const estDist = elapsedSec / (run.cfg.targetPaceSec || 600);
   const dist = noDistance ? 0
     : machine ? machineDist
-      : (estimating ? (freeRun ? estDist : Math.min(goal, estDist)) : gpsDist);
+      : (estimating ? estimateShown({ estDist, goal, keepGoing }) : gpsDist);
 
   // Cadence, from the accelerometer. The speed is handed over for the stride
   // cross-check — a rate that implies an impossible stride is not shown.
@@ -313,14 +321,20 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
     say('Resume. Go!');
   }, [persist, report, say]);
 
-  const finishRun = useCallback((completed) => {
+  const finishRun = useCallback((completedIn) => {
+    let completed = completedIn;
     const r = runRef.current;
     if (phaseRef.current === 'done') return;
     const el = liveRunElapsedSec(r);
     const rawEst = el / (r.cfg.targetPaceSec || 600);
     const finalDist = noDistance ? 0
       : machine ? distanceFromSpeed(r.speedSegs, el)
-        : (estimating ? (freeRun ? rawEst : Math.min(goal, rawEst)) : r.meters / metersPerUnit(unit));
+        : (estimating ? estimateShown({ estDist: rawEst, goal, keepGoing }) : r.meters / metersPerUnit(unit));
+    // Past a goal that is not a limit, STOP completes the run: the distance is
+    // what was covered, and the goal verdicts are judged at the goal moment.
+    const mark = keepGoing ? r.goalReached || null : null;
+    if (stopCompletes({ keepGoing, reached: !!mark })) completed = true;
+    const goalEl = mark ? mark.sec : el;
     // A targeted run that finished is credited its goal; a free run has no
     // goal to credit, and the athlete ending it IS completing it.
     const d = (completed && !freeRun) ? Math.max(finalDist, goal) : finalDist;
@@ -347,8 +361,11 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
       targetPaceSec: r.cfg.targetPaceSec || null,
       targetSec: r.cfg.targetSec ?? null,
       eliteSec: r.cfg.eliteSec ?? null,
-      beatTarget: isComplete && r.cfg.targetSec != null && el <= r.cfg.targetSec,
-      beatElite: isComplete && !!r.cfg.eliteSec && el <= r.cfg.eliteSec,
+      beatTarget: isComplete && r.cfg.targetSec != null && goalEl <= r.cfg.targetSec,
+      beatElite: isComplete && !!r.cfg.eliteSec && goalEl <= r.cfg.eliteSec,
+      // Past the goal: the time at the goal, which the target, elite and ghost
+      // verdicts are about. Absent on every other run.
+      ...(mark ? { goalTimeSeconds: mark.sec, keptGoing: true } : null),
       splits: r.splits.slice(),
       goal,
       trace: r.trace.slice(),
@@ -369,7 +386,7 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
       } : null,
     };
     if (ghost && completed && !freeRun) {
-      const delta = Math.round(el - ghost.totalSec);
+      const delta = Math.round(goalEl - ghost.totalSec);
       res.ghost = { ownerName: ghost.ownerName, ghostTotalSec: ghost.totalSec, delta, outcome: Math.abs(delta) < 2 ? 'draw' : delta < 0 ? 'victory' : 'defeat' };
     }
     // Every MEASURED finish at a set distance becomes a ghost for next time
@@ -377,7 +394,7 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
     // bucketed by surface, so an indoor run never overwrites an outdoor best.
     // A free run has no distance bucket, so it is logged but never a ghost.
     if (completed && measuring && !freeRun) {
-      const rec = recordRunGhost(res);
+      const rec = recordRunGhost(mark ? ghostAtGoal(res, mark) : res);
       res.ghostRecorded = !!rec.ghost;
       res.newBest = rec.newBest;
     }
@@ -396,6 +413,13 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
     } else if (freeRun) {
       playBell(3);
       say(freeRunEndLine({ dist: d, unit, elapsedSec: el, chase }));
+    } else if (mark) {
+      // STOP after the goal: the whole run (any distance), then the ghost race,
+      // which was decided at the goal.
+      playBell(3);
+      const lines = [freeRunEndLine({ dist: d, unit, elapsedSec: el, chase })];
+      if (res.ghost) lines.push(ghostFinishLine({ elapsedSec: goalEl, ghostTotalSec: ghost.totalSec, ownerName: ghost.ownerName, ownerId: ghost.ownerId }));
+      say(lines.join(' '));
     } else if (completed) {
       playBell(3);
       const lines = [finishScript({ dist: d, unit, elapsedSec: el, targetSec: r.cfg.targetSec, eliteSec: r.cfg.eliteSec })];
@@ -405,7 +429,7 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
     } else {
       say(runEndedLine({ dist: d, unit, elapsedSec: el, chase }));
     }
-  }, [estimating, machine, measuring, goal, unit, report, say, ghost, freeRun, chaseMode, program, noDistance, setChaseFlash]);
+  }, [estimating, machine, measuring, goal, unit, report, say, ghost, freeRun, chaseMode, program, noDistance, setChaseFlash, keepGoing]);
 
   // ── Intro: speak the brief, then GO ───────────────────────────────────────
   useEffect(() => {
@@ -620,9 +644,24 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
 
     // Goal first — the finish call outranks a split on the same tick. A free
     // run has no goal; it ends when the athlete says so.
-    if (!freeRun && dist >= goal - 1e-9) { finishRun(true); return; }
+    // On a keep-going run (simplify.cardio) the goal is marked once, the
+    // line is said, and the run carries on to STOP.
+    const step = goalStep({ dist, goal, keepGoing, reached: !!r.goalReached });
+    if (step === 'finish') { finishRun(true); return; }
+    if (step === 'reach') {
+      r.goalReached = goalMark({ goal, elapsedSec });
+      for (const m of crossedMarkers(prev, dist, 0.5)) {
+        if (!r.markersDone.includes(m)) { r.markersDone.push(m); r.splits.push({ marker: m, elapsedSec: Math.round(elapsedSec) }); }
+      }
+      setGoalHit(r.goalReached);
+      playBell(3);
+      persist(true);
+      say(GOAL_REACHED_LINE);
+      return;
+    }
+    const pastGoal = keepGoing && !!r.goalReached;
 
-    const markers = crossedMarkers(prev, dist, 0.5).filter(m => (freeRun || m < goal - 1e-9) && !r.markersDone.includes(m));
+    const markers = crossedMarkers(prev, dist, 0.5).filter(m => (freeRun || pastGoal || m < goal - 1e-9) && !r.markersDone.includes(m));
     if (markers.length) {
       // Every half unit is kept for the split table; the coach calls the
       // whole unit, and the halves only with HALF-MILE CALLS on.
@@ -639,10 +678,10 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
       persist(true);
       // Mid-chase the countdown owns the voice; the split is banked, not spoken.
       if (r.chase?.activeUntilSec != null) return;
-      const split = freeRun
+      const split = (freeRun || pastGoal)
         ? freeRunSplitScript({ marker, unit, elapsedSec, paceSec: pace, targetPaceSec: r.cfg.targetPaceSec })
         : splitScript({ marker, unit, elapsedSec, paceSec: pace, targetPaceSec: r.cfg.targetPaceSec, goal, targetSec: r.cfg.targetSec, eliteSec: r.cfg.eliteSec });
-      const gl = ghost && measuring && !freeRun ? ghostSplitLine({ marker, elapsedSec, ghostTimeAtMarker: ghostTimeAt(ghost, marker) }) : '';
+      const gl = ghost && measuring && !freeRun && !pastGoal ? ghostSplitLine({ marker, elapsedSec, ghostTimeAtMarker: ghostTimeAt(ghost, marker) }) : '';
       say(gl ? `${split} ${gl}` : split);
     }
   // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -891,7 +930,7 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
     : usingGps ? (rollingPaceSec(run.samples, elapsedSec, unit, 30) || (dist > 0.1 ? elapsedSec / dist : null))
       : (running && !gpsLost ? run.cfg.targetPaceSec : null);
   // A projected finish needs a finish. Free runs and programmes have none.
-  const projected = (!freeRun && !program) ? projectedFinish(dist, elapsedSec, goal) : null;
+  const projected = (!freeRun && !program && !goalHit) ? projectedFinish(dist, elapsedSec, goal) : null;
   const vsTarget = projected != null && run.cfg.targetSec != null ? projected - run.cfg.targetSec : null;
   const vsElite = projected != null && run.cfg.eliteSec ? projected - run.cfg.eliteSec : null;
   // Programme position, the live chase, and the running chase tally.
@@ -981,11 +1020,11 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
         <div style={{ display: 'flex', gap: 14, marginTop: 10, flexWrap: 'wrap', justifyContent: 'center' }}>
           {!noDistance && <Stat label={estDone ? 'AVG PACE · EST' : 'AVG PACE'} value={avg ? fmtPace(avg, unit) : '--'} />}
           {result.targetSec != null ? (
-            <Stat label="VS TARGET" value={fmtSignedDelta(result.completedTimeSeconds - result.targetSec)} color={result.beatTarget ? '#8fe8ac' : '#ff9a52'} />
+            <Stat label="VS TARGET" value={fmtSignedDelta((result.goalTimeSeconds ?? result.completedTimeSeconds) - result.targetSec)} color={result.beatTarget ? '#8fe8ac' : '#ff9a52'} />
           ) : (!noDistance && !estDone && avg && result.targetPaceSec ? (
             <Stat label="VS TARGET PACE" value={fmtSignedDelta(avg - result.targetPaceSec)} color={avg <= result.targetPaceSec ? '#8fe8ac' : '#ff9a52'} />
           ) : null)}
-          {result.eliteSec ? <Stat label="VS ELITE" value={fmtSignedDelta(result.completedTimeSeconds - result.eliteSec)} color={result.beatElite ? '#8fe8ac' : '#c9a6ff'} /> : null}
+          {result.eliteSec ? <Stat label="VS ELITE" value={fmtSignedDelta((result.goalTimeSeconds ?? result.completedTimeSeconds) - result.eliteSec)} color={result.beatElite ? '#8fe8ac' : '#c9a6ff'} /> : null}
           {result.chase?.attempts > 0 ? <Stat label="CHASES" value={`${result.chase.passes}/${result.chase.attempts}`} color={result.chase.passes > 0 ? GOLD : '#ff9a52'} /> : null}
           {result.calories ? <Stat label="KCAL EST" value={result.calories} color="#ff9a52" /> : null}
         </div>
@@ -1136,6 +1175,18 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
         </div>
       )}
 
+      {/* GOAL REACHED (simplify.cardio): the goal is a goal, not a limit. The
+          moment it was passed, and the run carries on until STOP. */}
+      {goalHit && phase === 'run' && (
+        <div data-guide="run-goal-reached" role="status" style={{ width: '100%', borderRadius: 12, background: 'linear-gradient(180deg, rgba(253,224,71,0.16), rgba(42,34,8,0.85))', border: `1.5px solid ${GOLD}`, boxShadow: '0 0 18px rgba(253,224,71,0.25)', padding: '8px 12px', marginBottom: 8 }}>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 }}>
+            <span style={{ fontFamily: mono, fontSize: 12, fontWeight: 900, color: GOLD, letterSpacing: '0.12em' }}>★ GOAL REACHED</span>
+            <span style={{ fontFamily: mono, fontSize: 9, fontWeight: 800, color: '#fff3c4', letterSpacing: '0.06em', whiteSpace: 'nowrap' }}>{goalHit.dist} {unit.toUpperCase()} · {fmtClock(goalHit.sec)} · {goalHit.paceSec ? fmtPace(goalHit.paceSec, unit) : '--'}</span>
+          </div>
+          <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 12, fontWeight: 600, color: '#f5e9b8', marginTop: 3, lineHeight: 1.3 }}>Keep going. The run ends when you tap STOP.</div>
+        </div>
+      )}
+
       {/* DISTANCE — the hero. Ticks gold at every tenth. The rower has no
           distance to show, so the clock takes its place. */}
       {!noDistance && (
@@ -1266,8 +1317,8 @@ export default function RunPlayer({ cfg, restore = null, autoStart = true, onSta
             style={{ flex: '2 1 0', width: 'auto', fontSize: 14, letterSpacing: '0.08em', opacity: phase === 'intro' ? 0.6 : 1 }}
           />
         )}
-        <button onClick={() => finishRun(false)} disabled={phase === 'intro' || phase === 'ready'} style={{ flex: 1, height: 52, borderRadius: 14, cursor: 'pointer', border: '1px solid rgba(239,68,68,0.4)', background: 'rgba(239,68,68,0.1)', color: '#ff8a8a', fontFamily: mono, fontWeight: 800, fontSize: 12, letterSpacing: '0.06em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: phase === 'intro' || phase === 'ready' ? 0.5 : 1 }}>
-          <Flag size={14}/> END
+        <button onClick={() => finishRun(false)} data-guide={keepGoing ? 'run-stop' : undefined} disabled={phase === 'intro' || phase === 'ready'} style={{ flex: 1, height: 52, borderRadius: 14, cursor: 'pointer', border: '1px solid rgba(239,68,68,0.4)', background: 'rgba(239,68,68,0.1)', color: '#ff8a8a', fontFamily: mono, fontWeight: 800, fontSize: 12, letterSpacing: '0.06em', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 6, opacity: phase === 'intro' || phase === 'ready' ? 0.5 : 1 }}>
+          <Flag size={14}/> {keepGoing ? 'STOP' : 'END'}
         </button>
       </div>
 

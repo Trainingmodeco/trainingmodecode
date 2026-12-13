@@ -273,6 +273,23 @@ for (const sw of sweeps) {
   for (const m of uniq.slice(0, 15)) console.log(`         ${m}`);
 }
 
+// ── Surprise Rush calls are each ONE recording ───────────────────────────
+// A burst call (data/surpriseRushLines.js) is one sentence, shouted in one breath:
+// stitched from pieces it loses its drive. Each must play from its sentence take.
+for (const sw of sweeps) {
+  if (sw.feature !== 'Surprise Rush') continue;
+  const bad = [];
+  for (const v of VOICES) for (const line of new Set(sw.lines)) {
+    const d = planDetail(banks[v], line);
+    if (!d || d.missing.length) continue; // no plan at all: mustPlan already failed it
+    if (d.parts.length !== 1 || d.parts[0].how !== 'sentence') bad.push(`${v}: "${line}" (key "${sentenceKey(sentencesOf(line)[0])}")`);
+  }
+  if (!bad.length) { pass++; console.log(`  ok   ${sw.feature}: ${sw.name}: every call one take`); continue; }
+  fail++;
+  console.log(`  FAIL ${sw.feature}: ${sw.name}: ${bad.length} calls not said from one take`);
+  for (const m of bad.slice(0, 15)) console.log(`         ${m}`);
+}
+
 if (needs.size || bigNumbers.size) {
   const list = [...needs.values()].sort((a, b) => b.count - a.count);
   const kinds = {};

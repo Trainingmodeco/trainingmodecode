@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import PhoneFrame from './PhoneFrame';
 import { HelpButton } from './shared/WorkoutHelpPanel';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES } from './shared/screenGuides';
+import { SCREEN_GUIDES, withOnboarding } from './shared/screenGuides';
 import TrainingHeader from './TrainingHeader';
 import WordmarkTM from './WordmarkTM';
 import CornerHUD from './CornerHUD';
@@ -11,7 +11,7 @@ import { C } from './Styles';
 import { ENCOURAGEMENT_FREQUENCIES, encouragementFrequency, describeEncouragement } from './data/coachEncouragement';
 import { CALL_STYLES, callStyleOf, formatCall } from './data/strikeNumbering';
 import AccountCard from './AccountCard';
-import { hasProEntitlement } from './data/entitlements';
+import { hasProEntitlement, paywallActive } from './data/entitlements';
 import { loadStats, getLevel, getStreak, getLevelProgress } from './data/userStats';
 import { getCurrentTier, tierImage, tierIndexForLevel, trainingSessionCount } from './data/tiers';
 import { getAudioSettings, saveAudioSettings } from './data/audioEngine';
@@ -24,7 +24,8 @@ import { loadProfile } from './data/userProfile';
 import { sharesGhosts, removeMyPoolGhosts } from './data/ghostCloud';
 import LevelView from './LevelView';
 import VoiceCheck from './shared/VoiceCheck';
-import { retentionOn } from './data/retentionFlags';
+import { retentionOn, simplifyOn } from './data/retentionFlags';
+import { surpriseRushOn, SETTING_KEY as BURSTS_KEY } from './data/surpriseRush';
 import { setWeekTarget, chosenWeekTarget, loadWeekStreak, saveGamePlanKeepingTarget, weekStreakCount } from './data/weekStreakStore';
 import { OneUpMeter, WEEK_TARGET_HINT, weekTargetNote, oneUpNote } from './retention/ui/WeekTargetRow';
 import { WEEK_TARGETS } from './data/weekStreak';
@@ -108,14 +109,17 @@ function SectionLabel({ text }) {
   );
 }
 
-function PillRow({ opts, val, onPick, wrap = false }) {
+// `fill`: the pills share the row's width, a little shorter (Settings, which
+// fits one screen).
+function PillRow({ opts, val, onPick, wrap = false, fill = false }) {
   return (
-    <div style={{ display: 'flex', gap: 7, flexWrap: wrap ? 'wrap' : 'nowrap', marginBottom: 4 }}>
+    <div style={{ display: 'flex', gap: fill ? 6 : 7, flexWrap: wrap ? 'wrap' : 'nowrap', marginBottom: fill ? 0 : 4 }}>
       {opts.map(o => {
         const active = o === val;
         return (
-          <button key={o} onClick={() => onPick(o)} style={{
-            padding: '7px 14px', borderRadius: 20, minHeight: 34,
+          <button key={o} onClick={() => onPick(o)} aria-pressed={active} style={{
+            ...(fill ? { flex: 1, minWidth: 0, padding: '6px 4px', minHeight: 32 } : { padding: '7px 14px', minHeight: 34 }),
+            borderRadius: 20,
             fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 10,
             letterSpacing: '0.06em', transition: 'all 0.18s',
             background: active ? 'rgba(168,85,247,0.12)' : 'rgba(12,2,24,0.7)',
@@ -286,9 +290,13 @@ function StepSlider({ label, head, values, value, onPick, tick = String, big = S
 
 // The slider's stops for MID-ROUND ENCOURAGEMENT, in seconds (0 is off).
 const ENCOURAGE_STOPS = [0, 20, 30, 60];
+// One short line of help under a Settings row.
+const helpLine = { fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: 'rgba(255,255,255,0.5)', marginTop: 3, lineHeight: 1.3, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' };
 
-function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encouragement, setEncouragement, callStyle, setCallStyle, weightUnit, setWeightUnit, audioSettings, persistProfile }) {
+function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encouragement, setEncouragement, callStyle, setCallStyle, weightUnit, setWeightUnit, audioSettings, persistProfile, surpriseBursts, setSurpriseBursts }) {
   const [saved, setSaved] = useState(false);
+  // SURPRISE RUSH (switch simplify.surpriseRush): its row shows only with the switch on.
+  const [burstsRow] = useState(() => surpriseRushOn());
 
   // Voice coach, call style and encouragement live on the PROFILE, but this
   // screen once only called saveAudioSettings(), so every pick here was thrown
@@ -322,47 +330,61 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encourag
           onBack={onBack}
         />
 
+        {/* One screen, no scroll (owner, 2026-12-13): short settings two to a
+            row, one short line of help each, LEGAL as one row of three. The
+            box still scrolls if the voice test's report opens below. */}
         <div className="no-scrollbar" style={{
-          flex: 1, overflowX: 'hidden',
-          padding: '12px 16px calc(190px + env(safe-area-inset-bottom, 0px))',
+          flex: 1, overflowX: 'hidden', overflowY: 'auto',
+          padding: '8px 16px calc(132px + env(safe-area-inset-bottom, 0px))',
         }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
+          <style>{segCSS}</style>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
 
-            {/* Units — pounds by default. This is the ONE setting here that
-                changes numbers rather than sound, so it leads. */}
-            <div>
-              <SectionLabel text="WEIGHT UNITS"/>
-              <PillRow opts={['LBS', 'KG']} val={weightUnit} onPick={pick(setWeightUnit, 'weightUnit')}/>
-            </div>
-
-            {/* Voice Coach */}
-            <div>
-              <SectionLabel text="VOICE COACH"/>
-              <PillRow opts={['FEMALE', 'MALE']} val={voiceCoach} onPick={pick(setVoiceCoach, 'voiceCoach')}/>
-              {/* One tap says a test line and reports what the phone's speech
-                  engine did with it — the first place a silent coach shows. */}
-              <VoiceCheck voiceCoach={voiceCoach}/>
-            </div>
-
-            {/* Call Style — how strikes are called (PROMPT N). Preview shows
-                what the same combo sounds like in the picked style. */}
-            <div>
-              <SectionLabel text="CALL STYLE"/>
-              <PillRow
-                opts={CALL_STYLES.map(cs => cs.label)}
-                val={callStyleOf(callStyle).label}
-                onPick={(label) => {
-                  const picked = CALL_STYLES.find(cs => cs.label === label);
-                  if (picked) pick(setCallStyle, 'callStyle')(picked.id);
-                }}
-                wrap
-              />
-              <div style={{
-                fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11,
-                color: 'rgba(255,255,255,0.5)', marginTop: 2, lineHeight: 1.35,
-              }}>
-                {'“'}{formatCall('Jab Cross Body Hook', callStyle).speech}{'”'}
+            {/* Units and the coach's voice, side by side. Units is the one
+                setting that changes numbers rather than sound. */}
+            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', columnGap: 10 }}>
+              <div>
+                <SectionLabel text="WEIGHT UNITS"/>
+                <PillRow fill opts={['LBS', 'KG']} val={weightUnit} onPick={pick(setWeightUnit, 'weightUnit')}/>
               </div>
+              <div>
+                <SectionLabel text="VOICE COACH"/>
+                <PillRow fill opts={['FEMALE', 'MALE']} val={voiceCoach} onPick={pick(setVoiceCoach, 'voiceCoach')}/>
+              </div>
+            </div>
+
+            {/* One tap says a test line and reports what the phone's speech
+                engine did with it — the first place a silent coach shows. */}
+            <VoiceCheck voiceCoach={voiceCoach} compact/>
+
+            {/* Call Style — how strikes are called (PROMPT N); the line under
+                it shows the same combo in the picked style. Surprise bursts
+                (switch simplify.surpriseRush) beside it: once in a coach-on
+                Fight Rounds session the coach calls a short flurry; on unless
+                switched off, saved at the tap and read live by the round. */}
+            <div style={{ display: 'grid', gridTemplateColumns: burstsRow ? 'minmax(0,1fr) minmax(0,1fr)' : 'minmax(0,1fr)', columnGap: 10 }}>
+              <div>
+                <SectionLabel text="CALL STYLE"/>
+                <PillRow
+                  fill
+                  opts={CALL_STYLES.map(cs => cs.label)}
+                  val={callStyleOf(callStyle).label}
+                  onPick={(label) => {
+                    const picked = CALL_STYLES.find(cs => cs.label === label);
+                    if (picked) pick(setCallStyle, 'callStyle')(picked.id);
+                  }}
+                />
+                <div style={helpLine}>
+                  {'“'}{formatCall('Jab Cross Body Hook', callStyle).speech}{'”'}
+                </div>
+              </div>
+              {burstsRow && (
+                <div>
+                  <SectionLabel text="SURPRISE BURSTS"/>
+                  <PillRow fill opts={['ON', 'OFF']} val={surpriseBursts ? 'ON' : 'OFF'} onPick={(v) => pick(setSurpriseBursts, BURSTS_KEY)(v === 'ON')}/>
+                  <div style={helpLine}>Surprise bursts: once a session.</div>
+                </div>
+              )}
             </div>
 
             {/* Mid-Round Encouragement: a slider (owner, 2026-12-08, to save
@@ -371,8 +393,7 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encourag
                 it says what the athlete will hear in a round. */}
             <div>
               <SectionLabel text="MID-ROUND ENCOURAGEMENT"/>
-              <div style={{ '--ep-sl': '44px' }}>
-                <style>{segCSS}</style>
+              <div style={{ '--ep-sl': '40px' }}>
                 <StepSlider
                   label="Mid-round encouragement" head={encouragementFrequency(encouragement).seconds ? 'EVERY' : 'COACH TALK'}
                   values={ENCOURAGE_STOPS} value={encouragementFrequency(encouragement).seconds}
@@ -384,10 +405,7 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encourag
                   say={v => (v ? `Every ${v} seconds` : 'Off')}
                 />
               </div>
-              <div style={{
-                fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11,
-                color: 'rgba(255,255,255,0.5)', marginTop: 2, lineHeight: 1.35,
-              }}>
+              <div style={helpLine}>
                 {describeEncouragement(encouragement, 180)}
               </div>
             </div>
@@ -396,33 +414,30 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encourag
                 mid-session, no pause). Ducking is always on at the usual level
                 (data/audioEngine.js), so there is no switch for it here. */}
 
-            {/* Save Button */}
-            <div style={{ paddingTop: 8 }}>
-              <button onClick={handleSaveAudio} style={{
-                width: '100%', padding: 14, borderRadius: 12, border: 'none', cursor: 'pointer',
-                background: saved ? 'rgba(74,222,128,0.2)' : C.yellow,
-                color: saved ? 'rgba(74,222,128,0.9)' : C.bg,
-                fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 12,
-                letterSpacing: '0.14em',
-                boxShadow: saved ? '0 0 16px rgba(74,222,128,0.2)' : '0 0 20px rgba(253,224,71,0.35)',
-                transition: 'all 0.3s ease',
-              }}>
-                {saved ? 'SAVED' : 'SAVE AUDIO SETTINGS'}
-              </button>
-            </div>
+            <button onClick={handleSaveAudio} style={{
+              width: '100%', padding: 11, borderRadius: 12, border: 'none', cursor: 'pointer',
+              background: saved ? 'rgba(74,222,128,0.2)' : C.yellow,
+              color: saved ? 'rgba(74,222,128,0.9)' : C.bg,
+              fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 12,
+              letterSpacing: '0.14em',
+              boxShadow: saved ? '0 0 16px rgba(74,222,128,0.2)' : '0 0 20px rgba(253,224,71,0.35)',
+              transition: 'all 0.3s ease',
+            }}>
+              {saved ? 'SAVED' : 'SAVE AUDIO SETTINGS'}
+            </button>
 
-            {/* Legal */}
-            <div style={{ paddingTop: 6 }}>
+            {/* Legal: one row of three. */}
+            <div>
               <SectionLabel text="LEGAL"/>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 7 }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(3, minmax(0,1fr))', gap: 6 }}>
                 {[['PRIVACY POLICY', PRIVACY_URL], ['TERMS OF USE', TERMS_URL], ['SUPPORT', SUPPORT_URL]].map(([label, url]) => (
                   <button key={label} onClick={() => openExternalUrl(url)} style={{
-                    width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-                    padding: '12px 14px', borderRadius: 12, cursor: 'pointer',
+                    minHeight: 36, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 4,
+                    padding: '4px 6px', borderRadius: 10, cursor: 'pointer',
                     background: 'rgba(8,2,18,0.6)', border: '1px solid rgba(168,85,247,0.25)',
                   }}>
-                    <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 11, color: '#fff', letterSpacing: '0.04em' }}>{label}</span>
-                    <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 14, color: '#b06aff' }}>↗</span>
+                    <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 8.5, color: '#fff', letterSpacing: '0.03em', lineHeight: 1.2 }}>{label}</span>
+                    <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 11, color: '#b06aff' }}>↗</span>
                   </button>
                 ))}
               </div>
@@ -481,12 +496,16 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
   const [voiceCoach,  setVoiceCoach ] = useState(p.voiceCoach  ?? 'FEMALE');
   const [encouragement, setEncouragement] = useState(p.encouragement ?? 'normal');
   const [callStyle, setCallStyle] = useState(p.callStyle ?? 'names');
+  const [surpriseBursts, setSurpriseBursts] = useState(p[BURSTS_KEY] !== false);
 
   const [audioSettings] = useState(getAudioSettings);
   const [reminderSettings, setReminderSettingsState] = useState(loadReminderSettings);
   // Retention feature 1 (week streak switch): "Days per week" is the weekly
   // target, 2 to 6, and a change starts next Monday.
   const [weeksOn] = useState(() => retentionOn('weeks'));
+  // Simplified app (switch simplify.home): no GO PRO row while there is nothing
+  // to buy (paywall off). With the paywall on it shows exactly as before.
+  const [proHidden] = useState(() => simplifyOn('home') && !paywallActive() && !hasProEntitlement());
   const [gamePlan, setGamePlanState] = useState(loadGamePlan);
   const updateGamePlan = (key, val) => {
     setGamePlanState(weeksOn ? saveGamePlanKeepingTarget({ [key]: val }) : saveGamePlan({ [key]: val }));
@@ -636,7 +655,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
               <div data-guide="pr-google"><AccountCard/></div>
               {scoresOn && <BoardProfileRow onOpen={() => setProfileView('board')}/>}
               {/* Training Mode PRO — prominent upsell / member entry */}
-              {onPaywall && (
+              {onPaywall && !proHidden && (
                 <button data-guide="pr-pro" onClick={onPaywall} style={{
                   display: 'flex', alignItems: 'center', gap: 11, borderRadius: 11, padding: '9px 13px', cursor: 'pointer', textAlign: 'left',
                   border: '1px solid rgba(253,224,71,0.55)',
@@ -657,7 +676,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
                   onGameLink && { key: 'gamelink', guide: 'pr-gamelink', icon: '🎮', label: 'GAME LINK', sub: 'Reserve your avatar', go: onGameLink, color: '#c9a6ff', border: 'rgba(176,106,255,0.5)', bg: 'linear-gradient(90deg,rgba(176,106,255,0.14),rgba(253,224,71,0.05))', tour: 'game-link' },
                   { key: 'settings', guide: 'pr-settings', icon: '⚙', label: 'SETTINGS', sub: 'Audio · units · privacy', go: () => setProfileView('audio') },
                   onNotifications && { key: 'notifs', guide: 'pr-notifs', icon: '🔔', label: 'NOTIFICATIONS', sub: 'Streak reminders', go: onNotifications },
-                  onReplayTour && { key: 'replay', guide: 'pr-replay', icon: '🔁', label: 'INTRO GUIDE', sub: 'Take the tour again', go: onReplayTour },
+                  onReplayTour && { key: 'replay', guide: 'pr-replay', icon: '🔁', label: 'INTRO GUIDE', sub: simplifyOn('onboarding') ? 'Replay the tips' : 'Take the tour again', go: onReplayTour },
                 ].filter(Boolean).map(t => (
                   <button key={t.key} data-tour={t.tour} data-guide={t.guide} onClick={t.go} style={{
                     minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 11, cursor: 'pointer', textAlign: 'left',
@@ -697,7 +716,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
           </div>
         </div>
 
-        {helpOpen && <ScreenGuide steps={SCREEN_GUIDES.profile} onClose={() => setHelpOpen(false)}/>}
+        {helpOpen && <ScreenGuide steps={(simplifyOn('onboarding') ? withOnboarding : (x) => x)(proHidden ? SCREEN_GUIDES.profile.filter(s => s.target !== 'pr-pro') : SCREEN_GUIDES.profile)} onClose={() => setHelpOpen(false)}/>}
       </PhoneFrame>
     );
   }
@@ -735,6 +754,8 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
         weightUnit={weightUnit}
         setWeightUnit={setWeightUnit}
         audioSettings={audioSettings}
+        surpriseBursts={surpriseBursts}
+        setSurpriseBursts={setSurpriseBursts}
       />
     );
   }

@@ -6,7 +6,9 @@ import ArcadeBackdrop from './shared/ArcadeBackdrop';
 import { Star, Lock, ChevronLeft, ChevronRight, Gamepad2 } from 'lucide-react';
 import { C } from './Styles';
 import { VISIBLE_ARCADE_SERIES, isSeriesPlayable } from './data/trainingArcadeData';
-import { conceptSagasForCarousel, conceptSagaProgress, retiredSagaIds } from './data/concepts/saga';
+import { conceptSagasForCarousel, conceptSagaProgress, retiredSagaIds, replacedSagaId } from './data/concepts/saga';
+import { simplifyOn } from './data/retentionFlags';
+import { useCapsuleSource } from './shared/OpenCapsule';
 import { getSeriesProgress } from './data/arcadeProgress';
 import { loadStats, getLevel } from './data/userStats';
 import { decodeChallenge, resolveChallenge } from './data/challengeCodes';
@@ -65,6 +67,7 @@ function StarRow({ count = 0, size = 11 }) {
 }
 
 export default function TrainingArcade({ onBack, onSelectSeries, onChallengeCode, onStartGuide, onOpenConcept }) {
+  useCapsuleSource('arcade'); // opened as a capsule from Home: closes back into it (shared/OpenCapsule)
   // Paste a friend's challenge code to jump into the exact stage they set.
   // (window.prompt is unsupported on RN Web — use an in-app modal.)
   const [codeOpen, setCodeOpen] = useState(false);
@@ -79,7 +82,16 @@ export default function TrainingArcade({ onBack, onSelectSeries, onChallengeCode
     return true;
   };
   // Concept-drop sagas lead the carousel while they are featured.
-  const series = useMemo(() => { const retired = retiredSagaIds(); return [...conceptSagasForCarousel(), ...VISIBLE_ARCADE_SERIES.filter(s => !retired.has(s.id))]; }, []);
+  // Simplified app (switch simplify.arcade): only what can be played now, no
+  // locked or coming-soon posters. A saga retired for a concept drop stays
+  // unless that drop is itself playable and on the carousel.
+  const series = useMemo(() => {
+    const retired = retiredSagaIds();
+    if (!simplifyOn('arcade')) return [...conceptSagasForCarousel(), ...VISIBLE_ARCADE_SERIES.filter(s => !retired.has(s.id))];
+    const drops = conceptSagasForCarousel().filter(isSeriesPlayable);
+    const replaced = new Set(drops.map(d => replacedSagaId(d.conceptId)));
+    return [...drops, ...VISIBLE_ARCADE_SERIES.filter(s => isSeriesPlayable(s) && !(retired.has(s.id) && replaced.has(s.id)))];
+  }, []);
   const n = series.length;
   // Infinite loop: render 3 copies and silently recenter to the middle copy once
   // the scroll settles, so a swipe past either end wraps seamlessly. `active` is a

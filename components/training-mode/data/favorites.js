@@ -168,3 +168,21 @@ export function resolveFavorites({ sessions, stored, now = Date.now(), defaults 
   const hasHistory = !!prev || (Array.isArray(sessions) && sessions.some((s) => favoriteFor(s)));
   return { ids, save: hasHistory ? { weekKey: key, ids } : null };
 }
+
+// ── The simplified app's YOUR GO-TOS (switch simplify.home) ──────────────────
+// Home shows no shortcut row until the athlete has been around a while: both
+// numbers must be met. The owner has not chosen two or three weeks yet, so
+// they are named here to change in one place.
+export const GO_TOS_AFTER_DAYS = 14;
+export const GO_TOS_AFTER_SESSIONS = 6;
+// Award rows on top of a session (as data/tiers BONUS_TYPES), not sessions.
+const AWARD_ROWS = new Set(['Mission of the Day', 'Hybrid Training Bonus', 'Start Here']);
+
+// True once the first session is GO_TOS_AFTER_DAYS old and the athlete has
+// finished GO_TOS_AFTER_SESSIONS sessions (award rows not counted).
+export function goTosReady(sessions, now = Date.now()) {
+  if (!Array.isArray(sessions) || !sessions.length) return false;
+  const first = Date.parse(sessions[0]?.completedAt);
+  if (!Number.isFinite(first) || now - first < GO_TOS_AFTER_DAYS * 86400000) return false;
+  return sessions.filter((s) => s && !AWARD_ROWS.has(s.type)).length >= GO_TOS_AFTER_SESSIONS;
+}

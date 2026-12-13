@@ -75,6 +75,8 @@ export function conceptSagaProgress(conceptId) {
 // is off everyone is Pro, and the old sagas would never retire (two "The
 // Destroyer" cards from Jan 26, 2027).
 const REPLACES = { 'ultra-ego': 'destroyer-protocol', 'flow-state': 'flow-state-protocol', 'one-hundred': 'one-punch-protocol', 'night-vigilante': 'vigilante-protocol' };
+// The saga a concept drop takes the place of, or null.
+export const replacedSagaId = (conceptId) => REPLACES[conceptId] || null;
 export function retiredSagaIds(now = Date.now(), hasProgress = sagaHasProgress, pro = paywallActive() && isPro()) {
   if (pro) return new Set();
   return new Set(CONCEPT_SCHEDULE

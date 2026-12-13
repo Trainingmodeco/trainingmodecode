@@ -204,6 +204,8 @@ if (!browser) {
       localStorage.setItem('tm_arcade_intro_seen', '{}'); localStorage.setItem('tm_camp_parq', JSON.stringify({ done: true, anyYes: false, ts: Date.now() }));
       localStorage.setItem('tm_practice_invite_v1', JSON.stringify({ introShownAt: new Date().toISOString() }));
       if (preview) localStorage.setItem('tm_owner_preview', '1');
+      // A returning athlete has seen the first-visit tips (switch simplify.onboarding): none of them sits over a button the walk taps.
+      localStorage.setItem('tm_first_tips_v1', JSON.stringify(['home', 'fit_hub', 'fight_hub', 'arcade', 'progress', 'profile', 'qm_setup', 'fit_setup', 'programs', 'cardio_mode', 'setup', 'just_train', 'combo_setup', 'cc_setup', 'training_camp', 'practice', 'practice_starthere']));
       // Every concept drop's pop-up already seen: it would open over Home.
       localStorage.setItem('tm_concepts_v1', JSON.stringify(Object.fromEntries(['shoto', 'ultra-ego', 'flow-state', 'one-hundred', 'warrior-queen', 'night-vigilante'].map((id) => [id, { popupSeen: true }]))));
       if (off) localStorage.setItem('tm_preview_off', off);
@@ -340,7 +342,8 @@ if (!browser) {
   check('6 switches off: the walk wrote and sent nothing', !plain.log.length && !plain.away.length, [...plain.log, ...plain.away].join(', '));
   // The intro tour hosts its own example (App.jsx), on the Fight hub.
   for (const [W, H] of [[360, 640], [390, 844]]) {
-    const t = await walk({ W, H, preview: true, shoot: true, tour: true });
+    // With simplify.onboarding on, INTRO GUIDE replays the first-visit tips (no tour), so the classic tour is walked with that part held off.
+    const t = await walk({ W, H, preview: true, off: 'simplify.onboarding', shoot: true, tour: true });
     check(`6 tour ${W}x${H}: the intro tour shows the stakes ghost on the Fight hub, once`, t.seen.join() === 'ghost_stakes', t.seen.join());
     check(`6 tour ${W}x${H}: on the example's step nothing was written or sent`, !t.demoLog.length && !t.demoAway.length, [...t.demoLog, ...t.demoAway].join(', '));
     check(`6 tour ${W}x${H}: closing the tour removes the example`, t.left === 0);

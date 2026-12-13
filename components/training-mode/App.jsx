@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect, useRef, Suspense } from 'react';
+import { useState, useCallback, useEffect, useMemo, useRef, Suspense } from 'react';
 import { STYLE, C, fixedColumnLeft } from './Styles';
 import ScreenRouter from './ScreenRouter';
 import { addFightFocusSession, addComboCoachSession, addFitModeSession, addQuickMissionSession, quickMissionXp, addQuickMissionSoloSession, addCombatConditioningSession, addDailyMissionBonus, addHybridTrainingBonus, addCampSession, addBonusXp, loadStats, getLevel } from './data/userStats';
@@ -25,7 +25,7 @@ import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data
 import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES, withFavorites, withGhostStakes, hubGuide } from './shared/screenGuides';
+import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, withFitTabs, withFightHub, withFightRounds, withCardio, hubGuide, FIRST_TIPS, FIRST_INTRO } from './shared/screenGuides';
 import { guidePageEntry, hubGuideCloseScreen } from './shared/guideFlow';
 import GuideDemo from './shared/GuideDemo';
 import { scrollGuideTarget } from './shared/hubScroll';
@@ -39,9 +39,12 @@ import { challengeFromLocation, resolveChallenge, clearChallengeFromURL } from '
 import { migrateArcadeIds } from './data/arcadeIdMigration';
 import ChallengeInboundModal from './shared/ChallengeInboundModal';
 import ParQSheet from './shared/ParQSheet';
+import FirstTip from './shared/FirstTip';
+import { tipsSeen, markTipSeen } from './data/firstTips';
 import { loadParq, saveParq } from './data/parq';
 import { startCloudSync } from './data/cloudSync';
 import { rememberSession, loadLastSession, programFor } from './data/lastSession';
+import { recordKind } from './data/lastKind';
 import { startProgramDay, completeProgramDay } from './data/workoutPrograms';
 import { completePlanDay } from './data/workoutLibrary';
 import { qmV2Enabled } from './data/qmV2';
@@ -62,7 +65,8 @@ import { dueComeback, markComebackShown, remindComebackNextWeek } from './data/c
 import { getLastBattle } from './data/ghostBattles';
 import { ghostSexFromProfile } from './data/ghostSounds';
 import { prefetchGhostSounds } from './data/ghostSoundPlayer';
-import { retentionOn } from './data/retentionFlags';
+import { retentionOn, simplifyOn } from './data/retentionFlags';
+import { goTosReady } from './data/favorites';
 import { cardRunDone, cardRowFields } from './data/fitCard';
 import { rememberCardRun } from './data/fitCardStore';
 import { dueRustyPopup } from './data/powerStore';
@@ -177,6 +181,8 @@ const ONBOARDING_KEY = 'trainingModeOnboardingComplete';
 const HAUNT_NEWCOMER_KEY = 'tm_haunt_newcomer';
 const HAUNT_BATTLE_SCREENS = new Set(['start', 'onboarding', 'setup', 'timer', 'summary', 'level_up']);
 const TOUR_KEY = 'trainingModeTourComplete';
+// The session starts the health check goes in front of (simplify.onboarding).
+const PARQ_FIRST = ['goQuickMissionActive', 'goFitWorkout', 'goTimer', 'goComboActive', 'goCombatCondActive', 'goCampSession', 'goArcadeSession', 'goStartHere', 'goCardioMode'];
 
 // Arcade ids were renamed off their source franchises (ARC_BAKI → ARC_GRAPPLER,
 // `berserk-struggler` → `struggler-protocol`, and the stage ids inside them).
@@ -777,12 +783,35 @@ export default function App() {
   // 'full_intro' replaces the old FeatureTour: it fires after the
   // questionnaire and from Profile → Replay intro guide, and nowhere else.
   const markTourDone = () => { safeSetItem(TOUR_KEY, 'true'); };
+  // The new intro (simplify.onboarding, Profile's INTRO GUIDE): every screen's
+  // tip in turn (FIRST_INTRO), on the tip card. The camp is left out until its
+  // own health check is done (it opens over the page on a first visit).
+  const [tipTour, setTipTour] = useState(null);
+  const goTipTour = (list, i) => { setScreen(list[i]); setTipTour({ list, i }); };
+  const startTipTour = () => goTipTour(FIRST_INTRO.filter((k) => k !== 'training_camp' || loadParq().done), 0);
+  const endTipTour = () => { setTipTour(null); setScreen('profile'); };
   const startFullIntro = () => { setScreen('home'); setPathTour('full_intro'); };
   // With the week streak on, the tour's Home steps name TODAY'S BOUT and the week streak.
   const tourBase = pathTour === 'full_intro' && weeksOn ? SCREEN_GUIDES.full_intro_weeks : SCREEN_GUIDES[pathTour];
   // With Home's favourites on, the shortcut step says the row follows what you train.
   const tourFav = pathTour === 'full_intro' && favoritesOn && tourBase ? withFavorites(tourBase) : tourBase;
-  const tourSteps = pathTour === 'full_intro' && ghostStakesOn && tourFav ? withGhostStakes(tourFav) : tourFav;
+  const tourGhost = pathTour === 'full_intro' && ghostStakesOn && tourFav ? withGhostStakes(tourFav) : tourFav;
+  // The simplified Home (simplify.home) hides the shortcut row until YOUR
+  // GO-TOS are earned: the tour then has no step for it. Read when it starts.
+  const tourNoQuick = useMemo(() => pathTour === 'full_intro' && simplifyOn('home') && !goTosReady(loadStats().sessions), [pathTour]);
+  const tourQuick = tourNoQuick && tourGhost ? withoutQuick(tourGhost) : tourGhost;
+  // The simplified Fit hub (simplify.fitHub): its tabs replace the Build and Programs rows.
+  const tourFitTabs = useMemo(() => pathTour === 'full_intro' && simplifyOn('fitHub'), [pathTour]);
+  const tourFit = tourFitTabs && tourQuick ? withFitTabs(tourQuick) : tourQuick;
+  // The simplified Fight hub (simplify.fightHub): a top-card step and the new names.
+  const tourFightHub = useMemo(() => pathTour === 'full_intro' && simplifyOn('fightHub'), [pathTour]);
+  const tourHub = tourFightHub && tourFit ? withFightHub(tourFit) : tourFit;
+  // FIGHT ROUNDS (simplify.fightRounds) folds Fight Focus and Combo Coach into the Rounds setup.
+  const tourFightRounds = useMemo(() => tourFightHub && simplifyOn('fightRounds'), [tourFightHub]);
+  const tourRounds = tourFightRounds && tourHub ? withFightRounds(tourHub) : tourHub;
+  // The simplified Cardio (simplify.cardio): tabs, style, goal and ghost in place of EFFORT.
+  const tourCardio = useMemo(() => pathTour === 'full_intro' && simplifyOn('cardio'), [pathTour]);
+  const tourSteps = tourCardio && tourRounds ? withCardio(tourRounds) : tourRounds;
   // The live example a tour step shows (shared/GuideDemo), cleared on close.
   const [tourDemo, setTourDemo] = useState(null);
   // The hubs' own "?" (hub_fit / hub_fight): both tabs and their pages, read
@@ -875,7 +904,7 @@ export default function App() {
     startArcadeGuide: () => setPathTour('arcade_saga_select'),
     startHubGuide: (start) => {
       const live = !!featuredEntry();
-      setHubTour({ key: `hub_${start}`, from: `${start}_hub`, steps: hubGuide(start, { fitConcept: live, fightConcept: live }) });
+      setHubTour({ key: `hub_${start}`, from: `${start}_hub`, steps: hubGuide(start, { fitConcept: live, fightConcept: live, fitTabs: simplifyOn('fitHub'), fightHub: simplifyOn('fightHub'), fightRounds: simplifyOn('fightRounds'), cardio: simplifyOn('cardio') }) });
       setPathTour(`hub_${start}`);
     },
     goFightHub:    () => setScreen('fight_hub'),
@@ -890,7 +919,7 @@ export default function App() {
     // CARDIO MODE straight back into a Tabata they finished yesterday.
     goCardioMode:  (opts) => { setResumeData(null); activeSessionStateRef.current = null; setCardioEntry(opts && typeof opts === 'object' ? opts : null); setScreen('cardio_mode'); },
     // Cardio records itself for Home's Continue card when a session starts.
-    rememberCardio: (setup) => { rememberSession('cardio', { setup }); trackSessionStart('cardio', { kind: setup?.categoryId || null }); },
+    rememberCardio: (setup) => { rememberSession('cardio', { setup }); recordKind('fit', 'cardio'); trackSessionStart('cardio', { kind: setup?.categoryId || null }); },
     // entry: { openLibrary: true, loadout, theme, level } opens the page on the Mission Library with that
     // starting filter and level (Build Workout's MAX OUT); nothing of it is saved. A click event handed in by a button is not an entry.
     goQuickMissionSetup: (entry) => {
@@ -926,6 +955,8 @@ export default function App() {
       const v2On = qmV2Enabled();
       const c = resolveQuickMissionRun(c0, v2On ? loadShelfPrefs().mode : 'guided', { stamp: v2On });
       rememberSession('quick_mission', c);
+      // The simplified Fit hub's top card (data/lastKind): a plan day is a program session.
+      if (!switched) recordKind('fit', c?.mission?.planId ? 'prog' : 'quick');
       if (switched) trackEvent('session_switch', { mode: 'quickMission', to: 'solo' });
       else trackSessionStart('quickMission', c?.v2 ? { mission: c.missionId, solo: c.mode === 'solo' } : c?.mission?.planId ? { plan: c.mission.planId } : {
         // Today's generated mission: the level it started on (EASY to ADVANCED) and the minutes asked.
@@ -1124,6 +1155,7 @@ export default function App() {
       // own minutes (circuitMin) when the setup gave them.
       const { mission: dealt, ...settings } = config || {};
       rememberSession('cc', settings);
+      recordKind('fight', 'cond');
       trackSessionStart('combatConditioning');
       freshStart('cc_active');
       const mission = dealt && Array.isArray(dealt.drills) && dealt.drills.length
@@ -1241,6 +1273,7 @@ export default function App() {
       // When the session started: the camp's third star on a split level asks
       // for Session 2 four to eight hours after Session 1 (data/campStars).
       setCampCtx({ ...ctx, startedAt: new Date().toISOString() }); setDisc(ctx.discipline);
+      recordKind('fight', 'camp');
       rememberSession('camp', { level: ctx.level, difficulty: ctx.difficulty, format: ctx.format || 'single', archetypeName: ctx.archetypeName || null }, ctx.discipline);
       // FULL CAMP runs both blocks in one sitting; cfg holds the skill block so
       // the warm-up wrapper still reads warmupMin.
@@ -1407,7 +1440,7 @@ export default function App() {
     // once the concept page sees it in the run log (settleConceptRun).
     startConceptFit:   (c) => (c?.conceptRun ? actions.goCardioMode({ goal: c.goal, unit: c.unit }) : actions.goFitWorkout(c)),
     startConceptFight: (c, discipline) => { if (discipline) setDisc(discipline); actions.goTimer(c); },
-    goTimer:       (c, d) => { rememberSession('timer', c, disc); trackSessionStart(c?.mode === 'Just Train' ? 'justTrain' : 'fightFocus'); beginBoardRun(c?.mode === 'Just Train' ? 'jt' : 'ff', c, d || disc); freshStart('timer'); setCfg(c); setScreen('timer'); },
+    goTimer:       (c, d) => { rememberSession('timer', c, disc); if (!c?.conceptId) recordKind('fight', 'rounds'); trackSessionStart(c?.mode === 'Just Train' ? 'justTrain' : 'fightFocus'); beginBoardRun(c?.mode === 'Just Train' ? 'jt' : 'ff', c, d || disc); freshStart('timer'); setCfg(c); setScreen('timer'); },
     goSummary:     (rounds, c, completed, integrityResult, fightSessionStats) => {
       const beforeLevel = getLevel(loadStats().xp);
       endSessionFor(screen); setResumeData(null);
@@ -1449,7 +1482,7 @@ export default function App() {
       setSession({ rounds, cfg: c, completedRounds: completed, sessionSource: 'fightFocus', integrityResult, fightStats: { thrown: fs.thrown || 0, motionUsed: !!fs.motionUsed, rush: fs.rush || null, cleanRounds: fs.cleanRounds || 0, cleanRoundXp: fs.cleanRoundXp || 0, strongFinish: fs.strongFinish || null }, challengeWin, ghostBattled: battleHere, ...(board ? { board } : {}) });
       routeAfterXp(beforeLevel, 'summary');
     },
-    goComboActive: (c) => { rememberSession('combo', c, c?.discipline || disc); trackSessionStart('comboCoach', c?.ownLevel ? { level: String(c.difficulty || '').toUpperCase(), own: c.ownLevel } : undefined); beginBoardRun('cc', c, c?.discipline || disc); freshStart('combo_active'); setComboCfg(c); setScreen('combo_active'); },
+    goComboActive: (c) => { rememberSession('combo', c, c?.discipline || disc); recordKind('fight', 'rounds'); trackSessionStart('comboCoach', c?.ownLevel ? { level: String(c.difficulty || '').toUpperCase(), own: c.ownLevel } : undefined); beginBoardRun('cc', c, c?.discipline || disc); freshStart('combo_active'); setComboCfg(c); setScreen('combo_active'); },
     goComboEnd:    (roundsDone, totalRounds, integrityResult, fightSessionStats) => {
       const beforeLevel = getLevel(loadStats().xp);
       endSessionFor(screen); setResumeData(null);
@@ -1491,7 +1524,7 @@ export default function App() {
       });
       routeAfterXp(beforeLevel, 'summary');
     },
-    goFitWorkout:  (c) => { rememberSession('fit', c); freshStart('fit_workout'); setFitCfg(c); setScreen('fit_workout'); },
+    goFitWorkout:  (c) => { rememberSession('fit', c); if (!c?.conceptId) recordKind('fit', c?.programId ? 'prog' : 'build'); freshStart('fit_workout'); setFitCfg(c); setScreen('fit_workout'); },
     goFitComplete: (c, done, total) => {
       const beforeLevel = getLevel(loadStats().xp);
       endSessionFor(screen); setResumeData(null);
@@ -1604,6 +1637,10 @@ export default function App() {
       markOnboarded();
       updateProfile(onboardingProfile || { goal, experience });
       trackEvent('onboarding_complete', { goal, experience });
+      // The simplified first run (simplify.onboarding): straight to Home. No
+      // tour (each screen gives one tip) and no health check yet: it comes
+      // right before the first workout (PARQ_FIRST below).
+      if (simplifyOn('onboarding')) { markTourDone(); setScreen('home'); maybePracticeIntro(); return; }
       // Land on the REAL Home and run the one-time full walkthrough.
       // Never auto-show again.
       const finish = () => {
@@ -1615,8 +1652,9 @@ export default function App() {
       else finish();
     },
     startFeatureTour: () => {
-      // Settings → "Replay intro guide".
+      // Settings → "Replay intro guide". Under simplify.onboarding: the tips again.
       trackEvent('feature_tour_replay');
+      if (simplifyOn('onboarding')) { startTipTour(); return; }
       startFullIntro();
     },
     skipOnboardingToHome: ({ goal, experience, profile: onboardingProfile }) => {
@@ -1637,6 +1675,19 @@ export default function App() {
   for (const name of ['goSummary', 'goComboEnd', 'goFitComplete', 'goCombatCondComplete']) {
     actions[name] = bankOnce(bankedScreenRef, screen, actions[name]);
   }
+  // The simplified first run (simplify.onboarding): the one-time health check
+  // comes right before the first workout starts, whichever way it starts (the
+  // same sheet and the same saving as before). Done once, never asked again.
+  if (simplifyOn('onboarding')) {
+    for (const name of PARQ_FIRST) {
+      const go = actions[name];
+      actions[name] = (...args) => {
+        if (loadParq().done) return go(...args);
+        afterParqRef.current = () => go(...args);
+        setShowParqGate(true);
+      };
+    }
+  }
 
   // Any App-level pop-up up now: the RUSTY pop-up on Home never shows over one
   // (a friend's haunt link can resolve a moment after the open's turn).
@@ -1644,6 +1695,18 @@ export default function App() {
   // Home answers the RUSTY turn once: shown, or not (a paused session or the
   // guide in its way). Not shown, the turn passes down the queue, unless an
   // App pop-up is already up. The ref makes a second answer a no-op.
+  // One tip per screen, the first time it is reached (simplify.onboarding).
+  const [tipFor, setTipFor] = useState(null);
+  const tipBlocked = appPopupOpen || !!hubTour || rustyTurn || !!tipTour;
+  useEffect(() => {
+    const tip = FIRST_TIPS[screen];
+    if (!simplifyOn('onboarding') || tipBlocked || !tip || tipsSeen().includes(tip.id || screen)) return;
+    if (safeStorage()?.getItem(ONBOARDING_KEY) !== 'true') return;
+    // The camp opens its own health check on a first visit: its tip waits for the next one.
+    if (screen === 'training_camp' && !loadParq().done) return;
+    markTipSeen(tip.id || screen);
+    setTipFor(screen);
+  }, [screen, tipBlocked]);
   const onRustyDone = (shown) => {
     if (!rustyTurnRef.current) return;
     rustyTurnRef.current = false;
@@ -1667,6 +1730,12 @@ export default function App() {
             if (f) f();
           }}/>
         </div>
+      )}
+      {tipFor === screen && !tipBlocked && <FirstTip tip={FIRST_TIPS[screen]} onClose={() => setTipFor(null)}/>}
+      {tipTour && tipTour.list[tipTour.i] === screen && (
+        <FirstTip tip={FIRST_TIPS[screen]} step={`${tipTour.i + 1} OF ${tipTour.list.length}`} last={tipTour.i === tipTour.list.length - 1}
+          onClose={endTipTour}
+          onNext={() => (tipTour.i === tipTour.list.length - 1 ? endTipTour() : goTipTour(tipTour.list, tipTour.i + 1))}/>
       )}
       {hauntIntro && (
         <HauntWelcome

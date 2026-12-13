@@ -7,6 +7,10 @@ const RUSH_STYLES = `
   85%  { opacity: 1; }
   100% { opacity: 0; pointer-events: none; }
 }
+@keyframes rush-overlay-hold {
+  0%   { opacity: 0; }
+  100% { opacity: 1; }
+}
 @keyframes rush-title-slam {
   0%   { transform: scale(2.2) translateY(10px); opacity: 0; filter: blur(8px); }
   40%  { transform: scale(1.05) translateY(0); opacity: 1; filter: blur(0); }
@@ -196,17 +200,47 @@ export function RushGlowBurst({ intenseFinal }) {
   );
 }
 
-export function RushOverlay({ onDone }) {
+export const RUSH_CARD_MS = 1300;     // a surge's card, and a burst card's least time
+export const RUSH_GO_MS = 950;        // a burst card's GO! GO! beat
+export const RUSH_CARD_MAX_MS = 6000; // a burst card never waits longer for its call
+
+// A Rush Mode surge passes only onDone: the card shows 1.3 s, as always.
+// A Surprise burst (data/surpriseRush) also passes
+//   subtitle — its call, shown in quotes in place of the surge's line;
+//   holdOpen — true while the call is being said: the card stays up (1.3 s at
+//              least, RUSH_CARD_MAX_MS at most), then reads GO! GO! for
+//              RUSH_GO_MS (no subtitle, the title's slam again) and clears.
+// A held card fades in only, and GO! GO! clears without a fade, so with
+// reduced motion (every animation lands on its end) both stay readable.
+export function RushOverlay({ onDone, subtitle, holdOpen }) {
+  const burstCard = holdOpen !== undefined;
   const [visible, setVisible] = useState(true);
+  const [minDone, setMinDone] = useState(false);
+  const [capped, setCapped] = useState(false);
+  const [go, setGo] = useState(false);
 
   useEffect(() => {
     const t = setTimeout(() => {
+      if (burstCard) { setMinDone(true); return; }
       setVisible(false);
       onDone?.();
-    }, 1300);
-    return () => clearTimeout(t);
+    }, RUSH_CARD_MS);
+    const cap = burstCard ? setTimeout(() => setCapped(true), RUSH_CARD_MAX_MS) : null;
+    return () => { clearTimeout(t); if (cap) clearTimeout(cap); };
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
+
+  // The call has been said (or the cap reached) and the card has had its time: GO! GO!
+  useEffect(() => {
+    if (burstCard && minDone && !go && (!holdOpen || capped)) setGo(true);
+  }, [burstCard, minDone, holdOpen, capped, go]);
+
+  useEffect(() => {
+    if (!go) return undefined;
+    const t = setTimeout(() => { setVisible(false); onDone?.(); }, RUSH_GO_MS);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [go]);
 
   if (!visible) return null;
 
@@ -215,20 +249,20 @@ export function RushOverlay({ onDone }) {
       position: 'absolute', inset: 0, zIndex: 150,
       display: 'flex', alignItems: 'center', justifyContent: 'center',
       overflow: 'hidden',
-      animation: 'rush-overlay-in 1.3s ease-out forwards',
+      animation: burstCard ? 'rush-overlay-hold 0.2s ease-out forwards' : 'rush-overlay-in 1.3s ease-out forwards',
     }}>
       {/* Dark backdrop */}
       <div style={{ position: 'absolute', inset: 0, background: 'rgba(8,0,0,0.88)' }} />
 
-      {/* Flash */}
-      <div style={{
+      {/* Flash (again for GO! GO!) */}
+      <div key={go ? 'go-flash' : 'flash'} style={{
         position: 'absolute', inset: 0,
         background: 'radial-gradient(circle at center, rgba(255,140,0,0.4) 0%, transparent 60%)',
         animation: 'rush-flash 0.6s ease-out forwards',
       }} />
 
-      {/* Centered content wrapper */}
-      <div style={{
+      {/* Centered content wrapper (remounted for GO! GO!, so it shakes and slams again) */}
+      <div key={go ? 'go' : 'card'} style={{
         position: 'relative', zIndex: 2,
         width: '100%', maxWidth: 'calc(100% - 32px)',
         margin: '0 auto',
@@ -252,13 +286,13 @@ export function RushOverlay({ onDone }) {
           WebkitTextFillColor: 'transparent',
           backgroundClip: 'text',
           filter: 'drop-shadow(0 0 24px rgba(255,255,255,0.9)) drop-shadow(0 0 48px rgba(255,107,0,0.7)) drop-shadow(0 4px 0 rgba(200,50,0,0.4))',
-          animation: 'rush-title-slam 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards',
+          animation: `rush-title-slam ${go ? '0.45s' : '0.6s'} cubic-bezier(0.22, 1, 0.36, 1) forwards`,
         }}>
-          RUSH MODE
+          {go ? 'GO! GO!' : 'RUSH MODE'}
         </div>
 
         {/* Subtitle */}
-        <div className="rush-subtitle" style={{
+        {!go && <div className="rush-subtitle" style={{
           fontFamily: "'Rajdhani', sans-serif",
           fontWeight: 600,
           fontSize: 14,
@@ -270,8 +304,8 @@ export function RushOverlay({ onDone }) {
           maxWidth: '85%',
           animation: 'rush-subtitle-in 0.5s 0.3s ease-out both',
         }}>
-          Strike with everything you have — speed and power.
-        </div>
+          {subtitle ? `“${subtitle}”` : 'Strike with everything you have — speed and power.'}
+        </div>}
       </div>
     </div>
   );

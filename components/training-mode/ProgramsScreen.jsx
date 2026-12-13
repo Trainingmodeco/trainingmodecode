@@ -7,14 +7,17 @@ import { HelpButton } from './shared/WorkoutHelpPanel';
 import ScreenGuide from './shared/ScreenGuide';
 import { SCREEN_GUIDES } from './shared/screenGuides';
 import { ChevronLeft, ChevronRight, Home, Play } from 'lucide-react';
-import { PROGRAMS, programDayIndex, loadCurrentProgram, startProgramDay, programMinutes, saveCurrentProgram } from './data/workoutPrograms';
+import { PROGRAMS, programDayIndex, loadCurrentProgram, startProgramDay, programMinutes, saveCurrentProgram, loadProgramEquipment, PROGRAM_EQUIP_KEY } from './data/workoutPrograms';
 import { PLAN_PROGRAMS, planDayIndex, planDayMinutes, startPlanDay } from './data/workoutLibrary';
 import { quickMissionConfig } from './data/quickMissionConfig';
 import { isPro } from './data/entitlements';
 import BottomSheet from './shared/BottomSheet';
-import { retentionOn } from './data/retentionFlags';
+import { retentionOn, simplifyOn } from './data/retentionFlags';
+import FolderTabs from './shared/FolderTabs';
 import ProgramDayCard from './fit-challenge/ProgramDayCard';
 import ScrollCue from './shared/ScrollCue';
+import GrowModal from './shared/GrowModal';
+import { capsuleOn, capsuleStart } from './shared/OpenCapsule';
 
 // Programs — promoted from a sheet inside the Workout Builder to its own Fit
 // Mode destination (row 03 on the hub).
@@ -37,10 +40,14 @@ const EQUIPMENT = [
   { id: 'Weighted', label: 'WEIGHTS' },
   { id: 'Hybrid', label: 'HYBRID' },
 ];
-const EQUIP_KEY = 'tm_programs_equipment';
-const loadEquip = () => {
-  try { const v = localStorage.getItem(EQUIP_KEY); return EQUIPMENT.some(e => e.id === v) ? v : 'Weighted'; } catch { return 'Weighted'; }
-};
+const EQUIP_KEY = PROGRAM_EQUIP_KEY;
+const loadEquip = loadProgramEquipment;
+
+// The level a plan's card states first ("Beginner · 7 days · ..."); null for a
+// plan for any level ("All levels", the shadowbox routines), which every level
+// chip keeps (switch simplify.fitHub's level chips).
+const LEVELS = ['Beginner', 'Intermediate', 'Advanced'];
+const planLevel = (p) => LEVELS.find((l) => l.toLowerCase() === String(p.meta || '').split('·')[0].trim().toLowerCase()) || null;
 
 const titleCase = (s) => s.toLowerCase().replace(/\b[a-z]/g, c => c.toUpperCase());
 
@@ -55,6 +62,9 @@ const css = `
 .pg-more { transition: border-color .18s, color .18s, background .18s; }
 .pg-more:hover, .pg-more:focus-visible { border-color: #F2BE45 !important; color: #F2BE45 !important; background: rgba(157,108,255,.08) !important; }
 .pg-plan { transition: border-color .18s, background .18s; }
+.pg-chip { transition: color .18s, border-color .18s, background .18s; }
+.pg-q::placeholder { color: #7D7799; }
+.pg-q:focus { outline: none; border-color: #9D6CFF !important; }
 .pg-plan:hover, .pg-plan:focus-visible { border-color: #F2BE45 !important; background: rgba(157,108,255,.1) !important; }
 .pg-hero img { opacity: .55; filter: brightness(.85); transition: opacity .25s ease, filter .25s ease, transform .3s ease; }
 .pg-hero:hover img { opacity: .85; filter: brightness(1) saturate(1.1); transform: scale(1.02); }
@@ -69,10 +79,34 @@ const css = `
 }
 `;
 
+// MORE PROGRAMS: the floating sheet, or (switch simplify.capsule) a quiet
+// OPEN CAPSULE out of the MORE PROGRAMS button (0.5 s, no flash; closes in 0.3 s).
+function MoreShell({ capsule, origin, onClose, children }) {
+  if (capsule && origin) {
+    return (
+      <GrowModal variant="split" quiet title="MORE PROGRAMS" origin={origin} guide="pg-more-modal" onClose={onClose}>
+        <div style={{ padding: '0 16px' }}>{children}</div>
+      </GrowModal>
+    );
+  }
+  return <BottomSheet variant="float" title="MORE PROGRAMS" accent="#9D6CFF" onClose={onClose} maxHeight="76dvh">{children}</BottomSheet>;
+}
+
 export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, onStartMission, onPaywall }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const [moreOpen, setMoreOpen] = useState(false);
+  const [capsule] = useState(capsuleOn);
+  const moreRef = useRef(null);
   const [moreCat, setMoreCat] = useState('fit');
+  // The simplified app (switch simplify.fitHub): the sheet gets a search box,
+  // FIT | FIGHT binder tabs and level chips. Off: as before.
+  const [simple] = useState(() => simplifyOn('fitHub'));
+  const [query, setQuery] = useState('');
+  const [level, setLevel] = useState('All');
+  const q = query.trim().toLowerCase();
+  const plans = PLAN_PROGRAMS.filter(p => p.category === moreCat && (!simple || (
+    (level === 'All' || !planLevel(p) || planLevel(p) === level)
+    && (!q || `${p.title} ${p.meta}`.toLowerCase().includes(q)))));
   const scrollRef = useRef(null);
 
   // A plan day runs on the Quick Mission timer (fixed moves, voice calls).
@@ -147,7 +181,7 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
           </div>
 
           {fitCard ? (
-            <ProgramDayCard program={featured} current={!!current} equipment={equipment} onStart={(c) => { saveCurrentProgram(featured.id); onStart?.(c); }}/>
+            <ProgramDayCard program={featured} current={!!current} equipment={equipment} onStart={(c, e) => capsuleStart(e, () => { saveCurrentProgram(featured.id); onStart?.(c); }, 'program-start')}/>
           ) : (
           <section className="pg-hero" data-guide="pg-continue" style={{
             position: 'relative', flexShrink: 0, borderRadius: 16, overflow: 'hidden',
@@ -215,7 +249,7 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
             </div>
             {/* The owner's own plans — they don't fit the split-builder mould
                 above (fixed exercises, fight days), so they open in a list. */}
-            <button type="button" className="pg-more" data-guide="pg-more" onClick={() => setMoreOpen(true)} style={{
+            <button ref={moreRef} type="button" className="pg-more" data-guide="pg-more" onClick={() => setMoreOpen(true)} style={{
               height: 48, borderRadius: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
               background: 'transparent', border: '1px dashed rgba(196,168,255,0.5)', color: VIOLET,
               font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
@@ -227,22 +261,56 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
       </div>
 
       {moreOpen && (
-        <BottomSheet variant="float" title="MORE PROGRAMS" accent="#9D6CFF" onClose={() => setMoreOpen(false)} maxHeight="76dvh">
-          <div role="tablist" aria-label="Program type" style={{ display: 'flex', padding: 3, gap: 3, marginBottom: 10, borderRadius: 10, background: '#110E1C', border: '1px solid rgba(255,255,255,0.09)' }}>
-            {[['fit', 'FIT'], ['fight', 'FIGHT']].map(([id, label]) => {
-              const on = moreCat === id;
-              return (
-                <button key={id} type="button" role="tab" aria-selected={on} className="pg-seg" aria-pressed={on ? 'true' : 'false'} onClick={() => setMoreCat(id)} style={{
-                  flex: 1, height: 34, border: 'none', borderRadius: 8, cursor: 'pointer',
-                  font: "600 12px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
-                  color: on ? '#fff' : MUTED, background: on ? (id === 'fight' ? 'rgba(61,123,255,0.28)' : 'rgba(157,108,255,0.22)') : 'transparent',
-                  boxShadow: on ? `inset 0 0 0 1px ${id === 'fight' ? '#3D7BFF' : '#9D6CFF'}` : 'none',
-                }}>{label} · {PLAN_PROGRAMS.filter(p => p.category === id).length}</button>
-              );
-            })}
-          </div>
+        <MoreShell capsule={capsule} origin={moreRef.current} onClose={() => setMoreOpen(false)}>
+          {simple ? (
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 10, marginBottom: 10 }}>
+              <input
+                type="search" className="pg-q" value={query} onChange={(e) => setQuery(e.target.value)}
+                placeholder="Search programs" aria-label="Search programs" enterKeyHint="search"
+                style={{
+                  width: '100%', boxSizing: 'border-box', height: 44, padding: '0 12px', borderRadius: 10,
+                  border: '1px solid rgba(196,168,255,0.35)', background: '#0B0816', color: '#fff',
+                  font: "500 16px 'Barlow',system-ui,sans-serif",
+                }}
+              />
+              <FolderTabs
+                label="Program type" active={moreCat} onPick={setMoreCat}
+                items={[['fit', 'FIT'], ['fight', 'FIGHT']].map(([id, label]) => ({ id, label: `${label} · ${PLAN_PROGRAMS.filter(p => p.category === id).length}`, tone: id === 'fight' ? 'blue' : 'violet' }))}
+              />
+              <div role="group" aria-label="Level" style={{ display: 'flex', gap: 6 }}>
+                {['All', ...LEVELS].map((l) => {
+                  const on = l === level;
+                  return (
+                    <button key={l} type="button" className="pg-chip" aria-pressed={on ? 'true' : 'false'} onClick={() => setLevel(l)} style={{
+                      flex: '1 1 auto', minWidth: 0, height: 40, padding: '0 5px', borderRadius: 18, cursor: 'pointer',
+                      font: "600 11px 'Chakra Petch',sans-serif", whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+                      color: on ? '#1A1204' : '#DCD7EE', background: on ? GOLD : 'transparent',
+                      border: `1px solid ${on ? GOLD : 'rgba(196,168,255,0.35)'}`,
+                    }}>{l}</button>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div role="tablist" aria-label="Program type" style={{ display: 'flex', padding: 3, gap: 3, marginBottom: 10, borderRadius: 10, background: '#110E1C', border: '1px solid rgba(255,255,255,0.09)' }}>
+              {[['fit', 'FIT'], ['fight', 'FIGHT']].map(([id, label]) => {
+                const on = moreCat === id;
+                return (
+                  <button key={id} type="button" role="tab" aria-selected={on} className="pg-seg" aria-pressed={on ? 'true' : 'false'} onClick={() => setMoreCat(id)} style={{
+                    flex: 1, height: 34, border: 'none', borderRadius: 8, cursor: 'pointer',
+                    font: "600 12px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
+                    color: on ? '#fff' : MUTED, background: on ? (id === 'fight' ? 'rgba(61,123,255,0.28)' : 'rgba(157,108,255,0.22)') : 'transparent',
+                    boxShadow: on ? `inset 0 0 0 1px ${id === 'fight' ? '#3D7BFF' : '#9D6CFF'}` : 'none',
+                  }}>{label} · {PLAN_PROGRAMS.filter(p => p.category === id).length}</button>
+                );
+              })}
+            </div>
+          )}
           <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-            {PLAN_PROGRAMS.filter(p => p.category === moreCat).map(p => {
+            {simple && !plans.length && (
+              <div style={{ padding: '10px 4px', fontSize: 14, color: MUTED }}>No programs match. Try another word or level.</div>
+            )}
+            {plans.map(p => {
               const idx = planDayIndex(p);
               return (
                 <button key={p.id} type="button" className="pg-plan" onClick={() => startPlan(p)} style={{
@@ -264,7 +332,7 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
               );
             })}
           </div>
-        </BottomSheet>
+        </MoreShell>
       )}
       {helpOpen && <ScreenGuide steps={SCREEN_GUIDES.programs} onClose={() => setHelpOpen(false)}/>}
     </PhoneFrame>

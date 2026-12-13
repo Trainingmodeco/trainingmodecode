@@ -5,7 +5,11 @@ import Embers from './Embers';
 import ModeTabs from './shared/ModeTabs';
 import BottomSheet from './shared/BottomSheet';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES } from './shared/screenGuides';
+import { SCREEN_GUIDES, withBuilder } from './shared/screenGuides';
+import FolderTabs from './shared/FolderTabs';
+import { CompactStyle, CompactSlider, CompactChips } from './shared/CompactControls';
+import { applySetScheme, builderWorkoutMinutes } from './data/builderTiming';
+import { sideSuffix } from './fit-mode/sideRule';
 import { Shuffle, Zap, Bookmark, ChevronRight, X, Flame } from 'lucide-react';
 import AddCardioSheet from './AddCardioSheet';
 import { summarizeCardioAddon } from './data/cardioAddon';
@@ -13,7 +17,7 @@ import { resolveScheme, CHIP_GROUPS, SET_SCHEMES, DURATIONS, DEFAULT_DURATION } 
 import { trainAgainPlan } from './data/builderProgression';
 // A set scheme can cap a long session at eight fixed rows: the card says the
 // minutes that will run, not only the DURATION picked.
-import { builderPromisedLabel } from './fit-mode/fitModeGenerator';
+import { builderPromisedLabel, generateFitModeWorkout } from './fit-mode/fitModeGenerator';
 import { loadRoutines, deleteRoutine, MAX_ROUTINES } from './data/savedRoutines';
 import {
   fitKitCSS, SetupHeader, SetupPage, SegRow, SettingsCard, SettingRow, GoldButton, GhostButton, ChoiceSheet, Label, Tag,
@@ -42,8 +46,44 @@ const rand = (arr) => arr[Math.floor(Math.random() * arr.length)];
 // Beta ND-09 — the anatomy panels rendered as bare dark boxes while the art
 // decoded, which read as broken. A pulsing silhouette placeholder holds the
 // space until SafeImage reports the figure has real pixels.
-function BodyMapFigure({ v, sex, spots }) {
+function BodyMapFigure({ v, sex, spots, h = 150, fixed = false }) {
   const [loaded, setLoaded] = useState(false);
+  // fixed (the simplified builder): two identical boxes, each holding the art
+  // in an identical 3:4 frame (the art's own 450x600), centred, so the front
+  // and back figures are drawn at the same size and place. The art carries
+  // its own FRONT / BACK label.
+  // The wide art ({sex}-{view}-wide.webp, 900x600, the figure centred from
+  // 12.3% to 88.7% of its height, no label) sits whole in the box (contain);
+  // the box wears the art's own edge colour, so the bars on either side do not
+  // show. The glow spots sit on a 3:2 canvas contained the same way (container
+  // units). A spot from the old portrait art (figure 10.5% to 83% of 450x600)
+  // moves to x' = 50 + (x - 50) * 0.524, y' = 12.3 + (y - 10.5) * 1.048. The
+  // FRONT / BACK plaque is text. No wide art: the portrait frame below.
+  const [wide, setWide] = useState(true);
+  if (fixed && wide) {
+    const H = typeof h === 'number' ? `${h}px` : h;
+    return (
+      <div data-bodymap={v} style={{ flex: '1 1 0', minWidth: 0, height: H, position: 'relative', overflow: 'hidden', containerType: 'size', borderRadius: 11, border: '1px solid rgba(157,108,255,0.3)', background: '#030014' }}>
+        <div data-bodymap-canvas="" style={{ position: 'absolute', left: '50%', top: '50%', transform: 'translate(-50%, -50%)', width: 'min(100cqw, 150cqh)', height: 'min(100cqh, 66.667cqw)', opacity: loaded ? 1 : 0.25, transition: 'opacity 0.25s ease' }}>
+          <SafeImage src={`/static/bodymap/${sex}-${v}-wide.webp`} alt={v} preferWebp={false} onLoaded={() => setLoaded(true)} onFail={() => { setLoaded(false); setWide(false); }}
+            style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}/>
+          {spots.map(([x, y], i) => <MuscleGlow key={i} x={50 + (x - 50) * 0.524} y={12.3 + (y - 10.5) * 1.048}/>)}
+        </div>
+        <span aria-hidden="true" style={{ position: 'absolute', left: 0, right: 0, bottom: 3, textAlign: 'center', font: `600 9px ${HEAD}`, letterSpacing: '0.16em', color: VIOLET_TEXT, pointerEvents: 'none' }}>{v.toUpperCase()}</span>
+      </div>
+    );
+  }
+  if (fixed) {
+    const H = typeof h === 'number' ? `${h}px` : h;
+    return (
+      <div style={{ flex: '1 1 0', minWidth: 0, height: H, boxSizing: 'content-box', padding: 6, borderRadius: 11, border: '1px solid rgba(157,108,255,0.3)', background: '#050010', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+        <div style={{ position: 'relative', height: H, width: `calc(${H} * 0.75)`, flexShrink: 0, opacity: loaded ? 1 : 0.25, transition: 'opacity 0.25s ease' }}>
+          <SafeImage src={`/static/bodymap/${sex}-${v}.webp`} alt={v} onLoaded={() => setLoaded(true)} style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'contain', display: 'block' }}/>
+          {spots.map(([x, y], i) => <MuscleGlow key={i} x={x} y={y}/>)}
+        </div>
+      </div>
+    );
+  }
   return (
     <div style={{ flex: 1, position: 'relative', borderRadius: 11, overflow: 'hidden', border: '1px solid rgba(157,108,255,0.3)', background: '#050010', display: 'flex', justifyContent: 'center' }}>
       {!loaded && (
@@ -52,8 +92,8 @@ function BodyMapFigure({ v, sex, spots }) {
           <div style={{ width: 52, height: 74, borderRadius: 12, border: '2px solid rgba(157,108,255,0.4)' }}/>
         </div>
       )}
-      <div style={{ position: 'relative', height: 150, opacity: loaded ? 1 : 0, transition: 'opacity 0.25s ease' }}>
-        <SafeImage src={`/static/bodymap/${sex}-${v}.webp`} alt={v} onLoaded={() => setLoaded(true)} style={{ height: 150, width: 'auto', objectFit: 'contain', display: 'block' }}/>
+      <div style={{ position: 'relative', height: h, opacity: loaded ? 1 : 0, transition: 'opacity 0.25s ease' }}>
+        <SafeImage src={`/static/bodymap/${sex}-${v}.webp`} alt={v} onLoaded={() => setLoaded(true)} style={{ height: h, width: 'auto', objectFit: 'contain', display: 'block' }}/>
         {spots.map(([x, y], i) => <MuscleGlow key={i} x={x} y={y}/>)}
       </div>
       <div style={{ position: 'absolute', left: 0, right: 0, bottom: 0, textAlign: 'center', font: `600 9px ${HEAD}`, color: VIOLET_TEXT, letterSpacing: '0.16em', background: 'linear-gradient(0deg,rgba(8,1,15,.9),transparent)', padding: '5px 0 3px' }}>{v.toUpperCase()}</div>
@@ -128,6 +168,11 @@ const builderCSS = `
   [data-paused] .wb-stack { gap: 2px !important; }
   [data-paused] .wb-stack .fk-row { min-height: 34px !important; }
 }
+/* The simplified maker (simple): the built list rises into the settings' place. */
+.wb-rise { animation: wbRise .34s cubic-bezier(.2,.8,.2,1) both; }
+@keyframes wbRise { from { transform: translateY(48px); clip-path: inset(0 0 100% 0); } to { transform: none; clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .wb-rise { animation: none; } }
+@media (max-height: 760px) { .wb-simple { gap: 8px !important; } .wb-simple .fk-row { min-height: 40px !important; } }
 .wb-again { transition: border-color .2s, box-shadow .2s; }
 .wb-again:hover, .wb-again:focus-visible { border-color: ${GOLD} !important; box-shadow: 0 0 0 1px rgba(242,190,69,.3), 0 0 22px rgba(157,108,255,.45); }
 `;
@@ -149,7 +194,12 @@ const numInput = {
   background: '#16131F', border: '1px solid rgba(157,108,255,0.45)', color: '#fff', font: `700 14px ${HEAD}`, outline: 'none',
 };
 
-export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerate, onMaxOut, profileSex }) {
+// simple (switch simplify.builder): QUICK | CUSTOM tabs. QUICK is the muscles,
+// the time and BUILD WORKOUT; CUSTOM is every setting below. BUILD WORKOUT
+// builds the list here (the same generator and set scheme as the workout
+// screen), the settings fold into one line above it, and OPEN WORKOUT hands
+// that exact list to the workout screen, where START is as before.
+export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerate, onMaxOut, profileSex, simple = false }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const [chips, setChips] = useState(['CHEST', 'BACK']);
   const [equipment, setEquipment] = useState('BODYWEIGHT');
@@ -168,6 +218,9 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
   const genNudgeTimer = useRef(0);
   useEffect(() => () => clearTimeout(genNudgeTimer.current), []);
   void onHome;
+  const [tab, setTab] = useState('quick');
+  const [built, setBuilt] = useState(null); // { cfg, list }
+  const [folded, setFolded] = useState(false);
 
   const sex = String(profileSex || 'male').toLowerCase() === 'female' ? 'female' : 'male';
   const equip = EQUIPMENT.find(e => e.id === equipment) || EQUIPMENT[0];
@@ -192,8 +245,12 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
       genNudgeTimer.current = setTimeout(() => setGenNudge(false), 1800);
       return;
     }
+    if (simple) { build(buildCfg(chips, equip.value, cap(difficulty))); return; }
     onGenerate?.(buildCfg(chips, equip.value, cap(difficulty)));
   };
+  // simple: the workout is built here and shown in place of the settings.
+  const build = (cfg) => { setBuilt({ cfg, list: applySetScheme(generateFitModeWorkout(cfg), cfg.setScheme) }); setFolded(true); };
+  const openBuilt = () => onGenerate?.({ ...built.cfg, savedExercises: built.list });
 
   // Roll the muscles and the gear, keep the athlete's time and difficulty.
   const surprise = () => {
@@ -201,45 +258,156 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
     const ids = [...CHIP_IDS].sort(() => Math.random() - 0.5).slice(0, n);
     const eq = rand(EQUIPMENT);
     setChips(ids); setEquipment(eq.id);
+    if (simple) { build(buildCfg(ids, eq.value, cap(difficulty))); return; }
     onGenerate?.(buildCfg(ids, eq.value, cap(difficulty)));
   };
 
   const cardioSummary = cardioAddon ? summarizeCardioAddon(cardioAddon) : 'Off';
 
+  // The build card (owner's gym art): what the settings will build, with
+  // GENERATE inside it, or (simple, QUICK) on its own under the controls.
+  const heroCard = (btn) => (
+    <section className="fk-hero" style={{
+      position: 'relative', borderRadius: 16, overflow: 'hidden', flexShrink: 0,
+      border: '1px solid rgba(157,108,255,0.35)', background: '#0D0A18',
+      animation: genNudge ? 'wb-shake 0.45s ease' : 'none',
+    }}>
+      <SafeImage src="/static/fitmode/banner-gym-builder.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 60%' }}/>
+      <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(7,6,12,0.95) 0%, rgba(7,6,12,0.78) 55%, rgba(7,6,12,0.35) 100%)' }}/>
+      <div className="wb-hero-in" style={{ position: 'relative', padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
+        <span style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', textTransform: 'uppercase', color: VIOLET_TEXT }}>Your build</span>
+        <h1 style={{ margin: 0, font: `700 21px ${HEAD}`, lineHeight: 1.1, textTransform: 'uppercase', color: chips.length ? '#fff' : '#f87171', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{chips.length ? targetValue : 'Pick muscles below'}</h1>
+        <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
+          <Tag>{builderPromisedLabel({ duration, equipment: equip.value, setScheme: resolveScheme(schemeId, customScheme) })}</Tag>
+          <Tag>{cap(difficulty)}</Tag>
+          <Tag accent>{equip.value}</Tag>
+        </div>
+        {btn}
+      </div>
+    </section>
+  );
+  const nudgeLine = genNudge && (
+    <div style={{ textAlign: 'center', font: `600 13px ${BODY}`, color: '#f87171' }}>Pick at least one muscle group.</div>
+  );
+  const trainAgain = trainPlan && (
+    <button type="button" className="wb-again" data-guide="wb-trainagain" onClick={() => onGenerate?.({ ...trainPlan.cfg, savedExercises: trainPlan.exercises })} style={{
+      display: 'flex', alignItems: 'center', gap: 12, padding: '10px 14px', borderRadius: 14, cursor: 'pointer', textAlign: 'left', width: '100%',
+      background: 'linear-gradient(100deg, rgba(157,108,255,0.18), rgba(242,190,69,0.12) 70%)', border: '1px solid rgba(157,108,255,0.55)',
+    }}>
+      <Zap size={18} color={GOLD} fill={GOLD} style={{ flexShrink: 0 }}/>
+      <span style={{ flex: 1, minWidth: 0 }}>
+        <span style={{ display: 'block', font: `700 10px ${HEAD}`, letterSpacing: '0.16em', color: VIOLET_TEXT }}>TRAIN AGAIN · <span style={{ color: GOLD }}>PROGRESSION APPLIED</span></span>
+        <span style={{ display: 'block', font: `700 15px ${HEAD}`, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', marginTop: 2 }}>{trainPlan.title}</span>
+        <span style={{ display: 'block', font: `500 12px ${BODY}`, color: MUTED, marginTop: 1 }}>{trainPlan.agoPhrase} · {trainPlan.meta}</span>
+      </span>
+      <ChevronRight size={18} color={GOLD}/>
+    </button>
+  );
+  const settingsCard = (
+    <SettingsCard>
+      <SettingRow first height={44} guide="wb-muscles" label="Target" value={targetValue} accent={chips.length ? undefined : '#f87171'} onClick={() => setSheet('target')}/>
+      <SettingRow height={44} guide="wb-equipment" label="Equipment" value={equip.value} onClick={() => setSheet('equipment')}/>
+      <SettingRow height={44} guide="wb-programming" label="Set scheme" value={schemeValue} onClick={() => setSheet('scheme')}/>
+      <SettingRow height={44} guide="wb-cardio" label="Cardio" value={cardioSummary} accent={cardioAddon ? GOLD : undefined} onClick={() => setSheet('cardio')}/>
+    </SettingsCard>
+  );
+  const actions = (
+    <div className="wb-actions">
+      <GhostButton label={<><span className="wb-long">SURPRISE ME</span><span className="wb-short">SURPRISE</span></>} icon={<Shuffle size={16} color={GOLD}/>} onClick={surprise} height={44}/>
+      <GhostButton guide="wb-routines" label={<><span className="wb-long">{routines.length ? `ROUTINES · ${routines.length}` : 'ROUTINES'}</span><span className="wb-short">{routines.length ? `ROUTINES ${routines.length}` : 'ROUTINES'}</span></>} icon={<Bookmark size={16} color={VIOLET_TEXT}/>} onClick={() => setSheet('routines')} height={44}/>
+      {onMaxOut && (
+        <GhostButton guide="wb-maxout" label="MAX OUT" icon={<Flame size={16} color={GOLD}/>} onClick={() => onMaxOut({ equipment, difficulty })} height={44}/>
+      )}
+    </div>
+  );
+  const buildBtn = (
+    <GoldButton guide="wb-generate" label="BUILD WORKOUT" icon={<Zap size={17} fill="currentColor" strokeWidth={0}/>} onClick={generate} height={48}
+      style={{ letterSpacing: '0.16em', fontSize: 15, animation: genNudge ? 'wb-shake 0.45s ease' : 'none' }}/>
+  );
+  const durIdx = Math.max(0, DURATIONS.indexOf(duration));
+  const simpleBody = built && folded ? (
+    <div className="wb-simple cc-scale" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--cc-gap, 12px)', padding: '12px 16px 0' }}>
+      <button type="button" data-guide="wb-summary" aria-expanded="false" onClick={() => setFolded(false)} className="fk-row" style={{
+        flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, width: '100%', minHeight: 48, padding: '6px 12px', boxSizing: 'border-box', textAlign: 'left', cursor: 'pointer',
+        borderRadius: 12, background: CARD, border: '1px solid rgba(74,222,128,0.4)',
+      }}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: 'block', font: `700 10px ${HEAD}`, letterSpacing: '0.14em', color: VIOLET_TEXT }}>YOUR SETTINGS · TAP TO CHANGE</span>
+          <span style={{ display: 'block', font: `700 13px ${HEAD}`, letterSpacing: '0.04em', color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textTransform: 'uppercase' }}>{targetValue} · {built.cfg.equipment} · {built.cfg.duration} min</span>
+        </span>
+        <span aria-hidden="true" style={{ font: `900 14px ${HEAD}`, color: GOLD }}>▾</span>
+      </button>
+      <section className="wb-rise" data-guide="wb-built" style={{ flexShrink: 0, display: 'flex', flexDirection: 'column', borderRadius: 14, background: CARD, border: '1px solid rgba(74,222,128,0.32)', overflow: 'hidden' }}>
+        <div style={{ flexShrink: 0, padding: '10px 14px 6px', font: `700 11px ${HEAD}`, letterSpacing: '0.14em', color: VIOLET_TEXT }}>
+          {built.list.length} EXERCISES · ~{builderWorkoutMinutes(built.list)} MIN · {String(built.cfg.difficulty).toUpperCase()}
+        </div>
+        <ol className="no-scrollbar" style={{ listStyle: 'none', margin: 0, padding: '0 14px 8px', overflowY: 'auto', maxHeight: 'calc(100dvh - 430px)' }}>
+          {built.list.map((ex, i) => (
+            <li key={`${ex.name}-${i}`} style={{ display: 'flex', alignItems: 'center', gap: 10, minHeight: 'var(--cc-row, 36px)', borderTop: i ? '1px solid rgba(255,255,255,0.06)' : 'none' }}>
+              <span style={{ width: 18, font: `700 12px ${HEAD}`, color: MUTED }}>{i + 1}</span>
+              <span style={{ flex: 1, minWidth: 0, font: `600 14px ${BODY}`, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{ex.name}</span>
+              <span style={{ flexShrink: 0, font: `600 12px ${HEAD}`, color: '#CFC9E4' }}>{ex.sets} × {ex.reps}{sideSuffix(ex.name)}</span>
+            </li>
+          ))}
+        </ol>
+      </section>
+      <div className="wb-rise" style={{ flexShrink: 0 }}>
+        <GoldButton guide="wb-open" label="OPEN WORKOUT" icon={<ChevronRight size={18}/>} onClick={openBuilt} height={50} style={{ letterSpacing: '0.16em', fontSize: 16 }}/>
+      </div>
+    </div>
+  ) : (
+    <div className={`wb-simple cc-scale${tab === 'custom' ? ' wb-stack' : ''}`} style={{ display: 'flex', flexDirection: 'column', gap: 'var(--cc-gap, 12px)', padding: '12px 16px 0' }}>
+      <FolderTabs label="Workout builder" guide="wb-tabs" active={tab} onPick={setTab} items={[{ id: 'quick', label: 'QUICK' }, { id: 'custom', label: 'CUSTOM' }]}/>
+      {tab === 'quick' ? (
+        <>
+          {heroCard(null)}
+          <CompactChips guide="wb-muscles" label="Target muscles" multi value={chips} onPick={toggleChip} options={CHIP_IDS.map((id) => ({ id, label: cap(id) }))}/>
+          {/* The muscles picked, lit on the body maps (the TARGET sheet's), as
+              tall as the phone leaves room for. */}
+          <div aria-hidden="true" style={{ display: 'flex', gap: 9, flexShrink: 0 }}>
+            {['front', 'back'].map(v => (
+              <BodyMapFigure key={v} v={v} sex={sex} fixed h="max(72px, calc(39dvh - 220px))" spots={chips.flatMap(id => GLOW_MAP[id]?.[v] || [])}/>
+            ))}
+          </div>
+          <CompactSlider guide="wb-duration" label="Time" value={durIdx} min={0} max={DURATIONS.length - 1} text={(i) => `${DURATIONS[i]} MIN`}
+            ticks={DURATIONS.map(String)} onCommit={(i) => setDuration(DURATIONS[i])}/>
+        </>
+      ) : (
+        <>
+          {trainAgain}
+          <SegRow label="Duration" guide="wb-duration" value={duration} onPick={setDuration} height={32} gap={5}
+            options={DURATIONS.map(d => ({ id: d, label: d === duration ? `${d} MIN` : String(d) }))}/>
+          <SegRow label="Difficulty" guide="wb-difficulty" value={difficulty} onPick={setDifficulty} options={DIFFICULTY} height={32} gap={5}/>
+          {settingsCard}
+          {actions}
+        </>
+      )}
+      {nudgeLine}
+      {buildBtn}
+    </div>
+  );
+
   return (
     <PhoneFrame useBrandBg>
       <style dangerouslySetInnerHTML={{ __html: fitKitCSS + builderCSS }}/>
       <Embers count={2}/>
-      <SetupPage scroll>
-        <SetupHeader title="BUILD WORKOUT" onBack={onBack} onHelp={() => setHelpOpen(true)}/>
+      {simple && <CompactStyle/>}
+      <SetupPage scroll={!simple}>
+        <SetupHeader title={simple ? 'WORKOUT BUILDER' : 'BUILD WORKOUT'} onBack={onBack} onHelp={() => setHelpOpen(true)}/>
         <div style={{ flexShrink: 0, padding: '0 16px' }}>
           <ModeTabs active="fit" onFight={onFightMode}/>
         </div>
+        {simple ? simpleBody : (
 
         <div className="wb-stack" style={{ display: 'flex', flexDirection: 'column', gap: 10, padding: '14px 16px 24px', flex: 1 }}>
           {/* The build card — same banner card as Today's Mission and Quick
               Mission (owner's gym art), with GENERATE inside it like their
               START. It reads back what the settings below will build. */}
-          <section className="fk-hero" style={{
-            position: 'relative', borderRadius: 16, overflow: 'hidden', flexShrink: 0,
-            border: '1px solid rgba(157,108,255,0.35)', background: '#0D0A18',
-            animation: genNudge ? 'wb-shake 0.45s ease' : 'none',
-          }}>
-            <SafeImage src="/static/fitmode/banner-gym-builder.webp" alt="" style={{ position: 'absolute', inset: 0, width: '100%', height: '100%', objectFit: 'cover', objectPosition: '50% 60%' }}/>
-            <div style={{ position: 'absolute', inset: 0, background: 'linear-gradient(90deg, rgba(7,6,12,0.95) 0%, rgba(7,6,12,0.78) 55%, rgba(7,6,12,0.35) 100%)' }}/>
-            <div className="wb-hero-in" style={{ position: 'relative', padding: 12, display: 'flex', flexDirection: 'column', gap: 6 }}>
-              <span style={{ font: `600 10px ${HEAD}`, letterSpacing: '0.16em', textTransform: 'uppercase', color: VIOLET_TEXT }}>Your build</span>
-              <h1 style={{ margin: 0, font: `700 21px ${HEAD}`, lineHeight: 1.1, textTransform: 'uppercase', color: chips.length ? '#fff' : '#f87171', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{chips.length ? targetValue : 'Pick muscles below'}</h1>
-              <div style={{ display: 'flex', gap: 6, flexWrap: 'wrap' }}>
-                <Tag>{builderPromisedLabel({ duration, equipment: equip.value, setScheme: resolveScheme(schemeId, customScheme) })}</Tag>
-                <Tag>{cap(difficulty)}</Tag>
-                <Tag accent>{equip.value}</Tag>
-              </div>
+          {heroCard((
               <div style={{ marginTop: 2 }}>
                 <GoldButton guide="wb-generate" label="GENERATE WORKOUT" icon={<Zap size={17} fill="currentColor" strokeWidth={0}/>} onClick={generate} height={44} style={{ letterSpacing: '0.16em', fontSize: 15 }}/>
               </div>
-            </div>
-          </section>
+          ))}
 
           {/* Spec 11 — TRAIN AGAIN: straight to the generated list with every
               nudge applied. Hidden entirely without history. */}
@@ -285,6 +453,7 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
             )}
           </div>
         </div>
+        )}
       </SetupPage>
 
       {sheet === 'target' && (
@@ -292,7 +461,7 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
           note="Tap the groups you want to hit — they light up on the body map. Fewer groups means more volume on each.">
           <div style={{ display: 'flex', gap: 9, marginTop: 14 }}>
             {['front', 'back'].map(v => (
-              <BodyMapFigure key={v} v={v} sex={sex} spots={chips.flatMap(id => GLOW_MAP[id]?.[v] || [])}/>
+              <BodyMapFigure key={v} v={v} sex={sex} fixed={simple} spots={chips.flatMap(id => GLOW_MAP[id]?.[v] || [])}/>
             ))}
           </div>
         </ChoiceSheet>
@@ -352,7 +521,7 @@ export default function FitBuilderSetup({ onBack, onHome, onFightMode, onGenerat
           onClose={() => setSheet(null)}
         />
       )}
-      {helpOpen && <ScreenGuide steps={SCREEN_GUIDES.workout_builder} onClose={() => setHelpOpen(false)}/>}
+      {helpOpen && <ScreenGuide steps={simple ? withBuilder(SCREEN_GUIDES.workout_builder, { tab, built: !!built && folded }) : SCREEN_GUIDES.workout_builder} onClose={() => setHelpOpen(false)}/>}
     </PhoneFrame>
   );
 }

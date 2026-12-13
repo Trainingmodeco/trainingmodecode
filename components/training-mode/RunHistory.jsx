@@ -238,7 +238,7 @@ export default function RunHistory({ preferredUnit = 'mi' }) {
 
                 <div style={{ display: 'flex', gap: 10, marginBottom: 9 }}>
                   <Stat label="AVG PACE" value={pace ? fmtPace(pace, run.unit) : '--'} color="#8fe8ac" />
-                  {run.targetSec ? <Stat label="VS TARGET" value={`${run.seconds - run.targetSec <= 0 ? '−' : '+'}${fmtClock(Math.abs(run.seconds - run.targetSec))}`} color={run.beatTarget ? '#8fe8ac' : '#ff9a52'} /> : null}
+                  {run.targetSec ? <Stat label="VS TARGET" value={`${(run.goalSec ?? run.seconds) - run.targetSec <= 0 ? '−' : '+'}${fmtClock(Math.abs((run.goalSec ?? run.seconds) - run.targetSec))}`} color={run.beatTarget ? '#8fe8ac' : '#ff9a52'} /> : null}
                   {run.calories ? <Stat label="KCAL" value={run.calories} sub="est" color="#ff9a52" /> : null}
                 </div>
 

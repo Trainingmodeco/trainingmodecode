@@ -353,6 +353,11 @@ export function freeRunSplitScript({ marker, unit, elapsedSec, paceSec, targetPa
   return lines.join(' ');
 }
 
+// A goal that is not a limit (simplify.cardio): said once as the goal
+// distance is passed, and the run carries on to STOP. One sentence (one take,
+// key `goal reached, keep going`), no numbers: they are on the card and the end line.
+export const GOAL_REACHED_LINE = 'Goal reached, keep going.';
+
 // "Goal reached. 3 miles. Your time: 29 minutes, 14 seconds. Under target:
 // 46 seconds. Good work."
 export function finishScript({ dist, unit, elapsedSec, targetSec, eliteSec }) {

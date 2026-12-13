@@ -121,7 +121,9 @@ const hubStart = async () => {
 // (which marks it seen), so the drop's progress is reset to bring it back.
 // (The tap effects are held off for every check by the seed, tm_tapfx_off; the
 // "tap effect" checks clear it.)
-const preview = async () => { await home(); await page.evaluate(() => { localStorage.setItem('tm_owner_preview', '1'); localStorage.removeItem('tm_concepts_v1'); }); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1800); };
+// The owner checks drive the app as it was before the simplified app (switch
+// simplify, built behind the preview): they hold it off (tm_preview_off).
+const preview = async () => { await home(); await page.evaluate(() => { localStorage.setItem('tm_owner_preview', '1'); localStorage.setItem('tm_preview_off', 'simplify'); localStorage.removeItem('tm_concepts_v1'); }); await page.goto(BASE, { waitUntil: 'networkidle' }); await S(2000); await S(1800); };
 
 // SMOKE_ONLY=<regex> runs just the checks whose names match (for working on one).
 const ONLY = process.env.SMOKE_ONLY ? new RegExp(process.env.SMOKE_ONLY) : null;
@@ -497,7 +499,7 @@ const quick = async () => { await fit(); await qmPage(); };
 // about the Mission Library page, so they hold the card off (tm_preview_off).
 const ownerQuick = async () => {
   await preview();
-  await page.evaluate(() => localStorage.setItem('tm_preview_off', 'fitCard'));
+  await page.evaluate(() => localStorage.setItem('tm_preview_off', 'fitCard,simplify'));
   await page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 3000 }).catch(() => {});
   await tapSide(page, 'FIT MODE'); await S(1200);
   await qmPage();

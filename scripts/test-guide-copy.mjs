@@ -76,13 +76,30 @@ for (const weeks of [false, true]) for (const power of [false, true]) for (const
 }
 for (const start of ['fit', 'fight']) for (const fitConcept of [false, true]) for (const fightConcept of [false, true]) {
   guides[`${start} hub "?" (fit drop ${+fitConcept}, fight drop ${+fightConcept})`] = G.hubGuide(start, { fitConcept, fightConcept });
+  guides[`${start} hub "?" (fit drop ${+fitConcept}, fight drop ${+fightConcept}, fit tabs)`] = G.hubGuide(start, { fitConcept, fightConcept, fitTabs: true });
+  guides[`${start} hub "?" (fit drop ${+fitConcept}, fight drop ${+fightConcept}, fit tabs, fight hub)`] = G.hubGuide(start, { fitConcept, fightConcept, fitTabs: true, fightHub: true });
+  guides[`${start} hub "?" (fit drop ${+fitConcept}, fight drop ${+fightConcept}, fit tabs, fight hub, fight rounds)`] = G.hubGuide(start, { fitConcept, fightConcept, fitTabs: true, fightHub: true, fightRounds: true });
 }
 for (const tour of ['full_intro', 'full_intro_weeks']) {
   const base = G.SCREEN_GUIDES[tour];
   guides[`${tour} + favourites`] = G.withFavorites(base);
   guides[`${tour} + stakes`] = G.withGhostStakes(base);
   guides[`${tour} + favourites + stakes`] = G.withGhostStakes(G.withFavorites(base));
+  guides[`${tour} + fit tabs`] = G.withFitTabs(base);
+  guides[`${tour} + fit tabs + fight hub`] = G.withFightHub(G.withFitTabs(base));
+  guides[`${tour} + fit tabs + fight hub + fight rounds`] = G.withFightRounds(G.withFightHub(G.withFitTabs(base)));
 }
+// The simplified Quick Mission and Workout maker (simplify.qm, simplify.builder).
+guides['quick_mission_card + simple'] = G.withQuickMission(G.SCREEN_GUIDES.quick_mission_card);
+for (const tab of ['quick', 'custom']) guides[`workout_builder + simple ${tab}`] = G.withBuilder(G.SCREEN_GUIDES.workout_builder, { tab });
+guides['workout_builder + simple built'] = G.withBuilder(G.SCREEN_GUIDES.workout_builder, { built: true });
+// The simplified first run (simplify.onboarding): Profile's "?" and the first-visit tips.
+guides['profile + onboarding'] = G.withOnboarding(G.SCREEN_GUIDES.profile);
+// The simplified Cardio (simplify.cardio).
+for (const tab of ['run', 'machine', 'rounds']) guides[`cardio_mode + simple ${tab}`] = G.withCardio(G.SCREEN_GUIDES.cardio_mode, { tab });
+guides['full_intro + cardio'] = G.withCardio(G.withFightRounds(G.withFightHub(G.withFitTabs(G.SCREEN_GUIDES.full_intro))));
+guides['fit hub "?" + cardio'] = G.hubGuide('fit', { fitTabs: true, fightHub: true, fightRounds: true, cardio: true });
+for (const [k, tip] of Object.entries(G.FIRST_TIPS)) guides[`first tip ${k}`] = [tip];
 for (const v2Campaign of [false, true]) {
   guides[`arcade ladder how-to (v2 campaign ${+v2Campaign})`] = G.arcadeHowTo({ title: 'Saga', description: 'A short campaign blurb.', v2Campaign });
 }
