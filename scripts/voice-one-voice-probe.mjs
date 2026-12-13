@@ -30,7 +30,7 @@
 //   npm run -s build:web
 //   node scripts/voice-one-voice-probe.mjs [--dist dist] [--scenarios all|a,b]
 //        [--voices FEMALE,MALE] [--delays 0,1500,4000] [--seconds 70]
-//        [--parallel 4] [--out <json>]
+//        [--parallel 4] [--out <json>] [--storage 'k=v;k=v']
 // Prints one row per run and a total per delay; writes every line to --out.
 // A run passes when, with the bank usable, no line reached the phone engine
 // and no clip of the other voice played (exit code 1 otherwise).
@@ -49,6 +49,9 @@ const SECONDS = Math.max(10, Number(opt('seconds', 70)) || 70);
 const PARALLEL = Math.max(1, Number(opt('parallel', 4)) || 4);
 const VOICES = opt('voices', 'FEMALE,MALE').split(',').map((s) => s.trim().toUpperCase()).filter(Boolean);
 const DELAYS = opt('delays', '0,1500,4000').split(',').map((s) => Math.max(0, Number(s) || 0));
+// --storage 'k=v;k=v': more localStorage for every scenario (e.g. the owner
+// preview and a demo hook: 'tm_owner_preview=1;tm_surprise_demo=1').
+const STORAGE = Object.fromEntries(String(opt('storage', '')).split(';').map((kv) => kv.split('=')).filter(([k]) => k && k.trim()).map(([k, ...v]) => [k.trim(), v.join('=')]));
 const OUT = path.resolve(opt('out', path.join(process.env.TMPDIR || '/tmp', 'voice-one-voice-probe.json')));
 
 if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error(`${DIST}/index.html missing: run npm run -s build:web first`); process.exit(2); }
@@ -289,7 +292,7 @@ async function runOne({ scenario, voice, delayMs }) {
   const out = { scenario, voice, delayMs, expectVoice, taps: [], errors: [] };
   const ctx = await browser.newContext({ viewport: { width: 412, height: 811 }, isMobile: true, hasTouch: true, permissions: ['geolocation'], geolocation: { latitude: 40, longitude: -74, accuracy: 8 } });
   await ctx.addInitScript(pageInit, { voice });
-  await ctx.addInitScript(seed, { voice, extras: spec.extras || {} });
+  await ctx.addInitScript(seed, { voice, extras: { ...(spec.extras || {}), ...STORAGE } });
   const page = await ctx.newPage();
   page.on('pageerror', (e) => out.errors.push(String(e.message).slice(0, 200)));
   const t0 = Date.now();
