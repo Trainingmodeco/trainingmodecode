@@ -196,7 +196,9 @@ export function RushGlowBurst({ intenseFinal }) {
   );
 }
 
-export function RushOverlay({ onDone }) {
+// `subtitle`: a Surprise burst's own call, shown in quotes in place of the
+// surge's line (data/surpriseRush). A Rush Mode surge passes none.
+export function RushOverlay({ onDone, subtitle }) {
   const [visible, setVisible] = useState(true);
 
   useEffect(() => {
@@ -270,7 +272,7 @@ export function RushOverlay({ onDone }) {
           maxWidth: '85%',
           animation: 'rush-subtitle-in 0.5s 0.3s ease-out both',
         }}>
-          Strike with everything you have — speed and power.
+          {subtitle ? `“${subtitle}”` : 'Strike with everything you have — speed and power.'}
         </div>
       </div>
     </div>

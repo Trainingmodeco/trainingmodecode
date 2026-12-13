@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import {
-  surpriseRushOn, burstsSettingOn, surpriseDemoOn, planSurpriseRush, burstPool, burstDecision, newBurstSeed,
+  surpriseRushOn, burstsSettingOn, surpriseDemoOn, surpriseDemoLine, planSurpriseRush, burstPool, burstDecision, newBurstSeed,
 } from '../data/surpriseRush';
 
 // SURPRISE RUSH in a round runner (FightFocusTimer, ComboCoachActive): the
@@ -19,7 +19,7 @@ export default function useSurpriseRush({ cfg, discipline, roundSecs, initialRes
     const plan = planSurpriseRush({
       seed, discipline, roundSecs, cfg,
       rushMode: !!cfg?.rushMode, rushPattern: cfg?.rushPattern || 'endRound',
-      demo: surpriseDemoOn(),
+      demo: surpriseDemoOn(), demoLine: surpriseDemoLine(),
     });
     return { seed, plan, lines: plan && burstsSettingOn() ? (burstPool(discipline) || []) : [] };
   });

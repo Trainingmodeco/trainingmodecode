@@ -949,7 +949,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
       )}
 
       <RushPersistentEffects active={rushLook} remaining={remaining} />
-      {showRushOverlay && <RushOverlay onDone={() => setShowRushOverlay(false)} />}
+      {showRushOverlay && <RushOverlay onDone={() => setShowRushOverlay(false)} subtitle={burstRush && !rush ? burst.plan?.line : undefined} />}
       <XpVerdictPlate flash={verdictFlash} />
       {slamOpen && (
         <BossSlam

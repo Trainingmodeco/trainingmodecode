@@ -978,7 +978,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
       )}
 
       <RushPersistentEffects active={rushLook} remaining={remaining} />
-      {showRushOverlay && <RushOverlay onDone={() => setShowRushOverlay(false)} />}
+      {showRushOverlay && <RushOverlay onDone={() => setShowRushOverlay(false)} subtitle={burstRush && !rush ? burst.plan?.line : undefined} />}
       <XpVerdictPlate flash={verdictFlash} />
 
       <style dangerouslySetInnerHTML={{ __html: CC_FIT_CSS }}/>

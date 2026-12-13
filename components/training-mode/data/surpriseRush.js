@@ -33,9 +33,15 @@ export const burstsSettingOn = (profile) => (profile || loadProfile())?.[SETTING
 // Owner demo for filming: owner preview AND localStorage tm_surprise_demo = '1'
 // puts the burst in round 1, BURST.demoAtSec in (the guards still hold).
 export const DEMO_KEY = 'tm_surprise_demo';
+// The key may instead hold one exact line of the athlete's pool: the demo then
+// calls that line (to film a chosen call); any other value draws as usual.
 export function surpriseDemoOn() {
   if (!isOwnerPreview()) return false;
-  try { return localStorage.getItem(DEMO_KEY) === '1'; } catch { return false; }
+  try { const v = localStorage.getItem(DEMO_KEY); return !!v && v !== '0'; } catch { return false; }
+}
+export function surpriseDemoLine() {
+  if (!surpriseDemoOn()) return null;
+  try { const v = localStorage.getItem(DEMO_KEY); return v && v !== '1' ? v : null; } catch { return null; }
 }
 
 export const BURST = {
@@ -99,7 +105,7 @@ export function coachOnSession(cfg) {
 //   roundSecs   — each round's length in seconds
 //   rushMode / rushPattern — the session's Rush Mode, to keep clear of surges
 //   demo        — the owner's demo hook: round 1, BURST.demoAtSec in
-export function planSurpriseRush({ seed, discipline, roundSecs, cfg, enabled = true, rushMode = false, rushPattern = 'endRound', demo = false } = {}) {
+export function planSurpriseRush({ seed, discipline, roundSecs, cfg, enabled = true, rushMode = false, rushPattern = 'endRound', demo = false, demoLine = null } = {}) {
   if (!enabled || !coachOnSession(cfg)) return null;
   const pool = burstPool(discipline);
   if (!pool || !pool.length || !Array.isArray(roundSecs) || !roundSecs.length) return null;
@@ -118,7 +124,9 @@ export function planSurpriseRush({ seed, discipline, roundSecs, cfg, enabled = t
     if (starts.length) options.push({ i, w, starts });
   });
   if (!options.length) return null;
-  const line = pool[Math.floor(rng() * pool.length)];
+  const drawn = pool[Math.floor(rng() * pool.length)];
+  // The demo may name its line; only a line of this pool (strikes of this discipline).
+  const line = demo && demoLine && pool.includes(demoLine) ? demoLine : drawn;
   if (demo) {
     const first = options.find((o) => o.i === 0);
     if (first) {

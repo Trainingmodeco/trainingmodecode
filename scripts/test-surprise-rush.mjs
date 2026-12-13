@@ -128,12 +128,29 @@ check('no hold, no look', !inBurstHold(null, 1, 41));
 console.log('the switches');
 const { surpriseRushOn, burstsSettingOn, surpriseDemoOn } = S;
 store.clear();
-check('feature switch off for everyone (no owner preview)', surpriseRushOn() === false);
-store.set('tm_owner_preview', '1');
-check('on in the owner preview', surpriseRushOn() === true);
-store.set('tm_preview_off', 'simplify.surpriseRush');
-check('held off by tm_preview_off=simplify.surpriseRush', surpriseRushOn() === false);
-store.delete('tm_preview_off');
+// The switch follows data/retentionFlags.js as it stands: `simplify` owner-only
+// (held off with tm_preview_off=simplify.surpriseRush), or on for everyone
+// (off with the classic screens, tm_classic_ui=1, where that key exists).
+const flagsSrc = src('data/retentionFlags.js');
+if (/simplify: true/.test(flagsSrc)) {
+  check('feature switch on for everyone', surpriseRushOn() === true);
+  if (/tm_classic_ui/.test(flagsSrc)) {
+    store.set('tm_classic_ui', '1');
+    check('held off with the classic screens (tm_classic_ui=1)', surpriseRushOn() === false);
+    store.delete('tm_classic_ui');
+  }
+  store.set('tm_owner_preview', '1');
+  store.set('tm_preview_off', 'simplify.surpriseRush');
+  check('held off by tm_preview_off=simplify.surpriseRush in the owner preview', surpriseRushOn() === false);
+  store.delete('tm_preview_off');
+} else {
+  check('feature switch off for everyone (no owner preview)', surpriseRushOn() === false);
+  store.set('tm_owner_preview', '1');
+  check('on in the owner preview', surpriseRushOn() === true);
+  store.set('tm_preview_off', 'simplify.surpriseRush');
+  check('held off by tm_preview_off=simplify.surpriseRush', surpriseRushOn() === false);
+  store.delete('tm_preview_off');
+}
 check('Settings "Surprise bursts" on by default', burstsSettingOn({}) === true);
 check('Settings switch off', burstsSettingOn({ surpriseBursts: false }) === false);
 check('the off switch stops a due burst (read live)', burstDecision(p, { ...at, enabled: false }) === 'no');
@@ -143,6 +160,16 @@ store.set('tm_surprise_demo', '1');
 check('demo hook on with owner preview + tm_surprise_demo=1', surpriseDemoOn() === true);
 store.delete('tm_owner_preview');
 check('demo hook needs the owner preview', surpriseDemoOn() === false);
+store.set('tm_owner_preview', '1');
+store.set('tm_surprise_demo', 'Go, come on!');
+check('demo hook with a line: on, and names that line', surpriseDemoOn() === true && S.surpriseDemoLine() === 'Go, come on!');
+store.set('tm_surprise_demo', '1');
+check('demo hook "1": on, no line named', surpriseDemoOn() === true && S.surpriseDemoLine() === null);
+store.delete('tm_surprise_demo'); store.delete('tm_owner_preview');
+const named = plan({ demo: true, demoLine: 'Body hooks, non-stop!' });
+check('a demo line of the pool is the line', named.line === 'Body hooks, non-stop!' && named.roundIdx === 0);
+check('a demo line of another discipline is ignored (strikes only)', L.BOXING.includes(plan({ demo: true, demoLine: 'Knees, alternate legs, non-stop!' }).line));
+check('demoLine without demo is ignored', JSON.stringify(plan({ demoLine: 'Body hooks, non-stop!' })) === JSON.stringify(plan()));
 const demo = plan({ demo: true, seed: 99 });
 check(`demo: round 1, ${BURST.demoAtSec} s in`, demo.roundIdx === 0 && demo.atSec === BURST.demoAtSec);
 check('demo on a 60 s round still keeps the guards', (() => { const d = plan({ demo: true, roundSecs: [60] }); return d && d.atSec >= 10 && d.latestSec <= burstWindow(60).to; })());
@@ -163,10 +190,20 @@ for (const [name, s] of [['FightFocusTimer', ff], ['ComboCoachActive', cc]]) {
   check(`${name} shows the Rush Mode card and look when it fires`, /setBurstRush\(true\); setShowRushOverlay\(true\); playRiser\(\);/.test(fire));
   check(`${name} never touches Rush Mode's state, strike window or XP when it fires`, fire.length > 0 && !/setRush\(|rushRef|rushWinRef|closeRush|tallyRush|judgeRush/.test(fire));
   check(`${name} draws every Rush visual from rush || the burst`, /const rushLook = rush \|\| burstRush;/.test(s) && /<RushPersistentEffects active=\{rushLook\}/.test(s) && /\{rushLook && <RushTimerAura/.test(s) && /\{rushLook && <RushGlowBurst/.test(s) && /\{showRushOverlay && <RushOverlay/.test(s));
-  const render = s.slice(s.indexOf('const rushLook = rush || burstRush;') + 40);
+  // (the card's subtitle reads `!rush` on purpose: a surge keeps its own line)
+  const render = s.slice(s.indexOf('const rushLook = rush || burstRush;') + 40).replace('burstRush && !rush ? burst.plan?.line', '');
   check(`${name}: no Rush visual still reads the bare rush state`, !/(?<![\.\w])rush(?![\w-])/.test(render));
   check(`${name}: the Rush XP baseline still follows Rush Mode only`, /if \(!rushRef\.current\) \{\s*\n\s*baseSecRef\.current \+= 1;/.test(s));
   check(`${name}: the look ends with the hold and at the round's end`, /if \(burstRush && !inBurstHold\(roundSec - remaining\)\) setBurstRush\(false\);/.test(s) && /setRush\(false\);\s*\n\s*setBurstRush\(false\);/.test(s));
+}
+// The card names the call (owner, 2026-12-13): RUSH MODE over the burst's own
+// line in quotes; a Rush Mode surge keeps its line.
+const fx = src('RushEffects.jsx');
+check('RushOverlay takes a subtitle: the line in quotes, else the surge line', /export function RushOverlay\(\{ onDone, subtitle \}\)/.test(fx) && /\{subtitle \? `“\$\{subtitle\}”` : 'Strike with everything you have — speed and power\.'\}/.test(fx));
+check('the card still holds 1.3 s', /\}, 1300\);/.test(fx));
+for (const [name, s] of [['FightFocusTimer', ff], ['ComboCoachActive', cc]]) {
+  check(`${name}: the card's subtitle is the burst line, and nothing for a surge`, /<RushOverlay onDone=\{\(\) => setShowRushOverlay\(false\)\} subtitle=\{burstRush && !rush \? burst\.plan\?\.line : undefined\} \/>/.test(s));
+  check(`${name}: the line spoken is the same string`, /speakAsync\(burst\.plan\.line, \{ priority: 2 \}\)/.test(s));
 }
 check('the hook plans only with the feature switch on', /if \(!surpriseRushOn\(\)\) return \{ seed, plan: null, lines: \[\] \}/.test(hook));
 check('the hook reads the Settings switch at each check', /enabled: burstsSettingOn\(\)/.test(hook));
