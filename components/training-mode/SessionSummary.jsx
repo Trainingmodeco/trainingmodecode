@@ -96,7 +96,7 @@ export default function SessionSummary({ discipline, rounds, cfg, completedRound
   // Live verdicts — what the rushes and clean rounds did to the number.
   // A refused session pays no bonus, so none of the +XP lines are shown for it.
   const verdictLines = !refused && (bonusXp !== 0 || rush?.attempts > 0 || cleanRounds > 0) ? (
-    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', marginBottom: 6, font: "900 8.5px 'Orbitron',sans-serif", letterSpacing: '0.12em' }}>
+    <div style={{ display: 'flex', flexWrap: 'wrap', gap: '4px 12px', font: "900 8.5px 'Orbitron',sans-serif", letterSpacing: '0.12em' }}>
       {rush?.attempts > 0 && <span style={{ color: '#ffd27a' }}>⚡ RUSH {rush.passes}/{rush.attempts} · +{rush.xp} XP</span>}
       {rush?.blind > 0 && rush?.attempts === 0 && <span style={{ color: '#9a90b8' }}>⚡ RUSH · PHONE COULD NOT SEE YOU</span>}
       {cleanRounds > 0 && <span style={{ color: '#8fe8ac' }}>✓ CLEAN ROUNDS {cleanRounds}/{completed} · +{cleanXp} XP</span>}
@@ -130,18 +130,26 @@ export default function SessionSummary({ discipline, rounds, cfg, completedRound
   );
   const recap = displayRounds.length > 0 || verdictLines || rushLog ? (
     <div className="mc-card" style={{ background: 'rgba(8,2,18,0.88)', border: '1px solid rgba(168,85,247,0.25)', borderRadius: 11, padding: '9px 12px' }}>
-      {verdictLines}
+      {/* ROUND RECAP and the verdicts (clean rounds, rush) share one line, wrapping when long. */}
+      <div className="mc-row" style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'baseline', justifyContent: 'space-between', gap: '4px 10px', marginBottom: 6 }}>
+        <span style={{ font: "700 8px 'Orbitron',sans-serif", color: '#c4a4d8', letterSpacing: '0.16em' }}>ROUND RECAP</span>
+        {verdictLines}
+      </div>
       {rushLog}
-      <div className="mc-row" style={{ font: "700 8px 'Orbitron',sans-serif", color: '#c4a4d8', letterSpacing: '0.16em', marginBottom: 6 }}>ROUND RECAP</div>
-      <div className="mc-recap-rows" style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
-        {displayRounds.slice(0, recapMax).map(recapRow)}
-        <RecapAllModal items={displayRounds} hidden={displayRounds.length - recapMax} renderRow={recapRow}/>
+      {/* The rounds the card hides: a SEE ALL button beside the rows shown, not a line under them
+          (one screen with every retention switch on, 2026-12-13). */}
+      <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+        <div className="mc-recap-rows" style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: 4 }}>
+          {displayRounds.slice(0, recapMax).map(recapRow)}
+        </div>
+        <RecapAllModal items={displayRounds} hidden={displayRounds.length - recapMax} renderRow={recapRow} side/>
       </div>
     </div>
   ) : null;
 
   return (
     <MissionComplete
+      compact
       onBack={onBack}
       variant={copy.variant}
       eyebrow={copy.eyebrow}

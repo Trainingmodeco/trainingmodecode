@@ -166,7 +166,8 @@ const results = await Promise.all([
     if (!s.btn) { await ctx.close(); return out; }
     t(s.btn.h >= 36, 'button at least 36px tall', s.btn.h);
     t(/^Show all \d+ rounds?$/.test(s.btn.label), 'button aria-label', s.btn.label);
-    t(/\+\d+ more rounds? completed/.test(s.btn.text) && /SEE ALL/.test(s.btn.text), 'button text', s.btn.text);
+    // On the fight end screens the button sits beside the rows (side): "+N more rounds" over "▾ SEE ALL".
+    t(/\+\d+ more rounds?/.test(s.btn.text) && /SEE ALL/.test(s.btn.text), 'button text', s.btn.text);
     const before = s;
     if (SHOTS) await page.screenshot({ path: path.join(SHOTS, 'closed-360x640.png') });
     // open, mid-zoom, open
