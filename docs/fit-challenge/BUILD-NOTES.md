@@ -1,6 +1,6 @@
 # The workout card: build notes (2026-11-23)
 
-> **Status, 2026-12-13:** every switch in `FOR_EVERYONE` (`data/retentionFlags.js`) is ON FOR EVERYONE (the owner's go).
+> **Status, 2026-12-13:** `fitCard` is ON FOR EVERYONE (the simplified Quick Mission and Programs screens are built on it).
 > Where these notes say "off for everyone, on with the owner preview", that was the rule until then; it now holds only
 > under the test hook `tm_classic_ui=1` (the production smoke's classic checks), which gives the app as it was.
 
