@@ -41,6 +41,7 @@ import BottomSheet from './shared/BottomSheet';
 import { trackEvent } from './data/analytics';
 import FolderTabs from './shared/FolderTabs';
 import { simplifyOn } from './data/retentionFlags';
+import { capsuleStart } from './shared/OpenCapsule';
 
 const GOLD = C.yellow;
 const VIOLET = '#b06aff';
@@ -915,7 +916,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   // scrolls), and takes the full width: there is no second step.
   const footer = (
     <div data-guide="cm-start">
-      <GoldButton label={`START ${actLabel}`} icon="play" onClick={startCardio} height={50} style={{ fontSize: 19, letterSpacing: '0.2em', whiteSpace: 'nowrap' }}/>
+      <GoldButton label={`START ${actLabel}`} icon="play" onClick={(e) => capsuleStart(e, startCardio, 'cardio-start')} height={50} style={{ fontSize: 19, letterSpacing: '0.2em', whiteSpace: 'nowrap' }}/>
     </div>
   );
 

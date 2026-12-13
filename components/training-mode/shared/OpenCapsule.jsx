@@ -141,7 +141,11 @@ function pieces(layer, s, g, lk, { line, flash }) {
     return d;
   };
   const half = (i) => {
-    const el = div(`overflow:hidden;background:${lk.bg};border:${lk.bw}px solid ${lk.bc};${i ? 'border-top:0;' : 'border-bottom:0;'}`);
+    // Placed on the pill from the start, so a wait before the run (a start that
+    // primes the voice first) shows the pill whole, not a half somewhere else.
+    const rr = `${i ? 'border-bottom-left-radius' : 'border-top-left-radius'}:${lk.radius}px;${i ? 'border-bottom-right-radius' : 'border-top-right-radius'}:${lk.radius}px;`;
+    const el = div(`overflow:hidden;background:${lk.bg};border:${lk.bw}px solid ${lk.bc};${i ? 'border-top:0;' : 'border-bottom:0;'}`
+      + `top:${i ? g.cy : g.r.top}px;left:${g.r.left}px;width:${g.r.width}px;height:${i ? g.bot : g.top}px;${rr}`);
     const f = face(s, g, i, lk.bw);
     if (f) el.append(f);
     return { el, face: f };
@@ -393,7 +397,9 @@ export function openScreen({ key, origin, go, ready, quiet = false, back, now = 
   const finish = () => { root.remove(); running = false; };
   if (now) {
     try { go(); } catch (e) { finish(); throw e; }
-    gone(s.face || s.hide, 1200).then(() => play(p, g, lk, quiet ? 'quiet' : 'open', { cover: snap.box, screen: true })).then(finish, finish);
+    // A start may await the voice priming (up to 3 s) before it navigates: the
+    // still copy holds the page as it is meanwhile.
+    gone(s.face || s.hide, 4000).then(() => play(p, g, lk, quiet ? 'quiet' : 'open', { cover: snap.box, screen: true })).then(finish, finish);
     return true;
   }
   Promise.race([Promise.resolve(typeof ready === 'function' ? ready() : null).catch(() => {}), wait(1500)])
@@ -401,6 +407,16 @@ export function openScreen({ key, origin, go, ready, quiet = false, back, now = 
     .then(() => play(p, g, lk, quiet ? 'quiet' : 'open', { cover: snap.box, screen: true }))
     .then(finish, finish);
   return true;
+}
+
+// A big START into a timer (switch simplify.capsule): `start` runs at the tap
+// as before, and the timer is revealed as a quiet capsule (0.5 s, no flash,
+// open only). One at a time: a second tap while it runs does nothing. Off,
+// or reduced motion: start() alone, exactly as before.
+export function capsuleStart(e, start, key = 'start') {
+  if (!capsuleOn()) return start();
+  openScreen({ key, origin: e?.currentTarget, go: start, quiet: true, now: true });
+  return undefined;
 }
 
 // In a screen openScreen() opens: as it goes, a still copy of it is kept for

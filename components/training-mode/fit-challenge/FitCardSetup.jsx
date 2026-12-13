@@ -6,7 +6,7 @@ import ModeTabs from '../shared/ModeTabs';
 import ScreenGuide from '../shared/ScreenGuide';
 import { SCREEN_GUIDES, withQuickMission } from '../shared/screenGuides';
 import GrowModal from '../shared/GrowModal';
-import { capsuleOn, openScreen } from '../shared/OpenCapsule';
+import { capsuleStart } from '../shared/OpenCapsule';
 import { CompactStyle, CompactSlider, CompactChips } from '../shared/CompactControls';
 import MoveSwapSheet from '../shared/MoveSwapSheet';
 import QuickMissionAdjustSheet from '../QuickMissionAdjustSheet';
@@ -308,15 +308,9 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
 
   // ── START ────────────────────────────────────────────────────────────────
   const cardioAddon = bonusTicks.cardio ? coolDownAddon() : null;
-  // PROTOTYPE (switch simplify.capsule): the big START opens the timer as a
-  // quiet capsule (0.5 s, no flash, open only). handleStart still runs at the
-  // tap, in the same task (`now`), so the coach's voice and the start are not
-  // delayed; one capsule at a time, so a second tap does nothing.
-  const [capsule] = useState(capsuleOn);
-  const startTap = (e) => {
-    if (!capsule) { handleStart(); return; }
-    openScreen({ key: 'qm-start', origin: e?.currentTarget, go: handleStart, quiet: true, now: true });
-  };
+  // The big START opens the timer as a quiet capsule (switch simplify.capsule,
+  // shared/OpenCapsule capsuleStart): handleStart still runs at the tap.
+  const startTap = (e) => capsuleStart(e, handleStart, 'qm-start');
   const handleStart = () => {
     if (v2Mission) {
       const m = v2Mission;

@@ -9,6 +9,7 @@ import { canRunRounds, GATES } from './data/entitlements';
 import ProGateOverlay from './shared/ProGateOverlay';
 import { primeSpeech, setVoiceGender, warmCoachLines } from './voiceCoach';
 import TrainingCTA from './shared/TrainingCTA';
+import { capsuleStart } from './shared/OpenCapsule';
 import { StepperRow, TotalRow } from './shared/Stepper';
 import RushModeRow from './shared/RushMode';
 import WarmupRow, { loadWarmup, saveWarmup } from './shared/WarmupRow';
@@ -390,7 +391,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
           <TrainingCTA
             variant="gold" label={cfg.coach ? `${startLabel} · ${Math.round(totalSec / 60)} MIN` : startLabel} icon={startIcon} height={48}
             style={{ width: '100%', fontSize: 13, letterSpacing: '0.1em' }}
-            onClick={start}
+            onClick={(e) => (canRunRounds(cfg.rounds) ? capsuleStart(e, start, 'rounds-start') : start())}
           />
         </div></div></div>
       </div>

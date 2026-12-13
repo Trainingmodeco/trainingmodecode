@@ -17,7 +17,7 @@ import FolderTabs from './shared/FolderTabs';
 import ProgramDayCard from './fit-challenge/ProgramDayCard';
 import ScrollCue from './shared/ScrollCue';
 import GrowModal from './shared/GrowModal';
-import { capsuleOn } from './shared/OpenCapsule';
+import { capsuleOn, capsuleStart } from './shared/OpenCapsule';
 
 // Programs — promoted from a sheet inside the Workout Builder to its own Fit
 // Mode destination (row 03 on the hub).
@@ -181,7 +181,7 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
           </div>
 
           {fitCard ? (
-            <ProgramDayCard program={featured} current={!!current} equipment={equipment} onStart={(c) => { saveCurrentProgram(featured.id); onStart?.(c); }}/>
+            <ProgramDayCard program={featured} current={!!current} equipment={equipment} onStart={(c, e) => capsuleStart(e, () => { saveCurrentProgram(featured.id); onStart?.(c); }, 'program-start')}/>
           ) : (
           <section className="pg-hero" data-guide="pg-continue" style={{
             position: 'relative', flexShrink: 0, borderRadius: 16, overflow: 'hidden',
