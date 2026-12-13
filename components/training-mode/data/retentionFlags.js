@@ -9,10 +9,13 @@
 //   JAN 2027        weeks (weekly streak + Today's Bout), favorites
 //   SPRING 2027     the 1UPs (the streak freezes, today part of weeks),
 //   (may slip to    path (path + stars), nearMiss, power (POWER / RUSTY /
-//    2028)          REVIVE); scores is already on (see below)
+//    2028)          REVIVE); the score board is scheduled here but scores is
+//                   already on (see below)
 //   AUG-OCT 2027    simplify.surpriseRush (Rush mode's Surprise bursts),
 //   (by Halloween)  ghostStakes + ghostSounds, Coach's Tapes (its own owner-only
 //                   flag, data/tapes)
+//   2028, by quarter  phase 2 (not built yet): squads, weekly leagues, the season
+//                   reward track, the notifications pass (RETENTION-PLAN.md)
 //
 //   weeks    — weekly streak + daily mission (Today's Bout) + freezes (1UPs).
 //              Held: JAN 2027
