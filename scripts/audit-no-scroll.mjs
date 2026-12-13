@@ -71,8 +71,10 @@ const tap = async (a, loc) => { await loc.click({ timeout: 5000 }); await a.wait
 const fight = async (a) => { await a.page.locator('button[aria-label="FIGHT MODE"]').first().evaluate((el) => el.click()); await a.wait(1800); };
 const fit = async (a) => { await a.page.locator('button[aria-label="FIT MODE"]').first().evaluate((el) => el.click()); await a.wait(1800); };
 const run = (a, ms) => a.page.clock.runFor(ms);
+// Level 1's card: the classic map's BASICS row, or (switch path) the path's Level 1 node.
+const campLevel1 = async (a) => { const node = a.page.locator('[aria-label^="Level 1,"]').first(); await tap(a, (await node.count()) ? node : btn(a, /BASICS/)); };
 const campStart = async (a) => {
-  await fight(a); await tap(a, a.page.locator('.fb.camp, [data-guide="fh-camp"]').first()); await tap(a, btn(a, /BASICS/)); await tap(a, btn(a, /START SESSION/));
+  await fight(a); await tap(a, a.page.locator('.fb.camp, [data-guide="fh-camp"]').first()); await campLevel1(a); await tap(a, btn(a, /START SESSION/));
   for (const q of ['SLEEP', 'ENERGY', 'SORENESS', 'STRESS', 'MOOD']) await a.page.getByRole('button', { name: `${q} 4`, exact: true }).click().catch(() => {});
   await a.page.getByRole('button', { name: 'NO', exact: true }).click().catch(() => {});
   await tap(a, btn(a, /CHECK IN/)); await tap(a, btn(a, /CONTINUE/));
@@ -87,7 +89,9 @@ const skipWarm = async (a) => { await btn(a, /SKIP/).click({ timeout: 4000 }).ca
 
 // Screens whose page must not scroll but which hold a list that scrolls inside
 // by design (the Workout Builder's exercise list): only the page is held to it.
-const INNER_OK = new Set(['builder_workout']);
+// Training Camp's map is a path of 12 levels (switch path, on for everyone since 2026-12-13): the
+// road scrolls inside a locked page, opening on the current level, as Arcade sagas do.
+const INNER_OK = new Set(['builder_workout', 'camp_map']);
 
 const CLASSIC_SCREENS = {
   home: async () => {},
@@ -158,8 +162,8 @@ const SCREENS = !CLASSIC ? {
   rounds_combos: async (a) => rounds(a, 'combos'),
   rounds_focus: async (a) => rounds(a, 'focus'),
   camp_map: camp,
-  camp_level_card: async (a) => { await camp(a); await tap(a, btn(a, /BASICS/)); },
-  camp_readiness: async (a) => { await camp(a); await tap(a, btn(a, /BASICS/)); await tap(a, btn(a, /START SESSION/)); },
+  camp_level_card: async (a) => { await camp(a); await campLevel1(a); },
+  camp_readiness: async (a) => { await camp(a); await campLevel1(a); await tap(a, btn(a, /START SESSION/)); },
   cc_setup: cc,
   qm_setup: qm,
   builder_setup: builder,
