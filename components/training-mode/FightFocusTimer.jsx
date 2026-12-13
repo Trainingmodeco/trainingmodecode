@@ -6,7 +6,7 @@ import { ChevronLeft } from 'lucide-react';
 import { generateFightFocusSession } from './data/sessionGenerator';
 import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, delay, preloadCoachLines, isSpeechBusy } from './voiceCoach';
 import useSurpriseRush from './hooks/useSurpriseRush';
-import { BURST } from './data/surpriseRush';
+import { burstHold, inBurstHold as inHold } from './data/surpriseRush';
 import useWakeLock from './hooks/useWakeLock';
 import useLater from './hooks/useLater';
 import { readCarry, carrySeconds } from './data/fightResume';
@@ -130,7 +130,11 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
   const burst = useSurpriseRush({ cfg, discipline, roundSecs: rounds.map(r => r?.length_sec || baseRoundSec), initialResumeData });
   // While the burst's call and flurry run, no other line is said over them.
   const burstHoldRef = useRef(null);
-  const inBurstHold = (elapsed) => !!burstHoldRef.current && burstHoldRef.current.roundIdx === roundIdxRef.current && elapsed < burstHoldRef.current.until;
+  const inBurstHold = (elapsed) => inHold(burstHoldRef.current, roundIdxRef.current, elapsed);
+  // The burst wears the Rush Mode look (owner: "it should BE Rush Mode"): its
+  // own flag, so the visuals are a real surge's while Rush Mode's state, its
+  // strike window and its XP verdict stay untouched.
+  const [burstRush, setBurstRush] = useState(false);
   const [countdown, setCountdown] = useState(initialPaused ? null : '3');
   const [countdownSub, setCountdownSub] = useState('');
   const [confirmEnd, setConfirmEnd] = useState(false);
@@ -577,6 +581,8 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
       // SURPRISE RUSH: the burst call, once, in its round's safe window, only
       // while no other line is being said and no surge runs (else it waits a
       // second and asks again). Said as its one recorded take.
+      // Its Rush look ends with its hold (the card closes itself after 1.3 s).
+      if (burstRush && !inBurstHold(roundSec - remaining)) setBurstRush(false);
       if (burst.plan && phaseRef.current === 'round' && !doneRef.current) {
         const elapsed = roundSec - remaining;
         const d = burst.decide({
@@ -586,7 +592,8 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
         });
         if (d === 'fire') {
           burst.markFired();
-          burstHoldRef.current = { roundIdx: roundIdxRef.current, until: elapsed + BURST.lineSec + BURST.flurrySec };
+          burstHoldRef.current = burstHold(roundIdxRef.current, elapsed);
+          setBurstRush(true); setShowRushOverlay(true); playRiser();
           setCaptionText(burst.plan.line);
           speakAsync(burst.plan.line, { priority: 2 });
         }
@@ -665,6 +672,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
     if (phaseRef.current === 'round') {
       integrity.completeUnit();
       setRush(false);
+      setBurstRush(false);
       closeRush(roundSec);
       closeRound(roundIdxRef.current + 1 >= cfg.rounds);
       lastRushCountdownSecond.current = null;
@@ -876,12 +884,14 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
   const cy = RING_SIZE / 2;
   const circ = 2 * Math.PI * RING_R;
   const offset = circ - (pct / 100) * circ;
-  const ringColor = getPhaseColor(remaining, phase, rush);
+  // Rush visuals: a real surge or the Surprise burst's look.
+  const rushLook = rush || burstRush;
+  const ringColor = getPhaseColor(remaining, phase, rushLook);
   const cur = rounds[roundIdx];
   const tip = getTipPosition(offset, circ, RING_R, cx, cy);
   const dangerPulse = phase === 'round' && remaining <= 30 && remaining > 0;
   const last10 = phase === 'round' && remaining <= 10 && remaining > 0;
-  const stripeClass = dangerPulse ? 'danger-stripes' : rush ? 'rush-stripes' : '';
+  const stripeClass = dangerPulse ? 'danger-stripes' : rushLook ? 'rush-stripes' : '';
 
   // Wall time in the session, intros included — the derived sum of rounds
   // and rests left the 3-2-1 and the round call off the ELAPSED line, so it
@@ -938,7 +948,7 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
         }} />
       )}
 
-      <RushPersistentEffects active={rush} remaining={remaining} />
+      <RushPersistentEffects active={rushLook} remaining={remaining} />
       {showRushOverlay && <RushOverlay onDone={() => setShowRushOverlay(false)} />}
       <XpVerdictPlate flash={verdictFlash} />
       {slamOpen && (
@@ -1047,8 +1057,8 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
             }}
           />
 
-          {rush && <RushTimerAura intenseFinal={remaining <= 10} />}
-          {rush && <RushGlowBurst intenseFinal={remaining <= 10} />}
+          {rushLook && <RushTimerAura intenseFinal={remaining <= 10} />}
+          {rushLook && <RushGlowBurst intenseFinal={remaining <= 10} />}
 
           <svg width="100%" height="100%" viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`} style={{ display: 'block', overflow: 'visible' }}>
             <circle cx={cx} cy={cy} r={RING_R} fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth={RING_STROKE} />
@@ -1081,10 +1091,10 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
           <div style={{ position: 'absolute', inset: 0, display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
             <div style={{
               fontFamily: "'Press Start 2P',monospace", fontSize: 9,
-              color: phase === 'rest' ? '#7fb0ff' : rush ? '#ef4444' : '#facc15',
+              color: phase === 'rest' ? '#7fb0ff' : rushLook ? '#ef4444' : '#facc15',
               letterSpacing: '0.12em', marginBottom: 8, transition: 'color 0.8s ease',
             }}>
-              {phase === 'rest' ? '☕ REST' : rush ? '⚡ RUSH' : '🔔 WORK'}
+              {phase === 'rest' ? '☕ REST' : rushLook ? '⚡ RUSH' : '🔔 WORK'}
             </div>
             <div style={{
               fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 'clamp(32px, 18.4cqmin, 46px)',

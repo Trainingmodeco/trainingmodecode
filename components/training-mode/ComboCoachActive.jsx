@@ -7,7 +7,7 @@ import { generateComboCoachSession, generateComboCoachRoundPlans } from './data/
 import { moveLabCallStrings } from './data/customCombos';
 import { speakAsync, speakOrDelay, cancelSpeech, primeSpeech, stopVoiceSession, setVoiceGender, delay, preloadCoachLines, TIMED_WAIT_MS, lineMs, isSpeechBusy } from './voiceCoach';
 import useSurpriseRush from './hooks/useSurpriseRush';
-import { BURST } from './data/surpriseRush';
+import { BURST, burstHold, inBurstHold as inHold } from './data/surpriseRush';
 import useWakeLock from './hooks/useWakeLock';
 import useLater from './hooks/useLater';
 import { readCarry, carrySeconds } from './data/fightResume';
@@ -222,7 +222,11 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
   const burst = useSurpriseRush({ cfg, discipline, roundSecs: Array.from({ length: totalRounds }, () => roundSec), initialResumeData });
   // While the burst's call and flurry run, no other line is said over them.
   const burstHoldRef = useRef(null);
-  const inBurstHold = (elapsed) => !!burstHoldRef.current && burstHoldRef.current.roundIdx === roundIdxRef.current && elapsed < burstHoldRef.current.until;
+  const inBurstHold = (elapsed) => inHold(burstHoldRef.current, roundIdxRef.current, elapsed);
+  // The burst wears the Rush Mode look (owner: "it should BE Rush Mode"): its
+  // own flag, so the visuals are a real surge's while Rush Mode's state, its
+  // strike window and its XP verdict stay untouched.
+  const [burstRush, setBurstRush] = useState(false);
   const [countdown, setCountdown] = useState(initialPaused ? null : '3');
   const [countdownSub, setCountdownSub] = useState('');
   // PROMPT N — CALL STYLE: stored combos stay words; conversion happens here
@@ -551,6 +555,8 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
 
   useEffect(() => {
     if (doneRef.current || remaining > 0) {
+      // The Surprise burst's Rush look ends with its hold (the card closes itself after 1.3 s).
+      if (burstRush && !inBurstHold(roundSec - remaining)) setBurstRush(false);
       if (phaseRef.current === 'round' && !doneRef.current) {
         if (!rushRef.current) {
           baseSecRef.current += 1;
@@ -632,6 +638,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
     if (phaseRef.current === 'round') {
       integrity.completeUnit();
       setRush(false);
+      setBurstRush(false);
       closeRush(roundSec);
       closeRound(roundIdxRef.current + 1 >= totalRounds);
       lastRushCountdownSecond.current = null;
@@ -721,7 +728,8 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
           });
           if (d === 'fire') {
             burst.markFired();
-            burstHoldRef.current = { roundIdx: roundIdxRef.current, until: elapsed + BURST.lineSec + BURST.flurrySec };
+            burstHoldRef.current = burstHold(roundIdxRef.current, elapsed);
+            setBurstRush(true); setShowRushOverlay(true); playRiser();
             setCaptionText(burst.plan.line);
             isSpeakingCombo.current = true;
             const t0 = Date.now();
@@ -922,12 +930,14 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
   const cy = RING_SIZE / 2;
   const circ = 2 * Math.PI * RING_R;
   const offset = circ - (pct / 100) * circ;
-  const ringColor = getPhaseColor(remaining, phase, rush);
+  // Rush visuals: a real surge or the Surprise burst's look.
+  const rushLook = rush || burstRush;
+  const ringColor = getPhaseColor(remaining, phase, rushLook);
   const tip = getTipPosition(offset, circ, RING_R, cx, cy);
   const dangerPulse = phase === 'round' && remaining <= 30 && remaining > 0;
-  const stripeClass = dangerPulse ? 'danger-stripes' : rush ? 'rush-stripes' : '';
+  const stripeClass = dangerPulse ? 'danger-stripes' : rushLook ? 'rush-stripes' : '';
 
-  const pulseDuration = rush ? `${(cadenceMs * 0.7) / 1000}s` : `${cadenceMs / 1000}s`;
+  const pulseDuration = rushLook ? `${(cadenceMs * 0.7) / 1000}s` : `${cadenceMs / 1000}s`;
 
   return (
     <PhoneFrame useBrandBg extraClass={stripeClass}>
@@ -967,7 +977,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
         }} />
       )}
 
-      <RushPersistentEffects active={rush} remaining={remaining} />
+      <RushPersistentEffects active={rushLook} remaining={remaining} />
       {showRushOverlay && <RushOverlay onDone={() => setShowRushOverlay(false)} />}
       <XpVerdictPlate flash={verdictFlash} />
 
@@ -1029,13 +1039,13 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
           {phase === 'round' && countdown === null && !paused && (
             <div className="combo-orb" style={{
               inset: 20,
-              background: `radial-gradient(circle, ${rush ? 'rgba(249,115,22,0.15)' : 'rgba(168,85,247,0.12)'} 0%, transparent 70%)`,
-              animation: `${rush ? 'combo-pulse-fast' : 'combo-pulse'} ${pulseDuration} ease-in-out infinite`,
+              background: `radial-gradient(circle, ${rushLook ? 'rgba(249,115,22,0.15)' : 'rgba(168,85,247,0.12)'} 0%, transparent 70%)`,
+              animation: `${rushLook ? 'combo-pulse-fast' : 'combo-pulse'} ${pulseDuration} ease-in-out infinite`,
             }}/>
           )}
 
-          {rush && <RushTimerAura intenseFinal={remaining <= 10} />}
-          {rush && <RushGlowBurst intenseFinal={remaining <= 10} />}
+          {rushLook && <RushTimerAura intenseFinal={remaining <= 10} />}
+          {rushLook && <RushGlowBurst intenseFinal={remaining <= 10} />}
 
           <svg width="100%" height="100%" viewBox={`0 0 ${RING_SIZE} ${RING_SIZE}`} style={{ display: 'block', overflow: 'visible' }}>
             <circle cx={cx} cy={cy} r={RING_R} fill="none" stroke="rgba(255,255,255,0.04)" strokeWidth={RING_STROKE} />
@@ -1049,7 +1059,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
               strokeDasharray={circ} strokeDashoffset={offset}
               transform={`rotate(-90 ${cx} ${cy})`}
               style={{
-                filter: rush
+                filter: rushLook
                   ? `drop-shadow(0 0 16px ${ringColor}) drop-shadow(0 0 32px ${ringColor})`
                   : dangerPulse
                     ? `drop-shadow(0 0 14px ${ringColor}) drop-shadow(0 0 28px ${ringColor})`
@@ -1070,7 +1080,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
                 {/* Streak / rhythm cue */}
                 <div style={{
                   fontFamily: "'Press Start 2P',monospace", fontSize: 8,
-                  color: rush ? '#f97316' : '#c9a6ff', letterSpacing: '0.08em', marginBottom: 8,
+                  color: rushLook ? '#f97316' : '#c9a6ff', letterSpacing: '0.08em', marginBottom: 8,
                 }}>
                   {comboStreak > 0 ? `STREAK ×${comboStreak}` : 'STAY IN RHYTHM'}
                 </div>
@@ -1109,7 +1119,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
                 }}>
                   {String(mins).padStart(2, '0')}:{String(secs).padStart(2, '0')}
                 </div>
-                {rush && (
+                {rushLook && (
                   <div style={{
                     fontFamily: "'Orbitron',sans-serif", fontSize: 9, fontWeight: 700,
                     color: '#f97316', letterSpacing: '0.2em', marginTop: 4,
@@ -1152,7 +1162,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
           <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 'var(--cca-gap, 10px)' }}>
             <span style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 8, fontWeight: 700, color: '#8b83a8', letterSpacing: '0.08em' }}>CADENCE {(cadenceMs / 1000).toFixed(1)}s</span>
             {[0, 1, 2].map(i => (
-              <span key={i} className="combo-beat-dot" style={{ width: 9, height: 9, borderRadius: '50%', background: rush ? '#f97316' : '#b06aff', animationDelay: `${i * (cadenceMs / 3000)}s`, animationDuration: pulseDuration }}/>
+              <span key={i} className="combo-beat-dot" style={{ width: 9, height: 9, borderRadius: '50%', background: rushLook ? '#f97316' : '#b06aff', animationDelay: `${i * (cadenceMs / 3000)}s`, animationDuration: pulseDuration }}/>
             ))}
           </div>
         )}

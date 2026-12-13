@@ -145,3 +145,14 @@ export function burstDecision(plan, state = {}) {
   if (state.busy || state.rushActive) return 'wait';
   return 'fire';
 }
+
+// The burst's hold, from the second it fires: the call and the flurry. While it
+// runs no other line is said, and the round shows the Rush Mode look (the same
+// RushOverlay card, embers, ring and labels as a real surge), driven by its own
+// flag: Rush Mode's state, its strike window and its XP verdict are never touched.
+export function burstHold(roundIdx, elapsedSec) {
+  return { roundIdx, until: Number(elapsedSec) + BURST.lineSec + BURST.flurrySec, source: 'surprise' };
+}
+export function inBurstHold(hold, roundIdx, elapsedSec) {
+  return !!hold && hold.roundIdx === roundIdx && Number(elapsedSec) < hold.until;
+}

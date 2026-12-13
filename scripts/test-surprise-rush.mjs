@@ -22,7 +22,7 @@ const src = (p) => fs.readFileSync(new URL(`components/training-mode/${p}`, root
 const S = await import('../components/training-mode/data/surpriseRush.js');
 const L = await import('../components/training-mode/data/surpriseRushLines.js');
 const { isRushAt } = await import('../components/training-mode/shared/rushSchedule.js');
-const { BURST, burstWindow, planSurpriseRush, burstDecision, burstPool, coachOnSession } = S;
+const { BURST, burstWindow, planSurpriseRush, burstDecision, burstPool, coachOnSession, burstHold, inBurstHold } = S;
 
 const FF = { mode: 'Technical', voiceOn: true };            // Fight Focus
 const CC = { mode: 'Mixed', voiceOn: true };                // Combo Coach
@@ -117,6 +117,14 @@ const rounds = new Set();
 for (let seed = 1; seed <= 200; seed++) rounds.add(plan({ seed }).roundIdx);
 check('any round can get it', rounds.size === 3);
 
+console.log('the hold (call + flurry): Rush look on, other lines off');
+const h = burstHold(1, 40);
+check('the hold runs the call and the flurry', h.until === 40 + BURST.lineSec + BURST.flurrySec && h.source === 'surprise');
+check('inside the hold', inBurstHold(h, 1, 40) && inBurstHold(h, 1, h.until - 1));
+check('ends on time', !inBurstHold(h, 1, h.until));
+check('only in its own round', !inBurstHold(h, 2, 41));
+check('no hold, no look', !inBurstHold(null, 1, 41));
+
 console.log('the switches');
 const { surpriseRushOn, burstsSettingOn, surpriseDemoOn } = S;
 store.clear();
@@ -149,7 +157,16 @@ for (const [name, s] of [['FightFocusTimer', ff], ['ComboCoachActive', cc]]) {
   check(`${name} says the line as written, through speakAsync`, /speakAsync\(burst\.plan\.line, \{ priority: 2 \}\)/.test(s));
   check(`${name} marks it fired before saying it`, /burst\.markFired\(\);[\s\S]{0,300}speakAsync\(burst\.plan\.line/.test(s));
   check(`${name} keeps fired in its resume snapshot`, /burst: burst\.snapshot\(\)/.test(s));
-  check(`${name} adds no Rush visual for it`, !/burst[\s\S]{0,40}setShowRushOverlay|burst[\s\S]{0,40}setRush\(true\)/.test(s));
+  // It IS Rush Mode on screen (owner, 2026-12-13): the same RushOverlay card
+  // ("RUSH MODE"), embers, ring, aura and labels, through its own flag.
+  const fire = (s.match(/if \(d === 'fire'\) \{[\s\S]*?speakAsync\(burst\.plan\.line/) || [''])[0];
+  check(`${name} shows the Rush Mode card and look when it fires`, /setBurstRush\(true\); setShowRushOverlay\(true\); playRiser\(\);/.test(fire));
+  check(`${name} never touches Rush Mode's state, strike window or XP when it fires`, fire.length > 0 && !/setRush\(|rushRef|rushWinRef|closeRush|tallyRush|judgeRush/.test(fire));
+  check(`${name} draws every Rush visual from rush || the burst`, /const rushLook = rush \|\| burstRush;/.test(s) && /<RushPersistentEffects active=\{rushLook\}/.test(s) && /\{rushLook && <RushTimerAura/.test(s) && /\{rushLook && <RushGlowBurst/.test(s) && /\{showRushOverlay && <RushOverlay/.test(s));
+  const render = s.slice(s.indexOf('const rushLook = rush || burstRush;') + 40);
+  check(`${name}: no Rush visual still reads the bare rush state`, !/(?<![\.\w])rush(?![\w-])/.test(render));
+  check(`${name}: the Rush XP baseline still follows Rush Mode only`, /if \(!rushRef\.current\) \{\s*\n\s*baseSecRef\.current \+= 1;/.test(s));
+  check(`${name}: the look ends with the hold and at the round's end`, /if \(burstRush && !inBurstHold\(roundSec - remaining\)\) setBurstRush\(false\);/.test(s) && /setRush\(false\);\s*\n\s*setBurstRush\(false\);/.test(s));
 }
 check('the hook plans only with the feature switch on', /if \(!surpriseRushOn\(\)\) return \{ seed, plan: null, lines: \[\] \}/.test(hook));
 check('the hook reads the Settings switch at each check', /enabled: burstsSettingOn\(\)/.test(hook));
