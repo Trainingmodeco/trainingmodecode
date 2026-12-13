@@ -8,8 +8,12 @@
 //
 //   npm run -s build:web
 //   node scripts/audit-no-scroll.mjs [--dist dist] [--only <regex>] [--sizes 394x716,360x640]
-//        [--paused] [--shots <dir>] [--json <out>]
+//        [--paused] [--classic] [--shots <dir>] [--json <out>]
 // --paused  puts a paused session in place first, so the resume pill shows.
+// The screens are the simplified app's (switch simplify, on for everyone since
+// 2026-12-13), with every first-visit tip already seen. --classic audits the
+// screens from before it instead (the test hook tm_classic_ui=1).
+// A screen it cannot reach is reported UNREACHED and fails the run too.
 // Exit 1 when a screen scrolls by more than 2 px at any size.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -24,6 +28,7 @@ const DIST = path.resolve(opt('dist', path.join(REPO, 'dist')));
 const ONLY = opt('only', null) ? new RegExp(opt('only')) : null;
 const SIZES = opt('sizes', '394x716,360x640,360x740,390x844,430x932').split(',').map((s) => s.split('x').map(Number));
 const PAUSED = argv.includes('--paused');
+const CLASSIC = argv.includes('--classic');
 const SHOTS = opt('shots', null);
 const JSON_OUT = opt('json', null);
 const PAR = Math.max(1, Number(opt('parallel', 3)) || 3);
@@ -54,6 +59,7 @@ function seed({ extra }) {
   localStorage.setItem('tm_camp_parq', JSON.stringify({ done: true, anyYes: false, ts: Date.now() }));
   localStorage.setItem('tm_practice_invite_v1', JSON.stringify({ introShownAt: new Date().toISOString() }));
   localStorage.setItem('tm_tapfx_off', '1');
+  localStorage.setItem('tm_first_tips_v1', JSON.stringify(['home', 'fit_hub', 'fight_hub', 'arcade', 'progress', 'profile', 'qm_setup', 'fit_setup', 'programs', 'cardio_mode', 'rounds', 'cc_setup', 'training_camp', 'practice']));
   for (const [k, v] of Object.entries(extra || {})) localStorage.setItem(k, v);
   localStorage.setItem('__audit_seeded', '1');
 }
@@ -66,7 +72,7 @@ const fight = async (a) => { await a.page.locator('button[aria-label="FIGHT MODE
 const fit = async (a) => { await a.page.locator('button[aria-label="FIT MODE"]').first().evaluate((el) => el.click()); await a.wait(1800); };
 const run = (a, ms) => a.page.clock.runFor(ms);
 const campStart = async (a) => {
-  await fight(a); await tap(a, a.page.locator('.fb.camp')); await tap(a, btn(a, /BASICS/)); await tap(a, btn(a, /START SESSION/));
+  await fight(a); await tap(a, a.page.locator('.fb.camp, [data-guide="fh-camp"]').first()); await tap(a, btn(a, /BASICS/)); await tap(a, btn(a, /START SESSION/));
   for (const q of ['SLEEP', 'ENERGY', 'SORENESS', 'STRESS', 'MOOD']) await a.page.getByRole('button', { name: `${q} 4`, exact: true }).click().catch(() => {});
   await a.page.getByRole('button', { name: 'NO', exact: true }).click().catch(() => {});
   await tap(a, btn(a, /CHECK IN/)); await tap(a, btn(a, /CONTINUE/));
@@ -83,7 +89,7 @@ const skipWarm = async (a) => { await btn(a, /SKIP/).click({ timeout: 4000 }).ca
 // by design (the Workout Builder's exercise list): only the page is held to it.
 const INNER_OK = new Set(['builder_workout']);
 
-const SCREENS = {
+const CLASSIC_SCREENS = {
   home: async () => {},
   fit_hub: fit,
   fight_hub: fight,
@@ -121,6 +127,69 @@ const SCREENS = {
   qm_end: async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-quick"]')); await tap(a, btn(a, /^START$/)); await skipWarm(a); await run(a, 90 * 60 * 1000); await a.wait(2500); },
 };
 
+// The simplified app's screens (what every user gets). FIGHT ROUNDS is Just Train, Fight Focus and
+// Combo Coach as one setup: COACH OFF, COACH ON with ROUND FOCUS NONE, and ROUND FOCUS ON.
+const rounds = async (a, kind) => {
+  await fight(a); await tap(a, a.page.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first());
+  const radio = (g, re) => a.page.getByRole('radiogroup', { name: g }).getByRole('radio', { name: re });
+  if (kind === 'off') { await radio('Coach', /^COACH OFF$/).click({ timeout: 5000 }); await a.wait(400); return; }
+  await radio('Coach', /^COACH ON$/).click({ timeout: 5000 }); await a.wait(400);
+  await radio('ROUND FOCUS', kind === 'focus' ? /^ON$/ : /^NONE$/).click({ timeout: 5000 }); await a.wait(400);
+};
+const qm = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-today"] button', { hasText: /^START$/ }).first()); };
+const builder = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-tabs-build"]')); await tap(a, btn(a, /^NEW WORKOUT$/)); };
+const cc = async (a) => { await fight(a); await tap(a, a.page.locator('[data-guide="fh-conditioning"]')); };
+const camp = async (a) => { await fight(a); await tap(a, a.page.locator('[data-guide="fh-camp"]')); };
+const firstRun = async (a, picks) => {
+  await a.page.evaluate(() => { localStorage.removeItem('trainingModeOnboardingComplete'); localStorage.removeItem('tm_user_profile'); });
+  await a.page.reload({ waitUntil: 'networkidle' }); await a.wait(2500);
+  for (const re of picks) { await a.page.getByRole('radio', { name: re }).first().click({ timeout: 5000 }); await a.wait(900); }
+};
+const SCREENS = !CLASSIC ? {
+  home: async () => {},
+  first_run_q1: async (a) => firstRun(a, []),
+  first_run_q2: async (a) => firstRun(a, [/^Learn to Fight/]),
+  first_run_q3: async (a) => firstRun(a, [/^Learn to Fight/, /^Muay Thai/]),
+  fit_hub: fit,
+  fit_hub_build: async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-tabs-build"]')); },
+  fit_hub_programs: async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-tabs-prog"]')); },
+  fight_hub: fight,
+  rounds_coach_off: async (a) => rounds(a, 'off'),
+  rounds_combos: async (a) => rounds(a, 'combos'),
+  rounds_focus: async (a) => rounds(a, 'focus'),
+  camp_map: camp,
+  camp_level_card: async (a) => { await camp(a); await tap(a, btn(a, /BASICS/)); },
+  camp_readiness: async (a) => { await camp(a); await tap(a, btn(a, /BASICS/)); await tap(a, btn(a, /START SESSION/)); },
+  cc_setup: cc,
+  qm_setup: qm,
+  builder_setup: builder,
+  builder_workout: async (a) => { await builder(a); await tap(a, btn(a, /^BUILD WORKOUT$/)); await a.wait(1500); },
+  // (SEE ALL PROGRAMS opens the program library, a long list that may scroll: not listed.)
+  cardio_setup: async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-cardio"]')); await a.wait(600); },
+  settings: async (a) => { await tap(a, btn(a, /^PROFILE$/)); await tap(a, btn(a, /^⚙ SETTINGS/)); },
+  arcade_landing: async (a) => { await tap(a, btn(a, /Training Arcade/)); },
+  arcade_series: async (a) => { await tap(a, btn(a, /Training Arcade/)); await a.page.getByRole('button', { name: /^Go to Gravity/i }).first().evaluate((el) => el.click()); await a.wait(1500); await tap(a, a.page.locator('.saga-slide[style*="scale(1)"]')); },
+  arcade_stage_card: async (a) => { await arcadeStage(a); },
+  // players
+  just_train_player: async (a) => { await rounds(a, 'off'); await tap(a, btn(a, /START TIMER/)); await run(a, 8000); },
+  fight_focus_player: async (a) => { await rounds(a, 'focus'); await tap(a, btn(a, /START SESSION/)); await skipWarm(a); await run(a, 8000); },
+  combo_coach_player: async (a) => { await rounds(a, 'combos'); await tap(a, btn(a, /START COMBOS/)); await skipWarm(a); await run(a, 8000); },
+  cc_player: async (a) => { await cc(a); await tap(a, a.page.getByText('GAS TANK').first()); await tap(a, btn(a, /START CIRCUIT|^START/)); await skipWarm(a); await run(a, 8000); },
+  qm_player: async (a) => { await qm(a); await tap(a, btn(a, /^START$/)); await skipWarm(a); await run(a, 8000); },
+  builder_player: async (a) => { await builder(a); await tap(a, btn(a, /^BUILD WORKOUT$/)); await a.wait(1500); await tap(a, btn(a, /OPEN WORKOUT/)); await tap(a, btn(a, /^START/)).catch(() => {}); await skipWarm(a); await tap(a, btn(a, /^START/)).catch(() => {}); await run(a, 5000); },
+  cardio_run_player: CLASSIC_SCREENS.cardio_run_player,
+  camp_warmup: CLASSIC_SCREENS.camp_warmup,
+  camp_player: CLASSIC_SCREENS.camp_player,
+  arcade_player: CLASSIC_SCREENS.arcade_player,
+  practice_drill: CLASSIC_SCREENS.practice_drill,
+  // end screens: the session played out on the page's clock
+  just_train_end: async (a) => { await rounds(a, 'off'); await tap(a, btn(a, /START TIMER/)); await run(a, 60 * 60 * 1000); await a.wait(2500); },
+  fight_focus_end: async (a) => { await rounds(a, 'focus'); await tap(a, btn(a, /START SESSION/)); await skipWarm(a); await run(a, 60 * 60 * 1000); await a.wait(2500); },
+  combo_coach_end: async (a) => { await rounds(a, 'combos'); await tap(a, btn(a, /START COMBOS/)); await skipWarm(a); await run(a, 60 * 60 * 1000); await a.wait(2500); },
+  cc_end: async (a) => { await cc(a); await tap(a, a.page.getByText('GAS TANK').first()); await tap(a, btn(a, /START CIRCUIT|^START/)); await skipWarm(a); await run(a, 90 * 60 * 1000); await a.wait(2500); },
+  qm_end: async (a) => { await qm(a); await tap(a, btn(a, /^START$/)); await skipWarm(a); await run(a, 90 * 60 * 1000); await a.wait(2500); },
+} : CLASSIC_SCREENS;
+
 async function measure(page) {
   return page.evaluate(() => {
     const vh = window.innerHeight;
@@ -154,7 +223,7 @@ async function measure(page) {
 
 async function runOne(name, [w, h]) {
   const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, permissions: ['geolocation'], geolocation: { latitude: 40, longitude: -74, accuracy: 8 } });
-  await ctx.addInitScript(seed, { extra: {} });
+  await ctx.addInitScript(seed, { extra: CLASSIC ? { tm_classic_ui: '1' } : {} });
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 160)));
@@ -177,7 +246,8 @@ async function runOne(name, [w, h]) {
 }
 // A paused session: start Just Train, leave it from the tab bar (the app pauses it), back to Home.
 async function makePaused(a) {
-  await fight(a); await tap(a, a.page.locator('.fb', { hasText: 'JUST TRAIN' })); await tap(a, btn(a, /START TIMER|^START/)); await a.wait(2500);
+  if (CLASSIC) { await fight(a); await tap(a, a.page.locator('.fb', { hasText: 'JUST TRAIN' })); } else await rounds(a, 'off');
+  await tap(a, btn(a, /START TIMER|^START/)); await a.wait(2500);
   await tap(a, a.page.getByRole('button', { name: /^HOME$/ }).first());
   await a.page.getByRole('button', { name: /PAUSE|LEAVE|YES/ }).first().click({ timeout: 1500 }).catch(() => {});
   await a.wait(1500);
@@ -198,5 +268,6 @@ await Promise.all(Array.from({ length: Math.min(PAR, jobs.length) }, async () =>
 await browser.close(); server.close();
 if (JSON_OUT) fs.writeFileSync(JSON_OUT, JSON.stringify(results, null, 1));
 const bad = results.filter((r) => !r.unreached && (r.page > 2 || (!INNER_OK.has(r.name) && r.boxes && r.boxes.length)));
-console.log(`\n${bad.length} screen-size pairs scroll; ${results.filter((r) => r.unreached).length} unreached`);
-process.exit(bad.length ? 1 : 0);
+const unreached = results.filter((r) => r.unreached);
+console.log(`\n${bad.length} screen-size pairs scroll; ${unreached.length} unreached`);
+process.exit(bad.length || unreached.length ? 1 : 0);
