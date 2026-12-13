@@ -15,7 +15,6 @@ import { featuredEntry } from './data/concepts';
 import { useScrollFade } from './shared/hubScroll';
 import { useTapFx } from './shared/TapFx';
 import { simplifyOn } from './data/retentionFlags';
-import { useCapsuleSource } from './shared/OpenCapsule';
 import { topCardFor } from './data/lastKind';
 import FightHubCards from './FightHubCards';
 
@@ -92,7 +91,6 @@ const hubCSS = `
 `;
 
 export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJustTrain, onFightFocus, onComboCoach, onPractice, onStartHere, onCombatConditioning, onTrainingCamp, onOpenConcept, onTapes }) {
-  useCapsuleSource('fight'); // opened as a capsule from Home: closes back into it (shared/OpenCapsule)
   const profile = loadProfile();
   const isBeginner = !profile?.experience || profile.experience === 'Beginner';
   const needsGate = isBeginner && !hasCompletedFirstLesson();
