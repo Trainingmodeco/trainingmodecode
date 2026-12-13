@@ -798,7 +798,7 @@ export default function App() {
   const tourGhost = pathTour === 'full_intro' && ghostStakesOn && tourFav ? withGhostStakes(tourFav) : tourFav;
   // The simplified Home (simplify.home) hides the shortcut row until YOUR
   // GO-TOS are earned: the tour then has no step for it. Read when it starts.
-  const tourNoQuick = useMemo(() => pathTour === 'full_intro' && simplifyOn('home') && !goTosReady(loadStats().sessions), [pathTour]);
+  const tourNoQuick = useMemo(() => pathTour === 'full_intro' && simplifyOn('home') && !(retentionOn('favorites') && goTosReady(loadStats().sessions)), [pathTour]);
   const tourQuick = tourNoQuick && tourGhost ? withoutQuick(tourGhost) : tourGhost;
   // The simplified Fit hub (simplify.fitHub): its tabs replace the Build and Programs rows.
   const tourFitTabs = useMemo(() => pathTour === 'full_intro' && simplifyOn('fitHub'), [pathTour]);

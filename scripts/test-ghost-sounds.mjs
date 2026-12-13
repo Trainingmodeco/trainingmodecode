@@ -82,7 +82,7 @@ console.log('the switch');
 const C = await import('../components/training-mode/data/concepts/index.js');
 const R = await import('../components/training-mode/data/retentionFlags.js');
 C.setOwnerPreview(false);
-check('ghostSounds is on for everyone (2026-12-13)', R.retentionOn('ghostSounds') === true);
+check('ghostSounds is off for everyone (held until AUG-OCT 2027)', R.retentionOn('ghostSounds') === false);
 ls.setItem('tm_classic_ui', '1');
 check('ghostSounds is off with the classic screens (tm_classic_ui=1, no preview)', R.retentionOn('ghostSounds') === false);
 ls.removeItem('tm_classic_ui');

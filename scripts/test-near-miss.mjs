@@ -280,7 +280,7 @@ check('taken once', S.takeCampRetry() === 5 && S.takeCampRetry() === null);
 
 section('the switch');
 store.clear();
-check('on for everyone (2026-12-13)', F.retentionOn('nearMiss') === true);
+check('off for everyone (held until SPRING 2027)', F.retentionOn('nearMiss') === false);
 store.set('tm_classic_ui', '1');
 check('off with the classic screens (tm_classic_ui=1, no preview)', F.retentionOn('nearMiss') === false);
 store.set('tm_owner_preview', '1');
