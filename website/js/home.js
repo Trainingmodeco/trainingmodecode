@@ -175,6 +175,7 @@
   if (!hc || !pv) return;
   var D = {"QUICK MISSION":["fit","FIT · 01","A workout built for today.","One tap builds a coached session. Or pick a classic like Murph.",["10–30 MIN","NO GEAR"],"quick-mission","/features#fit"],"BUILD WORKOUT":["fit","FIT · 02","Pick the muscles. We build it.","Tap the body map, set time and gear, swap any move.",["BODY MAP","SAVED ROUTINES"],"build","/features#fit"],"PROGRAMS":["fit","FIT · 03","Follow a plan, day by day.","20 plans, from full body to push/pull/legs.",["BODYWEIGHT","WEIGHTS","HYBRID"],"programs","/features#fit"],"CARDIO":["fit","FIT · 04","Run, ride, row.","GPS runs map your route and race your best. Machines get guided intervals.",["GPS ROUTE","GHOST RUNS"],"cardio","/features#fit"],"JUST TRAIN":["fight","FIGHT · 01","Your rounds, your rules.","A clean fight timer. Save presets, start in one tap.",["BAG","PADS","SPARRING"],"just-train","/features#fight"],"FIGHT FOCUS":["fight","FIGHT · 02","Every round has a job.","A coach-called focus each round, then race your best.",["112 ROUND FOCUSES"],"ghost-race","/features#fight"],"COMBO COACH":["fight","FIGHT · 03","Hear the combo. Throw the combo.","Strikes called out loud at your pace. Save your own combos.",["4 DISCIPLINES"],"combo-live","/features#fight"],"TRAINING CAMP":["fight","FIGHT · 04","Train like you have a fight booked.","12 levels, from Foundation to a Title Fight.",["EASY · NORMAL · HARD"],"training-camp","/features#camp"],"PRACTICE":["fight","SKILLS","Learn it right, then drill it.","Step-by-step lessons and a 77-technique library.",["EVERY DISCIPLINE"],"practice","/features#fight"],"CONDITIONING":["fight","SKILLS","Build a fighter’s gas tank.","Ring-ready circuits on a fight clock.",["4 PRESETS","ADD CARDIO"],"cond-live","/features#combat"]};
   var NAMES = { fit: 'FIT MODE', fight: 'FIGHT MODE' };
+  var NEW = { 'quick-mission': 'app-quick-mission-2027-01' };
   var $ = function (id) { return document.getElementById(id); };
   function clearPick() { document.querySelectorAll('#paths .is-picked').forEach(function (e) { e.classList.remove('is-picked'); }); }
   function overview() { hc.classList.remove('is-previewing'); pv.hidden = true; clearPick(); }
@@ -186,8 +187,10 @@
     $('mcEye').textContent = d[1]; $('mcTitle').textContent = d[2]; $('mcP').textContent = d[3];
     $('mcChips').innerHTML = d[4].map(function (c) { return '<span class="tm-chip">' + c + '</span>'; }).join('');
     var im = $('mcImg');
-    im.srcset = '/assets/app/' + d[5] + '-2026-10-480.webp 480w, /assets/app/' + d[5] + '-2026-10.webp 960w';
-    im.src = '/assets/app/' + d[5] + '-2026-10.webp'; im.alt = keyOf(el) + ' in the Training Mode app';
+    var n27 = NEW[d[5]];   /* a row whose October shot was retired uses the January 2027 app screen */
+    if (n27) { im.srcset = '/assets/app/' + n27 + '-390.webp 390w, /assets/app/' + n27 + '.webp 780w'; im.src = '/assets/app/' + n27 + '.webp'; }
+    else { im.srcset = '/assets/app/' + d[5] + '-2026-10-480.webp 480w, /assets/app/' + d[5] + '-2026-10.webp 960w'; im.src = '/assets/app/' + d[5] + '-2026-10.webp'; }
+    im.alt = keyOf(el) + ' in the Training Mode app';
     $('mcMore').setAttribute('href', d[6]);
     hc.classList.add('is-previewing'); pv.hidden = false;
     clearPick(); el.classList.add('is-picked');
