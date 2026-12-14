@@ -1,0 +1,135 @@
+diff --git a/faq.html b/faq.html
+index dd9da9e..acbcc4e 100644
+--- a/faq.html
++++ b/faq.html
+@@ -38,6 +38,9 @@
+     {"@type": "Question", "name": "What is Today's Bout?", "acceptedAnswer": {"@type": "Answer", "text": "A card at the top of Home with today's pick, usually what you did last time or something fresh. It is chosen when the day starts and stays all day. Finish a session you started from it and you earn +25 XP, once a day."}},
+     {"@type": "Question", "name": "What is a 1UP?", "acceptedAnswer": {"@type": "Answer", "text": "A spare life for your weekly streak. If a week falls short of your target, a 1UP is used and your streak stays. You start with one, earn another every 4 weeks on target, and can hold two."}},
+     {"@type": "Question", "name": "What are Your Go-Tos?", "acceptedAnswer": {"@type": "Answer", "text": "Three shortcut tiles on Home that follow what you trained most last week. They appear after your first two weeks and six sessions, and change once a week."}},
++    {"@type": "Question", "name": "How do stars work?", "acceptedAnswer": {"@type": "Answer", "text": "Clearing a stage in an Arcade saga or Training Camp earns stars, up to three. Faster times, more paths cleared (Fit, Fight, both) or a clean camp run earn more. Replay a cleared stage to go for the next star."}},
++    {"@type": "Question", "name": "What is the HOW CLOSE panel?", "acceptedAnswer": {"@type": "Answer", "text": "If you stop a session partway, the end screen shows how close you were, like \"2 rounds to go\". You can RETRY the same session or come back fresh tomorrow. After a boss, a second try or a third session in a day, it skips the retry and tells you when to come back."}},
++    {"@type": "Question", "name": "What are POWER and RUSTY?", "acceptedAnswer": {"@type": "Answer", "text": "POWER shows on Home when you have been away: full for 3 days after a session, then it drains slowly. After a month your fighter looks RUSTY until one finished session REVIVES it. Your XP, level, badges and stars are never taken away."}},
+     {"@type": "Question", "name": "Will there be a game?", "acceptedAnswer": {"@type": "Answer", "text": "A Training Mode game is in the works. Workout progress is designed to carry over — XP converts to in-game stats and unlocked avatar tiers appear as playable forms."}},
+     {"@type": "Question", "name": "How do I join or give feedback?", "acceptedAnswer": {"@type": "Answer", "text": "Tap Start Free to open the app — no form to fill out. To send feedback, use the Give Feedback link at the bottom of any page."}}
+   ]
+@@ -159,6 +162,18 @@
+         <div class="faq-item__q"><span>What are Your Go-Tos?</span><span class="faq-item__plus">+</span></div>
+         <div class="faq-item__a"><p>Three shortcut tiles on Home that follow what you trained most last week. They appear after your first two weeks and six sessions, and change once a week.</p></div>
+       </div>
++      <div class="faq-item">
++        <div class="faq-item__q"><span>How do stars work?</span><span class="faq-item__plus">+</span></div>
++        <div class="faq-item__a"><p>Clearing a stage in an Arcade saga or Training Camp earns stars, up to three. Faster times, more paths cleared (Fit, Fight, both) or a clean camp run earn more. Replay a cleared stage to go for the next star.</p></div>
++      </div>
++      <div class="faq-item">
++        <div class="faq-item__q"><span>What is the HOW CLOSE panel?</span><span class="faq-item__plus">+</span></div>
++        <div class="faq-item__a"><p>If you stop a session partway, the end screen shows how close you were, like &quot;2 rounds to go&quot;. You can RETRY the same session or come back fresh tomorrow. After a boss, a second try or a third session in a day, it skips the retry and tells you when to come back.</p></div>
++      </div>
++      <div class="faq-item">
++        <div class="faq-item__q"><span>What are POWER and RUSTY?</span><span class="faq-item__plus">+</span></div>
++        <div class="faq-item__a"><p>POWER shows on Home when you have been away: full for 3 days after a session, then it drains slowly. After a month your fighter looks RUSTY until one finished session REVIVES it. Your XP, level, badges and stars are never taken away.</p></div>
++      </div>
+       <div class="faq-item">
+         <div class="faq-item__q"><span>Will there be a game?</span><span class="faq-item__plus">+</span></div>
+         <div class="faq-item__a"><p>A Training Mode game is in the works. Your workout progress is designed to carry over — XP converts to in-game stats, and your unlocked avatar tiers appear as playable forms.</p></div>
+diff --git a/features.html b/features.html
+index 9c9e36f..194e1f9 100644
+--- a/features.html
++++ b/features.html
+@@ -187,11 +187,11 @@
+               <p class="tm-eyebrow sec__label">HOW A SAGA WORKS</p>
+               <div class="tm-bands">
+                 <div class="tm-band tm-band--step"><span class="tm-band__num">01</span><span class="tm-band__body"><span class="tm-band__title">PICK A SAGA</span><span class="tm-band__sub">Tap a poster. The intro card shows the protocol, its tagline and its rewards → START THE CLIMB.</span></span></div>
+-                <div class="tm-band tm-band--step"><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">THE LADDER</span><span class="tm-band__sub">Ten nodes up a spine. Locked nodes say CLEAR N, your current node pulses gold, cleared nodes show ✓. The boss waits at the top.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">THE PATH</span><span class="tm-band__sub">Ten nodes up a road. Locked nodes say CLEAR N, your current node pulses gold, cleared nodes show their stars. The boss waits at the top.</span></span></div>
+                 <div class="tm-band tm-band--step"><span class="tm-band__num">03</span><span class="tm-band__body"><span class="tm-band__title">THE BRIEFING</span><span class="tm-band__sub">Stage title, difficulty pips, mission objectives, your best time → ENTER STAGE.</span></span></div>
+                 <div class="tm-band tm-band--step"><span class="tm-band__num">04</span><span class="tm-band__body"><span class="tm-band__title">DIFFICULTY</span><span class="tm-band__sub">Pick EASY / NORMAL / HARD. Or CHALLENGE A FRIEND with a code or QR.</span></span></div>
+                 <div class="tm-band tm-band--step"><span class="tm-band__num">05</span><span class="tm-band__body"><span class="tm-band__title">THE SESSION</span><span class="tm-band__sub">Fight stages: round timer, coach-called round goals and combos, finishers. Fit stages: counted sets and reps, the voice counts every one.</span></span></div>
+-                <div class="tm-band tm-band--step"><span class="tm-band__num">06</span><span class="tm-band__body"><span class="tm-band__title">STAGE CLEAR</span><span class="tm-band__sub">Every round done and verified. Best time kept. XP banked, campaign badge earned, next node unlocks.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">06</span><span class="tm-band__body"><span class="tm-band__title">STAGE CLEAR</span><span class="tm-band__sub">Every round done and verified. Best time kept. XP banked, stars earned, campaign badge earned, next node unlocks.</span></span></div>
+                 <div class="tm-band tm-band--step"><span class="tm-band__num">07</span><span class="tm-band__body"><span class="tm-band__title">THE BOSS</span><span class="tm-band__sub">Stage 10. A mandatory Answer-the-Bell gate, a boss HP bar that drains per cleared round, double XP. Fight boss ≈ 9 rounds, ~39 min. Fit boss = 12-round burnout, ~30 min. BOSS DEFEATED.</span></span></div>
+               </div>
+             </div>
+@@ -443,6 +443,52 @@
+             </div>
+           </div>
+ 
++          <div class="sec__grid sec__grid--arcade" id="path">
++            <div class="sec__copy">
++              <p class="tm-eyebrow sec__label">PATH AND STARS</p>
++              <div class="tm-bands">
++                <div class="tm-band tm-band--step"><span class="tm-band__num">01</span><span class="tm-band__body"><span class="tm-band__title">A ROAD, NOT A LIST</span><span class="tm-band__sub">Arcade sagas and Training Camp open as a road you climb one stage at a time, with the boss or the Title Fight at the top. Tap a cleared stage to replay it.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">STARS</span><span class="tm-band__sub">Clear a stage and it earns stars, up to three. A faster time, more paths cleared or a clean camp run earns more. The header counts the stars you have.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">03</span><span class="tm-band__body"><span class="tm-band__title">CHASE THE NEXT STAR</span><span class="tm-band__sub">Tap a cleared stage and the replay sheet shows what the next star needs and how far off you were. Replays keep your best result.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">04</span><span class="tm-band__body"><span class="tm-band__title">NEXT UP</span><span class="tm-band__sub">After a saga or camp session, Today's Bout on Home picks the climb back up at your current stage.</span></span></div>
++              </div>
++            </div>
++            <div class="sec__phones">
++              <div class="tm-phone"><img src="/assets/app/retention-path-saga-2027-spring.webp" srcset="/assets/app/retention-path-saga-2027-spring-390.webp 390w, /assets/app/retention-path-saga-2027-spring.webp 780w" sizes="(max-width:768px) 60vw, 300px" width="780" height="1688" loading="lazy" decoding="async" alt="Arcade saga as a climbing path: stage 6 pulsing with START, cleared stages below with their stars, a star count at the top"></div>
++              <div class="tm-phone tm-phone--sm tm-phone--blue"><img src="/assets/app/retention-path-camp-2027-spring.webp" srcset="/assets/app/retention-path-camp-2027-spring-390.webp 390w, /assets/app/retention-path-camp-2027-spring.webp 780w" sizes="170px" width="780" height="1688" loading="lazy" decoding="async" alt="Training Camp as a climbing road: level 5 current with S1 done, levels 1 to 4 cleared with stars"></div>
++            </div>
++          </div>
++
++          <div class="sec__grid sec__grid--arcade" id="close">
++            <div class="sec__copy">
++              <p class="tm-eyebrow sec__label">HOW CLOSE</p>
++              <div class="tm-bands">
++                <div class="tm-band tm-band--step"><span class="tm-band__num">01</span><span class="tm-band__body"><span class="tm-band__title">HOW CLOSE</span><span class="tm-band__sub">Stop a session partway and the end screen shows how close you were: &quot;2 rounds to go&quot;, or seconds off the next star.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">RETRY OR COME BACK</span><span class="tm-band__sub">RETRY runs the same session again. COME BACK FRESH TOMORROW is the other choice. Both buttons are the same size.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">03</span><span class="tm-band__body"><span class="tm-band__title">WHEN A RETRY ISN'T SAFE</span><span class="tm-band__sub">After a boss stage, a second try or a third session in a day, it skips the retry, tells you when to come back and offers DONE FOR TODAY.</span></span></div>
++              </div>
++            </div>
++            <div class="sec__phones">
++              <div class="tm-phone"><img src="/assets/app/retention-nearmiss-2027-spring.webp" srcset="/assets/app/retention-nearmiss-2027-spring-390.webp 390w, /assets/app/retention-nearmiss-2027-spring.webp 780w" sizes="(max-width:768px) 60vw, 300px" width="780" height="1688" loading="lazy" decoding="async" alt="Session complete screen after a stopped Fight Focus: a HOW CLOSE panel reading 2 rounds to go, with RETRY and COME BACK FRESH TOMORROW"></div>
++            </div>
++          </div>
++
++          <div class="sec__grid sec__grid--arcade" id="power">
++            <div class="sec__copy">
++              <p class="tm-eyebrow sec__label">POWER AND REVIVE</p>
++              <div class="tm-bands">
++                <div class="tm-band tm-band--step"><span class="tm-band__num">01</span><span class="tm-band__body"><span class="tm-band__title">POWER</span><span class="tm-band__sub">A slim POWER line shows on Home once you have been away. Your fighter stays at full for 3 days after a session, then it drains slowly.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">RUSTY</span><span class="tm-band__sub">After a month away your fighter shows RUSTY: a greyed, dusty portrait, and a pop-up that welcomes you back.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">03</span><span class="tm-band__body"><span class="tm-band__title">REVIVE</span><span class="tm-band__sub">One finished session REVIVES your fighter to full POWER.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">04</span><span class="tm-band__body"><span class="tm-band__title">NOTHING IS TAKEN</span><span class="tm-band__sub">Time away never costs XP, levels, badges or stars. POWER only shows how long it has been.</span></span></div>
++              </div>
++            </div>
++            <div class="sec__phones">
++              <div class="tm-phone"><img src="/assets/app/retention-power-2027-spring.webp" srcset="/assets/app/retention-power-2027-spring-390.webp 390w, /assets/app/retention-power-2027-spring.webp 780w" sizes="(max-width:768px) 60vw, 300px" width="780" height="1688" loading="lazy" decoding="async" alt="Home screen with a POWER line under the header showing the fighter below full power"></div>
++              <div class="tm-phone tm-phone--sm tm-phone--blue"><img src="/assets/app/retention-rusty-2027-spring.webp" srcset="/assets/app/retention-rusty-2027-spring-390.webp 390w, /assets/app/retention-rusty-2027-spring.webp 780w" sizes="170px" width="780" height="1688" loading="lazy" decoding="async" alt="RUSTY pop-up: a greyed, dusty fighter portrait, 34 days since your last session, a gold REVIVE button and LATER"></div>
++            </div>
++          </div>
++
+           <!-- keep-going:end -->
+ 
+           <div class="sec__cta"><span class="tm-cta-glow"><a class="tm-cta" href="https://apptrainingmode.com/" data-install>START FREE</a></span><a class="tm-link" href="#top">BACK TO TOP ↑</a></div>
+diff --git a/index.html b/index.html
+index 02603c6..70182b7 100644
+--- a/index.html
++++ b/index.html
+@@ -203,7 +203,7 @@
+                 <span class="tm-eyebrow mcard__eye">FIGHT MODE · WHAT YOU GET</span>
+                 <h3>Learn to fight. Get fight fit.</h3>
+                 <p>Boxing, kickboxing, Muay Thai or MMA, coached out loud. No partner, no gym.</p>
+-                <ul class="mcard__wins"><li><i>01</i><span><b>LEARN IT RIGHT</b>Lessons from stance to your first combos.</span></li><li><i>02</i><span><b>A COACH IN YOUR EAR</b>Combos called out loud, at your pace.</span></li><li><i>03</i><span><b>FIGHTER CONDITIONING</b>Real rounds on a real fight clock.</span></li><li><i>04</i><span><b>A PATH TO THE TITLE</b>12 camp levels up to a Title Fight.</span></li></ul>
++                <ul class="mcard__wins"><li><i>01</i><span><b>LEARN IT RIGHT</b>Lessons from stance to your first combos.</span></li><li><i>02</i><span><b>A COACH IN YOUR EAR</b>Combos called out loud, at your pace.</span></li><li><i>03</i><span><b>FIGHTER CONDITIONING</b>Real rounds on a real fight clock.</span></li><li><i>04</i><span><b>A PATH TO THE TITLE</b>12 camp levels, stars on the way, a Title Fight at the top.</span></li></ul>
+                 <div class="mcard__first"><span class="tm-eyebrow">FIRST SESSION</span><b>Lesson 1 · Boxing Stance</b></div>
+                 <div class="mcard__cta"><span class="tm-cta-glow"><a class="tm-cta" href="https://apptrainingmode.com/" data-install>START FREE</a></span><a class="tm-link" href="/features#fight" data-px>ALL FIGHT MODE FEATURES ›</a></div>
+               </div>
+@@ -217,7 +217,7 @@
+                 <span class="tm-eyebrow mcard__eye">TRAINING ARCADE · WHAT YOU GET</span>
+                 <h3>Your workout is a boss fight.</h3>
+                 <p>Pick a saga. Clear ten stages. Beat the boss.</p>
+-                <ul class="mcard__wins"><li><i>01</i><span><b>KEEP CLIMBING</b>Each clear unlocks the next stage.</span></li><li><i>02</i><span><b>EARNED, NOT GIVEN</b>Verified reps. No fake XP.</span></li><li><i>03</i><span><b>RACE A GHOST</b>Your best run, or a friend’s.</span></li><li><i>04</i><span><b>XP AND BADGES</b>Banked on every clear.</span></li></ul>
++                <ul class="mcard__wins"><li><i>01</i><span><b>KEEP CLIMBING</b>Each clear unlocks the next stage and earns stars.</span></li><li><i>02</i><span><b>EARNED, NOT GIVEN</b>Verified reps. No fake XP.</span></li><li><i>03</i><span><b>RACE A GHOST</b>Your best run, or a friend’s.</span></li><li><i>04</i><span><b>XP AND BADGES</b>Banked on every clear.</span></li></ul>
+                 <div class="mcard__first"><span class="tm-eyebrow">FIRST SESSION</span><b>Stage 1 · The Baseline Test</b></div>
+                 <div class="mcard__cta"><span class="tm-cta-glow"><a class="tm-cta" href="https://apptrainingmode.com/" data-install>START FREE</a></span><a class="tm-link" href="#arcade" data-px>HOW IT WORKS ↓</a></div>
+               </div>
+@@ -251,7 +251,7 @@
+         <div class="tm-bands">
+           <div class="tm-band tm-band--step"><span class="tm-band__num">01</span><span class="tm-band__body"><span class="tm-band__title">PICK A SAGA</span><span class="tm-band__sub">Five live, eight in the forge. Each one is a themed training protocol.</span></span></div>
+           <div class="tm-band tm-band--step"><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">ENTER A STAGE</span><span class="tm-band__sub">Choose a difficulty — EASY · NORMAL · HARD.</span></span></div>
+-          <div class="tm-band tm-band--step"><span class="tm-band__num">03</span><span class="tm-band__body"><span class="tm-band__title">STAGE CLEAR</span><span class="tm-band__sub">Every round done and verified. XP banked. Next stage unlocks.</span></span></div>
++          <div class="tm-band tm-band--step"><span class="tm-band__num">03</span><span class="tm-band__body"><span class="tm-band__title">STAGE CLEAR</span><span class="tm-band__sub">Every round done and verified. XP banked, stars earned. Next stage unlocks.</span></span></div>
+           <div class="tm-band tm-band--step"><span class="tm-band__num">04</span><span class="tm-band__body"><span class="tm-band__title">THE BOSS</span><span class="tm-band__sub">Stage 10. Answer the bell, drain the boss HP bar, take double XP.</span></span></div>
+         </div>
+         <div class="saga-car" id="sagaCar" role="region" aria-roledescription="carousel" aria-label="Training Arcade sagas">

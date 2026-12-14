@@ -51,8 +51,8 @@ for that release, never by date or remotely. The owner preview (`tm_owner_previe
 | --- | --- |
 | Live now (everyone) | The simplified Training Mode (`simplify`) with the Fit workout card it is built on (`fitCard`), the tap effects (`tapFx`) and the game-over score board (`scores`, on since 2026-12-09 and kept: athletes who joined hold a public name, and Profile's row is the only way to change it or leave) |
 | Now (owner only) | Everything below, behind its switch |
-| January 2027 | The weekly streak + Today's Bout (`weeks`) and Home's favourite tiles / YOUR GO-TOS (`favorites`) |
-| Spring 2027 (may slip to 2028) | The 1UPs (the streak freezes, today inside `weeks`: to be split out before January), the path + stars, camp stars too (`path`), near-miss retry (`nearMiss`), POWER / RUSTY / REVIVE (`power`); the score board is scheduled here but already live (`scores`, kept on: see the first row) |
+| January 2027 | The weekly streak + Today's Bout + the 1UPs (the streak freezes live inside `weeks`; owner decided 2026-12-14 they ship with the streak, no split) (`weeks`) and Home's favourite tiles / YOUR GO-TOS (`favorites`) |
+| Spring 2027 (may slip to 2028) | The path + stars, camp stars too (`path`), near-miss retry (`nearMiss`), POWER / RUSTY / REVIVE (`power`); the score board is scheduled here but already live (`scores`, kept on: see the first row) |
 | August to October 2027 (close to Halloween) | Rush mode's Surprise bursts (`simplify.surpriseRush`, `HELD_SUBS`), ghost stakes + ghost sounds (`ghostStakes`, `ghostSounds`), Coach's Tapes (its own owner-only flag, `data/tapes`) |
 | 2028, one batch per quarter (phase 2) | Squads (team workouts), weekly leagues, the season reward track, the notifications pass: each built owner-only first, then opened at its quarter (owner, 2026-12-13; this was "next year", meaning 2027) |
 
