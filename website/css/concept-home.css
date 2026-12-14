@@ -60,6 +60,13 @@
 .hub-tabs .tm-tab{font-size:14px;letter-spacing:.04em}     /* three labels fit the 440px column on one line */
 .hub-tabs .tm-tab>span{white-space:nowrap}
 .tm-tab__long{font-style:normal}
+/* Inactive Stage 02 tabs glow softly (each in its own colour) so they read as clickable; the active tab keeps its look */
+.hub-tabs .tm-tab:not(.is-on){--glow:var(--edge);border-radius:12px;animation:tm-tab-glow 2.8s ease-in-out infinite}
+.hub-tabs .tm-tab:not(.is-on)>span{color:#B3AECB;text-shadow:0 0 10px color-mix(in srgb,var(--glow) 45%,transparent)}
+.hub-tabs .tm-tab:not(.is-on):hover,.hub-tabs .tm-tab:not(.is-on):focus-visible{animation:none;box-shadow:inset 0 0 18px color-mix(in srgb,var(--glow) 38%,transparent),0 0 14px color-mix(in srgb,var(--glow) 32%,transparent)}
+.hub-tabs .tm-tab:not(.is-on):hover>span,.hub-tabs .tm-tab:not(.is-on):focus-visible>span{color:#fff;text-shadow:0 0 14px color-mix(in srgb,var(--glow) 85%,transparent)}
+@keyframes tm-tab-glow{0%,100%{box-shadow:inset 0 0 8px color-mix(in srgb,var(--glow) 8%,transparent),0 0 0 color-mix(in srgb,var(--glow) 0%,transparent)}50%{box-shadow:inset 0 0 16px color-mix(in srgb,var(--glow) 24%,transparent),0 0 10px color-mix(in srgb,var(--glow) 16%,transparent)}}
+@media (prefers-reduced-motion:reduce){.hub-tabs .tm-tab:not(.is-on){animation:none;box-shadow:inset 0 0 12px color-mix(in srgb,var(--glow) 16%,transparent)}}
 .hub{display:flex;flex-direction:column;gap:12px}
 .hub .tm-bands{gap:8px}
 .hub .tm-divider{margin-top:4px}
