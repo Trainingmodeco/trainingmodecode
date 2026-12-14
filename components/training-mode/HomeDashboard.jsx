@@ -227,9 +227,11 @@ export default function HomeDashboard({
   // week's sessions; the same week keeps the stored pick (never mid-week).
   // The simplified Home (switch simplify.home): no shortcut row until the
   // athlete has GO_TOS_AFTER_DAYS and GO_TOS_AFTER_SESSIONS behind them, then
-  // YOUR GO-TOS, picked by the favourites rule whatever its own switch says.
+  // YOUR GO-TOS, picked by the favourites rule. YOUR GO-TOS is the favourites
+  // feature, so it waits for its switch too (held until JAN 2027, the owner
+  // 2026-12-13): until then the simplified Home has no shortcut row.
   const [simpleHome] = useState(() => simplifyOn('home'));
-  const [goTos] = useState(() => simpleHome && goTosReady(stats.sessions, Date.now()));
+  const [goTos] = useState(() => simpleHome && retentionOn('favorites') && goTosReady(stats.sessions, Date.now()));
   const showQuick = !simpleHome || goTos;
   const [favorites] = useState(() => {
     if (simpleHome && !goTos) return null;

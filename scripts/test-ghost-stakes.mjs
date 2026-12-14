@@ -45,14 +45,14 @@ const fightCh = (extra = {}) => ({ id: 'c1', kind: 'fight', from: 'self', ghost,
 const cardioCh = (extra = {}) => ({ id: 'c2', kind: 'cardio', from: 'self', run, offeredAt: T0, ...extra });
 const seed = (active) => { ls.setItem(KEY, JSON.stringify({ active, lastOffered: {}, beaten: 0, toast: null })); };
 const state = () => JSON.parse(ls.getItem(KEY));
-// Off is the classic app (tm_classic_ui=1, no owner preview): the switch is on for everyone since 2026-12-13.
+// Off: no owner preview (held for everyone until AUG-OCT 2027), in the classic app too.
 const reset = (on = true, startXp = 1234) => { store.clear(); events.length = 0; C.setOwnerPreview(on); if (!on) store.set('tm_classic_ui', '1'); putXp(startXp); };
 const last = (name) => [...events].reverse().find((e) => e.name === name);
 
 console.log('constants and switch');
 check('STAKES live in one place: participation 40, decline 10', G.STAKES.participation === 40 && G.STAKES.declineCost === 10);
 store.clear();
-check('ghostStakes is on for everyone (2026-12-13)', R.retentionOn('ghostStakes') === true);
+check('ghostStakes is off for everyone (held until AUG-OCT 2027)', R.retentionOn('ghostStakes') === false);
 reset(false);
 check('ghostStakes is off with the classic screens (tm_classic_ui=1, no preview)', R.retentionOn('ghostStakes') === false);
 reset(true);

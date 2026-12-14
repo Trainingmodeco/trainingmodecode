@@ -1,8 +1,9 @@
 # Retention build notes
 
-> **Status, 2026-12-13:** every switch in `FOR_EVERYONE` (`data/retentionFlags.js`) is ON FOR EVERYONE (the owner's go).
-> Where these notes say "off for everyone, on with the owner preview", that was the rule until then; it now holds only
-> under the test hook `tm_classic_ui=1` (the production smoke's classic checks), which gives the app as it was.
+> **Status, 2026-12-13 (evening):** the retention features are held again for everyone (owner preview only) until their
+> release: January 2027 weeks + favorites; spring 2027 the 1UPs, path, near-miss and power; August to October 2027 the
+> Surprise bursts and ghost stakes + sounds. `scores` stays on for everyone (since 2026-12-09). RETENTION-PLAN.md holds the
+> schedule.
 
 What was built for each feature of `BUILD-SPEC.md`, what was decided along the way, and what needs the owner's
 answer. Newest feature last.

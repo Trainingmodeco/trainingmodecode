@@ -40,13 +40,21 @@ The owner said "just work on" features 1 to 3, so the gallery's recommendations 
 weekly target 4 days (2 to 6 in settings), one freeze per 4 weeks on target, hold at most 2, new athletes start with 1,
 all features free.
 
-## Release order (owner, 2026-11-23)
+## Release order (owner, 2026-11-23; staged by the owner, 2026-12-13)
+
+On 2026-12-13 every switch went on for everyone too early (PR #77). The owner put the retention features back on
+hold and set this schedule: the retention features roll out by quarter in 2027, and phase 2 the same way in 2028. Each batch ships in the app update that turns it on (Google's reviewers must see a
+feature in the release that enables it): its keys in `FOR_EVERYONE` (`data/retentionFlags.js`) are flipped by hand
+for that release, never by date or remotely. The owner preview (`tm_owner_preview=1`) shows every batch meanwhile.
 
 | When | What |
 | --- | --- |
-| Now (owner only) | Built and reviewed behind the switches, visible only to the owner: weekly streak + Today's Bout + 1UPs, the path + stars (camp stars too), near-miss retry, POWER / RUSTY / REVIVE, the Fit workout card, the board answers, the game-over score board (after the owner approves its server design) |
-| January (public) | All of the above opens to everyone |
-| Next year, one batch per quarter | Squads (team workouts), weekly leagues, the season reward track, the notifications pass: each built owner-only first, then opened at its quarter |
+| Live now (everyone) | The simplified Training Mode (`simplify`) with the Fit workout card it is built on (`fitCard`), the tap effects (`tapFx`) and the game-over score board (`scores`, on since 2026-12-09 and kept: athletes who joined hold a public name, and Profile's row is the only way to change it or leave) |
+| Now (owner only) | Everything below, behind its switch |
+| January 2027 | The weekly streak + Today's Bout (`weeks`) and Home's favourite tiles / YOUR GO-TOS (`favorites`) |
+| Spring 2027 (may slip to 2028) | The 1UPs (the streak freezes, today inside `weeks`: to be split out before January), the path + stars, camp stars too (`path`), near-miss retry (`nearMiss`), POWER / RUSTY / REVIVE (`power`); the score board is scheduled here but already live (`scores`, kept on: see the first row) |
+| August to October 2027 (close to Halloween) | Rush mode's Surprise bursts (`simplify.surpriseRush`, `HELD_SUBS`), ghost stakes + ghost sounds (`ghostStakes`, `ghostSounds`), Coach's Tapes (its own owner-only flag, `data/tapes`) |
+| 2028, one batch per quarter (phase 2) | Squads (team workouts), weekly leagues, the season reward track, the notifications pass: each built owner-only first, then opened at its quarter (owner, 2026-12-13; this was "next year", meaning 2027) |
 
 ## The notifications pass: what it carries (the list so far)
 

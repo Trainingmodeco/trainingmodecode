@@ -188,27 +188,28 @@ console.log('rows the app records');
 console.log('switch, sync, guides, Home');
 {
   store.clear();
-  check('switch on for everyone (2026-12-13)', R.retentionOn('favorites') === true);
-  ls.setItem('tm_preview_off', 'favorites');
+  // Held for everyone until JAN 2027 (the owner, 2026-12-13); the owner preview has it.
+  check('switch off for everyone (held until JAN 2027)', R.retentionOn('favorites') === false);
   C.setOwnerPreview(true);
-  check('tm_preview_off no longer holds it off', R.retentionOn('favorites') === true);
+  check('switch on in the owner preview', R.retentionOn('favorites') === true);
+  ls.setItem('tm_preview_off', 'favorites');
+  check('held off inside the preview', R.retentionOn('favorites') === false);
   store.clear();
   ls.setItem('tm_classic_ui', '1');
   check('classic screens (tm_classic_ui=1): off without the preview', R.retentionOn('favorites') === false);
   C.setOwnerPreview(true);
   check('classic screens: on in the owner preview', R.retentionOn('favorites') === true);
-  ls.setItem('tm_preview_off', 'favorites');
-  check('classic screens: held off inside the preview', R.retentionOn('favorites') === false);
   store.clear();
 }
 {
   store.clear();
   const SUBS = ['onboarding', 'home', 'fightRounds', 'fightHub', 'fitHub', 'qm', 'builder', 'cardio', 'arcade', 'capsule', 'surpriseRush'];
-  check('simplify: on for everyone (the owner, 2026-12-13)', R.simplifyOn() === true && SUBS.every((k) => R.simplifyOn(k)));
+  check('simplify: on for everyone (the owner, 2026-12-13), Surprise bursts held until AUG-OCT 2027', R.simplifyOn() === true && SUBS.filter((k) => k !== 'surpriseRush').every((k) => R.simplifyOn(k)) && R.simplifyOn('surpriseRush') === false);
   ls.setItem('tm_preview_off', 'simplify,simplify.home');
   check('simplify: tm_preview_off holds nothing outside the owner preview', R.simplifyOn() === true && R.simplifyOn('home') === true);
   C.setOwnerPreview(true);
   check('simplify: tm_preview_off=simplify no longer holds the whole switch, even in the preview', R.simplifyOn() === true && R.simplifyOn('arcade') === true);
+  check('simplify: the owner preview has every part, the held Surprise bursts too', R.simplifyOn('surpriseRush') === true);
   check('simplify: one sub-key held off inside the preview', R.simplifyOn('home') === false && R.simplifyOn('arcade') === true);
   store.clear();
   ls.setItem('tm_classic_ui', '1');
@@ -248,6 +249,7 @@ check('the stored pick is synced with the account', SYNC_KEYS.includes(F.FAVORIT
 }
 {
   const home = src('HomeDashboard.jsx');
+  check('Home: YOUR GO-TOS is the favourites feature and waits for its switch (held until JAN 2027)', /const \[goTos\] = useState\(\(\) => simpleHome && retentionOn\('favorites'\) && goTosReady\(/.test(home) && /simplifyOn\('home'\) && !\(retentionOn\('favorites'\) && goTosReady\(/.test(src('App.jsx')));
   check('Home: switch off keeps the three old tiles in order', /\{ key: 'qm', label: 'QUICK MISSION', go: onQuickMission \},\s*\{ key: 'jt', label: 'JUST TRAIN', go: \(\) => onJustTrain\?\.\(disc\) \},\s*\{ key: 'cc', label: 'COMBAT CONDITIONING', go: onCombatConditioning \}/.test(home));
   check('Home: the pick is read once per mount, behind the switch', /useState\(\(\) => \{\s*if \(simpleHome && !goTos\) return null;\s*if \(!retentionOn\('favorites'\) && !goTos\) return null;/.test(home));
   check('Home: every candidate\'s handler is passed to the tiles', F.CANDIDATES.every((c) => new RegExp(`favoriteGo = \\{[^}]*\\b${c.go}\\b`).test(home)));
