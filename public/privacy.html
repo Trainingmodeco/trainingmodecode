@@ -95,7 +95,7 @@
   <header id="top">
     <p class="eyebrow">Training Mode</p>
     <h1>Privacy Policy</h1>
-    <p class="meta">Last updated: December 4, 2026</p>
+    <p class="meta">Last updated: December 14, 2026</p>
   </header>
 
   <p>
@@ -136,9 +136,19 @@
       explained in <a href="#ghosts">Ghost challenges and sharing</a> below.
     </li>
     <li>
-      <strong>Subscription status (only if you subscribe).</strong> If you purchase Pro, payment is
-      processed by Stripe. We never see or store your card number. We keep a record that your
-      account is entitled to Pro so the app can unlock those features.
+      <strong>The public score board (only if you join).</strong> After a session you can join the
+      world score boards. This is optional and you are asked first. If you join, what other players
+      can see is only: the <strong>display name</strong> you pick for the boards (3 to 12 letters,
+      numbers, spaces, dots, dashes or underscores), an optional <strong>country</strong> (two letters,
+      off unless you turn it on), your <strong>fighter level</strong>, and your <strong>scores</strong>
+      with the board each one is on. What stays private: your email, your Google name and photo, your
+      training history, your routes and location, and your ghosts. Details are in
+      <a href="#boards">The public score board</a> below.
+    </li>
+    <li>
+      <strong>Payments.</strong> Training Mode is free to use and does not sell anything inside the
+      app. We do not collect payment details or purchase history. If paid options are ever added, we
+      will update this policy first.
     </li>
     <li>
       <strong>Basic, privacy-friendly analytics.</strong> We may use aggregate, cookieless
@@ -159,13 +169,57 @@
   <ul>
     <li>To create your account and keep you signed in across visits.</li>
     <li>To save your progress and preferences so the app works the way you left it.</li>
-    <li>To unlock the features included in your subscription.</li>
+    <li>To run the world score boards for players who join, and keep them fair.</li>
     <li>To understand, in aggregate, which features are used so we can improve the app.</li>
   </ul>
   <div class="card">
     We do <strong>not</strong> sell your personal information, and we do not show third-party
     advertising in the app.
   </div>
+
+  <h2 id="boards">The public score board</h2>
+  <p>
+    The score boards are a world list for each mode (for example Fight Focus or a Quick Mission), a bit
+    like an arcade high-score table. Joining is your choice: the app asks once, after a session that
+    could post a score, and you can say &ldquo;not now.&rdquo; Without joining you can still see the
+    boards, and the rest of the app works the same.
+  </p>
+  <ul>
+    <li>
+      <strong>What is public once you join:</strong> your board display name, your country if you
+      switched it on, your level, and your best score on each board you have posted to, with its place on the
+      list. Anyone who opens a board can see these. Your board name is chosen by you and is not your Google name.
+    </li>
+    <li>
+      <strong>What is private:</strong> your email address, Google name and profile picture, your
+      workouts and training history, your GPS routes and location, your ghosts, and which sessions you did not post.
+      We never show your user ID on a board.
+    </li>
+    <li>
+      <strong>How a score is checked.</strong> When a session that can post starts, the app asks our
+      server for a short-lived ticket. When you finish, it sends the ticket, your score, the session&rsquo;s
+      id and your level, and the server checks the score is possible. Tickets and the record of them are deleted within 2 days.
+      Scores that look suspicious may be held for a person to review.
+    </li>
+    <li>
+      <strong>Names.</strong> Names are filtered (words that are not allowed and names that copy the game&rsquo;s own
+      are refused). We may hide a name or a score that breaks the rules.
+    </li>
+    <li>
+      <strong>Renaming.</strong> You can change your board name as often as you like for the first 24 hours after you first join,
+      then once every 7 days. You can change or turn off your country at any time in Profile.
+    </li>
+    <li>
+      <strong>Leaving.</strong> In Profile, <strong>LEAVE BOARDS</strong> deletes your board name,
+      country and every score of yours from the boards right away. If you join again later, you start with no scores.
+      We keep only what is needed to enforce the rules: when you first joined (so the free first day is not repeated), the week
+      a rename waits, and a moderation hold if one was in force. Deleting your account removes these too.
+    </li>
+    <li>
+      <strong>Others can see it while you are on the boards.</strong> A name someone has already read or copied
+      elsewhere is outside our control. Pick a name you are happy to have public, and do not use your real name or contact details.
+    </li>
+  </ul>
 
   <h2 id="ghosts">Ghost challenges and sharing</h2>
   <p>
@@ -205,8 +259,8 @@
   <p>We rely on a small number of trusted providers to run the app:</p>
   <ul>
     <li><strong>Google</strong> &mdash; sign-in.</li>
-    <li><strong>Supabase</strong> &mdash; stores your account record and, if you sign in, your progress backup and the ghosts you share.</li>
-    <li><strong>Stripe</strong> &mdash; processes subscription payments.</li>
+    <li><strong>Supabase</strong> &mdash; stores your account record and, if you sign in, your progress backup, the ghosts you share and, if you join, your score board profile and scores.</li>
+    <li><strong>Stripe</strong> &mdash; only if paid options are ever added; none are sold in the app today.</li>
     <li><strong>Netlify</strong> &mdash; hosts and delivers the app.</li>
     <li><strong>Plausible</strong> &mdash; cookieless usage and crash counts.</li>
     <li><strong>Sentry</strong> &mdash; detailed crash reports, only if switched on for a release. They carry the error and the page, not your account.</li>
@@ -229,11 +283,14 @@
       ghosts. Turning it off removes the ghosts you have already shared.
     </li>
     <li>
+      <strong>Leave the score boards</strong> in Profile &rarr; Score board &rarr; <strong>LEAVE BOARDS</strong>. Your board name,
+      country and all your scores are deleted from the boards at once. Your account and the rest of your data stay.
+    </li>
+    <li>
       <strong>Delete your account yourself.</strong> Open Profile, find your account card and tap
       <strong>DELETE ACCOUNT</strong>. This permanently deletes, right away, your account, your progress
-      backup, your Pro record, the ghosts you shared, your haunt codes and your world score board entries
-      from our servers. If you have a subscription that renews, cancel it first (Profile &rarr; Manage subscription)
-      so you are not charged again; the app will remind you. On the device you delete from, it also erases the training
+      backup, any purchase record, the ghosts you shared, your haunt codes and your world score board entries
+      from our servers. On the device you delete from, it also erases the training
       data saved there and the app starts fresh. Another device where you were signed in keeps its own copy until you
       clear the app's data there or uninstall it. You can also email us to access, correct or delete your data.
     </li>
@@ -241,7 +298,7 @@
 
   <h2>How long we keep it, and your rights</h2>
   <p>
-    We keep your account data until you delete your account. Anonymous shared ghosts are offered for up to
+    We keep your account data until you delete your account. Your board profile and scores stay until you leave the boards or delete your account. Anonymous shared ghosts are offered for up to
     60 days, and haunt codes stop working after 7 days (see above). We do not sell your personal information,
     we do not share it for advertising, and the app does not track you across other apps or websites.
   </p>
