@@ -1,0 +1,167 @@
+diff --git a/faq.html b/faq.html
+index ca9f0a1..dd9da9e 100644
+--- a/faq.html
++++ b/faq.html
+@@ -34,6 +34,10 @@
+     {"@type": "Question", "name": "What is Training Camp?", "acceptedAnswer": {"@type": "Answer", "text": "A 12-level fight camp: Foundation, Development, Hard Camp and Taper, ending in a Title Fight. Clear a level to unlock the next; from Development on, each level has a skill session and a conditioning session."}},
+     {"@type": "Question", "name": "What is the Training Arcade?", "acceptedAnswer": {"@type": "Answer", "text": "Themed 10-stage sagas where each stage is a real workout. You drain a boss's HP bar rep by rep, earn XP and badges, and climb to the next stage."}},
+     {"@type": "Question", "name": "How do ranks and XP work?", "acceptedAnswer": {"@type": "Answer", "text": "Every session earns XP. XP climbs your rank from Rookie to Champion, evolving your avatar — with three secret tiers past Champion."}},
++    {"@type": "Question", "name": "How does the weekly streak work?", "acceptedAnswer": {"@type": "Answer", "text": "You choose how many days a week to train, from 2 to 6. Hit that number and the week counts; weeks in a row make your streak. A week chip on Home shows where you stand."}},
++    {"@type": "Question", "name": "What is Today's Bout?", "acceptedAnswer": {"@type": "Answer", "text": "A card at the top of Home with today's pick, usually what you did last time or something fresh. It is chosen when the day starts and stays all day. Finish a session you started from it and you earn +25 XP, once a day."}},
++    {"@type": "Question", "name": "What is a 1UP?", "acceptedAnswer": {"@type": "Answer", "text": "A spare life for your weekly streak. If a week falls short of your target, a 1UP is used and your streak stays. You start with one, earn another every 4 weeks on target, and can hold two."}},
++    {"@type": "Question", "name": "What are Your Go-Tos?", "acceptedAnswer": {"@type": "Answer", "text": "Three shortcut tiles on Home that follow what you trained most last week. They appear after your first two weeks and six sessions, and change once a week."}},
+     {"@type": "Question", "name": "Will there be a game?", "acceptedAnswer": {"@type": "Answer", "text": "A Training Mode game is in the works. Workout progress is designed to carry over — XP converts to in-game stats and unlocked avatar tiers appear as playable forms."}},
+     {"@type": "Question", "name": "How do I join or give feedback?", "acceptedAnswer": {"@type": "Answer", "text": "Tap Start Free to open the app — no form to fill out. To send feedback, use the Give Feedback link at the bottom of any page."}}
+   ]
+@@ -139,6 +143,22 @@
+         <div class="faq-item__q"><span>How do ranks and XP work?</span><span class="faq-item__plus">+</span></div>
+         <div class="faq-item__a"><p>Every session earns XP. XP climbs your rank from Rookie to Champion, evolving your avatar along the way — with three secret tiers waiting past Champion.</p></div>
+       </div>
++      <div class="faq-item">
++        <div class="faq-item__q"><span>How does the weekly streak work?</span><span class="faq-item__plus">+</span></div>
++        <div class="faq-item__a"><p>You choose how many days a week to train, from 2 to 6. Hit that number and the week counts; weeks in a row make your streak. A week chip on Home shows where you stand.</p></div>
++      </div>
++      <div class="faq-item">
++        <div class="faq-item__q"><span>What is Today&#39;s Bout?</span><span class="faq-item__plus">+</span></div>
++        <div class="faq-item__a"><p>A card at the top of Home with today&#39;s pick, usually what you did last time or something fresh. It is chosen when the day starts and stays all day. Finish a session you started from it and you earn +25 XP, once a day.</p></div>
++      </div>
++      <div class="faq-item">
++        <div class="faq-item__q"><span>What is a 1UP?</span><span class="faq-item__plus">+</span></div>
++        <div class="faq-item__a"><p>A spare life for your weekly streak. If a week falls short of your target, a 1UP is used and your streak stays. You start with one, earn another every 4 weeks on target, and can hold two.</p></div>
++      </div>
++      <div class="faq-item">
++        <div class="faq-item__q"><span>What are Your Go-Tos?</span><span class="faq-item__plus">+</span></div>
++        <div class="faq-item__a"><p>Three shortcut tiles on Home that follow what you trained most last week. They appear after your first two weeks and six sessions, and change once a week.</p></div>
++      </div>
+       <div class="faq-item">
+         <div class="faq-item__q"><span>Will there be a game?</span><span class="faq-item__plus">+</span></div>
+         <div class="faq-item__a"><p>A Training Mode game is in the works. Your workout progress is designed to carry over — XP converts to in-game stats, and your unlocked avatar tiers appear as playable forms.</p></div>
+diff --git a/features.html b/features.html
+index 2e9a7e8..9c9e36f 100644
+--- a/features.html
++++ b/features.html
+@@ -4,13 +4,13 @@
+ <meta charset="utf-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1">
+ <title>Features — Fit Mode, Fight Mode, Training Arcade, Training Camp, Fight Conditioning &amp; Ranks</title>
+-<meta name="description" content="Everything inside Training Mode: Fit Mode (Quick Mission, Build Workout, Programs, Cardio), Fight Mode (Just Train, Fight Focus, Combo Coach, Practice), the Training Arcade sagas, the 12-level Training Camp, Combat Conditioning circuits and the Ranks &amp; XP ladder.">
++<meta name="description" content="Everything inside Training Mode: Fit Mode (Quick Mission, Build Workout, Programs, Cardio), Fight Mode (Just Train, Fight Focus, Combo Coach, Practice), the Training Arcade sagas, the 12-level Training Camp, Combat Conditioning circuits, the Ranks &amp; XP ladder and the weekly streak.">
+ <meta name="robots" content="index, follow, max-image-preview:large">
+ <meta name="theme-color" content="#05040A">
+ <meta property="og:type" content="website">
+ <meta property="og:site_name" content="Training Mode">
+ <meta property="og:title" content="Features — Everything Inside Training Mode">
+-<meta property="og:description" content="Fit Mode, Fight Mode, the Training Arcade, Training Camp, Fight Conditioning and Ranks &amp; XP. Six sections, every one verified before it pays XP.">
++<meta property="og:description" content="Fit Mode, Fight Mode, the Training Arcade, Training Camp, Fight Conditioning, Ranks &amp; XP and the weekly streak. Seven sections, every session verified before it pays XP.">
+ <meta property="og:image" content="https://trainingmode.co/assets/og-features-2026-10.jpg">
+ <meta property="og:url" content="https://trainingmode.co/features">
+ <link rel="canonical" href="https://trainingmode.co/features">
+@@ -57,7 +57,7 @@
+   <div class="feat-head" id="top">
+     <div class="eyebrow eyebrow--gold">▚ FEATURE CODEX</div>
+     <h1 class="h1-54">EVERYTHING INSIDE<br>TRAINING MODE</h1>
+-    <p>Six sections. Every one of them verified before it pays XP.</p>
++    <p>Seven sections. Every session verified before it pays XP.</p>
+   </div>
+ 
+   <!-- console: one column — the section strip is sticky under the nav for the whole list -->
+@@ -71,6 +71,7 @@
+       <a class="tm-disc__tab is-camp" href="#camp" data-sec="camp" data-tone="camp"><b>TRAINING CAMP</b><i class="tm-disc__bar"></i></a>
+       <a class="tm-disc__tab is-cond" href="#combat" data-sec="combat" data-tone="cond"><b>CONDITIONING</b><i class="tm-disc__bar"></i></a>
+       <a class="tm-disc__tab is-ranks" href="#progression" data-sec="progression" data-tone="ranks"><b>RANKS &amp; XP</b><i class="tm-disc__bar"></i></a>
++      <a class="tm-disc__tab is-ranks" href="#momentum" data-sec="momentum" data-tone="ranks"><b>KEEP GOING</b><i class="tm-disc__bar"></i></a>
+     </nav>
+ 
+     <div class="dossiers">
+@@ -399,13 +400,55 @@
+           <div class="tm-band tm-band--step"><span class="tm-band__num">04</span><span class="tm-band__body"><span class="tm-band__title">TROPHIES</span><span class="tm-band__sub">Ten fight trophies (Camp Champion, Combo Machine, Iron Rounds, Knockout King …), per-mode ladders, campaign badges, share cards for story and post.</span></span></div>
+         </div>
+         <div class="progchips">
+-          <div class="progchip progchip--gold"><div class="progchip__t">DAILY STREAK</div><div class="progchip__s">SHOW UP DAILY</div></div>
++          <div class="progchip progchip--gold"><div class="progchip__t">WEEKLY STREAK</div><div class="progchip__s">HIT YOUR WEEK</div></div>
+           <div class="progchip progchip--purple"><div class="progchip__t">RANKS</div><div class="progchip__s">A LEVEL EVERY 500 XP</div></div>
+           <div class="progchip progchip--blue"><div class="progchip__t">TROPHIES</div><div class="progchip__s">+ SHARE CARDS</div></div>
+         </div>
+         <div class="sec__foot sec__foot--center"><a class="tm-link" href="#top">BACK TO TOP ↑</a></div>
+       </section>
+ 
++      <!-- ===================== 07 · KEEP GOING ===================== -->
++      <section id="momentum" class="dossier dossier--momentum" style="--tone:192,132,252;--tone-accent:#c084fc">
++        <div class="dossier__body">
++          <p class="stage__num">SECTION 07 <small>· KEEP GOING</small></p>
++          <h2 class="dossier__h2">SHOW UP. KEEP GOING.</h2>
++          <p class="dossier__lead">Reasons to come back tomorrow, and next week.</p>
++
++          <div class="sec__grid sec__grid--arcade" id="week">
++            <div class="sec__copy">
++              <p class="tm-eyebrow sec__label">YOUR WEEK</p>
++              <div class="tm-bands">
++                <div class="tm-band tm-band--step"><span class="tm-band__num">01</span><span class="tm-band__body"><span class="tm-band__title">WEEKLY STREAK</span><span class="tm-band__sub">Pick how many days a week you train, 2 to 6 (it starts at 4). Hit your days and the week counts. Your streak is the weeks in a row. A week chip on Home shows where you stand.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">TODAY'S BOUT</span><span class="tm-band__sub">One card on Home, picked when the day starts and kept all day. Finish a session you start from it for +25 XP, once a day. SURPRISE ME swaps it for something new.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">03</span><span class="tm-band__body"><span class="tm-band__title">1UP</span><span class="tm-band__sub">A spare life for your streak. If a week falls short, a 1UP covers it and the streak survives. You start with one, earn another after 4 weeks on target, and can hold two.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">04</span><span class="tm-band__body"><span class="tm-band__title">AFTER EVERY SESSION</span><span class="tm-band__sub">A strip in YOUR PROGRESS shows your training day and how the week is going, and tells you when you hit your target.</span></span></div>
++              </div>
++            </div>
++            <div class="sec__phones">
++              <div class="tm-phone"><img src="/assets/app/retention-week-home-2027-01.webp" srcset="/assets/app/retention-week-home-2027-01-390.webp 390w, /assets/app/retention-week-home-2027-01.webp 780w" sizes="(max-width:768px) 60vw, 300px" width="780" height="1688" loading="lazy" decoding="async" alt="Home screen: the week chip with a 9 week streak and a 1UP, and the Today&#39;s Bout card with START and +25 XP"></div>
++              <div class="tm-phone tm-phone--sm tm-phone--blue"><img src="/assets/app/retention-week-end-2027-01.webp" srcset="/assets/app/retention-week-end-2027-01-390.webp 390w, /assets/app/retention-week-end-2027-01.webp 780w" sizes="170px" width="780" height="1688" loading="lazy" decoding="async" alt="Session complete screen: Training day 3 of 4, streak kept, the week chip and Today&#39;s Bout +25 XP"></div>
++            </div>
++          </div>
++
++          <div class="sec__grid sec__grid--arcade" id="gotos">
++            <div class="sec__copy">
++              <p class="tm-eyebrow sec__label">HOME SHORTCUTS</p>
++              <div class="tm-bands">
++                <div class="tm-band tm-band--step"><span class="tm-band__num">01</span><span class="tm-band__body"><span class="tm-band__title">YOUR GO-TOS</span><span class="tm-band__sub">Home&#39;s three shortcut tiles follow what you trained most last week. They appear after two weeks and six sessions, and change once a week, never in the middle of one.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">ONE TAP</span><span class="tm-band__sub">Tap a tile to start that mode straight from Home. Combo Coach, Cardio, Fight Focus: whatever you reach for most.</span></span></div>
++              </div>
++            </div>
++            <div class="sec__phones">
++              <div class="tm-phone"><img src="/assets/app/retention-gotos-2027-01.webp" srcset="/assets/app/retention-gotos-2027-01-390.webp 390w, /assets/app/retention-gotos-2027-01.webp 780w" sizes="(max-width:768px) 60vw, 300px" width="780" height="1688" loading="lazy" decoding="async" alt="Home screen with a YOUR GO-TOS row of three tiles: Combo Coach, Fight Focus and Cardio"></div>
++            </div>
++          </div>
++
++          <!-- keep-going:end -->
++
++          <div class="sec__cta"><span class="tm-cta-glow"><a class="tm-cta" href="https://apptrainingmode.com/" data-install>START FREE</a></span><a class="tm-link" href="#top">BACK TO TOP ↑</a></div>
++        </div>
++      </section>
++
+     </div>
+   </div>
+ 
+@@ -431,7 +474,7 @@
+ </div>
+ 
+ <script src="/js/main.js"></script>
+-<script src="/js/features.js"></script>
++<script src="/js/features.js?v=2027-01"></script>
+ <script src="/js/install-modal.js"></script>
+ <script src="/js/metricool.js" defer></script>
+ </body>
+diff --git a/index.html b/index.html
+index 78bc708..02603c6 100644
+--- a/index.html
++++ b/index.html
+@@ -189,7 +189,7 @@
+                 <span class="tm-eyebrow mcard__eye">FIT MODE · WHAT YOU GET</span>
+                 <h3>Get stronger. Skip the planning.</h3>
+                 <p>Pick your time and gear. It builds the workout and coaches you through it.</p>
+-                <ul class="mcard__wins"><li><i>01</i><span><b>NO PLANNING</b>One tap builds today’s workout.</span></li><li><i>02</i><span><b>HANDS-FREE</b>The voice counts every rep.</span></li><li><i>03</i><span><b>A PLAN TO FOLLOW</b>20 programs, day by day.</span></li><li><i>04</i><span><b>CARDIO BUILT IN</b>GPS runs with a ghost to race.</span></li></ul>
++                <ul class="mcard__wins"><li><i>01</i><span><b>NO PLANNING</b>One tap builds today’s workout. Or take Today&#39;s Bout.</span></li><li><i>02</i><span><b>HANDS-FREE</b>The voice counts every rep.</span></li><li><i>03</i><span><b>A PLAN TO FOLLOW</b>20 programs, day by day.</span></li><li><i>04</i><span><b>CARDIO BUILT IN</b>GPS runs with a ghost to race.</span></li></ul>
+                 <div class="mcard__first"><span class="tm-eyebrow">FIRST SESSION</span><b>Quick Mission · 10 min</b></div>
+                 <div class="mcard__cta"><span class="tm-cta-glow"><a class="tm-cta" href="https://apptrainingmode.com/" data-install>START FREE</a></span><a class="tm-link" href="/features#fit" data-px>ALL FIT MODE FEATURES ›</a></div>
+               </div>
+diff --git a/js/features.js b/js/features.js
+index dc2daa1..4e9e75b 100644
+--- a/js/features.js
++++ b/js/features.js
+@@ -3,7 +3,7 @@
+ (function () {
+ 
+   /* ---------- scroll-spy: .tm-disc--sections tabs follow the section in view ---------- */
+-  var ids = ['fit', 'fight', 'arcade', 'camp', 'combat', 'progression'];
++  var ids = ['fit', 'fight', 'arcade', 'camp', 'combat', 'progression', 'momentum'];
+   var strip = document.getElementById('secStrip') || document.querySelector('.tm-disc--sections');
+   var tabs = Array.prototype.slice.call(document.querySelectorAll('.tm-disc__tab[data-sec]'));
+   var current = null;

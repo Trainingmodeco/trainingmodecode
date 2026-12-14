@@ -1,0 +1,109 @@
+diff --git a/faq.html b/faq.html
+index acbcc4e..615d4cc 100644
+--- a/faq.html
++++ b/faq.html
+@@ -41,6 +41,9 @@
+     {"@type": "Question", "name": "How do stars work?", "acceptedAnswer": {"@type": "Answer", "text": "Clearing a stage in an Arcade saga or Training Camp earns stars, up to three. Faster times, more paths cleared (Fit, Fight, both) or a clean camp run earn more. Replay a cleared stage to go for the next star."}},
+     {"@type": "Question", "name": "What is the HOW CLOSE panel?", "acceptedAnswer": {"@type": "Answer", "text": "If you stop a session partway, the end screen shows how close you were, like \"2 rounds to go\". You can RETRY the same session or come back fresh tomorrow. After a boss, a second try or a third session in a day, it skips the retry and tells you when to come back."}},
+     {"@type": "Question", "name": "What are POWER and RUSTY?", "acceptedAnswer": {"@type": "Answer", "text": "POWER shows on Home when you have been away: full for 3 days after a session, then it drains slowly. After a month your fighter looks RUSTY until one finished session REVIVES it. Your XP, level, badges and stars are never taken away."}},
++    {"@type": "Question", "name": "What is Surprise Rush?", "acceptedAnswer": {"@type": "Answer", "text": "Once in a coached Fight Focus or Combo Coach session, the coach calls a short burst: a RUSH MODE card, a strike line, then GO! GO! You throw a flurry. At most one per session, and you can switch it off in Settings."}},
++    {"@type": "Question", "name": "What happens if I decline a ghost challenge?", "acceptedAnswer": {"@type": "Answer", "text": "Declining costs 10 XP, once per challenge, and never drops you a level. Taking the fight pays XP even if you lose, and more if you win."}},
++    {"@type": "Question", "name": "What are Coach's Tapes?", "acceptedAnswer": {"@type": "Answer", "text": "Follow-along workouts filmed by the coach on YouTube. Tap PLAY, train along, then tell the app how it went. Tapes pay about 3 XP a minute, up to two a day, on your word."}},
+     {"@type": "Question", "name": "Will there be a game?", "acceptedAnswer": {"@type": "Answer", "text": "A Training Mode game is in the works. Workout progress is designed to carry over — XP converts to in-game stats and unlocked avatar tiers appear as playable forms."}},
+     {"@type": "Question", "name": "How do I join or give feedback?", "acceptedAnswer": {"@type": "Answer", "text": "Tap Start Free to open the app — no form to fill out. To send feedback, use the Give Feedback link at the bottom of any page."}}
+   ]
+@@ -174,6 +177,18 @@
+         <div class="faq-item__q"><span>What are POWER and RUSTY?</span><span class="faq-item__plus">+</span></div>
+         <div class="faq-item__a"><p>POWER shows on Home when you have been away: full for 3 days after a session, then it drains slowly. After a month your fighter looks RUSTY until one finished session REVIVES it. Your XP, level, badges and stars are never taken away.</p></div>
+       </div>
++      <div class="faq-item">
++        <div class="faq-item__q"><span>What is Surprise Rush?</span><span class="faq-item__plus">+</span></div>
++        <div class="faq-item__a"><p>Once in a coached Fight Focus or Combo Coach session, the coach calls a short burst: a RUSH MODE card, a strike line, then GO! GO! You throw a flurry. At most one per session, and you can switch it off in Settings.</p></div>
++      </div>
++      <div class="faq-item">
++        <div class="faq-item__q"><span>What happens if I decline a ghost challenge?</span><span class="faq-item__plus">+</span></div>
++        <div class="faq-item__a"><p>Declining costs 10 XP, once per challenge, and never drops you a level. Taking the fight pays XP even if you lose, and more if you win.</p></div>
++      </div>
++      <div class="faq-item">
++        <div class="faq-item__q"><span>What are Coach&#39;s Tapes?</span><span class="faq-item__plus">+</span></div>
++        <div class="faq-item__a"><p>Follow-along workouts filmed by the coach on YouTube. Tap PLAY, train along, then tell the app how it went. Tapes pay about 3 XP a minute, up to two a day, on your word.</p></div>
++      </div>
+       <div class="faq-item">
+         <div class="faq-item__q"><span>Will there be a game?</span><span class="faq-item__plus">+</span></div>
+         <div class="faq-item__a"><p>A Training Mode game is in the works. Your workout progress is designed to carry over — XP converts to in-game stats, and your unlocked avatar tiers appear as playable forms.</p></div>
+diff --git a/features.html b/features.html
+index 194e1f9..aedfe56 100644
+--- a/features.html
++++ b/features.html
+@@ -489,6 +489,49 @@
+             </div>
+           </div>
+ 
++          <div class="sec__grid sec__grid--arcade" id="rush">
++            <div class="sec__copy">
++              <p class="tm-eyebrow sec__label">RUSH MODE</p>
++              <div class="tm-bands">
++                <div class="tm-band tm-band--step"><span class="tm-band__num">01</span><span class="tm-band__body"><span class="tm-band__title">SURPRISE RUSH</span><span class="tm-band__sub">Once in a coached Fight Focus or Combo Coach session, the coach calls a burst. A RUSH MODE card, one strike line, then GO! GO! and you throw a short flurry. At most one a session.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">NEVER AT A BAD MOMENT</span><span class="tm-band__sub">Not in a round&#39;s first seconds or its last stretch, and not in camp, Arcade, boss or ghost sessions.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">03</span><span class="tm-band__body"><span class="tm-band__title">YOUR CALL</span><span class="tm-band__sub">Switch Surprise bursts off any time in Settings.</span></span></div>
++              </div>
++            </div>
++            <div class="sec__phones">
++              <div class="tm-phone"><img src="/assets/app/retention-rush-2027-aug-oct.webp" srcset="/assets/app/retention-rush-2027-aug-oct-390.webp 390w, /assets/app/retention-rush-2027-aug-oct.webp 780w" sizes="(max-width:768px) 60vw, 300px" width="780" height="1688" loading="lazy" decoding="async" alt="Fight Focus round with a RUSH MODE card and the coach&#39;s call: Body hooks, non-stop"></div>
++            </div>
++          </div>
++
++          <div class="sec__grid sec__grid--arcade" id="ghost">
++            <div class="sec__copy">
++              <p class="tm-eyebrow sec__label">GHOST STAKES</p>
++              <div class="tm-bands">
++                <div class="tm-band tm-band--step"><span class="tm-band__num">01</span><span class="tm-band__body"><span class="tm-band__title">TAKE THE FIGHT</span><span class="tm-band__sub">A ghost challenge shows what is on the line before you choose: WIN, LOSE or DECLINE.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">PAYS EVEN IF YOU LOSE</span><span class="tm-band__sub">Fight the ghost and you earn XP even if you lose (40 XP while the challenge is fresh), plus the win bonus if you beat it.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">03</span><span class="tm-band__body"><span class="tm-band__title">DECLINING COSTS A LITTLE</span><span class="tm-band__sub">Say no and it costs 10 XP, once per challenge, never enough to drop you a level. The ghost waits until it is beaten.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">04</span><span class="tm-band__body"><span class="tm-band__title">GHOST SOUNDS</span><span class="tm-band__sub">The ghost has its own sounds: when it appears, when you accept, when you decline and when you defeat it.</span></span></div>
++              </div>
++            </div>
++            <div class="sec__phones">
++              <div class="tm-phone"><img src="/assets/app/retention-ghost-stakes-2027-aug-oct.webp" srcset="/assets/app/retention-ghost-stakes-2027-aug-oct-390.webp 390w, /assets/app/retention-ghost-stakes-2027-aug-oct.webp 780w" sizes="(max-width:768px) 60vw, 300px" width="780" height="1688" loading="lazy" decoding="async" alt="Ghost challenge screen: a friend&#39;s ghost, 312 strikes, 3 by 3:00 rounds, WIN +90 XP, LOSE +40 XP, DECLINE minus 10 XP, FIGHT THE GHOST"></div>
++            </div>
++          </div>
++
++          <div class="sec__grid sec__grid--arcade" id="tapes">
++            <div class="sec__copy">
++              <p class="tm-eyebrow sec__label">COACH'S TAPES</p>
++              <div class="tm-bands">
++                <div class="tm-band tm-band--step"><span class="tm-band__num">01</span><span class="tm-band__body"><span class="tm-band__title">FOLLOW ALONG</span><span class="tm-band__sub">Pick a tape, tap PLAY and train along with the coach on YouTube. Come back and tell the app how it went.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">XP ON YOUR WORD</span><span class="tm-band__sub">Tapes pay about 3 XP a minute, up to two paid tapes a day. They run on your word, not verified like a live session.</span></span></div>
++                <div class="tm-band tm-band--step"><span class="tm-band__num">03</span><span class="tm-band__body"><span class="tm-band__title">FIT AND FIGHT</span><span class="tm-band__sub">A shelf of fit and fight tapes, with the gear each one needs listed on its card.</span></span></div>
++              </div>
++            </div>
++            <div class="sec__phones">
++              <div class="tm-phone"><img src="/assets/app/retention-tapes-2027-aug-oct.webp" srcset="/assets/app/retention-tapes-2027-aug-oct-390.webp 390w, /assets/app/retention-tapes-2027-aug-oct.webp 780w" sizes="(max-width:768px) 60vw, 300px" width="780" height="1688" loading="lazy" decoding="async" alt="Coach's Tapes shelf: follow-along workouts with their length, gear and XP"></div>
++            </div>
++          </div>
++
+           <!-- keep-going:end -->
+ 
+           <div class="sec__cta"><span class="tm-cta-glow"><a class="tm-cta" href="https://apptrainingmode.com/" data-install>START FREE</a></span><a class="tm-link" href="#top">BACK TO TOP ↑</a></div>
+diff --git a/index.html b/index.html
+index 70182b7..7f016ae 100644
+--- a/index.html
++++ b/index.html
+@@ -203,7 +203,7 @@
+                 <span class="tm-eyebrow mcard__eye">FIGHT MODE · WHAT YOU GET</span>
+                 <h3>Learn to fight. Get fight fit.</h3>
+                 <p>Boxing, kickboxing, Muay Thai or MMA, coached out loud. No partner, no gym.</p>
+-                <ul class="mcard__wins"><li><i>01</i><span><b>LEARN IT RIGHT</b>Lessons from stance to your first combos.</span></li><li><i>02</i><span><b>A COACH IN YOUR EAR</b>Combos called out loud, at your pace.</span></li><li><i>03</i><span><b>FIGHTER CONDITIONING</b>Real rounds on a real fight clock.</span></li><li><i>04</i><span><b>A PATH TO THE TITLE</b>12 camp levels, stars on the way, a Title Fight at the top.</span></li></ul>
++                <ul class="mcard__wins"><li><i>01</i><span><b>LEARN IT RIGHT</b>Lessons from stance to your first combos.</span></li><li><i>02</i><span><b>A COACH IN YOUR EAR</b>Combos called out loud, plus a surprise burst now and then.</span></li><li><i>03</i><span><b>FIGHTER CONDITIONING</b>Real rounds on a real fight clock.</span></li><li><i>04</i><span><b>A PATH TO THE TITLE</b>12 camp levels, stars on the way, a Title Fight at the top.</span></li></ul>
+                 <div class="mcard__first"><span class="tm-eyebrow">FIRST SESSION</span><b>Lesson 1 · Boxing Stance</b></div>
+                 <div class="mcard__cta"><span class="tm-cta-glow"><a class="tm-cta" href="https://apptrainingmode.com/" data-install>START FREE</a></span><a class="tm-link" href="/features#fight" data-px>ALL FIGHT MODE FEATURES ›</a></div>
+               </div>
+@@ -217,7 +217,7 @@
+                 <span class="tm-eyebrow mcard__eye">TRAINING ARCADE · WHAT YOU GET</span>
+                 <h3>Your workout is a boss fight.</h3>
+                 <p>Pick a saga. Clear ten stages. Beat the boss.</p>
+-                <ul class="mcard__wins"><li><i>01</i><span><b>KEEP CLIMBING</b>Each clear unlocks the next stage and earns stars.</span></li><li><i>02</i><span><b>EARNED, NOT GIVEN</b>Verified reps. No fake XP.</span></li><li><i>03</i><span><b>RACE A GHOST</b>Your best run, or a friend’s.</span></li><li><i>04</i><span><b>XP AND BADGES</b>Banked on every clear.</span></li></ul>
++                <ul class="mcard__wins"><li><i>01</i><span><b>KEEP CLIMBING</b>Each clear unlocks the next stage and earns stars.</span></li><li><i>02</i><span><b>EARNED, NOT GIVEN</b>Verified reps. No fake XP.</span></li><li><i>03</i><span><b>RACE A GHOST</b>Your best run, or a friend’s. Take the fight and it pays, win or lose.</span></li><li><i>04</i><span><b>XP AND BADGES</b>Banked on every clear.</span></li></ul>
+                 <div class="mcard__first"><span class="tm-eyebrow">FIRST SESSION</span><b>Stage 1 · The Baseline Test</b></div>
+                 <div class="mcard__cta"><span class="tm-cta-glow"><a class="tm-cta" href="https://apptrainingmode.com/" data-install>START FREE</a></span><a class="tm-link" href="#arcade" data-px>HOW IT WORKS ↓</a></div>
+               </div>
