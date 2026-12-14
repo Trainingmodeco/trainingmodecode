@@ -56,3 +56,11 @@ the production bundle carries only the 73 icons the app uses instead of all 1,74
 
 ## Not store work
 Voices (another chat), the Home layout, loops batch 2, 2027 retention batches (see RETENTION-PLAN.md), the 3 held library moves (exercise-loops/PENDING.md).
+
+## Store paperwork pass (2026-12-14, branch `claude/store-paperwork-*`, PR into `app`, not merged)
+Privacy page now covers the public score board and the free first-day rename (`public/privacy.html`, `#boards`); `docs/store/DATA-SAFETY.md` is new
+(each Data safety answer, per data type, from the code); `docs/store/LISTING.md` rewritten as the final Google Play text (free app, no Pro wording,
+held features not mentioned, counts verified: 434 active exercises, 430 animated); `docs/store/icon-512.png` is the 32-bit RGBA store icon;
+`docs/store/screenshots/` holds 8 phone shots at 1080x2160; `docs/store/feature-graphic-1024x500.png` (RGB, no alpha); `docs/store/ART-REVIEW.md`
+lists the art files for the owner's look-alike review. Still open: `public/support.html` and `public/terms.html` still talk about Pro and
+subscriptions; contact email and Play Console fields are the owner's.

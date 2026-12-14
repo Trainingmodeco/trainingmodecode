@@ -1,73 +1,98 @@
-# Store listing: copy and answers (draft, 2026-12-04)
+# Google Play listing: final text and answers (2026-12-14)
 
-Drafted from what the code does today (checked against `TRUTH-AUDIT.md`: only claim features that exist). Check every line
-against the app the day you submit. Items marked (verify) depend on a store rule or a dashboard I could not see.
+Google Play first (TWA/Android). Apple is a 2027+ effort and is not covered here. Written for the app as it ships at launch:
+**free, no Pro or price wording, the world score board live, the held features (weekly streak, Today's Bout, 1UPs, favorites,
+path and stars, near-miss retry, POWER/RUSTY/REVIVE, ghost stakes and sounds, Rush bursts, Coach's Tapes) not mentioned.**
+Anything about Google's rules below is "to verify at upload"; the Play pages could not be opened from the build environment.
+Counts below were checked with `scripts` against the data: **434 active exercises, 430 with an animated loop** (2026-12-14).
 
-## Names and text
+## Fields
 
-- **App name** (max 30): `Training Mode: Combat Fitness` (29). "Training Mode" alone is generic and may already be taken on a store:
-  reserve the name first when you create the app record. Fallbacks: `Training Mode: Fight Fit`, `Training Mode Combat`.
-- **Subtitle (Apple, max 30):** `Boxing, MMA & strength coach` (28).
-- **Short description (Google, max 80):** `Boxing, MMA and strength workouts with a spoken coach, GPS runs and arcade campaigns.`
-- **Promotional text (Apple, max 170):** `Train like a fighter. Build workouts, run with a coach in your ear, drill combos, and clear arcade campaigns. Your progress backs up when you sign in.`
-- **Keywords (Apple, max 100 chars, comma separated):** `boxing,mma,kickboxing,muay thai,shadowboxing,hiit,workout,cardio,fight,combo,coach,training,fitness`
-- **Category:** Health & Fitness (primary), Sports (secondary).
+| Field | Value |
+| --- | --- |
+| App name (max 30) | `Training Mode: Combat Fitness` (29) |
+| Short description (max 80) | see below (79 characters, limit 80) |
+| Full description (max 4000) | see below (1759 characters, limit 4000) |
+| App category | Health & Fitness (Apps, not Games) |
+| Tags (pick from Play's list, to verify at upload) | Fitness, Workout, Boxing, Martial arts / MMA, Running, Exercise, Health & Fitness |
+| Release wording until launch | "Coming to Google Play, January 2027" |
+| Contact email (public on the listing) | [OWNER TO FILL: contact email] |
+| Contact phone | [OWNER TO FILL: optional, may be left empty] |
+| Website | https://trainingmode.co (marketing site) and https://apptrainingmode.com (the app) |
+| Privacy policy URL | https://apptrainingmode.com/privacy (`netlify.toml` serves /privacy as privacy.html; `/privacy.html` also works) |
+| Account deletion URL | https://apptrainingmode.com/support.html#delete (the "Delete my account" section of `public/support.html`; `/support#delete` also works) |
+| In-app deletion | Profile > account card > DELETE ACCOUNT. Score board only: Profile > SCORE BOARD > LEAVE BOARDS |
+| Price | Free. No in-app purchases, no ads (Play "contains ads": No; "In-app purchases": No) |
 
-## Description (both stores)
+## Short description
 
-Training Mode is a combat-fitness trainer for your phone. Pick a mode and train with a coach who talks you through every round.
+Boxing, MMA and strength workouts with a voice coach, GPS runs and arcade play.
+
+(79 characters)
+
+## Full description
+
+Training Mode is a combat-fitness trainer for your phone. Pick a mode and train with a coach who talks you through every round, in a female or male voice.
 
 FIT MODE
-- Build a workout from a library of 480+ exercises, most with an animated demo, or take a ready-made Quick Mission.
-- Guided player with a spoken coach, rest timers, and an "at your pace" mode when you want to set the speed.
-- Cardio Mode: GPS runs with distance, pace and splits, interval programs, and ghost runs against your own best.
+• Build a workout from a library of 430+ animated exercises with a demo for each, or take a ready-made Quick Mission.
+• A guided player with a spoken coach, rest timers, and an "at your pace" mode when you want to set the speed.
+• Cardio Mode: GPS runs with distance, pace and splits, plus interval programs.
+• Ready-made programs when you want a plan.
 
 FIGHT MODE
-- Combo Coach calls punches, kicks and combinations at the level you choose.
-- Fight Focus timer for rounds and rest, with a ghost of your own best to race.
-- Combat Conditioning circuits, and Practice Mode that teaches each move before you drill it.
-- Training Camp: a 12-level camp for boxing, kickboxing and MMA.
+• Combo Coach calls punches, kicks and combinations for boxing, kickboxing, Muay Thai and MMA, at the level you choose.
+• Fight Focus: a round and rest timer with a strike counter, so every session has a score.
+• Just Train: quick bag, pads, spar and Tabata rounds.
+• Combat Conditioning circuits, and Practice Mode that teaches each move before you drill it.
+• Training Camp: a 12-level camp that builds you toward a title fight.
 
 TRAINING ARCADE
-- Campaigns of ten stages each, with bosses, achievements and a score for every session.
+• Story campaigns with stages and bosses, achievements, and a score for every session.
+
+WORLD SCORE BOARDS
+• Join the public score boards if you want to: post your best strikes, times and reps and see where you rank.
+• You choose a display name. Your email and Google name are never shown. Leave the boards or delete your account any time in Profile.
 
 PROGRESS
-- XP, levels, streaks and a cloud backup when you sign in with Google. Share a session card or race a friend's ghost.
+• XP, levels and a history of your sessions.
+• Sign in with Google to back up your progress and restore it on a new phone. Share a session card with friends.
 
-Training Mode works without an account. Pro (monthly, annual or lifetime Founder) unlocks all Arcade protocols and boss stages, Training Camp levels 4 to 12, unlimited saved routines, full session length in Combo Coach and Fight Focus, and every past concept drop in the Vault.
+Training Mode is free and works without an account. Location is used only during a GPS run, and your route stays on your phone.
 
 Training Mode gives general fitness ideas and is not medical advice. Talk to a doctor before you start, and stop if something hurts.
 
-## Age rating (answer the store questionnaires honestly; expected result)
+(1759 characters, limit 4000)
 
-- Apple: cartoon or fantasy violence, infrequent or mild (animated avatars, shadowboxing, fight-themed campaigns). No realistic violence, no gambling,
-  no alcohol or drugs, no mature or suggestive content, no medical or treatment information (it has a health disclaimer and a screening quiz, not advice).
-  Expect 9+ or 12+. User-generated content: players set a display name that other players can see on shared ghosts. No open chat, no web browsing inside the app.
-- Google (IARC): mild fantasy violence; users can interact: only through shared ghosts, no messages.
+## Content rating questionnaire (IARC, answer honestly; expected result, to verify at upload)
 
-## Privacy answers (match `public/privacy.html`)
+- Violence: mild, cartoon or fantasy only (animated avatars, shadowboxing, fight-themed arcade campaigns). No realistic or graphic violence, no blood.
+- Sexual content, profanity, drugs, alcohol, tobacco, gambling, horror: none.
+- **Users can interact or exchange content: Yes, in a limited way.** On the world score board other players see a display name the
+  athlete chooses (3 to 12 characters, filtered), an optional country, a level and a score. There is no chat, no messages, no
+  photos or free text beyond that name, and no direct contact between players. An athlete may also send a friend a "haunt" link
+  or code to a recorded session (strike counts and the athlete's board name); that is a link the athlete chooses to send, not a
+  messaging feature. Ghost recordings offered to other players are anonymous ("A Warrior", level only).
+- **Shares user location: No.** Location is read on the device during a GPS run only; the route is saved on the device and never uploaded.
+- Digital purchases: none. Health information: general fitness guidance with a health disclaimer, not medical advice.
 
-- **Apple "nutrition label":** Contact Info (name, email) and User ID, linked to you, app functionality, only if you sign in with Google.
-  Health & Fitness (workouts, run summaries), linked to you, app functionality (the cloud backup), only if signed in.
-  Purchases (Pro status), linked to you, app functionality. Usage data and Diagnostics (crash counts), NOT linked to you, analytics, cookieless.
-  Location: used on the device during a GPS run; the route is not uploaded, so it is not "collected" (verify wording in the questionnaire).
-  Tracking: none. No ads, nothing sold or shared for advertising.
-- **Google "Data safety":** same list. Encrypted in transit (HTTPS): yes. Users can request deletion: yes, in the app (Profile > DELETE ACCOUNT)
-  and by email. **Account deletion URL to give Google:** `https://apptrainingmode.com/support.html#delete`.
-  What a delete removes (2026-12-06): the account and every row our servers keep for it, at once, and on the device it is done from, the
-  training data saved there too (the app starts fresh). Our servers keep nothing of it afterwards. Stripe may keep payment records that
-  the law requires it to keep. Another device where you were signed in keeps its own copy until its app data is cleared.
-- **URLs the stores ask for:** privacy `https://apptrainingmode.com/privacy.html`, terms `https://apptrainingmode.com/terms.html`,
-  support `https://apptrainingmode.com/support.html`, marketing `https://trainingmode.co`.
+## Data safety and privacy
 
-## Notes for the App Review team (paste into the review notes)
+The answers are in `docs/store/DATA-SAFETY.md` and match `public/privacy.html` (last updated 2026-12-14). Change both together.
 
-Training Mode works fully without an account; signing in with Google is optional and only adds a cloud backup. Pro features are not enforced
-yet during launch (verify the paywall switch). Location is used only while a GPS run is on. All fitness content is general guidance with a health
-disclaimer. Voice coaching is spoken audio played from recorded clips. (If Sign in with Apple has not been added yet, say sign-in is optional: expect a question.)
+## Notes for the Google Play review team (paste into the review notes)
 
-## Screenshots to prepare (I can make them from the app with Playwright)
+Training Mode works fully without an account. Signing in with Google is optional and only adds a cloud backup of progress and the
+option to join the public score board. The app is free at launch; there are no purchases. Location is used only while a GPS run is on.
+The app does not use the microphone for athletes (Strike Lab is a private test screen opened only with the owner's code; nothing is recorded or stored). The world score board shows
+a display name the athlete picks (never the Google name or email), an optional country, a level and scores; players can LEAVE BOARDS
+and DELETE ACCOUNT inside the app (Profile). Display names are filtered and moderated. All fitness content is general guidance with a
+health disclaimer. Voice coaching plays recorded audio clips.
+[OWNER TO FILL: a test sign-in if the review team needs one; the app needs none.]
 
-- iPhone 6.9" (1320x2868 or 1290x2796) and 6.5" (1284x2778 or 1242x2688), 3 to 10 shots; iPad 13" only if the app is offered on iPad.
-- Google Play: 2 to 8 phone screenshots, a 512x512 icon and a 1024x500 feature graphic.
-- Suggested set: Home, workout builder, guided player, Cardio run, Combo Coach, Training Arcade map, Progress.
+## Screenshots and graphics (files in this folder)
+
+- Phone screenshots: `docs/store/screenshots/` (1080x2160, 2:1, PNG; Google's limit is, to verify at upload, a longest side no more than twice the shortest).
+- Feature graphic: `docs/store/feature-graphic-1024x500.png` (24-bit PNG, no alpha).
+- Store icon: `docs/store/icon-512.png` (512x512, 32-bit RGBA PNG, under 1 MB). The artwork is the app's own `public/static/brand/icon-512.png`, format only.
+- **Art review [l3-art] for the owner:** see `docs/store/ART-REVIEW.md` for the exact image files used in these store assets.
