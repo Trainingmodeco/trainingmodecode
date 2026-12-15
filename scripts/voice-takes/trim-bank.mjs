@@ -1,7 +1,7 @@
 // trim-bank.mjs: trim the dead air off every clip of the coach's banks (public/voice/female, public/voice/male),
 // keeping the voice whole. Re-runnable: a clip already trimmed is skipped, so run it again after new clips land.
 //
-//   node scripts/voice-takes/trim-bank.mjs [--voice female|male] [--dry] [--check] [--no-bump] [--head 45] [--tail 60] [--jobs N] [--report out.json]
+//   node scripts/voice-takes/trim-bank.mjs [--voice female|male] [--dry] [--check] [--no-bump] [--head 45] [--tail 60] [--min-remove 15] [--jobs N] [--report out.json]
 //
 // The edge logic is plain.mjs's: 10 ms frames, the clip's loud level is its 95th percentile frame, the voice starts at
 // the first frame within 30 dB of it, then REACHES BACK (up to 150 ms) to the true soft onset while the level stays
@@ -99,7 +99,7 @@ function work(voice, file, opts) {
   const hf = Math.ceil((opts.head ?? HEAD_MARGIN) / 10), tf = Math.ceil((opts.tail ?? TAIL_MARGIN) / 10);
   const A = Math.max(0, (A0.a - hf) * F), B = Math.min(s.length, (A0.b + 1 + tf) * F);
   const removed = A + (s.length - B); res.removedMs = Math.round(removed / SR * 1000);
-  if (opts.check || (removed < ms(MIN_REMOVE) && !blips.length)) { // untouched: in a run these are the originals, noted but not failures; --check judges them
+  if (opts.check || (removed < ms(opts.minRemove ?? MIN_REMOVE) && !blips.length)) { // untouched: in a run these are the originals, noted but not failures; --check judges them
     const w = judge(A0, null); if (opts.check) res.why = w; else res.note = w; res.status = opts.check ? 'checked' : 'skipped'; res.removedMs = 0; return res; }
   if (opts.dry) { res.status = 'would-trim'; return res; }
   const y = Float32Array.from(s.subarray(A, B));
@@ -138,7 +138,7 @@ if (!isMainThread) {
   parentPort.on('message', (job) => { if (job === null) process.exit(0); let r; try { r = work(job.voice, job.file, workerData); } catch (e) { r = { voice: job.voice, file: job.file, status: 'error', why: [String(e.message).slice(0, 200)] }; } parentPort.postMessage(r); });
 } else {
   const argv = process.argv.slice(2); const flag = (n) => argv.includes(n); const val = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
-  const opts = { dry: flag('--dry'), check: flag('--check'), head: val('--head') ? Number(val('--head')) : undefined, tail: val('--tail') ? Number(val('--tail')) : undefined }; const jobs = Number(val('--jobs')) || Math.max(1, os.cpus().length);
+  const opts = { dry: flag('--dry'), check: flag('--check'), minRemove: val('--min-remove') ? Number(val('--min-remove')) : undefined, head: val('--head') ? Number(val('--head')) : undefined, tail: val('--tail') ? Number(val('--tail')) : undefined }; const jobs = Number(val('--jobs')) || Math.max(1, os.cpus().length);
   const voices = val('--voice') ? [val('--voice')] : ['female', 'male'];
   const manifests = Object.fromEntries(voices.map((v) => [v, JSON.parse(fs.readFileSync(path.join(BANKS, v, 'manifest.json'), 'utf8'))]));
   const queue = []; for (const v of voices) for (const f of new Set(Object.values(manifests[v].clips).map((c) => c.file))) queue.push({ voice: v, file: f });
