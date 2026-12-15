@@ -106,3 +106,35 @@ If short phones matter most, F is the fallback: the same choice and the same lin
 
 All lines shown still come from the app's data (`bc-07`, `bc-14`, `box-03`, and `box-04` for D's second focus line,
 "Round 2. Cross Accuracy. Turn your hip over. Full extension."). No new spoken line: `test:spoken` passes 172 lines.
+
+## Live: look D on the real screen (owner's pick, 2026-12-15)
+
+`FightRoundsSetup.jsx` now draws the coach box as look D:
+- A COACH OFF | COACH ON switch: 56 px tall, 48 px under 700 px. COACH ON glows, and the glow holds still under reduced motion.
+- COACH OFF shows "Just the timer: bell, clock and rest."
+- COACH ON opens the box in place:
+  - the two-way choice, with megaphone and crosshair line icons;
+  - the bubble of lines you'll hear;
+  - the level (the DIFFICULTY label is hidden under 700 px, and the level's description sentence is gone);
+  - for combos, one `CALLS · NAMES · COMBO · 3.5S · CHANGE` line that opens CALL STYLE, MODE and CADENCE.
+- START uses the same line icons.
+
+Behaviour is unchanged. The start payloads, `LAST_KEY`, the round caps, the ghost and challenge paths and the
+steppers are untouched. A ghost challenge still locks COACH OFF and "Calls the combos". The mapping now lives in
+`data/fightRoundsCoach.js` (`coachPath`, `choiceOf`, `focusFor`).
+
+**The bubble's lines** come from `coachPreviewLines`, which uses the sessions' own generators with `peek`, so no
+repeat-avoidance history is written:
+- **Combo Coach:** two calls from round 1's deal, for that discipline, level, mode and the beginner's learned strikes,
+  as formatCall speaks them in the call style.
+- **Fight Focus:** rounds 1 and 2 as FightFocusTimer opens them. A round of 45 s or less says only "Round N.".
+- **No lines:** for a discipline the data has no lines for, nothing is shown.
+- **Motion:** the lines step every 2.6 s. Under reduced motion only the first shows.
+
+**The /coach-looks gallery keeps its own copies** of the looks, so it still draws A to G exactly as they were shown.
+
+**Tests:**
+- `npm run test:rounds-coach` covers the mapping both ways and the source of every line, in all four disciplines,
+  every level, both modes and both call styles. It also covers the beginner's arsenal, short rounds, the empty cases
+  and that nothing is written.
+- The smoke, no-scroll, recap and voice-probe scripts now pick "Calls the combos" and "Sets a focus each round".

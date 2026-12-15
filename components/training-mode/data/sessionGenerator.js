@@ -215,7 +215,9 @@ function preventBackToBack(items) {
   return result;
 }
 
-export function generateFightFocusSession({ discipline, difficulty, rounds }) {
+// `peek` (Fight Rounds' coach preview): deal exactly as a session would, but
+// leave the repeat-avoidance history as it is, so looking is not training.
+export function generateFightFocusSession({ discipline, difficulty, rounds, peek = false }) {
   const eligible = filterPool(FIGHT_FOCUS_POOL, discipline, difficulty);
   if (eligible.length === 0) {
     const fallback = FIGHT_FOCUS_POOL.filter(f => f.discipline === normalizeDiscipline(discipline));
@@ -234,7 +236,7 @@ export function generateFightFocusSession({ discipline, difficulty, rounds }) {
   const selected = lruSelect(eligible, rounds, historyKey);
 
   // Append picked IDs to history.
-  appendToLruHistory(historyKey, selected.map(f => f.id), eligible.length);
+  if (!peek) appendToLruHistory(historyKey, selected.map(f => f.id), eligible.length);
 
   
   return selected.map(f => ({
@@ -300,7 +302,8 @@ function buildTechnicalComboList(discipline, difficulty, arsenal) {
 // level's mix decides what can be dealt (data/comboMix): Easy only ever the easy
 // pool, never a combo past 4 pieces, and so on up. The athlete's own saved moves
 // and the arsenal gate work as they always did.
-export function generateComboCoachSession({ discipline, difficulty, speed, rounds, roundDuration, mode, arsenalOnly, arsenal, customCombos, byLevel }) {
+// `peek`: as generateFightFocusSession's (the history is read, never written).
+export function generateComboCoachSession({ discipline, difficulty, speed, rounds, roundDuration, mode, arsenalOnly, arsenal, customCombos, byLevel, peek = false }) {
   // 1.3b — if the fighter picked their own saved combos, drill exactly those
   // (shuffled so back-to-back rounds feel fresh). Overrides difficulty/mode
   // selection since the athlete chose the content directly.
@@ -324,7 +327,7 @@ export function generateComboCoachSession({ discipline, difficulty, speed, round
   const comboOrder = preventBackToBack(lruOrderAll(eligible, historyKey));
 
   // Append first 20 combo IDs to history.
-  appendToLruHistory(historyKey, comboOrder.slice(0, 20).map(c => c.id), eligible.length);
+  if (!peek) appendToLruHistory(historyKey, comboOrder.slice(0, 20).map(c => c.id), eligible.length);
 
   return gate(comboOrder.map(c => c.comboText));
 }

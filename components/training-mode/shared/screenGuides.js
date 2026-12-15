@@ -512,7 +512,7 @@ export const SCREEN_GUIDES = {
   fight_rounds_setup: [
     { target: null, title: '⏱ FIGHT ROUNDS', body: 'One round timer for bag, pads or sparring. The coach is yours to switch on.' },
     { target: 'jt-presets', title: 'PRESETS', body: 'Common setups. Tap one to load it, or save your own.' },
-    { target: 'fr-coach', title: 'COACH OFF OR ON', body: 'OFF: bell, clock and round calls. ON: the coach calls combos or a focus.' },
+    { target: 'fr-coach', title: 'COACH OFF OR ON', body: 'OFF: just the timer. ON: it calls the combos or sets a focus each round.' },
     { target: 'jt-steppers', title: 'YOUR ROUNDS', body: 'Rounds, round length and rest. Tap a number to type it. Length is in minutes.' },
     { target: 'ff-ghost', title: '👻 GHOST BATTLES', body: 'Race a past run: MY BEST or a friend\'s CODE. The coach comes on.' },
     { target: 'jt-start', title: 'START', body: 'The bell starts round one. Pause, skip or end any time from the timer.' },

@@ -306,7 +306,7 @@ const stopAfterRound1 = async (flags) => {
     await p.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first().click({ timeout: 4000 }); await p.waitForTimeout(1200);
     await p.getByRole('button', { name: /^TABATA/ }).click({ timeout: 4000 });
     await p.getByRole('radiogroup', { name: 'Coach' }).getByRole('radio', { name: /^COACH ON$/ }).click({ timeout: 4000 });
-    await p.getByRole('radiogroup', { name: 'ROUND FOCUS' }).getByRole('radio', { name: /^ON$/ }).click({ timeout: 4000 });
+    await p.getByRole('radiogroup', { name: 'What the coach does' }).getByRole('radio', { name: /^Sets a focus each round$/ }).click({ timeout: 4000 });
     await p.getByRole('button', { name: /START SESSION/ }).click({ timeout: 4000 }); await p.waitForTimeout(1500);
     await p.getByRole('button', { name: /SKIP/ }).first().click({ timeout: 1500 }).catch(() => {});
     await p.clock.runFor(40000); await p.waitForTimeout(400);
@@ -359,17 +359,17 @@ await check('new screens: fight rounds COACH OFF starts the timer (Just Train)',
   await radio('Coach', /^COACH OFF$/).click({ timeout: 4000 }); await S(300);
   await btn(/START TIMER/).click({ timeout: 4000 }); await S(4500);
 }, RUNNING);
-await check('new screens: fight rounds COACH ON, ROUND FOCUS NONE starts the combos (Combo Coach)', async () => {
+await check('new screens: fight rounds COACH ON, "Calls the combos" starts the combos (Combo Coach)', async () => {
   await roundsNew();
   await radio('Coach', /^COACH ON$/).click({ timeout: 4000 }); await S(300);
-  await radio('ROUND FOCUS', /^NONE$/).click({ timeout: 4000 }); await S(300);
+  await radio('What the coach does', /^Calls the combos$/).click({ timeout: 4000 }); await S(300);
   await locked('Fight Rounds, coach on');
   await btn(/START COMBOS/).click({ timeout: 4000 }); await S(4500);
 }, RUNNING);
-await check('new screens: fight rounds COACH ON, ROUND FOCUS ON starts the session (Fight Focus)', async () => {
+await check('new screens: fight rounds COACH ON, "Sets a focus each round" starts the session (Fight Focus)', async () => {
   await roundsNew();
   await radio('Coach', /^COACH ON$/).click({ timeout: 4000 }); await S(300);
-  await radio('ROUND FOCUS', /^ON$/).click({ timeout: 4000 }); await S(300);
+  await radio('What the coach does', /^Sets a focus each round$/).click({ timeout: 4000 }); await S(300);
   await locked('Fight Rounds, round focus');
   await btn(/START SESSION/).click({ timeout: 4000 }); await S(4500);
 }, RUNNING);

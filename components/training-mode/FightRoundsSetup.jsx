@@ -1,5 +1,5 @@
-import { useEffect, useState } from 'react';
-import { ChevronDown } from 'lucide-react';
+import { useEffect, useMemo, useState } from 'react';
+import { AudioLines, ChevronDown, Crosshair, Megaphone, Timer, Volume2 } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import VoiceStateChip from './shared/VoiceStateChip';
 import ScreenGuide from './shared/ScreenGuide';
@@ -20,7 +20,7 @@ import { isBeginnerLearner, saveProfile, loadProfile } from './data/userProfile'
 import { CALL_STYLES, callStyleOf } from './data/strikeNumbering';
 import { loadStats } from './data/userStats';
 import { athleteStart } from './data/athleteLevel';
-import { COMBO_MIX } from './data/comboMix';
+import { coachPath, choiceOf, focusFor, coachPreviewLines } from './data/fightRoundsCoach';
 import { FightBackdrop, FightHeader, FightLabel, FightDifficulty, FightToggle, fightTimerCSS } from './shared/FightTimerKit';
 import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MODES, FIGHT_DIFFICULTIES } from './data/fightPresets';
 
@@ -28,10 +28,16 @@ import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MO
 // Just Train, Fight Focus and Combo Coach as one setup. Nothing new runs or is
 // said: each start builds the exact config its old screen built and hands it to
 // the same runner.
-//   COACH OFF                       → Just Train (FightFocusTimer, free-flow rounds)
-//   COACH ON, ROUND FOCUS NONE      → Combo Coach (ComboCoachActive)
-//   COACH ON, ROUND FOCUS ON, or a ghost battle / ghost challenge
-//                                   → Fight Focus (FightFocusTimer, generated focuses)
+//   COACH OFF                                 → Just Train (FightFocusTimer, free-flow rounds)
+//   COACH ON, "Calls the combos" (focus off)  → Combo Coach (ComboCoachActive)
+//   COACH ON, "Sets a focus each round", or a ghost battle / ghost challenge
+//                                             → Fight Focus (FightFocusTimer, generated focuses)
+// (data/fightRoundsCoach.js coachPath.) The coach box is look D of /coach-looks
+// (owner's pick, 2026-12-15): a big COACH OFF | COACH ON switch that glows when
+// on; on, the box opens in place to the two-way choice, a bubble with lines
+// the coach really says (data/fightRoundsCoach coachPreviewLines, the session's
+// own generators, nothing written), the level, and for combos one CHANGE line
+// that folds CALL STYLE, MODE and CADENCE.
 // The old screen names open it (ScreenRouter): just_train on the coach state
 // last started, setup on a round focus (and a ghost challenge), combo_setup on
 // the coach with no focus. Rush Mode's row is held back (RUSH_ROW); a ghost
@@ -41,6 +47,15 @@ const RUSH_ROW = false;
 // Coach on: the rows a little shorter and the gaps tighter, so START and some
 // free space stay on a 360x740 phone with every coach option on the screen.
 const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{display:none}
+@keyframes frIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+.fr-in{animation:frIn .22s ease-out both}
+/* COACH ON glows a little: a soft outer glow in the active blue on its own
+   layer; only its opacity breathes (no layout shift), still under reduced motion. */
+.fr-glow{position:relative}
+.fr-glow::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
+  box-shadow:0 0 0 1px rgba(143,180,255,0.55),0 0 18px 3px rgba(61,123,255,0.6);opacity:.75;animation:frGlow 2.6s ease-in-out infinite}
+@keyframes frGlow{50%{opacity:1}}
+@media (prefers-reduced-motion: reduce){.fr-glow::after{animation:none}.fr-in{animation:none}}
 .fr-tight .ftk-head{height:40px!important}
 .fr-tight .fr-chips button{height:30px!important}
 .fr-tight .ftk-stack{gap:3px!important}
@@ -55,14 +70,15 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 .fr-tight.ftk-col{gap:3px!important}
 .fr-tight .ftk-head{height:34px!important}
 .fr-tight .fr-chips button{height:28px!important}
-.fr-tight [data-guide="fr-coach"] .ftk-togbtn{height:32px!important}
+.fr-tight .fr-seg{height:48px!important}
+.fr-tight [data-guide$="-difficulty"]>div:first-child{display:none!important}
 .fr-tight .st-row{height:30px!important}
 .fr-tight .ftk-stack{gap:2px!important}
 .fr-tight [data-guide$="-difficulty"]{gap:3px!important}
 .fr-tight .ftk-diffbtn{height:32px!important}
-.fr-tight [data-guide="fr-focus"],.fr-tight [data-guide="cc-callstyle"],.fr-tight [data-guide="cc-mode"]{gap:3px!important}
+.fr-tight [data-guide="cc-callstyle"],.fr-tight [data-guide="cc-mode"]{gap:3px!important}
 .fr-tight .ftk-togbtn{height:30px!important}
-.fr-tight>button.ftk-hit[aria-expanded]{height:30px!important}
+.fr-tight .fr-change{height:30px!important}
 .fr-tight [data-guide="ff-ghost"]{padding:5px 13px!important}
 .fr-tight [data-guide="jt-start"] button{height:44px!important}
 }`;
@@ -97,22 +113,6 @@ const fitRange = (v, coach) => {
   };
 };
 
-// Fight Focus's level words and Combo Coach's, as their screens had them.
-const FF_DESC = {
-  Easy: 'Fundamental focuses — clean technique, one cue at a time.',
-  Normal: 'Balanced focuses & combinations across your discipline.',
-  Hard: 'Tougher focuses, faster combinations — sharper pace.',
-};
-const hardKicks = (n) => `${n} hard-kick combo${n === 1 ? '' : 's'}`;
-const ccDesc = (discipline, level) => {
-  const boxing = /^boxing$/i.test(String(discipline || '').trim());
-  switch (level) {
-    case 'Easy': return 'Single strikes and short combos. Relaxed pace.';
-    case 'Normal': return boxing ? 'Longer combos. Steady pace.' : `Longer combos, at most ${hardKicks(COMBO_MIX.NORMAL.maxHardKicks)} a round. Steady pace.`;
-    case 'Hard': return boxing ? 'Mostly hard combos. Semi fight pace.' : 'Mostly hard combos, hard kicks included. Semi fight pace.';
-    default: return 'Singles to the hardest combos. Fight pace.';
-  }
-};
 const speedFor = (sec) => (sec >= 5.5 ? 'slow' : sec <= 3.5 ? 'turbo' : 'medium');
 const levelOf = (d) => {
   const v = String(d || '').charAt(0).toUpperCase() + String(d || '').slice(1).toLowerCase();
@@ -134,6 +134,40 @@ const initialState = (entry, challenge, saved) => {
   const preset = BUILT_IN.concat(saved).find(p => sameShape(p, shape));
   return { coach: coach || !!challenge, focus: focus || !!challenge, ...shape, preset: preset ? preset.label : null };
 };
+
+// The two answers to "what does the coach do?" (the round focus off / on).
+const CHOICE_WORDS = { combos: 'Calls the combos', focus: 'Sets a focus each round' };
+const CHOICE_ICON = { combos: Megaphone, focus: Crosshair };
+const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
+
+// What you'll hear: the lines in turn, one every 2.6 s (the first only, held,
+// under reduced motion). Every line sits in the same grid cell, the others
+// hidden, so the bubble is as tall as its longest line and nothing moves.
+function CoachBubble({ lines }) {
+  const [i, setI] = useState(0);
+  const key = lines.join('|');
+  useEffect(() => {
+    setI(0);
+    if (lines.length < 2 || reducedMotion()) return undefined;
+    const t = setInterval(() => setI(n => (n + 1) % lines.length), 2600);
+    return () => clearInterval(t);
+  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+  return (
+    <div data-guide="fr-hear" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '8px 10px 8px 11px', borderRadius: '12px 12px 12px 3px', background: 'rgba(61,123,255,0.14)', border: '1px solid rgba(110,155,255,0.45)' }}>
+      <Volume2 size={16} color="#8FB4FF" aria-label="You'll hear" style={{ flexShrink: 0, marginTop: 1 }}/>
+      <div style={{ flex: 1, minWidth: 0, display: 'grid' }}>
+        {lines.map((l, k) => (
+          <div key={l} aria-hidden={k !== i || undefined} className={k === i ? 'fr-in' : undefined} style={{ gridArea: '1 / 1', visibility: k === i ? 'visible' : 'hidden', fontSize: 14, lineHeight: 1.25, color: '#FFFFFF', fontWeight: 600 }}>“{l}”</div>
+        ))}
+      </div>
+      {lines.length > 1 && (
+        <span aria-hidden="true" style={{ display: 'flex', gap: 4, marginTop: 6, flexShrink: 0 }}>
+          {lines.map((l, k) => <span key={l} style={{ width: 6, height: 6, borderRadius: 3, background: k === i ? '#8FB4FF' : 'rgba(143,180,255,0.3)' }}/>)}
+        </span>
+      )}
+    </div>
+  );
+}
 
 // CADENCE beside MODE: the stepper's − value + in half a row.
 function CadenceCell({ value, onChange }) {
@@ -176,14 +210,14 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const [ccDiff, setCcDiff] = useState(own);
   const [ffDiff, setFfDiff] = useState(() => (challenge ? levelOf(challenge.ghost.source?.difficulty) : 'Normal'));
   const [mode, setMode] = useState('Combo');
-  // MODE and CADENCE fold into one closed line so the coached setup fits one screen.
+  // CALL STYLE, MODE and CADENCE fold into one CHANGE line in the coach box.
   const [more, setMore] = useState(false);
   const [cadenceSec, setCadence] = useState(() => COMBO_CADENCE_BY_DIFF[own] ?? 3.5);
   const [callStyle, setCallStyle] = useState(profile?.callStyle || loadProfile()?.callStyle || 'names');
   const pickCallStyle = (id) => { setCallStyle(id); saveProfile({ ...loadProfile(), callStyle: id }); };
   const callStyleId = callStyleOf(callStyle).id;
 
-  const path = ghost || challenge || (cfg.coach && cfg.focus) ? 'ff' : cfg.coach ? 'cc' : 'jt';
+  const path = coachPath({ coach: cfg.coach, focus: cfg.focus, ghost, challenge });
   const feature = FEATURE[path];
   // One WARM-UP row; it opens on the minutes last set for the path it opened on.
   const [warmupMin, setWarmup] = useState(() => loadWarmup(feature));
@@ -271,24 +305,49 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       }}>{p.label.toUpperCase()}</button>
     );
   };
-  const segBtn = (on, label, onClick, locked) => (
-    <button type="button" role="radio" aria-checked={on} aria-disabled={locked || undefined} className="ftk-tog ftk-togbtn" onClick={onClick} style={{
-      flex: 1, height: 38, borderRadius: 7, border: 0, cursor: locked ? 'default' : 'pointer', minWidth: 0, opacity: locked ? 0.45 : 1,
+  // The coach box. COACH OFF | COACH ON: a big two-way switch (a ghost
+  // challenge locks it on, as before); COACH ON glows a little.
+  const segBtn = (on, label, onClick, Icon, locked) => (
+    <button type="button" role="radio" aria-checked={on} aria-disabled={locked || undefined} className={`ftk-tog fr-seg${on && label === 'COACH ON' ? ' fr-glow' : ''}`} onClick={onClick} style={{
+      flex: 1, height: 56, borderRadius: 10, border: 0, cursor: locked ? 'default' : 'pointer', minWidth: 0, opacity: locked ? 0.45 : 1,
+      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
       background: on ? 'linear-gradient(180deg,#4F8BFF,#2458E0)' : 'transparent', color: on ? '#FFFFFF' : '#8E98BC',
       boxShadow: on ? '0 0 14px rgba(61,123,255,0.5)' : 'none',
-      font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.12em',
-    }}>{label}</button>
+      font: "700 15px 'Chakra Petch',sans-serif", letterSpacing: '0.12em',
+    }}><Icon size={18} strokeWidth={2} aria-hidden="true"/>{label}</button>
   );
+  // With the coach on, what it does: two plain answers (the round focus off or on).
+  const choice = choiceOf(path);
+  const choiceTab = (id) => {
+    const on = choice === id;
+    const locked = !!challenge && id === 'combos';
+    const Icon = CHOICE_ICON[id];
+    return (
+      <button key={id} type="button" role="radio" aria-checked={on} aria-disabled={locked || undefined} className="ftk-tog" onClick={() => setFocus(focusFor(id))} style={{
+        fontFamily: 'inherit', flex: 1, minHeight: 48, padding: '4px 8px', borderRadius: 9, border: 0, cursor: locked ? 'default' : 'pointer', minWidth: 0, opacity: locked ? 0.45 : 1,
+        background: on ? 'rgba(143,180,255,0.16)' : 'transparent', boxShadow: on ? 'inset 0 0 0 1.5px #8FB4FF' : 'none',
+        color: on ? '#FFFFFF' : '#8E98BC', fontSize: 14, fontWeight: 700, lineHeight: 1.1,
+      }}>
+        <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7, minWidth: 0 }}><Icon size={16} strokeWidth={2} aria-hidden="true" style={{ flexShrink: 0 }}/><span>{CHOICE_WORDS[id]}</span></span>
+      </button>
+    );
+  };
 
   const levels = path === 'ff' ? FIGHT_DIFFICULTIES : COMBO_DIFFICULTIES;
   const level = path === 'ff' ? ffDiff : ccDiff;
-  const sub = `${discipline} · ${path === 'jt' ? 'round timer' : path === 'ff' ? 'focus calls' : 'combo calls'}`;
-  const coachLine = 'Bell, clock and rest. The coach only calls the rounds.';
+  const sub = `${discipline} · ${path === 'jt' ? 'round timer' : path === 'ff' ? 'focus each round' : 'combo calls'}`;
+  // Lines this coach really says here (none for the timer alone, or when the
+  // data has none for the discipline: the bubble is then left out).
+  const hear = useMemo(() => coachPreviewLines({
+    path, discipline, level, mode, callStyle: callStyleId, arsenalOnly: beginner, arsenal,
+    ms: Math.round(cadenceSec * 1000), rounds: Math.min(2, cfg.rounds), lenSec: cfg.lenSec <= 45 ? 45 : 180,
+  }), [path, discipline, level, mode, callStyleId, beginner, cadenceSec, Math.min(2, cfg.rounds), cfg.lenSec <= 45]); // eslint-disable-line react-hooks/exhaustive-deps
   const numbersNote = String(discipline).toLowerCase() === 'boxing'
     ? 'Punch combos are called 1-2-3; ones with slips or rolls by name.'
     : 'Punch-only combos are called 1-2-3; kicks, knees and elbows by name.';
   const startLabel = path === 'jt' ? 'START TIMER' : path === 'ff' ? 'START SESSION' : 'START COMBOS';
-  const startIcon = path === 'jt' ? '⏱' : path === 'ff' ? '🎯' : '⚡';
+  const StartIcon = path === 'jt' ? Timer : path === 'ff' ? Crosshair : Megaphone;
+  const startIcon = <StartIcon size={15} strokeWidth={2.2} aria-hidden="true" style={{ verticalAlign: '-2px' }}/>;
   const gateBody = path === 'jt'
     ? `Free members run up to ${GATES.freeRoundsPerSession} rounds. Pro takes the cap off, so a full card just starts.`
     : path === 'ff'
@@ -320,13 +379,64 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
           )}
         </div>
 
-        <div data-guide="fr-coach" style={{ display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0 }}>
-          <div role="radiogroup" aria-label="Coach" style={{ display: 'flex', padding: 3, gap: 3, borderRadius: 10, background: '#0B0F22', border: '1px solid rgba(143,180,255,0.18)' }}>
-            {segBtn(!cfg.coach, 'COACH OFF', () => setCoach(false), !!challenge)}
-            {segBtn(cfg.coach, 'COACH ON', () => setCoach(true))}
+        {/* The coach box: OFF is the timer alone; ON opens, in place, the
+            two-way choice, the lines you'll hear, the level, and for combos one
+            CHANGE line (CALL STYLE, MODE, CADENCE). */}
+        <div data-guide="fr-coach" style={{
+          display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0, padding: 4, borderRadius: 14, background: '#0B0F22',
+          border: `1px solid ${cfg.coach ? 'rgba(110,155,255,0.5)' : 'rgba(143,180,255,0.22)'}`,
+        }}>
+          <div role="radiogroup" aria-label="Coach" style={{ display: 'flex', gap: 3 }}>
+            {segBtn(!cfg.coach, 'COACH OFF', () => setCoach(false), Timer, !!challenge)}
+            {segBtn(cfg.coach, 'COACH ON', () => setCoach(true), AudioLines)}
           </div>
-          {/* With the coach on, the DIFFICULTY line below says what it calls. */}
-          {!cfg.coach && <div style={{ fontSize: 13, color: '#A9B4D6', lineHeight: 1.3 }}>{coachLine}</div>}
+          {!cfg.coach ? (
+            <div className="fr-in" style={{ fontSize: 13, color: '#A9B4D6', lineHeight: 1.3, padding: '0 6px 4px' }}>Just the timer: bell, clock and rest.</div>
+          ) : (
+            <div className="fr-in" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0 4px 6px' }}>
+              <div role="radiogroup" aria-label="What the coach does" data-guide="fr-focus" style={{ display: 'flex', gap: 3, padding: 3, borderRadius: 11, background: '#070A18', border: '1px solid rgba(143,180,255,0.14)' }}>
+                {choiceTab('combos')}{choiceTab('focus')}
+              </div>
+              {hear.length > 0 && <CoachBubble lines={hear}/>}
+              {path === 'ff' ? (
+                <FightDifficulty levels={levels} value={level} onChange={pickLevel} guide="ff-difficulty" ramp/>
+              ) : (
+                <FightDifficulty
+                  levels={levels} value={level} guide="cc-difficulty" ramp
+                  mark={own} markLabel="YOUR LEVEL" hint={level === own ? 'STARTS AT YOUR LEVEL' : 'FOR TODAY ONLY'}
+                  onChange={pickLevel}
+                />
+              )}
+              {/* Combo Coach's own settings, one line; Fight Focus reads none of them. */}
+              {path === 'cc' && (
+                <button type="button" className="ftk-hit fr-change" aria-expanded={more} onClick={() => setMore(m => !m)} style={{
+                  height: 38, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 0 12px', borderRadius: 10, cursor: 'pointer',
+                  background: '#0B0F22', border: `1px solid ${more ? 'rgba(110,155,255,0.6)' : 'rgba(143,180,255,0.28)'}`, color: '#A9B4D6',
+                  font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', whiteSpace: 'nowrap', minWidth: 0,
+                }}>
+                  <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>CALLS</span>
+                  {!more && <span style={{ color: '#fff' }}>{callStyleOf(callStyleId).label} · {mode.toUpperCase()} · {cadenceSec.toFixed(1)}S</span>}
+                  <span style={{ display: 'flex', alignItems: 'center', gap: 2, color: '#8FB4FF', font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.08em' }}>
+                    {more ? 'DONE' : 'CHANGE'}<ChevronDown size={14} style={{ transform: more ? 'rotate(180deg)' : 'none' }}/>
+                  </span>
+                </button>
+              )}
+              {path === 'cc' && more && (
+                <>
+                  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 10, flexShrink: 0 }}>
+                    <FightToggle
+                      label="CALL STYLE" guide="cc-callstyle"
+                      options={CALL_STYLES.map(cs => cs.id)} value={callStyleId} onChange={pickCallStyle}
+                      format={id => CALL_STYLES.find(cs => cs.id === id)?.label || id}
+                    />
+                    <FightToggle label="MODE" guide="cc-mode" options={COMBO_MODES} value={mode} onChange={setMode}/>
+                    <CadenceCell value={cadenceSec} onChange={setCadence}/>
+                  </div>
+                  {callStyleId === 'numbers' && <div style={{ fontSize: 12, color: '#A9B4D6', lineHeight: 1.3 }}>{numbersNote}</div>}
+                </>
+              )}
+            </div>
+          )}
         </div>
 
         {/* One stack for all three: every old anchor stays on it so their page
@@ -344,58 +454,11 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
           {!cfg.coach && <TotalRow label="TOTAL" value={`${Math.round(totalSec / 60)} MIN`}/>}
         </div></div></div>
 
-        {cfg.coach && (
-          <>
-            {path === 'ff' ? (
-              <FightDifficulty levels={levels} value={level} onChange={pickLevel} desc={FF_DESC[level]} guide="ff-difficulty" ramp/>
-            ) : (
-              <FightDifficulty
-                levels={levels} value={level} desc={ccDesc(discipline, level)} guide="cc-difficulty" ramp
-                mark={own} markLabel="YOUR LEVEL" hint={level === own ? 'STARTS AT YOUR LEVEL' : 'FOR TODAY ONLY'}
-                onChange={pickLevel}
-              />
-            )}
-            <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 10, flexShrink: 0 }}>
-              <FightToggle
-                label="ROUND FOCUS" guide="fr-focus" options={['none', 'on']} value={path === 'ff' ? 'on' : 'none'}
-                onChange={v => setFocus(v === 'on')} format={v => (v === 'on' ? 'On' : 'None')}
-              />
-              <FightToggle
-                label="CALL STYLE" guide="cc-callstyle"
-                options={CALL_STYLES.map(cs => cs.id)} value={callStyleId} onChange={pickCallStyle}
-                format={id => CALL_STYLES.find(cs => cs.id === id)?.label || id}
-              />
-              {path === 'cc' && more && <FightToggle label="MODE" guide="cc-mode" options={COMBO_MODES} value={mode} onChange={setMode}/>}
-              {path === 'cc' && more && <CadenceCell value={cadenceSec} onChange={setCadence}/>}
-            </div>
-            {/* MODE and CADENCE: Combo Coach's own. On the round focus (or a
-                ghost) Fight Focus does not read them, so the line stays, dimmed
-                and shut, and their values come back with the combos. */}
-            {(() => {
-              const off = path !== 'cc';
-              const open = more && !off;
-              return (
-                <button type="button" className="ftk-hit" aria-expanded={open} aria-disabled={off || undefined} disabled={off} onClick={() => setMore(m => !m)} style={{
-                  height: 36, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 0 12px', borderRadius: 10, cursor: off ? 'default' : 'pointer',
-                  background: '#0B0F22', border: `1px solid ${open ? 'rgba(110,155,255,0.6)' : 'rgba(143,180,255,0.28)'}`, color: '#A9B4D6', opacity: off ? 0.38 : 1,
-                  font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', whiteSpace: 'nowrap', minWidth: 0,
-                }}>
-                  <span style={{ flex: 1, minWidth: 0, textAlign: 'left', overflow: 'hidden', textOverflow: 'ellipsis' }}>MODE · CADENCE</span>
-                  {!open && <span style={{ color: '#fff' }}>{mode.toUpperCase()} · {cadenceSec.toFixed(1)}S</span>}
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 2, color: '#8FB4FF', font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.08em' }}>
-                    {open ? 'DONE' : 'CHANGE'}<ChevronDown size={14} style={{ transform: open ? 'rotate(180deg)' : 'none' }}/>
-                  </span>
-                </button>
-              );
-            })()}
-            {callStyleId === 'numbers' && <div style={{ fontSize: 12, color: '#A9B4D6', lineHeight: 1.3 }}>{numbersNote}</div>}
-            {path === 'cc' && beginner && (
-              <div style={{ fontSize: 12, color: '#A9B4D6', lineHeight: 1.3 }}>
-                <span style={{ font: "700 11px 'Chakra Petch',sans-serif", color: '#8FB4FF', letterSpacing: '0.08em' }}>🔒 BASIC MODE</span>{' '}
-                Basic strikes plus what you&apos;ve learned in Practice. <span style={{ color: '#F2BE45' }}>More Practice unlocks combos.</span>
-              </div>
-            )}
-          </>
+        {path === 'cc' && beginner && (
+          <div style={{ fontSize: 12, color: '#A9B4D6', lineHeight: 1.3 }}>
+            <span style={{ font: "700 11px 'Chakra Petch',sans-serif", color: '#8FB4FF', letterSpacing: '0.08em' }}>🔒 BASIC MODE</span>{' '}
+            Basic strikes plus what you&apos;ve learned in Practice. <span style={{ color: '#F2BE45' }}>More Practice unlocks combos.</span>
+          </div>
         )}
 
         {RUSH_ROW && !challenge && <RushModeRow rush={rush} onChange={setRush} discipline={discipline}/>}
