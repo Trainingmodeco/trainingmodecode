@@ -100,3 +100,15 @@ https://freesound.org/people/Qvantor/packs/46764/. Only the saved web page reach
 owner has to send the `.wav` files themselves, one per message (about 4 of them). When the owner brings up sounds, tap effects or hub transitions, say in one line
 that the sounds are waiting; check each file's licence when it arrives. The hub tap effects themselves are built and pushed (branch `claude/hub-tap-effects-179668138010820`,
 owner preview only) and wait for the owner to say "open the pull request".
+
+## 8. Later, 2027: after-workout suggestions (owner's idea, 2026-12-15, not now)
+
+After a session the coach suggests what to do next, so the app gives a reason to come back:
+- after a combo session: cardio, or a cool-down / stretch;
+- after a full-body workout: stretching or cardio;
+- a workout that had no abs: an abs routine;
+- after bag work: a 15 or 20 minute cardio circuit.
+
+Needs first: a cool-down stretch routine filmed and recorded (the owner is fine doing that), and clips for every new
+spoken line in both voices (CLAUDE.md voice rule). Nothing is built. Also listed in `RETENTION-PLAN.md`'s release
+table under 2027. Remind the owner in one line when 2027 planning or recording comes up.

@@ -54,6 +54,7 @@ for that release, never by date or remotely. The owner preview (`tm_owner_previe
 | January 2027 | The weekly streak + Today's Bout + the 1UPs (the streak freezes live inside `weeks`; owner decided 2026-12-14 they ship with the streak, no split) (`weeks`) and Home's favourite tiles / YOUR GO-TOS (`favorites`) |
 | Spring 2027 (may slip to 2028) | The path + stars, camp stars too (`path`), near-miss retry (`nearMiss`), POWER / RUSTY / REVIVE (`power`); the score board is scheduled here but already live (`scores`, kept on: see the first row) |
 | August to October 2027 (close to Halloween) | Rush mode's Surprise bursts (`simplify.surpriseRush`, `HELD_SUBS`), ghost stakes + ghost sounds (`ghostStakes`, `ghostSounds`), Coach's Tapes (its own owner-only flag, `data/tapes`) |
+| 2027, quarter not chosen (owner's idea, 2026-12-15) | After-workout suggestions: the coach suggests what to do next (cardio or a cool-down stretch after combos, and so on; `exercise-loops/PENDING.md` §8). Needs a filmed cool-down stretch routine and clips for the new lines in both voices first |
 | 2028, one batch per quarter (phase 2) | Squads (team workouts), weekly leagues, the season reward track, the notifications pass: each built owner-only first, then opened at its quarter (owner, 2026-12-13; this was "next year", meaning 2027) |
 
 ## The notifications pass: what it carries (the list so far)
