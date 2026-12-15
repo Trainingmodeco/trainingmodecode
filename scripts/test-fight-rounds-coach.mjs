@@ -96,5 +96,13 @@ G.generateComboCoachSession({ discipline: 'Boxing', difficulty: 'Normal', byLeve
 check('5b a real session still writes its history as before', store.has('tm_ff_recent_boxing_normal') || [...store.keys()].some((k) => k.startsWith('tm_ff_recent')), [...store.keys()].join());
 check('5c and Combo Coach\'s', [...store.keys()].some((k) => k.startsWith('tm_cc_recent')), [...store.keys()].join());
 
+// ── the switch on the screen ────────────────────────────────────────────────
+const fs = await import('node:fs');
+const src = fs.readFileSync(new URL('../components/training-mode/FightRoundsSetup.jsx', import.meta.url), 'utf8');
+const tabs = fs.readFileSync(new URL('../components/training-mode/shared/FolderTabs.jsx', import.meta.url), 'utf8');
+check('6 COACH OFF | COACH ON is the shared folder tabs as a radiogroup named "Coach" (taps and screen readers find it as before)',
+  /<FolderTabs[\s\S]{0,80}kind="radio" label="Coach"/.test(src) && /role=\{radio \? 'radiogroup' : 'tablist'\}/.test(tabs) && /'aria-checked'/.test(tabs));
+check('6b the coach box keeps its guide anchor and the choice its radiogroup', /data-guide="fr-coach"/.test(src) && /aria-label="What the coach does"/.test(src));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

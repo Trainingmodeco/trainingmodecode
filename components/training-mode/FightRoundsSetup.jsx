@@ -9,6 +9,7 @@ import { canRunRounds, GATES } from './data/entitlements';
 import ProGateOverlay from './shared/ProGateOverlay';
 import { primeSpeech, setVoiceGender, warmCoachLines } from './voiceCoach';
 import TrainingCTA from './shared/TrainingCTA';
+import FolderTabs from './shared/FolderTabs';
 import { capsuleStart } from './shared/OpenCapsule';
 import { StepperRow, TotalRow } from './shared/Stepper';
 import RushModeRow from './shared/RushMode';
@@ -51,11 +52,10 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 .fr-in{animation:frIn .22s ease-out both}
 /* COACH ON glows a little: a soft outer glow in the active blue on its own
    layer; only its opacity breathes (no layout shift), still under reduced motion. */
-.fr-glow{position:relative}
-.fr-glow::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
-  box-shadow:0 0 0 1px rgba(143,180,255,0.55),0 0 18px 3px rgba(61,123,255,0.6);opacity:.75;animation:frGlow 2.6s ease-in-out infinite}
+.ftb-tab.fr-glow.on::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  box-shadow:0 -4px 16px 1px rgba(61,123,255,0.6),inset 0 1.5px 0 #9FBCFF;opacity:.7;animation:frGlow 2.6s ease-in-out infinite}
 @keyframes frGlow{50%{opacity:1}}
-@media (prefers-reduced-motion: reduce){.fr-glow::after{animation:none}.fr-in{animation:none}}
+@media (prefers-reduced-motion: reduce){.ftb-tab.fr-glow.on::after{animation:none}.fr-in{animation:none}}
 .fr-tight .ftk-head{height:40px!important}
 .fr-tight .fr-chips button{height:30px!important}
 .fr-tight .ftk-stack{gap:3px!important}
@@ -70,7 +70,6 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 .fr-tight.ftk-col{gap:3px!important}
 .fr-tight .ftk-head{height:34px!important}
 .fr-tight .fr-chips button{height:28px!important}
-.fr-tight .fr-seg{height:48px!important}
 .fr-tight [data-guide$="-difficulty"]>div:first-child{display:none!important}
 .fr-tight .st-row{height:30px!important}
 .fr-tight .ftk-stack{gap:2px!important}
@@ -305,16 +304,11 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       }}>{p.label.toUpperCase()}</button>
     );
   };
-  // The coach box. COACH OFF | COACH ON: a big two-way switch (a ghost
-  // challenge locks it on, as before); COACH ON glows a little.
-  const segBtn = (on, label, onClick, Icon, locked) => (
-    <button type="button" role="radio" aria-checked={on} aria-disabled={locked || undefined} className={`ftk-tog fr-seg${on && label === 'COACH ON' ? ' fr-glow' : ''}`} onClick={onClick} style={{
-      flex: 1, height: 56, borderRadius: 10, border: 0, cursor: locked ? 'default' : 'pointer', minWidth: 0, opacity: locked ? 0.45 : 1,
-      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
-      background: on ? 'linear-gradient(180deg,#4F8BFF,#2458E0)' : 'transparent', color: on ? '#FFFFFF' : '#8E98BC',
-      boxShadow: on ? '0 0 14px rgba(61,123,255,0.5)' : 'none',
-      font: "700 15px 'Chakra Petch',sans-serif", letterSpacing: '0.12em',
-    }}><Icon size={18} strokeWidth={2} aria-hidden="true"/>{label}</button>
+  // The coach box. COACH OFF | COACH ON: the app's binder-folder tabs (FolderTabs,
+  // as a radiogroup); the picked tab runs into the box below it. A ghost
+  // challenge locks it on, as before; COACH ON glows a little.
+  const tabLabel = (Icon, words) => (
+    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><Icon size={16} strokeWidth={2} aria-hidden="true"/>{words}</span>
   );
   // With the coach on, what it does: two plain answers (the round focus off or on).
   const choice = choiceOf(path);
@@ -382,14 +376,21 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
         {/* The coach box: OFF is the timer alone; ON opens, in place, the
             two-way choice, the lines you'll hear, the level, and for combos one
             CHANGE line (CALL STYLE, MODE, CADENCE). */}
-        <div data-guide="fr-coach" style={{
-          display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0, padding: 4, borderRadius: 14, background: '#0B0F22',
-          border: `1px solid ${cfg.coach ? 'rgba(110,155,255,0.5)' : 'rgba(143,180,255,0.22)'}`,
-        }}>
-          <div role="radiogroup" aria-label="Coach" style={{ display: 'flex', gap: 3 }}>
-            {segBtn(!cfg.coach, 'COACH OFF', () => setCoach(false), Timer, !!challenge)}
-            {segBtn(cfg.coach, 'COACH ON', () => setCoach(true), AudioLines)}
-          </div>
+        <div data-guide="fr-coach" style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
+          <FolderTabs
+            kind="radio" label="Coach" tone="blue" active={cfg.coach ? 'on' : 'off'}
+            onPick={(id) => setCoach(id === 'on')} style={{ height: 48 }}
+            items={[
+              { id: 'off', label: tabLabel(Timer, 'COACH OFF'), disabled: !!challenge },
+              { id: 'on', label: tabLabel(AudioLines, 'COACH ON'), className: 'fr-glow' },
+            ]}
+          />
+          {/* The box hangs from the picked tab: no top edge, the tab's own blue running on. */}
+          <div style={{
+            display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 4px 4px', borderTop: 0,
+            background: 'linear-gradient(180deg,#081026 0%,#0B0F22 60%)',
+            border: '1px solid rgba(126,166,255,0.45)', borderTopWidth: 0, borderRadius: '0 0 14px 14px',
+          }}>
           {!cfg.coach ? (
             <div className="fr-in" style={{ fontSize: 13, color: '#A9B4D6', lineHeight: 1.3, padding: '0 6px 4px' }}>Just the timer: bell, clock and rest.</div>
           ) : (
@@ -437,6 +438,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
               )}
             </div>
           )}
+          </div>
         </div>
 
         {/* One stack for all three: every old anchor stays on it so their page

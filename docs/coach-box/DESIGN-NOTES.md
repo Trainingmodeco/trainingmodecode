@@ -138,3 +138,9 @@ repeat-avoidance history is written:
   every level, both modes and both call styles. It also covers the beginner's arsenal, short rounds, the empty cases
   and that nothing is written.
 - The smoke, no-scroll, recap and voice-probe scripts now pick "Calls the combos" and "Sets a focus each round".
+
+**Folder tabs (owner, 2026-12-15).** COACH OFF | COACH ON is now the app's binder-folder tabs (`shared/FolderTabs.jsx`,
+blue, 48 px). FolderTabs gained `kind="radio"`, which makes it a radiogroup of radios named "Coach", and per-item
+`disabled` and `className` (other screens are unchanged). The picked tab runs into the coach box: the box has no top
+edge and continues the tab's blue. COACH ON's glow sits on the tab (an opacity-only `::after`, still under reduced
+motion). Look D in /coach-looks draws the same.

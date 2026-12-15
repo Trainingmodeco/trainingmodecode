@@ -4,6 +4,7 @@ import { STYLE } from '../Styles';
 import BottomNav from '../BottomNav';
 import PhoneFrame from '../PhoneFrame';
 import TrainingCTA from '../shared/TrainingCTA';
+import FolderTabs from '../shared/FolderTabs';
 import { StepperRow, TotalRow } from '../shared/Stepper';
 import { FightBackdrop, FightHeader, FightDifficulty, fightTimerCSS } from '../shared/FightTimerKit';
 import { JUST_TRAIN_PRESETS, COMBO_DIFFICULTIES, FIGHT_DIFFICULTIES } from '../data/fightPresets';
@@ -74,7 +75,9 @@ const CL_CSS = `
 .cl-glow::after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;
   box-shadow:0 0 0 1px rgba(143,180,255,0.55),0 0 18px 3px rgba(61,123,255,0.6);opacity:.75;animation:clGlow 2.6s ease-in-out infinite}
 @keyframes clGlow{50%{opacity:1}}
-@media (prefers-reduced-motion: reduce){.cl-glow::after{animation:none}.cl-in{animation:none}}
+.ftb-tab.cl-tabglow.on::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
+  box-shadow:0 -4px 16px 1px rgba(61,123,255,0.6),inset 0 1.5px 0 #9FBCFF;opacity:.7;animation:clGlow 2.6s ease-in-out infinite}
+@media (prefers-reduced-motion: reduce){.cl-glow::after,.ftb-tab.cl-tabglow.on::after{animation:none}.cl-in{animation:none}}
 .cl-col .ftk-head{height:40px!important}
 .cl-col .cl-chips button{height:30px!important}
 .cl-col .ftk-stack{gap:3px!important}
@@ -97,7 +100,6 @@ const CL_CSS = `
 .cl-col .cl-mc{height:30px!important}
 .cl-col [data-guide="ff-ghost"]{padding:5px 13px!important}
 .cl-col .cl-start button{height:44px!important}
-.cl-col .cl-big{height:48px!important}
 .cl-col .cl-e-idle{display:none!important}
 .cl-col .cl-ecard{min-height:50px!important;padding-top:4px!important;padding-bottom:4px!important}
 .cl-col .cl-g-ask{display:none!important}
@@ -111,21 +113,19 @@ const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).pa
 const toInt = (s) => parseInt(s, 10);
 
 // COACH OFF | COACH ON, the live screen's segment at a 48px touch height.
-// `glow` (B onward): COACH ON carries the soft breathing glow. `big` (D): a
-// taller switch with an icon on each half.
-function CoachSegment({ coach, setCoach, glow = false, big = false }) {
-  const b = (on, label, click, Icon) => (
-    <button type="button" role="radio" aria-checked={on} data-new="" className={`ftk-tog${big ? ' cl-big' : ' cl-seg'}${on && glow && label === 'COACH ON' ? ' cl-glow' : ''}`} onClick={click} style={{
-      flex: 1, height: big ? 56 : 48, borderRadius: 10, border: 0, cursor: 'pointer', minWidth: 0,
-      display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
+// `glow` (B onward): COACH ON carries the soft breathing glow.
+function CoachSegment({ coach, setCoach, glow = false }) {
+  const b = (on, label, click) => (
+    <button type="button" role="radio" aria-checked={on} data-new="" className={`ftk-tog cl-seg${on && glow && label === 'COACH ON' ? ' cl-glow' : ''}`} onClick={click} style={{
+      flex: 1, height: 48, borderRadius: 10, border: 0, cursor: 'pointer', minWidth: 0,
       background: on ? 'linear-gradient(180deg,#4F8BFF,#2458E0)' : 'transparent', color: on ? '#FFFFFF' : '#8E98BC',
-      boxShadow: on ? '0 0 14px rgba(61,123,255,0.5)' : 'none', font: `700 ${big ? 15 : 13}px 'Chakra Petch',sans-serif`, letterSpacing: '0.12em',
-    }}>{big && Icon ? <Icon size={18} strokeWidth={2} aria-hidden="true"/> : null}{label}</button>
+      boxShadow: on ? '0 0 14px rgba(61,123,255,0.5)' : 'none', font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.12em',
+    }}>{label}</button>
   );
   return (
     <div role="radiogroup" aria-label="Coach" style={{ display: 'flex', gap: 3 }}>
-      {b(!coach, 'COACH OFF', () => setCoach(false), Timer)}
-      {b(coach, 'COACH ON', () => setCoach(true), AudioLines)}
+      {b(!coach, 'COACH OFF', () => setCoach(false))}
+      {b(coach, 'COACH ON', () => setCoach(true))}
     </div>
   );
 }
@@ -341,19 +341,26 @@ function LiveBubble({ choice }) {
     </div>
   );
 }
+// COACH OFF | COACH ON as the app's binder-folder tabs (shared FolderTabs, a
+// radiogroup), as the live screen draws it since 2026-12-15: the picked tab
+// runs into the box, and COACH ON glows a little.
+const tabLabel = (Icon, words) => <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><Icon size={16} strokeWidth={2} aria-hidden="true"/>{words}</span>;
 function BoxLive({ coach, setCoach, choice, setChoice, level }) {
   return (
-    <div data-coach-box="d" style={{ ...BOX, padding: 4, display: 'flex', flexDirection: 'column', gap: 6, flexShrink: 0, borderColor: coach ? 'rgba(110,155,255,0.5)' : 'rgba(143,180,255,0.22)' }}>
-      <CoachSegment coach={coach} setCoach={setCoach} glow big/>
-      {coach ? (
-        <div className="cl-in" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0 4px 6px' }}>
-          <ChoiceTabs choice={choice} setChoice={setChoice} accent={BLUE}/>
-          <LiveBubble choice={choice}/>
-          {level}
-        </div>
-      ) : (
-        <div className="cl-in" style={{ fontSize: 13, color: '#A9B4D6', lineHeight: 1.3, padding: '0 6px 4px' }}>{OFF_LINE}</div>
-      )}
+    <div data-coach-box="d" style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
+      <FolderTabs kind="radio" label="Coach" tone="blue" active={coach ? 'on' : 'off'} onPick={(id) => setCoach(id === 'on')} style={{ height: 48 }}
+        items={[{ id: 'off', label: tabLabel(Timer, 'COACH OFF') }, { id: 'on', label: tabLabel(AudioLines, 'COACH ON'), className: 'cl-tabglow' }]}/>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 4px 4px', background: 'linear-gradient(180deg,#081026 0%,#0B0F22 60%)', border: '1px solid rgba(126,166,255,0.45)', borderTopWidth: 0, borderRadius: '0 0 14px 14px' }}>
+        {coach ? (
+          <div className="cl-in" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0 4px 6px' }}>
+            <ChoiceTabs choice={choice} setChoice={setChoice} accent={BLUE}/>
+            <LiveBubble choice={choice}/>
+            {level}
+          </div>
+        ) : (
+          <div className="cl-in" style={{ fontSize: 13, color: '#A9B4D6', lineHeight: 1.3, padding: '0 6px 4px' }}>{OFF_LINE}</div>
+        )}
+      </div>
     </div>
   );
 }
@@ -583,7 +590,7 @@ export const LOOKS = [
   { id: 'a', name: 'Two cards', note: 'COACH OFF | COACH ON stays as it is. ON opens two cards in the same box, "Calls the combos" and "Sets a focus each round", with the line you will hear under them. Level and the combo settings sit below the timer rows, as today.' },
   { id: 'b', name: 'Switch and list', note: 'One COACH switch heads the box. ON asks "What should it do?" and shows two plain answers; the chosen one opens with a sentence on what happens in the round, then the line you will hear.' },
   { id: 'c', name: 'One coach box', note: 'Everything the coach does lives in one box: the choice as two tabs, the line it says as a speech bubble, then its level (and, for combos, how they are called). The timer rows below never change.' },
-  { id: 'd', name: 'Big switch, live bubble', note: 'C with a taller COACH switch (an icon on each half) and a bubble that plays two real lines of the chosen kind in turn, so you hear the round before you start it.' },
+  { id: 'd', name: 'Folder tabs, live bubble', note: 'C with COACH OFF | COACH ON as the app\'s folder tabs (the picked tab runs into the box) and a bubble that plays two real lines of the chosen kind in turn, so you hear the round before you start it.' },
   { id: 'e', name: 'Switch and cards', note: "B's switch with the two answers as full-width cards: the icon on the left, the plain words, and the line each kind of coach says inside its card." },
   { id: 'f', name: 'One row', note: 'For short phones: COACH and the choice share one 48px row. Coach on grows one line under it, in place: the choice in plain words and the line you will hear.' },
   { id: 'g', name: 'Ask the coach', note: 'A short chat in the box: the coach asks what you want, the two plain answers are your reply buttons, and its answer is the line it will say.' },
