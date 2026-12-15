@@ -74,6 +74,42 @@
    game recapped as a gauntlet before the Promoter fight. Gimmick:
    **remix reprise of every stage's signature mechanic.**
 
+9. **THE GRAVITY CHAMBER (founder concept 2026-12-15 — ✅ founder-liked
+   on arrival).** A MegaGym "member optimization" facility: a spherical
+   training chamber with a glowing central column, straight out of a
+   certain Saiyan prince's homework room (pairs with the app's ULTRA EGO
+   concept drop). **Signature gimmick: gravity affects YOU, not them.**
+   The chamber reads your Training Mode wristband and "calibrates" —
+   COACH's idea of a personalized workout — while the enemies wear
+   MegaGym anti-grav spotter belts and walk around just fine. That's the
+   joke AND the story: the house always rigs the room.
+   - **Gravity waves:** a chamber dial telegraphs each surge ("GRAVITY
+     ×3 … ×5 … ×8"). Between waves: normal brawling. During a wave your
+     fighter hunches, footsteps shake the screen, movement and attack
+     startup go heavy — and **button-mashing is how you fight through
+     it**: mash to wade forward at speed, and when an enemy winds up, a
+     mash/input prompt lets you COUNTER-STRIKE through the weight
+     (land it = heavy counter + the attacker staggers; miss = eat it).
+   - **Profile stress test (design rule #2):** this is the STRENGTH
+     stage the way the Hot Box was the stamina stage — a high strength
+     stat lowers the mash threshold (strong fighters resist the
+     gravity), endurance shortens the post-wave wobble. The lifter
+     build walks through waves the striker has to hammer through.
+   - **Reward loop:** clear a wave without going down and you exit it
+     with a brief **DENSE MUSCLE** buff — your hits land heavier while
+     your body "remembers" the weight (training logic as game logic).
+     Beating enemies DURING a wave pays bonus XP.
+   - Visuals: violet pulse lighting on surges (brand-safe — no red
+     strobes, static red warning signage only), sprite compression
+     squash on the character, sweat pixels, cracked floor plates under
+     your footsteps but not theirs.
+   - Accessibility: every mash prompt has the hold-to-charge
+     alternative (per the checklist's mash-alternative rule).
+   - Boss slot candidate: the ULTRA EGO drop's Saiyan-prince parody —
+     a knockoff gag natural ("Oh, EVERY game has a gravity room guy?!").
+   Gimmick: **the stage trains YOU — resistance as level design, mash
+   as muscle.**
+
 *(Already specced elsewhere: THE CLUB (06), Goggins' military base with
 PT round-ups (00).)*
 
