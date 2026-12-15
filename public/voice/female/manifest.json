@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 79,
+ "version": 82,
  "clips": {
   "0": {
    "file": "0.4aa4d511.mp3",
@@ -35,8 +35,8 @@
    "ms": 672
   },
   "8": {
-   "file": "8.dc608c4c.mp3",
-   "ms": 624
+   "file": "8.04fd2f3d.mp3",
+   "ms": 528
   },
   "9": {
    "file": "9.f54398aa.mp3",
@@ -55,8 +55,8 @@
    "ms": 648
   },
   "13": {
-   "file": "13.752cd94e.mp3",
-   "ms": 792
+   "file": "13.92cce85e.mp3",
+   "ms": 816
   },
   "14": {
    "file": "14.b2d89442.mp3",
@@ -83,20 +83,20 @@
    "ms": 984
   },
   "20": {
-   "file": "20.17ebf126.mp3",
-   "ms": 722
+   "file": "20.aaab89e1.mp3",
+   "ms": 552
   },
   "21": {
-   "file": "21.fbcf0cfb.mp3",
-   "ms": 1008
+   "file": "21.84ca809e.mp3",
+   "ms": 696
   },
   "22": {
    "file": "22.8ac8eefd.mp3",
    "ms": 840
   },
   "23": {
-   "file": "23.27974264.mp3",
-   "ms": 657
+   "file": "23.37638743.mp3",
+   "ms": 864
   },
   "24": {
    "file": "24.6abfb7ba.mp3",
@@ -127,16 +127,16 @@
    "ms": 504
   },
   "31": {
-   "file": "31.c54871b3.mp3",
-   "ms": 1344
+   "file": "31.57e8f463.mp3",
+   "ms": 792
   },
   "32": {
    "file": "32.e5842928.mp3",
    "ms": 817
   },
   "33": {
-   "file": "33.d29808bb.mp3",
-   "ms": 2088
+   "file": "33.a093d736.mp3",
+   "ms": 744
   },
   "34": {
    "file": "34.7bb98637.mp3",
@@ -151,8 +151,8 @@
    "ms": 984
   },
   "37": {
-   "file": "37.1a2db568.mp3",
-   "ms": 552
+   "file": "37.65fc6770.mp3",
+   "ms": 960
   },
   "38": {
    "file": "38.4d0a77a5.mp3",
@@ -167,16 +167,16 @@
    "ms": 648
   },
   "41": {
-   "file": "41.1d763e77.mp3",
-   "ms": 1464
+   "file": "41.2a563558.mp3",
+   "ms": 1080
   },
   "42": {
-   "file": "42.1d7caf27.mp3",
-   "ms": 1608
+   "file": "42.0bc7d94a.mp3",
+   "ms": 1104
   },
   "43": {
-   "file": "43.883a93b0.mp3",
-   "ms": 1392
+   "file": "43.3d8f0937.mp3",
+   "ms": 816
   },
   "44": {
    "file": "44.98a29ca7.mp3",
@@ -195,16 +195,16 @@
    "ms": 1056
   },
   "48": {
-   "file": "48.8587111b.mp3",
-   "ms": 1200
+   "file": "48.c56ccb9e.mp3",
+   "ms": 1056
   },
   "49": {
-   "file": "49.6744df81.mp3",
-   "ms": 1176
+   "file": "49.74ed8435.mp3",
+   "ms": 816
   },
   "50": {
-   "file": "50.85ed01d0.mp3",
-   "ms": 744
+   "file": "50.1b37c787.mp3",
+   "ms": 672
   },
   "51": {
    "file": "51.ebd90307.mp3",
@@ -219,16 +219,16 @@
    "ms": 792
   },
   "54": {
-   "file": "54.7bf20c4e.mp3",
-   "ms": 1440
+   "file": "54.9c9f1a87.mp3",
+   "ms": 888
   },
   "55": {
    "file": "55.b72f4e46.mp3",
    "ms": 1200
   },
   "56": {
-   "file": "56.06392cc3.mp3",
-   "ms": 1200
+   "file": "56.0958c18e.mp3",
+   "ms": 984
   },
   "57": {
    "file": "57.7d99f617.mp3",
@@ -247,32 +247,32 @@
    "ms": 648
   },
   "61": {
-   "file": "61.50ce6267.mp3",
-   "ms": 1728
+   "file": "61.349990ae.mp3",
+   "ms": 1056
   },
   "62": {
-   "file": "62.620528bf.mp3",
-   "ms": 1248
+   "file": "62.9bafccb4.mp3",
+   "ms": 696
   },
   "63": {
    "file": "63.f58a42d1.mp3",
    "ms": 1032
   },
   "64": {
-   "file": "64.33ab17ca.mp3",
-   "ms": 792
+   "file": "64.08676ac0.mp3",
+   "ms": 1128
   },
   "65": {
-   "file": "65.3aa4b827.mp3",
-   "ms": 1344
+   "file": "65.72c17e9e.mp3",
+   "ms": 816
   },
   "66": {
    "file": "66.b7485139.mp3",
    "ms": 1128
   },
   "67": {
-   "file": "67.d5408dc3.mp3",
-   "ms": 1176
+   "file": "67.ba20da50.mp3",
+   "ms": 720
   },
   "68": {
    "file": "68.10499ba3.mp3",
@@ -307,16 +307,16 @@
    "ms": 936
   },
   "76": {
-   "file": "76.61ba7c3e.mp3",
-   "ms": 1536
+   "file": "76.ddf94e13.mp3",
+   "ms": 1056
   },
   "77": {
    "file": "77.3ae03bec.mp3",
    "ms": 1032
   },
   "78": {
-   "file": "78.9e23318c.mp3",
-   "ms": 1344
+   "file": "78.2baa6eac.mp3",
+   "ms": 864
   },
   "79": {
    "file": "79.89a2cc1e.mp3",
@@ -327,16 +327,16 @@
    "ms": 600
   },
   "81": {
-   "file": "81.90ba3595.mp3",
-   "ms": 1177
+   "file": "81.2ee8cd41.mp3",
+   "ms": 1080
   },
   "82": {
    "file": "82.5bafaf8c.mp3",
    "ms": 936
   },
   "83": {
-   "file": "83.f816347d.mp3",
-   "ms": 967
+   "file": "83.2d310321.mp3",
+   "ms": 1032
   },
   "84": {
    "file": "84.98e84a06.mp3",
@@ -347,8 +347,8 @@
    "ms": 1008
   },
   "86": {
-   "file": "86.5de81337.mp3",
-   "ms": 1104
+   "file": "86.e1f3f4f9.mp3",
+   "ms": 1056
   },
   "87": {
    "file": "87.085fbb9c.mp3",
@@ -359,8 +359,8 @@
    "ms": 1008
   },
   "89": {
-   "file": "89.81801e03.mp3",
-   "ms": 1128
+   "file": "89.f2ba5392.mp3",
+   "ms": 816
   },
   "90": {
    "file": "90.741b42f3.mp3",
@@ -371,80 +371,80 @@
    "ms": 1104
   },
   "92": {
-   "file": "92.95fcacf1.mp3",
-   "ms": 1344
+   "file": "92.65944e58.mp3",
+   "ms": 1032
   },
   "93": {
    "file": "93.ee490155.mp3",
    "ms": 1104
   },
   "94": {
-   "file": "94.8417cb69.mp3",
-   "ms": 888
+   "file": "94.206931b0.mp3",
+   "ms": 1080
   },
   "95": {
-   "file": "95.3b793112.mp3",
-   "ms": 1104
+   "file": "95.666a548e.mp3",
+   "ms": 1056
   },
   "96": {
-   "file": "96.e9047d0a.mp3",
-   "ms": 1128
+   "file": "96.7929fbb8.mp3",
+   "ms": 1032
   },
   "97": {
-   "file": "97.454ab017.mp3",
+   "file": "97.68fbce8f.mp3",
    "ms": 936
   },
   "98": {
-   "file": "98.936db33d.mp3",
-   "ms": 936
+   "file": "98.e70e15e1.mp3",
+   "ms": 1008
   },
   "99": {
    "file": "99.d7342cda.mp3",
    "ms": 696
   },
   "100": {
-   "file": "100.407cb96a.mp3",
-   "ms": 576
+   "file": "100.d79612a9.mp3",
+   "ms": 768
   },
   "120": {
    "file": "120.2959f1ac.mp3",
    "ms": 1392
   },
   "180": {
-   "file": "180.5c340c8f.mp3",
-   "ms": 1416
+   "file": "180.2b7f7d2c.mp3",
+   "ms": 1032
   },
   "200": {
-   "file": "200.36ab462a.mp3",
-   "ms": 1104
+   "file": "200.e82abf15.mp3",
+   "ms": 672
   },
   "240": {
    "file": "240.c47a2fe6.mp3",
    "ms": 1207
   },
   "300": {
-   "file": "300.83dd178c.mp3",
-   "ms": 576
+   "file": "300.aadd30e8.mp3",
+   "ms": 792
   },
   "360": {
    "file": "360.865771c7.mp3",
    "ms": 1104
   },
   "400": {
-   "file": "400.81033d68.mp3",
-   "ms": 827
+   "file": "400.f8e17bd8.mp3",
+   "ms": 816
   },
   "480": {
    "file": "480.82f11a83.mp3",
    "ms": 2088
   },
   "500": {
-   "file": "500.59a9f22a.mp3",
-   "ms": 1457
+   "file": "500.1ee6de77.mp3",
+   "ms": 960
   },
   "600": {
-   "file": "600.eacd6336.mp3",
-   "ms": 744
+   "file": "600.a163eaf2.mp3",
+   "ms": 1152
   },
   "700": {
    "file": "700.920c25d4.mp3",
@@ -523,8 +523,8 @@
    "ms": 672
   },
   "check": {
-   "file": "check.cddeaae8.mp3",
-   "ms": 648
+   "file": "check.0e30f1fd.mp3",
+   "ms": 552
   },
   "check counter": {
    "file": "check_counter.d59c6f86.mp3",
@@ -571,8 +571,8 @@
    "ms": 1022
   },
   "go": {
-   "file": "go.8443c12d.mp3",
-   "ms": 382
+   "file": "go.bccb0165.mp3",
+   "ms": 624
   },
   "head cross": {
    "file": "head_cross.707ddc74.mp3",
@@ -591,8 +591,8 @@
    "ms": 528
   },
   "kick": {
-   "file": "kick.5560ca84.mp3",
-   "ms": 672
+   "file": "kick.ced8d567.mp3",
+   "ms": 504
   },
   "kickboxing": {
    "file": "kickboxing.7cf894e9.mp3",
@@ -715,8 +715,8 @@
    "ms": 696
   },
   "minute": {
-   "file": "minute.f3a0bcea.mp3",
-   "ms": 1008
+   "file": "minute.0bbc94e5.mp3",
+   "ms": 744
   },
   "minutes": {
    "file": "minutes.021a2a16.mp3",
@@ -3359,8 +3359,8 @@
    "ms": 1056
   },
   "2.5": {
-   "file": "2_5.28fef76a.mp3",
-   "ms": 1217
+   "file": "2_5.fee1cfd4.mp3",
+   "ms": 1152
   },
   "2.75": {
    "file": "2_75.f82a084c.mp3",
@@ -4275,8 +4275,8 @@
    "ms": 1728
   },
   "pull ups": {
-   "file": "pull_ups.6cac4c0a.mp3",
-   "ms": 1272
+   "file": "pull_ups.dff76fe1.mp3",
+   "ms": 744
   },
   "racked front lunge": {
    "file": "racked_front_lunge.6e63669e.mp3",
@@ -4855,8 +4855,8 @@
    "ms": 1704
   },
   "back to": {
-   "file": "back_to.e38defa9.mp3",
-   "ms": 363
+   "file": "back_to.289c0ca0.mp3",
+   "ms": 648
   },
   "backpack dead bugs": {
    "file": "backpack_dead_bugs.f6a2c26a.mp3",
@@ -5047,8 +5047,8 @@
    "ms": 2040
   },
   "bulgarian split squats": {
-   "file": "bulgarian_split_squats.2ac2e81c.mp3",
-   "ms": 2160
+   "file": "bulgarian_split_squats.3c1884b6.mp3",
+   "ms": 1560
   },
   "bumper plates if you have them": {
    "file": "bumper_plates_if_you_have_them.6337bbc5.mp3",
@@ -5487,8 +5487,8 @@
    "ms": 3816
   },
   "devil presses": {
-   "file": "devil_presses.a25912a0.mp3",
-   "ms": 696
+   "file": "devil_presses.8fbe3bf9.mp3",
+   "ms": 1056
   },
   "diamond push ups": {
    "file": "diamond_push_ups.495d26d6.mp3",
@@ -6139,8 +6139,8 @@
    "ms": 1248
   },
   "ground to overheads": {
-   "file": "ground_to_overheads.9419aeda.mp3",
-   "ms": 2088
+   "file": "ground_to_overheads.b3414aea.mp3",
+   "ms": 1440
   },
   "guard up": {
    "file": "guard_up.dc13a964.mp3",
@@ -8859,8 +8859,8 @@
    "ms": 792
   },
   "switch kicks": {
-   "file": "switch_kicks.e28f685b.mp3",
-   "ms": 1752
+   "file": "switch_kicks.8fa5ed3a.mp3",
+   "ms": 1032
   },
   "switch kicks on the bag": {
    "file": "switch_kicks_on_the_bag.fe9503a9.mp3",
@@ -9459,7 +9459,7 @@
    "ms": 2160
   },
   "with": {
-   "file": "with.6dc8389d.mp3",
+   "file": "with.6a399bf5.mp3",
    "ms": 432
   },
   "wrist and forearm mobility": {
@@ -9571,8 +9571,8 @@
    "ms": 672
   },
   "skipping to": {
-   "file": "skipping_to.1c51fa52.mp3",
-   "ms": 720
+   "file": "skipping_to.915176ef.mp3",
+   "ms": 960
   },
   "straight into": {
    "file": "straight_into.fcc37182.mp3",
@@ -11423,8 +11423,8 @@
    "ms": 1464
   },
   "first step": {
-   "file": "first_step.c39a468a.mp3",
-   "ms": 1704
+   "file": "first_step.642f3e05.mp3",
+   "ms": 864
   },
   "fist turns over": {
    "file": "fist_turns_over.9a332225.mp3",
@@ -12599,8 +12599,8 @@
    "ms": 2232
   },
   "m run": {
-   "file": "m_run.eabad61f.mp3",
-   "ms": 1656
+   "file": "m_run.cd6428ae.mp3",
+   "ms": 744
   },
   "m run walk": {
    "file": "m_run_walk.32ade4c8.mp3",
@@ -14843,8 +14843,8 @@
    "ms": 2088
   },
   "straight punches": {
-   "file": "straight_punches.4466ac38.mp3",
-   "ms": 1560
+   "file": "straight_punches.625ef14a.mp3",
+   "ms": 1056
   },
   "straights": {
    "file": "straights.851e5983.mp3",
@@ -16163,8 +16163,8 @@
    "ms": 2016
   },
   "ladder": {
-   "file": "ladder.69d1e8ef.mp3",
-   "ms": 360
+   "file": "ladder.fe3fa04c.mp3",
+   "ms": 648
   },
   "norwegian 4 by 4": {
    "file": "norwegian_4_by_4.32400619.mp3",
@@ -17147,8 +17147,8 @@
    "ms": 1464
   },
   "47 seconds.": {
-   "file": "47_seconds__end.a3cb6046.mp3",
-   "ms": 1008
+   "file": "47_seconds__end.eb740c02.mp3",
+   "ms": 1536
   },
   "48 minutes,": {
    "file": "48_minutes__mid.bba91b70.mp3",
@@ -17195,8 +17195,8 @@
    "ms": 1728
   },
   "32 seconds.": {
-   "file": "32_seconds__end.7733adde.mp3",
-   "ms": 1248
+   "file": "32_seconds__end.ec9e3edf.mp3",
+   "ms": 1392
   },
   "17 minutes,": {
    "file": "17_minutes__mid.ae071426.mp3",
@@ -17279,8 +17279,8 @@
    "ms": 1608
   },
   "50 seconds.": {
-   "file": "50_seconds__end.00ec57a0.mp3",
-   "ms": 720
+   "file": "50_seconds__end.ca464c1e.mp3",
+   "ms": 840
   },
   "7 minutes,": {
    "file": "7_minutes__mid.fcb1b667.mp3",
@@ -17327,8 +17327,8 @@
    "ms": 1560
   },
   "35 seconds.": {
-   "file": "35_seconds__end.2600b294.mp3",
-   "ms": 1080
+   "file": "35_seconds__end.fd0b4a2a.mp3",
+   "ms": 1320
   },
   "35 minutes,": {
    "file": "35_minutes__mid.727fce9e.mp3",
@@ -17351,8 +17351,8 @@
    "ms": 1656
   },
   "57 seconds.": {
-   "file": "57_seconds__end.e877078f.mp3",
-   "ms": 1128
+   "file": "57_seconds__end.7e07bfca.mp3",
+   "ms": 1440
   },
   "49 minutes,": {
    "file": "49_minutes__mid.4f48b36c.mp3",
@@ -17739,8 +17739,8 @@
    "ms": 1416
   },
   "2 minutes.": {
-   "file": "2_minutes__end.edae7319.mp3",
-   "ms": 1248
+   "file": "2_minutes__end.7a393cf7.mp3",
+   "ms": 696
   },
   "5 minutes per mile.": {
    "file": "5_minutes_per_mile__end.953d90c6.mp3",
@@ -17999,8 +17999,8 @@
    "ms": 888
   },
   "40 minutes.": {
-   "file": "40_minutes__end.5905f0f9.mp3",
-   "ms": 984
+   "file": "40_minutes__end.245c54cd.mp3",
+   "ms": 960
   },
   "41 minutes.": {
    "file": "41_minutes__end.af007487.mp3",
@@ -19539,8 +19539,8 @@
    "ms": 887
   },
   "speed,": {
-   "file": "speed__mid.af64a55d.mp3",
-   "ms": 624
+   "file": "speed__mid.058d2593.mp3",
+   "ms": 480
   },
   "3 mph.": {
    "file": "3_mph__end.cdbe7797.mp3",
@@ -20803,8 +20803,8 @@
    "ms": 1224
   },
   "chin ups": {
-   "file": "chin_ups.25843fad.mp3",
-   "ms": 864
+   "file": "chin_ups.52244937.mp3",
+   "ms": 792
   },
   "reverse snow angels": {
    "file": "reverse_snow_angels.6a2737df.mp3",
@@ -22603,8 +22603,8 @@
    "ms": 2352
   },
   "fake": {
-   "file": "fake.26c3c0b6.mp3",
-   "ms": 1176
+   "file": "fake.aa7c97b3.mp3",
+   "ms": 600
   },
   "spinning hook kick": {
    "file": "spinning_hook_kick.97289158.mp3",
