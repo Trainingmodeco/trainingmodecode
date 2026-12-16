@@ -1,0 +1,531 @@
+voice,key,usage_lines,features,defects,dur,head_ms,tail_ms,lufs,tp
+female,"rest",15386,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade+Concept drops,"f/m-ratio-outlier 2.09 (median 1.01)",0.735,50,54,-17.6,-1.7
+female,"seconds",12767,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade+Concept drops,"f/m-ratio-outlier 1.90 (median 1.01)",0.746,30,60,-17.4,-1.5
+female,"100",5666,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade+Concept drops,"f/m-ratio-outlier 0.26 (median 1.01)",0.506,48,58,-16,-1.8
+female,"3",3653,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade+Concept drops,"hard-cut-start 0ms; f/m-ratio-outlier 1.90 (median 1.01)",0.565,0,67,-15.6,-1.7
+female,"go",2842,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade+Voice check+Concept drops,"f/m-ratio-outlier 0.55 (median 1.01)",0.382,75,71,-70,-2.7
+female,"ghost wins,",1798,Cardio Mode,"slow-read-soft 1.09s voiced vs 0.57 expected, 1.33x other voice",1.145,23,28,-17.7,-1.6
+female,"minute",1738,Fight Mode+Quick Mission,"f/m-ratio-outlier 2.33 (median 1.01)",0.95,58,36,-16.5,-1.7
+female,"50 seconds.",1651,Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Concept drops,"f/m-ratio-outlier 0.55 (median 1.01)",0.651,25,28,-17.3,-1.8
+female,"3 seconds.",1217,Quick Mission+Combat Conditioning+Cardio Mode,"f/m-ratio-outlier 0.46 (median 1.01)",0.616,64,31,-16.1,-1.9
+female,"1 press",880,Quick Mission,"slow-read-soft 1.17s voiced vs 0.57 expected, 1.30x other voice",1.285,54,56,-15.4,-1.6
+female,"back to",714,Workout Builder+Concept drops,"f/m-ratio-outlier 0.50 (median 1.01)",0.363,80,24,-70,-2
+male,"gps run,",685,Cardio Mode,"slow-read-soft 1.02s voiced vs 0.56 expected, 1.13x other voice",1.085,23,37,-14.7,-1.9
+female,"front squats",577,Quick Mission,"f/m-ratio-outlier 0.37 (median 1.01)",0.835,35,65,-16.1,-1.9
+female,"squat thrusts",564,Fight Mode+Quick Mission+Workout Builder+Concept drops,"slow-read-soft 1.32s voiced vs 0.57 expected, 1.30x other voice",1.415,37,55,-16.5,-1.8
+male,"squat thrusts",564,Fight Mode+Quick Mission+Workout Builder+Concept drops,"slow-read-soft 1.02s voiced vs 0.56 expected, 0.77x other voice",1.125,52,56,-16.2,-1.9
+female,"35",562,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"f/m-ratio-outlier 0.44 (median 1.01)",0.675,49,50,-15.3,-2.9
+female,"round 5",540,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Concept drops,"slow-read-soft 1.10s voiced vs 0.57 expected, 0.62x other voice",1.215,52,67,-17,-1.7
+female,"37",481,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"too-short-for-text 0.11s/syl vs 0.29; f/m-ratio-outlier 0.55 (median 1.01)",0.502,44,37,-15.5,-1.7
+female,"round 7",447,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode,"f/m-ratio-outlier 1.84 (median 1.01)",1.245,60,59,-16.5,-1.7
+female,"46 minutes.",443,Cardio Mode,"quiet -18.2 LUFS; f/m-ratio-outlier 0.51 (median 1.01)",0.861,32,21,-18.2,-1.8
+female,"pull ups",442,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade+Concept drops,"too-long-for-text 1.08s voiced vs 0.57 expected, 2.29x other voice; f/m-ratio-outlier 2.29 (median 1.01)",1.205,56,67,-16.1,-1.6
+male,"33",441,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade+Concept drops,"slow-read-soft 1.43s voiced vs 0.83 expected, 0.74x other voice",1.515,21,60,-16.1,-1.6
+female,"41",422,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"inner-gap-1word 0.286s; quiet -18.1 LUFS; hot-peak -0.1 dBTP; f/m-ratio-outlier 1.98 (median 1.01)",1.399,44,32,-18.1,-0.1
+female,"glute bridges",345,Fight Mode+Quick Mission+Workout Builder+Concept drops,"f/m-ratio-outlier 0.40 (median 1.01)",0.855,47,58,-17.2,-1.8
+female,"kick",338,Fight Mode+Quick Mission+Training Camp+Training Arcade+Concept drops,"quiet -18.3 LUFS; f/m-ratio-outlier 3.40 (median 1.01)",0.613,24,58,-18.3,-1.7
+female,"500",321,Quick Mission+Workout Builder+Concept drops,"f/m-ratio-outlier 1.95 (median 1.01)",1.457,83,74,-17.1,-2
+female,"bench squats",306,Quick Mission,"slow-read-soft 1.30s voiced vs 0.57 expected, 1.46x other voice",1.437,75,66,-17.2,-2
+female,"400",290,Quick Mission+Workout Builder+Training Camp+Concept drops,"f/m-ratio-outlier 0.47 (median 1.01)",0.827,78,57,-17.1,-2.3
+female,"45",280,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade+Concept drops,"f/m-ratio-outlier 0.29 (median 1.01)",0.866,53,45,-16,-1.9
+female,"high knees",259,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade+Concept drops,"slow-read-soft 1.17s voiced vs 0.57 expected, 1.47x other voice",1.285,48,62,-16.6,-1.9
+female,"knee",250,Fight Mode+Training Arcade+Concept drops,"f/m-ratio-outlier 0.47 (median 1.01)",0.442,75,66,-14.2,-2.1
+female,"55",237,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"inner-gap-1word 0.203s; f/m-ratio-outlier 0.51 (median 1.01)",1.135,50,66,-16.5,-1.9
+female,"75",236,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade+Concept drops,"f/m-ratio-outlier 0.47 (median 1.01)",0.885,45,47,-16.4,-1.9
+male,"flutter kicks",236,Fight Mode+Quick Mission+Workout Builder+Training Arcade+Concept drops,"slow-read-soft 1.46s voiced vs 0.83 expected, 1.44x other voice",1.575,58,60,-16.9,-1.7
+female,"wall sit",221,Quick Mission+Workout Builder+Training Camp+Training Arcade+Concept drops,"too-long-for-text 1.10s voiced vs 0.57 expected, 1.92x other voice; f/m-ratio-outlier 1.92 (median 1.01)",1.235,58,75,-16.2,-2
+female,"russian twists",219,Quick Mission+Workout Builder+Training Camp+Training Arcade+Concept drops,"slow-read-soft 1.49s voiced vs 0.86 expected, 1.40x other voice",1.595,53,56,-17.4,-1.7
+female,"800",202,Quick Mission+Concept drops,"too-short-for-text 0.05s/syl vs 0.29; f/m-ratio-outlier 0.08 (median 1.01)",0.277,78,58,-70,-2.1
+female,"900",201,Quick Mission+Training Arcade,"f/m-ratio-outlier 0.51 (median 1.01)",0.82,57,39,-15.2,-1.5
+female,"clean and press",199,Quick Mission+Workout Builder,"slow-read-soft 1.66s voiced vs 0.86 expected, 0.89x other voice",1.765,44,60,-16.5,-1.8
+male,"56",183,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"slow-read-soft 1.46s voiced vs 0.83 expected, 1.38x other voice",1.608,78,71,-16.4,-2.4
+female,"hip thrusts",178,Quick Mission+Concept drops,"f/m-ratio-outlier 0.50 (median 1.01)",0.995,47,67,-17.1,-1.5
+female,"53",170,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"f/m-ratio-outlier 0.28 (median 1.01)",0.725,53,72,-15.6,-2.4
+female,"shuttle runs",167,Quick Mission,"slow-read-soft 1.21s voiced vs 0.57 expected, 1.40x other voice",1.325,58,55,-16.4,-1.4
+female,"mma",160,Fight Mode+Training Arcade,"f/m-ratio-outlier 0.41 (median 1.01)",0.767,77,66,-15.2,-2.8
+female,"round 9",156,Fight Mode+Quick Mission+Combat Conditioning+Cardio Mode,"f/m-ratio-outlier 0.50 (median 1.01)",1.045,57,73,-16,-1.8
+male,"pulse squats",145,Training Arcade+Concept drops,"slow-read-soft 1.02s voiced vs 0.56 expected, 1.29x other voice",1.159,101,37,-15.8,-2.1
+female,"hang power cleans",144,Quick Mission,"f/m-ratio-outlier 0.48 (median 1.01)",1.455,51,65,-16.5,-2
+male,"one twos",144,Quick Mission,"slow-read-soft 1.01s voiced vs 0.56 expected, 1.22x other voice",1.135,56,65,-15.9,-1.9
+female,"79",139,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade,"f/m-ratio-outlier 2.46 (median 1.01)",1.125,56,59,-16.1,-1.6
+male,"42",136,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"slow-read-soft 1.63s voiced vs 0.83 expected, 1.11x other voice",1.715,52,37,-16.4,-1.9
+female,"67",135,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade,"f/m-ratio-outlier 0.49 (median 1.01)",1.106,33,45,-16.7,-1.5
+female,"73",135,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade,"f/m-ratio-outlier 0.42 (median 1.01)",0.975,58,67,-16.4,-1.9
+female,"split squats",133,Quick Mission+Workout Builder+Training Camp+Training Arcade+Concept drops,"slow-read-soft 1.04s voiced vs 0.57 expected, 1.22x other voice",1.135,42,53,-16.1,-1.7
+male,"plate goblet squats",133,Quick Mission,"slow-read-soft 1.94s voiced vs 1.11 expected, 1.25x other voice",2.077,75,58,-17.1,-2.1
+female,"63",131,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade,"f/m-ratio-outlier 0.39 (median 1.01)",0.965,52,72,-16,-2.4
+female,"82",129,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"f/m-ratio-outlier 0.52 (median 1.01)",0.866,54,65,-16.1,-1.5
+female,"88",129,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"f/m-ratio-outlier 0.44 (median 1.01)",0.945,46,73,-16.5,-1.8
+female,"back squats",129,Quick Mission,"too-long-for-text 1.51s voiced vs 0.57 expected, 2.12x other voice; f/m-ratio-outlier 2.12 (median 1.01)",1.635,56,67,-16.7,-1.7
+female,"94",128,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"f/m-ratio-outlier 0.51 (median 1.01)",0.833,53,51,-16.3,-1.6
+female,"push jerks",128,Quick Mission,"slow-read-soft 1.06s voiced vs 0.57 expected, 1.35x other voice",1.185,53,67,-16.8,-1.6
+female,"97",125,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"f/m-ratio-outlier 0.37 (median 1.01)",0.866,60,57,-16.2,-1.7
+female,"99",125,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"f/m-ratio-outlier 0.26 (median 1.01)",0.635,56,69,-15.6,-2.2
+female,"ring rows",125,Quick Mission+Concept drops,"slow-read-soft 1.06s voiced vs 0.57 expected, 1.42x other voice",1.175,51,63,-16.4,-1.9
+female,"78",124,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade,"f/m-ratio-outlier 1.87 (median 1.01)",1.295,51,62,-16.5,-1.4
+female,"next, broad jumps",123,Training Camp,"slow-read-soft 1.63s voiced vs 0.86 expected, 0.83x other voice",1.767,77,56,-15.6,-1.5
+female,"next, dips",122,Quick Mission+Training Camp,"slow-read-soft 1.07s voiced vs 0.57 expected, 0.95x other voice",1.197,78,48,-16.1,-1.1
+male,"next, dips",122,Quick Mission+Training Camp,"slow-read-soft 1.13s voiced vs 0.56 expected, 1.05x other voice",1.269,106,37,-16.1,-1.5
+female,"81",121,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"f/m-ratio-outlier 0.53 (median 1.01)",1.177,84,73,-17.2,-1.9
+female,"87",119,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"f/m-ratio-outlier 0.43 (median 1.01)",0.705,52,52,-16.1,-1.9
+female,"slow squats",93,Training Arcade,"slow-read-soft 1.31s voiced vs 0.57 expected, 1.37x other voice",1.425,49,68,-16.3,-1.7
+female,"one two + slip",90,Quick Mission,"too-long-for-text 2.43s voiced vs 0.86 expected, 2.46x other voice; f/m-ratio-outlier 2.46 (median 1.01)",2.555,58,68,-16.7,-1.4
+female,"strict press",90,Quick Mission,"slow-read-soft 1.29s voiced vs 0.57 expected, 1.40x other voice",1.395,46,62,-17,-1.7
+female,"heavy bag one two",89,Quick Mission,"f/m-ratio-outlier 2.19 (median 1.01)",2.105,53,63,-16.3,-1.7
+female,"hang muscle cleans",80,Quick Mission,"slow-read-soft 1.74s voiced vs 0.86 expected, 0.69x other voice",1.845,41,65,-17.4,-1.8
+female,"switch kick",77,Fight Mode+Training Arcade+Concept drops,"slow-read-soft 1.20s voiced vs 0.57 expected, 1.45x other voice",1.285,23,64,-16.3,-1.2
+female,"round 12",76,Fight Mode+Quick Mission+Cardio Mode,"slow-read-soft 1.27s voiced vs 0.57 expected, 1.05x other voice",1.385,49,63,-16.5,-1.8
+male,"round 12",76,Fight Mode+Quick Mission+Cardio Mode,"slow-read-soft 1.22s voiced vs 0.56 expected, 0.96x other voice",1.335,52,65,-16.1,-2
+male,"squat jumps",69,Quick Mission+Workout Builder+Training Camp+Training Arcade+Concept drops,"slow-read-soft 1.09s voiced vs 0.56 expected, 1.21x other voice",1.215,52,69,-15.9,-1.9
+female,"lead teep",65,Fight Mode+Concept drops,"f/m-ratio-outlier 0.21 (median 1.01)",0.575,49,54,-14.9,-2
+male,"slip outside",58,Fight Mode,"slow-read-soft 1.46s voiced vs 0.83 expected, 1.20x other voice",1.575,53,65,-16.2,-1.7
+male,"dumbbell cleans",56,Quick Mission,"slow-read-soft 1.48s voiced vs 0.83 expected, 1.25x other voice",1.615,59,72,-16.2,-1.8
+female,"80",51,Fight Mode+Quick Mission+Workout Builder+Training Arcade,"f/m-ratio-outlier 0.25 (median 1.01)",0.589,106,64,-14.8,-1.8
+female,"table rows",46,Concept drops,"f/m-ratio-outlier 0.55 (median 1.01)",0.845,21,70,-15.9,-1.4
+male,"backpack swings",44,Concept drops,"slow-read-soft 1.69s voiced vs 0.83 expected, 1.47x other voice",1.775,25,64,-17.6,-1.7
+female,"ground to overheads",42,Quick Mission,"f/m-ratio-outlier 1.89 (median 1.01)",2.025,55,56,-16.6,-1.7
+female,"free flow",41,Fight Mode,"slow-read-soft 1.09s voiced vs 0.57 expected, 1.11x other voice",1.205,49,65,-16,-1.7
+female,"speed boost",41,Cardio Mode,"slow-read-soft 1.17s voiced vs 0.57 expected, 1.36x other voice",1.285,57,61,-15.9,-1.7
+male,"front squat hops",38,Quick Mission,"slow-read-soft 1.44s voiced vs 0.83 expected, 0.78x other voice",1.525,21,60,-16.8,-1.9
+male,"ground and pound",38,Fight Mode+Quick Mission+Training Camp,"slow-read-soft 1.44s voiced vs 0.83 expected, 1.25x other voice",1.577,75,67,-16.6,-2.4
+female,"plank pull throughs",36,Quick Mission,"slow-read-soft 1.51s voiced vs 0.86 expected, 1.37x other voice",1.625,51,59,-17.5,-1.7
+female,"neck curls",36,Concept drops,"slow-read-soft 1.20s voiced vs 0.57 expected, 1.24x other voice",1.315,54,58,-16.9,-1.6
+female,"1 escape.",30,Cardio Mode,"f/m-ratio-outlier 0.50 (median 1.01)",0.586,30,23,-14.5,-1.7
+female,"pause squats",29,Concept drops,"slow-read-soft 1.20s voiced vs 0.57 expected, 1.04x other voice",1.325,59,65,-15.6,-1.6
+male,"pause squats",29,Concept drops,"slow-read-soft 1.15s voiced vs 0.56 expected, 0.96x other voice",1.277,81,44,-15.5,-2.3
+female,"boss",27,Concept drops,"f/m-ratio-outlier 0.49 (median 1.01)",0.298,52,32,-70,-1.9
+female,"counter",27,Training Camp+Training Arcade+Concept drops,"f/m-ratio-outlier 2.15 (median 1.01)",1.011,56,30,-16.4,-1.9
+male,"10 hours.",26,Cardio Mode,"slow-read-soft 1.18s voiced vs 0.56 expected, 1.25x other voice",1.235,21,37,-16.2,-1.8
+female,"devil presses",25,Quick Mission,"f/m-ratio-outlier 0.52 (median 1.01)",0.645,58,63,-17.2,-1.7
+female,"slow climbers",25,Quick Mission,"slow-read-soft 1.63s voiced vs 0.86 expected, 1.25x other voice; quiet -21.1 LUFS",1.735,45,62,-21.1,-1.3
+male,"burpee high jumps",23,Concept drops,"slow-read-soft 1.94s voiced vs 1.11 expected, 1.50x other voice",2.025,21,66,-16.5,-1.6
+female,"quarter mile run",22,Concept drops,"f/m-ratio-outlier 0.51 (median 1.01)",0.945,37,47,-15.8,-2.1
+female,"light step ups",21,Fight Mode+Workout Builder+Concept drops,"slow-read-soft 1.73s voiced vs 0.86 expected, 1.34x other voice",1.81,52,25,-17.1,-1.2
+female,"flow core chain",20,Concept drops,"f/m-ratio-outlier 2.01 (median 1.01)",1.515,25,46,-16.2,-1.8
+female,"burpee to pull up",19,Training Arcade+Concept drops,"f/m-ratio-outlier 0.41 (median 1.01)",1.279,50,57,-16.8,-1.7
+female,"tempo squats",18,Training Camp+Training Arcade,"too-long-for-text 1.65s voiced vs 0.86 expected, 2.07x other voice; f/m-ratio-outlier 2.07 (median 1.01)",1.737,57,34,-16.8,-1.7
+male,"shrug variation",18,Training Camp+Training Arcade,"slow-read-soft 1.95s voiced vs 1.11 expected, 1.41x other voice",2.025,47,32,-17.1,-1.6
+female,"5 workouts",17,Training Camp,"f/m-ratio-outlier 0.51 (median 1.01)",1.115,61,61,-15.6,-1.6
+female,"switch kicks",15,Fight Mode+Quick Mission,"too-long-for-text 1.61s voiced vs 0.57 expected, 2.34x other voice; f/m-ratio-outlier 2.34 (median 1.01)",1.691,49,33,-16.3,-1.5
+female,"3 mph.",15,Cardio Mode,"slow-read-soft 1.21s voiced vs 0.57 expected, 0.93x other voice",1.295,32,55,-15.3,-1.9
+male,"chin ups or rows",15,Training Camp+Training Arcade,"slow-read-soft 1.95s voiced vs 1.11 expected, 1.06x other voice",2.025,48,31,-16.4,-1.8
+male,"3 mph.",15,Cardio Mode,"slow-read-soft 1.30s voiced vs 0.56 expected, 1.08x other voice",1.385,29,51,-15.2,-1.8
+male,"clean round",14,Fight Mode+Combat Conditioning,"slow-read-soft 1.06s voiced vs 0.56 expected, 1.19x other voice",1.155,23,68,-16.4,-1.9
+female,"stage 2",13,Training Camp+Training Arcade,"f/m-ratio-outlier 0.52 (median 1.01)",0.955,53,63,-16.2,-1.9
+female,"stage 6",13,Training Camp+Training Arcade,"slow-read-soft 1.33s voiced vs 0.57 expected, 0.70x other voice",1.435,47,62,-16.2,-1.4
+female,"stage 9",13,Training Camp+Training Arcade,"slow-read-soft 1.39s voiced vs 0.57 expected, 0.68x other voice",1.495,45,61,-16.5,-1.7
+female,"stage 8",13,Training Camp+Training Arcade,"f/m-ratio-outlier 0.46 (median 1.01)",0.855,51,51,-16.7,-1
+female,"cable crunches",12,Fight Mode+Workout Builder,"too-long-for-text 2.72s voiced vs 0.86 expected, 2.18x other voice; hot-peak -0.8 dBTP; f/m-ratio-outlier 2.18 (median 1.01)",2.813,75,23,-17.2,-0.8
+female,"cable shrugs",12,Fight Mode+Workout Builder,"slow-read-soft 1.32s voiced vs 0.57 expected, 1.39x other voice",1.435,50,66,-17,-1.6
+female,"360",11,Quick Mission+Workout Builder+Training Camp+Training Arcade,"f/m-ratio-outlier 0.56 (median 1.01)",1.045,50,72,-15.9,-1.9
+female,"straight arm pulldowns",11,Workout Builder,"slow-read-soft 2.03s voiced vs 1.15 expected, 0.80x other voice",2.114,55,28,-15.8,-2
+female,"cable chest flies",11,Workout Builder,"slow-read-soft 1.51s voiced vs 0.86 expected, 1.20x other voice",1.625,51,60,-16.1,-1.4
+female,"trx jump squats",11,Workout Builder,"slow-read-soft 1.73s voiced vs 0.86 expected, 0.94x other voice",1.845,50,61,-15.8,-1.7
+female,"trx power pulls",11,Workout Builder,"slow-read-soft 2.03s voiced vs 1.15 expected, 1.13x other voice",2.145,51,62,-16,-1.6
+female,"trx push ups",11,Workout Builder,"slow-read-soft 1.72s voiced vs 0.86 expected, 1.29x other voice",1.835,59,54,-15.8,-1.5
+female,"trx squats",11,Workout Builder,"slow-read-soft 1.36s voiced vs 0.57 expected, 0.95x other voice",1.475,55,62,-15.8,-2.3
+male,"trx squats",11,Workout Builder,"slow-read-soft 1.43s voiced vs 0.56 expected, 1.05x other voice",1.515,46,42,-15.6,-1.5
+female,"barbell torque",10,Fight Mode+Workout Builder,"f/m-ratio-outlier 0.51 (median 1.01)",1.155,52,68,-16.1,-1.5
+female,"bodyweight good mornings",10,Fight Mode+Workout Builder,"f/m-ratio-outlier 1.85 (median 1.01)",2.025,51,38,-16.6,-1.7
+female,"bent knee bench dips",10,Quick Mission,"tight-tail 16ms; too-long-for-text 2.40s voiced vs 1.15 expected, 1.85x other voice; f/m-ratio-outlier 1.85 (median 1.01)",2.496,76,16,-17.5,-1.7
+female,"dash & strike",10,Concept drops,"slow-read-soft 1.39s voiced vs 0.57 expected, 1.41x other voice",1.515,50,72,-16.6,-1.8
+female,"sees red",10,Concept drops,"too-long-for-text 1.19s voiced vs 0.57 expected, 1.83x other voice; f/m-ratio-outlier 1.83 (median 1.01)",1.275,41,45,-16.1,-1.7
+female,"4 mph.",10,Cardio Mode,"slow-read-soft 1.07s voiced vs 0.57 expected, 0.88x other voice; loud -13.9 LUFS",1.145,24,53,-13.9,-1.6
+female,"5 mph.",10,Cardio Mode,"slow-read-soft 1.10s voiced vs 0.57 expected, 0.81x other voice",1.195,34,64,-14.2,-1.6
+female,"8 kph.",10,Cardio Mode,"slow-read-soft 1.24s voiced vs 0.57 expected, 0.89x other voice",1.347,75,33,-15.1,-2
+male,"4 mph.",10,Cardio Mode,"slow-read-soft 1.21s voiced vs 0.56 expected, 1.13x other voice",1.285,25,48,-15,-1.7
+male,"5 mph.",10,Cardio Mode,"slow-read-soft 1.35s voiced vs 0.56 expected, 1.23x other voice",1.405,21,35,-15.2,-1.9
+male,"8 kph.",10,Cardio Mode,"slow-read-soft 1.39s voiced vs 0.56 expected, 1.12x other voice",1.542,75,74,-16.1,-1.4
+female,"mma wall climbs",9,Workout Builder,"slow-read-soft 1.68s voiced vs 0.86 expected, 1.13x other voice",1.827,79,64,-16.5,-1.6
+male,"10 point 2 kph.",9,Cardio Mode,"slow-read-soft 2.00s voiced vs 1.11 expected, 1.20x other voice",2.066,21,43,-15.5,-1.6
+male,"squat hold thrust jumps",9,Workout Builder,"slow-read-soft 1.93s voiced vs 1.11 expected, 1.06x other voice",2.025,50,48,-15.9,-1.8
+male,"wide squats",9,Workout Builder,"slow-read-soft 1.02s voiced vs 0.56 expected, 1.22x other voice",1.145,57,72,-15.4,-1.9
+male,"mma wall climbs",9,Workout Builder,"slow-read-soft 1.49s voiced vs 0.83 expected, 0.88x other voice",1.608,81,41,-15.8,-1.8
+female,"480",8,Quick Mission+Workout Builder+Training Camp+Training Arcade,"f/m-ratio-outlier 1.81 (median 1.01)",2.021,50,50,-16.3,-1.6
+female,"6 mph.",7,Cardio Mode,"slow-read-soft 1.05s voiced vs 0.57 expected, 0.80x other voice",1.125,24,50,-15.4,-1.3
+female,"8 mph.",7,Cardio Mode,"slow-read-soft 1.11s voiced vs 0.57 expected, 1.01x other voice",1.242,77,57,-15.1,-2
+female,"stienborn squat",7,Workout Builder,"slow-read-soft 1.50s voiced vs 0.86 expected, 1.26x other voice",1.625,61,61,-16.3,-2.6
+male,"6 mph.",7,Cardio Mode,"slow-read-soft 1.31s voiced vs 0.56 expected, 1.25x other voice",1.385,29,47,-15.9,-1.9
+male,"8 mph.",7,Cardio Mode,"slow-read-soft 1.10s voiced vs 0.56 expected, 0.99x other voice",1.212,77,37,-16.3,-2.1
+female,"move",6,Fight Mode+Training Camp+Training Arcade+Concept drops,"f/m-ratio-outlier 0.53 (median 1.01)",0.386,51,52,-70,-2
+female,"dummy slams",6,Fight Mode+Combat Conditioning,"too-long-for-text 1.63s voiced vs 0.86 expected, 1.86x other voice; f/m-ratio-outlier 1.86 (median 1.01)",1.745,51,67,-16.9,-1.7
+female,"switch kicks on the bag",6,Quick Mission,"hard-cut-start 0ms; f/m-ratio-outlier 1.94 (median 1.01)",2.369,0,37,-17.2,-1.6
+female,"two hand rows",6,Quick Mission,"slow-read-soft 1.57s voiced vs 0.86 expected, 1.25x other voice",1.675,46,60,-17,-1.6
+female,"clinch knees",6,Training Camp+Concept drops,"too-long-for-text 1.34s voiced vs 0.57 expected, 1.92x other voice; f/m-ratio-outlier 1.92 (median 1.01)",1.466,55,68,-16.3,-1.4
+female,"dumbbell rdls",6,Concept drops,"slow-read-soft 1.55s voiced vs 0.86 expected, 1.01x other voice",1.635,54,32,-16.1,-2.1
+male,"dumbbell rdls",6,Concept drops,"slow-read-soft 1.53s voiced vs 0.83 expected, 0.99x other voice",1.645,50,61,-16.2,-1.9
+female,"x p",5,Fight Mode,"f/m-ratio-outlier 0.42 (median 1.01)",0.737,83,73,-16.5,-1.8
+female,"180 jump squats",5,Fight Mode+Quick Mission,"f/m-ratio-outlier 0.54 (median 1.01)",1.713,51,31,-16.4,-1.8
+female,"rush held",5,Fight Mode,"too-long-for-text 1.22s voiced vs 0.57 expected, 1.92x other voice; f/m-ratio-outlier 1.92 (median 1.01)",1.325,51,55,-16.8,-1.6
+female,"gentle stretch",5,Training Camp+Training Arcade,"slow-read-soft 1.10s voiced vs 0.57 expected, 1.42x other voice",1.215,51,69,-16.8,-1.3
+female,"dash left",5,Concept drops,"too-long-for-text 1.30s voiced vs 0.57 expected, 1.88x other voice; f/m-ratio-outlier 1.88 (median 1.01)",1.405,48,61,-17.6,-1.6
+female,"parry and return",5,Concept drops,"f/m-ratio-outlier 1.97 (median 1.01)",1.925,54,67,-16.5,-1.7
+female,"then answer",5,Training Arcade+Concept drops,"f/m-ratio-outlier 0.36 (median 1.01)",0.915,39,46,-16.1,-1.4
+female,"three years later",5,Concept drops,"f/m-ratio-outlier 0.52 (median 1.01)",1.095,52,73,-15.5,-2.2
+female,"next, plank",5,Quick Mission+Training Camp,"slow-read-soft 1.22s voiced vs 0.57 expected, 1.46x other voice",1.389,109,65,-16.8,-2
+female,"switch knee",4,Fight Mode+Training Arcade+Concept drops,"too-long-for-text 1.28s voiced vs 0.57 expected, 2.92x other voice; f/m-ratio-outlier 2.92 (median 1.01)",1.385,52,55,-16.5,-1.6
+female,"breathe through it",4,Fight Mode+Training Camp+Training Arcade,"too-long-for-text 1.98s voiced vs 0.86 expected, 2.49x other voice; f/m-ratio-outlier 2.49 (median 1.01)",2.105,58,66,-16.5,-1.4
+female,"roundhouse kicks",4,Quick Mission,"slow-read-soft 1.54s voiced vs 0.86 expected, 1.42x other voice",1.655,52,66,-16.3,-1.7
+female,"up",4,Fight Mode+Quick Mission,"f/m-ratio-outlier 0.47 (median 1.01)",0.277,79,55,-70,-2.5
+female,"1 second",4,Quick Mission+Cardio Mode,"f/m-ratio-outlier 0.42 (median 1.01)",0.705,56,70,-16.2,-1.5
+male,"blazing fists",4,Concept drops,"slow-read-soft 1.42s voiced vs 0.83 expected, 1.13x other voice",1.567,77,66,-16.2,-2
+male,"8 point 8 mph.",4,Cardio Mode,"slow-read-soft 1.97s voiced vs 1.11 expected, 1.28x other voice",2.092,75,48,-16.9,-2.2
+female,"fast hands",3,Fight Mode+Training Camp+Concept drops,"slow-read-soft 1.09s voiced vs 0.57 expected, 1.28x other voice",1.205,49,69,-17.1,-1.8
+female,"both sides",3,Concept drops,"f/m-ratio-outlier 0.48 (median 1.01)",1.145,55,68,-16.5,-1.7
+female,"dips and squats",3,Quick Mission,"f/m-ratio-outlier 0.50 (median 1.01)",1.039,105,52,-15.7,-2.2
+female,"form first",3,Quick Mission+Training Arcade,"slow-read-soft 1.20s voiced vs 0.57 expected, 1.25x other voice",1.28,41,36,-15.7,-1.5
+female,"spam strike",3,Training Arcade,"too-long-for-text 1.50s voiced vs 0.57 expected, 2.22x other voice; f/m-ratio-outlier 2.22 (median 1.01)",1.605,54,54,-17,-1.5
+female,"spear line",3,Concept drops,"slow-read-soft 1.07s voiced vs 0.57 expected, 1.31x other voice",1.175,44,58,-16.7,-1.8
+female,"speed",3,Concept drops,"f/m-ratio-outlier 2.54 (median 1.01)",0.705,49,66,-16.6,-2.2
+female,"stop thinking about technique and just act",3,Concept drops,"f/m-ratio-outlier 0.56 (median 1.01)",2.585,53,66,-16.6,-1.6
+female,"the ledge",3,Concept drops,"f/m-ratio-outlier 0.54 (median 1.01)",0.705,47,63,-16.7,-1.3
+female,"then stop",3,Training Arcade,"f/m-ratio-outlier 2.25 (median 1.01)",1.16,56,84,-17.4,-1.6
+female,"thick neck",3,Concept drops,"slow-read-soft 1.07s voiced vs 0.57 expected, 1.26x other voice",1.175,33,69,-17,-1.6
+female,"ladder",3,Cardio Mode,"too-short-for-text 0.11s/syl vs 0.29; f/m-ratio-outlier 0.52 (median 1.01)",0.31,52,36,-70,-1.6
+female,"9 mph.",3,Cardio Mode,"slow-read-soft 1.15s voiced vs 0.57 expected, 0.95x other voice",1.226,29,49,-14.4,-1.7
+female,"9 kph.",3,Cardio Mode,"slow-read-soft 1.26s voiced vs 0.57 expected, 0.85x other voice",1.335,28,47,-15.1,-1.7
+female,"6 point 5 mph.",3,Cardio Mode,"slow-read-soft 2.05s voiced vs 1.15 expected, 1.33x other voice",2.125,31,45,-15.5,-1.3
+female,"9 point 6 kph.",3,Cardio Mode,"slow-read-soft 1.96s voiced vs 1.15 expected, 1.01x other voice",2.045,30,57,-15.6,-1.9
+female,"12 kph.",3,Cardio Mode,"slow-read-soft 1.30s voiced vs 0.57 expected, 1.01x other voice",1.395,22,76,-16.4,-1.8
+female,"banked,",3,Cardio Mode,"f/m-ratio-outlier 0.40 (median 1.01)",0.542,74,33,-16.2,-2.2
+female,"lost,",3,Cardio Mode,"f/m-ratio-outlier 0.55 (median 1.01)",0.595,30,37,-15,-1.7
+female,"sprawl and brawl",3,Concept drops,"slow-read-soft 1.53s voiced vs 0.86 expected, 1.27x other voice",1.665,58,73,-16.1,-2.4
+female,"clear the lane",3,Concept drops,"too-long-for-text 1.70s voiced vs 0.86 expected, 2.41x other voice; f/m-ratio-outlier 2.41 (median 1.01)",1.79,45,41,-16,-2
+female,"next, rows",3,Training Camp,"slow-read-soft 1.23s voiced vs 0.57 expected, 0.91x other voice",1.357,78,53,-16.1,-1.5
+female,"up next, sprint",3,Quick Mission,"slow-read-soft 1.56s voiced vs 0.86 expected, 1.19x other voice",1.709,102,52,-16.7,-1.9
+male,"t drill sprints",3,Fight Mode+Combat Conditioning,"slow-read-soft 1.47s voiced vs 0.83 expected, 1.34x other voice",1.599,98,32,-15.7,-2
+male,"start in stance",3,Fight Mode,"slow-read-soft 1.51s voiced vs 0.83 expected, 1.30x other voice",1.649,106,34,-16,-1.9
+male,"first step",3,Concept drops,"slow-read-soft 1.38s voiced vs 0.56 expected, 0.89x other voice",1.495,59,56,-16.7,-1.8
+male,"mile run walk",3,Concept drops,"slow-read-soft 1.59s voiced vs 0.83 expected, 1.14x other voice",1.737,82,64,-16.9,-2.3
+male,"stance & strike",3,Concept drops,"slow-read-soft 1.39s voiced vs 0.56 expected, 0.93x other voice",1.495,59,51,-16.2,-1.7
+male,"9 mph.",3,Cardio Mode,"slow-read-soft 1.21s voiced vs 0.56 expected, 1.05x other voice",1.322,78,38,-16,-2
+male,"10 mph.",3,Cardio Mode,"slow-read-soft 1.05s voiced vs 0.56 expected, 1.06x other voice",1.125,23,55,-15.8,-1.8
+male,"9 point 6 kph.",3,Cardio Mode,"slow-read-soft 1.95s voiced vs 1.11 expected, 0.99x other voice",2.047,77,25,-17.2,-2.2
+male,"12 point 2 kph.",3,Cardio Mode,"slow-read-soft 1.95s voiced vs 1.11 expected, 1.10x other voice",2.005,23,34,-15.4,-1.6
+male,"12 kph.",3,Cardio Mode,"slow-read-soft 1.29s voiced vs 0.56 expected, 0.99x other voice",1.375,21,65,-15.7,-1.9
+male,"slam and strike",3,Concept drops,"slow-read-soft 1.55s voiced vs 0.83 expected, 1.12x other voice",1.665,55,59,-16.2,-1.7
+male,"last stand",3,Concept drops,"slow-read-soft 1.08s voiced vs 0.56 expected, 1.19x other voice",1.257,82,94,-16,-2.2
+male,"next, wall sit",3,Quick Mission+Training Camp,"slow-read-soft 1.56s voiced vs 0.83 expected, 1.06x other voice",1.709,109,45,-16.4,-2
+male,"next, rows",3,Training Camp,"slow-read-soft 1.34s voiced vs 0.56 expected, 1.09x other voice",1.479,103,35,-15.6,-2.2
+female,"spinning elbow",2,Fight Mode+Concept drops,"f/m-ratio-outlier 1.81 (median 1.01)",1.285,23,72,-15.8,-1.7
+female,"keep firing",2,Fight Mode,"f/m-ratio-outlier 0.40 (median 1.01)",0.866,56,69,-15.9,-1.8
+female,"skater bounds",2,Fight Mode+Training Arcade,"slow-read-soft 1.55s voiced vs 0.86 expected, 1.40x other voice; hot-peak -0.6 dBTP",1.634,52,31,-15.6,-0.6
+female,"make it count",2,Fight Mode,"f/m-ratio-outlier 0.53 (median 1.01)",0.689,55,39,-16.2,-1.2
+female,"long guard",2,Fight Mode,"too-long-for-text 1.31s voiced vs 0.57 expected, 2.30x other voice; f/m-ratio-outlier 2.30 (median 1.01)",1.43,53,71,-16.5,-2
+female,"move your feet",2,Fight Mode,"f/m-ratio-outlier 2.15 (median 1.01)",1.475,58,76,-16.5,-4.8
+female,"muay thai pace",2,Fight Mode,"slow-read-soft 1.54s voiced vs 0.86 expected, 1.50x other voice",1.665,57,69,-16.6,-1.8
+female,"hips down hard",2,Fight Mode+Training Arcade,"slow-read-soft 1.63s voiced vs 0.86 expected, 1.40x other voice",1.7,48,26,-16.9,-1.8
+female,"slip and counter",2,Fight Mode+Training Arcade,"f/m-ratio-outlier 1.82 (median 1.01)",1.695,56,58,-16.7,-1.6
+female,"three",2,Fight Mode+Voice check,"f/m-ratio-outlier 0.53 (median 1.01)",0.435,27,54,-15.7,-2
+female,"2.5",2,Fight Mode+Workout Builder,"slow-read-soft 1.07s voiced vs 0.57 expected, 1.09x other voice",1.217,83,67,-16.7,-2.5
+female,"3 to the body",2,Fight Mode,"f/m-ratio-outlier 0.49 (median 1.01)",0.866,44,62,-16.2,-2
+female,"cooldown + ankle care",2,Training Camp+Training Arcade,"slow-read-soft 2.02s voiced vs 1.15 expected, 0.78x other voice",2.125,51,49,-16.5,-1.6
+female,"dips or bench dips",2,Training Camp+Training Arcade,"slow-read-soft 1.97s voiced vs 1.15 expected, 0.86x other voice",2.085,52,66,-16.1,-1.3
+female,"dual wield",2,Quick Mission,"slow-read-soft 1.11s voiced vs 0.57 expected, 1.40x other voice",1.215,52,55,-16.7,-2
+female,"easy strides",2,Training Camp+Training Arcade,"f/m-ratio-outlier 1.96 (median 1.01)",1.395,50,71,-16.4,-2.9
+female,"every round",2,Concept drops,"f/m-ratio-outlier 2.10 (median 1.01)",1.604,54,38,-16.2,-1.7
+female,"fly cross",2,Training Camp+Training Arcade,"slow-read-soft 1.19s voiced vs 0.57 expected, 1.48x other voice",1.315,55,71,-15.9,-1.9
+female,"hiit bursts",2,Training Camp+Training Arcade,"slow-read-soft 1.29s voiced vs 0.57 expected, 1.04x other voice",1.395,47,56,-16.4,-1.7
+female,"never stick",2,Training Camp+Training Arcade,"f/m-ratio-outlier 0.47 (median 1.01)",0.805,53,68,-16.7,-1.8
+female,"not power",2,Fight Mode,"f/m-ratio-outlier 2.20 (median 1.01)",1.565,50,66,-16.2,-1.6
+female,"single arm rows",2,Training Camp+Training Arcade,"slow-read-soft 1.53s voiced vs 0.86 expected, 1.36x other voice",1.655,50,73,-16.4,-2.4
+female,"single leg hops",2,Training Camp+Training Arcade,"slow-read-soft 1.67s voiced vs 0.86 expected, 1.48x other voice",1.785,52,58,-16.4,-1.6
+female,"soft landings from a low step",2,Training Camp+Training Arcade,"too-long-for-text 6.10s voiced vs 2.01 expected, 2.29x other voice; f/m-ratio-outlier 2.29 (median 1.01)",6.194,56,39,-16.9,-1.4
+female,"surge",2,Cardio Mode+Training Arcade,"f/m-ratio-outlier 1.94 (median 1.01)",0.715,39,64,-16,-1.4
+female,"wrist and forearm mobility",2,Training Camp+Training Arcade,"f/m-ratio-outlier 0.47 (median 1.01)",1.405,47,46,-16.1,-2
+female,"% effort",2,Training Arcade,"too-long-for-text 1.51s voiced vs 0.57 expected, 2.28x other voice; quiet -18.3 LUFS; f/m-ratio-outlier 2.28 (median 1.01)",1.6,56,35,-18.3,-1.1
+female,"block on the call",2,Concept drops,"f/m-ratio-outlier 1.88 (median 1.01)",1.735,51,65,-16.3,-1.6
+female,"circle",2,Training Arcade+Concept drops,"f/m-ratio-outlier 0.54 (median 1.01)",0.605,47,67,-14.9,-1.3
+female,"composed",2,Training Arcade,"f/m-ratio-outlier 2.36 (median 1.01)",1.045,52,71,-16.7,-1.9
+female,"double hand pushes",2,Concept drops,"hard-cut-start 0ms; f/m-ratio-outlier 1.92 (median 1.01)",1.98,0,63,-16.6,-1.6
+female,"full commitment",2,Training Arcade,"f/m-ratio-outlier 2.13 (median 1.01)",1.005,28,43,-16.6,-1.9
+female,"km run walk",2,Concept drops,"slow-read-soft 1.53s voiced vs 0.86 expected, 1.42x other voice",1.677,76,70,-15.9,-1.6
+female,"knees each side",2,Concept drops,"slow-read-soft 1.69s voiced vs 0.86 expected, 1.48x other voice",1.78,53,36,-16.9,-1.9
+female,"power then reset",2,Training Arcade,"f/m-ratio-outlier 1.92 (median 1.01)",1.974,50,42,-16.1,-1.8
+female,"rear foot turns",2,Concept drops,"slow-read-soft 1.58s voiced vs 0.86 expected, 1.31x other voice",1.675,41,56,-16.7,-1.8
+female,"short bursts",2,Concept drops,"slow-read-soft 1.31s voiced vs 0.57 expected, 1.26x other voice",1.425,51,64,-16.7,-1.7
+female,"¼ mile run",2,Concept drops,"slow-read-soft 1.24s voiced vs 0.57 expected, 1.26x other voice",1.346,52,54,-16.2,-1.9
+female,"4 rounds.",2,Quick Mission+Cardio Mode,"slow-read-soft 1.05s voiced vs 0.57 expected, 1.10x other voice",1.106,29,24,-14.2,-2
+female,"double rear hook",2,Fight Mode,"f/m-ratio-outlier 0.53 (median 1.01)",0.955,56,60,-15.2,-1.8
+female,"next, squat jumps",2,Quick Mission+Training Camp,"slow-read-soft 1.68s voiced vs 0.86 expected, 0.92x other voice",1.797,78,41,-15.7,-1.2
+female,"next, tuck jumps",2,Quick Mission+Training Camp,"slow-read-soft 1.53s voiced vs 0.86 expected, 0.91x other voice",1.679,106,44,-16.2,-1.3
+female,"up next, broad jumps",2,Quick Mission+Combat Conditioning,"slow-read-soft 2.01s voiced vs 1.15 expected, 1.29x other voice",2.142,99,30,-16.5,-2
+female,"straight into archer push ups",2,Workout Builder+Concept drops,"f/m-ratio-outlier 0.44 (median 1.01)",1.877,73,60,-15.7,-1.6
+male,"knees sharp",2,Fight Mode,"slow-read-soft 1.22s voiced vs 0.56 expected, 1.46x other voice",1.315,27,69,-15.9,-1.9
+male,"star jumps",2,Fight Mode+Training Arcade,"slow-read-soft 1.36s voiced vs 0.56 expected, 1.45x other voice",1.488,81,48,-16.8,-1.9
+male,"ankle hops",2,Training Camp+Training Arcade,"slow-read-soft 1.30s voiced vs 0.56 expected, 1.33x other voice",1.437,79,59,-16.6,-1.7
+male,"hiit bursts",2,Training Camp+Training Arcade,"slow-read-soft 1.25s voiced vs 0.56 expected, 0.96x other voice",1.365,59,61,-15.8,-1.8
+male,"8 point 5 mph.",2,Cardio Mode,"slow-read-soft 1.91s voiced vs 1.11 expected, 1.14x other voice",2.032,75,43,-16.6,-2.1
+male,"9 point 5 mph.",2,Cardio Mode,"slow-read-soft 1.94s voiced vs 1.11 expected, 1.21x other voice",2.037,76,22,-16.5,-2.3
+male,"9 point 4 mph.",2,Cardio Mode,"slow-read-soft 1.91s voiced vs 1.11 expected, 1.18x other voice",2.027,76,38,-16.2,-2.2
+male,"10 point 6 mph.",2,Cardio Mode,"slow-read-soft 1.94s voiced vs 1.11 expected, 1.25x other voice",2.005,22,42,-15.9,-1.8
+male,"5 rounds.",2,Quick Mission+Cardio Mode,"slow-read-soft 1.01s voiced vs 0.56 expected, 1.09x other voice",1.085,25,52,-16.4,-1.9
+male,"6 rounds.",2,Quick Mission+Cardio Mode,"slow-read-soft 1.04s voiced vs 0.56 expected, 1.18x other voice",1.106,26,42,-17,-1.5
+male,"next, light jump rope",2,Training Camp,"slow-read-soft 1.94s voiced vs 1.11 expected, 1.25x other voice",2.119,101,74,-16.4,-2.1
+male,"up next, dips",2,Quick Mission+Concept drops,"slow-read-soft 1.44s voiced vs 0.83 expected, 1.05x other voice",1.579,105,35,-16,-1.8
+male,"next, tuck jumps",2,Quick Mission+Training Camp,"slow-read-soft 1.68s voiced vs 0.83 expected, 1.10x other voice",1.819,104,37,-16.4,-1.6
+female,"throw",1,Fight Mode,"f/m-ratio-outlier 0.51 (median 1.01)",0.405,39,67,-16.4,-1.5
+female,"tornado kick",1,Fight Mode,"f/m-ratio-outlier 0.54 (median 1.01)",0.875,50,64,-16,-1.9
+female,"1 second cadence",1,Fight Mode,"f/m-ratio-outlier 0.37 (median 1.01)",1.717,75,56,-15.7,-1.4
+female,"1.5 second cadence",1,Fight Mode,"f/m-ratio-outlier 2.58 (median 1.01)",1.965,57,63,-16.7,-1.8
+female,"custom speed",1,Fight Mode,"f/m-ratio-outlier 0.54 (median 1.01)",1.395,48,52,-16.8,-1.8
+female,"slow speed",1,Fight Mode,"slow-read-soft 1.08s voiced vs 0.57 expected, 0.51x other voice; f/m-ratio-outlier 0.51 (median 1.01)",1.197,79,35,-15.7,-2.6
+female,"speed squats",1,Fight Mode,"slow-read-soft 1.26s voiced vs 0.57 expected, 1.14x other voice",1.375,54,61,-16.5,-1.6
+female,"switch knees",1,Fight Mode,"slow-read-soft 1.13s voiced vs 0.57 expected, 1.25x other voice",1.245,49,69,-16.4,-2.1
+female,"fire back",1,Fight Mode,"f/m-ratio-outlier 0.44 (median 1.01)",0.877,140,59,-14.9,-2.3
+female,"bounce on your feet",1,Fight Mode,"f/m-ratio-outlier 0.34 (median 1.01)",1.147,76,65,-16.6,-2.2
+female,"loose hands",1,Fight Mode,"slow-read-soft 1.25s voiced vs 0.57 expected, 1.08x other voice",1.365,50,68,-16.6,-1.6
+female,"body kick round",1,Fight Mode,"too-long-for-text 2.07s voiced vs 1.15 expected, 2.52x other voice; f/m-ratio-outlier 2.52 (median 1.01)",2.165,21,71,-16.8,-1.8
+female,"control the space",1,Fight Mode,"f/m-ratio-outlier 0.47 (median 1.01)",1.275,51,57,-15.9,-2
+female,"counter kick round",1,Fight Mode,"f/m-ratio-outlier 2.00 (median 1.01)",1.765,54,40,-16.6,-1.6
+female,"do not engage inside",1,Fight Mode,"tight-tail 11ms; f/m-ratio-outlier 0.50 (median 1.01)",1.42,55,11,-16.2,-1.9
+female,"elbow and move",1,Fight Mode,"f/m-ratio-outlier 1.92 (median 1.01)",1.655,51,44,-16.6,-1.9
+female,"frame and knee",1,Fight Mode,"slow-read-soft 1.47s voiced vs 0.86 expected, 0.85x other voice",1.586,41,75,-16.2,-1.7
+female,"guard while kicking",1,Fight Mode,"f/m-ratio-outlier 1.88 (median 1.01)",1.706,59,66,-16.4,-1.9
+female,"hands set it",1,Fight Mode,"f/m-ratio-outlier 2.07 (median 1.01)",1.185,25,69,-17,-1.6
+female,"hip over",1,Fight Mode,"f/m-ratio-outlier 1.84 (median 1.01)",1.245,50,53,-16.3,-1.6
+female,"hips ready",1,Fight Mode,"f/m-ratio-outlier 0.34 (median 1.01)",0.637,79,69,-15.3,-1.2
+female,"kick defense round",1,Fight Mode,"tight-tail 14ms; f/m-ratio-outlier 1.99 (median 1.01)",1.77,60,14,-17,-1.7
+female,"kick light",1,Fight Mode,"f/m-ratio-outlier 0.45 (median 1.01)",0.685,55,62,-15.7,-1.8
+female,"low kick damage",1,Fight Mode,"f/m-ratio-outlier 0.47 (median 1.01)",1.325,51,38,-16.7,-1.5
+female,"one two kick",1,Fight Mode,"too-long-for-text 1.62s voiced vs 0.86 expected, 1.95x other voice; f/m-ratio-outlier 1.95 (median 1.01)",1.745,54,72,-17,-1.7
+female,"punch then angle",1,Fight Mode,"slow-read-soft 1.67s voiced vs 0.86 expected, 1.27x other voice",1.785,55,65,-17.2,-1.5
+female,"punches open",1,Fight Mode,"f/m-ratio-outlier 0.47 (median 1.01)",0.995,47,53,-16.6,-1.9
+female,"rain down",1,Fight Mode,"slow-read-soft 1.12s voiced vs 0.57 expected, 1.28x other voice",1.215,53,40,-16.2,-1.8
+female,"rhythm round",1,Fight Mode,"f/m-ratio-outlier 0.47 (median 1.01)",0.975,56,65,-16,-1.9
+female,"shin meets shin",1,Fight Mode,"slow-read-soft 1.59s voiced vs 0.86 expected, 1.28x other voice",1.715,53,72,-16.7,-1.4
+female,"short arc",1,Fight Mode,"slow-read-soft 1.09s voiced vs 0.57 expected, 1.36x other voice",1.175,21,65,-16.3,-3
+female,"spear the knee",1,Fight Mode,"f/m-ratio-outlier 1.94 (median 1.01)",1.175,58,75,-16.1,-4.1
+female,"speed kills",1,Fight Mode,"slow-read-soft 1.24s voiced vs 0.57 expected, 1.48x other voice",1.355,50,61,-16.5,-1.7
+female,"switch your feet",1,Fight Mode,"too-long-for-text 1.60s voiced vs 0.86 expected, 2.19x other voice; f/m-ratio-outlier 2.19 (median 1.01)",1.715,50,66,-16.5,-1.8
+female,"1.5",1,Fight Mode,"slow-read-soft 1.25s voiced vs 0.57 expected, 1.35x other voice",1.337,51,40,-17.4,-1.7
+female,"3.5",1,Fight Mode,"slow-read-soft 1.29s voiced vs 0.57 expected, 0.73x other voice",1.395,53,51,-16.5,-1.9
+female,"cross body hammer curls",1,Fight Mode,"f/m-ratio-outlier 0.37 (median 1.01)",1.34,56,36,-16.1,-1.7
+female,"lying leg lifts",1,Fight Mode,"f/m-ratio-outlier 0.43 (median 1.01)",1.215,50,62,-15.8,-2
+female,"oblique v ups",1,Fight Mode,"f/m-ratio-outlier 2.22 (median 1.01)",1.997,83,65,-16.9,-1.7
+female,"pendulum legs",1,Fight Mode,"f/m-ratio-outlier 0.38 (median 1.01)",0.965,52,68,-16.1,-1.6
+female,"squat to toe touch",1,Fight Mode,"f/m-ratio-outlier 1.90 (median 1.01)",2.035,47,73,-16.6,-1.7
+female,"10 back",1,Fight Mode,"slow-read-soft 1.40s voiced vs 0.57 expected, 1.07x other voice",1.515,55,60,-16.8,-1.3
+female,"10 per side",1,Fight Mode,"tight-tail 12ms; too-short-for-text 0.04s/syl vs 0.29; f/m-ratio-outlier 0.05 (median 1.01)",0.213,83,12,-70,-1.6
+female,"add a small step forward with the jab",1,Fight Mode,"f/m-ratio-outlier 0.34 (median 1.01)",1.887,78,57,-17.1,-1.6
+female,"and round again",1,Quick Mission,"f/m-ratio-outlier 2.46 (median 1.01)",1.735,59,55,-16.3,-1.5
+female,"answer with your hands",1,Fight Mode,"f/m-ratio-outlier 1.93 (median 1.01)",2.359,47,29,-16.5,-1.5
+female,"bounce + shadow",1,Warm-up and mobility,"slow-read-soft 1.66s voiced vs 0.86 expected, 1.38x other voice",1.797,74,60,-17.6,-2
+female,"chin tucked",1,Fight Mode,"f/m-ratio-outlier 0.38 (median 1.01)",0.825,50,53,-16.5,-1.4
+female,"come in at an angle",1,Fight Mode,"f/m-ratio-outlier 0.19 (median 1.01)",0.805,53,68,-15.8,-2.6
+female,"control the position first",1,Fight Mode,"f/m-ratio-outlier 0.50 (median 1.01)",1.765,60,69,-15.9,-1.9
+female,"core hold for time",1,Training Camp,"too-long-for-text 2.06s voiced vs 1.15 expected, 1.99x other voice; f/m-ratio-outlier 1.99 (median 1.01)",2.165,58,48,-16.3,-1.7
+female,"end in stance",1,Fight Mode,"too-long-for-text 1.52s voiced vs 0.86 expected, 1.96x other voice; f/m-ratio-outlier 1.96 (median 1.01)",1.657,87,52,-16.6,-1.4
+female,"hands on your chest",1,Quick Mission,"too-long-for-text 2.24s voiced vs 1.15 expected, 1.97x other voice; f/m-ratio-outlier 1.97 (median 1.01)",2.355,50,69,-16.5,-1.9
+female,"hands stay up",1,Fight Mode,"too-long-for-text 1.58s voiced vs 0.86 expected, 1.86x other voice; f/m-ratio-outlier 1.86 (median 1.01)",1.72,56,79,-16.7,-1.7
+female,"horse stance to target",1,Training Camp,"f/m-ratio-outlier 0.42 (median 1.01)",1.234,56,38,-16.4,-1.8
+female,"keep hands up",1,Fight Mode,"f/m-ratio-outlier 1.89 (median 1.01)",1.03,52,24,-16,-1.9
+female,"keep stance width",1,Fight Mode,"f/m-ratio-outlier 0.42 (median 1.01)",1.058,59,38,-16.8,-1.5
+female,"lead foot first",1,Fight Mode,"too-long-for-text 1.77s voiced vs 0.86 expected, 1.93x other voice; f/m-ratio-outlier 1.93 (median 1.01)",1.885,58,57,-16.6,-1.6
+female,"lead foot steps",1,Fight Mode,"f/m-ratio-outlier 0.56 (median 1.01)",1.095,50,62,-15.7,-1.7
+female,"leg swings",1,Warm-up and mobility,"slow-read-soft 1.30s voiced vs 0.57 expected, 1.33x other voice",1.425,57,68,-16.9,-1.1
+female,"lift your lead knee to waist height",1,Fight Mode,"f/m-ratio-outlier 0.49 (median 1.01)",1.97,59,35,-16.2,-1.8
+female,"move forward and back for 30 seconds",1,Fight Mode,"f/m-ratio-outlier 2.02 (median 1.01)",3.491,54,47,-16.4,-1.8
+female,"never let it fly",1,Quick Mission,"f/m-ratio-outlier 1.82 (median 1.01)",2.125,52,64,-16.9,-1.6
+female,"never cross your feet",1,Fight Mode,"f/m-ratio-outlier 1.85 (median 1.01)",2.225,58,68,-16.6,-1.9
+female,"no continues",1,Quick Mission,"f/m-ratio-outlier 1.94 (median 1.01)",1.475,56,61,-16.3,-1.7
+female,"one lift every minute",1,Quick Mission,"f/m-ratio-outlier 2.83 (median 1.01)",2.615,51,63,-16.9,-1.6
+female,"palms facing forward",1,Fight Mode,"f/m-ratio-outlier 1.81 (median 1.01)",1.97,59,33,-15.8,-1.9
+female,"plant lead foot",1,Fight Mode,"f/m-ratio-outlier 0.53 (median 1.01)",1.185,46,55,-16.2,-1.8
+female,"practice bouncing lightly",1,Fight Mode,"f/m-ratio-outlier 1.82 (median 1.01)",2.394,59,38,-17.1,-1.7
+female,"room twelve",1,Quick Mission,"slow-read-soft 1.29s voiced vs 0.57 expected, 1.41x other voice",1.415,56,70,-16.6,-1.7
+female,"scoop the kick with both arms",1,Fight Mode,"f/m-ratio-outlier 0.46 (median 1.01)",1.925,51,64,-16.7,-1.6
+female,"shoulder rolls",1,Warm-up and mobility,"f/m-ratio-outlier 0.41 (median 1.01)",1.055,50,70,-15.6,-1.8
+female,"sixteen squats",1,Quick Mission,"slow-read-soft 1.56s voiced vs 0.86 expected, 1.11x other voice",1.665,48,61,-16.1,-1.7
+female,"slide left",1,Fight Mode,"slow-read-soft 1.11s voiced vs 0.57 expected, 0.54x other voice; f/m-ratio-outlier 0.54 (median 1.01)",1.215,41,60,-17.7,-1.4
+female,"small capped plyo finisher",1,Training Camp,"f/m-ratio-outlier 0.52 (median 1.01)",1.85,49,65,-16.3,-1.8
+female,"spear with the point of the knee",1,Fight Mode,"f/m-ratio-outlier 1.87 (median 1.01)",2.315,43,52,-16.7,-1.7
+female,"stand slightly wider than boxing stance",1,Fight Mode,"f/m-ratio-outlier 0.54 (median 1.01)",2.495,50,63,-16.8,-1.7
+female,"start it like a low kick",1,Fight Mode,"f/m-ratio-outlier 0.33 (median 1.01)",1.475,49,66,-16.6,-1.7
+female,"stay strong",1,Workout Builder,"slow-read-soft 1.38s voiced vs 0.57 expected, 1.34x other voice",1.466,40,45,-17,-1.9
+female,"ten seconds",1,Quick Mission,"f/m-ratio-outlier 1.95 (median 1.01)",1.575,55,60,-16.8,-1.7
+female,"then 'review your workouts and get ready'",1,Training Camp,"f/m-ratio-outlier 0.37 (median 1.01)",1.875,53,71,-16.1,-1.9
+female,"then 10 rear teeps",1,Fight Mode,"slow-read-soft 1.97s voiced vs 1.15 expected, 1.17x other voice",2.066,51,47,-16.4,-1.8
+female,"three front squats",1,Quick Mission,"slow-read-soft 1.69s voiced vs 0.86 expected, 1.23x other voice",1.785,30,62,-16.7,-1.8
+female,"three rows",1,Quick Mission,"slow-read-soft 1.35s voiced vs 0.57 expected, 1.46x other voice; quiet -21.2 LUFS",1.44,26,65,-21.2,-1.9
+female,"throw rear hand straight out",1,Fight Mode,"f/m-ratio-outlier 0.55 (median 1.01)",2.066,43,73,-16.4,-1.8
+female,"weight forward",1,Fight Mode,"f/m-ratio-outlier 2.00 (median 1.01)",1.39,48,37,-16.2,-2
+female,"you own this",1,Workout Builder,"f/m-ratio-outlier 1.99 (median 1.01)",1.525,54,65,-16.7,-1.8
+female,"your legs are extended behind you",1,Fight Mode,"f/m-ratio-outlier 0.48 (median 1.01)",2.115,60,67,-16.2,-1.8
+female,"-strike chains",1,Concept drops,"slow-read-soft 1.20s voiced vs 0.57 expected, 1.46x other voice",1.315,50,61,-17,-1.7
+female,"all around every tool",1,Training Arcade,"f/m-ratio-outlier 2.02 (median 1.01)",2.165,54,67,-16.2,-2.8
+female,"bag work eight limbs",1,Training Camp,"slow-read-soft 2.04s voiced vs 1.15 expected, 0.91x other voice",2.155,50,65,-17.2,-1.5
+female,"balance strikes",1,Training Arcade,"f/m-ratio-outlier 2.07 (median 1.01)",1.567,75,65,-17.1,-2
+female,"body block",1,Concept drops,"f/m-ratio-outlier 2.19 (median 1.01)",1.167,51,45,-16.3,-1.5
+female,"bridge and roll",1,Training Arcade,"f/m-ratio-outlier 1.84 (median 1.01)",1.555,51,53,-16.4,-1.6
+female,"bridge high",1,Training Arcade,"f/m-ratio-outlier 2.06 (median 1.01)",1.125,50,69,-16.1,-2.3
+female,"catch and release",1,Training Arcade,"f/m-ratio-outlier 0.53 (median 1.01)",1.197,79,62,-15.3,-1.6
+female,"clinch grapple",1,Fight Mode,"slow-read-soft 1.17s voiced vs 0.57 expected, 0.98x other voice",1.305,58,73,-17.2,-1.6
+female,"crisp chains",1,Training Camp,"slow-read-soft 1.22s voiced vs 0.57 expected, 1.27x other voice",1.335,52,60,-16.4,-1.5
+female,"don't think",1,Training Arcade,"f/m-ratio-outlier 0.47 (median 1.01)",0.613,49,68,-15.5,-1.5
+female,"drive fast",1,Training Arcade,"too-long-for-text 1.25s voiced vs 0.57 expected, 1.84x other voice; f/m-ratio-outlier 1.84 (median 1.01)",1.355,44,57,-16.1,-1.8
+female,"duck under roll away",1,Training Arcade,"quiet -22 LUFS; hot-peak -0.7 dBTP; f/m-ratio-outlier 2.29 (median 1.01)",2.533,58,57,-22,-0.7
+female,"eight limb flow",1,Fight Mode,"slow-read-soft 1.47s voiced vs 0.86 expected, 0.83x other voice",1.575,48,54,-16.7,-1.7
+female,"elbows in",1,Training Arcade,"f/m-ratio-outlier 1.86 (median 1.01)",1.385,55,68,-16.5,-1.6
+female,"feet fly",1,Training Arcade,"f/m-ratio-outlier 0.52 (median 1.01)",0.855,52,64,-16.6,-1.7
+female,"feint first",1,Training Arcade,"slow-read-soft 1.19s voiced vs 0.57 expected, 1.28x other voice",1.327,78,56,-16.3,-1.7
+female,"feint then thrust",1,Training Arcade,"slow-read-soft 1.70s voiced vs 0.86 expected, 1.25x other voice",1.805,44,61,-16.6,-1.7
+female,"form stays",1,Training Arcade,"slow-read-soft 1.04s voiced vs 0.57 expected, 1.33x other voice",1.115,23,52,-16.3,-2
+female,"form stays locked",1,Training Arcade,"slow-read-soft 1.99s voiced vs 1.15 expected, 0.81x other voice",2.095,46,61,-16.5,-1.7
+female,"free mma round",1,Training Camp,"f/m-ratio-outlier 0.55 (median 1.01)",1.35,41,27,-16.2,-1.8
+female,"free thai round",1,Training Camp,"f/m-ratio-outlier 0.47 (median 1.01)",0.918,53,55,-16,-2
+female,"guarded chain flow",1,Training Arcade,"f/m-ratio-outlier 1.94 (median 1.01)",1.946,56,62,-16.5,-1.8
+female,"hands low",1,Training Arcade,"slow-read-soft 1.06s voiced vs 0.57 expected, 1.23x other voice",1.145,37,43,-17,-1.8
+female,"head tucked",1,Training Arcade,"f/m-ratio-outlier 0.53 (median 1.01)",0.822,43,47,-17.1,-1.4
+female,"high low combos",1,Fight Mode,"f/m-ratio-outlier 0.55 (median 1.01)",1.205,41,59,-16.2,-1.7
+female,"hips + structure",1,Training Arcade,"slow-read-soft 1.59s voiced vs 0.86 expected, 1.39x other voice",1.706,49,65,-17.4,-1.8
+female,"hips through",1,Training Arcade,"too-long-for-text 1.43s voiced vs 0.57 expected, 2.09x other voice; f/m-ratio-outlier 2.09 (median 1.01)",1.555,57,65,-15.9,-1.6
+female,"jab off every step in",1,Concept drops,"f/m-ratio-outlier 2.07 (median 1.01)",2.565,58,59,-16.4,-1.1
+female,"just move well",1,Training Arcade,"f/m-ratio-outlier 0.49 (median 1.01)",1.005,54,71,-16,-1.7
+female,"light bag mma",1,Training Camp,"slow-read-soft 1.65s voiced vs 0.86 expected, 1.31x other voice",1.807,80,74,-15.9,-1.5
+female,"long dutch chains",1,Training Camp,"slow-read-soft 1.60s voiced vs 0.86 expected, 1.32x other voice",1.706,52,55,-16.9,-1.6
+female,"m sprint",1,Concept drops,"f/m-ratio-outlier 0.47 (median 1.01)",0.995,49,58,-16.2,-1.5
+female,"mat returns",1,Training Camp,"too-long-for-text 1.53s voiced vs 0.86 expected, 2.49x other voice; hot-peak -0.7 dBTP; f/m-ratio-outlier 2.49 (median 1.01)",1.63,51,44,-17.6,-0.7
+female,"med ball slams",1,Concept drops,"slow-read-soft 1.60s voiced vs 0.86 expected, 1.45x other voice",1.715,59,61,-16.4,-2.3
+female,"move before you think",1,Training Arcade,"f/m-ratio-outlier 0.52 (median 1.01)",1.375,54,67,-16.6,-1.9
+female,"pace stays",1,Training Arcade,"too-long-for-text 1.27s voiced vs 0.57 expected, 2.05x other voice; f/m-ratio-outlier 2.05 (median 1.01)",1.385,52,65,-16.5,-1.3
+female,"pro style rounds",1,Training Camp,"too-long-for-text 1.77s voiced vs 0.86 expected, 1.96x other voice; f/m-ratio-outlier 1.96 (median 1.01)",1.865,40,59,-16.5,-1.9
+female,"pull and drag",1,Training Arcade,"slow-read-soft 1.67s voiced vs 0.86 expected, 0.71x other voice",1.775,53,49,-16.2,-1.8
+female,"push up burnout",1,Training Arcade,"f/m-ratio-outlier 0.43 (median 1.01)",0.925,59,64,-16,-1.3
+female,"rapid straight chain",1,Training Arcade,"f/m-ratio-outlier 0.44 (median 1.01)",1.346,59,59,-16.6,-1.5
+female,"rear kicks each side",1,Concept drops,"f/m-ratio-outlier 0.51 (median 1.01)",1.53,52,41,-16.6,-1.7
+female,"relax and breathe",1,Training Camp,"tight-tail 11ms; too-long-for-text 2.13s voiced vs 1.15 expected, 1.82x other voice; f/m-ratio-outlier 1.82 (median 1.01)",2.19,51,11,-16.6,-1.2
+female,"reset root",1,Training Arcade,"f/m-ratio-outlier 0.45 (median 1.01)",0.857,75,68,-15.8,-2
+female,"sharp one twos",1,Training Camp,"too-long-for-text 1.95s voiced vs 0.86 expected, 2.03x other voice; f/m-ratio-outlier 2.03 (median 1.01)",2.06,58,55,-16,-1.7
+female,"short core",1,Training Camp,"f/m-ratio-outlier 0.46 (median 1.01)",0.825,54,62,-16.1,-1.6
+female,"shoulders packed",1,Training Arcade,"f/m-ratio-outlier 1.88 (median 1.01)",1.545,56,71,-16.5,-1.8
+female,"sit out",1,Training Arcade,"too-long-for-text 1.22s voiced vs 0.57 expected, 2.07x other voice; hot-peak -0.7 dBTP; f/m-ratio-outlier 2.07 (median 1.01)",1.335,55,55,-16.5,-0.7
+female,"slap the hand down",1,Training Arcade,"too-long-for-text 3.20s voiced vs 1.15 expected, 2.90x other voice; f/m-ratio-outlier 2.90 (median 1.01)",3.296,51,45,-16.2,-1.7
+female,"slip and reset",1,Training Arcade,"f/m-ratio-outlier 0.49 (median 1.01)",1.467,77,68,-15.8,-1.5
+female,"stop in control",1,Training Arcade,"f/m-ratio-outlier 1.85 (median 1.01)",1.795,51,63,-16.6,-1.9
+female,"strike create distance",1,Training Arcade,"slow-read-soft 1.95s voiced vs 1.15 expected, 1.16x other voice",2.075,55,66,-16.6,-1.7
+female,"strike on break",1,Training Camp,"too-long-for-text 1.91s voiced vs 0.86 expected, 2.07x other voice; f/m-ratio-outlier 2.07 (median 1.01)",2.02,36,70,-16.7,-2.2
+female,"swing to the target",1,Training Arcade,"f/m-ratio-outlier 0.35 (median 1.01)",1.232,54,65,-16.7,-1.6
+female,"teep and move",1,Training Camp,"f/m-ratio-outlier 0.27 (median 1.01)",0.769,96,61,-16.1,-4.2
+female,"the step is the power",1,Training Arcade,"f/m-ratio-outlier 0.52 (median 1.01)",1.625,43,47,-16.4,-1.8
+female,"then lunge",1,Training Arcade,"too-long-for-text 1.58s voiced vs 0.57 expected, 1.93x other voice; f/m-ratio-outlier 1.93 (median 1.01)",1.706,57,70,-17.2,-1.4
+female,"then return the kick",1,Training Arcade,"f/m-ratio-outlier 2.04 (median 1.01)",2.165,53,73,-16.6,-1.7
+female,"unloaded",1,Training Arcade,"f/m-ratio-outlier 1.90 (median 1.01)",1.187,87,69,-16.5,-2.4
+female,"wrists warm",1,Training Arcade,"f/m-ratio-outlier 0.55 (median 1.01)",0.915,46,37,-16.3,-1.5
+female,"don't back down",1,Fight Mode,"f/m-ratio-outlier 2.08 (median 1.01)",1.885,50,60,-17.5,-1.8
+female,"quick, light steps",1,Cardio Mode,"slow-read-soft 1.50s voiced vs 0.86 expected, 0.83x other voice",1.586,20,65,-16.5,-1.4
+female,"3 sets",1,Quick Mission,"tight-tail 12ms; slow-read-soft 1.40s voiced vs 0.57 expected, 1.36x other voice",1.471,59,12,-15.5,-1.4
+female,"6 sets",1,Quick Mission,"slow-read-soft 1.37s voiced vs 0.57 expected, 1.43x other voice",1.485,58,59,-15.5,-1.1
+female,"7 sets",1,Quick Mission,"f/m-ratio-outlier 1.86 (median 1.01)",1.466,58,63,-15.5,-1.6
+female,"12 sets",1,Quick Mission,"slow-read-soft 1.06s voiced vs 0.57 expected, 0.97x other voice",1.165,52,57,-16,-1.7
+female,"17 sets",1,Quick Mission,"slow-read-soft 1.48s voiced vs 0.86 expected, 1.11x other voice",1.584,85,23,-16.3,-1.8
+female,"30 sets",1,Quick Mission,"f/m-ratio-outlier 0.42 (median 1.01)",0.955,56,61,-16.1,-1.5
+female,"double rear roundhouse",1,Fight Mode,"slow-read-soft 2.00s voiced vs 1.15 expected, 1.29x other voice",2.125,59,63,-15.9,-1.7
+female,"load 12.5",1,Workout Builder,"slow-read-soft 1.63s voiced vs 0.86 expected, 1.15x other voice",1.745,51,68,-15.9,-1.5
+female,"wall, ground, feet",1,Fight Mode,"slow-read-soft 1.63s voiced vs 0.86 expected, 0.74x other voice",1.722,60,35,-15.7,-1.7
+female,"strike, sprawl, reset",1,Fight Mode,"slow-read-soft 1.97s voiced vs 1.15 expected, 0.79x other voice",2.067,53,49,-16,-2
+female,"up next, sprints",1,Combat Conditioning,"slow-read-soft 1.60s voiced vs 0.86 expected, 1.00x other voice",1.749,103,46,-16.5,-1.5
+female,"next, squat hold",1,Training Camp,"slow-read-soft 1.69s voiced vs 0.86 expected, 1.01x other voice",1.837,76,75,-16.4,-1.5
+female,"next, horse stance",1,Training Camp,"slow-read-soft 1.61s voiced vs 0.86 expected, 1.16x other voice",1.747,77,62,-15.8,-1.4
+female,"next, gentle stretch",1,Training Camp,"slow-read-soft 1.64s voiced vs 0.86 expected, 0.91x other voice",1.777,82,60,-16.1,-1.3
+female,"switch, dips",1,Quick Mission,"slow-read-soft 1.27s voiced vs 0.57 expected, 0.85x other voice",1.397,80,50,-16,-1.3
+female,"next, inchworms",1,Quick Mission,"slow-read-soft 1.52s voiced vs 0.86 expected, 0.96x other voice",1.647,74,58,-16.3,-1.1
+female,"switch, inchworms",1,Quick Mission,"slow-read-soft 1.49s voiced vs 0.86 expected, 1.00x other voice; hot-peak -0.8 dBTP",1.616,80,51,-15.9,-0.8
+female,"switch, tuck jumps",1,Quick Mission,"slow-read-soft 1.54s voiced vs 0.86 expected, 0.98x other voice",1.657,75,43,-15.9,-1.3
+female,"switch, plank jacks",1,Quick Mission,"slow-read-soft 1.65s voiced vs 0.86 expected, 0.89x other voice",1.787,80,53,-15.9,-1.6
+female,"switch, speed punches",1,Quick Mission,"slow-read-soft 2.02s voiced vs 1.15 expected, 0.96x other voice",2.137,73,46,-15.9,-1.2
+female,"next, chest flys",1,Quick Mission,"slow-read-soft 1.64s voiced vs 0.86 expected, 1.36x other voice",1.757,73,47,-16,-1.2
+female,"next, shuttle runs",1,Quick Mission,"slow-read-soft 1.75s voiced vs 0.86 expected, 1.14x other voice; hot-peak -0.9 dBTP",1.877,79,52,-16.2,-0.9
+female,"switch, right arm",1,Quick Mission,"slow-read-soft 1.63s voiced vs 0.86 expected, 1.22x other voice",1.767,78,63,-15.6,-1.8
+female,"switch, left arm",1,Quick Mission,"slow-read-soft 1.60s voiced vs 0.86 expected, 1.07x other voice",1.727,76,56,-16.2,-1.4
+female,"next, one twos",1,Quick Mission,"too-long-for-text 1.54s voiced vs 0.86 expected, 2.06x other voice; f/m-ratio-outlier 2.06 (median 1.01)",1.667,80,52,-16,-1.8
+female,"next, bar down",1,Quick Mission,"slow-read-soft 1.73s voiced vs 0.86 expected, 1.37x other voice",1.867,76,58,-16.2,-1.6
+female,"next, both hands",1,Quick Mission,"slow-read-soft 1.68s voiced vs 0.86 expected, 1.16x other voice",1.817,74,59,-15.9,-1.4
+female,"next, left arm",1,Quick Mission,"slow-read-soft 1.48s voiced vs 0.86 expected, 1.30x other voice",1.627,78,71,-16,-1.6
+female,"next, dead stop rows",1,Quick Mission,"slow-read-soft 1.98s voiced vs 1.15 expected, 1.02x other voice",2.107,80,45,-15.7,-1.3
+female,"next, pull throughs",1,Quick Mission,"slow-read-soft 1.54s voiced vs 0.86 expected, 1.04x other voice",1.677,81,59,-15.4,-1.5
+female,"up next, swings",1,Quick Mission,"slow-read-soft 1.47s voiced vs 0.86 expected, 1.09x other voice",1.609,101,42,-16.7,-1.5
+female,"next, cross",1,Quick Mission,"slow-read-soft 1.24s voiced vs 0.57 expected, 1.04x other voice",1.377,78,61,-15.3,-1.6
+female,"next, hook",1,Quick Mission,"slow-read-soft 1.21s voiced vs 0.57 expected, 1.01x other voice",1.347,76,58,-16.5,-1.2
+female,"next, frog tucks",1,Quick Mission,"slow-read-soft 1.58s voiced vs 0.86 expected, 1.14x other voice",1.707,74,55,-15.8,-1.9
+female,"next, sprint",1,Quick Mission,"slow-read-soft 1.40s voiced vs 0.57 expected, 1.01x other voice",1.527,73,57,-16,-1.6
+female,"next, jab",1,Quick Mission,"slow-read-soft 1.13s voiced vs 0.57 expected, 1.15x other voice",1.267,73,69,-16,-1.4
+female,"kettlebell swing narrow to wide squats complete",1,Workout Builder,"f/m-ratio-outlier 0.47 (median 1.01)",1.927,73,61,-16.1,-1.5
+male,"flying knee",1,Fight Mode,"slow-read-soft 1.25s voiced vs 0.56 expected, 1.43x other voice",1.375,58,67,-16.1,-2
+male,"flying knee bursts",1,Fight Mode,"slow-read-soft 1.44s voiced vs 0.83 expected, 0.81x other voice",1.575,59,74,-15.8,-1.8
+male,"frame and knee",1,Fight Mode,"slow-read-soft 1.72s voiced vs 0.83 expected, 1.17x other voice",1.867,84,60,-16.8,-2.2
+male,"loose hands",1,Fight Mode,"tight-tail 19ms; slow-read-soft 1.15s voiced vs 0.56 expected, 0.92x other voice",1.248,78,19,-16.4,-2.1
+male,"speed squats",1,Fight Mode,"slow-read-soft 1.11s voiced vs 0.56 expected, 0.88x other voice",1.247,74,67,-15.5,-1.9
+male,"star planks",1,Fight Mode,"slow-read-soft 1.08s voiced vs 0.56 expected, 0.68x other voice",1.175,21,69,-16.8,-1.7
+male,"10 back",1,Fight Mode,"slow-read-soft 1.31s voiced vs 0.56 expected, 0.94x other voice",1.405,21,71,-16.8,-1.8
+male,"med ball throws",1,Training Camp,"slow-read-soft 1.58s voiced vs 0.83 expected, 1.29x other voice",1.728,83,69,-16.9,-2.1
+male,"nine squats",1,Quick Mission,"slow-read-soft 1.05s voiced vs 0.56 expected, 1.04x other voice",1.172,79,41,-15.9,-2.1
+male,"practice 10 slow",1,Fight Mode,"slow-read-soft 1.89s voiced vs 1.11 expected, 1.08x other voice",2.005,48,65,-16.7,-1.7
+male,"stay strong",1,Workout Builder,"slow-read-soft 1.03s voiced vs 0.56 expected, 0.75x other voice",1.125,21,75,-16.1,-1.9
+male,"centerline guard",1,Training Arcade,"slow-read-soft 1.94s voiced vs 1.11 expected, 1.49x other voice",2.035,57,38,-16.3,-1.7
+male,"clinch grapple",1,Fight Mode,"slow-read-soft 1.20s voiced vs 0.56 expected, 1.02x other voice",1.347,76,71,-17.4,-2.1
+male,"clinch knee grind",1,Training Camp,"slow-read-soft 1.42s voiced vs 0.83 expected, 1.10x other voice",1.567,81,66,-16.6,-2.1
+male,"clinch weapons lead",1,Training Arcade,"slow-read-soft 1.95s voiced vs 1.11 expected, 1.29x other voice",2.066,52,67,-16.4,-1.8
+male,"create distance",1,Training Arcade,"slow-read-soft 1.44s voiced vs 0.83 expected, 1.18x other voice",1.565,51,72,-16.2,-1.8
+male,"crisp clinch work",1,Training Camp,"slow-read-soft 1.49s voiced vs 0.83 expected, 1.18x other voice",1.615,56,65,-16.8,-1.7
+male,"ground & pound",1,Fight Mode,"slow-read-soft 1.26s voiced vs 0.56 expected, 1.24x other voice",1.407,74,70,-17.1,-2.2
+male,"handstand to guard",1,Training Arcade,"slow-read-soft 1.92s voiced vs 1.11 expected, 1.43x other voice",2.045,52,69,-16.5,-1.6
+male,"punch low kick chains",1,Training Camp,"slow-read-soft 1.96s voiced vs 1.11 expected, 0.82x other voice",2.107,76,70,-16.6,-2
+male,"rest means rest",1,Training Arcade,"slow-read-soft 1.52s voiced vs 0.83 expected, 1.16x other voice",1.605,50,37,-16.3,-1.7
+male,"roll from squat",1,Training Arcade,"slow-read-soft 1.69s voiced vs 0.83 expected, 1.47x other voice",1.827,80,59,-16.8,-2.1
+male,"sprawl and circle",1,Training Camp,"slow-read-soft 1.60s voiced vs 0.83 expected, 1.10x other voice",1.715,50,68,-16.1,-1.8
+male,"stay in stance",1,Training Arcade,"slow-read-soft 1.46s voiced vs 0.83 expected, 1.20x other voice",1.57,59,48,-15.7,-1.8
+male,"strike unstable base",1,Training Arcade,"slow-read-soft 1.89s voiced vs 1.11 expected, 0.97x other voice",2.015,55,66,-16.2,-1.8
+male,"teep & push",1,Fight Mode,"slow-read-soft 1.08s voiced vs 0.56 expected, 1.32x other voice",1.195,50,63,-16.2,-1.7
+male,"eyes up, chest tall",1,Cardio Mode,"slow-read-soft 2.01s voiced vs 1.11 expected, 1.06x other voice",2.152,78,65,-16.5,-1.8
+male,"quick, light feet",1,Cardio Mode,"slow-read-soft 1.71s voiced vs 0.83 expected, 1.40x other voice",1.822,75,40,-17,-1.8
+male,"3 sets",1,Quick Mission,"slow-read-soft 1.03s voiced vs 0.56 expected, 0.73x other voice",1.115,50,38,-15.5,-1.7
+male,"5 sets",1,Quick Mission,"slow-read-soft 1.01s voiced vs 0.56 expected, 1.08x other voice",1.115,53,56,-15.4,-1.6
+male,"8 sets",1,Quick Mission,"slow-read-soft 1.13s voiced vs 0.56 expected, 1.20x other voice",1.226,59,40,-15.5,-1.6
+male,"12 sets",1,Quick Mission,"slow-read-soft 1.09s voiced vs 0.56 expected, 1.03x other voice",1.207,82,35,-16,-2.3
+male,"16 sets",1,Quick Mission,"slow-read-soft 1.63s voiced vs 0.83 expected, 1.13x other voice",1.735,53,52,-15.7,-1.5
+male,"28 sets",1,Quick Mission,"slow-read-soft 1.97s voiced vs 1.11 expected, 1.29x other voice",2.066,50,50,-15.6,-1.7
+male,"frog tucks",1,Quick Mission,"slow-read-soft 1.01s voiced vs 0.56 expected, 1.21x other voice",1.095,52,33,-15.3,-1.8
+male,"long chains, fast hands",1,Concept drops,"slow-read-soft 1.93s voiced vs 1.11 expected, 0.93x other voice",2.082,87,60,-16.1,-2
+male,"fast, but stay sharp",1,Concept drops,"slow-read-soft 2.00s voiced vs 1.11 expected, 1.50x other voice",2.115,57,56,-16,-1.7
+male,"jumping fake",1,Concept drops,"slow-read-soft 1.44s voiced vs 0.83 expected, 1.38x other voice",1.575,58,81,-16,-1.7
+male,"double lead teep",1,Fight Mode,"slow-read-soft 1.45s voiced vs 0.83 expected, 1.23x other voice",1.595,51,90,-15.7,-1.8
+male,"load 12.5",1,Workout Builder,"slow-read-soft 1.42s voiced vs 0.83 expected, 0.87x other voice",1.547,83,46,-16.1,-2.1
+male,"up next, sprints",1,Combat Conditioning,"hard-cut-end 0ms; slow-read-soft 1.60s voiced vs 0.83 expected, 1.00x other voice",1.7,103,0,-16,-1.7
+male,"next, squat hold",1,Training Camp,"slow-read-soft 1.67s voiced vs 0.83 expected, 0.99x other voice",1.829,98,59,-16.4,-2.1
+male,"switch, inchworms",1,Quick Mission,"slow-read-soft 1.48s voiced vs 0.83 expected, 1.00x other voice; clipping 0.3 dBTP",1.617,78,55,-15.8,0.3
+male,"next, inchworms",1,Quick Mission,"slow-read-soft 1.57s voiced vs 0.83 expected, 1.04x other voice",1.769,104,90,-16.7,-1.6
+male,"switch, tuck jumps",1,Quick Mission,"slow-read-soft 1.58s voiced vs 0.83 expected, 1.03x other voice",1.697,80,39,-15.6,-1.2
+male,"next, speed punches",1,Quick Mission,"slow-read-soft 1.91s voiced vs 1.11 expected, 1.06x other voice",2.079,103,71,-16.4,-2
+male,"switch, dumbbell rows",1,Quick Mission,"slow-read-soft 1.89s voiced vs 1.11 expected, 1.01x other voice",2.027,77,60,-15.8,-1.5
+male,"next, shuttle runs",1,Quick Mission,"slow-read-soft 1.53s voiced vs 0.83 expected, 0.88x other voice",1.669,103,32,-16,-1.8
+male,"switch, both hands",1,Quick Mission,"slow-read-soft 1.56s voiced vs 0.83 expected, 1.20x other voice",1.687,75,56,-15.8,-1.6
+male,"switch, left arm",1,Quick Mission,"slow-read-soft 1.49s voiced vs 0.83 expected, 0.94x other voice",1.627,77,56,-15.7,-1.6
+male,"next, low kicks",1,Quick Mission,"slow-read-soft 1.65s voiced vs 0.83 expected, 1.23x other voice",1.799,108,39,-15.8,-2
+male,"next, slow climbers",1,Quick Mission,"slow-read-soft 1.96s voiced vs 1.11 expected, 1.11x other voice",2.129,107,62,-16.3,-2.2
+male,"next, swings",1,Quick Mission,"slow-read-soft 1.42s voiced vs 0.56 expected, 0.96x other voice",1.559,99,39,-16.2,-1.7
+male,"next, both hands",1,Quick Mission,"slow-read-soft 1.46s voiced vs 0.83 expected, 0.87x other voice",1.629,108,64,-16.7,-2
+male,"next, right arm",1,Quick Mission,"slow-read-soft 1.57s voiced vs 0.83 expected, 1.18x other voice",1.729,103,58,-16.4,-2.3
+male,"next, dead stop rows",1,Quick Mission,"slow-read-soft 1.94s voiced vs 1.11 expected, 0.98x other voice",2.079,104,32,-16.3,-2.2
+male,"next, pull throughs",1,Quick Mission,"slow-read-soft 1.47s voiced vs 0.83 expected, 0.96x other voice",1.659,107,79,-16.3,-1.8
+male,"next, cross",1,Quick Mission,"slow-read-soft 1.19s voiced vs 0.56 expected, 0.96x other voice",1.329,108,28,-16.2,-1.8
+male,"next, front kick",1,Quick Mission,"slow-read-soft 1.49s voiced vs 0.83 expected, 0.79x other voice",1.679,103,83,-16.5,-2.1
+male,"next, hook",1,Quick Mission,"slow-read-soft 1.20s voiced vs 0.56 expected, 0.99x other voice",1.359,102,59,-16.2,-1.7
+male,"next, sprint",1,Quick Mission,"slow-read-soft 1.38s voiced vs 0.56 expected, 0.99x other voice",1.539,108,48,-16.6,-1.7
+male,"jab, cross, non stop",1,Surprise Rush,"slow-read-soft 1.92s voiced vs 1.11 expected, 0.94x other voice",2.035,50,63,-15.9,-1.6
+male,"go, come on",1,Surprise Rush,"slow-read-soft 1.68s voiced vs 0.83 expected, 1.23x other voice",1.795,56,55,-15.6,-5.1
+female,"1-2",0,(not in any line: pool/variant),"f/m-ratio-outlier 0.55 (median 1.01)",0.747,77,74,-15,-1.8
+female,"40-60m",0,(not in any line: pool/variant),"slow-read-soft 1.74s voiced vs 0.86 expected, 0.95x other voice",1.854,55,59,-16.4,-1.7
+female,"front to back",0,(not in any line: pool/variant),"f/m-ratio-outlier 0.47 (median 1.01)",0.676,51,56,-15.9,-1.7
+female,"then 1-2",0,(not in any line: pool/variant),"f/m-ratio-outlier 0.49 (median 1.01)",1.377,81,70,-16,-1.9
+female,"then 1-2-3",0,(not in any line: pool/variant),"too-long-for-text 2.10s voiced vs 1.15 expected, 2.18x other voice; f/m-ratio-outlier 2.18 (median 1.01)",2.205,54,53,-16.8,-1.8
+female,"x p gone",0,(not in any line: pool/variant),"f/m-ratio-outlier 0.46 (median 1.01)",0.915,53,66,-15.9,-1.9
+female,"x p banked",0,(not in any line: pool/variant),"f/m-ratio-outlier 0.55 (median 1.01)",0.835,80,41,-16.8,-1.9
+female,"-",0,(not in any line: pool/variant),"quiet-short -28.1dB mean vs -17.2; f/m-ratio-outlier 0.05 (median 1.01)",0.266,27,107,-70,-9.3
+female,"gps run",0,(not in any line: pool/variant),"slow-read-soft 1.36s voiced vs 0.57 expected, 1.25x other voice",1.475,49,67,-17.2,-1.8
+female,"stay smooth",0,(not in any line: pool/variant),"slow-read-soft 1.19s voiced vs 0.57 expected, 1.09x other voice",1.315,53,72,-16.6,-1.6
+female,"drive the arms",0,(not in any line: pool/variant),"too-long-for-text 2.66s voiced vs 0.86 expected, 2.84x other voice; f/m-ratio-outlier 2.84 (median 1.01)",2.726,26,36,-16.6,-1.6
+female,"double sprawl",0,(not in any line: pool/variant),"slow-read-soft 1.04s voiced vs 0.57 expected, 1.24x other voice",1.175,56,74,-15.9,-1.9
+male,"short bursts",0,(not in any line: pool/variant),"slow-read-soft 1.04s voiced vs 0.56 expected, 0.79x other voice",1.177,78,60,-16.5,-2.1
+male,"gps run",0,(not in any line: pool/variant),"slow-read-soft 1.09s voiced vs 0.56 expected, 0.80x other voice",1.215,57,71,-16.2,-1.8
+male,"stay smooth",0,(not in any line: pool/variant),"slow-read-soft 1.09s voiced vs 0.56 expected, 0.92x other voice",1.185,57,34,-16,-1.9

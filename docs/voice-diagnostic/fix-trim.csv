@@ -1,0 +1,319 @@
+voice,key,usage_lines,features,defects,dur,head_ms,tail_ms,lufs,tp
+male,"30 seconds.",5909,Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Concept drops,"tight-tail 18ms",0.905,37,18,-17,-1.9
+female,"ghost defeated",2699,Fight Mode+Cardio Mode,"tight-tail 11ms",1.02,46,11,-16.7,-1.5
+male,"45 seconds.",2342,Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Concept drops,"tight-tail 16ms",1.475,24,16,-16.1,-1.9
+female,"8 minutes,",2089,Cardio Mode,"tight-tail 18ms",0.722,80,18,-15.2,-2.3
+female,"25 seconds.",1760,Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Concept drops,"tight-tail 17ms",1.242,26,17,-16.1,-1.6
+female,"17 minutes,",1481,Cardio Mode,"tight-tail 19ms",0.935,25,19,-15,-1.5
+male,"36 seconds.",1474,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 14ms",1.215,23,14,-16.6,-1.9
+male,"25",1459,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade+Concept drops,"tight-tail 17ms",0.715,47,17,-14.8,-1.9
+female,"23 seconds.",1426,Quick Mission+Combat Conditioning+Cardio Mode+Training Camp,"tight-tail 17ms",1.151,22,17,-17.5,-1.5
+female,"10 seconds.",1383,Cardio Mode,"tight-tail 15ms",0.818,22,15,-18,-1.8
+female,"8 seconds.",1377,Quick Mission+Combat Conditioning+Cardio Mode+Training Camp,"tight-tail 18ms; quiet -18.5 LUFS",0.774,22,18,-18.5,-1.8
+female,"24 seconds.",1339,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 16ms",0.977,26,16,-15.7,-1.8
+female,"51 seconds.",1243,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 18ms",0.991,42,18,-15.9,-1.6
+female,"33 seconds.",1235,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 16ms",0.887,30,16,-17.9,-1.6
+female,"46 seconds.",1232,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 14ms",1.058,25,14,-17.1,-1.7
+male,"46 seconds.",1232,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 16ms",1.155,21,16,-16.1,-2
+female,"42 seconds.",1201,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 14ms",1.152,50,14,-17.1,-1.9
+female,"43 seconds.",1195,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 15ms",1.262,38,15,-18,-1.6
+male,"43 seconds.",1195,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 17ms",1.315,25,17,-15.9,-1.9
+female,"13 seconds.",1171,Quick Mission+Combat Conditioning+Cardio Mode+Training Camp,"tight-tail 11ms",1.097,22,11,-15.1,-1.6
+female,"11 seconds.",1158,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 12ms",1.005,29,12,-16.5,-1.7
+male,"59 seconds.",1154,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 16ms",1.205,28,16,-14.9,-2.1
+male,"29 seconds.",1143,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 18ms",1.226,24,18,-15.9,-1.7
+female,"14 seconds.",1110,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 14ms",1.215,36,14,-16.8,-1.7
+female,"32 seconds.",1107,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 15ms",1.182,29,15,-15.1,-1.6
+female,"58 seconds.",1082,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 14ms",0.806,40,14,-17.4,-1.9
+female,"44 seconds.",1069,Quick Mission+Combat Conditioning+Cardio Mode,"tight-tail 10ms",1.095,27,10,-14.9,-1.6
+female,"45 minutes.",946,Cardio Mode+Concept drops,"tight-tail 13ms",1.054,28,13,-16.5,-1.8
+female,"4 minutes.",631,Cardio Mode,"tight-tail 14ms",0.864,40,14,-14.5,-2.1
+male,"54 minutes.",613,Cardio Mode+Concept drops,"tight-tail 14ms",1.165,24,14,-15.8,-1.7
+female,"37 minutes.",596,Cardio Mode,"tight-tail 12ms",0.988,35,12,-16.1,-1.9
+male,"55 minutes.",587,Cardio Mode,"tight-tail 11ms",1.125,28,11,-15.4,-2.4
+male,"35",562,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"long-head 307ms",1.647,307,39,-17,-2.1
+female,"48 minutes.",558,Cardio Mode+Concept drops,"tight-tail 17ms",1.01,27,17,-17.3,-1.8
+male,"31 minutes.",437,Cardio Mode,"tight-tail 11ms",1.165,27,11,-14.9,-2.2
+female,"49 minutes.",389,Cardio Mode,"tight-tail 14ms",1.038,39,14,-14.5,-1.6
+female,"44 minutes.",375,Cardio Mode,"tight-tail 13ms",1.06,25,13,-16.3,-2
+male,"6 miles.",320,Cardio Mode+Concept drops,"tight-tail 16ms",0.765,26,16,-15.7,-1.8
+male,"38 minutes.",303,Cardio Mode,"tight-tail 12ms",1.095,22,12,-15,-1.6
+female,"53 minutes.",292,Cardio Mode,"tight-tail 16ms",1.171,46,16,-16.8,-2.5
+male,"lateral lunges",223,Quick Mission,"tight-tail 15ms",1.047,87,15,-16.2,-2.4
+female,"8 kilometers.",200,Cardio Mode+Concept drops,"tight-tail 16ms",0.983,75,16,-17.3,-1.9
+male,"10 kilometers.",200,Cardio Mode+Concept drops,"tight-tail 18ms",0.867,74,18,-15.5,-2.4
+female,"7 and a half miles.",198,Cardio Mode,"tight-tail 17ms",1.295,24,17,-16,-1.8
+female,"8 and a half kilometers.",198,Cardio Mode,"tight-tail 18ms",1.477,79,18,-17.8,-2.1
+female,"13 and a half kilometers.",198,Cardio Mode,"tight-tail 12ms",1.484,21,12,-16.6,-1.8
+female,"11 and a half kilometers.",198,Cardio Mode,"tight-tail 18ms",1.682,27,18,-15.3,-1.6
+male,"11 kilometers.",198,Cardio Mode,"tight-tail 15ms",1.177,76,15,-16,-2.3
+male,"10 and a half kilometers.",198,Cardio Mode,"tight-tail 11ms",1.387,76,11,-16.3,-2.3
+female,"20 seconds rest.",180,Cardio Mode,"tight-tail 11ms",1.021,24,11,-16.3,-1.8
+male,"25 seconds rest.",180,Cardio Mode,"tight-tail 10ms",1.547,77,10,-16.7,-2
+male,"50 seconds rest.",180,Cardio Mode,"tight-tail 13ms",1.195,26,13,-16.2,-1.8
+female,"16 kilometers.",170,Cardio Mode,"tight-tail 15ms",1.075,27,15,-16.2,-3
+female,"20 kilometers.",170,Cardio Mode,"tight-tail 12ms",1.074,24,12,-16.9,-1.9
+female,"25 kilometers.",170,Cardio Mode,"tight-tail 12ms",1.199,26,12,-16,-2.6
+female,"18 and a half kilometers.",170,Cardio Mode,"tight-tail 11ms",1.472,80,11,-15.8,-2.1
+male,"24 and a half kilometers.",170,Cardio Mode,"tight-tail 11ms",1.745,24,11,-16,-1.8
+male,"33 kilometers.",134,Cardio Mode,"tight-tail 17ms",1.485,27,17,-15.2,-1.9
+male,"two",93,Fight Mode+Quick Mission+Training Camp+Training Arcade+Voice check,"long-head 281ms",0.807,281,69,-16.8,-2.4
+male,"pivot",88,Fight Mode+Training Camp+Training Arcade+Concept drops,"long-head 256ms",0.617,256,66,-16.8,-2.3
+female,"uppercuts",61,Quick Mission+Concept drops,"tight-tail 19ms",0.701,82,19,-17.6,-2
+female,"1 minute rest.",60,Cardio Mode,"tight-tail 11ms",0.975,22,11,-15.7,-2
+male,"6.5 second cadence",48,Fight Mode,"tight-tail 14ms",2.585,58,14,-15.7,-1.7
+male,"backpack pull throughs",45,Quick Mission,"tight-tail 15ms",1.407,74,15,-16.8,-2.1
+female,"1 point 1 kilometers.",43,Cardio Mode,"tight-tail 10ms",1.222,22,10,-16,-1.7
+female,"1 point 6 kilometers.",43,Cardio Mode,"tight-tail 13ms",1.236,21,13,-16.6,-1.7
+female,"0 point 8 miles.",42,Cardio Mode,"tight-tail 17ms",1.207,27,17,-15.8,-1.4
+female,"3 point 9 miles.",42,Cardio Mode,"tight-tail 14ms",1.332,40,14,-15.8,-1.8
+female,"5 point 2 miles.",42,Cardio Mode,"tight-tail 14ms",1.671,23,14,-17.2,-1.7
+female,"6 point 8 miles.",42,Cardio Mode,"tight-tail 13ms",1.25,26,13,-16.9,-1.8
+female,"7 point 8 miles.",42,Cardio Mode,"tight-tail 15ms",1.334,29,15,-15.2,-1.8
+female,"8 point 3 miles.",42,Cardio Mode,"tight-tail 13ms",1.359,76,13,-15.9,-2.3
+female,"10 point 3 kilometers.",42,Cardio Mode,"tight-tail 19ms",1.343,21,19,-16.8,-1.8
+female,"11 point 7 kilometers.",42,Cardio Mode,"tight-tail 14ms",1.642,76,14,-16.5,-2.2
+female,"12 point 8 kilometers.",42,Cardio Mode,"tight-tail 17ms",1.387,20,17,-16.6,-1.8
+female,"13 point 3 kilometers.",42,Cardio Mode,"tight-tail 15ms",1.665,42,15,-16.3,-1.7
+female,"13 point 6 kilometers.",42,Cardio Mode,"tight-tail 16ms",1.418,23,16,-15.9,-2.3
+female,"4 point 1 kilometers.",42,Cardio Mode,"tight-tail 17ms",1.413,30,17,-16.3,-1.8
+female,"4 point 3 kilometers.",42,Cardio Mode,"tight-tail 19ms",1.289,48,19,-16.8,-1.8
+female,"4 point 8 kilometers.",42,Cardio Mode,"tight-tail 11ms",1.401,37,11,-16.4,-1.8
+female,"5 point 1 kilometers.",42,Cardio Mode,"tight-tail 15ms",1.666,38,15,-16.7,-1.9
+female,"5 point 8 kilometers.",42,Cardio Mode,"tight-tail 19ms",1.679,27,19,-16.9,-1.5
+female,"6 point 3 kilometers.",42,Cardio Mode,"tight-tail 17ms",1.404,21,17,-16.5,-1.9
+female,"7 point 1 kilometers.",42,Cardio Mode,"tight-tail 17ms",1.375,24,17,-17.2,-1.9
+female,"6 point 6 kilometers.",42,Cardio Mode,"tight-tail 14ms",1.337,31,14,-17.5,-2.7
+female,"7 point 6 kilometers.",42,Cardio Mode,"tight-tail 17ms",1.492,30,17,-17.1,-1.8
+female,"8 point 4 kilometers.",42,Cardio Mode,"tight-tail 18ms",1.532,74,18,-16.2,-1.5
+female,"8 point 3 kilometers.",42,Cardio Mode,"tight-tail 11ms",1.537,75,11,-16.9,-2.1
+female,"9 point 1 kilometers.",42,Cardio Mode,"tight-tail 13ms",1.858,27,13,-16.3,-1.7
+female,"9 point 6 kilometers.",42,Cardio Mode,"tight-tail 19ms",1.475,31,19,-16.6,-1.9
+female,"9 point 8 miles.",42,Cardio Mode,"tight-tail 12ms",1.986,23,12,-16.2,-1.8
+female,"5 point 6 kilometers.",42,Cardio Mode,"tight-tail 10ms",1.748,131,10,-16.8,-2
+female,"6 point 8 kilometers.",42,Cardio Mode,"tight-tail 19ms",1.797,26,19,-17,-1.8
+male,"0 point 8 miles.",42,Cardio Mode,"tight-tail 11ms",1.545,26,11,-16.6,-2
+male,"4 point 1 miles.",42,Cardio Mode,"tight-tail 13ms",1.315,22,13,-15.6,-1.9
+male,"4 point 4 miles.",42,Cardio Mode,"tight-tail 18ms",1.475,29,18,-16.5,-3.5
+male,"5 point 2 miles.",42,Cardio Mode,"tight-tail 17ms",1.575,27,17,-16,-1.8
+male,"6 point 3 miles.",42,Cardio Mode,"tight-tail 16ms",1.295,24,16,-15.8,-1.9
+male,"7 point 1 miles.",42,Cardio Mode,"tight-tail 17ms",1.508,28,17,-15.4,-1.9
+male,"9 point 8 miles.",42,Cardio Mode,"tight-tail 16ms",1.575,23,16,-16.4,-1.7
+male,"10 point 1 kilometers.",42,Cardio Mode,"tight-tail 17ms",1.357,74,17,-16.5,-2.5
+male,"10 point 6 kilometers.",42,Cardio Mode,"tight-tail 12ms",1.775,16,12,-16,-1.7
+male,"10 point 8 kilometers.",42,Cardio Mode,"tight-tail 13ms",1.767,74,13,-16.9,-1.9
+male,"11 point 2 kilometers.",42,Cardio Mode,"tight-tail 11ms",1.897,75,11,-16.7,-2.5
+male,"11 point 6 kilometers.",42,Cardio Mode,"tight-tail 15ms",1.662,76,15,-15.9,-2.4
+male,"12 point 3 kilometers.",42,Cardio Mode,"tight-tail 10ms",1.755,21,10,-15.8,-1.9
+male,"12 point 8 kilometers.",42,Cardio Mode,"tight-tail 19ms",1.425,21,19,-16,-1.5
+male,"13 point 3 kilometers.",42,Cardio Mode,"tight-tail 14ms",1.865,24,14,-15.8,-2.2
+male,"13 point 4 kilometers.",42,Cardio Mode,"tight-tail 18ms",1.765,25,18,-15.9,-1.9
+male,"14 point 3 kilometers.",42,Cardio Mode,"tight-tail 19ms",1.695,19,19,-15.9,-1.8
+male,"4 point 6 kilometers.",42,Cardio Mode,"tight-tail 18ms",1.455,29,18,-16.4,-2.2
+male,"5 point 1 kilometers.",42,Cardio Mode,"tight-tail 19ms",1.725,31,19,-16.6,-1.8
+male,"5 point 3 kilometers.",42,Cardio Mode,"tight-tail 17ms",1.625,25,17,-16.2,-1.8
+male,"5 point 6 kilometers.",42,Cardio Mode,"tight-tail 12ms",1.715,31,12,-16.3,-1.9
+male,"5 point 8 kilometers.",42,Cardio Mode,"tight-tail 19ms",1.525,24,19,-16.5,-1.5
+male,"6 point 1 kilometers.",42,Cardio Mode,"tight-tail 15ms",1.565,25,15,-16.1,-2.1
+male,"6 point 6 kilometers.",42,Cardio Mode,"tight-tail 11ms",1.422,25,11,-16.3,-1.9
+male,"7 point 1 kilometers.",42,Cardio Mode,"tight-tail 17ms",1.768,22,17,-16,-1.9
+male,"8 point 4 kilometers.",42,Cardio Mode,"tight-tail 14ms",1.557,76,14,-17,-2.2
+male,"5 point 9 miles.",42,Cardio Mode,"tight-tail 12ms",1.925,21,12,-16.1,-1.9
+female,"2 point 8 miles.",41,Cardio Mode,"tight-tail 16ms",1.151,22,16,-16.6,-1.5
+female,"3 point 1 kilometers.",41,Cardio Mode,"tight-tail 17ms",1.559,42,17,-16.6,-1.7
+male,"2 point 8 miles.",41,Cardio Mode,"tight-tail 17ms",1.355,22,17,-16,-1.9
+male,"3 point 4 miles.",41,Cardio Mode,"tight-tail 18ms",1.395,29,18,-16,-1.9
+male,"3 point 3 kilometers.",41,Cardio Mode,"tight-tail 17ms",1.535,26,17,-16.2,-1.7
+male,"3 point 1 kilometers.",41,Cardio Mode,"tight-tail 14ms",1.795,29,14,-16.7,-1.8
+female,"2 point 3 miles.",40,Cardio Mode,"tight-tail 12ms",1.422,22,12,-15,-1.9
+female,"2 point 6 miles.",40,Cardio Mode,"tight-tail 16ms",1.024,25,16,-16.4,-2.2
+female,"2 point 3 kilometers.",40,Cardio Mode,"tight-tail 13ms",1.29,28,13,-16.7,-1.8
+female,"2 point 6 kilometers.",40,Cardio Mode,"tight-tail 12ms",1.392,24,12,-17.4,-1.7
+male,"2 point 3 kilometers.",40,Cardio Mode,"tight-tail 18ms",1.432,20,18,-16.3,-1.9
+female,"1 point 3 miles.",39,Cardio Mode,"tight-tail 17ms",1.331,27,17,-16.6,-1.9
+female,"1 point 6 miles.",39,Cardio Mode,"tight-tail 13ms; quiet -18.3 LUFS",1.207,25,13,-18.3,-1.9
+male,"1 point 3 miles.",39,Cardio Mode,"tight-tail 15ms",1.466,25,15,-15.8,-1.9
+female,"8 hours.",38,Cardio Mode,"tight-tail 19ms; quiet -19.6 LUFS",1.117,78,19,-19.6,-2.1
+female,"0 point 8 kilometers.",38,Cardio Mode,"tight-tail 19ms",1.673,26,19,-16.1,-1.5
+female,"0 point 6 kilometers.",38,Cardio Mode,"tight-tail 14ms",1.736,23,14,-16.9,-1.8
+male,"spinning back kick",38,Fight Mode+Concept drops,"long-head 269ms",1.197,269,62,-17.4,-2.2
+male,"0 point 6 kilometers.",38,Cardio Mode,"tight-tail 14ms",1.835,29,14,-15.9,-2.8
+male,"0 point 9 kilometers.",38,Cardio Mode,"tight-tail 14ms",1.797,74,14,-16.1,-2.2
+female,"no escapes.",30,Cardio Mode,"tight-tail 12ms",0.941,23,12,-15.4,-2
+male,"muscle clean and presses",29,Quick Mission,"tight-tail 10ms",2.032,85,10,-16.7,-1.9
+male,"barbell hip thrusts",23,Concept drops,"long-head 260ms",1.667,260,92,-16,-2
+male,"imaginary jump rope",23,Concept drops,"tight-tail 14ms",1.245,52,14,-15.7,-1.8
+female,"lunge to single leg jump",19,Training Camp+Training Arcade+Concept drops,"tight-tail 10ms",2.17,51,10,-16.2,-1.8
+male,"plank to push up to knee tuck",19,Concept drops,"long-head 280ms",3.507,280,24,-16.8,-1.9
+female,"overhead or floor press",18,Training Camp+Training Arcade,"tight-tail 11ms",1.954,78,11,-16.5,-2.2
+male,"core rotation",18,Quick Mission+Training Camp+Training Arcade,"long-head 300ms",1.297,300,66,-16.4,-2.3
+male,"mixed tempo squats",17,Training Camp+Training Arcade,"tight-tail 18ms",1.657,86,18,-16.4,-2.3
+female,"dip support hold",14,Concept drops,"tight-tail 12ms",1.385,51,12,-16.1,-1.5
+male,"stage 1",14,Training Camp+Training Arcade,"long-head 243ms",0.957,243,65,-16.3,-2.1
+male,"kettlebell goblet squats",13,Quick Mission+Workout Builder,"tight-tail 19ms",1.685,54,19,-15.5,-1.6
+female,"prepare for round",12,Combat Conditioning,"tight-tail 11ms",1.14,57,11,-16.1,-1.9
+male,"easy roadwork, bike, jog, or walk",11,Training Camp+Training Arcade,"tight-tail 14ms",2.877,49,14,-16,-1.4
+female,"bike intervals",10,Cardio Mode,"tight-tail 16ms",1.147,76,16,-17.6,-1.6
+male,"arm circles",10,Fight Mode+Workout Builder,"tight-tail 14ms",0.862,80,14,-15.6,-2.2
+male,"around the world pull ups",10,Fight Mode+Workout Builder,"long-head 301ms",1.488,301,69,-16.8,-3
+female,"barbell back squats",9,Workout Builder,"tight-tail 14ms",1.45,51,14,-15.4,-1.3
+female,"never more than 10",9,Quick Mission,"tight-tail 14ms",1.485,55,14,-15.4,-1.5
+female,"one hundred",7,Concept drops,"tight-tail 12ms",0.83,56,12,-15.9,-1.8
+female,"hip and ankle mobility",6,Training Camp+Training Arcade,"long-head 267ms",1.267,267,65,-17,-2.6
+female,"5 percent.",6,Cardio Mode,"tight-tail 17ms",0.776,42,17,-16.5,-1.7
+male,"2 point 5 percent.",6,Cardio Mode,"tight-tail 17ms",1.295,22,17,-16,-1.8
+male,"into the arena",5,Fight Mode+Training Camp,"long-head 302ms",1.217,302,66,-16.6,-3.2
+male,"exercise",5,Training Arcade,"tight-tail 15ms",0.857,82,15,-16.1,-2.5
+male,"hip or ankle mobility",5,Training Camp+Training Arcade,"long-head 317ms",1.602,317,70,-16.8,-2.4
+female,"bend knees",4,Fight Mode+Training Camp+Training Arcade,"tight-tail 17ms",1.004,81,17,-16.9,-2
+female,"10 meters.",4,Cardio Mode,"tight-tail 12ms",1.03,22,12,-15.2,-1.9
+female,"250 meters.",4,Cardio Mode,"tight-tail 10ms",1.526,27,10,-15.7,-1.7
+female,"950 meters.",4,Cardio Mode,"tight-tail 12ms",1.774,29,12,-16.5,-1.6
+male,"rope climbs",4,Concept drops,"tight-tail 10ms",0.927,79,10,-16.4,-2.3
+male,"18 minutes per kilometer.",4,Cardio Mode,"tight-tail 19ms",1.582,77,19,-15.9,-2.4
+male,"9 escapes.",4,Cardio Mode,"tight-tail 15ms",1.065,28,15,-16,-1.8
+male,"200 meters.",4,Cardio Mode,"tight-tail 14ms",1.226,19,14,-15.2,-1.9
+male,"500 meters.",4,Cardio Mode,"tight-tail 10ms",1.295,23,10,-15.8,-1.8
+male,"shadowbox, kicks only",4,Combat Conditioning+Cardio Mode,"tight-tail 11ms",2.085,22,11,-16.4,-1.9
+female,"minutes all out bag",3,Concept drops,"tight-tail 11ms",1.46,51,11,-16.2,-1.6
+female,"the rooftop",3,Concept drops,"tight-tail 16ms",0.73,59,16,-15.2,-2.3
+female,"6 minutes per kilometer.",3,Cardio Mode,"tight-tail 11ms",1.337,28,11,-16,-1.6
+female,"16 minutes per kilometer.",3,Cardio Mode,"tight-tail 12ms",1.459,21,12,-15.3,-1.8
+female,"10 escapes.",3,Cardio Mode,"tight-tail 15ms",1.062,28,15,-16.6,-1.8
+female,"the primal man or the underground peak",3,Training Camp,"tight-tail 17ms",2.415,56,17,-15.9,-1.7
+female,"up next, tuck jumps",3,Quick Mission+Combat Conditioning,"tight-tail 19ms",1.554,102,19,-16.3,-1.2
+male,"med ball slams or burpees",3,Concept drops,"tight-tail 18ms",2.257,78,18,-16.6,-1.9
+male,"spam strike",3,Training Arcade,"long-head 232ms",0.977,232,71,-17.3,-2.9
+male,"still water",3,Concept drops,"long-head 262ms",0.959,262,56,-16.1,-2.3
+male,"norwegian 4 by 4",3,Cardio Mode,"long-head 279ms",2.277,279,35,-16.9,-2.3
+male,"14 minutes per mile.",3,Cardio Mode,"tight-tail 10ms",1.555,22,10,-15.7,-1.9
+male,"17 minutes per mile.",3,Cardio Mode,"tight-tail 15ms",1.605,24,15,-15.6,-1.9
+male,"8 minutes per kilometer.",3,Cardio Mode,"tight-tail 11ms",1.982,79,11,-16.6,-2.1
+male,"16 minutes per kilometer.",3,Cardio Mode,"tight-tail 14ms",1.685,21,14,-15.9,-1.8
+male,"7 point 7 mph.",3,Cardio Mode,"tight-tail 11ms",1.946,26,11,-15.8,-1.7
+male,"13 point 5 kph.",3,Cardio Mode,"tight-tail 16ms",2.365,25,16,-16.2,-2
+male,"spear kicks",3,Concept drops,"long-head 318ms",0.987,318,66,-17.2,-4
+male,"rear head kick",3,Concept drops,"tight-tail 18ms",1.057,80,18,-15.7,-2.1
+female,"leave nothing behind",2,Fight Mode,"tight-tail 12ms",1.38,53,12,-16.2,-1.9
+female,"guard up",2,Fight Mode+Training Arcade,"tight-tail 16ms",0.72,55,16,-16,-1.8
+female,"ring or bar support hold",2,Training Camp+Training Arcade,"tight-tail 17ms",2.8,50,17,-16.5,-1.8
+female,"18 rounds.",2,Quick Mission+Cardio Mode,"tight-tail 16ms",1.262,77,16,-17.8,-2.3
+female,"up next, hip hinge",2,Quick Mission,"tight-tail 16ms",1.961,106,16,-16.7,-1.7
+female,"straight into pull up negatives",2,Workout Builder+Concept drops,"tight-tail 12ms",2.171,73,12,-15.8,-1.5
+male,"angles win rounds",2,Fight Mode,"tight-tail 15ms",1.522,79,15,-16.6,-2.2
+male,"level change reps",2,Fight Mode+Concept drops,"tight-tail 14ms",1.217,80,14,-16.2,-2.1
+male,"spinning elbow",2,Fight Mode+Concept drops,"long-head 234ms",0.957,234,67,-16.6,-2.7
+male,"spinning heel kick",2,Fight Mode+Concept drops,"long-head 269ms",1.047,269,65,-16.4,-3
+male,"still",2,Fight Mode+Training Camp,"tight-tail 12ms",0.497,79,12,-15,-1.8
+male,"the round is yours",2,Fight Mode,"long-head 247ms",1.267,247,65,-16.4,-2.1
+male,"a marches",2,Training Camp+Training Arcade,"long-head 316ms",0.997,316,32,-16.7,-2.4
+male,"lateral jumps",2,Training Camp+Training Arcade,"long-head 282ms",1.597,282,72,-16.5,-2.2
+male,"pull ups or rows",2,Training Camp+Training Arcade,"tight-tail 19ms",1.587,82,19,-16.3,-2.2
+male,"wall climb up progression",2,Training Camp+Training Arcade,"long-head 295ms",2.397,295,67,-16.7,-2.5
+male,"pressure and exit",2,Concept drops,"tight-tail 18ms",1.485,57,18,-15.7,-1.6
+female,"drop and pop",1,Fight Mode,"tight-tail 12ms",0.7,48,12,-16.7,-1.6
+female,"body kick focus",1,Fight Mode,"tight-tail 14ms",1.287,100,14,-15.7,-2
+female,"defensive footwork",1,Fight Mode,"tight-tail 14ms",1.27,58,14,-16.7,-1.7
+female,"right foot forward",1,Fight Mode,"tight-tail 18ms",1.29,54,18,-16.2,-1.7
+female,"alternating hammer curl to press",1,Fight Mode,"tight-tail 16ms",1.968,79,16,-16.9,-2
+female,"dynamic side plank",1,Fight Mode,"tight-tail 11ms",1.38,58,11,-15.9,-1.7
+female,"reaction & footwork block",1,Fight Mode,"tight-tail 16ms",2.07,54,16,-17.2,-1
+female,"acceleration starts",1,Training Camp,"tight-tail 18ms; quiet -21.8 LUFS",1.632,77,18,-21.8,-2
+female,"drive the knee up to jump",1,Fight Mode,"tight-tail 11ms",1.28,52,11,-15.8,-1.8
+female,"head on the inside",1,Fight Mode,"tight-tail 16ms",0.94,50,16,-15.8,-1.8
+female,"never walk straight backward",1,Fight Mode,"tight-tail 13ms",1.61,58,13,-16.6,-1.8
+female,"slightly staggered",1,Fight Mode,"tight-tail 15ms",1.72,50,15,-16.9,-1.5
+female,"step forward slightly with the jab",1,Fight Mode,"tight-tail 14ms",2.2,55,14,-16.6,-1.8
+female,"step lead foot forward",1,Fight Mode,"tight-tail 17ms",2.24,55,17,-16.5,-1.8
+female,"stop the lift when your back wants to round",1,Quick Mission,"tight-tail 16ms",2.85,52,16,-16.4,-1.8
+female,"body first",1,Training Arcade,"tight-tail 12ms",0.726,76,12,-15.6,-2.1
+female,"brace under fatigue",1,Training Arcade,"tight-tail 11ms",1.379,51,11,-16.6,-1.9
+female,"chain entries under fatigue",1,Training Camp,"tight-tail 12ms",1.57,48,12,-16.3,-1
+female,"clinch knees on bag",1,Training Arcade,"tight-tail 16ms",1.37,59,16,-16.2,-1.9
+female,"defensive when tired",1,Training Arcade,"tight-tail 19ms",1.73,55,19,-16.9,-1.6
+female,"discipline rotation fatigue",1,Training Arcade,"tight-tail 13ms",1.71,45,13,-16.2,-1.7
+female,"elbow inside",1,Training Arcade,"tight-tail 19ms",1.22,48,19,-15.9,-2
+female,"hold speed under fatigue",1,Training Arcade,"tight-tail 19ms",1.46,52,19,-16.4,-1.4
+female,"knees under fatigue",1,Training Camp,"tight-tail 19ms",1.82,53,19,-16.5,-1.4
+female,"light prep",1,Training Camp,"tight-tail 14ms; quiet -18.2 LUFS",0.65,26,14,-18.2,-2
+female,"never grind",1,Training Arcade,"tight-tail 13ms",1.43,55,13,-16.2,-2
+female,"reflex under fatigue",1,Training Arcade,"tight-tail 12ms",1.85,59,12,-16.6,-1.5
+female,"spinning backfist out of the pivot",1,Concept drops,"long-head 248ms",2.167,248,61,-17.5,-1.5
+female,"stance and teep",1,Training Camp,"tight-tail 15ms",1.02,51,15,-16,-2
+female,"weight centred",1,Training Arcade,"tight-tail 18ms",0.9,52,18,-17.2,-1.8
+female,"target intervals",1,Cardio Mode,"tight-tail 16ms",0.963,21,16,-16.2,-1.9
+female,"ahead of pace",1,Cardio Mode,"tight-tail 15ms",1.067,83,15,-17,-2
+female,"spinning fast",1,Cardio Mode,"tight-tail 15ms",1.117,26,15,-15.6,-1.8
+female,"23 minutes per mile.",1,Cardio Mode,"tight-tail 17ms",1.5,27,17,-16.7,-1.7
+female,"5 x p.",1,Cardio Mode,"tight-tail 14ms",1.346,40,14,-16.3,-1.7
+female,"double overhand",1,Fight Mode,"tight-tail 19ms",1.226,47,19,-15.7,-1.7
+female,"angle exit, cage awareness",1,Fight Mode,"tight-tail 19ms",2.331,83,19,-16.4,-2
+female,"load 242.5",1,Workout Builder,"tight-tail 14ms",2.08,52,14,-15.9,-1.8
+female,"up next, jumping bulgarian lunge",1,Combat Conditioning,"tight-tail 19ms",2.735,104,19,-16.7,-1.5
+female,"straight into resistance towel curls",1,Workout Builder,"tight-tail 12ms",2.8,81,12,-16.1,-1.5
+female,"up next, lunge to teeps with a hold",1,Quick Mission,"tight-tail 18ms",2.589,105,18,-16.7,-2
+female,"up next, seated one twos",1,Quick Mission,"tight-tail 15ms",2.58,103,15,-16.4,-2
+female,"up next, roundhouse kicks",1,Quick Mission,"tight-tail 14ms",1.746,102,14,-16.3,-1.9
+female,"straight into dumbbell upright rows",1,Workout Builder,"tight-tail 13ms",1.977,74,13,-15.7,-1.4
+female,"dumbbell pullover complete",1,Workout Builder,"tight-tail 18ms",1.987,98,18,-16.1,-1.6
+female,"straight into low push ups",1,Workout Builder,"tight-tail 19ms",2.437,78,19,-15.9,-1.5
+female,"straight into cat stretch push ups",1,Workout Builder,"tight-tail 15ms",2.557,75,15,-16.1,-1.6
+female,"straight into kettlebell american swings",1,Workout Builder,"tight-tail 19ms",2.268,74,19,-16.2,-1.6
+female,"straight into kettlebell around the world to squat",1,Workout Builder,"tight-tail 17ms",1.727,75,17,-15.7,-1.6
+male,"balance and quick steps",1,Fight Mode,"long-head 287ms",1.807,287,51,-17.1,-1.9
+male,"bolo punch",1,Fight Mode,"tight-tail 17ms",0.768,79,17,-16.1,-2.4
+male,"cross body mountain climbers",1,Fight Mode,"long-head 305ms",2.317,305,74,-16.9,-2.4
+male,"mountain climber to lunge",1,Fight Mode,"tight-tail 16ms",1.648,79,16,-16.2,-2
+male,"pivot to face the next opponent",1,Fight Mode,"tight-tail 11ms",1.594,76,11,-17.3,-2.2
+male,"ready for both",1,Fight Mode,"tight-tail 19ms",1.027,84,19,-16.5,-2.2
+male,"spear the knee",1,Fight Mode,"long-head 209ms",0.797,209,50,-16.1,-4.2
+male,"speed combination round",1,Fight Mode,"long-head 279ms",1.627,279,62,-16.8,-2.5
+male,"sprawl fundamentals",1,Fight Mode,"long-head 241ms",1.457,241,42,-16.6,-2.3
+male,"core finisher - mountain climbers",1,Training Arcade,"tight-tail 16ms",3.117,75,16,-16.7,-2.2
+male,"exercise complete",1,Workout Builder,"tight-tail 19ms",1.297,85,19,-16.5,-2.6
+male,"hips back and down",1,Fight Mode,"long-head 234ms",0.927,234,72,-17,-2.5
+male,"pivot on your lead foot",1,Fight Mode,"long-head 295ms",1.968,295,69,-16.5,-2.3
+male,"spear with the point of the knee",1,Fight Mode,"long-head 292ms",1.547,292,65,-17,-2.5
+male,"weighted pull ups or max reps",1,Training Arcade,"tight-tail 18ms",2.235,53,18,-16.4,-1.5
+male,"activation only",1,Training Camp,"tight-tail 19ms",2.237,81,19,-17.3,-2
+male,"controlled aggression free",1,Training Arcade,"long-head 295ms",2.497,295,72,-16.9,-2.1
+male,"explosive free bursts",1,Training Arcade,"tight-tail 15ms",2.227,78,15,-16.6,-2.4
+male,"in and out",1,Training Arcade,"long-head 237ms",0.967,237,56,-16.7,-2.5
+male,"let combinations flow",1,Training Arcade,"long-head 322ms",2.088,322,70,-16.8,-2.3
+male,"level change mechanics",1,Training Camp,"long-head 289ms",2.307,289,44,-16.7,-2.5
+male,"loose and light",1,Training Arcade,"long-head 317ms",1.608,317,44,-16.9,-2.6
+male,"minute combo chains",1,Concept drops,"tight-tail 15ms",1.627,83,15,-16.5,-3.2
+male,"review",1,Training Arcade,"long-head 283ms",0.702,283,51,-16,-2.1
+male,"spinning backfist out of the pivot",1,Concept drops,"long-head 220ms",1.947,220,70,-17.4,-2.1
+male,"up in base",1,Training Arcade,"long-head 281ms",1.177,281,65,-17.1,-2.4
+male,"26 minutes per mile.",1,Cardio Mode,"tight-tail 11ms",1.595,22,11,-15.4,-2
+male,"get caught and it costs 8 x p.",1,Cardio Mode,"tight-tail 11ms",2.062,75,11,-17.2,-2.1
+male,"hands loose, like you are holding a chip you do not want to break",1,Cardio Mode,"tight-tail 14ms",3.928,20,14,-16.4,-1.8
+male,"2 sets",1,Quick Mission,"tight-tail 16ms",1.027,84,16,-15.6,-2.3
+male,"23 sets",1,Quick Mission,"tight-tail 16ms",1.645,53,16,-15.9,-1.6
+male,"parry, teep defense",1,Fight Mode,"tight-tail 17ms",1.987,84,17,-16.1,-1.9
+male,"overhand, basic shoot entry",1,Fight Mode,"tight-tail 13ms",2.137,78,13,-16.4,-2.2
+male,"last minute",1,Quick Mission,"tight-tail 14ms",0.777,88,14,-15.7,-2.4
+male,"check, fire back, stay composed",1,Fight Mode,"tight-tail 18ms",2.755,55,18,-16.1,-1.4
+male,"stop a set when your form breaks, not when it burns",1,Quick Mission,"tight-tail 19ms",3.717,49,19,-15.9,-1.6
+male,"weighted plank complete",1,Workout Builder,"tight-tail 18ms",1.639,108,18,-16.2,-1.8
+male,"straight into dolphin push ups",1,Workout Builder,"tight-tail 17ms",2.137,76,17,-15.5,-1.8
+male,"straight into concentration curls",1,Workout Builder,"tight-tail 17ms",2.087,79,17,-15.8,-1.9
+male,"straight into dumbbell curls",1,Workout Builder,"tight-tail 15ms",2.077,76,15,-15.5,-1.7
+male,"straight into explosive tricep extensions",1,Workout Builder,"tight-tail 15ms",3.327,74,15,-16,-1.7
+male,"straight into close grip barbell rows",1,Workout Builder,"tight-tail 15ms",2.357,77,15,-15.6,-1.8
+male,"assisted pull ups complete",1,Workout Builder,"tight-tail 18ms",1.699,103,18,-16.2,-2.1
+male,"barbell cross arm front squats complete",1,Workout Builder,"tight-tail 11ms",2.223,96,11,-16.4,-2.1
+male,"straight into close grip inverted rows",1,Workout Builder,"tight-tail 17ms",2.227,79,17,-16.1,-1.8
+male,"straight into cross leg sit ups",1,Workout Builder,"tight-tail 17ms",1.887,78,17,-15.3,-1.3
+male,"speed hindu push ups complete",1,Workout Builder,"long-head 307ms",1.989,307,44,-16.4,-2.2
+male,"straight into around the world chin ups",1,Workout Builder,"tight-tail 19ms",2.227,72,19,-15.8,-1.8
+male,"dumbbell alternating back lunges complete",1,Workout Builder,"tight-tail 12ms",2.659,98,12,-16.1,-2.1
+male,"straight into squat to flick kick",1,Workout Builder,"tight-tail 16ms",2.887,80,16,-16.2,-1.7
+female,"average pace",0,(not in any line: pool/variant),"tight-tail 14ms",0.994,76,14,-16.4,-2
+female,"strong drive",0,(not in any line: pool/variant),"tight-tail 12ms",1,57,12,-16.2,-3.3
+female,"escape",0,(not in any line: pool/variant),"tight-tail 19ms",0.449,77,19,-15.5,-2.2
+female,"straight into bicep curl with static hold",0,(not in any line: pool/variant),"tight-tail 13ms",3.097,73,13,-16.1,-1.6
+male,"knee circles",0,(not in any line: pool/variant),"long-head 290ms",1.368,290,68,-16.1,-2.2
+male,"a quarter kilometer.",0,(not in any line: pool/variant),"tight-tail 19ms",1.222,76,19,-16.7,-2.5
+male,"back lever push up complete",0,(not in any line: pool/variant),"tight-tail 16ms",1.869,97,16,-16.3,-2.2
