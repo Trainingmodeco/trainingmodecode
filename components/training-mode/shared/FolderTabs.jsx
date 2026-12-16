@@ -8,9 +8,6 @@
 const FILL = {
   violet: { bg: 'linear-gradient(180deg,#3A2470 0%,#1A1034 55%,#120B24 100%)', line: '#B794FF', soft: 'rgba(183,148,255,.75)', glow: 'rgba(157,108,255,.3)' },
   blue: { bg: 'linear-gradient(180deg,#16307A 0%,#0C1838 55%,#081026 100%)', line: '#7EA6FF', soft: 'rgba(126,166,255,.75)', glow: 'rgba(61,123,255,.3)' },
-  // The Fight blue fill with the app's gold (#F2BE45, START's and the focus
-  // ring's) as its lining and a soft gold glow: Fight Rounds' COACH ON.
-  gold: { bg: 'linear-gradient(180deg,#16307A 0%,#0C1838 55%,#081026 100%)', line: '#F2BE45', soft: 'rgba(242,190,69,.75)', glow: 'rgba(242,190,69,.32)' },
 };
 
 const wing = (side, f) => `content: ''; position: absolute; top: 0; bottom: 0; ${side}: -15px; width: 30px;
@@ -41,11 +38,10 @@ export const folderTabsCSS = `
 .ftb-slant .ftb-tab.on { border-radius: 14px 14px 0 0; }
 ${tone('violet')}
 ${tone('blue')}
-${tone('gold')}
 `;
 
 // items: [{ id, label, tone?, disabled?, className? }]: a tab's own tone
-// ('violet', 'blue' or 'gold') wins over the strip's while it is the active one (FIT
+// ('violet' or 'blue') wins over the strip's while it is the active one (FIT
 // violet, FIGHT blue). `label` may be a node (an icon and words). `disabled`
 // dims a tab and marks it aria-disabled (the pick is still passed on: the
 // screen decides). `className` is added to the tab's own.

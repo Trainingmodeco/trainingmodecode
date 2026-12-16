@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AudioLines, ChevronDown, Crosshair, Megaphone, Timer, Volume2 } from 'lucide-react';
+import { ChevronDown, Crosshair, Megaphone, Timer, Volume2 } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import VoiceStateChip from './shared/VoiceStateChip';
 import ScreenGuide from './shared/ScreenGuide';
@@ -9,7 +9,7 @@ import { canRunRounds, GATES } from './data/entitlements';
 import ProGateOverlay from './shared/ProGateOverlay';
 import { primeSpeech, setVoiceGender, warmCoachLines } from './voiceCoach';
 import TrainingCTA from './shared/TrainingCTA';
-import FolderTabs from './shared/FolderTabs';
+import CoachTabs from './shared/CoachTabs';
 import { capsuleStart } from './shared/OpenCapsule';
 import { StepperRow, TotalRow } from './shared/Stepper';
 import RushModeRow from './shared/RushMode';
@@ -51,11 +51,6 @@ const RUSH_ROW = false;
 const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{display:none}
 @keyframes frIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .fr-in{animation:frIn .22s ease-out both}
-/* COACH ON glows a little: a soft outer glow in the active blue on its own
-   layer; only its opacity breathes (no layout shift), still under reduced motion. */
-.ftb-tab.fr-glow.on::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
-  box-shadow:0 -4px 16px 1px rgba(242,190,69,0.45),inset 0 1.5px 0 #FFE9A8;opacity:.7;animation:frGlow 2.6s ease-in-out infinite}
-@keyframes frGlow{50%{opacity:1}}
 /* The lining under the tabs: royal blue with the coach off, gold with it on
    (the COACH ON tab's tone). The box, the DIFFICULTY chips (a soft gold glow:
    their own colours stay), the CALLS line and the four stepper rows.
@@ -65,7 +60,7 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 .fr-gold .fr-change{border-color:rgba(242,190,69,0.55)!important;box-shadow:0 0 8px rgba(242,190,69,0.14)}
 .fr-gold .st-row{border-color:rgba(242,190,69,0.5)!important;box-shadow:0 0 9px rgba(242,190,69,0.14)}
 .fr-gold .ftk-diffbtn:not([aria-checked="true"]){box-shadow:0 0 8px rgba(242,190,69,0.22)}
-@media (prefers-reduced-motion: reduce){.ftb-tab.fr-glow.on::after{animation:none}.fr-in{animation:none}.fr-box,.fr-change,.st-row,.ftk-diffbtn{transition:none}}
+@media (prefers-reduced-motion: reduce){.fr-in{animation:none}.fr-box,.fr-change,.st-row,.ftk-diffbtn{transition:none}}
 .fr-tight .ftk-head{height:40px!important}
 .fr-tight .fr-chips button{height:30px!important}
 .fr-tight .ftk-stack{gap:3px!important}
@@ -321,12 +316,9 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       }}>{p.label.toUpperCase()}</button>
     );
   };
-  // The coach box. COACH OFF | COACH ON: the app's binder-folder tabs (FolderTabs,
-  // as a radiogroup); the picked tab runs into the box below it. A ghost
-  // challenge locks it on, as before; COACH ON glows a little.
-  const tabLabel = (Icon, words) => (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><Icon size={16} strokeWidth={2} aria-hidden="true"/>{words}</span>
-  );
+  // The coach box. COACH OFF | COACH ON: the Home FIT MODE | FIGHT MODE tabs
+  // (shared/CoachTabs on ModeTabs' CSS, a radiogroup); the picked tab runs into
+  // the box below it, COACH ON lined in gold. A ghost challenge locks it on.
   // With the coach on, what it does: two plain answers (the round focus off or on).
   const choice = choiceOf(path);
   const choiceTab = (id) => {
@@ -391,14 +383,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
             two-way choice, the lines you'll hear, the level, and for combos one
             CHANGE line (CALL STYLE, MODE, CADENCE). */}
         <div data-guide="fr-coach" style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
-          <FolderTabs
-            kind="radio" label="Coach" tone="blue" slant active={cfg.coach ? 'on' : 'off'}
-            onPick={(id) => setCoach(id === 'on')} style={{ height: 48 }}
-            items={[
-              { id: 'off', label: tabLabel(Timer, 'COACH OFF'), disabled: !!challenge },
-              { id: 'on', label: tabLabel(AudioLines, 'COACH ON'), tone: 'gold', className: 'fr-glow' },
-            ]}
-          />
+          <CoachTabs coach={cfg.coach} onPick={(id) => setCoach(id === 'on')} offLocked={!!challenge}/>
           {/* The box hangs from the picked tab: no top edge, the tab's own blue running on. */}
           <div className="fr-box" style={{
             display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 4px 4px', borderTop: 0,

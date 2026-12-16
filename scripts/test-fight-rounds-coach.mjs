@@ -84,9 +84,9 @@ check('3 none for the timer alone, a discipline with no examples, or a level the
 // ── the switch on the screen ────────────────────────────────────────────────
 const fs = await import('node:fs');
 const src = fs.readFileSync(new URL('../components/training-mode/FightRoundsSetup.jsx', import.meta.url), 'utf8');
-const tabs = fs.readFileSync(new URL('../components/training-mode/shared/FolderTabs.jsx', import.meta.url), 'utf8');
-check('6 COACH OFF | COACH ON is the shared folder tabs as a radiogroup named "Coach" (taps and screen readers find it as before)',
-  /<FolderTabs[\s\S]{0,80}kind="radio" label="Coach"/.test(src) && /role=\{radio \? 'radiogroup' : 'tablist'\}/.test(tabs) && /'aria-checked'/.test(tabs));
+const tabs = fs.readFileSync(new URL('../components/training-mode/shared/CoachTabs.jsx', import.meta.url), 'utf8');
+check('6 COACH OFF | COACH ON is CoachTabs (the FIT / FIGHT mode tabs\' CSS), a radiogroup named "Coach" of two radios',
+  /<CoachTabs coach=\{cfg\.coach\}/.test(src) && /role="radiogroup" aria-label="Coach"/.test(tabs) && /role="radio" aria-checked=\{on\}/.test(tabs) && /modeTabsCSS/.test(tabs));
 check('6b the coach box keeps its guide anchor and the choice its radiogroup', /data-guide="fr-coach"/.test(src) && /aria-label="What the coach does"/.test(src));
 
 // ── RUSH (owner preview only for now) ───────────────────────────────────────

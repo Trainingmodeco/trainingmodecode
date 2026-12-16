@@ -42,6 +42,18 @@ export const modeTabsCSS = `
   background: ${BLUE_FILL}; border-top: 1.5px solid #7EA6FF; border-left: 1.5px solid #7EA6FF;
   border-top-left-radius: 12px; transform: skewX(-30deg); box-sizing: border-box; }
 .mt-tab.fight.on .mt-bar { background: linear-gradient(90deg,#2458E0,#8FB4FF 50%,#2458E0); box-shadow: 0 0 10px #3D7BFF; }
+
+/* Two more tones on the same tabs (CoachTabs, Fight Rounds' COACH OFF | COACH ON):
+   mt-blue on the left tab (the FIT geometry in the Fight blue), mt-gold on the
+   right tab (the FIGHT geometry, the blue fill lined in the app gold #F2BE45). */
+.mt-tab.fit.on.mt-blue { background: ${BLUE_FILL};
+  box-shadow: inset 0 1.5px 0 #7EA6FF, inset 1.5px 0 0 rgba(126,166,255,.75), 0 -3px 18px rgba(61,123,255,.35); }
+.mt-tab.fit.on.mt-blue::after { background: ${BLUE_FILL}; border-top-color: #7EA6FF; border-right-color: #7EA6FF; }
+.mt-tab.fit.on.mt-blue .mt-bar { background: linear-gradient(90deg,#2458E0,#8FB4FF 50%,#2458E0); box-shadow: 0 0 10px #3D7BFF; }
+.mt-tab.fight.on.mt-gold {
+  box-shadow: inset 0 1.5px 0 #F2BE45, inset -1.5px 0 0 rgba(242,190,69,.75), 0 -3px 18px rgba(242,190,69,.35); }
+.mt-tab.fight.on.mt-gold::before { border-top-color: #F2BE45; border-left-color: #F2BE45; }
+.mt-tab.fight.on.mt-gold .mt-bar { background: linear-gradient(90deg,#C98A1C,#FFE9A8 50%,#C98A1C); box-shadow: 0 0 10px #F2BE45; }
 `;
 
 // `subs` (optional) puts a small count under each label, e.g. a concept
