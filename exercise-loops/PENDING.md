@@ -1,6 +1,6 @@
 # Waiting on the owner (read this first, and remind them)
 
-Written 2026-11-22. The owner said: do not record now, remind me later, and tell me what is submitted and what is missing.
+Written 2026-11-22, last updated 2026-12-16 (sections 2, 5 and 9). The owner said: do not record now, remind me later, and tell me what is submitted and what is missing.
 
 ## 1. New exercise names: ADDED and RECORDED 2026-11-27 (loops still staged)
 
@@ -30,6 +30,19 @@ When the owner says push the loops, attach them to these entries (the `// loop:`
 
 Measured with the app's own `loopFor` over the active library (434 exercises after 40 were retired on 2026-12-13): **430 have a loop** since the push of 2026-12-13 (a majority passed long ago). The map is in `LOOPMAP-2026-12-13.md`: 180 reuse aliases, 6 loops derived from existing ones, 40 redundant or unused exercises retired. 4 library exercises stay without a loop (Front Raises, Dumbbell Kickbacks, Fire Hydrants, Band Pull-Aparts); the doc says why.
 The loops of that map are pushed (521 loops in the app).
+
+**Recounted 2026-12-16** with the same `loopFor` over every move the app can show (`board/board.json` entries):
+- Library: as above (430 of 434 active). Quick Mission pools: all have one. New exercises: all but **Seated Knee Tucks**.
+- **Shown only in Programs, 7 without a loop:** Jump Rope, Pseudo Planche Push-Ups, Lunge Hops (left out on purpose: the owner can say it is the same move as Jumping Lunges), Torso Twists, Push Press, Reverse Calf Raises, Scissor Tricep Kickbacks.
+- **Loadout mission moves, 51 without a loop** (the biggest gap left; mostly kettlebell, barbell complexes and backpack versions): Dumbbell Swings, One-Arm Dumbbell Swings,
+  Kettlebell Hang Cleans, Kettlebell Presses, Kettlebell Push Presses, Kettlebell Rows, Kettlebell Dead Bugs, Dumbbell Power Cleans, Dumbbell Hang Clean & Press, Dumbbell Thrusters,
+  Dumbbell Halos, Dead-Stop Barbell Rows, Front-Rack Reverse Lunges, Front-Rack Good Mornings, Push Press, Push Jerks, Power Cleans, Hang Power Cleans, Hang Muscle Cleans,
+  Muscle Clean and Strict Press, Clean and Jerks, Hang Power Clean + Push Press, Front Squat + Push Press, Ground-to-Overheads, Three-Step Ground-to-Overheads,
+  Explosive Front Presses, Explosive Overhead Presses, Explosive Front Squats, Front Squat Hops, Two-Hand Rows, Two-Hand Presses, Bar-Facing Burpees, Step-Over Burpees,
+  Burpees Over the Bell, Devil Presses, Double Devil Presses, Weighted Turkish Get-Up, Suitcase Deadlifts, Plank Pull-Throughs, Knee Plank Pull-Throughs,
+  Goblet Bulgarian Split Squats, Goblet Lateral Lunges, Hip Thrusts, Bent-Knee Bench Dips, and the backpack moves (Backpack Deadlifts, Backpack Rows, Backpack Dead Bugs,
+  Backpack Suitcase Deadlifts, Backpack Pull-Throughs, Backpack Halos, Backpack Devil Presses). Many could take a reuse alias like the 2026-12-13 map (a backpack move
+  shown by its dumbbell loop, say) before anything is filmed.
 
 ## 3. Ticked on the board but never made (40 stretches)
 
@@ -75,7 +88,10 @@ Slow Bodyweight Rows) need no filming: the owner (2026-11-28) said they can be r
   **Three moves wait for the owner** (held out of the library, their loops show nowhere yet): Alternating Weighted Glute Bridges (the loop has the dumbbell on the floor,
   not on the hips: keep the name and remake the loop, or call it a bodyweight move?), Single-Arm Narrow Triceps Extensions (what does narrow mean here, and is it its own move?),
   Single-Arm Suitcase Carries (the loop never walks: it bends to the dumbbell like a single-side deadlift, so a new carry or the existing Single-Side Dumbbell Deadlifts?).
-- Batch 2 (41 more loops, prepared, paid render still to do) is in `factory/batch2/` with `HANDOFF.md` and `PROMPT-NEW-CHAT.md` (the owner authorised the Higgsfield credits, balance 900.07). 9 stretches there and 28 Friday-batch stretches need the owner's PC footage.
+- Batch 2: DONE 2026-11-30 (298 credits; Higgsfield balance after it 602.07): 41 rendered, 35 approved by the owner and pushed in PR #29 (511 loops then). The record is in `factory/batch2/run-2026-11-30/`.
+  **6 refused twice by the render service** ("not allowed" / "something went wrong", no credits spent), they need a new export of the footage or another clip:
+  Plyo Push-Ups, Dumbbell Bench Press Decline, Wrist-assisted one-arm pull-up, Gorilla squat walks, Hack Squat, Concentration Curls.
+  **Not rendered, they need the owner's laptop/PC footage:** the 9 stretches in `factory/batch2/skipped.json` and the 28 Friday-batch stretches (folder `Photos-1-001`).
 - Render prices changed on 2026-11-30: the flash model is 1080p only and 2 credits a second.
 - Run 1 of 2026-11-30 (11 loops made, 1 failed and refunded, 134 credits) is on the board's REVIEW tab for the owner.
 
@@ -112,3 +128,34 @@ After a session the coach suggests what to do next, so the app gives a reason to
 Needs first: a cool-down stretch routine filmed and recorded (the owner is fine doing that), and clips for every new
 spoken line in both voices (CLAUDE.md voice rule). Nothing is built. Also listed in `RETENTION-PLAN.md`'s release
 table under 2027. Remind the owner in one line when 2027 planning or recording comes up.
+
+## 9. Coach's Tapes: the six long-form follow-along videos (none filmed yet; written 2026-12-16)
+
+**What they are.** Six full workouts the coach films once and puts on his YouTube channel. The app is only the shelf
+(`components/training-mode/data/tapes.js`): the athlete picks a tape, PLAY opens it on YouTube (so YouTube keeps the view), and on coming back says
+how it went (cleared, partial, skip). XP is on trust and capped: 3 XP a minute of tape, half for a partial, each tape pays once a day and two tapes a day
+at most; CLEARED unlocks after 60 % of the tape's length. A cleared tape counts as a training day even when the cap paid 0 XP.
+
+**Status.** No tape has a video (`youtubeId` is empty on all six), and the shelf is hidden from everyone but the owner's phone (the one that unlocked
+the Strike Lab): `ENABLED_FOR_EVERYONE = false` in `tapes.js`.
+
+| # | Tape | What to film | Length | Gear | XP | Shelf | Filmed version of |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| #01 | Kickboxing Basics | Shadowboxing, 3 rounds | 22 min | No gear | 66 | Fight | the 7-Day Shadowbox Mini program |
+| #02 | Deadly Seven | 7 rounds of 7 moves x 7 reps: Burpees, Push-Ups, Jump Squats, Lunges, Sit-Ups, Mountain Climbers, Tuck Jumps; 20 s rest between rounds | 30 min | No gear | 90 | Fit | Deadly Seven (Quick Mission) |
+| #03 | One-Bell 300 | Kettlebell, 300 reps in all | 25 min | 1 kettlebell | 75 | Fit | Quick Mission |
+| #04 | Heavy Bag: 6 Rounds | Bag work, 6 rounds | 24 min | Bag + gloves | 72 | Fight | (tape only) |
+| #05 | Calisthenics Power | Calisthenics, 4 rounds | 25 min | Pull-up bar | 75 | Fit | (tape only) |
+| #06 | Fight Conditioning | Conditioning, 5 rounds | 20 min | No gear | 60 | Fight | (tape only) |
+
+About 2.4 hours of finished video in all. Only Deadly Seven has its moves written in the app (`data/namedWorkouts.js`); for the other five the title,
+rounds, length and gear above are all the app says, so the coach chooses the moves. Keep each length close to the table: the XP and the 60 % unlock follow it.
+
+**When a tape is up on YouTube:**
+1. Paste its link on the owner's phone (the tape's link field on the shelf): it works at once, but only on that phone.
+2. For everyone: put the video id in that tape's `youtubeId` in `tapes.js` (and in `content-kit/content-kit.json`), and ship.
+3. When the tapes to launch with are in, flip `ENABLED_FOR_EVERYONE` to `true`.
+4. Run `npm run -s test:tapes`; if a length changed, change `minutes` too (it sets the XP).
+
+Also still without a video (short technique tutorials, not tapes): Practice mode techniques; the list is `MISSING-VIDEOS.md` section 2.
+When the owner talks about filming, YouTube or the tapes, remind them of this section in one line.

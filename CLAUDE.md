@@ -133,8 +133,9 @@ an engine that fails fast is remembered dead for 6 h (`tm_engine_dead`), and the
 
 ## Waiting on the owner (2026-11-22)
 
-`exercise-loops/PENDING.md` lists what the owner asked to be reminded of (new exercise names to add and record later, the 40 stretches ticked but never made,
-one exercise short of the majority of animated exercises). When the owner talks about loops, exercises or recording, remind them of it in one line.
+`exercise-loops/PENDING.md` lists what the owner asked to be reminded of (updated 2026-12-16: the moves still without a loop, mostly loadout
+mission moves; loops that failed or need the owner's laptop footage; the six Coach's Tapes still to film; reminders, sounds and 2027 ideas).
+When the owner talks about loops, exercises, filming or recording, remind them of it in one line.
 
 Also waiting (owner, 2026-12-12): the Final boss task `l6-dormant` (read Google's policy pages on hidden or dormant
 features and switching features on later, then decide which held-back features ship dark and which ship as later
