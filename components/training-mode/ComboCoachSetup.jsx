@@ -170,7 +170,7 @@ export default function ComboCoachSetup({ discipline, onBack, onStart, onPaywall
               discipline, difficulty: cfg.difficulty, mode: cfg.mode, ownLevel: own.toUpperCase(),
               speed, speedLabel: `${cfg.cadenceSec.toFixed(1)}s`, ms: Math.round(cfg.cadenceSec * 1000),
               rounds: cfg.rounds, roundMin: cfg.roundMin, restSec: cfg.restSec,
-              voiceOn: true, rushMode: cfg.rush.on, rushPattern: cfg.rush.pattern, rushMix: cfg.rush.mix || 'explosive',
+              voiceOn: true, rushMode: cfg.rush.on, rushPattern: cfg.rush.pattern, rushMix: cfg.rush.mix || 'explosive', rushBeat: !!cfg.rush.beat,
               encouragement: profile?.encouragement || 'normal',
               arsenalOnly, arsenal, warmupMin: cfg.warmupMin,
             });
