@@ -1,7 +1,7 @@
 import { STYLE } from '../Styles';
 import { ARC } from '../retention/ui/tokens';
 import StageClearFlow from './StageClearFlow';
-import { WorkoutPoster, BoardPoster, FitPoster, POSTER } from './SharePoster';
+import { WorkoutPoster, BoardPoster, FitPoster, POSTER, ART } from './SharePoster';
 import { SAMPLES, BOARD_SAMPLE } from './shareSamples';
 
 // SHARE LOOKS: the share card concept (docs/retention/SHARE-CARD-CONCEPT.md), as looks only.
@@ -80,7 +80,7 @@ export default function ShareLooks({ s, raw }) {
   if (st && st.poster && raw) {
     // body::before is the desktop frame (Styles RS-01); the export has none.
     body = (
-      <div data-shl-state={st.s} data-shl-raw="1" style={{ width: POSTER[st.poster].w, height: POSTER[st.poster].h }}>
+      <div data-shl-state={st.s} data-shl-raw="1" data-art-end={ART[st.poster].artEnd} style={{ width: POSTER[st.poster].w, height: POSTER[st.poster].h }}>
         <style>{'body::before { display: none !important; }'}</style>
         {st.render()}
       </div>

@@ -1,7 +1,7 @@
 # The share card: STAGE CLEAR and a scoreboard poster per feature (concept, 2026-12-15)
 
 Status: **concept and looks only.** Nothing live changes: no recording, no end screen, no share call.
-The looks are at the hidden page `/share-looks` (noindex, not linked); `node scripts/share-looks-preview.mjs <dir>`
+The looks (on the owner's art since 2026-12-16) are at the hidden page `/share-looks` (noindex, not linked); `node scripts/share-looks-preview.mjs <dir>`
 (after `npm run -s build:web`) photographs every state at 390 x 844 and 360 x 740 (device scale 2) and each poster
 at its export size (1080 wide). Code: `components/training-mode/share-looks/`.
 
@@ -99,7 +99,9 @@ The preview in the app is the export itself, scaled (`FitPoster`), so what you s
 
 Layout, top to bottom (story; post is the same, tighter):
 
-1. The two characters, **about 60% of today's size**, top corners (thumbs-up left, fist right), the wordmark between them.
+1. The owner's art (2026-12-16, `public/social/share-v2/`): the two characters (thumbs-up left, fist right) and the
+   wordmark baked into the top 29% (story) / 27% (post), the frame round the edge. Fight features use the blue frame
+   (`*-fight.webp`), Fit features the violet (`*-fit.webp`).
 2. **STAGE CLEAR** (HIGH SCORES on the board card), pixel type, gold.
 3. The feature and the date, then what was trained ("JUST TRAIN · MON 14 DEC 2026" / "BOXING · BAG WORK").
 4. **SCOREBOARD** panel: the feature's rows, label left, value right in gold, dashed lines between, like the arcade
@@ -110,7 +112,14 @@ Layout, top to bottom (story; post is the same, tighter):
    like a game.", TRAININGMODE.CO and the card's code (`#TM-7F3K`, from the session row's random id: unique per card,
    no user id in it).
 
-Story keeps every number between y 230 and 1700 (Instagram's bars cover about the top 200 and the bottom 220).
+Nothing is drawn over the art: the headline starts at art end + 0.01, the footer ends by y 0.945 (the frame's bottom
+brackets sit at 0.95-0.98). The footer of a story sits partly under Instagram's bottom bar (about the last 220 px);
+it is branding, so that is accepted. The web address (footer text and QR link) is one constant, `CARD_SITE` in
+`components/training-mode/share-looks/SharePoster.jsx`.
+
+The Just Train story keeps all seven rows (warm-up, rounds, round length, rest, work time, total time, strikes) at
+full size in the shorter panel; the post keeps all seven at a 50 px row. A panel with a list (Fit, Quick Mission)
+shrinks its rows to fit, and the post lists moves in three columns.
 
 ### Rows per feature (what each template draws)
 
@@ -182,18 +191,37 @@ which now opens the same card for that session; (3) the arcade overlay's SHARE; 
 | --- | --- |
 | Gap fixes 1 to 5 (warm-up, elapsed time, Combo rest/cadence/MODE, combos called, Fit done list) | 5.5 |
 | Card builders: one pure function per feature from the session to rows + tally + score, with tests | 5 |
-| Canvas renderer for the new layout, both formats (fonts, QR on canvas, art crops), replacing `drawPanel` | 6 |
+| Canvas renderer for the new layout, both formats (fonts, QR on canvas, the owner's art), replacing `drawPanel` | 6 |
 | STAGE CLEAR layer: sequence, skip, reduced motion, blips, wiring after each finished session (8 end screens) | 7 |
 | Share sheet: SHARE / SAVE / COPY LINK / ROWS (kept per feature), caption, analytics | 3 |
 | SCORE BOARD card + SHARE on the board places (after the board server is live) | 3 |
-| New art: generate, cut, place, re-measure bounds (owner's credits) | 2 |
+| Art: placed and measured (done, owner's files); later a 1080-native story export (the story art is 941 wide, scaled ~1.15x) | 0.5 |
 | Tests: one-screen audit, poster edge checks, the looks preview kept as a test | 3 |
 | Remove the old `CompletedWorkoutShareCard` / modal and the baked-in-number art | 1 |
-| **Total** | **35.5** |
+| **Total** | **34** |
 
-## 9. Art prompts (do not generate in this task)
+## 9. Art (prompts 1 to 6 done by the owner, 2026-12-16)
 
-The looks use crops of today's poster as stand-ins. The new art is **two transparent character cut-outs and two
+**Done.** The owner made the art as four full posters instead of cut-outs plus backgrounds (characters and wordmark
+baked into the top, everything below plain dark with the faint grid, the frame included):
+`public/social/share-v2/story-fight.webp` (941 x 1672, blue), `story-fit.webp` (violet), `post-fight.webp`
+(1122 x 1402, blue), `post-fit.webp` (violet). The looks draw on them (`SharePoster.jsx ART`). Later nice-to-have: a
+1080-native story export (today's is scaled up about 1.15x).
+
+Measured bounds of the owner's art (normalised, y from the top):
+
+| Format | Art ends (characters, wordmark, skyline) | Free for drawing | Frame |
+| --- | --- | --- | --- |
+| Story 1080 x 1920 | fight 0.288, fit 0.240: **0.29** used for both | y 0.30 to 0.945 | about 2% in from each edge; bottom brackets at y 0.95-0.98 |
+| Post 1080 x 1350 | fight 0.266, fit 0.252: **0.27** used for both | y 0.28 to 0.945 | the same |
+
+Where the looks draw (export pixels): story headline 576, title 664, panel 790-1442, score line 1458-1606, footer
+1624-1774; post headline 382, title 446, panel 548-980, score line 990-1102, footer 1116-1234.
+
+The prompts below are kept for the record (and for prompt 7, still optional). Their bounds were the concept's
+guesses and are superseded by the table above.
+
+(Original plan, before the owner's posters.) The new art was to be **two transparent character cut-outs and two
 clean backgrounds per format**, so the canvas places the characters and every pixel of the middle is the
 app's own drawing (no number is ever baked into art again). One background per side (Fight blue, Fit violet) is
 enough; a background per feature adds nothing the rows do not say.
@@ -214,20 +242,20 @@ deep violet-black #080012, electric purple #a855f7, gold #fde047 rim light, cris
 character design as the Training Mode poster (reference image attached).* Attach
 `public/social/training_mode_share_story_1.webp` as the character reference.
 
-1. **Character, thumbs-up (left)** — PNG, transparent background, 1024 x 1400 (portrait):
+1. *(done)* **Character, thumbs-up (left)** — PNG, transparent background, 1024 x 1400 (portrait):
    > [style line] Waist-up portrait of the same young Black male fighter from the reference: short twisted hair with
    > a fade, glowing violet eyes, confident grin, purple sleeveless hoodie with a gold "TM" mark, black-and-gold wrist
    > wraps, giving a big thumbs-up toward the viewer with his right hand, body turned slightly to the right (toward
    > the centre of a poster). Clean cut-out on a fully transparent background, no scenery, no text, no frame, soft
    > violet rim light on the left edge, gold rim light on the right. Full head and hand inside the frame with 4%
    > margin.
-2. **Character, fist (right)** — PNG, transparent, 1024 x 1400:
+2. *(done)* **Character, fist (right)** — PNG, transparent, 1024 x 1400:
    > [style line] Waist-up portrait of the same young Black female fighter from the reference: long high ponytail
    > with loose strands, glowing violet eyes, focused look, purple sports crop top with a gold stripe, black MMA
    > glove, throwing a straight punch toward the viewer with her right fist, body turned slightly to the left (toward
    > the centre of a poster). Clean cut-out on a fully transparent background, no scenery, no text, no frame,
    > violet rim light on the right edge, gold on the left. Full head and fist inside the frame with 4% margin.
-3. **Background, story, Fight (blue accent)** — 1080 x 1920 (9:16), no characters:
+3. *(done)* **Background, story, Fight (blue accent)** — 1080 x 1920 (9:16), no characters:
    > [style line] Vertical poster background, no characters and no text. A night city skyline in deep violet and
    > blue silhouettes only along the top 26% of the image, fading to near-black below. Thin neon rounded-rectangle
    > frame in electric blue #3D7BFF inset 2% from every edge. Below y 28% the image is plain very dark violet
@@ -235,14 +263,14 @@ character design as the Training Mode poster (reference image attached).* Attach
    > nothing else there: no panels, no UI, no icons, no text, no numbers, no QR code. Leave the top-left and
    > top-right corners (x 0–22% and 78–100%, y 6–27%) as dark city so cut-out characters can sit there, and the top
    > centre (x 25–75%, y 7–19%) dark for a logo.
-4. **Background, story, Fit (violet accent)** — as 3 with the frame in violet #9D6CFF and a violet top glow.
-5. **Background, post, Fight** — 1080 x 1350 (4:5):
+4. *(done)* **Background, story, Fit (violet accent)** — as 3 with the frame in violet #9D6CFF and a violet top glow.
+5. *(done)* **Background, post, Fight** — 1080 x 1350 (4:5):
    > [style line] Square-ish 4:5 poster background, no characters and no text. Night city skyline silhouettes only in
    > the top 20%, fading to near-black. Thin neon rounded frame in electric blue #3D7BFF inset 2%. Below y 21% plain
    > very dark violet #080012 with a faint square grid and a soft magenta glow at the bottom centre; no panels, no UI,
    > no icons, no text, no numbers, no QR. Top corners (x 0–17% and 83–100%, y 2–24%) dark for cut-out characters, top
    > centre (x 30–70%, y 3–19%) dark for a logo.
-6. **Background, post, Fit** — as 5 with violet #9D6CFF.
+6. *(done)* **Background, post, Fit** — as 5 with violet #9D6CFF.
 
 The wordmark is the existing `public/static/logo-title-full.webp` (or the poster's flame wordmark cut out once from
 the reference: prompt 7 if wanted):

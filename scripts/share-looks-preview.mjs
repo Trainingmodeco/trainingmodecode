@@ -50,7 +50,7 @@ function measure() {
   const doc = document.scrollingElement;
   if (!raw && doc.scrollHeight > vh + 2) fails.push(`page scrolls: ${doc.scrollHeight} > ${vh}`);
   if (doc.scrollWidth > vw + 2) fails.push(`page overflows sideways: ${doc.scrollWidth} > ${vw}`);
-  // A poster at its export size: nothing may run past the frame drawn 18 px inside its edge.
+  // A poster at its export size: nothing may run past the frame drawn about 2% inside its edge.
   const rawBox = document.querySelector('[data-shl-raw]')?.getBoundingClientRect();
   for (const el of document.querySelectorAll('body *')) {
     if (rawBox && el.children.length === 0 && el.textContent.trim()) {
@@ -58,6 +58,13 @@ function measure() {
       range.selectNodeContents(el);
       const r = range.getBoundingClientRect();
       if (r.width && (r.right > rawBox.right - 18 || r.left < rawBox.left + 18)) fails.push(`past the poster's edge: "${el.textContent.trim().slice(0, 40)}"`);
+      // Nothing over the art (it ends at data-art-end) or into the frame's bottom brackets (94.5%).
+      const artEnd = Number(document.querySelector('[data-shl-raw]').dataset.artEnd || 0) * rawBox.height;
+      if (r.height && (r.top < rawBox.top + artEnd + 0.01 * rawBox.height || r.bottom > rawBox.top + 0.945 * rawBox.height)) fails.push(`over the art or the frame: "${el.textContent.trim().slice(0, 40)}"`);
+    }
+    if (rawBox && el.tagName === 'svg') {
+      const r = el.getBoundingClientRect();
+      if (r.bottom > rawBox.top + 0.945 * rawBox.height) fails.push('QR into the frame');
     }
     const cs = getComputedStyle(el);
     if (cs.visibility === 'hidden' || cs.display === 'none') continue;

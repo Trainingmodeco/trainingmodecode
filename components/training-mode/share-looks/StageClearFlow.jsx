@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Share2, Download, Link2, SlidersHorizontal, X, ChevronRight } from 'lucide-react';
-import { WorkoutPoster, FitPoster, POSTER, pad6, ArtCrop, CROP } from './SharePoster';
+import { WorkoutPoster, FitPoster, POSTER, pad6, ArtStrip } from './SharePoster';
 import { FIGHT, FIT, GOLD } from './shareSamples';
 
 // SHARE LOOKS: the STAGE CLEAR sequence after a finished session (docs/retention/SHARE-CARD-CONCEPT.md).
@@ -45,9 +45,8 @@ function Banner({ card, accent, small }) {
   return (
     <div style={{ textAlign: 'center', flexShrink: 0 }}>
       {!small && (
-        <div aria-hidden style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-end', height: 120, margin: '0 -16px -6px' }}>
-          <ArtCrop box={CROP.him} height={120} fade="left"/>
-          <ArtCrop box={CROP.her} height={120} fade="right"/>
+        <div aria-hidden style={{ display: 'flex', justifyContent: 'center', overflow: 'hidden', margin: '0 -16px 4px' }}>
+          <ArtStrip side={card.side} height={150}/>
         </div>
       )}
       <div className="scf-anim" style={{ font: `400 ${small ? 18 : 26}px ${PIX}`, color: GOLD, letterSpacing: '0.04em', textShadow: '0 3px 0 #a8780a, 0 0 22px rgba(253,224,71,0.55)', animation: 'scf-slam .55s cubic-bezier(.22,1,.36,1) both', lineHeight: 1.3 }}>STAGE CLEAR</div>
