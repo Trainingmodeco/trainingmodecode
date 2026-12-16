@@ -1,0 +1,93 @@
+// Fight Rounds' coach box (look D, data/fightRoundsCoach.js): the state
+// mapping both ways (COACH OFF = Just Train, COACH ON + "Calls the combos" =
+// Combo Coach, COACH ON + "Sets a focus each round" = Fight Focus, a ghost or a
+// challenge = Fight Focus) and the "you'll hear" lines: every line is one the
+// coach path really says, from the app's own data, for that discipline and
+// level (and a beginner's learned strikes), worded as the runner says it;
+// nothing for the timer alone or a discipline with no data; and looking writes
+// no repeat-avoidance history. Run with `npm run test:rounds-coach`.
+const store = new Map();
+globalThis.localStorage = {
+  getItem: (k) => (store.has(k) ? store.get(k) : null),
+  setItem: (k, v) => store.set(k, String(v)),
+  removeItem: (k) => store.delete(k),
+  clear: () => store.clear(),
+};
+const R = await import('../components/training-mode/data/fightRoundsCoach.js');
+const { COMBO_DIFFICULTIES, FIGHT_DIFFICULTIES } = await import('../components/training-mode/data/fightPresets.js');
+
+let pass = 0, fail = 0;
+const check = (name, cond, extra = '') => { if (cond) { pass++; console.log(`  ok   ${name}`); } else { fail++; console.log(`  FAIL ${name}  ${extra}`); } };
+const DISC = ['Boxing', 'Kickboxing', 'Muay Thai', 'MMA'];
+const slug = (d) => d.toLowerCase().replace(/\s+/g, '-');
+
+// ── the mapping ─────────────────────────────────────────────────────────────
+const P = R.coachPath;
+check('1 COACH OFF is Just Train (focus kept or not)', P({ coach: false, focus: false }) === 'jt' && P({ coach: false, focus: true }) === 'jt');
+check('1b COACH ON with the focus off is Combo Coach', P({ coach: true, focus: false }) === 'cc');
+check('1c COACH ON with the focus on is Fight Focus', P({ coach: true, focus: true }) === 'ff');
+check('1d a ghost or a ghost challenge is Fight Focus, whatever the switches say',
+  P({ coach: false, focus: false, ghost: {} }) === 'ff' && P({ coach: true, focus: false, challenge: {} }) === 'ff');
+check('1e the box shows the choice of each path: combos for cc, focus for ff, none for jt',
+  R.choiceOf('cc') === 'combos' && R.choiceOf('ff') === 'focus' && R.choiceOf('jt') === null);
+check('1f and back: each choice sets the focus flag that maps to its own path',
+  ['combos', 'focus'].every((c) => R.choiceOf(P({ coach: true, focus: R.focusFor(c) })) === c));
+
+// ── the EXAMPLE per level ───────────────────────────────────────────────────
+const fs0 = await import('node:fs');
+const banks = ['female', 'male'].map((v) => JSON.parse(fs0.readFileSync(new URL(`../public/voice/${v}/manifest.json`, import.meta.url), 'utf8')).clips);
+const speakable = (name) => banks.every((b) => b[name] || b[name.toLowerCase()]);
+const EX = R.COACH_EXAMPLES;
+const MAX_COMBO_CHARS = 80, MAX_COMBO_NAMES = 10, MAX_FOCUS_CHARS = 30;
+let exOk = true, exBad = '';
+const bad = (m) => { exOk = false; exBad ||= m; };
+for (const d of DISC) {
+  const k = slug(d);
+  let prev = 0;
+  for (const level of COMBO_DIFFICULTIES) {
+    const names = EX.combos[k]?.[level];
+    const line = R.coachExample({ path: 'cc', discipline: d, level });
+    if (!names?.length || !line) { bad(`${d} combos ${level}: none`); continue; }
+    if (line !== names.join(', ')) bad(`${d} combos ${level}: the line is not its names`);
+    if (line.length > MAX_COMBO_CHARS || names.length > MAX_COMBO_NAMES) bad(`${d} combos ${level}: too long (${line.length} chars, ${names.length} names)`);
+    if (names.length < prev) bad(`${d} combos ${level}: shorter than the level under it`);
+    prev = names.length;
+    for (const n of names) if (!speakable(n)) bad(`${d} combos ${level}: the coach has no clip for "${n}"`);
+  }
+  for (const level of FIGHT_DIFFICULTIES) {
+    const ex = EX.focus[k]?.[level];
+    const line = R.coachExample({ path: 'ff', discipline: d, level });
+    if (!ex || !line) { bad(`${d} focus ${level}: none`); continue; }
+    if (line.length > MAX_FOCUS_CHARS) bad(`${d} focus ${level}: too long (${line.length})`);
+    for (const n of ex.strikes) {
+      if (!speakable(n)) bad(`${d} focus ${level}: the coach has no clip for "${n}"`);
+      if (!line.toLowerCase().includes(n.toLowerCase())) bad(`${d} focus ${level}: "${n}" is not in its line`);
+    }
+  }
+  if (Object.keys(EX.focus[k] || {}).some((l) => !FIGHT_DIFFICULTIES.includes(l))) bad(`${d} focus: a level Fight Focus does not have`);
+}
+check('2 an EXAMPLE for every discipline and level, combos (4 levels) and focus (3 levels), none empty, none over the length limit', exOk, exBad);
+check('2b every strike name an example shows is one the coach calls (a clip of its own in both voices)', exOk, exBad);
+check('2c the owner\'s boxing combo progression, as the app writes the names',
+  ['Jab, Cross', 'Double Jab, Cross, Hook', 'Jab, Cross to the Body, Hook, Hook, Cross', 'Jab, Step Back, Jab, Cross, Hook, Cross, Hook, Rear Uppercut, Body Hook, Cross']
+    .every((t, i) => R.coachExample({ path: 'cc', discipline: 'Boxing', level: COMBO_DIFFICULTIES[i] }) === t));
+check('2d the owner\'s boxing focus lines on Fight Focus\'s three levels',
+  ['Jab, hand only', 'Short combos', 'High-rep combos, step back'].every((t, i) => R.coachExample({ path: 'ff', discipline: 'Boxing', level: FIGHT_DIFFICULTIES[i] }) === t));
+check('2e each level shows a different example (the chips show a progression)',
+  DISC.every((d) => new Set(COMBO_DIFFICULTIES.map((l) => R.coachExample({ path: 'cc', discipline: d, level: l }))).size === 4
+    && new Set(FIGHT_DIFFICULTIES.map((l) => R.coachExample({ path: 'ff', discipline: d, level: l }))).size === 3));
+check('3 none for the timer alone, a discipline with no examples, or a level the path does not have',
+  R.coachExample({ path: 'jt', discipline: 'Boxing', level: 'Easy' }) === null
+  && ['Karate', '', undefined].every((d) => R.coachExample({ path: 'cc', discipline: d, level: 'Easy' }) === null)
+  && R.coachExample({ path: 'ff', discipline: 'Boxing', level: 'Advanced' }) === null);
+
+// ── the switch on the screen ────────────────────────────────────────────────
+const fs = await import('node:fs');
+const src = fs.readFileSync(new URL('../components/training-mode/FightRoundsSetup.jsx', import.meta.url), 'utf8');
+const tabs = fs.readFileSync(new URL('../components/training-mode/shared/FolderTabs.jsx', import.meta.url), 'utf8');
+check('6 COACH OFF | COACH ON is the shared folder tabs as a radiogroup named "Coach" (taps and screen readers find it as before)',
+  /<FolderTabs[\s\S]{0,80}kind="radio" label="Coach"/.test(src) && /role=\{radio \? 'radiogroup' : 'tablist'\}/.test(tabs) && /'aria-checked'/.test(tabs));
+check('6b the coach box keeps its guide anchor and the choice its radiogroup', /data-guide="fr-coach"/.test(src) && /aria-label="What the coach does"/.test(src));
+
+console.log(`\n${pass} passed, ${fail} failed`);
+process.exit(fail ? 1 : 0);

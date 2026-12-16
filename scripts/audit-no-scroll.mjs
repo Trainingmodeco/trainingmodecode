@@ -8,7 +8,7 @@
 //
 //   npm run -s build:web
 //   node scripts/audit-no-scroll.mjs [--dist dist] [--only <regex>] [--sizes 394x716,360x640]
-//        [--paused] [--classic] [--shots <dir>] [--json <out>]
+//        [--paused] [--classic] [--shots <dir>] [--scale 2] [--json <out>]
 // --paused  puts a paused session in place first, so the resume pill shows.
 // The screens are the simplified app's (switch simplify, on for everyone since
 // 2026-12-13), with every first-visit tip already seen. --classic audits the
@@ -32,6 +32,7 @@ const CLASSIC = argv.includes('--classic');
 const SHOTS = opt('shots', null);
 const JSON_OUT = opt('json', null);
 const PAR = Math.max(1, Number(opt('parallel', 3)) || 3);
+const SCALE = Math.max(1, Number(opt('scale', 1)) || 1); // --scale 2: shots for the owner at device scale 2
 if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error(`${DIST}/index.html missing: run npm run -s build:web first`); process.exit(2); }
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 
@@ -132,13 +133,14 @@ const CLASSIC_SCREENS = {
 };
 
 // The simplified app's screens (what every user gets). FIGHT ROUNDS is Just Train, Fight Focus and
-// Combo Coach as one setup: COACH OFF, COACH ON with ROUND FOCUS NONE, and ROUND FOCUS ON.
-const rounds = async (a, kind) => {
+// Combo Coach as one setup: COACH OFF, COACH ON with "Calls the combos", and with "Sets a focus each round".
+const rounds = async (a, kind, level = null) => {
   await fight(a); await tap(a, a.page.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first());
   const radio = (g, re) => a.page.getByRole('radiogroup', { name: g }).getByRole('radio', { name: re });
   if (kind === 'off') { await radio('Coach', /^COACH OFF$/).click({ timeout: 5000 }); await a.wait(400); return; }
   await radio('Coach', /^COACH ON$/).click({ timeout: 5000 }); await a.wait(400);
-  await radio('ROUND FOCUS', kind === 'focus' ? /^ON$/ : /^NONE$/).click({ timeout: 5000 }); await a.wait(400);
+  await radio('What the coach does', kind === 'focus' ? /^Sets a focus each round$/ : /^Calls the combos$/).click({ timeout: 5000 }); await a.wait(400);
+  if (level) { await radio('Difficulty', new RegExp(`^${level}`)).click({ timeout: 5000 }); await a.wait(400); }
 };
 const qm = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-today"] button', { hasText: /^START$/ }).first()); };
 const builder = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-tabs-build"]')); await tap(a, btn(a, /^NEW WORKOUT$/)); };
@@ -161,6 +163,12 @@ const SCREENS = !CLASSIC ? {
   rounds_coach_off: async (a) => rounds(a, 'off'),
   rounds_combos: async (a) => rounds(a, 'combos'),
   rounds_focus: async (a) => rounds(a, 'focus'),
+  // Each level's EXAMPLE (the longest is Advanced's ten-strike combo): the bubble keeps two lines' room.
+  rounds_combos_normal: async (a) => rounds(a, 'combos', 'Normal'),
+  rounds_combos_hard: async (a) => rounds(a, 'combos', 'Hard'),
+  rounds_combos_advanced: async (a) => rounds(a, 'combos', 'Advanced'),
+  rounds_focus_easy: async (a) => rounds(a, 'focus', 'Easy'),
+  rounds_focus_hard: async (a) => rounds(a, 'focus', 'Hard'),
   camp_map: camp,
   camp_level_card: async (a) => { await camp(a); await campLevel1(a); },
   camp_readiness: async (a) => { await camp(a); await campLevel1(a); await tap(a, btn(a, /START SESSION/)); },
@@ -227,7 +235,7 @@ async function measure(page) {
 }
 
 async function runOne(name, [w, h]) {
-  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 1, permissions: ['geolocation'], geolocation: { latitude: 40, longitude: -74, accuracy: 8 } });
+  const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: SCALE, permissions: ['geolocation'], geolocation: { latitude: 40, longitude: -74, accuracy: 8 } });
   await ctx.addInitScript(seed, { extra: CLASSIC ? { tm_classic_ui: '1' } : {} });
   const page = await ctx.newPage();
   const errors = [];
