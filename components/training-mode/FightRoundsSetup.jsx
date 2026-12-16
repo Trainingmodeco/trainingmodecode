@@ -63,6 +63,12 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 .fr-tight .st-row .st-btn{width:30px!important;height:30px!important}
 .fr-tight .ftk-diffbtn{height:38px!important}
 .fr-tight .ftk-togbtn{height:32px!important}
+/* Under 760px tall (394x716, 360x740) with the coach on: the DIFFICULTY label row goes (the chips,
+   YOUR LEVEL and the bubble say enough), so START keeps clear of the resume pill. */
+@media (max-height: 759px){
+.fr-tight [data-guide$="-difficulty"]>div:first-child{display:none!important}
+.fr-tight.ftk-col{gap:4px!important}
+}
 /* A short phone (under 700px tall, 360x640) with the coach on: the same rows, in the same order and
    colours, packed closer so START stays above the tab bar. Gaps and paddings first, then the
    DIFFICULTY and MODE · CADENCE rows a little shorter; no text is cut. 360x740 and taller never reach this. */
@@ -70,7 +76,6 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 .fr-tight.ftk-col{gap:3px!important}
 .fr-tight .ftk-head{height:34px!important}
 .fr-tight .fr-chips button{height:28px!important}
-.fr-tight [data-guide$="-difficulty"]>div:first-child{display:none!important}
 .fr-tight .st-row{height:30px!important}
 .fr-tight .ftk-stack{gap:2px!important}
 .fr-tight [data-guide$="-difficulty"]{gap:3px!important}
