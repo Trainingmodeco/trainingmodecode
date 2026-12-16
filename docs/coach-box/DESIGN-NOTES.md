@@ -69,3 +69,40 @@ challenge still forces coach on with the focus chosen, as it does now. Wiring a 
 - The page imports nothing from `voiceCoach`. `npm run -s test:spoken` (172 passed) and `npm run voice:coverage`
   (0 missing) are unchanged. Only on-screen words were added ("Calls the combos", "Sets a focus each round",
   "Just the timer…", "What should it do?").
+
+## Round 2 (owner, 2026-12-15): four more looks, D to G
+
+The owner liked B and C, and C most. PR #89 (A to C) was merged as is; this round builds on top of it.
+
+What changed in every look:
+- **No platform emoji.** The choices use line icons from lucide, the app's own icon set, at stroke 2: a **megaphone**
+  for "Calls the combos" (the coach calls out) and a **crosshair** for "Sets a focus each round". START uses the same
+  icons (a timer for the timer alone), and the ghost row's 👻 is a lucide ghost. Emoji draw differently on each phone.
+- **COACH ON glows a little** (B to G): a soft outer glow in the active blue on a `::after` layer. Only its opacity
+  breathes, over 2.6 s, so there is no layout shift and no repaint of the control. It holds still under
+  `prefers-reduced-motion`. A is unchanged apart from the icons.
+- The shots are taken with motion reduced, so D's bubble shows its first line.
+
+| Look | Coach on | Room at 360x640 (START above the bar: combos / focus) |
+| --- | --- | --- |
+| **D · Big switch, live bubble** | C with a taller COACH switch (56 px, a timer and a voice icon on its halves) and tabs. The bubble plays two real lines of the chosen kind in turn, one every 2.6 s, with dots to show which. Its height is held so nothing moves. The level and the combo line are in the box. | 40 / 58 px |
+| **E · Switch and cards** | B's switch, with the two answers as full-width cards: icon tile on the left, the plain words, and that coach's line inside each card, so both are read before picking. Under 700 px the card not picked drops its line. | 43 / 66 px |
+| **F · One row** | One 48 px row: COACH switch, then COMBOS / FOCUS icon buttons. Coach on grows one line under it, in place: "Calls the combos: "Jab Cross Hook" · "Jab Cross Uppercut"". The smallest box by far. | 110 / 145 px |
+| **G · Ask the coach** | A small chat: the coach asks "What do you want from me?", the two plain answers are gold reply buttons, and its answer bubble is the line it will say. Under 700 px the question is hidden and the replies stay. | 56 / 73 px |
+
+Each look is checked in 3 states at 390x844, 360x740 and 360x640: 63 of 63 pass (`scripts/coach-looks-preview.mjs`,
+which now takes `--looks`). Shots are in `docs/coach-box/shots-2/` (B to G).
+
+### Recommendation for round 2: D
+
+D is C (the owner's favourite) with the two things that make it clearer on a phone:
+- A bigger COACH switch that is easy to hit and glows when on.
+- A bubble that lets you hear the round before it starts: two real calls, or two real round openings.
+
+The choice stays two plain tabs, and the level stays in the same box, so everything about the coach sits in one place.
+It fits 360x640 with 40 px to spare.
+
+If short phones matter most, F is the fallback: the same choice and the same line in a third of the height.
+
+All lines shown still come from the app's data (`bc-07`, `bc-14`, `box-03`, and `box-04` for D's second focus line,
+"Round 2. Cross Accuracy. Turn your hip over. Full extension."). No new spoken line: `test:spoken` passes 172 lines.
