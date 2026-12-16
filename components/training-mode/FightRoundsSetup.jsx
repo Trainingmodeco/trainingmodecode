@@ -21,7 +21,7 @@ import { isBeginnerLearner, saveProfile, loadProfile } from './data/userProfile'
 import { CALL_STYLES, callStyleOf } from './data/strikeNumbering';
 import { loadStats } from './data/userStats';
 import { athleteStart } from './data/athleteLevel';
-import { coachPath, choiceOf, focusFor, coachExample } from './data/fightRoundsCoach';
+import { coachPath, choiceOf, focusFor, coachExample, RANGE, fitRange, withCoach } from './data/fightRoundsCoach';
 import { FightBackdrop, FightHeader, FightLabel, FightDifficulty, FightToggle, fightTimerCSS } from './shared/FightTimerKit';
 import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MODES, FIGHT_DIFFICULTIES } from './data/fightPresets';
 
@@ -105,23 +105,6 @@ const okShape = (v) => v && v.rounds > 0 && v.lenSec > 0 && v.restSec >= 0;
 const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 const sameShape = (a, b) => a.rounds === b.rounds && a.lenSec === b.lenSec && a.restSec === b.restSec;
 const toInt = (s) => parseInt(s, 10);
-
-// The stepper ranges: Just Train's with the coach off, Fight Focus and Combo
-// Coach's (the same two) with it on, so a coached round is never set to a
-// length the coach screens never offered.
-const RANGE = {
-  off: { rMax: 20, lMin: 10, lMax: 600, lStep: 30, sMax: 300, sStep: 15 },
-  on: { rMax: 12, lMin: 30, lMax: 480, lStep: 30, sMax: 120, sStep: 5 },
-};
-const fitRange = (v, coach) => {
-  if (!coach) return v;
-  const r = RANGE.on;
-  return {
-    rounds: Math.min(r.rMax, v.rounds),
-    lenSec: Math.min(r.lMax, Math.max(r.lMin, Math.round(v.lenSec / 30) * 30)),
-    restSec: Math.min(r.sMax, Math.round(v.restSec / 5) * 5),
-  };
-};
 
 const speedFor = (sec) => (sec >= 5.5 ? 'slow' : sec <= 3.5 ? 'turbo' : 'medium');
 const levelOf = (d) => {
@@ -229,7 +212,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const setCoach = (on) => {
     if (challenge && !on) return;
     if (!on && ghost) setGhost(null);
-    setCfg(c => ({ ...c, coach: on, ...fitRange(c, on) }));
+    setCfg(c => withCoach(c, on));
   };
   const setFocus = (on) => {
     if (challenge && !on) return;

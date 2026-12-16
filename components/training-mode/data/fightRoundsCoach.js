@@ -88,3 +88,27 @@ export function coachExample({ path, discipline, level }) {
   if (!ex) return null;
   return kind === 'combos' ? ex.join(', ') : ex.text;
 }
+
+// The stepper ranges: Just Train's with the coach off, Fight Focus and Combo
+// Coach's (the same two) with it on, so a coached round is never set to a
+// length the coach screens never offered.
+export const RANGE = {
+  off: { rMax: 20, lMin: 10, lMax: 600, lStep: 30, sMax: 300, sStep: 15 },
+  on: { rMax: 12, lMin: 30, lMax: 480, lStep: 30, sMax: 120, sStep: 5 },
+};
+// A round shape held to the coach's range: only { rounds, lenSec, restSec },
+// never anything else of the object it is given (the coach off keeps it as is).
+export const fitRange = (v, coach) => {
+  if (!coach) return { rounds: v.rounds, lenSec: v.lenSec, restSec: v.restSec };
+  const r = RANGE.on;
+  return {
+    rounds: Math.min(r.rMax, v.rounds),
+    lenSec: Math.min(r.lMax, Math.max(r.lMin, Math.round(v.lenSec / 30) * 30)),
+    restSec: Math.min(r.sMax, Math.round(v.restSec / 5) * 5),
+  };
+};
+// COACH OFF / COACH ON on the screen's state. The bug this replaces (live since
+// the Fight Rounds screen, found 2026-12-16): `{ ...c, coach: on, ...fitRange(c, on) }`
+// with the coach off spread the whole old state (coach: true) back over the
+// new value, so COACH OFF never turned the coach off once it was on.
+export const withCoach = (c, on) => ({ ...c, ...fitRange(c, on), coach: on });
