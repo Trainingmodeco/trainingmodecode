@@ -1,0 +1,151 @@
+voice,key,usage_lines,features,defects,dur,head_ms,tail_ms,lufs,tp
+female,"1 hour,",11104,Cardio Mode+Concept drops,"loud -13.5 LUFS",0.665,29,35,-13.5,-1.7
+female,"up next",5617,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Arcade+Concept drops,"hot-peak -0.9 dBTP",0.665,66,60,-16,-0.9
+female,"4 minutes,",5108,Cardio Mode,"loud -13.4 LUFS",0.746,40,28,-13.4,-1.9
+female,"2 minutes,",3949,Cardio Mode,"loud -13.8 LUFS",0.665,23,29,-13.8,-1.6
+female,"average pace,",2812,Cardio Mode,"quiet -19.2 LUFS",0.877,77,29,-19.2,-4.3
+female,"4 hours,",2440,Cardio Mode,"loud -11.9 LUFS",0.685,43,28,-11.9,-1.5
+male,"5",1626,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade+Concept drops,"quiet -18.1 LUFS",0.485,20,59,-18.1,-1.9
+female,"18 minutes,",1419,Cardio Mode,"loud -13.4 LUFS",0.875,25,31,-13.4,-1.8
+female,"6 seconds.",1280,Quick Mission+Combat Conditioning+Cardio Mode,"quiet -18.3 LUFS",1.065,32,56,-18.3,-1.7
+female,"56 seconds.",1134,Quick Mission+Combat Conditioning+Cardio Mode,"quiet -19.7 LUFS",1.226,61,67,-19.7,-1.6
+female,"23 minutes,",1104,Cardio Mode,"loud -13.8 LUFS",0.885,22,31,-13.8,-1.9
+female,"21 minutes,",1104,Cardio Mode,"loud -13.5 LUFS",0.875,27,34,-13.5,-1.8
+female,"49 minutes,",1101,Cardio Mode,"loud -13.1 LUFS",0.875,26,31,-13.1,-1.7
+female,"35 minutes,",1045,Cardio Mode,"loud -13.5 LUFS",0.885,29,28,-13.5,-1.8
+female,"59 minutes,",1017,Cardio Mode,"loud -13.4 LUFS",1.245,24,23,-13.4,-1.8
+female,"51 minutes,",1013,Cardio Mode,"loud -13.8 LUFS",0.835,21,30,-13.8,-1.8
+female,"cross",925,Fight Mode+Quick Mission+Workout Builder+Training Camp+Training Arcade+Concept drops,"loud -13.9 LUFS",0.535,26,60,-13.9,-1.9
+female,"distance so far,",772,Cardio Mode,"quiet -22.4 LUFS",1.015,28,49,-22.4,-6
+female,"36 minutes.",750,Cardio Mode+Concept drops,"quiet -18.3 LUFS",1.165,36,29,-18.3,-1.7
+female,"8 minutes.",570,Quick Mission+Cardio Mode,"quiet -19.3 LUFS",0.825,22,31,-19.3,-1.6
+male,"28",530,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade,"hot-peak -0.7 dBTP",0.695,59,24,-14.3,-0.7
+female,"crunches",417,Quick Mission+Workout Builder+Training Camp+Training Arcade+Concept drops,"quiet -18.1 LUFS",0.705,51,64,-18.1,-1.6
+female,"outstanding",388,Cardio Mode,"quiet -18.7 LUFS",0.778,27,25,-18.7,-2.2
+female,"600",324,Quick Mission+Workout Builder+Training Camp+Training Arcade,"quiet -20.8 LUFS",0.69,46,66,-20.8,-6.7
+male,"v ups",267,Quick Mission+Workout Builder+Training Camp+Training Arcade+Concept drops,"hot-peak -0.8 dBTP",0.645,20,66,-15.2,-0.8
+female,"92",184,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"quiet -23.4 LUFS; hot-peak -0.8 dBTP",1.289,55,45,-23.4,-0.8
+female,"50 seconds rest.",180,Cardio Mode,"quiet -18.5 LUFS",1.695,33,63,-18.5,-1.6
+female,"50 seconds work,",180,Cardio Mode,"quiet -18.6 LUFS",1.466,37,35,-18.6,-1.9
+female,"next, neck isometrics",122,Training Camp,"hot-peak -0.8 dBTP",2.132,67,45,-16,-0.8
+female,"next, heel elevated goblet squat",121,Training Camp,"hot-peak -0.8 dBTP",2.383,77,30,-15.9,-0.8
+male,"dead stop rows",112,Quick Mission,"hot-peak -0.7 dBTP",1.485,46,69,-16.3,-0.7
+male,"strict presses",68,Quick Mission,"clipping 0.7 dBTP",1.255,47,32,-16.5,0.7
+female,"clinch",65,Fight Mode+Training Arcade+Concept drops,"loud -13.5 LUFS",0.495,24,64,-13.5,-1.6
+female,"6 workouts",65,Training Camp,"hot-peak -0.9 dBTP",1.375,49,54,-15.7,-0.9
+female,"sets",60,Quick Mission,"hot-peak -0.5 dBTP",0.675,57,63,-14.2,-0.5
+female,"12 hours,",50,Cardio Mode,"loud -13.9 LUFS",0.825,25,35,-13.9,-1.9
+female,"4 point 8 miles.",42,Cardio Mode,"quiet -22.9 LUFS",1.505,30,38,-22.9,-7.1
+female,"4 point 9 miles.",42,Cardio Mode,"quiet -20.2 LUFS",1.832,26,22,-20.2,-1.9
+female,"12 point 7 kilometers.",42,Cardio Mode,"quiet -18.3 LUFS",1.466,21,33,-18.3,-1.8
+female,"7 point 8 kilometers.",42,Cardio Mode,"quiet -18.5 LUFS",1.23,22,20,-18.5,-1.4
+female,"6 point 7 kilometers.",42,Cardio Mode,"quiet -18.2 LUFS",1.946,25,61,-18.2,-1.8
+male,"devil presses",25,Quick Mission,"hot-peak -0.4 dBTP",1.115,44,62,-16.7,-0.4
+female,"y w t raises",20,Concept drops,"hot-peak -0.8 dBTP",2.03,52,50,-16.4,-0.8
+female,"safety vaults",17,Concept drops,"quiet -24.8 LUFS; hot-peak -0.8 dBTP",1.195,44,39,-24.8,-0.8
+female,"seconds down",16,Workout Builder+Concept drops,"quiet -18.3 LUFS",1.395,51,69,-18.3,-1.6
+female,"one mile.",14,Cardio Mode,"loud -13.9 LUFS",0.755,27,33,-13.9,-2.4
+male,"19 reps, on my count",13,Workout Builder+Concept drops,"hot-peak -0.2 dBTP",1.73,25,53,-15.7,-0.2
+male,"split squat or lunge strength",11,Training Camp+Training Arcade,"hot-peak -0.9 dBTP",2.465,53,64,-16.9,-0.9
+female,"spark",10,Concept drops,"quiet -18.2 LUFS",0.795,43,56,-18.2,-1.8
+female,"one bag or shadow, pivot to face the next opponent",10,Fight Mode,"hot-peak -0.8 dBTP",3.087,77,59,-16.1,-0.8
+male,"alligator push ups",10,Fight Mode+Workout Builder,"hot-peak -0.6 dBTP",1.435,48,59,-16.4,-0.6
+male,"wall push ups",10,Fight Mode+Workout Builder,"clipping 0 dBTP",1.187,77,66,-16.1,0
+female,"8 chases.",9,Cardio Mode,"quiet -18.4 LUFS",1.162,75,29,-18.4,-1.7
+female,"close grip barbell rows",9,Workout Builder,"hot-peak -0.7 dBTP",1.795,50,34,-16,-0.7
+male,"duck walks",9,Workout Builder,"hot-peak -0.8 dBTP",0.866,47,43,-15.5,-0.8
+male,"single arm dumbbell triceps extensions",9,Workout Builder,"hot-peak -0.9 dBTP",2.635,50,61,-15.8,-0.9
+female,"y w t shoulder sequence",8,Training Camp+Training Arcade,"hot-peak -0.7 dBTP",2.463,38,50,-18,-0.7
+female,"7 mph.",7,Cardio Mode,"loud -13.7 LUFS",1.085,24,86,-13.7,-1.7
+female,"dumbbell snatches",6,Quick Mission,"quiet -21.5 LUFS; hot-peak -0.9 dBTP",1.63,52,49,-21.5,-0.9
+female,"15 seconds work.",5,Cardio Mode,"quiet -18.5 LUFS",1.375,33,30,-18.5,-1.9
+female,"800 meters.",4,Cardio Mode,"quiet -18.4 LUFS",1.327,77,54,-18.4,-1.4
+female,"60 meters.",4,Cardio Mode,"hot-peak -0.7 dBTP",1.185,27,53,-15.6,-0.7
+female,"body kick",3,Fight Mode+Training Camp+Concept drops,"hot-peak -0.3 dBTP",0.902,74,55,-17.3,-0.3
+female,"minute clinch knees",3,Concept drops,"hot-peak -0.9 dBTP",1.562,70,44,-15.4,-0.9
+female,"planted jab cross",3,Concept drops,"hot-peak -0.7 dBTP",1.767,79,58,-15.8,-0.7
+female,"straight punches",3,Concept drops,"quiet -18.2 LUFS",1.51,20,36,-18.2,-1.5
+female,"all out",3,Cardio Mode,"loud -12.9 LUFS",0.746,26,35,-12.9,-1.9
+female,"5 point 8 mph.",3,Cardio Mode,"hot-peak -0.8 dBTP",1.745,42,53,-16.2,-0.8
+male,"turn",3,Fight Mode+Training Arcade+Concept drops,"loud -13.9 LUFS",0.595,45,67,-13.9,-1.9
+male,"check and kick",3,Concept drops,"hot-peak -0.8 dBTP",1.035,57,57,-15.6,-0.8
+female,"make them miss",2,Fight Mode,"hot-peak -0.7 dBTP",1.045,54,60,-16.2,-0.7
+female,"full mobility sequence",2,Training Camp+Training Arcade,"quiet -19.6 LUFS; hot-peak -0.2 dBTP",2.004,24,36,-19.6,-0.2
+female,"lead gymnastic strength block",2,Training Camp+Training Arcade,"quiet -18.1 LUFS",2.22,51,67,-18.1,-1.6
+female,"imagine the punch",2,Concept drops,"quiet -19.7 LUFS",1.115,55,56,-19.7,-1.4
+female,"minutes multiple opponents on the bag",2,Concept drops,"hot-peak -0.8 dBTP",3.266,56,48,-16.6,-0.8
+female,"output up",2,Training Arcade,"quiet -18.1 LUFS",0.857,78,63,-18.1,-1.9
+female,"throw anything you like",2,Concept drops,"hot-peak -0.8 dBTP",1.209,29,34,-17.2,-0.8
+female,"good cadence",2,Cardio Mode,"quiet -19.4 LUFS",0.855,23,36,-19.4,-3.1
+female,"10 point 8 mph.",2,Cardio Mode,"hot-peak -0.9 dBTP",1.645,29,57,-15.7,-0.9
+female,"5 rounds.",2,Quick Mission+Cardio Mode,"loud -13.7 LUFS",0.975,22,32,-13.7,-1.4
+female,"6 rounds.",2,Quick Mission+Cardio Mode,"quiet -18.6 LUFS",0.945,32,31,-18.6,-1.8
+female,"8 x p.",2,Cardio Mode,"quiet -18.6 LUFS",1.337,79,76,-18.6,-1.7
+female,"kick mechanics",2,Concept drops,"hot-peak -0.9 dBTP",0.995,55,53,-15.6,-0.9
+female,"hands set up the kick",2,Concept drops,"hot-peak -0.9 dBTP",1.357,54,77,-16,-0.9
+female,"up next, elbow strikes",2,Quick Mission,"hot-peak -0.9 dBTP",2.149,98,45,-16.3,-0.9
+female,"lunges complete",2,Workout Builder+Concept drops,"hot-peak -0.3 dBTP",1.437,83,63,-16.3,-0.3
+female,"single leg romanian deadlift complete",2,Workout Builder+Concept drops,"clipping 0 dBTP",3.127,79,57,-16.1,0
+female,"pull ups complete",2,Workout Builder+Concept drops,"hot-peak -0.9 dBTP",1.157,74,63,-16,-0.9
+male,"up downs",2,Fight Mode+Training Arcade,"clipping 0 dBTP",0.675,20,65,-16.1,0
+female,"balance after kicks",1,Fight Mode,"quiet -24.1 LUFS; hot-peak -0.7 dBTP",1.874,55,33,-24.1,-0.7
+female,"clinch break strikes",1,Fight Mode,"hot-peak -0.6 dBTP",1.687,82,55,-15.8,-0.6
+female,"feint to entry",1,Fight Mode,"quiet -18.5 LUFS",1.535,44,45,-18.5,-1.8
+female,"quick feet swap",1,Fight Mode,"quiet -18.2 LUFS",1.415,51,58,-18.2,-1.8
+female,"sharp exhale",1,Fight Mode,"hot-peak -0.9 dBTP",1.127,83,71,-15.9,-0.9
+female,"balance drill",1,Fight Mode,"quiet -18.2 LUFS",0.8,55,67,-18.2,-1.7
+female,"butt kicks",1,Fight Mode,"quiet -18.3 LUFS",0.832,76,45,-18.3,-1.6
+female,"light dumbbell curls",1,Fight Mode,"hot-peak -0.9 dBTP",1.385,45,63,-16.7,-0.9
+female,"no equipment fight ready circuit",1,Fight Mode,"quiet -19.3 LUFS; clipping 0.5 dBTP",2.842,54,54,-19.3,0.5
+female,"skater lunges",1,Fight Mode,"hot-peak -0.8 dBTP",1.535,50,68,-17.4,-0.8
+female,"static lunge",1,Fight Mode,"quiet -19.2 LUFS",1.145,49,62,-19.2,-1.1
+female,"eyes stay on opponent",1,Fight Mode,"quiet -19.3 LUFS; hot-peak -0.5 dBTP",2.148,49,32,-19.3,-0.5
+female,"practice 10 lead teeps",1,Fight Mode,"quiet -18.1 LUFS",2.455,47,59,-18.1,-1.1
+female,"upper lower dips",1,Quick Mission,"hot-peak -0.9 dBTP",1.728,77,67,-17,-0.9
+female,"alternating hammer strikes",1,Training Arcade,"quiet -19.2 LUFS",1.725,53,43,-19.2,-1.5
+female,"diagonal cut left",1,Training Arcade,"quiet -20.7 LUFS",1.4,53,67,-20.7,-5.6
+female,"instant hands",1,Training Arcade,"quiet -20 LUFS",1,45,80,-20,-1.8
+female,"knee from clinch",1,Training Camp,"quiet -23 LUFS",0.95,49,68,-23,-9.1
+female,"rapid hand combinations",1,Training Arcade,"quiet -20.8 LUFS",1.81,28,74,-20.8,-2.5
+female,"react to every call",1,Training Arcade,"hot-peak -0.8 dBTP",1.535,50,65,-16.5,-0.8
+female,"shift horse to bow",1,Training Arcade,"hot-peak -0.6 dBTP",2.035,51,69,-16.6,-0.6
+female,"single heavy cut",1,Training Arcade,"quiet -18.1 LUFS",1.193,49,37,-18.1,-1.7
+female,"spam strikes at pace",1,Training Arcade,"clipping 0.1 dBTP",2.475,44,45,-17.3,0.1
+female,"spring back to your feet",1,Training Arcade,"quiet -20.2 LUFS",1.51,44,70,-20.2,-4.2
+female,"steady aerobic pace",1,Training Camp,"quiet -20 LUFS; clipping 0.4 dBTP",1.765,32,65,-20,0.4
+female,"teep and balance",1,Training Camp,"quiet -21.7 LUFS; hot-peak -0.8 dBTP",1.735,48,64,-21.7,-0.8
+female,"wall pressure grind",1,Training Camp,"quiet -20.2 LUFS; clipping 0 dBTP",1.48,45,68,-20.2,0
+female,"intervals",1,Cardio Mode,"quiet -18.6 LUFS",0.687,77,61,-18.6,-2.4
+female,"that is the pace",1,Cardio Mode,"quiet -19.7 LUFS",1.285,27,62,-19.7,-1.6
+female,"good rating",1,Cardio Mode,"quiet -19 LUFS",0.835,20,66,-19,-4.1
+female,"up next, speed bag work",1,Combat Conditioning,"hot-peak -0.9 dBTP",1.957,76,61,-15.8,-0.9
+female,"up next, short combo + burpee",1,Combat Conditioning,"hot-peak -0.8 dBTP",2.787,82,70,-15.8,-0.8
+female,"up next, jump rope double unders",1,Combat Conditioning,"hot-peak -0.7 dBTP",2.589,98,45,-16.4,-0.7
+female,"up next, hang clean",1,Combat Conditioning,"hot-peak -0.7 dBTP",1.999,98,72,-16.4,-0.7
+female,"up next, weighted kicks",1,Combat Conditioning,"hot-peak -0.8 dBTP",1.889,102,54,-16.3,-0.8
+female,"next, mixed tempo rows",1,Training Camp,"hot-peak -0.8 dBTP",2.396,80,22,-15.7,-0.8
+female,"elevated hip bridges complete",1,Workout Builder,"hot-peak -0.8 dBTP",2.185,106,30,-16.2,-0.8
+female,"next, speed punches on the bag",1,Quick Mission,"hot-peak -0.9 dBTP",2.337,82,58,-16.2,-0.9
+female,"straight into jumping jack squats",1,Workout Builder,"hot-peak -0.9 dBTP",2.377,81,55,-15.7,-0.9
+female,"kettlebell hammer curls complete",1,Workout Builder,"hot-peak -0.9 dBTP",2.317,76,58,-16,-0.9
+female,"straight into single side dumbbell deadlifts",1,Workout Builder,"hot-peak -0.9 dBTP",3.247,78,56,-16,-0.9
+female,"straight into kettlebell swings to jump squat",1,Workout Builder,"hot-peak -0.8 dBTP",3.397,76,55,-16.3,-0.8
+female,"hanging bench dips complete",1,Workout Builder,"hot-peak -0.9 dBTP",2.167,76,56,-16.2,-0.9
+male,"attack",1,Fight Mode,"quiet -19 LUFS",0.757,79,68,-19,-1.9
+male,"attack the base",1,Fight Mode,"quiet -18.1 LUFS",1.537,82,42,-18.1,-2.1
+male,"punches open",1,Fight Mode,"hot-peak -0.6 dBTP",2.005,51,65,-16.8,-0.6
+male,"500 sit ups",1,Training Arcade,"hot-peak -0.8 dBTP",1.495,54,43,-16.3,-0.8
+male,"dips stop when your elbows reach 90°",1,Quick Mission,"hot-peak -0.5 dBTP",3.165,50,48,-16.2,-0.5
+male,"practice level changes",1,Fight Mode,"clipping 0 dBTP",1.475,52,40,-16,0
+male,"chain the swings",1,Training Arcade,"hot-peak -0.7 dBTP",1.095,52,53,-15.9,-0.7
+male,"confident",1,Training Arcade,"hot-peak -0.4 dBTP",0.705,53,50,-17.5,-0.4
+male,"feint first",1,Training Arcade,"quiet -18.1 LUFS",1.045,48,66,-18.1,-1.8
+male,"step in with the strike",1,Training Arcade,"hot-peak -0.9 dBTP",1.715,47,74,-17,-0.9
+male,"take it",1,Concept drops,"loud -13.9 LUFS",0.575,50,46,-13.9,-1.7
+male,"straight into scapular push ups",1,Workout Builder,"hot-peak -0.8 dBTP",1.927,75,54,-15.8,-0.8
+male,"straight into bent over rear delt raises",1,Workout Builder,"hot-peak -0.8 dBTP",2.552,68,49,-16.1,-0.8
+male,"straight into kettlebell halos to transverse swings",1,Workout Builder,"clipping 0.1 dBTP",3.717,81,22,-16.2,0.1
+female,"set the machine to",0,(not in any line: pool/variant),"hot-peak -0.9 dBTP",1.215,48,52,-17.1,-0.9
+female,"x p given up",0,(not in any line: pool/variant),"quiet -18.3 LUFS",1.797,78,71,-18.3,-1.9
+female,"quick",0,(not in any line: pool/variant),"quiet -18.3 LUFS",0.455,58,62,-18.3,-1.4
+female,"stiff leg deadlifts complete",0,(not in any line: pool/variant),"hot-peak -0.6 dBTP",2.007,75,62,-16.1,-0.6

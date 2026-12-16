@@ -1,0 +1,605 @@
+voice,key,usage_lines,features,defects,dur,head_ms,tail_ms,lufs,tp
+male,"100",5666,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade+Concept drops,"too-long-for-text 1.56s voiced vs 0.83 expected, 3.90x other voice",1.687,78,47,-16.7,-2.2
+male,"run resumed",4672,Cardio Mode,"hard-cut-end 0ms",1.6,80,0,-16.9,-2.1
+female,"3",3653,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade+Concept drops,"hard-cut-start 0ms; f/m-ratio-outlier 1.90 (median 1.01)",0.565,0,67,-15.6,-1.7
+male,"5 seconds.",2800,Quick Mission+Combat Conditioning+Cardio Mode,"hard-cut-end 0ms",0.9,21,0,-16.4,-2
+female,"11 minutes,",2015,Cardio Mode,"too-short-for-text 0.13s/syl vs 0.29",0.815,24,31,-15.4,-1.6
+female,"20 seconds.",1982,Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Concept drops,"hard-cut-end 0ms",0.9,20,0,-17.8,-1.9
+male,"20 seconds.",1982,Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Concept drops,"hard-cut-end 0ms",1.1,22,0,-16.6,-1.7
+male,"minutes",1904,Fight Mode+Workout Builder+Training Arcade+Concept drops,"too-short-for-text 0.11s/syl vs 0.28",0.467,79,52,-15.3,-2.4
+male,"ghost wins,",1798,Cardio Mode,"hard-cut-end 0ms",0.9,75,0,-15.8,-1.9
+male,"23 seconds.",1426,Quick Mission+Combat Conditioning+Cardio Mode+Training Camp,"hard-cut-end 0ms",1.1,20,0,-15.6,-1.9
+male,"18 seconds.",1289,Quick Mission+Combat Conditioning+Cardio Mode,"hard-cut-end 0ms",1,78,0,-16.3,-2.3
+male,"9 seconds.",1212,Quick Mission+Combat Conditioning+Cardio Mode,"hard-cut-end 0ms",1,80,0,-15.6,-2.2
+male,"21 seconds.",1190,Quick Mission+Combat Conditioning+Cardio Mode,"hard-cut-end 0ms",1.1,21,0,-15.4,-1.9
+female,"29 seconds.",1143,Quick Mission+Combat Conditioning+Cardio Mode,"hard-cut-end 0ms",1.4,23,0,-16.3,-1.9
+male,"47 seconds.",1140,Quick Mission+Combat Conditioning+Cardio Mode,"hard-cut-end 0ms",1.5,23,0,-16.4,-1.7
+female,"3 minutes per kilometer.",1099,Cardio Mode,"tight-tail 14ms; too-short-for-text 0.13s/syl vs 0.29",1.21,47,14,-15.7,-1.6
+female,"32 minutes,",1075,Cardio Mode,"too-short-for-text 0.12s/syl vs 0.29",0.805,29,29,-15.1,-1.8
+male,"44 seconds.",1069,Quick Mission+Combat Conditioning+Cardio Mode,"hard-cut-end 0ms",0.8,24,0,-16.2,-2.5
+female,"3 minutes.",1025,Quick Mission+Cardio Mode+Concept drops,"hard-cut-end 0ms",0.7,37,0,-15.3,-2
+male,"25 minutes.",787,Cardio Mode,"hard-cut-end 0ms",1.1,77,0,-16.2,-2.4
+male,"begin",705,Fight Mode+Quick Mission+Combat Conditioning+Training Camp,"hard-cut-start 0ms",0.455,0,64,-14.5,-1.7
+female,"gps jog",702,Cardio Mode+Concept drops,"too-long-for-text 1.44s voiced vs 0.57 expected, 1.51x other voice",1.565,48,72,-16.7,-1.7
+male,"front squats",577,Quick Mission,"too-long-for-text 1.98s voiced vs 0.56 expected, 2.70x other voice",2.055,21,53,-16.1,-1.8
+male,"round 5",540,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Concept drops,"too-long-for-text 1.76s voiced vs 0.56 expected, 1.60x other voice",1.885,58,68,-16.9,-1.6
+female,"39 minutes.",499,Cardio Mode,"tight-tail 12ms; too-short-for-text 0.13s/syl vs 0.29",0.82,44,12,-15.4,-1.7
+female,"35 minutes.",492,Cardio Mode,"hard-cut-end 0ms",1,55,0,-15.2,-1.8
+male,"31",486,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"inner-gap-1word 0.201s; too-long-for-text 1.74s voiced vs 0.83 expected, 1.51x other voice",1.835,21,71,-16.4,-1.7
+female,"37",481,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"too-short-for-text 0.11s/syl vs 0.29; f/m-ratio-outlier 0.55 (median 1.01)",0.502,44,37,-15.5,-1.7
+female,"28 minutes.",463,Cardio Mode,"hard-cut-end 0ms",1,21,0,-16.2,-2.2
+female,"pull ups",442,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade+Concept drops,"too-long-for-text 1.08s voiced vs 0.57 expected, 2.29x other voice; f/m-ratio-outlier 2.29 (median 1.01)",1.205,56,67,-16.1,-1.6
+female,"33",441,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade+Concept drops,"too-long-for-text 1.95s voiced vs 0.86 expected, 1.36x other voice",2.039,53,39,-16.5,-1.4
+female,"41",422,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"inner-gap-1word 0.286s; quiet -18.1 LUFS; hot-peak -0.1 dBTP; f/m-ratio-outlier 1.98 (median 1.01)",1.399,44,32,-18.1,-0.1
+male,"11 minutes.",403,Cardio Mode,"hard-cut-end 0ms",1,77,0,-15.4,-3.3
+female,"51 minutes.",389,Cardio Mode,"hard-cut-end 0ms",1,28,0,-16.8,-1.8
+female,"2000",365,Quick Mission,"inner-gap-1word 0.289s",1.2,54,37,-16.5,-1.6
+male,"glute bridges",345,Fight Mode+Quick Mission+Workout Builder+Concept drops,"too-long-for-text 1.87s voiced vs 0.83 expected, 2.49x other voice",1.975,45,62,-16.9,-1.8
+female,"59 minutes.",338,Cardio Mode,"too-short-for-text 0.12s/syl vs 0.29",0.833,31,62,-16,-2.3
+male,"4 and a half miles.",327,Cardio Mode,"hard-cut-end 0ms",1.4,27,0,-15.6,-1.9
+female,"right arm",304,Quick Mission,"too-long-for-text 1.12s voiced vs 0.57 expected, 1.59x other voice",1.255,57,74,-16.1,-2
+male,"400",290,Quick Mission+Workout Builder+Training Camp+Concept drops,"too-long-for-text 1.48s voiced vs 0.83 expected, 2.14x other voice",1.605,57,66,-16.5,-1.5
+male,"45",280,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade+Concept drops,"inner-gap-1word 0.202s; too-long-for-text 2.69s voiced vs 0.83 expected, 3.50x other voice",2.775,20,68,-16.5,-1.8
+female,"2 hours.",270,Cardio Mode,"too-long-for-text 1.06s voiced vs 0.57 expected, 1.54x other voice",1.145,27,60,-17.4,-1.6
+female,"41 minutes.",250,Cardio Mode,"hard-cut-end 0ms",0.9,54,0,-15.3,-1.8
+female,"0 point 7 miles to go.",250,Cardio Mode,"hard-cut-end 0ms",2,26,0,-15.8,-2
+female,"55",237,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"inner-gap-1word 0.203s; f/m-ratio-outlier 0.51 (median 1.01)",1.135,50,66,-16.5,-1.9
+male,"55",237,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"inner-gap-1word 0.232s; too-long-for-text 2.01s voiced vs 0.83 expected, 1.97x other voice",2.137,86,43,-17,-2
+male,"75",236,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade+Concept drops,"inner-gap-1word 0.248s; too-long-for-text 1.68s voiced vs 0.83 expected, 2.11x other voice",1.807,79,52,-17.1,-2
+female,"wall sit",221,Quick Mission+Workout Builder+Training Camp+Training Arcade+Concept drops,"too-long-for-text 1.10s voiced vs 0.57 expected, 1.92x other voice; f/m-ratio-outlier 1.92 (median 1.01)",1.235,58,75,-16.2,-2
+female,"2 kilometers.",211,Cardio Mode,"too-short-for-text 0.12s/syl vs 0.29; quiet -18.9 LUFS",0.707,75,36,-18.9,-2.3
+female,"800",202,Quick Mission+Concept drops,"too-short-for-text 0.05s/syl vs 0.29; f/m-ratio-outlier 0.08 (median 1.01)",0.277,78,58,-70,-2.1
+male,"800",202,Quick Mission+Concept drops,"too-long-for-text 1.76s voiced vs 0.83 expected, 12.47x other voice",1.845,21,66,-16.7,-1.7
+male,"900",201,Quick Mission+Training Arcade,"too-long-for-text 1.42s voiced vs 0.83 expected, 1.96x other voice",1.557,88,48,-16.4,-2
+male,"clean and press",199,Quick Mission+Workout Builder,"too-long-for-text 1.86s voiced vs 0.83 expected, 1.12x other voice",2.007,76,72,-16.8,-2.1
+male,"95",187,Fight Mode+Quick Mission+Workout Builder+Training Camp+Training Arcade,"too-long-for-text 1.53s voiced vs 0.83 expected, 1.62x other voice",1.657,83,46,-16.6,-2.3
+female,"55 seconds rest.",180,Cardio Mode,"hard-cut-end 0ms",1.6,38,0,-16.6,-1.9
+male,"hip thrusts",178,Quick Mission+Concept drops,"too-long-for-text 1.77s voiced vs 0.56 expected, 2.01x other voice",1.875,55,53,-17.3,-1.6
+male,"53",170,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"too-long-for-text 2.12s voiced vs 0.83 expected, 3.53x other voice",2.205,22,65,-16.8,-1.7
+male,"round 9",156,Fight Mode+Quick Mission+Combat Conditioning+Cardio Mode,"too-long-for-text 1.82s voiced vs 0.56 expected, 1.99x other voice",1.915,53,39,-16.5,-1.7
+male,"hang power cleans",144,Quick Mission,"too-long-for-text 2.77s voiced vs 1.11 expected, 2.07x other voice",2.835,21,39,-16.4,-1.9
+female,"61",141,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade,"inner-gap-1word 0.206s; too-long-for-text 1.57s voiced vs 0.86 expected, 1.53x other voice",1.677,53,50,-18,-1.8
+female,"bear crawls and crab walks",141,Training Camp+Training Arcade,"too-long-for-text 2.52s voiced vs 1.44 expected, 1.30x other voice",2.645,59,69,-16.5,-1.8
+male,"67",135,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade,"inner-gap-1word 0.226s; too-long-for-text 2.11s voiced vs 1.11 expected, 2.05x other voice",2.225,53,62,-16.6,-1.8
+male,"73",135,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade,"inner-gap-1word 0.252s; too-long-for-text 2.01s voiced vs 0.83 expected, 2.36x other voice",2.105,56,43,-16.5,-1.9
+female,"32 kilometers.",134,Cardio Mode,"too-short-for-text 0.12s/syl vs 0.29",0.895,26,25,-18,-1.9
+male,"76",134,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade,"too-long-for-text 1.92s voiced vs 0.83 expected, 1.38x other voice",1.995,47,32,-16.1,-1.8
+male,"63",131,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade,"too-long-for-text 2.15s voiced vs 0.83 expected, 2.55x other voice",2.235,53,37,-16.3,-1.7
+female,"back squats",129,Quick Mission,"too-long-for-text 1.51s voiced vs 0.57 expected, 2.12x other voice; f/m-ratio-outlier 2.12 (median 1.01)",1.635,56,67,-16.7,-1.7
+male,"82",129,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"too-long-for-text 1.43s voiced vs 0.83 expected, 1.91x other voice",1.577,85,62,-16.9,-1.8
+male,"88",129,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"too-long-for-text 1.87s voiced vs 0.83 expected, 2.26x other voice",1.955,21,64,-16.5,-1.8
+male,"94",128,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"too-long-for-text 1.42s voiced vs 0.83 expected, 1.95x other voice",1.515,53,37,-16.2,-1.9
+male,"96",126,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"too-long-for-text 1.48s voiced vs 0.83 expected, 1.55x other voice",1.597,83,29,-16.1,-2.1
+male,"97",125,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"too-long-for-text 2.01s voiced vs 1.11 expected, 2.69x other voice",2.135,52,68,-16.3,-1.7
+male,"99",125,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"too-long-for-text 1.94s voiced vs 0.83 expected, 3.80x other voice",2.055,53,63,-16.1,-3
+male,"next, broad jumps",123,Training Camp,"too-long-for-text 1.97s voiced vs 0.83 expected, 1.20x other voice",2.109,104,37,-16.1,-2
+female,"4 hours.",121,Cardio Mode,"too-long-for-text 1.26s voiced vs 0.57 expected, 1.63x other voice",1.355,33,61,-16,-1.8
+male,"81",121,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade,"tight-tail 17ms; too-long-for-text 1.91s voiced vs 0.83 expected, 1.87x other voice",2.007,79,17,-16.8,-1.9
+male,"48",117,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"too-long-for-text 1.65s voiced vs 0.83 expected, 1.63x other voice",1.775,50,71,-16.3,-2
+female,"51",116,Fight Mode+Quick Mission+Workout Builder+Cardio Mode+Training Camp+Training Arcade,"inner-gap-1word 0.31s",1.175,44,59,-17.4,-1.8
+female,"180",110,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade+Concept drops,"inner-gap-1word 0.259s",1.364,55,47,-17.1,-1
+male,"180",110,Fight Mode+Quick Mission+Workout Builder+Combat Conditioning+Training Camp+Training Arcade+Concept drops,"inner-gap-1word 0.216s",2.225,20,71,-16.2,-1.4
+male,"next, reverse lunge",102,Training Camp,"too-long-for-text 2.04s voiced vs 1.11 expected, 1.16x other voice",2.179,103,35,-16.2,-2.2
+female,"41 seconds per kilometer.",94,Cardio Mode,"too-short-for-text 0.13s/syl vs 0.29",1.346,25,52,-16.4,-1.7
+female,"one two + slip",90,Quick Mission,"too-long-for-text 2.43s voiced vs 0.86 expected, 2.46x other voice; f/m-ratio-outlier 2.46 (median 1.01)",2.555,58,68,-16.7,-1.4
+female,"lunge to teep + chamber hold",87,Quick Mission,"too-long-for-text 3.12s voiced vs 1.72 expected, 1.76x other voice",3.245,55,69,-17,-1.6
+female,"high pulls",82,Quick Mission,"too-long-for-text 1.23s voiced vs 0.57 expected, 1.58x other voice",1.335,46,61,-16.4,-1.9
+male,"hang muscle cleans",80,Quick Mission,"too-long-for-text 2.52s voiced vs 0.83 expected, 1.45x other voice",2.605,50,39,-16.8,-1.8
+male,"lead teep",65,Fight Mode+Concept drops,"too-long-for-text 2.21s voiced vs 0.56 expected, 4.68x other voice",2.295,21,64,-16.5,-1.8
+female,"speed punches on the heavy bag",59,Quick Mission,"too-long-for-text 4.77s voiced vs 2.30 expected, 1.26x other voice; quiet -19 LUFS",4.887,75,39,-19,-1.1
+male,"speed punches on the heavy bag",59,Quick Mission,"too-long-for-text 3.79s voiced vs 2.22 expected, 0.79x other voice",3.907,76,45,-18,-1.5
+female,"rear straight",55,Concept drops,"too-long-for-text 1.20s voiced vs 0.57 expected, 1.60x other voice",1.315,53,62,-16.4,-1.8
+male,"80",51,Fight Mode+Quick Mission+Workout Builder+Training Arcade,"too-long-for-text 1.67s voiced vs 0.56 expected, 3.98x other voice",1.795,57,69,-16.3,-1.6
+female,"2 second cadence",49,Fight Mode,"too-long-for-text 2.51s voiced vs 1.44 expected, 0.79x other voice",2.623,53,63,-16.6,-1.6
+male,"2 second cadence",49,Fight Mode,"too-long-for-text 3.17s voiced vs 1.39 expected, 1.26x other voice",3.288,83,38,-16.8,-2.3
+female,"muscle clean and strict press",48,Quick Mission,"too-long-for-text 2.85s voiced vs 1.44 expected, 1.77x other voice",2.955,45,57,-17.1,-1.3
+male,"table rows",46,Concept drops,"too-long-for-text 1.38s voiced vs 0.56 expected, 1.83x other voice",1.466,20,65,-16.4,-1.8
+male,"1 point 6 kilometers.",43,Cardio Mode,"hard-cut-end 0ms",1.4,77,0,-17.1,-2.4
+female,"10 point 6 kilometers.",42,Cardio Mode,"hard-cut-end 0ms",1.5,24,0,-17,-1.7
+female,"11 point 8 kilometers.",42,Cardio Mode,"hard-cut-end 0ms",1.5,76,0,-16.9,-2.1
+female,"7 point 9 kilometers.",42,Cardio Mode,"too-short-for-text 0.12s/syl vs 0.29",1.015,22,34,-16.9,-1.9
+female,"8 point 8 kilometers.",42,Cardio Mode,"hard-cut-end 0ms",1.3,75,0,-17.3,-1.3
+male,"3 point 9 miles.",42,Cardio Mode,"hard-cut-end 0ms",1.5,29,0,-16.1,-1.8
+male,"4 point 8 miles.",42,Cardio Mode,"hard-cut-end 0ms",1.4,24,0,-16.2,-1.9
+male,"8 point 3 miles.",42,Cardio Mode,"hard-cut-end 0ms",1.7,76,0,-16.6,-2
+male,"8 point 6 miles.",42,Cardio Mode,"hard-cut-end 0ms",1.7,75,0,-17.1,-2.8
+male,"9 point 2 miles.",42,Cardio Mode,"hard-cut-end 0ms",1.4,74,0,-16.2,-2.4
+male,"9 point 4 miles.",42,Cardio Mode,"hard-cut-end 0ms",1.6,77,0,-15.9,-2.2
+male,"10 point 3 kilometers.",42,Cardio Mode,"hard-cut-end 0ms",1.6,21,0,-15.7,-1.9
+male,"11 point 3 kilometers.",42,Cardio Mode,"hard-cut-end 0ms",1.9,75,0,-16.2,-2.2
+male,"11 point 9 kilometers.",42,Cardio Mode,"hard-cut-end 0ms",1.7,75,0,-15.5,-2.3
+male,"13 point 6 kilometers.",42,Cardio Mode,"hard-cut-end 0ms",1.7,20,0,-16.2,-1.9
+male,"7 point 6 kilometers.",42,Cardio Mode,"hard-cut-end 0ms",1.7,28,0,-15.8,-1.8
+male,"8 point 7 kilometers.",42,Cardio Mode,"hard-cut-end 0ms",1.7,76,0,-16.1,-2.3
+male,"8 point 6 kilometers.",42,Cardio Mode,"hard-cut-end 0ms",1.6,74,0,-17.4,-2
+male,"2 point 3 miles.",40,Cardio Mode,"hard-cut-end 0ms",1.3,21,0,-15.8,-2.2
+male,"2 point 6 miles.",40,Cardio Mode,"hard-cut-end 0ms",1.3,21,0,-15.9,-2
+female,"med ball chest pass",39,Training Camp+Training Arcade+Concept drops,"too-long-for-text 2.09s voiced vs 1.15 expected, 1.20x other voice",2.181,58,33,-16.7,-1.2
+female,"front squat hops",38,Quick Mission,"too-long-for-text 1.85s voiced vs 0.86 expected, 1.28x other voice",1.965,45,66,-16.6,-1.8
+male,"jumping lunges",34,Fight Mode+Workout Builder+Combat Conditioning+Cardio Mode+Training Camp+Training Arcade,"too-long-for-text 2.02s voiced vs 1.11 expected, 1.45x other voice",2.115,60,37,-17,-1.8
+male,"jump lunges",30,Fight Mode+Quick Mission+Concept drops,"too-long-for-text 1.46s voiced vs 0.83 expected, 1.69x other voice",1.545,24,59,-15.3,-1.5
+female,"plank shoulder taps",28,Training Camp+Training Arcade+Concept drops,"too-long-for-text 1.99s voiced vs 1.15 expected, 1.60x other voice",2.115,54,67,-16.9,-1.5
+female,"front squat + push press",27,Quick Mission,"too-long-for-text 2.53s voiced vs 1.15 expected, 1.08x other voice",2.618,47,36,-17,-1.6
+male,"front squat + push press",27,Quick Mission,"too-long-for-text 2.34s voiced vs 1.11 expected, 0.92x other voice",2.426,22,62,-17,-1.7
+female,"cone angle drill",22,Concept drops,"too-long-for-text 1.67s voiced vs 0.86 expected, 1.73x other voice",1.785,50,69,-16.3,-1.9
+male,"light dumbbell chest press",22,Fight Mode+Workout Builder+Concept drops,"too-long-for-text 2.55s voiced vs 1.39 expected, 1.19x other voice",2.697,83,61,-16.5,-2.2
+female,"one arm high pulls",20,Quick Mission,"too-long-for-text 2.33s voiced vs 1.15 expected, 1.80x other voice",2.445,53,63,-16.5,-1.9
+female,"typewriter push up progression",20,Training Camp+Training Arcade,"hard-cut-end 0ms; hot-peak -0.1 dBTP",4.3,51,0,-17.3,-0.1
+male,"y w t raises",20,Concept drops,"too-long-for-text 2.78s voiced vs 1.39 expected, 1.44x other voice",2.907,78,45,-16.8,-2.2
+male,"burpee to pull up",19,Training Arcade+Concept drops,"too-long-for-text 2.84s voiced vs 1.39 expected, 2.42x other voice",2.975,60,74,-16.4,-1.8
+female,"band pull aparts + face pulls",18,Training Camp+Training Arcade,"too-long-for-text 2.93s voiced vs 1.72 expected, 1.02x other voice",3.03,76,23,-17.3,-1.8
+female,"box jumps or tuck jumps",18,Training Camp+Training Arcade,"too-long-for-text 2.53s voiced vs 1.44 expected, 1.40x other voice",2.645,52,63,-16.4,-1.2
+female,"hang power clean + push press",18,Quick Mission,"too-long-for-text 3.25s voiced vs 1.72 expected, 1.47x other voice",3.365,50,68,-16.9,-1.6
+female,"tempo squats",18,Training Camp+Training Arcade,"too-long-for-text 1.65s voiced vs 0.86 expected, 2.07x other voice; f/m-ratio-outlier 2.07 (median 1.01)",1.737,57,34,-16.8,-1.7
+female,"lying rope pulls",18,Concept drops,"too-long-for-text 1.86s voiced vs 0.86 expected, 0.67x other voice",1.985,56,72,-16.5,-1.7
+male,"band pull aparts + face pulls",18,Training Camp+Training Arcade,"too-long-for-text 2.88s voiced vs 1.67 expected, 0.98x other voice",2.997,75,44,-17,-2
+male,"lying rope pulls",18,Concept drops,"too-long-for-text 2.78s voiced vs 0.83 expected, 1.49x other voice",2.835,22,37,-16.4,-1.8
+female,"very slow tempo squats",17,Training Camp+Training Arcade,"too-long-for-text 3.84s voiced vs 1.72 expected, 0.98x other voice",3.923,52,35,-16.3,-1.8
+female,"strict muscle ups",17,Concept drops,"too-long-for-text 1.61s voiced vs 0.86 expected, 1.53x other voice",1.735,53,71,-16.6,-1.7
+male,"very slow tempo squats",17,Training Camp+Training Arcade,"too-long-for-text 3.93s voiced vs 1.67 expected, 1.02x other voice",4.015,50,37,-16.4,-1.7
+male,"5 workouts",17,Training Camp,"too-long-for-text 1.94s voiced vs 0.83 expected, 1.95x other voice",2.015,50,28,-15.8,-1.8
+female,"dumbbell hang clean & press",16,Quick Mission,"too-long-for-text 2.57s voiced vs 1.44 expected, 1.32x other voice",2.685,52,67,-16.3,-1.5
+female,"switch kicks",15,Fight Mode+Quick Mission,"too-long-for-text 1.61s voiced vs 0.57 expected, 2.34x other voice; f/m-ratio-outlier 2.34 (median 1.01)",1.691,49,33,-16.3,-1.5
+male,"4 point 8 kph.",15,Cardio Mode,"too-long-for-text 2.13s voiced vs 1.11 expected, 1.37x other voice",2.195,29,35,-15.8,-1.8
+female,"stage 1",14,Training Camp+Training Arcade,"too-long-for-text 1.08s voiced vs 0.57 expected, 1.67x other voice",1.267,77,107,-16.2,-1.7
+female,"jug push press",14,Concept drops,"too-long-for-text 1.84s voiced vs 0.86 expected, 1.63x other voice",1.965,53,68,-16.6,-1.7
+female,"m run",14,Concept drops,"too-long-for-text 1.53s voiced vs 0.57 expected, 1.05x other voice",1.656,82,39,-16.4,-2.1
+male,"m run",14,Concept drops,"too-long-for-text 1.46s voiced vs 0.56 expected, 0.95x other voice",1.586,57,72,-16.2,-1.3
+male,"m run walk",14,Concept drops,"too-long-for-text 2.00s voiced vs 0.83 expected, 1.51x other voice",2.117,77,36,-16.8,-2.4
+male,"pike shoulder taps",14,Concept drops,"too-long-for-text 1.92s voiced vs 1.11 expected, 1.76x other voice",2.025,52,51,-16.2,-1.6
+female,"ab wheel or v ups",13,Training Camp+Training Arcade,"too-long-for-text 2.71s voiced vs 1.44 expected, 1.51x other voice",2.796,47,36,-16.2,-1.5
+female,"diamond push ups + curls",13,Training Camp+Training Arcade,"too-long-for-text 2.51s voiced vs 1.44 expected, 0.75x other voice",2.635,57,67,-17.2,-1.7
+male,"diamond push ups + curls",13,Training Camp+Training Arcade,"too-long-for-text 3.33s voiced vs 1.39 expected, 1.33x other voice",3.415,50,37,-16.7,-1.7
+male,"stage 2",13,Training Camp+Training Arcade,"too-long-for-text 1.62s voiced vs 0.56 expected, 1.93x other voice",1.735,50,64,-16.3,-1.9
+male,"stage 6",13,Training Camp+Training Arcade,"too-long-for-text 1.89s voiced vs 0.56 expected, 1.43x other voice",2.015,52,71,-16.4,-1.7
+male,"stage 8",13,Training Camp+Training Arcade,"too-long-for-text 1.63s voiced vs 0.56 expected, 2.16x other voice",1.745,53,67,-16.4,-1.4
+male,"stage 9",13,Training Camp+Training Arcade,"too-long-for-text 2.04s voiced vs 0.56 expected, 1.47x other voice",2.125,21,67,-16.5,-1.9
+male,"single leg box jumps",13,Quick Mission+Workout Builder,"too-long-for-text 2.02s voiced vs 1.11 expected, 1.34x other voice",2.135,52,63,-15.7,-1.7
+female,"box jumps + burpees",12,Fight Mode+Workout Builder,"too-long-for-text 2.17s voiced vs 1.15 expected, 1.03x other voice",2.295,56,66,-16.3,-1.1
+female,"cable crunches",12,Fight Mode+Workout Builder,"too-long-for-text 2.72s voiced vs 0.86 expected, 2.18x other voice; hot-peak -0.8 dBTP; f/m-ratio-outlier 2.18 (median 1.01)",2.813,75,23,-17.2,-0.8
+male,"box jumps + burpees",12,Fight Mode+Workout Builder,"too-long-for-text 2.11s voiced vs 1.11 expected, 0.97x other voice",2.237,75,55,-17.1,-2.1
+female,"deep squat & horse stance holds",11,Training Camp+Training Arcade,"too-long-for-text 2.47s voiced vs 1.44 expected, 1.18x other voice",2.585,51,66,-16.8,-1.8
+female,"split squat or lunge strength",11,Training Camp+Training Arcade,"tight-tail 16ms; too-long-for-text 2.65s voiced vs 1.44 expected, 1.13x other voice",2.72,51,16,-16.4,-1.7
+female,"snatch to zercher squat",11,Workout Builder,"hard-cut-start 0ms",1.23,0,24,-16.3,-1.2
+female,"trx burpees",11,Workout Builder,"too-long-for-text 1.91s voiced vs 0.86 expected, 1.38x other voice",2.025,53,66,-15.7,-2.1
+female,"trx chest flyes",11,Workout Builder,"too-long-for-text 1.92s voiced vs 0.86 expected, 0.89x other voice",2.035,52,61,-15.9,-1.9
+female,"trx face pulls",11,Workout Builder,"too-long-for-text 1.99s voiced vs 0.86 expected, 1.47x other voice",2.105,57,62,-16,-1.5
+female,"trx single arm rows with reach",11,Workout Builder,"too-long-for-text 3.06s voiced vs 1.72 expected, 1.14x other voice",3.175,53,63,-15.9,-1.6
+female,"trx single leg jump squats",11,Workout Builder,"too-long-for-text 2.91s voiced vs 1.44 expected, 1.12x other voice",3.035,60,64,-15.9,-1.5
+female,"trx single leg squats",11,Workout Builder,"too-long-for-text 2.39s voiced vs 1.15 expected, 1.15x other voice",2.505,53,65,-16,-1.4
+male,"straight arm pulldowns",11,Workout Builder,"too-long-for-text 2.55s voiced vs 1.11 expected, 1.25x other voice",2.625,58,20,-16.1,-1.8
+male,"trx chest flyes",11,Workout Builder,"too-long-for-text 2.17s voiced vs 0.83 expected, 1.13x other voice",2.255,45,43,-15.6,-1.6
+male,"trx jump squats",11,Workout Builder,"too-long-for-text 1.85s voiced vs 0.83 expected, 1.07x other voice",1.955,50,55,-15.5,-1.6
+male,"trx single leg jump squats",11,Workout Builder,"too-long-for-text 2.59s voiced vs 1.39 expected, 0.89x other voice",2.705,58,57,-16.3,-1.7
+male,"trx single leg squats",11,Workout Builder,"too-long-for-text 2.07s voiced vs 1.11 expected, 0.87x other voice",2.215,60,81,-15.7,-1.7
+female,"crab walks",10,Fight Mode+Workout Builder,"too-long-for-text 1.28s voiced vs 0.57 expected, 1.55x other voice",1.385,47,62,-15.4,-1.7
+female,"bent knee bench dips",10,Quick Mission,"tight-tail 16ms; too-long-for-text 2.40s voiced vs 1.15 expected, 1.85x other voice; f/m-ratio-outlier 1.85 (median 1.01)",2.496,76,16,-17.5,-1.7
+female,"sees red",10,Concept drops,"too-long-for-text 1.19s voiced vs 0.57 expected, 1.83x other voice; f/m-ratio-outlier 1.83 (median 1.01)",1.275,41,45,-16.1,-1.7
+female,"tuck & spin",10,Concept drops,"too-long-for-text 1.26s voiced vs 0.57 expected, 1.81x other voice",1.375,53,57,-16.8,-1.6
+male,"alt one leg wall sit",10,Fight Mode+Workout Builder,"too-long-for-text 2.68s voiced vs 1.39 expected, 1.67x other voice",2.797,82,32,-16.7,-2.3
+male,"barbell torque",10,Fight Mode+Workout Builder,"too-long-for-text 2.03s voiced vs 1.11 expected, 1.96x other voice",2.115,51,32,-16.5,-1.7
+male,"crab walks",10,Fight Mode+Workout Builder,"hard-cut-end 0ms",0.9,75,0,-16,-2.1
+male,"6 point 4 kph.",10,Cardio Mode,"too-long-for-text 2.09s voiced vs 1.11 expected, 1.38x other voice",2.155,26,39,-15.5,-1.8
+female,"close grip pull ups",9,Workout Builder,"hard-cut-start 0ms; hard-cut-end 0ms; hot-peak -0.8 dBTP",1.3,0,0,-17.5,-0.8
+female,"zercher good mornings",9,Workout Builder,"hard-cut-start 0ms",1.35,0,39,-17.2,-1.3
+female,"kettlebell american swings",9,Workout Builder,"hard-cut-end 0ms",1.9,55,0,-16,-1.3
+female,"squat tuck jumps",9,Workout Builder,"too-long-for-text 1.84s voiced vs 0.86 expected, 1.42x other voice",1.987,78,67,-15.7,-1.6
+male,"6 point 3 mph.",9,Cardio Mode,"too-long-for-text 2.17s voiced vs 1.11 expected, 1.33x other voice",2.235,27,38,-15.6,-1.7
+male,"4 escapes.",9,Cardio Mode,"hard-cut-end 0ms",0.7,27,0,-15.2,-1.7
+female,"speed punches on the bag",7,Quick Mission,"too-long-for-text 4.30s voiced vs 1.72 expected, 0.90x other voice",4.425,58,66,-17.2,-1.3
+male,"speed punches on the bag",7,Quick Mission,"too-long-for-text 4.79s voiced vs 1.67 expected, 1.11x other voice; quiet -18.5 LUFS",4.917,78,52,-18.5,-1.6
+male,"12 point 9 kph.",7,Cardio Mode,"too-long-for-text 2.04s voiced vs 1.11 expected, 1.22x other voice",2.095,21,35,-15.4,-1.9
+male,"5 point 4 mph.",7,Cardio Mode,"too-long-for-text 2.12s voiced vs 1.11 expected, 1.42x other voice",2.205,22,64,-15.9,-1.8
+male,"lat pulldowns",7,Workout Builder,"hard-cut-end 0ms; clipping 0 dBTP",1.1,79,0,-15.5,0
+female,"dummy slams",6,Fight Mode+Combat Conditioning,"too-long-for-text 1.63s voiced vs 0.86 expected, 1.86x other voice; f/m-ratio-outlier 1.86 (median 1.01)",1.745,51,67,-16.9,-1.7
+female,"speed straights",6,Fight Mode+Combat Conditioning+Cardio Mode+Concept drops,"too-long-for-text 1.51s voiced vs 0.57 expected, 0.93x other voice",1.625,52,61,-16.7,-1.8
+female,"switch kicks on the bag",6,Quick Mission,"hard-cut-start 0ms; f/m-ratio-outlier 1.94 (median 1.01)",2.369,0,37,-17.2,-1.6
+female,"clinch knees",6,Training Camp+Concept drops,"too-long-for-text 1.34s voiced vs 0.57 expected, 1.92x other voice; f/m-ratio-outlier 1.92 (median 1.01)",1.466,55,68,-16.3,-1.4
+female,"km run",6,Concept drops,"too-long-for-text 1.08s voiced vs 0.57 expected, 1.62x other voice",1.205,58,66,-16.3,-1.8
+male,"speed straights",6,Fight Mode+Combat Conditioning+Cardio Mode+Concept drops,"too-long-for-text 1.63s voiced vs 0.56 expected, 1.08x other voice",1.745,52,59,-16.7,-1.5
+male,"plank and side plank",6,Training Camp+Training Arcade,"too-long-for-text 2.35s voiced vs 1.11 expected, 1.38x other voice",2.487,76,63,-17.1,-1.5
+male,"clinch knees",6,Training Camp+Concept drops,"hard-cut-end 0ms",0.8,99,0,-15,-2.2
+male,"recover coming.",6,Cardio Mode,"hard-cut-start 0ms",0.9,0,41,-16.1,-1.8
+male,"8 percent.",6,Cardio Mode,"hard-cut-end 0ms",0.7,75,0,-17.6,-2.1
+female,"stay loose",5,Fight Mode+Training Arcade,"too-long-for-text 1.37s voiced vs 0.57 expected, 1.80x other voice",1.485,48,66,-16,-1.4
+female,"rush held",5,Fight Mode,"too-long-for-text 1.22s voiced vs 0.57 expected, 1.92x other voice; f/m-ratio-outlier 1.92 (median 1.01)",1.325,51,55,-16.8,-1.6
+female,"into the arena",5,Fight Mode+Training Camp,"too-short-for-text 0.12s/syl vs 0.29",0.835,58,74,-16.1,-2.2
+female,"dash left",5,Concept drops,"too-long-for-text 1.30s voiced vs 0.57 expected, 1.88x other voice; f/m-ratio-outlier 1.88 (median 1.01)",1.405,48,61,-17.6,-1.6
+female,"burpees with a 180 jump",5,Quick Mission,"too-short-for-text 0.13s/syl vs 0.29",1.415,53,73,-16.1,-1.6
+male,"step out",5,Fight Mode+Concept drops,"too-long-for-text 1.09s voiced vs 0.56 expected, 1.72x other voice",1.165,21,54,-17.5,-1.8
+male,"x p",5,Fight Mode,"too-long-for-text 1.39s voiced vs 0.56 expected, 2.39x other voice",1.5,52,60,-16.8,-1.8
+male,"then answer",5,Training Arcade+Concept drops,"too-long-for-text 2.28s voiced vs 0.83 expected, 2.74x other voice",2.335,21,37,-16.5,-1.5
+female,"switch knee",4,Fight Mode+Training Arcade+Concept drops,"too-long-for-text 1.28s voiced vs 0.57 expected, 2.92x other voice; f/m-ratio-outlier 2.92 (median 1.01)",1.385,52,55,-16.5,-1.6
+female,"breathe through it",4,Fight Mode+Training Camp+Training Arcade,"too-long-for-text 1.98s voiced vs 0.86 expected, 2.49x other voice; f/m-ratio-outlier 2.49 (median 1.01)",2.105,58,66,-16.5,-1.4
+female,"stop two reps short",4,Quick Mission,"too-long-for-text 2.25s voiced vs 1.15 expected, 1.58x other voice",2.365,49,64,-16.4,-1.8
+female,"temple steps",4,Concept drops,"too-long-for-text 1.22s voiced vs 0.57 expected, 1.52x other voice",1.346,57,65,-16.3,-1.7
+female,"interval",4,Combat Conditioning+Cardio Mode,"too-short-for-text 0.13s/syl vs 0.29",0.495,54,64,-15.2,-1.1
+female,"150 meters.",4,Cardio Mode,"hard-cut-end 0ms",1.2,24,0,-16.9,-1.7
+female,"500 meters.",4,Cardio Mode,"hard-cut-end 0ms",1.1,25,0,-15.2,-1.8
+female,"650 meters.",4,Cardio Mode,"hard-cut-end 0ms",1.9,31,0,-16.6,-1.5
+female,"750 meters.",4,Cardio Mode,"hard-cut-end 0ms",1.9,24,0,-16.6,-1.8
+male,"shadowbox + sprawl",4,Fight Mode+Combat Conditioning+Cardio Mode,"too-long-for-text 2.05s voiced vs 1.11 expected, 1.13x other voice",2.175,48,75,-16.3,-1.9
+male,"interval",4,Combat Conditioning+Cardio Mode,"too-short-for-text 0.12s/syl vs 0.28",0.477,76,45,-15.8,-2.1
+male,"12 point 8 kph.",4,Cardio Mode,"too-long-for-text 2.13s voiced vs 1.11 expected, 1.23x other voice",2.186,22,39,-16.1,-1.8
+male,"13 point 2 kph.",4,Cardio Mode,"too-long-for-text 2.47s voiced vs 1.39 expected, 1.32x other voice",2.525,29,30,-15.4,-1.9
+male,"14 point 2 kph.",4,Cardio Mode,"too-long-for-text 2.37s voiced vs 1.39 expected, 1.25x other voice",2.435,24,44,-16,-1.9
+male,"3 chases.",4,Cardio Mode,"hard-cut-start 0ms",0.9,0,53,-15.5,-1.7
+male,"400 meters.",4,Cardio Mode,"hard-cut-end 0ms",0.9,21,0,-15,-1.8
+male,"60 meters.",4,Cardio Mode,"hard-cut-end 0ms",0.9,27,0,-15.3,-3.6
+female,"and fire",3,Fight Mode+Concept drops,"too-long-for-text 1.17s voiced vs 0.57 expected, 1.77x other voice",1.307,76,58,-16.4,-2.3
+female,"hang clean and presses",3,Quick Mission,"too-long-for-text 2.61s voiced vs 1.44 expected, 1.51x other voice",2.696,54,34,-17.1,-1.6
+female,"day one",3,Concept drops,"hard-cut-start 0ms",0.635,0,64,-15.4,-1.8
+female,"first step",3,Concept drops,"too-long-for-text 1.56s voiced vs 0.57 expected, 1.13x other voice",1.648,52,37,-17.6,-1.7
+female,"spam strike",3,Training Arcade,"too-long-for-text 1.50s voiced vs 0.57 expected, 2.22x other voice; f/m-ratio-outlier 2.22 (median 1.01)",1.605,54,54,-17,-1.5
+female,"stance & strike",3,Concept drops,"too-long-for-text 1.49s voiced vs 0.57 expected, 1.08x other voice",1.605,45,69,-16.7,-1.8
+female,"ladder",3,Cardio Mode,"too-short-for-text 0.11s/syl vs 0.29; f/m-ratio-outlier 0.52 (median 1.01)",0.31,52,36,-70,-1.6
+female,"30 30 assault",3,Cardio Mode,"repeat-in-text 30 30 assault",1.965,51,61,-16.3,-1.6
+female,"7 minutes per kilometer.",3,Cardio Mode,"too-short-for-text 0.13s/syl vs 0.29",1.317,26,22,-15.1,-1.8
+female,"11 minutes per kilometer.",3,Cardio Mode,"too-short-for-text 0.12s/syl vs 0.29",1.437,77,69,-16.1,-2.3
+female,"12 minutes per kilometer.",3,Cardio Mode,"hard-cut-end 0ms",1.7,29,0,-16.6,-1.8
+female,"9 point 9 kph.",3,Cardio Mode,"too-long-for-text 2.11s voiced vs 1.15 expected, 0.98x other voice",2.215,29,72,-15.8,-1.8
+female,"10 point 5 kph.",3,Cardio Mode,"too-long-for-text 2.11s voiced vs 1.15 expected, 1.05x other voice",2.215,22,87,-16,-1.5
+female,"6 point 9 mph.",3,Cardio Mode,"too-long-for-text 2.14s voiced vs 1.15 expected, 0.90x other voice",2.235,29,68,-15.7,-2.3
+female,"10 point 8 kph.",3,Cardio Mode,"too-long-for-text 2.29s voiced vs 1.15 expected, 1.37x other voice",2.385,22,75,-16.2,-1.6
+female,"12 point 4 kph.",3,Cardio Mode,"too-long-for-text 2.18s voiced vs 1.15 expected, 0.99x other voice",2.285,28,74,-16.5,-1.8
+female,"clear the lane",3,Concept drops,"too-long-for-text 1.70s voiced vs 0.86 expected, 2.41x other voice; f/m-ratio-outlier 2.41 (median 1.01)",1.79,45,41,-16,-2
+male,"both sides",3,Concept drops,"too-long-for-text 2.15s voiced vs 0.83 expected, 2.10x other voice",2.205,21,37,-17.2,-1.7
+male,"dips and squats",3,Quick Mission,"too-long-for-text 1.76s voiced vs 0.83 expected, 2.00x other voice; hot-peak -0.8 dBTP",1.845,21,60,-16.2,-0.8
+male,"roll & answer",3,Concept drops,"too-long-for-text 1.61s voiced vs 0.83 expected, 1.61x other voice",1.737,79,52,-16.4,-2.5
+male,"the ledge",3,Concept drops,"too-long-for-text 1.09s voiced vs 0.56 expected, 1.84x other voice",1.185,21,71,-16.1,-1.9
+male,"40 to 60m",3,Training Camp+Training Arcade,"too-long-for-text 2.02s voiced vs 1.11 expected, 1.38x other voice",2.137,82,38,-16.5,-2.2
+male,"fight rounds 3 by 1",3,Cardio Mode,"too-long-for-text 3.03s voiced vs 1.39 expected, 1.26x other voice",3.146,53,60,-16.5,-1.6
+male,"30 30 assault",3,Cardio Mode,"repeat-in-text 30 30 assault",1.285,22,72,-15.8,-1.8
+male,"16 point 1 kph.",3,Cardio Mode,"too-long-for-text 2.40s voiced vs 1.39 expected, 1.13x other voice",2.455,22,38,-16,-1.6
+male,"5 point 6 mph.",3,Cardio Mode,"too-long-for-text 2.13s voiced vs 1.11 expected, 1.39x other voice",2.186,20,40,-16,-1.7
+male,"5 point 8 mph.",3,Cardio Mode,"too-long-for-text 2.25s voiced vs 1.11 expected, 1.36x other voice",2.315,25,44,-15.8,-1.9
+male,"5 point 9 mph.",3,Cardio Mode,"too-long-for-text 2.16s voiced vs 1.11 expected, 1.41x other voice",2.215,26,30,-15.7,-1.9
+male,"6 point 6 mph.",3,Cardio Mode,"too-long-for-text 2.10s voiced vs 1.11 expected, 1.28x other voice",2.165,20,46,-15.7,-1.7
+male,"9 kph.",3,Cardio Mode,"too-long-for-text 1.49s voiced vs 0.56 expected, 1.18x other voice",1.602,75,37,-15.6,-2.2
+male,"9 point 3 kph.",3,Cardio Mode,"too-long-for-text 2.12s voiced vs 1.11 expected, 1.23x other voice",2.238,76,47,-16.2,-2.2
+male,"10 point 5 kph.",3,Cardio Mode,"too-long-for-text 2.01s voiced vs 1.11 expected, 0.96x other voice",2.085,27,45,-15.5,-1.7
+male,"9 point 9 kph.",3,Cardio Mode,"too-long-for-text 2.17s voiced vs 1.11 expected, 1.02x other voice",2.267,76,26,-16.6,-3.1
+male,"13 point 9 kph.",3,Cardio Mode,"too-long-for-text 2.46s voiced vs 1.39 expected, 1.21x other voice",2.505,23,26,-15.8,-1.9
+male,"18 point 5 kph.",3,Cardio Mode,"too-long-for-text 3.26s voiced vs 1.39 expected, 1.53x other voice",3.372,75,35,-16.8,-2.2
+male,"6 point 9 mph.",3,Cardio Mode,"too-long-for-text 2.37s voiced vs 1.11 expected, 1.11x other voice",2.455,24,63,-15.9,-1.8
+male,"12 point 4 kph.",3,Cardio Mode,"too-long-for-text 2.21s voiced vs 1.11 expected, 1.01x other voice",2.367,75,80,-16.3,-2.3
+male,"banked,",3,Cardio Mode,"too-long-for-text 1.09s voiced vs 0.56 expected, 2.50x other voice",1.145,28,28,-16.4,-2
+male,"lost,",3,Cardio Mode,"hard-cut-start 0ms",1.01,0,48,-16.7,-1.8
+male,"blazing round",3,Concept drops,"hard-cut-end 0ms",1.3,74,0,-15.8,-2
+male,"moderate pace, deeper",3,Concept drops,"hard-cut-end 0ms",2.1,78,0,-16.7,-2
+male,"light bar, fast hands",3,Quick Mission,"too-long-for-text 2.16s voiced vs 1.11 expected, 1.17x other voice",2.277,79,40,-16.1,-2
+female,"long guard",2,Fight Mode,"too-long-for-text 1.31s voiced vs 0.57 expected, 2.30x other voice; f/m-ratio-outlier 2.30 (median 1.01)",1.43,53,71,-16.5,-2
+female,"ball throws to squat",2,Training Camp+Training Arcade,"too-long-for-text 2.12s voiced vs 1.15 expected, 0.78x other voice",2.235,50,63,-16.5,-1.9
+female,"build to ~70%",2,Training Camp+Training Arcade,"too-long-for-text 2.05s voiced vs 1.15 expected, 0.88x other voice; quiet -19.1 LUFS",2.18,55,74,-19.1,-1.8
+female,"circle right",2,Fight Mode,"too-long-for-text 1.23s voiced vs 0.57 expected, 1.58x other voice",1.355,55,65,-16.7,-1.6
+female,"cone sprints",2,Training Camp+Training Arcade,"too-long-for-text 1.31s voiced vs 0.57 expected, 1.55x other voice",1.425,57,54,-16.5,-1.7
+female,"cooldown walk + light stretch",2,Training Camp+Training Arcade,"too-long-for-text 2.49s voiced vs 1.44 expected, 1.16x other voice",2.605,51,60,-17,-1.6
+female,"high knees + side steps",2,Training Camp+Training Arcade,"too-long-for-text 2.68s voiced vs 1.15 expected, 1.19x other voice",2.765,52,33,-16.2,-1.8
+female,"pull ups or rows",2,Training Camp+Training Arcade,"too-long-for-text 2.06s voiced vs 1.15 expected, 1.39x other voice",2.186,54,70,-16.1,-1.6
+female,"ring or bar rows and tucks",2,Training Camp+Training Arcade,"too-long-for-text 3.02s voiced vs 1.72 expected, 1.69x other voice",3.11,53,37,-16.2,-1.9
+female,"soft landings from a low step",2,Training Camp+Training Arcade,"too-long-for-text 6.10s voiced vs 2.01 expected, 2.29x other voice; f/m-ratio-outlier 2.29 (median 1.01)",6.194,56,39,-16.9,-1.4
+female,"% effort",2,Training Arcade,"too-long-for-text 1.51s voiced vs 0.57 expected, 2.28x other voice; quiet -18.3 LUFS; f/m-ratio-outlier 2.28 (median 1.01)",1.6,56,35,-18.3,-1.1
+female,"-cone angle drill",2,Concept drops,"too-long-for-text 1.67s voiced vs 0.86 expected, 1.73x other voice",1.785,50,69,-16.3,-1.9
+female,"advance",2,Training Arcade,"too-long-for-text 1.04s voiced vs 0.57 expected, 1.81x other voice",1.155,47,68,-17,-1.7
+female,"double hand pushes",2,Concept drops,"hard-cut-start 0ms; f/m-ratio-outlier 1.92 (median 1.01)",1.98,0,63,-16.6,-1.6
+female,"max speed stay loose",2,Training Arcade,"too-long-for-text 2.32s voiced vs 1.15 expected, 1.64x other voice",2.414,54,43,-16.5,-1.7
+female,"not force",2,Training Arcade,"too-long-for-text 1.30s voiced vs 0.57 expected, 1.80x other voice",1.415,52,60,-16.1,-1.9
+female,"one kick the whole round",2,Concept drops,"too-long-for-text 2.49s voiced vs 1.44 expected, 1.69x other voice",2.605,50,63,-16.5,-1.6
+female,"split squats each leg",2,Concept drops,"too-long-for-text 2.14s voiced vs 1.15 expected, 1.24x other voice; hot-peak -0.9 dBTP",2.23,51,40,-16.5,-0.9
+female,"16 rounds.",2,Quick Mission+Cardio Mode,"hard-cut-start 0ms",1.35,0,32,-16.7,-1.7
+female,"19 rounds.",2,Quick Mission+Cardio Mode,"hard-cut-start 0ms",1.28,0,31,-16.1,-1.9
+male,"keep firing",2,Fight Mode,"too-long-for-text 1.85s voiced vs 0.83 expected, 2.50x other voice",1.946,21,75,-16.5,-1.7
+male,"strike hard and fast",2,Fight Mode,"too-long-for-text 2.18s voiced vs 1.11 expected, 1.25x other voice",2.285,50,54,-16.1,-1.7
+male,"you've earned it",2,Fight Mode+Training Camp,"too-short-for-text 0.12s/syl vs 0.28",0.737,83,62,-15.4,-4.5
+male,"ball throws to squat",2,Training Camp+Training Arcade,"too-long-for-text 2.73s voiced vs 1.11 expected, 1.29x other voice",2.877,81,67,-16.6,-2
+male,"build to ~70%",2,Training Camp+Training Arcade,"too-long-for-text 2.32s voiced vs 1.11 expected, 1.13x other voice",2.477,85,74,-16.8,-2.2
+male,"cooldown + ankle care",2,Training Camp+Training Arcade,"too-long-for-text 2.59s voiced vs 1.11 expected, 1.28x other voice",2.715,47,74,-16.4,-1.9
+male,"depth jump to high jump to burpee to sprint",2,Training Camp+Training Arcade,"too-long-for-text 5.33s voiced vs 2.78 expected, 1.46x other voice",5.455,54,71,-16.9,-1.8
+male,"dips or bench dips",2,Training Camp+Training Arcade,"too-long-for-text 2.27s voiced vs 1.11 expected, 1.16x other voice",2.397,79,44,-17.5,-2
+male,"high knees + side steps",2,Training Camp+Training Arcade,"too-long-for-text 2.26s voiced vs 1.11 expected, 0.84x other voice",2.365,50,54,-16.5,-1.8
+male,"light depth jumps",2,Training Camp+Training Arcade,"too-long-for-text 1.91s voiced vs 0.83 expected, 1.41x other voice",2.037,82,46,-17.2,-1.9
+male,"never stick",2,Training Camp+Training Arcade,"too-long-for-text 1.46s voiced vs 0.83 expected, 2.13x other voice",1.577,82,37,-16.6,-2.5
+male,"ring support hold and dips",2,Training Camp+Training Arcade,"too-long-for-text 3.49s voiced vs 1.67 expected, 1.48x other voice",3.575,21,65,-16.8,-1.7
+male,"-cone angle drill by",2,Concept drops,"too-long-for-text 3.12s voiced vs 1.11 expected, 1.61x other voice",3.195,22,57,-16.5,-1.7
+male,"full commitment",2,Training Arcade,"too-short-for-text 0.11s/syl vs 0.28",0.56,54,68,-14.4,-2
+male,"last wave",2,Training Arcade,"too-long-for-text 1.10s voiced vs 0.56 expected, 1.66x other voice",1.217,78,42,-16.8,-2.3
+male,"good cadence",2,Cardio Mode,"hard-cut-end 0ms",0.8,74,0,-15.6,-2.3
+male,"17 rounds.",2,Quick Mission+Cardio Mode,"too-long-for-text 1.58s voiced vs 0.83 expected, 1.53x other voice",1.665,22,65,-15.9,-1.8
+male,"18 rounds.",2,Quick Mission+Cardio Mode,"hard-cut-start 0ms",0.85,0,48,-17.5,-1.9
+male,"cool down, easy strokes",2,Cardio Mode,"inner-gap 0.355s",1.805,23,48,-16.4,-1.7
+male,"double rear hook",2,Fight Mode,"too-long-for-text 1.57s voiced vs 0.83 expected, 1.87x other voice",1.685,45,67,-16.1,-1.8
+male,"next, front plank",2,Training Camp,"too-long-for-text 2.08s voiced vs 0.83 expected, 1.64x other voice",2.229,106,39,-16.5,-1.9
+male,"next, squat jumps",2,Quick Mission+Training Camp,"too-long-for-text 1.83s voiced vs 0.83 expected, 1.09x other voice",1.969,98,43,-16.2,-1.7
+male,"straight into archer push ups",2,Workout Builder+Concept drops,"too-long-for-text 4.00s voiced vs 1.95 expected, 2.30x other voice",4.117,72,41,-15.9,-1.8
+female,"wheel kick",1,Fight Mode,"too-long-for-text 1.10s voiced vs 0.57 expected, 1.67x other voice",1.215,54,66,-16.4,-1.6
+female,"fast speed",1,Fight Mode,"too-long-for-text 1.20s voiced vs 0.57 expected, 1.78x other voice",1.29,43,44,-16.1,-1.5
+female,"flying knee bursts",1,Fight Mode,"too-long-for-text 1.78s voiced vs 0.86 expected, 1.24x other voice",1.895,42,70,-15.9,-2
+female,"shadow sprint in place",1,Fight Mode,"too-long-for-text 2.50s voiced vs 1.44 expected, 1.34x other voice",2.605,49,54,-16.3,-1.7
+female,"stay sharp",1,Fight Mode,"too-long-for-text 1.11s voiced vs 0.57 expected, 1.57x other voice",1.226,46,65,-17,-1.2
+female,"strong mind",1,Fight Mode,"too-long-for-text 1.40s voiced vs 0.57 expected, 1.58x other voice",1.5,48,56,-16.4,-2.6
+female,"body kick round",1,Fight Mode,"too-long-for-text 2.07s voiced vs 1.15 expected, 2.52x other voice; f/m-ratio-outlier 2.52 (median 1.01)",2.165,21,71,-16.8,-1.8
+female,"breathing and snap",1,Fight Mode,"too-short-for-text 0.12s/syl vs 0.29; quiet -26.4 LUFS",0.525,21,40,-26.4,-13.1
+female,"circle and jab",1,Fight Mode,"too-long-for-text 1.68s voiced vs 0.86 expected, 1.56x other voice",1.8,51,70,-16.2,-1.9
+female,"hands then legs",1,Fight Mode,"too-long-for-text 1.78s voiced vs 0.86 expected, 1.62x other voice",1.895,50,60,-16.6,-1.7
+female,"land in stance",1,Fight Mode,"too-long-for-text 1.79s voiced vs 0.86 expected, 1.57x other voice",1.915,55,66,-16.5,-1.6
+female,"one punch",1,Fight Mode,"too-long-for-text 1.27s voiced vs 0.57 expected, 1.61x other voice",1.375,48,61,-17,-1.8
+female,"one two kick",1,Fight Mode,"too-long-for-text 1.62s voiced vs 0.86 expected, 1.95x other voice; f/m-ratio-outlier 1.95 (median 1.01)",1.745,54,72,-17,-1.7
+female,"push off and fire",1,Fight Mode,"too-long-for-text 2.17s voiced vs 1.15 expected, 0.94x other voice",2.295,57,63,-16.9,-1.5
+female,"speed kick round",1,Fight Mode,"too-long-for-text 1.71s voiced vs 0.86 expected, 1.73x other voice",1.785,33,40,-16.4,-1.4
+female,"switch stance",1,Fight Mode,"too-long-for-text 1.25s voiced vs 0.57 expected, 1.63x other voice",1.335,39,49,-17.4,-1.6
+female,"switch your feet",1,Fight Mode,"too-long-for-text 1.60s voiced vs 0.86 expected, 2.19x other voice; f/m-ratio-outlier 2.19 (median 1.01)",1.715,50,66,-16.5,-1.8
+female,"tight space",1,Fight Mode,"too-long-for-text 1.54s voiced vs 0.57 expected, 1.62x other voice",1.665,55,67,-16.5,-1.7
+female,"ab rollouts",1,Fight Mode,"too-long-for-text 1.70s voiced vs 0.86 expected, 1.62x other voice",1.837,77,61,-16.9,-1.9
+female,"burpees + speed combos",1,Fight Mode,"too-long-for-text 2.46s voiced vs 1.44 expected, 1.31x other voice",2.585,58,69,-16.5,-1.4
+female,"cable curl drop set",1,Fight Mode,"too-long-for-text 2.13s voiced vs 1.15 expected, 1.64x other voice",2.235,43,66,-16.7,-1.7
+female,"cable front raises",1,Fight Mode,"too-long-for-text 1.99s voiced vs 1.15 expected, 1.54x other voice",2.096,52,54,-16.5,-1.7
+female,"dumbbell v sit cross jab",1,Fight Mode,"hard-cut-start 0ms",2.635,0,60,-16.6,-1.4
+female,"fast feet + sprawls",1,Fight Mode,"too-long-for-text 2.17s voiced vs 0.86 expected, 0.87x other voice",2.265,31,60,-16.7,-1.8
+female,"jab cross drill",1,Fight Mode,"too-long-for-text 1.78s voiced vs 0.86 expected, 1.60x other voice",1.875,41,50,-17.2,-1.8
+female,"side planks",1,Fight Mode,"too-long-for-text 1.52s voiced vs 0.57 expected, 1.55x other voice",1.635,46,68,-16.3,-1.8
+female,"side kick push ups",1,Fight Mode,"too-long-for-text 2.09s voiced vs 1.15 expected, 1.16x other voice",2.213,56,66,-16.6,-1.3
+female,"star planks",1,Fight Mode,"too-long-for-text 1.59s voiced vs 0.57 expected, 1.47x other voice",1.725,56,75,-16.1,-1.8
+female,"wall ball throws",1,Fight Mode,"too-long-for-text 1.67s voiced vs 0.86 expected, 1.68x other voice",1.795,56,66,-16.4,-4.5
+female,"10 per side",1,Fight Mode,"tight-tail 12ms; too-short-for-text 0.04s/syl vs 0.29; f/m-ratio-outlier 0.05 (median 1.01)",0.213,83,12,-70,-1.6
+female,"50 reps per set",1,Training Arcade,"too-long-for-text 2.57s voiced vs 1.44 expected, 0.81x other voice",2.69,51,67,-17.1,-1.6
+female,"core brace hold",1,Training Camp,"too-long-for-text 1.81s voiced vs 0.86 expected, 0.68x other voice",1.9,50,43,-16.4,-1.9
+female,"core hold for time",1,Training Camp,"too-long-for-text 2.06s voiced vs 1.15 expected, 1.99x other voice; f/m-ratio-outlier 1.99 (median 1.01)",2.165,58,48,-16.3,-1.7
+female,"create space",1,Fight Mode,"too-long-for-text 1.31s voiced vs 0.57 expected, 1.72x other voice",1.435,52,70,-16.3,-1.6
+female,"crossface or back take",1,Fight Mode,"too-long-for-text 2.48s voiced vs 1.44 expected, 1.56x other voice",2.595,55,56,-17,-1.7
+female,"drive the heel straight back",1,Fight Mode,"too-long-for-text 2.57s voiced vs 1.44 expected, 1.55x other voice",2.685,55,62,-16.6,-1.7
+female,"end in stance",1,Fight Mode,"too-long-for-text 1.52s voiced vs 0.86 expected, 1.96x other voice; f/m-ratio-outlier 1.96 (median 1.01)",1.657,87,52,-16.6,-1.4
+female,"hands on your chest",1,Quick Mission,"too-long-for-text 2.24s voiced vs 1.15 expected, 1.97x other voice; f/m-ratio-outlier 1.97 (median 1.01)",2.355,50,69,-16.5,-1.9
+female,"hands stay up",1,Fight Mode,"too-long-for-text 1.58s voiced vs 0.86 expected, 1.86x other voice; f/m-ratio-outlier 1.86 (median 1.01)",1.72,56,79,-16.7,-1.7
+female,"keep guard hand high",1,Fight Mode,"too-long-for-text 2.10s voiced vs 1.15 expected, 1.55x other voice",2.189,50,41,-16.8,-1.5
+female,"lead foot first",1,Fight Mode,"too-long-for-text 1.77s voiced vs 0.86 expected, 1.93x other voice; f/m-ratio-outlier 1.93 (median 1.01)",1.885,58,57,-16.6,-1.6
+female,"start in stance with guard up tight",1,Fight Mode,"too-long-for-text 3.61s voiced vs 2.01 expected, 1.73x other voice",3.735,57,70,-16.5,-1.6
+female,"stay compact",1,Fight Mode,"too-long-for-text 1.48s voiced vs 0.86 expected, 1.56x other voice",1.595,51,61,-16.8,-1.9
+female,"the movement",1,Training Camp,"too-short-for-text 0.12s/syl vs 0.29",0.554,54,40,-14.6,-2.4
+female,"then 10 lead knees",1,Fight Mode,"too-long-for-text 2.35s voiced vs 1.15 expected, 1.32x other voice; quiet -18.1 LUFS",2.432,46,32,-18.1,-1.4
+female,"then 10 low kicks",1,Fight Mode,"too-long-for-text 2.08s voiced vs 1.15 expected, 0.76x other voice",2.175,47,52,-16.2,-1.6
+female,"use leg drive",1,Fight Mode,"too-long-for-text 1.71s voiced vs 0.86 expected, 1.78x other voice",1.826,51,62,-16.7,-1.6
+female,"when you're done",1,Training Arcade,"too-short-for-text 0.13s/syl vs 0.29",0.626,52,67,-16.5,-1.8
+female,"ball or sock drop catch",1,Concept drops,"hard-cut-start 0ms; too-long-for-text 2.54s voiced vs 1.44 expected, 0.90x other voice",2.585,0,50,-16.7,-1.8
+female,"base up",1,Training Arcade,"hard-cut-start 0ms",0.68,0,66,-16.6,-1.9
+female,"bow stance hold",1,Training Arcade,"too-long-for-text 1.69s voiced vs 0.86 expected, 1.68x other voice",1.815,60,69,-16.3,-1.6
+female,"breathing through the nose",1,Training Arcade,"too-long-for-text 2.51s voiced vs 1.44 expected, 1.72x other voice",2.625,54,58,-16.2,-2.2
+female,"clean dutch chains",1,Training Camp,"too-long-for-text 1.93s voiced vs 0.86 expected, 1.39x other voice",2.045,49,68,-16.7,-1.7
+female,"clean two threes",1,Training Camp,"too-long-for-text 1.84s voiced vs 0.86 expected, 1.42x other voice",1.965,59,68,-16.4,-2
+female,"clinch knee break clean",1,Training Arcade,"too-long-for-text 2.22s voiced vs 1.15 expected, 1.48x other voice",2.345,56,67,-16.5,-1.8
+female,"drive fast",1,Training Arcade,"too-long-for-text 1.25s voiced vs 0.57 expected, 1.84x other voice; f/m-ratio-outlier 1.84 (median 1.01)",1.355,44,57,-16.1,-1.8
+female,"dutch pace",1,Training Arcade,"too-long-for-text 1.16s voiced vs 0.57 expected, 1.72x other voice",1.275,54,63,-17.1,-1.4
+female,"footwork wave",1,Training Arcade,"too-long-for-text 1.71s voiced vs 0.86 expected, 1.65x other voice",1.887,77,105,-16,-1.5
+female,"full body drive",1,Training Arcade,"hard-cut-start 0ms",1.42,0,63,-16.3,-2.1
+female,"game plan kicks",1,Training Camp,"too-long-for-text 1.73s voiced vs 0.86 expected, 1.53x other voice",1.855,53,69,-16.1,-1.8
+female,"game plan mma",1,Training Camp,"too-long-for-text 1.86s voiced vs 0.86 expected, 1.42x other voice",1.975,57,60,-16.3,-1.8
+female,"go fast",1,Training Arcade,"too-long-for-text 1.14s voiced vs 0.57 expected, 1.50x other voice; quiet -18.1 LUFS",1.245,50,59,-18.1,-1.3
+female,"get up and reset",1,Training Camp,"hard-cut-start 0ms",1.995,0,55,-16.5,-1.6
+female,"guard and stance",1,Training Camp,"too-long-for-text 1.82s voiced vs 0.86 expected, 1.80x other voice",1.935,54,63,-16.9,-1.8
+female,"hips drive",1,Training Arcade,"too-long-for-text 1.19s voiced vs 0.57 expected, 1.68x other voice",1.305,48,64,-16.6,-1.4
+female,"hips through",1,Training Arcade,"too-long-for-text 1.43s voiced vs 0.57 expected, 2.09x other voice; f/m-ratio-outlier 2.09 (median 1.01)",1.555,57,65,-15.9,-1.6
+female,"jab cross ring cut",1,Training Camp,"too-long-for-text 2.22s voiced vs 1.15 expected, 1.42x other voice",2.345,54,72,-16.7,-1.6
+female,"jab then cross",1,Training Arcade,"too-long-for-text 1.85s voiced vs 0.86 expected, 1.58x other voice",1.955,56,51,-16.5,-1.8
+female,"light bag thai",1,Training Camp,"too-long-for-text 1.65s voiced vs 0.86 expected, 1.76x other voice",1.775,50,70,-16.6,-1.7
+female,"long exhale",1,Training Arcade,"too-long-for-text 2.22s voiced vs 0.86 expected, 1.12x other voice",2.325,54,54,-16,-2.1
+female,"mat returns",1,Training Camp,"too-long-for-text 1.53s voiced vs 0.86 expected, 2.49x other voice; hot-peak -0.7 dBTP; f/m-ratio-outlier 2.49 (median 1.01)",1.63,51,44,-17.6,-0.7
+female,"muay thai edge",1,Training Arcade,"too-long-for-text 1.58s voiced vs 0.86 expected, 1.64x other voice",1.706,55,71,-16.5,-1.7
+female,"pace stays",1,Training Arcade,"too-long-for-text 1.27s voiced vs 0.57 expected, 2.05x other voice; f/m-ratio-outlier 2.05 (median 1.01)",1.385,52,65,-16.5,-1.3
+female,"pro style rounds",1,Training Camp,"too-long-for-text 1.77s voiced vs 0.86 expected, 1.96x other voice; f/m-ratio-outlier 1.96 (median 1.01)",1.865,40,59,-16.5,-1.9
+female,"punch kick bursts",1,Training Arcade,"too-long-for-text 1.56s voiced vs 0.86 expected, 1.57x other voice",1.675,56,58,-17.2,-1.3
+female,"punch low kick chains",1,Training Camp,"too-long-for-text 2.38s voiced vs 1.15 expected, 1.22x other voice",2.495,51,61,-16.8,-1.4
+female,"re clinch",1,Training Arcade,"too-long-for-text 1.28s voiced vs 0.57 expected, 1.54x other voice",1.405,54,72,-16.4,-1.6
+female,"relax and breathe",1,Training Camp,"tight-tail 11ms; too-long-for-text 2.13s voiced vs 1.15 expected, 1.82x other voice; f/m-ratio-outlier 1.82 (median 1.01)",2.19,51,11,-16.6,-1.2
+female,"sharp one twos",1,Training Camp,"too-long-for-text 1.95s voiced vs 0.86 expected, 2.03x other voice; f/m-ratio-outlier 2.03 (median 1.01)",2.06,58,55,-16,-1.7
+female,"sharp mma game plan",1,Training Camp,"too-long-for-text 2.10s voiced vs 1.15 expected, 1.41x other voice",2.165,27,38,-16.1,-1.6
+female,"short rest kicks",1,Training Camp,"too-long-for-text 1.94s voiced vs 0.86 expected, 1.69x other voice",2.055,56,61,-16.9,-1.6
+female,"shrugs or hanging shrugs",1,Concept drops,"too-long-for-text 2.48s voiced vs 1.44 expected, 0.69x other voice",2.567,56,31,-17.5,-1.7
+female,"single hook",1,Training Camp,"too-long-for-text 1.38s voiced vs 0.57 expected, 1.69x other voice",1.495,51,67,-16.3,-1.9
+female,"sit out",1,Training Arcade,"too-long-for-text 1.22s voiced vs 0.57 expected, 2.07x other voice; hot-peak -0.7 dBTP; f/m-ratio-outlier 2.07 (median 1.01)",1.335,55,55,-16.5,-0.7
+female,"slap the hand down",1,Training Arcade,"too-long-for-text 3.20s voiced vs 1.15 expected, 2.90x other voice; f/m-ratio-outlier 2.90 (median 1.01)",3.296,51,45,-16.2,-1.7
+female,"slow is fine",1,Training Arcade,"too-long-for-text 1.60s voiced vs 0.86 expected, 1.59x other voice",1.715,57,61,-16.5,-1.7
+female,"slow thrust",1,Training Arcade,"too-long-for-text 1.40s voiced vs 0.57 expected, 1.72x other voice",1.505,48,61,-16.6,-1.7
+female,"smooth grip switch",1,Training Arcade,"too-long-for-text 1.99s voiced vs 0.86 expected, 1.80x other voice",2.105,56,61,-16.1,-1.6
+female,"speed check clean",1,Training Arcade,"too-long-for-text 1.86s voiced vs 0.86 expected, 1.56x other voice",1.955,48,51,-16.5,-1.5
+female,"sprawl form",1,Training Camp,"too-long-for-text 1.36s voiced vs 0.57 expected, 1.59x other voice",1.485,57,71,-15.9,-2.5
+female,"stance holds and root",1,Training Arcade,"too-long-for-text 2.67s voiced vs 1.15 expected, 1.68x other voice",2.795,49,72,-16.7,-1.5
+female,"straight one two",1,Training Camp,"too-long-for-text 1.92s voiced vs 0.86 expected, 1.60x other voice",2.025,52,57,-17.1,-1.9
+female,"strike on break",1,Training Camp,"too-long-for-text 1.91s voiced vs 0.86 expected, 2.07x other voice; f/m-ratio-outlier 2.07 (median 1.01)",2.02,36,70,-16.7,-2.2
+female,"strike to shot",1,Training Camp,"too-long-for-text 1.84s voiced vs 0.86 expected, 1.64x other voice",1.955,53,63,-16.8,-1.7
+female,"swim inside",1,Training Arcade,"too-long-for-text 1.69s voiced vs 0.86 expected, 1.77x other voice; hot-peak -0.7 dBTP",1.773,44,37,-16.8,-0.7
+female,"swing wave hold pace",1,Training Arcade,"too-long-for-text 2.10s voiced vs 1.15 expected, 1.80x other voice",2.225,56,67,-16.2,-1.4
+female,"then lunge",1,Training Arcade,"too-long-for-text 1.58s voiced vs 0.57 expected, 1.93x other voice; f/m-ratio-outlier 1.93 (median 1.01)",1.706,57,70,-17.2,-1.4
+female,"wall ball throws or",1,Concept drops,"too-long-for-text 2.08s voiced vs 1.15 expected, 1.55x other voice",2.205,54,69,-16.4,-1.6
+female,"1 rep",1,Quick Mission,"too-long-for-text 1.06s voiced vs 0.57 expected, 1.61x other voice",1.175,57,61,-16.3,-1.6
+female,"long chains, fast hands",1,Concept drops,"too-long-for-text 2.09s voiced vs 1.15 expected, 1.08x other voice",2.205,61,54,-16.2,-1.9
+female,"punch, kick, move",1,Fight Mode,"too-long-for-text 1.76s voiced vs 0.86 expected, 0.91x other voice",1.885,51,71,-15.9,-1.4
+female,"next, med ball chest pass",1,Training Camp,"too-long-for-text 2.51s voiced vs 1.44 expected, 1.04x other voice",2.637,77,49,-15.8,-1.5
+female,"next, deep squat & horse stance holds",1,Training Camp,"too-long-for-text 3.03s voiced vs 1.72 expected, 1.01x other voice",3.157,74,54,-16.1,-1.5
+female,"switch, skater hops",1,Quick Mission,"too-long-for-text 2.07s voiced vs 1.15 expected, 1.01x other voice",2.175,72,33,-16,-1
+female,"next, plank jacks",1,Quick Mission,"tight-tail 13ms; too-long-for-text 1.96s voiced vs 0.86 expected, 1.12x other voice",2.048,77,13,-15.9,-1.5
+female,"switch, sprawl to jab cross",1,Quick Mission,"too-long-for-text 3.13s voiced vs 1.44 expected, 0.99x other voice",3.257,76,56,-15.9,-1.7
+female,"up next, speed punches",1,Quick Mission,"hard-cut-end 0ms",1.8,108,0,-16.5,-1.9
+female,"switch, floor press",1,Quick Mission,"too-long-for-text 1.77s voiced vs 0.86 expected, 1.00x other voice",1.907,82,54,-15.7,-1.7
+female,"switch, chest flys",1,Quick Mission,"too-long-for-text 1.82s voiced vs 0.86 expected, 1.02x other voice",1.937,82,37,-16,-1.2
+female,"switch, shuttle runs",1,Quick Mission,"too-long-for-text 1.81s voiced vs 0.86 expected, 0.85x other voice",1.947,74,59,-16.3,-1.3
+female,"next, one twos",1,Quick Mission,"too-long-for-text 1.54s voiced vs 0.86 expected, 2.06x other voice; f/m-ratio-outlier 2.06 (median 1.01)",1.667,80,52,-16,-1.8
+female,"next, swings",1,Quick Mission,"too-long-for-text 1.48s voiced vs 0.57 expected, 1.04x other voice",1.617,74,61,-15.9,-1.3
+female,"up next, the left arm complex",1,Quick Mission,"hard-cut-end 0ms; hot-peak -0.5 dBTP",2.4,101,0,-16.5,-0.5
+female,"up next, one twos",1,Quick Mission,"too-long-for-text 2.05s voiced vs 1.15 expected, 1.48x other voice",2.199,104,40,-16.2,-1.7
+female,"next, plank and jab cross",1,Quick Mission,"too-long-for-text 2.50s voiced vs 1.44 expected, 1.00x other voice",2.649,98,51,-16.3,-1.5
+female,"next, plank tuck crunch",1,Quick Mission,"too-long-for-text 2.22s voiced vs 1.15 expected, 1.24x other voice",2.347,76,49,-16.2,-1.4
+female,"next, sprawl to jab cross",1,Quick Mission,"too-long-for-text 2.78s voiced vs 1.44 expected, 1.67x other voice",2.917,75,59,-15.8,-1.5
+female,"next, strict presses",1,Quick Mission,"too-long-for-text 2.44s voiced vs 1.15 expected, 1.33x other voice",2.567,77,46,-15.9,-1.1
+female,"switch, bicep curls",1,Quick Mission,"too-long-for-text 2.15s voiced vs 1.15 expected, 1.34x other voice",2.287,81,53,-16.1,-1.4
+female,"next, front kick",1,Quick Mission,"too-long-for-text 1.89s voiced vs 0.86 expected, 1.27x other voice",2.027,74,62,-16.2,-1.5
+female,"band curls complete",1,Workout Builder,"too-long-for-text 2.06s voiced vs 1.15 expected, 1.54x other voice",2.197,76,59,-16,-1.4
+female,"barbell bench press complete",1,Workout Builder,"too-long-for-text 3.12s voiced vs 1.72 expected, 0.82x other voice",3.257,81,57,-16,-1.7
+female,"bodyweight skull crushers complete",1,Workout Builder,"too-long-for-text 3.92s voiced vs 2.30 expected, 1.77x other voice",4.067,79,64,-16,-1.7
+female,"straight into barbell bench press",1,Workout Builder,"too-long-for-text 4.18s voiced vs 2.01 expected, 1.21x other voice",4.347,83,81,-16.1,-1.5
+female,"jab, cross, non stop",1,Surprise Rush,"too-long-for-text 2.05s voiced vs 1.15 expected, 1.07x other voice",2.175,55,66,-16.3,-1.8
+female,"low kicks and straights, non stop",1,Surprise Rush,"too-long-for-text 2.97s voiced vs 1.72 expected, 1.13x other voice",3.095,59,64,-16.1,-1.6
+female,"come on, go",1,Surprise Rush,"too-long-for-text 1.87s voiced vs 0.86 expected, 1.06x other voice",1.985,51,67,-15.6,-5.1
+male,"1 second cadence",1,Fight Mode,"too-long-for-text 4.28s voiced vs 1.39 expected, 2.70x other voice",4.375,53,38,-16.4,-1.8
+male,"1.5 second cadence",1,Fight Mode,"too-short-for-text 0.12s/syl vs 0.28",0.795,20,59,-15.8,-1.8
+male,"2.75",1,Fight Mode,"inner-gap-1word 0.264s; too-long-for-text 2.03s voiced vs 1.11 expected, 1.26x other voice",2.115,49,41,-16.4,-1.6
+male,"3.5",1,Fight Mode,"too-long-for-text 1.76s voiced vs 0.56 expected, 1.37x other voice",1.865,35,65,-16.5,-1.8
+male,"bounce on your feet",1,Fight Mode,"too-long-for-text 2.96s voiced vs 1.11 expected, 2.94x other voice",3.045,25,64,-17,-1.7
+male,"breathing and snap",1,Fight Mode,"too-short-for-text 0.11s/syl vs 0.28",0.515,23,36,-17.3,-5.3
+male,"clinch break strikes",1,Fight Mode,"too-long-for-text 2.63s voiced vs 1.11 expected, 1.69x other voice",2.745,46,73,-16.3,-1.8
+male,"control the space",1,Fight Mode,"too-long-for-text 2.47s voiced vs 1.11 expected, 2.12x other voice",2.585,51,64,-16.6,-1.2
+male,"cross body hammer curls",1,Fight Mode,"too-long-for-text 3.34s voiced vs 1.67 expected, 2.67x other voice",3.477,76,63,-16.9,-1.8
+male,"custom speed",1,Fight Mode,"too-long-for-text 2.42s voiced vs 0.83 expected, 1.87x other voice",2.505,21,67,-16.4,-1.7
+male,"fast feet + sprawls",1,Fight Mode,"too-long-for-text 2.50s voiced vs 0.83 expected, 1.15x other voice",2.61,54,60,-17,-1.8
+male,"fire back",1,Fight Mode,"too-long-for-text 1.56s voiced vs 0.56 expected, 2.29x other voice",1.665,47,62,-16.5,-1.8
+male,"hips ready",1,Fight Mode,"too-long-for-text 1.42s voiced vs 0.83 expected, 2.91x other voice",1.495,23,50,-16.3,-1.8
+male,"kick light",1,Fight Mode,"too-long-for-text 1.27s voiced vs 0.56 expected, 2.23x other voice",1.335,23,45,-16.6,-1.8
+male,"light dumbbell floor press",1,Fight Mode,"tight-tail 16ms; too-long-for-text 3.02s voiced vs 1.39 expected, 1.50x other voice",3.117,83,16,-16.9,-2.2
+male,"light goblet squat",1,Fight Mode,"too-long-for-text 2.40s voiced vs 1.11 expected, 1.30x other voice",2.505,48,54,-16.5,-1.5
+male,"low kick damage",1,Fight Mode,"too-long-for-text 2.65s voiced vs 1.11 expected, 2.14x other voice",2.745,59,37,-16.5,-1.7
+male,"lying leg lifts",1,Fight Mode,"too-long-for-text 2.56s voiced vs 0.83 expected, 2.32x other voice",2.677,83,32,-16.6,-2.2
+male,"mirror everything",1,Fight Mode,"too-short-for-text 0.12s/syl vs 0.28",0.877,83,72,-15.3,-2.1
+male,"pendulum legs",1,Fight Mode,"tight-tail 16ms; too-long-for-text 2.25s voiced vs 1.11 expected, 2.66x other voice",2.347,81,16,-16.6,-2.2
+male,"punch then slip",1,Fight Mode,"too-long-for-text 1.65s voiced vs 0.83 expected, 1.72x other voice",1.745,25,67,-16.4,-1.4
+male,"push off and fire",1,Fight Mode,"too-long-for-text 2.31s voiced vs 1.11 expected, 1.06x other voice",2.405,54,36,-16.9,-1.6
+male,"rhythm round",1,Fight Mode,"too-long-for-text 1.83s voiced vs 0.56 expected, 2.14x other voice",1.946,50,69,-16.3,-1.8
+male,"sharp exhale",1,Fight Mode,"too-long-for-text 1.47s voiced vs 0.83 expected, 1.51x other voice",1.586,48,69,-16.6,-1.8
+male,"shoot low",1,Fight Mode,"too-long-for-text 1.18s voiced vs 0.56 expected, 1.52x other voice",1.295,51,67,-16.1,-2.8
+male,"slow speed",1,Fight Mode,"too-long-for-text 2.11s voiced vs 0.56 expected, 1.95x other voice",2.225,50,63,-16.2,-1.8
+male,"10 per side",1,Fight Mode,"too-long-for-text 2.55s voiced vs 0.83 expected, 21.59x other voice",2.645,60,37,-16.1,-1.7
+male,"50 reps per set",1,Training Arcade,"too-long-for-text 3.18s voiced vs 1.39 expected, 1.24x other voice",3.255,38,39,-16.3,-1.7
+male,"500 squats",1,Training Arcade,"too-long-for-text 2.16s voiced vs 1.11 expected, 1.37x other voice",2.245,47,35,-16.4,-1.8
+male,"add a small step forward with the jab",1,Fight Mode,"too-long-for-text 5.11s voiced vs 2.50 expected, 2.92x other voice",5.205,49,43,-16.6,-1.5
+male,"chin tucked",1,Fight Mode,"too-long-for-text 1.91s voiced vs 0.83 expected, 2.65x other voice; hot-peak -0.7 dBTP",2.042,77,52,-17.5,-0.7
+male,"come in at an angle",1,Fight Mode,"too-long-for-text 3.54s voiced vs 1.39 expected, 5.17x other voice",3.626,21,68,-16.4,-1.7
+male,"core brace hold",1,Training Camp,"too-long-for-text 2.65s voiced vs 0.83 expected, 1.47x other voice",2.767,81,31,-17.1,-2.3
+male,"dumbbell get ups",1,Quick Mission,"too-long-for-text 2.08s voiced vs 1.11 expected, 1.45x other voice",2.175,53,41,-16.7,-1.7
+male,"every minute",1,Quick Mission,"too-short-for-text 0.11s/syl vs 0.28",0.667,77,65,-15.6,-1.9
+male,"grip max hold",1,Training Camp,"too-long-for-text 1.73s voiced vs 0.83 expected, 1.63x other voice",1.847,74,45,-17,-2.5
+male,"half get ups",1,Quick Mission,"too-long-for-text 1.85s voiced vs 0.83 expected, 1.61x other voice",1.955,50,57,-16.7,-1.8
+male,"horse stance to target",1,Training Camp,"too-long-for-text 2.73s voiced vs 1.39 expected, 2.39x other voice",2.855,60,66,-16.9,-1.8
+male,"keep stance width",1,Fight Mode,"too-long-for-text 2.29s voiced vs 0.83 expected, 2.38x other voice",2.395,46,60,-16.9,-1.6
+male,"lead foot steps",1,Fight Mode,"too-long-for-text 1.77s voiced vs 0.83 expected, 1.80x other voice",1.855,20,69,-16,-1.6
+male,"lift your lead knee to waist height",1,Fight Mode,"too-long-for-text 3.81s voiced vs 1.95 expected, 2.03x other voice",3.935,59,64,-16.4,-1.8
+male,"plant lead foot",1,Fight Mode,"too-long-for-text 2.05s voiced vs 0.83 expected, 1.89x other voice",2.167,76,45,-16.7,-2.4
+male,"scoop the kick with both arms",1,Fight Mode,"too-long-for-text 3.96s voiced vs 1.67 expected, 2.19x other voice",4.057,78,23,-17.1,-2.1
+male,"shoulder rolls",1,Warm-up and mobility,"too-long-for-text 2.28s voiced vs 0.83 expected, 2.44x other voice",2.335,21,35,-16.5,-1.8
+male,"slide left",1,Fight Mode,"too-long-for-text 2.05s voiced vs 0.56 expected, 1.84x other voice",2.197,79,72,-17,-1.8
+male,"slightly squared",1,Fight Mode,"too-long-for-text 1.94s voiced vs 1.11 expected, 1.58x other voice",2.055,52,62,-16.1,-1.9
+male,"small capped plyo finisher",1,Training Camp,"too-long-for-text 3.33s voiced vs 1.95 expected, 1.92x other voice",3.435,59,50,-16.5,-1.7
+male,"stand slightly wider than boxing stance",1,Fight Mode,"too-long-for-text 4.38s voiced vs 2.50 expected, 1.84x other voice",4.455,40,37,-16.4,-1.6
+male,"start it like a low kick",1,Fight Mode,"too-long-for-text 4.10s voiced vs 1.67 expected, 3.01x other voice",4.195,60,37,-16.4,-1.5
+male,"then 'review your workouts and get ready'",1,Training Camp,"too-long-for-text 4.74s voiced vs 2.78 expected, 2.71x other voice",4.877,80,56,-17,-2
+male,"then 10 low kicks",1,Fight Mode,"too-long-for-text 2.72s voiced vs 1.11 expected, 1.31x other voice",2.8,21,55,-16.2,-2
+male,"thorough cooldown + stretch",1,Training Camp,"too-long-for-text 2.63s voiced vs 1.39 expected, 1.15x other voice",2.767,80,56,-16.6,-2
+male,"throw rear hand straight out",1,Fight Mode,"too-long-for-text 3.58s voiced vs 1.39 expected, 1.83x other voice",3.635,21,37,-16.3,-1.7
+male,"thrust heel first",1,Fight Mode,"too-long-for-text 1.85s voiced vs 0.83 expected, 1.51x other voice",1.955,52,51,-16.4,-1.8
+male,"bag work eight limbs",1,Training Camp,"too-long-for-text 2.24s voiced vs 1.11 expected, 1.10x other voice",2.367,80,49,-16.6,-2.2
+male,"ball or sock drop catch",1,Concept drops,"tight-tail 19ms; too-long-for-text 2.82s voiced vs 1.39 expected, 1.11x other voice",2.917,76,19,-17.3,-2.2
+male,"blade or bare hands",1,Training Arcade,"too-long-for-text 2.13s voiced vs 1.11 expected, 1.14x other voice",2.225,44,53,-16.2,-1.4
+male,"boxing combo into low kick",1,Training Arcade,"too-long-for-text 4.01s voiced vs 2.22 expected, 1.64x other voice",4.117,75,36,-16.8,-2.3
+male,"catch and release",1,Training Arcade,"too-long-for-text 1.97s voiced vs 1.11 expected, 1.87x other voice",2.095,48,73,-16.2,-1.6
+male,"clean knees elbows",1,Training Camp,"too-long-for-text 2.29s voiced vs 1.11 expected, 1.44x other voice",2.415,52,68,-16.3,-1.8
+male,"combo circle out",1,Training Arcade,"too-long-for-text 2.29s voiced vs 1.11 expected, 1.68x other voice",2.437,75,71,-16.7,-2.2
+male,"combo max speed no thought",1,Training Arcade,"too-long-for-text 2.90s voiced vs 1.67 expected, 1.20x other voice",3.007,83,25,-16.9,-2.2
+male,"controlled ground pound",1,Training Camp,"hard-cut-start 0ms",1.405,0,58,-16.2,-1.9
+male,"double it",1,Training Arcade,"hard-cut-start 0ms",0.675,0,57,-16.8,-1.5
+male,"dutch three four chains",1,Training Camp,"too-long-for-text 1.91s voiced vs 1.11 expected, 1.61x other voice",2.025,46,71,-16.2,-1.7
+male,"eight limb flow",1,Fight Mode,"too-long-for-text 1.77s voiced vs 0.83 expected, 1.20x other voice",1.877,82,24,-17,-1.9
+male,"fast scramble reactions",1,Training Camp,"too-long-for-text 2.09s voiced vs 1.11 expected, 1.22x other voice",2.186,23,72,-16,-1.7
+male,"feet fly",1,Training Arcade,"too-long-for-text 1.41s voiced vs 0.56 expected, 1.91x other voice; quiet -18.3 LUFS; hot-peak -0.7 dBTP",1.525,54,59,-18.3,-0.7
+male,"flow shadow at",1,Concept drops,"too-long-for-text 2.22s voiced vs 1.11 expected, 1.44x other voice",2.335,53,60,-16.8,-1.7
+male,"form stays locked",1,Training Arcade,"too-long-for-text 2.46s voiced vs 1.11 expected, 1.24x other voice",2.575,46,73,-16.4,-1.7
+male,"free round no rushing",1,Training Arcade,"too-long-for-text 2.53s voiced vs 1.39 expected, 1.78x other voice",2.615,54,36,-16.4,-1.8
+male,"free mma round",1,Training Camp,"too-long-for-text 2.32s voiced vs 0.83 expected, 1.81x other voice",2.445,53,67,-16.4,-1.8
+male,"free thai round",1,Training Camp,"too-long-for-text 1.72s voiced vs 0.83 expected, 2.12x other voice",1.835,56,61,-16.4,-1.7
+male,"high low combos",1,Fight Mode,"too-long-for-text 2.01s voiced vs 1.11 expected, 1.82x other voice",2.167,72,86,-15.9,-1.8
+male,"high output volume",1,Training Camp,"too-long-for-text 2.51s voiced vs 1.39 expected, 1.47x other voice",2.615,55,54,-16.6,-1.7
+male,"just move well",1,Training Arcade,"too-long-for-text 1.81s voiced vs 0.83 expected, 2.06x other voice",1.935,58,68,-16.3,-1.9
+male,"knee and elbow",1,Training Camp,"too-long-for-text 2.22s voiced vs 1.11 expected, 1.26x other voice",2.335,39,72,-16.2,-1.8
+male,"late round surges",1,Training Camp,"too-long-for-text 2.78s voiced vs 1.11 expected, 1.71x other voice",2.835,21,34,-16.5,-1.5
+male,"light bag kicks",1,Training Camp,"too-long-for-text 1.87s voiced vs 0.83 expected, 1.44x other voice",1.997,77,52,-16.7,-1.8
+male,"long exhale",1,Training Arcade,"too-long-for-text 1.99s voiced vs 0.83 expected, 0.90x other voice",2.105,59,59,-16.3,-1.8
+male,"lunge point control",1,Training Arcade,"too-long-for-text 2.45s voiced vs 1.11 expected, 1.40x other voice",2.577,78,53,-16.8,-2
+male,"m sprint",1,Concept drops,"too-long-for-text 1.87s voiced vs 0.56 expected, 2.11x other voice",1.976,51,55,-16.5,-1.7
+male,"move before you think",1,Training Arcade,"too-long-for-text 2.40s voiced vs 1.39 expected, 1.91x other voice",2.497,79,20,-16.3,-2.1
+male,"posture control",1,Training Arcade,"hard-cut-start 0ms",0.895,0,66,-15.5,-1.8
+male,"precise eight limbs",1,Training Camp,"too-long-for-text 2.35s voiced vs 1.11 expected, 1.77x other voice",2.435,49,36,-16.3,-1.8
+male,"pull and drag",1,Training Arcade,"too-long-for-text 2.35s voiced vs 0.83 expected, 1.41x other voice",2.467,76,37,-16.9,-1.9
+male,"rapid straight chain",1,Training Arcade,"too-long-for-text 2.78s voiced vs 1.11 expected, 2.26x other voice",2.835,22,35,-16.5,-1.7
+male,"rear hand cross leg drive",1,Training Arcade,"too-long-for-text 2.46s voiced vs 1.39 expected, 1.72x other voice",2.585,58,67,-16.2,-1.8
+male,"rear kicks each side",1,Concept drops,"too-long-for-text 2.82s voiced vs 1.11 expected, 1.97x other voice",2.937,83,30,-16.9,-2.3
+male,"reset root",1,Training Arcade,"too-long-for-text 1.59s voiced vs 0.83 expected, 2.22x other voice",1.706,54,66,-16.4,-1.7
+male,"scramble offense",1,Training Camp,"too-long-for-text 1.98s voiced vs 0.83 expected, 1.42x other voice",2.066,55,35,-16.6,-1.8
+male,"short core",1,Training Camp,"too-long-for-text 1.55s voiced vs 0.56 expected, 2.19x other voice",1.665,56,57,-17.1,-1.9
+male,"short rest thai",1,Training Camp,"too-long-for-text 2.03s voiced vs 0.83 expected, 1.72x other voice",2.145,54,63,-17.3,-1.8
+male,"shrugs or hanging shrugs",1,Concept drops,"too-long-for-text 3.58s voiced vs 1.39 expected, 1.44x other voice",3.635,23,33,-16.6,-1.7
+male,"slam ball or sprawls",1,Concept drops,"too-long-for-text 2.04s voiced vs 1.11 expected, 1.13x other voice",2.165,56,67,-16.1,-1.9
+male,"slip and reset",1,Training Arcade,"too-long-for-text 2.70s voiced vs 1.11 expected, 2.04x other voice",2.786,47,38,-16.4,-1.6
+male,"smooth grip switch",1,Training Arcade,"hard-cut-end 0ms; long-head 293ms",1.4,293,0,-16.8,-2.2
+male,"strength endurance grind",1,Training Camp,"too-long-for-text 2.63s voiced vs 1.39 expected, 1.44x other voice",2.725,22,72,-16.4,-1.9
+male,"swing to the target",1,Training Arcade,"too-long-for-text 3.19s voiced vs 1.39 expected, 2.86x other voice",3.255,20,48,-16.6,-1.4
+male,"teep and move",1,Training Camp,"too-long-for-text 2.28s voiced vs 0.83 expected, 3.72x other voice",2.335,21,37,-16.5,-1.8
+male,"the step is the power",1,Training Arcade,"too-long-for-text 2.98s voiced vs 1.67 expected, 1.94x other voice",3.075,50,45,-16.9,-1.9
+male,"wrists warm",1,Training Arcade,"too-long-for-text 1.51s voiced vs 0.56 expected, 1.81x other voice",1.63,51,71,-16.6,-1.8
+male,"think quick and light, not long and hard",1,Cardio Mode,"hard-cut-end 0ms",2.6,22,0,-16,-1.8
+male,"strong drive, patient slide",1,Cardio Mode,"too-long-for-text 2.72s voiced vs 1.39 expected, 1.22x other voice",2.805,22,60,-16.5,-1.9
+male,"quick, light steps",1,Cardio Mode,"too-long-for-text 1.80s voiced vs 0.83 expected, 1.20x other voice",1.952,75,73,-17.1,-2
+male,"4 sets",1,Quick Mission,"too-long-for-text 1.45s voiced vs 0.56 expected, 1.65x other voice",1.555,57,44,-16.5,-1.7
+male,"10 sets",1,Quick Mission,"too-long-for-text 1.30s voiced vs 0.56 expected, 1.58x other voice",1.417,77,44,-15.9,-2.2
+male,"14 sets",1,Quick Mission,"too-long-for-text 1.88s voiced vs 0.83 expected, 1.75x other voice",1.987,78,34,-15.9,-2
+male,"19 sets",1,Quick Mission,"too-long-for-text 1.77s voiced vs 0.83 expected, 1.48x other voice",1.927,78,78,-16,-2.3
+male,"21 sets",1,Quick Mission,"hard-cut-end 0ms",1.7,59,0,-15.7,-1.5
+male,"30 sets",1,Quick Mission,"too-long-for-text 2.01s voiced vs 0.83 expected, 2.40x other voice",2.095,58,24,-15.8,-1.7
+male,"jab, cross, step, pivot",1,Concept drops,"too-long-for-text 2.68s voiced vs 1.39 expected, 1.20x other voice",2.786,60,44,-16.2,-1.6
+male,"double stance",1,Fight Mode,"hard-cut-end 0ms",0.7,77,0,-14.9,-1.4
+male,"back to stienborn squat",1,Workout Builder,"hard-cut-end 0ms",1.4,76,0,-16,-1.5
+male,"jab, breathe, reset",1,Fight Mode,"too-long-for-text 2.19s voiced vs 1.11 expected, 1.25x other voice",2.337,88,55,-16.2,-2.1
+male,"punch, kick, move",1,Fight Mode,"too-long-for-text 1.94s voiced vs 0.83 expected, 1.10x other voice",2.067,82,44,-16.4,-1.8
+male,"strike, sprawl, reset",1,Fight Mode,"too-long-for-text 2.50s voiced vs 1.11 expected, 1.27x other voice",2.605,51,55,-15.7,-1.8
+male,"wall, ground, feet",1,Fight Mode,"too-long-for-text 2.20s voiced vs 0.83 expected, 1.35x other voice",2.315,59,59,-15.8,-1.9
+male,"up next, sprints",1,Combat Conditioning,"hard-cut-end 0ms; slow-read-soft 1.60s voiced vs 0.83 expected, 1.00x other voice",1.7,103,0,-16,-1.7
+male,"up next, bodyweight dips",1,Combat Conditioning,"hard-cut-end 0ms",2,109,0,-16.3,-2.3
+male,"next, gentle stretch",1,Training Camp,"too-long-for-text 1.80s voiced vs 0.83 expected, 1.10x other voice",1.939,108,34,-15.9,-1.2
+male,"next, line hops",1,Training Camp,"too-long-for-text 1.74s voiced vs 0.83 expected, 1.48x other voice",1.909,101,72,-16.4,-2.1
+male,"next, deep squat & horse stance holds",1,Training Camp,"too-long-for-text 3.00s voiced vs 1.67 expected, 0.99x other voice",3.159,102,61,-16.3,-1.9
+male,"switch, dips",1,Quick Mission,"too-long-for-text 1.49s voiced vs 0.56 expected, 1.18x other voice; hot-peak -0.3 dBTP",1.607,73,39,-15.9,-0.3
+male,"switch, skater hops",1,Quick Mission,"too-long-for-text 2.06s voiced vs 1.11 expected, 0.99x other voice",2.187,74,54,-15.6,-1.6
+male,"next, med ball chest pass",1,Training Camp,"too-long-for-text 2.42s voiced vs 1.39 expected, 0.97x other voice",2.559,99,36,-16,-2.1
+male,"next, plank jacks",1,Quick Mission,"too-long-for-text 1.76s voiced vs 0.83 expected, 0.90x other voice",1.919,106,58,-16.5,-1.9
+male,"switch, plank jacks",1,Quick Mission,"too-long-for-text 1.86s voiced vs 0.83 expected, 1.13x other voice",1.987,74,50,-15.8,-1.1
+male,"switch, sprawl to jab cross",1,Quick Mission,"too-long-for-text 3.17s voiced vs 1.39 expected, 1.01x other voice",3.297,77,55,-15.9,-1.6
+male,"switch, slip and rip",1,Quick Mission,"too-long-for-text 2.15s voiced vs 1.11 expected, 1.21x other voice",2.252,43,62,-16.2,-1.6
+male,"up next, speed punches",1,Quick Mission,"hard-cut-end 0ms",2,100,0,-16.2,-2.3
+male,"switch, speed punches",1,Quick Mission,"too-long-for-text 2.11s voiced vs 1.11 expected, 1.04x other voice",2.237,76,55,-15.8,-1.7
+male,"switch, shoulder press",1,Quick Mission,"too-long-for-text 2.23s voiced vs 1.11 expected, 1.31x other voice",2.367,81,55,-15.8,-1.4
+male,"switch, floor press",1,Quick Mission,"too-long-for-text 1.77s voiced vs 0.83 expected, 1.00x other voice",1.887,76,37,-15.5,-1.7
+male,"switch, chest flys",1,Quick Mission,"too-long-for-text 1.79s voiced vs 0.83 expected, 0.98x other voice",1.947,82,78,-15.8,-1.6
+male,"switch, shuttle runs",1,Quick Mission,"too-long-for-text 2.15s voiced vs 0.83 expected, 1.18x other voice",2.267,81,40,-15.7,-1.8
+male,"next, sumo squat",1,Quick Mission,"too-long-for-text 2.04s voiced vs 1.11 expected, 1.13x other voice",2.219,100,79,-16.6,-2.4
+male,"next, plank and jab cross",1,Quick Mission,"too-long-for-text 2.49s voiced vs 1.39 expected, 1.00x other voice",2.669,108,73,-16.4,-1.8
+male,"barbell back squats complete",1,Workout Builder,"hard-cut-end 0ms",1.6,105,0,-16.4,-2.2
+male,"barbell bench press complete",1,Workout Builder,"tight-tail 11ms; too-long-for-text 3.82s voiced vs 1.67 expected, 1.22x other voice",3.929,100,11,-16.4,-1.9
+male,"straight into barbell bench press",1,Workout Builder,"too-long-for-text 3.45s voiced vs 1.95 expected, 0.82x other voice",3.522,31,41,-16,-1.5
+male,"jab, cross, low kick, non stop",1,Surprise Rush,"too-long-for-text 3.15s voiced vs 1.67 expected, 1.16x other voice",3.266,51,63,-15.9,-1.5
+male,"check, then roundhouse, non stop",1,Surprise Rush,"too-long-for-text 3.23s voiced vs 1.67 expected, 1.33x other voice",3.375,54,86,-16.1,-1.8
+male,"teep, cross, low kick, repeat",1,Surprise Rush,"too-long-for-text 3.13s voiced vs 1.67 expected, 1.62x other voice",3.235,44,57,-16,-1.7
+male,"roundhouse kicks, both legs, non stop",1,Surprise Rush,"too-long-for-text 3.74s voiced vs 1.95 expected, 1.24x other voice",3.835,54,40,-15.9,-1.7
+male,"cross, switch knee, cross, switch knee",1,Surprise Rush,"tight-tail 16ms; too-long-for-text 3.60s voiced vs 1.67 expected, 1.31x other voice",3.675,57,16,-16.3,-1.7
+male,"level change, cross, hook, repeat",1,Surprise Rush,"too-long-for-text 3.42s voiced vs 1.95 expected, 1.21x other voice",3.525,53,51,-16.1,-1.8
+male,"come on, go",1,Surprise Rush,"too-long-for-text 1.76s voiced vs 0.83 expected, 0.94x other voice",1.925,60,103,-15.8,-6.4
+female,"4000",0,(not in any line: pool/variant),"inner-gap-1word 0.32s",1.277,47,53,-15.8,-1.9
+female,"6000",0,(not in any line: pool/variant),"inner-gap-1word 0.215s",1.255,53,42,-16.5,-1.6
+female,"four fast bar drills",0,(not in any line: pool/variant),"too-long-for-text 2.23s voiced vs 1.15 expected, 1.21x other voice",2.355,51,73,-16.3,-1.9
+female,"or walk jog",0,(not in any line: pool/variant),"too-long-for-text 1.77s voiced vs 0.86 expected, 1.59x other voice",1.917,83,66,-16.5,-2.1
+female,"then 1-2-3",0,(not in any line: pool/variant),"too-long-for-text 2.10s voiced vs 1.15 expected, 2.18x other voice; f/m-ratio-outlier 2.18 (median 1.01)",2.205,54,53,-16.8,-1.8
+female,"a quarter kilometer",0,(not in any line: pool/variant),"too-short-for-text 0.12s/syl vs 0.29",0.987,84,60,-16.1,-2.3
+female,"drive the arms",0,(not in any line: pool/variant),"too-long-for-text 2.66s voiced vs 0.86 expected, 2.84x other voice; f/m-ratio-outlier 2.84 (median 1.01)",2.726,26,36,-16.6,-1.6
+female,"light steps",0,(not in any line: pool/variant),"too-long-for-text 1.24s voiced vs 0.57 expected, 1.59x other voice",1.335,46,49,-17.9,-1.4
+female,"chest tall",0,(not in any line: pool/variant),"too-long-for-text 1.13s voiced vs 0.57 expected, 1.72x other voice",1.215,40,43,-16.9,-1.4
+female,"quicken the recovery",0,(not in any line: pool/variant),"too-short-for-text 0.12s/syl vs 0.29",0.955,55,65,-16.1,-1.9
+female,"a quarter kilometer.",0,(not in any line: pool/variant),"too-short-for-text 0.12s/syl vs 0.29; quiet -18.4 LUFS",0.915,25,47,-18.4,-1.7
+female,"double level change",0,(not in any line: pool/variant),"hard-cut-start 0ms",1.305,0,65,-16.1,-1.6
+male,"1-2",0,(not in any line: pool/variant),"inner-gap-1word 0.281s; too-long-for-text 1.08s voiced vs 0.56 expected, 1.82x other voice",1.195,52,60,-16.6,-1.9
+male,"40-60m",0,(not in any line: pool/variant),"too-long-for-text 1.83s voiced vs 0.83 expected, 1.05x other voice",1.905,20,58,-16.2,-1.8
+male,"then 1-2",0,(not in any line: pool/variant),"too-long-for-text 2.48s voiced vs 0.83 expected, 2.03x other voice",2.585,57,45,-16.3,-1.7
+male,"x p gone",0,(not in any line: pool/variant),"too-long-for-text 1.74s voiced vs 0.83 expected, 2.18x other voice",1.855,49,69,-16.5,-1.8
+male,"light goblet squat complete",0,(not in any line: pool/variant),"hard-cut-end 0ms",1.6,100,0,-16.4,-2.4
