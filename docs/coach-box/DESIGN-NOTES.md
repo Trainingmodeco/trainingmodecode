@@ -69,3 +69,93 @@ challenge still forces coach on with the focus chosen, as it does now. Wiring a 
 - The page imports nothing from `voiceCoach`. `npm run -s test:spoken` (172 passed) and `npm run voice:coverage`
   (0 missing) are unchanged. Only on-screen words were added ("Calls the combos", "Sets a focus each round",
   "Just the timer…", "What should it do?").
+
+## Round 2 (owner, 2026-12-15): four more looks, D to G
+
+The owner liked B and C, and C most. PR #89 (A to C) was merged as is; this round builds on top of it.
+
+What changed in every look:
+- **No platform emoji.** The choices use line icons from lucide, the app's own icon set, at stroke 2: a **megaphone**
+  for "Calls the combos" (the coach calls out) and a **crosshair** for "Sets a focus each round". START uses the same
+  icons (a timer for the timer alone), and the ghost row's 👻 is a lucide ghost. Emoji draw differently on each phone.
+- **COACH ON glows a little** (B to G): a soft outer glow in the active blue on a `::after` layer. Only its opacity
+  breathes, over 2.6 s, so there is no layout shift and no repaint of the control. It holds still under
+  `prefers-reduced-motion`. A is unchanged apart from the icons.
+- The shots are taken with motion reduced, so D's bubble shows its first line.
+
+| Look | Coach on | Room at 360x640 (START above the bar: combos / focus) |
+| --- | --- | --- |
+| **D · Big switch, live bubble** | C with a taller COACH switch (56 px, a timer and a voice icon on its halves) and tabs. The bubble plays two real lines of the chosen kind in turn, one every 2.6 s, with dots to show which. Its height is held so nothing moves. The level and the combo line are in the box. | 40 / 58 px |
+| **E · Switch and cards** | B's switch, with the two answers as full-width cards: icon tile on the left, the plain words, and that coach's line inside each card, so both are read before picking. Under 700 px the card not picked drops its line. | 43 / 66 px |
+| **F · One row** | One 48 px row: COACH switch, then COMBOS / FOCUS icon buttons. Coach on grows one line under it, in place: "Calls the combos: "Jab Cross Hook" · "Jab Cross Uppercut"". The smallest box by far. | 110 / 145 px |
+| **G · Ask the coach** | A small chat: the coach asks "What do you want from me?", the two plain answers are gold reply buttons, and its answer bubble is the line it will say. Under 700 px the question is hidden and the replies stay. | 56 / 73 px |
+
+Each look is checked in 3 states at 390x844, 360x740 and 360x640: 63 of 63 pass (`scripts/coach-looks-preview.mjs`,
+which now takes `--looks`). Shots are in `docs/coach-box/shots-2/` (B to G).
+
+### Recommendation for round 2: D
+
+D is C (the owner's favourite) with the two things that make it clearer on a phone:
+- A bigger COACH switch that is easy to hit and glows when on.
+- A bubble that lets you hear the round before it starts: two real calls, or two real round openings.
+
+The choice stays two plain tabs, and the level stays in the same box, so everything about the coach sits in one place.
+It fits 360x640 with 40 px to spare.
+
+If short phones matter most, F is the fallback: the same choice and the same line in a third of the height.
+
+All lines shown still come from the app's data (`bc-07`, `bc-14`, `box-03`, and `box-04` for D's second focus line,
+"Round 2. Cross Accuracy. Turn your hip over. Full extension."). No new spoken line: `test:spoken` passes 172 lines.
+
+## Live: look D on the real screen (owner's pick, 2026-12-15)
+
+`FightRoundsSetup.jsx` now draws the coach box as look D:
+- A COACH OFF | COACH ON switch: 56 px tall, 48 px under 700 px. COACH ON glows, and the glow holds still under reduced motion.
+- COACH OFF shows "Just the timer: bell, clock and rest."
+- COACH ON opens the box in place:
+  - the two-way choice, with megaphone and crosshair line icons;
+  - the bubble of lines you'll hear;
+  - the level (the DIFFICULTY label is hidden under 700 px, and the level's description sentence is gone);
+  - for combos, one `CALLS · NAMES · COMBO · 3.5S · CHANGE` line that opens CALL STYLE, MODE and CADENCE.
+- START uses the same line icons.
+
+Behaviour is unchanged. The start payloads, `LAST_KEY`, the round caps, the ghost and challenge paths and the
+steppers are untouched. A ghost challenge still locks COACH OFF and "Calls the combos". The mapping now lives in
+`data/fightRoundsCoach.js` (`coachPath`, `choiceOf`, `focusFor`).
+
+**The bubble's lines** come from `coachPreviewLines`, which uses the sessions' own generators with `peek`, so no
+repeat-avoidance history is written:
+- **Combo Coach:** two calls from round 1's deal, for that discipline, level, mode and the beginner's learned strikes,
+  as formatCall speaks them in the call style.
+- **Fight Focus:** rounds 1 and 2 as FightFocusTimer opens them. A round of 45 s or less says only "Round N.".
+- **No lines:** for a discipline the data has no lines for, nothing is shown.
+- **Motion:** the lines step every 2.6 s. Under reduced motion only the first shows.
+
+**The /coach-looks gallery keeps its own copies** of the looks, so it still draws A to G exactly as they were shown.
+
+**Tests:**
+- `npm run test:rounds-coach` covers the mapping both ways and the source of every line, in all four disciplines,
+  every level, both modes and both call styles. It also covers the beginner's arsenal, short rounds, the empty cases
+  and that nothing is written.
+- The smoke, no-scroll, recap and voice-probe scripts now pick "Calls the combos" and "Sets a focus each round".
+
+**Folder tabs (owner, 2026-12-15).** COACH OFF | COACH ON is now the app's binder-folder tabs (`shared/FolderTabs.jsx`,
+blue, 48 px). FolderTabs gained `kind="radio"`, which makes it a radiogroup of radios named "Coach", and per-item
+`disabled` and `className` (other screens are unchanged). The picked tab runs into the coach box: the box has no top
+edge and continues the tab's blue. COACH ON's glow sits on the tab (an opacity-only `::after`, still under reduced
+motion). Look D in /coach-looks draws the same.
+
+**EXAMPLE per level (owner, 2026-12-16).** The bubble now shows one short, curated EXAMPLE for the level that is
+picked, so the difficulty chips show the progression. It updates when a chip or the combos / focus choice is tapped.
+It replaces the dealt lines, the cycling and the dots, and the "you'll hear" preview code (with its `peek` flag) is gone.
+- The examples live in `data/fightRoundsCoach.js` `COACH_EXAMPLES`: combos for 4 levels and focus for Fight Focus's 3
+  levels, in boxing, kickboxing, Muay Thai and MMA.
+- Every strike name an example shows has a clip of its own in both voices. The bubble only displays it; nothing new is
+  spoken.
+- **Owner's boxing lines, three names changed:** the coach has no clip for "Double Hook", "Hook to the Body" or
+  "Power Cross". They are written as "Hook, Hook", "Body Hook" and "Cross".
+- **Owner's fourth focus line has no level:** "Pivot and counter combos" (Advanced) has nowhere to go, because Fight
+  Focus has only Easy, Normal and Hard.
+- **Fit:** the bubble always keeps room for two lines. Under 760 px tall its text is 13 px, and under 700 px the box
+  spacing tightens.
+- **Audit:** `audit-no-scroll` now also opens combos at Normal, Hard and Advanced, and focus at Easy and Hard.

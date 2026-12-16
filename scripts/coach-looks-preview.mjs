@@ -10,7 +10,7 @@
 // box changes in place (the choice shows with the coach on, not with it off).
 //
 //   npm run -s build:web
-//   node scripts/coach-looks-preview.mjs <out-dir> [--dist dist] [--only <regex>]
+//   node scripts/coach-looks-preview.mjs <out-dir> [--dist dist] [--only <regex>] [--looks a,b,...]
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,7 +19,7 @@ import { chromium } from 'playwright-core';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] !== undefined ? argv[i + 1] : d; };
-const OUT = argv.find((a, i) => !a.startsWith('--') && !['--dist', '--only'].includes(argv[i - 1]));
+const OUT = argv.find((a, i) => !a.startsWith('--') && !['--dist', '--only', '--looks'].includes(argv[i - 1]));
 if (!OUT) { console.error('usage: node scripts/coach-looks-preview.mjs <out-dir> [--dist dist] [--only regex]'); process.exit(2); }
 const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.resolve(opt('dist', path.join(REPO, 'dist')));
@@ -28,13 +28,26 @@ if (!fs.existsSync(path.join(DIST, 'index.html'))) { console.error(`${DIST}/inde
 fs.mkdirSync(OUT, { recursive: true });
 
 const SIZES = [[390, 844], [360, 740], [360, 640]];
-const LOOKS = ['a', 'b', 'c'];
+const LOOKS = (opt('looks', 'a,b,c,d,e,f,g')).split(',');
 const COMBOS = /Calls the combos/;
 const FOCUS = /Sets a focus each round/;
 const EXPECT = {
   off: { has: [/FIGHT ROUNDS/, /COACH/, /Just the timer/, /TOTAL/, /START TIMER/], not: [COMBOS, FOCUS, /YOU'LL HEAR|Jab Cross Hook/] },
   combos: { has: [/combo calls/, COMBOS, FOCUS, /Jab Cross Hook/, /Jab Cross Uppercut/, /NORMAL/, /NAMES · COMBO · 3\.5S/, /START COMBOS/], not: [/Just the timer/, /TOTAL\b/] },
   focus: { has: [/focus each round/, COMBOS, FOCUS, /Round 1\. Jab to Body\. Bend the knees, not the waist\./, /NORMAL/, /START SESSION/], not: [/NAMES · COMBO/, /Jab Cross Uppercut/] },
+};
+// Where a look shows less or more by design: D's bubble shows one of its two
+// lines at a time (the first, with motion reduced as the shots are taken);
+// E shows each answer's line in its own card; F names the choices COMBOS /
+// FOCUS on its buttons and says the plain words on the line under them.
+const drop = (list, ...res) => list.filter((r) => !res.some((x) => String(x) === String(r)));
+const expectFor = (look, state) => {
+  const e = EXPECT[state];
+  if (look === 'd' && state === 'combos') return { ...e, has: drop(e.has, /Jab Cross Uppercut/) };
+  if (look === 'e' && state === 'focus') return { ...e, not: drop(e.not, /Jab Cross Uppercut/) };
+  if (look === 'f' && state === 'combos') return { ...e, has: drop(e.has, FOCUS) };
+  if (look === 'f' && state === 'focus') return { ...e, has: drop(e.has, COMBOS) };
+  return e;
 };
 
 const TYPES = { '.html': 'text/html', '.js': 'application/javascript', '.css': 'text/css', '.json': 'application/json', '.webp': 'image/webp', '.png': 'image/png', '.svg': 'image/svg+xml', '.woff2': 'font/woff2', '.ttf': 'font/ttf', '.jpg': 'image/jpeg', '.mp3': 'audio/mpeg' };
@@ -100,7 +113,7 @@ for (const look of LOOKS) {
     const s = `${look}-${state}`;
     if (ONLY && !ONLY.test(s)) continue;
     for (const [w, h] of SIZES) {
-      const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
+      const ctx = await browser.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, deviceScaleFactor: 2, reducedMotion: 'reduce' });
       await ctx.addInitScript(() => {
         try { Object.defineProperty(window, 'speechSynthesis', { value: undefined }); } catch { /* read-only */ }
         if (localStorage.getItem('__cl')) return;
@@ -119,18 +132,18 @@ for (const look of LOOKS) {
         await page.evaluate(() => document.fonts?.ready);
         await page.waitForTimeout(900);
         res = await page.evaluate(measure);
-        for (const re of EXPECT[state].has) if (!re.test(res.text)) res.fails.push(`expected ${re} on screen`);
-        for (const re of EXPECT[state].not) if (re.test(res.text)) res.fails.push(`expected no ${re} on screen`);
+        for (const re of expectFor(look, state).has) if (!re.test(res.text)) res.fails.push(`expected ${re} on screen`);
+        for (const re of expectFor(look, state).not) if (re.test(res.text)) res.fails.push(`expected no ${re} on screen`);
         await page.screenshot({ path: file });
         // Tap COACH: the box changes in place (the choice appears or goes).
         if (w === 390 && state !== 'focus') {
           const before = await page.evaluate(() => document.querySelector('[data-coach-box]')?.getBoundingClientRect().top);
-          if (look === 'b') await page.click('[data-coach-box] [role="switch"]');
+          if (await page.$('[data-coach-box] [role="switch"]')) await page.click('[data-coach-box] [role="switch"]');
           else await page.click(`[data-coach-box] [role="radio"][aria-checked="false"] >> text=${state === 'off' ? 'COACH ON' : 'COACH OFF'}`);
           await page.waitForTimeout(400);
           const t = await page.evaluate(() => document.body.innerText);
           const after = await page.evaluate(() => document.querySelector('[data-coach-box]')?.getBoundingClientRect().top);
-          const shows = COMBOS.test(t) && FOCUS.test(t);
+          const shows = /Jab Cross Hook|Jab to Body/.test(t);
           if (state === 'off' ? !shows : shows) res.fails.push(`tapping COACH did not ${state === 'off' ? 'show' : 'hide'} the choice`);
           if (before !== after) res.fails.push('the coach box moved when COACH was tapped');
         }

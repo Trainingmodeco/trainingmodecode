@@ -123,7 +123,7 @@ async function endScreen([w, h], { reduced = false } = {}) {
   // Fight Focus is FIGHT ROUNDS with the coach and a round focus on (the simplified Fight hub).
   await tap(page.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first());
   await tap(page.getByRole('radiogroup', { name: 'Coach' }).getByRole('radio', { name: /^COACH ON$/ }));
-  await tap(page.getByRole('radiogroup', { name: 'ROUND FOCUS' }).getByRole('radio', { name: /^ON$/ }));
+  await tap(page.getByRole('radiogroup', { name: 'What the coach does' }).getByRole('radio', { name: /^Sets a focus each round$/ }));
   // Three rounds, as the classic Fight Focus setup opened on (FIGHT ROUNDS opens on the last rounds
   // used): down to the minimum of 1, then up two.
   for (let i = 0; i < 12; i += 1) { await page.getByRole('button', { name: 'Decrease rounds' }).click(); await wait(60); }

@@ -326,7 +326,7 @@ async function runOne({ scenario, voice, delayMs }) {
       const radio = (g, re) => page.getByRole('radiogroup', { name: g }).getByRole('radio', { name: re });
       if (kind === 'off') { await a.click(radio('Coach', /^COACH OFF$/), 'COACH OFF'); return; }
       await a.click(radio('Coach', /^COACH ON$/), 'COACH ON');
-      await a.click(radio('ROUND FOCUS', kind === 'focus' ? /^ON$/ : /^NONE$/), kind === 'focus' ? 'ROUND FOCUS ON' : 'ROUND FOCUS NONE');
+      await a.click(radio('What the coach does', kind === 'focus' ? /^Sets a focus each round$/ : /^Calls the combos$/), kind === 'focus' ? 'Sets a focus each round' : 'Calls the combos');
     },
   };
   try { await spec.drive(a); } catch (e) {
