@@ -89,5 +89,28 @@ check('6 COACH OFF | COACH ON is the shared folder tabs as a radiogroup named "C
   /<FolderTabs[\s\S]{0,80}kind="radio" label="Coach"/.test(src) && /role=\{radio \? 'radiogroup' : 'tablist'\}/.test(tabs) && /'aria-checked'/.test(tabs));
 check('6b the coach box keeps its guide anchor and the choice its radiogroup', /data-guide="fr-coach"/.test(src) && /aria-label="What the coach does"/.test(src));
 
+// ── RUSH (owner preview only for now) ───────────────────────────────────────
+const C = await import('../components/training-mode/data/concepts/index.js');
+check('7 the Rush row shows only for the owner (preview on) while it is held back, never on a ghost challenge',
+  R.showRushRow({ held: true, owner: true }) && !R.showRushRow({ held: true, owner: false })
+  && !R.showRushRow({ held: true, owner: true, challenge: {} }) && R.showRushRow({ held: false, owner: false }));
+store.clear();
+const before = C.isOwnerPreview();
+store.set('tm_owner_preview', '1');
+check('7b owner preview is tm_owner_preview=1 (off without it)', !before && C.isOwnerPreview());
+store.clear();
+check('7c the screen gates the row on that: held back (RUSH_ROW false), owner preview, no challenge',
+  /const RUSH_ROW = false;/.test(src) && /showRushRow\(\{ held: !RUSH_ROW, owner: isOwnerPreview\(\), challenge \}\)/.test(src) && /\{rushRow && <RushModeRow /.test(src));
+check('7d the default timing is RANDOM SURGES, off, explosive, no beat; the screen opens on it',
+  R.DEFAULT_RUSH.pattern === 'random' && R.DEFAULT_RUSH.on === false && R.DEFAULT_RUSH.mix === 'explosive' && R.DEFAULT_RUSH.beat === false && /\{ \.\.\.DEFAULT_RUSH \}/.test(src));
+const rc = R.rushStartCfg({ on: true, pattern: 'random', mix: 'both', beat: true });
+check('7e rushMode, rushPattern, rushMix and rushBeat go to the runner',
+  rc.rushMode === true && rc.rushPattern === 'random' && rc.rushMix === 'both' && rc.rushBeat === true
+  && R.rushStartCfg({ on: false, pattern: 'endRound' }).rushBeat === false && R.rushStartCfg({ on: false, pattern: 'endRound' }).rushMix === 'explosive');
+const startFn = src.slice(src.indexOf('const start = async () => {'), src.indexOf('const chip = (p) =>'));
+const calls = startFn.match(/on(StartTimer|StartCombo)\(\{[\s\S]*?\}\);/g) || [];
+check('7f all three starts (timer alone, Fight Focus, Combo Coach) carry them: rushCfg = rushStartCfg(rush), spread into each',
+  /const rushCfg = rushStartCfg\(rush\);/.test(startFn) && calls.length === 3 && calls.every((c) => c.includes('...rushCfg')), `${calls.length} calls`);
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

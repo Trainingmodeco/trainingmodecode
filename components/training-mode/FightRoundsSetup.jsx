@@ -22,7 +22,7 @@ import { isBeginnerLearner, saveProfile, loadProfile } from './data/userProfile'
 import { CALL_STYLES, callStyleOf } from './data/strikeNumbering';
 import { loadStats } from './data/userStats';
 import { athleteStart } from './data/athleteLevel';
-import { coachPath, choiceOf, focusFor, coachExample } from './data/fightRoundsCoach';
+import { coachPath, choiceOf, focusFor, coachExample, DEFAULT_RUSH, showRushRow, rushStartCfg } from './data/fightRoundsCoach';
 import { FightBackdrop, FightHeader, FightLabel, FightDifficulty, FightToggle, fightTimerCSS } from './shared/FightTimerKit';
 import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MODES, FIGHT_DIFFICULTIES } from './data/fightPresets';
 
@@ -194,7 +194,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const [saved, setSaved] = useState(loadSaved);
   const [cfg, setCfg] = useState(() => initialState(entry, challenge, saved));
   // Rush surges are dealt at random once activated: RANDOM SURGES is the default timing.
-  const [rush, setRush] = useState(() => (challenge ? SURPRISE_RUSH : { on: false, pattern: 'random', mix: 'explosive', beat: false }));
+  const [rush, setRush] = useState(() => (challenge ? SURPRISE_RUSH : { ...DEFAULT_RUSH }));
 
   // Ghost Battles: the chosen opponent (null = plain session). A ghost races on
   // Fight Focus rounds, so picking one turns the coach and the round focus on.
@@ -224,7 +224,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const path = coachPath({ coach: cfg.coach, focus: cfg.focus, ghost, challenge });
   // RUSH with its pace beat, owner preview only for now (tm_owner_preview);
   // everyone else sees the screen as before (RUSH_ROW stays held back).
-  const [ownerRush] = useState(() => isOwnerPreview() && !challenge);
+  const [rushRow] = useState(() => showRushRow({ held: !RUSH_ROW, owner: isOwnerPreview(), challenge }));
   const feature = FEATURE[path];
   // One WARM-UP row; it opens on the minutes last set for the path it opened on.
   const [warmupMin, setWarmup] = useState(() => loadWarmup(feature));
@@ -274,7 +274,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
     saveWarmup(feature, warmupMin);
     setVoiceGender(profile?.voiceCoach || 'FEMALE');
     await primeSpeech();
-    const rushCfg = { rushMode: rush.on, rushPattern: rush.pattern, rushMix: rush.mix || 'explosive', rushBeat: !!rush.beat };
+    const rushCfg = rushStartCfg(rush);
     if (path === 'jt') {
       // Just Train: every round the same "Free flow" round, encouragement off.
       onStartTimer({
@@ -358,7 +358,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       <FightBackdrop/>
       <style dangerouslySetInnerHTML={{ __html: fightTimerCSS + FR_CSS }}/>
 
-      <div className={`${cfg.coach ? 'ftk-col fr-tight' : 'ftk-col'}${ownerRush ? ' fr-rushrow' : ''}`} style={{
+      <div className={`${cfg.coach ? 'ftk-col fr-tight' : 'ftk-col'}${rushRow ? ' fr-rushrow' : ''}`} style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: cfg.coach ? 5 : 8,
         padding: '6px 16px 0', '--ftk-gap-short': '6px',
         paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))',
@@ -468,7 +468,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
           </div>
         )}
 
-        {(RUSH_ROW || ownerRush) && !challenge && <RushModeRow rush={rush} onChange={setRush} discipline={discipline} beatLevel={path === 'jt' ? 'Normal' : level}/>}
+        {rushRow && <RushModeRow rush={rush} onChange={setRush} discipline={discipline} beatLevel={path === 'jt' ? 'Normal' : level}/>}
 
         {challenge
           ? <GhostChallengeRow challenge={challenge} guide="ff-ghost"/>

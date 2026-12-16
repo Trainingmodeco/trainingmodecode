@@ -88,3 +88,13 @@ export function coachExample({ path, discipline, level }) {
   if (!ex) return null;
   return kind === 'combos' ? ex.join(', ') : ex.text;
 }
+
+// RUSH on Fight Rounds (owner preview only for now: tm_owner_preview; for
+// everyone once the held-back row, RUSH_ROW, is turned on). Surges are dealt
+// at random once Rush is activated, so RANDOM SURGES is the default timing.
+export const DEFAULT_RUSH = Object.freeze({ on: false, pattern: 'random', mix: 'explosive', beat: false });
+// The row shows when it is released (held = false) or for the owner, never on
+// a ghost challenge (which locks surprise rushes on by itself).
+export const showRushRow = ({ held = true, owner = false, challenge = null }) => (!held || owner) && !challenge;
+// What every start hands the runner about Rush, on all three paths.
+export const rushStartCfg = (rush) => ({ rushMode: rush.on, rushPattern: rush.pattern, rushMix: rush.mix || 'explosive', rushBeat: !!rush.beat });
