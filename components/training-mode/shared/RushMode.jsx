@@ -5,6 +5,7 @@ import { C } from '../Styles';
 import TrainingCTA from './TrainingCTA';
 import { RUSH_PATTERNS, rushPatternLabel } from './rushSchedule';
 import { rushMixLabel, explosivePoolFor } from '../data/rushMoves';
+import { beatSpec } from '../data/paceBeat';
 
 // Rush Mode control (46b): a toggle row that opens a modal with two sections —
 // CALL MIX first (Explosive → Strikes → Both: what the coach calls during a
@@ -60,7 +61,9 @@ const MIX_SEGMENTS = [
   { id: 'both', label: 'BOTH', color: '#fde047' },
 ];
 
-export function RushModal({ sel, setSel, mixSel, setMixSel, beatSel, setBeatSel, discipline, onCancel, onActivate }) {
+// `beatLevel` (optional): the session's level, so PACE BEAT says the pace it will use when on.
+function RushModal({ sel, setSel, mixSel, setMixSel, beatSel, setBeatSel, discipline, beatLevel, onCancel, onActivate }) {
+  const spec = beatLevel ? beatSpec(beatLevel) : null;
   const moveCount = explosivePoolFor(discipline).length;
   const discLabel = String(discipline || 'Boxing');
   const mixDescriptions = {
@@ -131,7 +134,9 @@ export function RushModal({ sel, setSel, mixSel, setMixSel, beatSel, setBeatSel,
           <Metronome size={16} style={{ color: beatSel ? '#ff9a5c' : '#9a90b8', flexShrink: 0 }}/>
           <span style={{ flex: 1 }}>
             <span style={{ display: 'block', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 11, color: beatSel ? '#ff9a5c' : '#fff' }}>PACE BEAT</span>
-            <span style={{ display: 'block', fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 9.5, color: '#9a90b8', marginTop: 1 }}>A beep sets the pace. Faster by level.</span>
+            <span style={{ display: 'block', fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 9.5, color: beatSel && spec ? '#ffbf99' : '#9a90b8', marginTop: 1 }}>
+              {beatSel && spec ? `${spec.level.charAt(0).toUpperCase()}${spec.level.slice(1)} · ${spec.bpm} per minute` : 'A beep sets the pace. Faster by level.'}
+            </span>
           </span>
           <span className={`tm-toggle ${beatSel ? 'on' : ''}`}><span className="tm-toggle-knob"/></span>
         </button>
@@ -148,7 +153,7 @@ export function RushModal({ sel, setSel, mixSel, setMixSel, beatSel, setBeatSel,
   );
 }
 
-export default function RushModeRow({ rush, onChange, discipline }) {
+export default function RushModeRow({ rush, onChange, discipline, beatLevel }) {
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState(rush?.pattern || 'endRound');
   const [mixSel, setMixSel] = useState(rush?.mix || 'explosive');
@@ -192,6 +197,7 @@ export default function RushModeRow({ rush, onChange, discipline }) {
           beatSel={beatSel}
           setBeatSel={setBeatSel}
           discipline={discipline}
+          beatLevel={beatLevel}
           onCancel={() => setOpen(false)}
           onActivate={() => { onChange({ on: true, pattern: sel, mix: mixSel, beat: beatSel }); setOpen(false); }}
         />

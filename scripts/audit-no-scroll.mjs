@@ -144,11 +144,9 @@ const rounds = async (a, kind, level = null) => {
   await radio('What the coach does', kind === 'focus' ? /^Sets a focus each round$/ : /^Calls the combos$/).click({ timeout: 5000 }); await a.wait(400);
   if (level) { await radio('Difficulty', new RegExp(`^${level}`)).click({ timeout: 5000 }); await a.wait(400); }
 };
-const rushOn = async (a) => {
-  await a.page.locator('[data-guide="fr-rush"] button', { hasText: /RUSH/ }).first().click({ timeout: 5000 }); await a.wait(600);
-  await a.page.getByRole('button', { name: /ACTIVATE/ }).first().click({ timeout: 5000 }); await a.wait(600);
-};
-const rushBeat = async (a) => { await a.page.locator('[data-guide="fr-rush"] button', { hasText: /BEAT/ }).first().click({ timeout: 5000 }); await a.wait(500); };
+const rushOpen = async (a) => { await a.page.getByText('RUSH MODE', { exact: true }).first().click({ timeout: 5000 }); await a.wait(700); };
+const rushActivate = async (a) => { await a.page.getByRole('button', { name: /ACTIVATE/ }).first().click({ timeout: 5000 }); await a.wait(700); };
+const rushBeat = async (a) => { await a.page.getByRole('button', { name: /PACE BEAT/ }).first().click({ timeout: 5000 }); await a.wait(400); };
 const qm = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-today"] button', { hasText: /^START$/ }).first()); };
 const builder = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-tabs-build"]')); await tap(a, btn(a, /^NEW WORKOUT$/)); };
 const cc = async (a) => { await fight(a); await tap(a, a.page.locator('[data-guide="fh-conditioning"]')); };
@@ -170,12 +168,14 @@ const SCREENS = !CLASSIC ? {
   rounds_coach_off: async (a) => rounds(a, 'off'),
   rounds_combos: async (a) => rounds(a, 'combos'),
   rounds_focus: async (a) => rounds(a, 'focus'),
-  // The owner's RUSH row (owner preview, tm_owner_preview=1 via --storage): Rush off, on, on with the beat.
+  // The owner's RUSH row (owner preview, tm_owner_preview=1 via --storage): the Rush Mode row and its
+  // modal (PACE BEAT inside), at Hard so the beat says its pace.
   rounds_rush_off: async (a) => rounds(a, 'combos'),
-  rounds_rush_on: async (a) => { await rounds(a, 'combos'); await rushOn(a); },
-  rounds_rush_beat: async (a) => { await rounds(a, 'combos'); await rushOn(a); await rushBeat(a); },
-  rounds_rush_focus_beat: async (a) => { await rounds(a, 'focus'); await rushOn(a); await rushBeat(a); },
-  rounds_rush_timer_beat: async (a) => { await rounds(a, 'off'); await rushOn(a); await rushBeat(a); },
+  rounds_rush_on: async (a) => { await rounds(a, 'combos', 'Hard'); await rushOpen(a); await rushActivate(a); },
+  rounds_rush_beat: async (a) => { await rounds(a, 'combos', 'Hard'); await rushOpen(a); await rushBeat(a); await rushActivate(a); },
+  rounds_rush_modal: async (a) => { await rounds(a, 'combos', 'Hard'); await rushOpen(a); },
+  rounds_rush_modal_beat: async (a) => { await rounds(a, 'combos', 'Hard'); await rushOpen(a); await rushBeat(a); },
+  rounds_rush_timer_beat: async (a) => { await rounds(a, 'off'); await rushOpen(a); await rushBeat(a); await rushActivate(a); },
   // Each level's EXAMPLE (the longest is Advanced's ten-strike combo): the bubble keeps two lines' room.
   rounds_combos_normal: async (a) => rounds(a, 'combos', 'Normal'),
   rounds_combos_hard: async (a) => rounds(a, 'combos', 'Hard'),
