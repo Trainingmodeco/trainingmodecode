@@ -89,6 +89,20 @@ check('6 COACH OFF | COACH ON is CoachTabs (the FIT / FIGHT mode tabs\' CSS), a 
   /<CoachTabs coach=\{cfg\.coach\}/.test(src) && /role="radiogroup" aria-label="Coach"/.test(tabs) && /role="radio" aria-checked=\{on\}/.test(tabs) && /modeTabsCSS/.test(tabs));
 check('6b the coach box keeps its guide anchor and the choice its radiogroup', /data-guide="fr-coach"/.test(src) && /aria-label="What the coach does"/.test(src));
 
+// ── COACH OFF after COACH ON (regression, 2026-12-16) ───────────────────────
+const cOn = { coach: true, focus: false, rounds: 6, lenSec: 180, restSec: 60, preset: 'Bag 6×3' };
+const cOff = R.withCoach(cOn, false);
+check('8 COACH OFF turns the coach off after COACH ON (combos), and the screen maps to the timer alone',
+  cOff.coach === false && R.coachPath(cOff) === 'jt' && cOff.rounds === 6 && cOff.lenSec === 180 && cOff.restSec === 60 && cOff.preset === 'Bag 6×3');
+const fOff = R.withCoach({ ...cOn, focus: true }, false);
+check('8b and after COACH ON with the focus picked (the focus flag kept for next time, the path the timer)', fOff.coach === false && fOff.focus === true && R.coachPath(fOff) === 'jt');
+const back = R.withCoach(R.withCoach(R.withCoach({ coach: false, focus: false, rounds: 20, lenSec: 600, restSec: 300 }, true), false), true);
+check('8c OFF -> ON -> OFF -> ON ends on, the round held to the coach\'s range', back.coach === true && back.rounds === 12 && back.lenSec === 480 && back.restSec === 120);
+check('8d fitRange returns only the round shape, never the rest of the state',
+  Object.keys(R.fitRange({ coach: true, focus: true, rounds: 3, lenSec: 180, restSec: 60 }, false)).join() === 'rounds,lenSec,restSec'
+  && Object.keys(R.fitRange({ coach: true, rounds: 3, lenSec: 180, restSec: 60 }, true)).join() === 'rounds,lenSec,restSec');
+check('8e the screen switches the coach through withCoach', /setCfg\(c => withCoach\(c, on\)\)/.test(src));
+
 // ── RUSH (owner preview only for now) ───────────────────────────────────────
 const C = await import('../components/training-mode/data/concepts/index.js');
 check('7 the Rush row shows only for the owner (preview on) while it is held back, never on a ghost challenge',
