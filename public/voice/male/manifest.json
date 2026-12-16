@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 87,
+ "version": 88,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -23,7 +23,7 @@
    "ms": 576
   },
   "5": {
-   "file": "5.5efce0f3.mp3",
+   "file": "5.0fbbac74.mp3",
    "ms": 552
   },
   "6": {
@@ -767,11 +767,11 @@
    "ms": 1084
   },
   "attack": {
-   "file": "attack.39c453cf.mp3",
+   "file": "attack.64c7dd54.mp3",
    "ms": 757
   },
   "attack the base": {
-   "file": "attack_the_base.4341b27b.mp3",
+   "file": "attack_the_base.59479baa.mp3",
    "ms": 1537
   },
   "axe kick": {
@@ -11327,7 +11327,7 @@
    "ms": 1104
   },
   "feint first": {
-   "file": "feint_first.3aaebd8a.mp3",
+   "file": "feint_first.57ba8f09.mp3",
    "ms": 1104
   },
   "feint it": {
