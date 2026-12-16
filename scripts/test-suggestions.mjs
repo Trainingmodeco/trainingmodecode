@@ -12,7 +12,7 @@ const store = new Map();
 globalThis.localStorage = { getItem: (k) => (store.has(k) ? store.get(k) : null), setItem: (k, v) => store.set(k, String(v)), removeItem: (k) => store.delete(k) };
 
 const S = await import('../components/training-mode/data/suggestions.js');
-const { SAMPLES, PRO_SAMPLES } = await import('../components/training-mode/suggest-looks/suggestSamples.js');
+const { SAMPLES, PRO_SAMPLES, HINT_SAMPLES } = await import('../components/training-mode/suggest-looks/suggestSamples.js');
 
 let pass = 0, fail = 0;
 const check = (name, cond, extra = '') => { if (cond) { pass++; console.log(`  ok   ${name}`); } else { fail++; console.log(`  FAIL ${name}  ${extra}`); } };
@@ -187,7 +187,15 @@ check('the free recovery-only rule still holds (boss)', pro({ kind: 'arcade-figh
 section('pro: comeback (POWER)');
 const old = steady.filter((r) => Date.parse(r.completedAt) < NOW - 12 * DAY);
 const cb = pro({ kind: 'quick', outcome: 'pass', minutes: 15, focus: 'Full Body' }, old);
-check('first session in 13+ days: comeback, stretch only work', cb.mode === 'comeback' && cb.items.every((x) => x.id === 'stretch' || x.id === 'cooldown'), `${cb.mode} ${ids(cb)}`);
+check('first session in 13+ days: comeback, STRETCH first', cb.mode === 'comeback' && cb.items[0].id === 'stretch', `${cb.mode} ${ids(cb)}`);
+check('then a short workout of 10 minutes or under', cb.items.length === 2 && cb.items[1].id.startsWith('pro-') && cb.items[1].minutes <= 10 && cb.items[1].minutes >= 5, `${ids(cb)} ${cb.items[1]?.minutes}`);
+check('an easy circuit in a comeback is 30 on, 30 off', (() => { const smp = PRO_SAMPLES.sam; const r = S.suggestPro(smp.session, S.athleteFacts({ ...smp.athlete, session: smp.session, now: smp.now }), { now: smp.now }); const c = r.items[1].target.with.entry.setup.cfgByStyle.intervals; return c.workSec === 30 && c.restSec === 30 && S.circuitMinutes(c) <= 10; })());
+check('nothing in a comeback card runs over 10 minutes', cb.items.every((x) => x.minutes <= S.COMEBACK_WORK_MAX));
+const cbCore = pro({ kind: 'build', outcome: 'pass', minutes: 15, groups: ['Chest'] }, old.filter((r) => !r.groups?.includes('Core')));
+check('a short Quick Mission in a comeback is EASY', cbCore.items[1]?.target?.with?.quickMissionConfig ? cbCore.items[1].target.with.quickMissionConfig.difficulty === 'EASY' : true, JSON.stringify(cbCore.items[1]?.target?.with));
+const gapDays = (n) => [...steady.filter((r) => Date.parse(r.completedAt) < NOW - (n + 1) * DAY && Date.parse(r.completedAt) < NOW - 30 * DAY), row(n, 'Fit Mode', { groups: ['Core'], minutes: 30 }), row(n + 2, 'Fit Mode', { groups: ['Chest'], minutes: 30 }), row(n + 4, 'Fit Mode', { groups: ['Quads'], minutes: 30 })];
+check('7 days since the last session: not a comeback (more than 7 is)', pro(proSess, gapDays(7)).mode !== 'comeback' && S.isComeback(7) === false, pro(proSess, gapDays(7)).mode);
+check('8 days since the last session: comeback', pro(proSess, gapDays(8)).mode === 'comeback', pro(proSess, gapDays(8)).mode);
 check('the reason counts the days', /^First session in \d+ days\./.test(cb.items[0].because), cb.items[0].because);
 check('tomorrow: train again (two in a row)', cb.tomorrow.kind === 'train' && /Two days in a row/.test(cb.tomorrow.why));
 check('the chips say POWER 100%', cb.chips.includes('POWER 100%'), cb.chips.join(','));
@@ -199,6 +207,16 @@ const lt = S.suggestPro({ ...proSess, minutes: 20 }, S.athleteFacts({ rows: morn
 check('22:30 for a morning athlete: stretch leads', lt.mode === 'late' && lt.items[0].id === 'stretch', `${lt.mode} ${ids(lt)}`);
 check('it names both hours', /22:30, later than your usual 07:00/.test(lt.items[0].because), lt.items[0].because);
 check('nothing over 10 minutes late at night, apart from recovery', lt.items.every((x) => x.minutes <= 10));
+const at = (h, m = 0) => new Date(2026, 11, 16, h, m).getTime();
+check('the late window opens at 18:00 for a morning athlete', S.isLate(18, 7) && !S.isLate(17.98, 7));
+check('22:00 is late, and so is after it (23:30, 01:00)', S.isLate(22, 7) && S.isLate(23.5, 7) && S.isLate(1, 7) && !S.isLate(4, 7));
+check('never for someone who usually trains in the evening (17:00 or later)', !S.isLate(20, 17) && !S.isLate(22, 19) && S.isLate(20, 16.9));
+check('no usual hour known: the window alone decides', S.isLate(19, null) && !S.isLate(12, null));
+const evening = steady.map((r) => { const d = new Date(r.completedAt); d.setHours(19, 0, 0, 0); return { ...r, completedAt: d.toISOString() }; });
+const proAt = (rows, h) => S.suggestPro({ ...proSess, minutes: 20 }, S.athleteFacts({ rows, session: { ...proSess, minutes: 20 }, now: at(h) }), { now: at(h) });
+check('a morning athlete at 18:30: late (stretch leads)', proAt(morning, 18.5).mode === 'late', proAt(morning, 18.5).mode);
+check('a morning athlete at 17:30: not late', proAt(morning, 17.5).mode === 'build', proAt(morning, 17.5).mode);
+check('an evening athlete at 20:00: not late', proAt(evening, 20).mode === 'build', proAt(evening, 20).mode);
 
 section('pro: tomorrow and the week streak');
 const thisWeek = (target) => S.athleteFacts({ rows: steady, session: proSess, now: NOW, weekSettings: { target } }).week.thisWeek;
@@ -225,7 +243,7 @@ for (const [name, smp] of Object.entries(PRO_SAMPLES)) {
   const r = S.suggestPro(smp.session, f, { now: smp.now });
   const okShape = r.show && r.items.length >= 1 && r.items.length <= S.PRO_LIMIT && r.items.every((x) => x.id && x.title && x.because && Number.isFinite(x.minutes) && (x.target === 'needs-new-routine' ? x.standIn : x.target.action));
   const e = smp.expect || {};
-  const okExpect = r.mode === e.mode && (!e.top || r.items[0].id === e.top) && (!e.minutes || r.items[0].minutes === e.minutes);
+  const okExpect = r.mode === e.mode && (!e.top || r.items[0].id === e.top) && (!e.minutes || r.items[0].minutes === e.minutes) && (!e.second || r.items[1]?.id === e.second);
   check(`athlete ${name}: ${r.mode} · ${ids(r)}`, okShape && okExpect, JSON.stringify({ e, got: { mode: r.mode, top: r.items[0]?.id, min: r.items[0]?.minutes } }));
   check(`athlete ${name}: row reasons fit a 360 px row (30 chars)`, r.items.every((x) => !x.tag || x.tag.length <= 30) && r.chips.every((c) => c.length <= 14), r.items.map((x) => x.tag).join('|') + ' ' + r.chips.join('|'));
   check(`athlete ${name}: the top reason fits two lines (90 chars)`, r.items[0].because.length <= 90, r.items[0].because);
@@ -236,11 +254,27 @@ check('different athletes get different cards', tops.size >= 5, [...tops].join('
 section('free vs Pro, and the quiet hint');
 check('the free card is unchanged: the same picks with or without Pro facts', ids(run({ kind: 'combo', outcome: 'pass', minutes: 30 }, { history: coreDay, pro: false })) === 'cooldown,circuit');
 const freeR = run({ kind: 'combo', outcome: 'pass', minutes: 30 }, { history: coreDay, pro: false });
-check('hint: never for Pro', !S.proHintDue({ pro: true, result: freeR, sessionCount: 20, now: NOW }));
-check('hint: not before 5 sessions', !S.proHintDue({ result: freeR, sessionCount: 4, now: NOW }));
-check('hint: once, then not for 14 days', S.proHintDue({ result: freeR, sessionCount: 9, now: NOW }) && !S.proHintDue({ result: freeR, sessionCount: 9, lastShownAt: NOW - 13 * DAY, now: NOW }) && S.proHintDue({ result: freeR, sessionCount: 9, lastShownAt: NOW - 14 * DAY, now: NOW }));
-check('hint: never on a recovery-only card', !S.proHintDue({ result: run({ kind: 'arcade-fight', outcome: 'pass', minutes: 30, boss: true }, { pro: false }), sessionCount: 9, now: NOW }));
+// Training days by days ago (0 = today), one session each unless doubled.
+const daysRows = (days, doubled = []) => [...days, ...doubled].map((d) => row(d, 'Combo Coach', { kind: 'combo', minutes: 20 }));
+// 5 days a week for 2 weeks, 2 days doubled: 12 sessions, 5 + 5 days.
+const often = daysRows([0, 1, 2, 3, 4, 7, 8, 9, 10, 11], [0, 7]);
+check('frequent: 5 + 5 days, 12 sessions in 14 days', S.frequentTrainer(often, NOW).frequent, JSON.stringify(S.frequentTrainer(often, NOW)));
+check('edge: exactly 4 days each week and 12 sessions: frequent', S.frequentTrainer(daysRows([0, 1, 2, 3, 7, 8, 9, 10], [0, 1, 7, 8]), NOW).frequent);
+check('edge: 11 sessions: not frequent', !S.frequentTrainer(daysRows([0, 1, 2, 3, 7, 8, 9, 10], [0, 1, 7]), NOW).frequent);
+check('edge: 3 days in one of the weeks (even with 12 sessions): not frequent', !S.frequentTrainer(daysRows([0, 1, 2, 7, 8, 9, 10, 11], [0, 1, 2, 7]), NOW).frequent);
+check('one strong week only: not frequent (it must hold for 2 weeks)', !S.frequentTrainer(daysRows([0, 1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5]), NOW).frequent);
+check('rows older than 14 days do not count', !S.frequentTrainer(often.map((r) => ({ ...r, completedAt: iso(Date.parse(r.completedAt) - 14 * DAY) })), NOW).frequent);
+check('a bonus or refused row does not count', !S.frequentTrainer([...daysRows([0, 1, 2, 3, 7, 8, 9, 10], [0, 1, 7]), row(8, 'Combo Coach', { unverified: true })], NOW).frequent);
+check('hint: a frequent free athlete, first time: shown', S.proHintDue({ result: freeR, rows: often, now: NOW }));
+check('hint: an occasional free athlete: never', !S.proHintDue({ result: freeR, rows: daysRows([0, 2, 4, 7, 9, 11]), now: NOW }));
+check('hint: never for Pro, however often', !S.proHintDue({ pro: true, result: freeR, rows: often, now: NOW }));
+check('hint: never on a recovery-only card', !S.proHintDue({ result: run({ kind: 'arcade-fight', outcome: 'pass', minutes: 30, boss: true }, { pro: false }), rows: often, now: NOW }));
+check('hint: then not again for 30 days (29 no, 30 yes)', !S.proHintDue({ result: freeR, rows: often, lastShownAt: NOW - 29 * DAY, now: NOW }) && S.proHintDue({ result: freeR, rows: often, lastShownAt: NOW - 30 * DAY, now: NOW }));
 check('hint copy is one short line', S.PRO_HINT.length <= 50);
+for (const [name, smp] of Object.entries(HINT_SAMPLES)) {
+  const r = S.suggestNext(smp.session, { history: S.athleteFacts({ rows: smp.rows, now: smp.now }).history, pro: false, now: smp.now });
+  check(`hint sample ${name}: note ${smp.expectHint ? 'shown' : 'not shown'}`, S.proHintDue({ result: r, rows: smp.rows, now: smp.now }) === smp.expectHint);
+}
 
 section('pro spoken lines follow the voice rule');
 for (const l of S.allProSpokenLines()) check(`"${l}"`, /^([A-Z][A-Za-z' ]+: [a-z][a-z ]+\.|[A-Z][a-z' ]+\.|\d+ minutes\.)$/.test(l));

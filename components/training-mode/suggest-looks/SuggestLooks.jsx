@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { Play, X, ChevronLeft, ChevronRight, HeartPulse, Flame, Activity, Timer, Mic, Dumbbell, Swords, CalendarDays } from 'lucide-react';
 import { STYLE } from '../Styles';
 import { ARC, HOME, RETENTION_CSS } from '../retention/ui/tokens';
-import { suggestNext, suggestPro, athleteFacts, PRO_HINT } from '../data/suggestions';
-import { SAMPLES, PRO_SAMPLES } from './suggestSamples';
+import { suggestNext, suggestPro, athleteFacts, proHintDue, PRO_HINT } from '../data/suggestions';
+import { SAMPLES, PRO_SAMPLES, HINT_SAMPLES } from './suggestSamples';
 
 // SUGGEST LOOKS: the after-workout suggestion concept (docs/retention/
 // SUGGESTION-CONCEPT.md), three looks of the card, as looks only. The REAL
@@ -25,6 +25,7 @@ const noop = () => {};
 
 function resultFor(sample) {
   if (sample.athlete) return suggestPro(sample.session, athleteFacts({ ...sample.athlete, session: sample.session, now: sample.now }), { now: sample.now });
+  if (sample.rows) return suggestNext(sample.session, { history: athleteFacts({ rows: sample.rows, now: sample.now }).history, pro: false, now: sample.now });
   return suggestNext(sample.session, { history: sample.history, pro: sample.pro, now: sample.now, sessionsToday: sample.sessionsToday || 0 });
 }
 
@@ -327,23 +328,23 @@ function LookC({ r }) {
 
 const LOOK_COMPONENT = { a: LookA, b: LookB, c: LookC };
 const PRO_LOOK = { a: LookAPro, b: LookBPro };
-// The free card with the quiet Pro note, on one sample.
-const HINT_SAMPLE = 'noabs';
 
 export const STATES = [
   ...Object.keys(LOOKS).flatMap((look) => Object.keys(SAMPLES).map((key) => ({ s: `${look}-${key}`, look, key }))),
-  ...Object.keys(PRO_LOOK).map((look) => ({ s: `${look}-hint`, look, key: HINT_SAMPLE, hint: true })),
+  ...Object.keys(PRO_LOOK).flatMap((look) => Object.keys(HINT_SAMPLES).map((key) => ({ s: `${look}-hint-${key}`, look, key, hint: true }))),
   ...Object.keys(PRO_LOOK).flatMap((look) => Object.keys(PRO_SAMPLES).map((key) => ({ s: `${look}-pro-${key}`, look, key, pro: true }))),
 ];
 
 function State({ look, sample, pro, hint }) {
   const r = resultFor(sample);
+  // The note shows only when the real rule says so (proHintDue).
+  const showHint = !!hint && proHintDue({ result: r, rows: sample.rows, now: sample.now });
   const L = pro ? PRO_LOOK[look] : LOOK_COMPONENT[look];
   return (
     <div data-sgl-state={`${look}`} style={{ position: 'relative', width: '100%', height: '100dvh', overflow: 'hidden', background: '#080012', color: ARC.text }}>
       <style dangerouslySetInnerHTML={{ __html: RETENTION_CSS }}/>
       <EndBackdrop end={sample.end} dim={look !== 'c'}/>
-      {r.show ? <L r={r} hint={hint}/> : null}
+      {r.show ? <L r={r} hint={showHint}/> : null}
     </div>
   );
 }
@@ -376,10 +377,13 @@ function Gallery() {
         ))}
         <section style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           <span style={{ font: `800 12px ${ARC.head}`, letterSpacing: '0.12em', color: '#e9d5ff' }}>FREE CARD + QUIET PRO NOTE</span>
-          <span style={{ font: `600 13px ${ARC.body}`, color: '#a9a3c4' }}>The free card as built, with the one line a free athlete may see at most every 14 days. Text only, no button. The owner decides if it ships.</span>
-          {Object.keys(PRO_LOOK).map((look) => (
-            <a key={look} href={`?s=${look}-hint`} style={{ display: 'flex', padding: '10px 12px', borderRadius: 12, textDecoration: 'none', background: 'rgba(14,11,24,0.95)', border: '1px solid rgba(176,106,255,0.3)', color: '#fff', minHeight: 44, boxSizing: 'border-box', font: `800 12px ${ARC.head}`, letterSpacing: '0.08em' }}>{LOOKS[look].name.toUpperCase()} · NO ABS · FREE + NOTE</a>
-          ))}
+          <span style={{ font: `600 13px ${ARC.body}`, color: '#a9a3c4' }}>The free card as built. A free athlete who trains often (about a session a day, 4+ days a week, for 2 weeks) sees one quiet line, then not again for 30 days. Text only, no button.</span>
+          {Object.keys(PRO_LOOK).flatMap((look) => Object.entries(HINT_SAMPLES).map(([key, smp]) => (
+            <a key={`${look}-${key}`} href={`?s=${look}-hint-${key}`} style={{ display: 'flex', flexDirection: 'column', gap: 3, padding: '10px 12px', borderRadius: 12, textDecoration: 'none', background: 'rgba(14,11,24,0.95)', border: '1px solid rgba(176,106,255,0.3)', color: '#fff', minHeight: 44, boxSizing: 'border-box' }}>
+              <span style={{ font: `800 12px ${ARC.head}`, letterSpacing: '0.08em' }}>{LOOKS[look].name.toUpperCase()} · {smp.label.toUpperCase()}</span>
+              <span style={{ font: `600 13px ${ARC.body}`, color: '#cbc6e0', lineHeight: 1.35 }}>{smp.note}</span>
+            </a>
+          )))}
         </section>
         {Object.keys(PRO_LOOK).map((look) => (
           <section key={`pro-${look}`} style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
@@ -406,7 +410,7 @@ export default function SuggestLooks({ s }) {
   return (
     <>
       <style>{STYLE}</style>
-      {st ? <State look={st.look} sample={(st.pro ? PRO_SAMPLES : SAMPLES)[st.key]} pro={st.pro} hint={st.hint}/> : <Gallery/>}
+      {st ? <State look={st.look} sample={(st.pro ? PRO_SAMPLES : st.hint ? HINT_SAMPLES : SAMPLES)[st.key]} pro={st.pro} hint={st.hint}/> : <Gallery/>}
     </>
   );
 }

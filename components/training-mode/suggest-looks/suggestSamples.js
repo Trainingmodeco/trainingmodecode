@@ -97,7 +97,8 @@ for (let d = 20; d >= 1; d -= 2) anaRows.push(r(LATE, d, 'Quick Mission', { kind
 
 // Kai: Get Fit, usually 30 min; a busy day, 10 min of upper body. No core and no cardio in 2 weeks.
 const kaiRows = [];
-for (let d = 27; d >= 1; d -= 2) kaiRows.push(r(NOW, d, 'Quick Mission', { kind: 'quick', focus: d % 4 === 1 ? 'Lower' : d > 18 ? 'Core' : 'Upper', minutes: 30 }, 12));
+const LUNCH = new Date(2026, 11, 16, 13, 10).getTime();
+for (let d = 27; d >= 1; d -= 2) kaiRows.push(r(LUNCH, d, 'Quick Mission', { kind: 'quick', focus: d % 4 === 1 ? 'Lower' : d > 18 ? 'Core' : 'Upper', minutes: 30 }, 12));
 
 export const PRO_SAMPLES = {
   maya: {
@@ -115,11 +116,11 @@ export const PRO_SAMPLES = {
     expect: { mode: 'recover', top: 'stretch' },
   },
   sam: {
-    label: 'Sam · comeback', note: 'Lose Weight, beginner. Quick Missions every few days, then 18 days off (POWER drained). Today a 15 min Full Body.',
+    label: 'Sam · comeback', note: 'Lose Weight, beginner. Quick Missions every few days, then 18 days off (POWER drained). Today a 15 min Full Body: stretch first, then a short, easy one.',
     session: { kind: 'quick', outcome: 'pass', minutes: 15, focus: 'Full Body', side: 'fit' }, now: NOW,
     athlete: { rows: samRows, profile: { goal: 'Lose Weight', experience: 'Beginner' }, equipment: [], weekSettings: { target: 3 } },
     end: { eyebrow: 'MISSION COMPLETE', title: 'QUICK MISSION', sub: 'Full Body · Bodyweight · Easy', xp: '+70', stat: ['15:02', 'TIME'], tone: '#9D6CFF' },
-    expect: { mode: 'comeback', top: 'stretch' },
+    expect: { mode: 'comeback', top: 'stretch', second: 'pro-cardio' },
   },
   leo: {
     label: 'Leo · cardio gap, streak', note: 'Boxing, Build Fight Conditioning, bag and rope. Usually 35 min. Today 20 min of combos. No cardio in 14 days. Week target 5: his 4-week streak needs every day left.',
@@ -136,8 +137,8 @@ export const PRO_SAMPLES = {
     expect: { mode: 'late', top: 'stretch' },
   },
   kai: {
-    label: 'Kai · short day, 4 picks', note: 'Get Fit, usually 30 min at lunch. Today only 10 min of upper body. No core and no cardio in 14 days: the longest Pro list.',
-    session: { kind: 'quick', outcome: 'pass', minutes: 10, focus: 'Upper', side: 'fit' }, now: NOW,
+    label: 'Kai · short day, 4 picks', note: 'Get Fit, usually 30 min at lunch. Today at 13:10, only 10 min of upper body. No core and no cardio in 14 days: the longest Pro list.',
+    session: { kind: 'quick', outcome: 'pass', minutes: 10, focus: 'Upper', side: 'fit' }, now: LUNCH,
     athlete: { rows: kaiRows, profile: { goal: 'Get Fit', experience: 'Some Training' }, equipment: ['MAT'], weekSettings: { target: 3 } },
     end: { eyebrow: 'MISSION COMPLETE', title: 'QUICK MISSION', sub: 'Upper · Bodyweight · Medium', xp: '+60', stat: ['10:03', 'TIME'], tone: '#9D6CFF' },
     expect: { mode: 'build', top: 'pro-core', minutes: 20 },
@@ -148,5 +149,25 @@ export const PRO_SAMPLES = {
     athlete: { rows: [r(NOW, 2, 'Fight Focus', { kind: 'bag', minutes: 12, justTrain: true })], profile: { goal: 'Learn Combat Basics', discipline: 'Boxing' }, equipment: [], weekSettings: { target: 3 } },
     end: { eyebrow: 'SESSION COMPLETE', title: 'JUST TRAIN', sub: 'Boxing · Bag · 3 × 3:00', xp: '+55', stat: ['3/3', 'ROUNDS'], tone: '#3D7BFF' },
     expect: { mode: 'learning' },
+  },
+};
+
+// ── the quiet Pro note on a FREE card (data/suggestions proHintDue) ─────────
+// Two free athletes after the same session: one trains about once a day, 5
+// days a week for 2 weeks (the note shows), one trains 3 days a week (it
+// never does). `rows` are their banked rows, this session's included.
+const freeRows = (days) => days.map((d) => r(NOW, d, d % 3 ? 'Quick Mission' : 'Combo Coach', { kind: d % 3 ? 'quick' : 'combo', focus: d % 3 ? 'Upper' : undefined, minutes: 20 }));
+const HINT_SESSION = { kind: 'build', outcome: 'pass', minutes: 18, groups: ['Chest', 'Triceps'], side: 'fit' };
+const HINT_END = { eyebrow: 'WORKOUT COMPLETE', title: 'BUILD WORKOUT', sub: 'Chest + Triceps · Weighted · Normal', xp: '+120', stat: ['6/6', 'EXERCISES'], tone: '#9D6CFF' };
+export const HINT_SAMPLES = {
+  frequent: {
+    label: 'Free · trains often', note: 'Free athlete: 13 sessions in 14 days, 5 days in each week. The quiet note shows (then not again for 30 days).',
+    session: HINT_SESSION, now: NOW, end: HINT_END, expectHint: true,
+    rows: [...freeRows([0, 1, 2, 3, 5, 7, 8, 9, 10, 12]), ...freeRows([1, 3, 8])],
+  },
+  occasional: {
+    label: 'Free · 3 days a week', note: 'Free athlete: 6 sessions in 14 days. No note: the card is the same, nothing about Pro.',
+    session: HINT_SESSION, now: NOW, end: HINT_END, expectHint: false,
+    rows: freeRows([0, 2, 4, 7, 9, 11]),
   },
 };

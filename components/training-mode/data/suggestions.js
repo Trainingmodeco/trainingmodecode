@@ -29,7 +29,8 @@
 //       up to 5 picks, each with `because` (a reason in the athlete's own
 //       numbers) and `tag` (the same, short, for a row).
 //   proHintDue(...) → whether a free athlete's card may carry the quiet
-//       one-line note of what Pro adds (never a button, at most every 14 days).
+//       one-line note of what Pro adds (never a button): only for an athlete
+//       who trains often (frequentTrainer), then at most every 30 days.
 
 import { isTrainingRow, localIso, computeWeekStreak, weekdayIndex, addDaysIso } from './weekStreak';
 import { powerAt } from './power';
@@ -242,8 +243,11 @@ export const GAP_DAYS = 14;
 export const MONTH_DAYS = 30;
 // A region trained on this many days of the last 14, or fewer, is a gap.
 export const GAP_MAX_DAYS = 1;
-// The first session after this many days off is a comeback: bank it, no more work.
+// A comeback (owner, 2026-12-16): the first session MORE than 7 days after the
+// last one. Stretch first, then a short workout of 10 minutes or under.
 export const COMEBACK_DAYS = 7;
+export const COMEBACK_WORK_MAX = 10;
+export const isComeback = (daysSincePrev) => daysSincePrev !== null && daysSincePrev !== undefined && daysSincePrev > COMEBACK_DAYS;
 // Load: recovery leads when the last 7 days ran this far over the usual week
 // (and at least LOAD_FLOOR_MIN minutes), or on BUSY_DAYS training days of 7,
 // or after HARD_RUN hard days in a row.
@@ -251,17 +255,26 @@ export const LOAD_RATIO = 1.5;
 export const LOAD_FLOOR_MIN = 90;
 export const BUSY_DAYS = 6;
 export const HARD_RUN = 3;
-// From this hour a session is late: wind down, extras capped at 10 minutes.
-export const LATE_HOUR = 21;
+// The late reminder (owner, 2026-12-16): a session from 18:00 (through 22:00
+// and on into the night, until 04:00) is late for an athlete who usually trains
+// before 17:00: wind down, extras capped at 10 minutes. Someone who usually
+// trains in the evening (usual hour 17:00 or later) never gets it.
+export const LATE_FROM = 18;
+export const LATE_UNTIL_AM = 4;
+export const USUAL_EVENING = 17;
+export const isLate = (hour, usualHour) => (hour >= LATE_FROM || hour < LATE_UNTIL_AM) && (usualHour === null || usualHour === undefined || usualHour < USUAL_EVENING);
 // Below this many banked sessions Pro has nothing personal to say yet.
 export const LEARN_ROWS = 3;
 // A finisher sized to the minutes the athlete usually has left: 5 to 20.
 export const FINISHER_MIN = 5;
 export const FINISHER_MAX = 20;
-// The quiet "what Pro adds" note on a free card: at most every 14 days, and
-// only once the athlete has a few sessions banked.
-export const PRO_HINT_EVERY_DAYS = 14;
-export const PRO_HINT_AFTER_SESSIONS = 5;
+// The quiet "what Pro adds" note on a free card (owner, 2026-12-16): only for a
+// free athlete who trains often, about a session a day and 4+ days in each of
+// the last 2 weeks; then again at most once every 30 days.
+export const FREQUENT_WEEKS = 2;
+export const FREQUENT_DAYS_A_WEEK = 4;
+export const FREQUENT_SESSIONS = 12; // in the 14 days: "about one a day"
+export const PRO_HINT_REPEAT_DAYS = 30;
 export const PRO_HINT = 'PRO builds this card from your own training.';
 
 const DAY = 86400000;
@@ -420,13 +433,14 @@ const DISC_TITLE = (d) => (d ? String(d).toUpperCase() : 'BOXING');
 
 // The pick that fills a gap, sized to `min` minutes, in the athlete's own gear
 // and discipline.
-function gapItem(f, gap, min) {
+function gapItem(f, gap, min, { easy = false } = {}) {
   const g = gap.region;
   const base = { region: g, rule: 'pro-gap', needsNewRoutine: false, standIn: null, pro: false };
   const because = `${REGION_NAME[g]}: ${gap.days} of the last ${GAP_DAYS} days.`;
   const tag = `${REGION_NAME[g]}: ${gap.days} of ${GAP_DAYS} days`;
   if (g === 'cardio') {
-    const c = sizedCircuitCfg(min);
+    // Easy (a comeback): 30 seconds on, 30 off.
+    const c = easy ? { ...sizedCircuitCfg(min), workSec: 30, restSec: 30 } : sizedCircuitCfg(min);
     const m = circuitMinutes(c);
     return { ...base, id: 'pro-cardio', title: REGION_TITLE.cardio, minutes: m, because, tag, why: `${c.rounds} rounds: ${c.workSec} seconds on, ${c.restSec} off.`,
       target: { ...TARGETS.circuit(m), with: { entry: { setup: { categoryId: 'rounds', roundFormat: 'custom', style: 'intervals', cfgByStyle: { intervals: c } } } }, label: `Cardio Mode · Rounds · ${m} min` },
@@ -446,7 +460,7 @@ function gapItem(f, gap, min) {
   return { ...base, id: `pro-${g}`, title: REGION_TITLE[g], minutes: m,
     because: wm ? `${because} ${cap(wm.muscle)}: ${wm.days} of ${MONTH_DAYS}.` : because, tag,
     why: `A ${m}-minute ${REGION_NAME[g].toLowerCase()} mission at your level.`,
-    target: { action: 'goQuickMissionActive', screen: 'qm_active', with: { quickMissionConfig: { duration: m, focus: QM_FOCUS[g], workoutType: weights ? 'Hybrid' : 'Bodyweight' } }, label: `Quick Mission · ${cap(QM_FOCUS[g].toLowerCase())} · ${m} min${weights ? ' · Hybrid' : ''}` },
+    target: { action: 'goQuickMissionActive', screen: 'qm_active', with: { quickMissionConfig: { duration: m, focus: QM_FOCUS[g], workoutType: weights ? 'Hybrid' : 'Bodyweight', ...(easy ? { difficulty: 'EASY' } : {}) } }, label: `Quick Mission · ${cap(QM_FOCUS[g].toLowerCase())} · ${m} min${weights ? ' · Hybrid' : ''}${easy ? ' · Easy' : ''}` },
     say: [SAY_PRO.pick[g], SAY.minutes(m)] };
 }
 
@@ -506,8 +520,8 @@ export function suggestPro(session, facts, { sessionsToday = 0, now = facts?.now
   }
 
   const load = base.restOnly ? null : loadReason(f);
-  const comeback = f.daysSincePrev !== null && f.daysSincePrev >= COMEBACK_DAYS;
-  const late = hourOf(now) >= LATE_HOUR && (f.usualHour === null || f.usualHour < LATE_HOUR - 1);
+  const comeback = isComeback(f.daysSincePrev);
+  const late = isLate(hourOf(now), f.usualHour);
   const mode = base.restOnly || load ? 'recover' : comeback ? 'comeback' : late ? 'late' : 'build';
   const today = regionsOf(session);
   if (STRIKING_KINDS.includes(session.kind)) today.add('fight');
@@ -527,9 +541,13 @@ export function suggestPro(session, facts, { sessionsToday = 0, now = facts?.now
     c.push(pick(recov('cooldown', 'Bring your heart rate down slowly.', null), 90));
     say = [SAY.intro, load ? SAY_PRO.bigWeek : null, SAY_PRO.recover, SAY.out];
   } else if (mode === 'comeback') {
-    const because = `First session in ${f.daysSincePrev} days. Bank it.`;
+    // Stretch first, then a short workout (10 minutes or under, easy level) on
+    // the athlete's gap, or core when nothing is missing.
+    const because = `First session in ${f.daysSincePrev} days. Loosen up first.`;
     c.push(pick(recov('stretch', because, `first in ${f.daysSincePrev} days`), 100));
-    c.push(pick(recov('cooldown', 'Easy does it on the first day back.', null), 90));
+    const gap = gapOf(f, today) || (today.has('core') ? { region: 'upper', days: f.days14.upper } : { region: 'core', days: f.days14.core });
+    const w = gapItem(f, gap, COMEBACK_WORK_MAX, { easy: true });
+    c.push(pick({ ...w, because: `Then a short one: ${w.minutes} minutes, easy.`, tag: `short and easy` }, 90));
     say = [SAY_PRO.welcome, SAY.stretch, SAY.minutes(5), SAY_PRO.tomorrowTrain];
   } else {
     const gap = gapOf(f, today);
@@ -590,7 +608,7 @@ export function proChips(f) {
   const w = f.week;
   if (w?.streak > 0) out.push(`${w.streak}-WK STREAK`);
   else if (w?.thisWeek) out.push(`${w.thisWeek.done}/${w.thisWeek.target} DAYS`);
-  if (f.daysSincePrev !== null && f.daysSincePrev >= COMEBACK_DAYS) out.push('POWER 100%');
+  if (isComeback(f.daysSincePrev)) out.push('POWER 100%');
   const load = loadReason(f);
   if (load) out.push(load.why === 'busy' ? `${f.trainedDays7}/7 DAYS` : load.why === 'load' ? `${f.minutes7} MIN / WK` : `${f.hardRun} HARD DAYS`);
   const gap = gapOf(f);
@@ -599,13 +617,23 @@ export function proChips(f) {
   return out.slice(0, 3);
 }
 
-// May a free athlete's card carry the quiet note of what Pro adds? Never for a
-// Pro athlete, never on a recovery-only card, not before a few sessions, and at
-// most once every 14 days (`lastShownAt`, a new small store).
-export function proHintDue({ pro = false, result = null, sessionCount = 0, lastShownAt = null, now = Date.now() } = {}) {
+// Does this athlete train often? In each of the last 2 rolling weeks (the
+// 7 days up to now, and the 7 before) on 4 days or more, and 12 sessions or
+// more in the 14 days. `rows` are the banked rows, this session's included.
+export function frequentTrainer(rows, now = Date.now()) {
+  const fr = (Array.isArray(rows) ? rows : []).map(rowFacts).filter((r) => r && r.at <= now && r.at > now - FREQUENT_WEEKS * 7 * DAY);
+  const weeks = Array.from({ length: FREQUENT_WEEKS }, (_, w) => new Set(fr.filter((r) => r.at <= now - w * 7 * DAY && r.at > now - (w + 1) * 7 * DAY).map((r) => r.day)).size);
+  return { frequent: weeks.every((d) => d >= FREQUENT_DAYS_A_WEEK) && fr.length >= FREQUENT_SESSIONS, sessions: fr.length, daysByWeek: weeks };
+}
+
+// May a free athlete's card carry the quiet note of what Pro adds? Only for an
+// athlete who trains often (frequentTrainer), never for a Pro athlete, never on
+// a recovery-only card, and then at most once every 30 days (`lastShownAt`, a
+// new small store).
+export function proHintDue({ pro = false, result = null, rows = [], lastShownAt = null, now = Date.now() } = {}) {
   if (pro || !result?.show || result.restOnly) return false;
-  if (sessionCount < PRO_HINT_AFTER_SESSIONS) return false;
-  return !(Number(lastShownAt) > 0) || now - Number(lastShownAt) >= PRO_HINT_EVERY_DAYS * DAY;
+  if (!frequentTrainer(rows, now).frequent) return false;
+  return !(Number(lastShownAt) > 0) || now - Number(lastShownAt) >= PRO_HINT_REPEAT_DAYS * DAY;
 }
 
 // Every line Pro's card could add, for the voice report.

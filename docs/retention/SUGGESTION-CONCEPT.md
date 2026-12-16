@@ -7,7 +7,7 @@ from the athlete's own training** (section 10). The rule module
 (`components/training-mode/data/suggestions.js`) is pure and not called by any real screen. The looks are
 on a hidden page, `/suggest-looks` (noindex, not linked from anywhere): `?s=<look>-<sample>`, for example
 `?s=a-noabs`. With no `s` it lists every state. Pro states: `?s=a-pro-<athlete>` and `?s=b-pro-<athlete>`
-(maya, dan, sam, leo, ana, kai, newbie); the free card with the quiet Pro note: `?s=a-hint`, `?s=b-hint`.
+(maya, dan, sam, leo, ana, kai, newbie); the free card with the quiet Pro note: `?s=a-hint-frequent` (shown), `?s=a-hint-occasional` (not shown), and `b-hint-...`.
 
 The owner's idea: when a session ends, the coach suggests what to do next in a small card. After combos
 or bag work, cardio or a cool-down. After a full-body workout, a stretch or cardio. If the week had no
@@ -221,6 +221,15 @@ athlete gets the same gates and the same targets, but the picks are chosen from 
 each one says why **in their own numbers**. Still concept only: `suggestPro` and `athleteFacts` in
 `data/suggestions.js` are pure and called by nothing but the hidden page and the test.
 
+**Owner's answers (2026-12-16, applied):**
+
+1. The quiet Pro note on the free card: only for a free athlete who **trains often** (about a session a
+   day, 4+ days a week, held for 2 weeks), then rarely: at most once every **30 days**.
+2. The late reminder: **from 18:00** (the 18:00 to 22:00 window, and on into the night until 04:00), still
+   never for someone who usually trains in the evening.
+3. After **more than 7 days off**: STRETCH first, then a **short workout of 10 minutes or under**.
+4. Numbers are **shown only**. Speaking them is late 2027 (see "Late 2027" below).
+
 ### Free vs Pro
 
 | | Free (everyone) | Pro |
@@ -231,8 +240,8 @@ each one says why **in their own numbers**. Still concept only: `suggestPro` and
 | Reason | generic ("Bring your heart rate down after the bag.") | in their numbers ("Core: 0 of the last 14 days. 12 minutes left of your usual 30.") |
 | Gaps | core only, last 7 days | every region the athlete's **goal** cares about (upper, legs, core, cardio, rounds), last 14 days; weakest **muscle** of the month |
 | Recovery | after a boss, MAX OUT, 45 min, 3rd session today | also after a **heavy week** (6 of 7 days, 1.5x the usual weekly minutes, 3 hard days in a row): rest and stretch only |
-| Comeback | none | **first session in 7+ days**: bank it (stretch), no more work; "two in a row" tomorrow |
-| Late | none | **after 21:00** for an athlete who usually trains earlier: stretch leads, nothing over 10 min |
+| Comeback | none | **first session more than 7 days after the last** (8+ days since it): STRETCH first, then a short, easy workout of **10 minutes or under** on their gap (an EASY Quick Mission, or a 30-on/30-off circuit); "two in a row" tomorrow |
+| Late | none | **from 18:00** (through 22:00 and on until 04:00) for an athlete whose usual hour is before 17:00: stretch leads, nothing over 10 min |
 | Finisher length | 15 or 20 min circuit | **5 to 20 min, sized** to their usual session length minus today's |
 | Gear and discipline | none | Hybrid mission when they own light weights; rounds in **their discipline**, on the bag if they own one |
 | Tomorrow | none | **one line**: rest (load, or their game plan's rest day), the week streak when it needs every day left, else the next gap at their usual length |
@@ -240,11 +249,20 @@ each one says why **in their own numbers**. Still concept only: `suggestPro` and
 | Under 3 sessions | n/a | the free picks, with "Pro learns from your sessions: 2 more sessions to go." |
 | Pro classic | n/a | BURPEE HELL after a short session (as before) |
 
-**The quiet note for free athletes** (`proHintDue`, `PRO_HINT`): one grey line under NOT NOW, "PRO builds
-this card from your own training." Text, not a button, no lock icon, no price. Only after 5 banked
-sessions, never on a recovery-only card, at most once every 14 days. **Recommendation:** ship it off and
-decide after seeing it (`?s=a-hint`). The owner dislikes nagging; a line every two weeks that opens
-nothing is the most it should be.
+**The quiet note for free athletes** (`proHintDue`, `frequentTrainer`, `PRO_HINT`): one grey line under
+NOT NOW, "PRO builds this card from your own training." Text, not a button, no lock icon, no price. Shown
+only to a free athlete who **trains often**: in each of the last 2 rolling weeks (the 7 days up to now and
+the 7 before) on **4 days or more**, and **12 sessions or more** in those 14 days ("about one a day"; the
+session just finished counts). Never to a Pro athlete, never on a recovery-only card. After it shows, not
+again for **30 days** (`tm_suggest_hint_v1`). Why 30: a frequent athlete opens this card almost daily, so
+once a month is the rarest repeat that still reaches them; it is one line that opens nothing. Preview:
+`?s=a-hint-frequent` (shown) and `?s=a-hint-occasional` (3 days a week: not shown); also `b-hint-...`.
+
+Late window, what was kept: the owner set 18:00 to 22:00. The rule starts at 18:00 and **keeps going after
+22:00** until 04:00 (a session at 23:00 is later still, not less late). It still **never applies to an
+athlete who usually trains in the evening** (usual hour 17:00 or later), so an evening regular is not told
+to wind down every night; the cut-off moved from 20:00 to 17:00 with the window. With no usual hour yet,
+the clock alone decides.
 
 ### The Pro features, and the data each needs
 
@@ -255,6 +273,7 @@ nothing is the most it should be.
 | Finisher sized to the minutes left | the usual session length (median of the last 10 rows' minutes) | Partly: Cardio (`completedTimeSeconds`), QM SOLO (`elapsedSec`), QM v2 (`workedSec`). **No** for Fit, Combo, Fight Focus, Camp, CC (`minutes` stamp). Falls back to the game plan's `sessionMinutes` (stored, `tm_game_plan_v1`) |
 | Heavy week (recovery call) | training days in 7 (stored); minutes in 7 vs the 4 weeks before (needs `minutes`); hard days in a row | Days: yes. Minutes: **partly**. Hard: Fit's `difficulty` only, **no** elsewhere (`hard` stamp: boss, MAX OUT, HARD/ADVANCED, 45+ min) |
 | Comeback | the last training day before today | Yes (rows' `completedAt`, as POWER reads it) |
+| The quiet note: trains often | training rows of the last 14 days (`frequentTrainer`) | Yes (rows' `completedAt`) |
 | Late | the usual hour (median of the last 10 rows' `completedAt`) | Yes |
 | Tomorrow: streak | `computeWeekStreak` (rows + week target) | Yes (`tm_user_stats`, game plan target) |
 | Tomorrow: rest day | game plan `restDays` | Yes (`tm_game_plan_v1`) |
@@ -298,13 +317,16 @@ what the athlete already does; the card's job is what they skip).
 |---|---|---|
 | Maya | Build Strength, light weights, 30 min at 07:00; no core in 14 days, no hamstrings this month; today 18 min | CORE 12 min (Hybrid), CARDIO CIRCUIT, STRETCH; tomorrow LEGS ("Hamstrings: 0 of the last 30 days.") |
 | Dan | Muay Thai, every day this week, 310 min vs a usual 105 | recover: STRETCH, COOL-DOWN; tomorrow REST |
-| Sam | Lose Weight, 18 days off | comeback: STRETCH, COOL-DOWN; tomorrow "15 MIN · ANY SESSION" |
+| Sam | Lose Weight, 18 days off | comeback: STRETCH, then CARDIO CIRCUIT 10 (easy, 30 on / 30 off); tomorrow "15 MIN · ANY SESSION" |
 | Leo | Boxing, conditioning goal, 35 min usual; no cardio or legs in 14 days; target 5 with every day left needed | CARDIO CIRCUIT 15, LEGS 10, COOL-DOWN; tomorrow CORE with the streak line |
 | Ana | Get Fit, always 07:00, tonight 22:15 | late: STRETCH ("22:15, later than your usual 07:00."), CORE 5 |
-| Kai | Get Fit, 30 min usual, today 10 min; no core, no cardio | CORE 20, CARDIO CIRCUIT 10, BURPEE HELL, STRETCH (4 picks) |
+| Kai | Get Fit, 30 min usual at lunch, today 10 min at 13:10; no core, no cardio | CORE 20, CARDIO CIRCUIT 10, BURPEE HELL, STRETCH (4 picks) |
 | New Pro | 1 session banked | the free picks + "Pro learns from your sessions: 2 more sessions to go." |
 
-All 7 fit 394x716, 360x640 and 390x844 in looks A and B with no scroll, every button 44 px or more
+Free athletes for the note: **frequent** (13 sessions in 14 days, 5 days each week: the note shows) and
+**occasional** (6 sessions, 3 days a week: no note).
+
+All 7 Pro athletes and both free ones fit 394x716, 360x640 and 390x844 in looks A and B with no scroll, every button 44 px or more
 (`scripts/suggest-looks-preview.mjs`).
 
 ### New voice lines (list only: nothing recorded)
@@ -325,12 +347,29 @@ Keys so every Pro line plays at all: `welcome back`, `big week`, `late one tonig
 clips). Keys so they sound natural (one take per sentence with a colon): `coach's pick, core`, `coach's
 pick, legs`, `coach's pick, upper body`, `coach's pick, cardio circuit`, `coach's pick, rounds`, `coach's
 pick, finisher`, `tomorrow, rest`, `tomorrow, train`, plus the four plain sentences and `keep the streak
-alive`: **13 keys x 2 voices = 26 clips**, on top of the free card's 16. The athlete's numbers ("0 of the
-last 14 days") are shown, never spoken: a number glued inside a sentence breaks the voice rule.
+alive`: **13 keys x 2 voices = 26 clips**, on top of the free card's 16.
+
+**The athlete's numbers are shown only** (owner, 2026-12-16). "Core: 0 of the last 14 days." and the chips
+stay on screen; nothing the coach says carries them.
+
+### Late 2027 (not in the build estimate)
+
+As the owner asked, all Pro voice recording moves out of this build:
+
+- **Spoken numbers**: a carrier sentence per number ("No core in two weeks.", "Eighteen days off."), about
+  20 clips.
+- **The Pro lines above**: 13 keys x 2 voices = 26 clips, with their spoken sweep and coverage (2 to 3 h).
+
+Until then the Pro card **speaks only the lines the free card's recording covers** and shows the rest.
+That means "Nice work.", "Up next: stretch.", "Up next: abs." for a core pick, "Up next: cardio circuit.",
+the `N minutes.` closings and "Or call it a day." The Pro-only lines (`Coach's pick: ...`, `Welcome back.`,
+`Tomorrow: ...`, `Keep the streak alive.`) are text on the card. Note: those 13 keys carry no athlete
+numbers. If the owner wants the Pro coach to speak its own lines at launch and only the numbers to wait,
+the 26 clips (2 to 3 h) come back into the estimate.
 
 ### Build size (Pro, on top of the free card's 14 to 16 h)
 
-About **1.5 days (11 to 13 h)**:
+About **1 to 1.5 days (9 to 10 h)**, with no Pro voice recording (late 2027, above):
 
 - the row stamps `hard` (and `minutes` on every mode, if the free card has not added it): 2 h
 - `athleteFacts` reading the real stores (stats, profile, game plan, gear, week settings) and its test: 2 h
@@ -338,13 +377,14 @@ About **1.5 days (11 to 13 h)**:
 - the three new START targets: a sized Quick Mission (exists: `quickMissionConfig({ duration, focus })`), a
   sized circuit (exists: Cardio Mode custom intervals), rounds of the athlete's discipline (Just Train: check
   the one-tap path when wiring): 2 h
-- 26 clips, the spoken sweep, coverage: 2 to 3 h
-- the free note's 14-day store and the owner's review fixes: 1 h
+- the free note: `frequentTrainer` on the real rows, its 30-day store, and the owner's review fixes: 1 h
+- the Pro card speaking only clips the bank holds (the free card's lines), the rest shown: 0.5 h
 
-### Open questions for the owner (Pro)
+### Owner's answers (2026-12-16)
 
-1. The quiet note for free athletes: ship it (once every 14 days, text only), or no note at all?
-2. Late-night rule: is 21:00 right, and should it apply to someone who always trains late (it does not today)?
-3. Comeback: after 7+ days off, Pro offers only a stretch. Or also a short 10-minute session?
-4. Should the athlete's numbers be spoken too ("No core in two weeks.")? That is a carrier per number, about
-   20 more clips.
+1. The quiet note: only for a free athlete who trains often (about a session a day, 4+ days a week, for
+   2 weeks); then at most every 30 days. Built.
+2. Late: from 18:00 (18:00 to 22:00, and on until 04:00); still never for an evening regular. Built.
+3. Comeback (more than 7 days off): stretch first, then a short workout of 10 minutes or under. Built.
+4. Numbers shown only; speaking them is late 2027. The estimate leaves out all Pro voice recording (see
+   "Late 2027").
