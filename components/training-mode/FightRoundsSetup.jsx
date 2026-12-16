@@ -46,7 +46,8 @@ import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MO
 // challenge still locks surprise rushes on.
 
 const RUSH_ROW = false;
-// Coach on: the rows a little shorter and the gaps tighter, so START and some
+// The rows a little shorter and the gaps tighter in BOTH states (owner, 2026-12-16: the screen
+// slid up when the coach went on, because only the coach-on layout was tight), so START and some
 // free space stay on a 360x740 phone with every coach option on the screen.
 const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{display:none}
 @keyframes frIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
@@ -342,8 +343,8 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       <FightBackdrop/>
       <style dangerouslySetInnerHTML={{ __html: fightTimerCSS + FR_CSS }}/>
 
-      <div className={`${cfg.coach ? 'ftk-col fr-tight fr-gold' : 'ftk-col'}${rushRow ? ' fr-rushrow' : ''}`} style={{
-        position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: cfg.coach ? 5 : 8,
+      <div className={`ftk-col fr-tight${cfg.coach ? ' fr-gold' : ''}${rushRow ? ' fr-rushrow' : ''}`} style={{
+        position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: 5,
         padding: '6px 16px 0', '--ftk-gap-short': '6px',
         paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))',
       }}>
