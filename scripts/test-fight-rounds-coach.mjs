@@ -126,5 +126,9 @@ const calls = startFn.match(/on(StartTimer|StartCombo)\(\{[\s\S]*?\}\);/g) || []
 check('7f all three starts (timer alone, Fight Focus, Combo Coach) carry them: rushCfg = rushStartCfg(rush), spread into each',
   /const rushCfg = rushStartCfg\(rush\);/.test(startFn) && calls.length === 3 && calls.every((c) => c.includes('...rushCfg')), `${calls.length} calls`);
 
+// ── The screen does not move when the coach goes on (owner, 2026-12-16) ─────
+check('9 one layout for COACH OFF and COACH ON: the tight rows and the gap are never tied to the coach (the screen slid up when it went on)',
+  /className=\{`ftk-col fr-tight\$\{cfg\.coach \? ' fr-gold' : ''\}/.test(src) && /flexDirection: 'column', gap: 5,/.test(src) && !/gap: cfg\.coach \? 5 : 8/.test(src));
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
