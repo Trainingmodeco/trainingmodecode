@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { AudioLines, ChevronDown, Crosshair, Megaphone, Timer, Volume2 } from 'lucide-react';
+import { ChevronDown, Crosshair, Megaphone, Timer, Volume2 } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import VoiceStateChip from './shared/VoiceStateChip';
 import ScreenGuide from './shared/ScreenGuide';
@@ -9,10 +9,11 @@ import { canRunRounds, GATES } from './data/entitlements';
 import ProGateOverlay from './shared/ProGateOverlay';
 import { primeSpeech, setVoiceGender, warmCoachLines } from './voiceCoach';
 import TrainingCTA from './shared/TrainingCTA';
-import FolderTabs from './shared/FolderTabs';
+import CoachTabs from './shared/CoachTabs';
 import { capsuleStart } from './shared/OpenCapsule';
 import { StepperRow, TotalRow } from './shared/Stepper';
 import RushModeRow from './shared/RushMode';
+import { isOwnerPreview } from './data/concepts';
 import WarmupRow, { loadWarmup, saveWarmup } from './shared/WarmupRow';
 import { GhostBattleRow, GhostChallengeRow } from './shared/GhostBattleRow';
 import { getMyBestGhost, importGhostCode } from './data/ghostBattles';
@@ -21,7 +22,7 @@ import { isBeginnerLearner, saveProfile, loadProfile } from './data/userProfile'
 import { CALL_STYLES, callStyleOf } from './data/strikeNumbering';
 import { loadStats } from './data/userStats';
 import { athleteStart } from './data/athleteLevel';
-import { coachPath, choiceOf, focusFor, coachExample } from './data/fightRoundsCoach';
+import { coachPath, choiceOf, focusFor, coachExample, DEFAULT_RUSH, showRushRow, rushStartCfg, RANGE, fitRange, withCoach } from './data/fightRoundsCoach';
 import { FightBackdrop, FightHeader, FightLabel, FightDifficulty, FightToggle, fightTimerCSS } from './shared/FightTimerKit';
 import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MODES, FIGHT_DIFFICULTIES } from './data/fightPresets';
 
@@ -50,12 +51,16 @@ const RUSH_ROW = false;
 const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{display:none}
 @keyframes frIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .fr-in{animation:frIn .22s ease-out both}
-/* COACH ON glows a little: a soft outer glow in the active blue on its own
-   layer; only its opacity breathes (no layout shift), still under reduced motion. */
-.ftb-tab.fr-glow.on::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
-  box-shadow:0 -4px 16px 1px rgba(61,123,255,0.6),inset 0 1.5px 0 #9FBCFF;opacity:.7;animation:frGlow 2.6s ease-in-out infinite}
-@keyframes frGlow{50%{opacity:1}}
-@media (prefers-reduced-motion: reduce){.ftb-tab.fr-glow.on::after{animation:none}.fr-in{animation:none}}
+/* The lining under the tabs: royal blue with the coach off, gold with it on
+   (the COACH ON tab's tone). The box, the DIFFICULTY chips (a soft gold glow:
+   their own colours stay), the CALLS line and the four stepper rows.
+   Colour and glow only, no size: nothing moves. */
+.fr-box,.fr-change,.st-row,.ftk-diffbtn{transition:border-color .2s ease,box-shadow .2s ease}
+.fr-gold .fr-box{border-color:rgba(242,190,69,0.6)!important;box-shadow:0 2px 16px rgba(242,190,69,0.16)}
+.fr-gold .fr-change{border-color:rgba(242,190,69,0.55)!important;box-shadow:0 0 8px rgba(242,190,69,0.14)}
+.fr-gold .st-row{border-color:rgba(242,190,69,0.5)!important;box-shadow:0 0 9px rgba(242,190,69,0.14)}
+.fr-gold .ftk-diffbtn:not([aria-checked="true"]){box-shadow:0 0 8px rgba(242,190,69,0.22)}
+@media (prefers-reduced-motion: reduce){.fr-in{animation:none}.fr-box,.fr-change,.st-row,.ftk-diffbtn{transition:none}}
 .fr-tight .ftk-head{height:40px!important}
 .fr-tight .fr-chips button{height:30px!important}
 .fr-tight .ftk-stack{gap:3px!important}
@@ -63,6 +68,14 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 .fr-tight .st-row .st-btn{width:30px!important;height:30px!important}
 .fr-tight .ftk-diffbtn{height:38px!important}
 .fr-tight .ftk-togbtn{height:32px!important}
+/* The owner's RUSH row takes the ghost row's place on a phone under 760px tall (the ghost
+   row comes back on a taller phone): one screen, START above the tab bar. */
+@media (max-height: 759px){ .fr-rushrow [data-guide="ff-ghost"]{display:none!important} }
+@media (max-height: 699px){
+.fr-rushrow.fr-tight .st-row{height:28px!important}
+.fr-rushrow.fr-tight .st-row .st-btn{width:26px!important;height:26px!important}
+.fr-rushrow.fr-tight.ftk-col{gap:2px!important}
+}
 /* Under 760px tall (394x716, 360x740) with the coach on: the DIFFICULTY label row goes (the chips,
    YOUR LEVEL and the bubble say enough), so START keeps clear of the resume pill. */
 @media (max-height: 759px){
@@ -105,23 +118,6 @@ const okShape = (v) => v && v.rounds > 0 && v.lenSec > 0 && v.restSec >= 0;
 const mmss = (sec) => `${Math.floor(sec / 60)}:${String(Math.round(sec % 60)).padStart(2, '0')}`;
 const sameShape = (a, b) => a.rounds === b.rounds && a.lenSec === b.lenSec && a.restSec === b.restSec;
 const toInt = (s) => parseInt(s, 10);
-
-// The stepper ranges: Just Train's with the coach off, Fight Focus and Combo
-// Coach's (the same two) with it on, so a coached round is never set to a
-// length the coach screens never offered.
-const RANGE = {
-  off: { rMax: 20, lMin: 10, lMax: 600, lStep: 30, sMax: 300, sStep: 15 },
-  on: { rMax: 12, lMin: 30, lMax: 480, lStep: 30, sMax: 120, sStep: 5 },
-};
-const fitRange = (v, coach) => {
-  if (!coach) return v;
-  const r = RANGE.on;
-  return {
-    rounds: Math.min(r.rMax, v.rounds),
-    lenSec: Math.min(r.lMax, Math.max(r.lMin, Math.round(v.lenSec / 30) * 30)),
-    restSec: Math.min(r.sMax, Math.round(v.restSec / 5) * 5),
-  };
-};
 
 const speedFor = (sec) => (sec >= 5.5 ? 'slow' : sec <= 3.5 ? 'turbo' : 'medium');
 const levelOf = (d) => {
@@ -184,7 +180,8 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const [proGateOpen, setProGateOpen] = useState(false);
   const [saved, setSaved] = useState(loadSaved);
   const [cfg, setCfg] = useState(() => initialState(entry, challenge, saved));
-  const [rush, setRush] = useState(() => (challenge ? SURPRISE_RUSH : { on: false, pattern: 'endRound' }));
+  // Rush surges are dealt at random once activated: RANDOM SURGES is the default timing.
+  const [rush, setRush] = useState(() => (challenge ? SURPRISE_RUSH : { ...DEFAULT_RUSH }));
 
   // Ghost Battles: the chosen opponent (null = plain session). A ghost races on
   // Fight Focus rounds, so picking one turns the coach and the round focus on.
@@ -212,6 +209,9 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const callStyleId = callStyleOf(callStyle).id;
 
   const path = coachPath({ coach: cfg.coach, focus: cfg.focus, ghost, challenge });
+  // RUSH with its pace beat, owner preview only for now (tm_owner_preview);
+  // everyone else sees the screen as before (RUSH_ROW stays held back).
+  const [rushRow] = useState(() => showRushRow({ held: !RUSH_ROW, owner: isOwnerPreview(), challenge }));
   const feature = FEATURE[path];
   // One WARM-UP row; it opens on the minutes last set for the path it opened on.
   const [warmupMin, setWarmup] = useState(() => loadWarmup(feature));
@@ -229,7 +229,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const setCoach = (on) => {
     if (challenge && !on) return;
     if (!on && ghost) setGhost(null);
-    setCfg(c => ({ ...c, coach: on, ...fitRange(c, on) }));
+    setCfg(c => withCoach(c, on));
   };
   const setFocus = (on) => {
     if (challenge && !on) return;
@@ -261,7 +261,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
     saveWarmup(feature, warmupMin);
     setVoiceGender(profile?.voiceCoach || 'FEMALE');
     await primeSpeech();
-    const rushCfg = { rushMode: rush.on, rushPattern: rush.pattern, rushMix: rush.mix || 'explosive' };
+    const rushCfg = rushStartCfg(rush);
     if (path === 'jt') {
       // Just Train: every round the same "Free flow" round, encouragement off.
       onStartTimer({
@@ -299,12 +299,9 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       }}>{p.label.toUpperCase()}</button>
     );
   };
-  // The coach box. COACH OFF | COACH ON: the app's binder-folder tabs (FolderTabs,
-  // as a radiogroup); the picked tab runs into the box below it. A ghost
-  // challenge locks it on, as before; COACH ON glows a little.
-  const tabLabel = (Icon, words) => (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: 7 }}><Icon size={16} strokeWidth={2} aria-hidden="true"/>{words}</span>
-  );
+  // The coach box. COACH OFF | COACH ON: the Home FIT MODE | FIGHT MODE tabs
+  // (shared/CoachTabs on ModeTabs' CSS, a radiogroup); the picked tab runs into
+  // the box below it, COACH ON lined in gold. A ghost challenge locks it on.
   // With the coach on, what it does: two plain answers (the round focus off or on).
   const choice = choiceOf(path);
   const choiceTab = (id) => {
@@ -345,7 +342,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       <FightBackdrop/>
       <style dangerouslySetInnerHTML={{ __html: fightTimerCSS + FR_CSS }}/>
 
-      <div className={cfg.coach ? 'ftk-col fr-tight' : 'ftk-col'} style={{
+      <div className={`${cfg.coach ? 'ftk-col fr-tight fr-gold' : 'ftk-col'}${rushRow ? ' fr-rushrow' : ''}`} style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: cfg.coach ? 5 : 8,
         padding: '6px 16px 0', '--ftk-gap-short': '6px',
         paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))',
@@ -369,14 +366,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
             two-way choice, the lines you'll hear, the level, and for combos one
             CHANGE line (CALL STYLE, MODE, CADENCE). */}
         <div data-guide="fr-coach" style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
-          <FolderTabs
-            kind="radio" label="Coach" tone="blue" active={cfg.coach ? 'on' : 'off'}
-            onPick={(id) => setCoach(id === 'on')} style={{ height: 48 }}
-            items={[
-              { id: 'off', label: tabLabel(Timer, 'COACH OFF'), disabled: !!challenge },
-              { id: 'on', label: tabLabel(AudioLines, 'COACH ON'), className: 'fr-glow' },
-            ]}
-          />
+          <CoachTabs coach={cfg.coach} onPick={(id) => setCoach(id === 'on')} offLocked={!!challenge}/>
           {/* The box hangs from the picked tab: no top edge, the tab's own blue running on. */}
           <div className="fr-box" style={{
             display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 4px 4px', borderTop: 0,
@@ -455,7 +445,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
           </div>
         )}
 
-        {RUSH_ROW && !challenge && <RushModeRow rush={rush} onChange={setRush} discipline={discipline}/>}
+        {rushRow && <RushModeRow rush={rush} onChange={setRush} discipline={discipline} beatLevel={path === 'jt' ? 'Normal' : level}/>}
 
         {challenge
           ? <GhostChallengeRow challenge={challenge} guide="ff-ghost"/>

@@ -356,6 +356,8 @@ await check('new screens: fight hub has the disciplines, FIGHT ROUNDS on top and
 }, /FIGHT ROUNDS/);
 await check('new screens: fight rounds COACH OFF starts the timer (Just Train)', async () => {
   await roundsNew(); await locked('Fight Rounds, coach off');
+  // ON first, then OFF: the coach has to switch back off (it did not until 2026-12-16).
+  await radio('Coach', /^COACH ON$/).click({ timeout: 4000 }); await S(300);
   await radio('Coach', /^COACH OFF$/).click({ timeout: 4000 }); await S(300);
   await btn(/START TIMER/).click({ timeout: 4000 }); await S(4500);
 }, RUNNING);

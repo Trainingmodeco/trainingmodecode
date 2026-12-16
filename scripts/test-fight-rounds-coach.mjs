@@ -84,10 +84,47 @@ check('3 none for the timer alone, a discipline with no examples, or a level the
 // ── the switch on the screen ────────────────────────────────────────────────
 const fs = await import('node:fs');
 const src = fs.readFileSync(new URL('../components/training-mode/FightRoundsSetup.jsx', import.meta.url), 'utf8');
-const tabs = fs.readFileSync(new URL('../components/training-mode/shared/FolderTabs.jsx', import.meta.url), 'utf8');
-check('6 COACH OFF | COACH ON is the shared folder tabs as a radiogroup named "Coach" (taps and screen readers find it as before)',
-  /<FolderTabs[\s\S]{0,80}kind="radio" label="Coach"/.test(src) && /role=\{radio \? 'radiogroup' : 'tablist'\}/.test(tabs) && /'aria-checked'/.test(tabs));
+const tabs = fs.readFileSync(new URL('../components/training-mode/shared/CoachTabs.jsx', import.meta.url), 'utf8');
+check('6 COACH OFF | COACH ON is CoachTabs (the FIT / FIGHT mode tabs\' CSS), a radiogroup named "Coach" of two radios',
+  /<CoachTabs coach=\{cfg\.coach\}/.test(src) && /role="radiogroup" aria-label="Coach"/.test(tabs) && /role="radio" aria-checked=\{on\}/.test(tabs) && /modeTabsCSS/.test(tabs));
 check('6b the coach box keeps its guide anchor and the choice its radiogroup', /data-guide="fr-coach"/.test(src) && /aria-label="What the coach does"/.test(src));
+
+// ── COACH OFF after COACH ON (regression, 2026-12-16) ───────────────────────
+const cOn = { coach: true, focus: false, rounds: 6, lenSec: 180, restSec: 60, preset: 'Bag 6×3' };
+const cOff = R.withCoach(cOn, false);
+check('8 COACH OFF turns the coach off after COACH ON (combos), and the screen maps to the timer alone',
+  cOff.coach === false && R.coachPath(cOff) === 'jt' && cOff.rounds === 6 && cOff.lenSec === 180 && cOff.restSec === 60 && cOff.preset === 'Bag 6×3');
+const fOff = R.withCoach({ ...cOn, focus: true }, false);
+check('8b and after COACH ON with the focus picked (the focus flag kept for next time, the path the timer)', fOff.coach === false && fOff.focus === true && R.coachPath(fOff) === 'jt');
+const back = R.withCoach(R.withCoach(R.withCoach({ coach: false, focus: false, rounds: 20, lenSec: 600, restSec: 300 }, true), false), true);
+check('8c OFF -> ON -> OFF -> ON ends on, the round held to the coach\'s range', back.coach === true && back.rounds === 12 && back.lenSec === 480 && back.restSec === 120);
+check('8d fitRange returns only the round shape, never the rest of the state',
+  Object.keys(R.fitRange({ coach: true, focus: true, rounds: 3, lenSec: 180, restSec: 60 }, false)).join() === 'rounds,lenSec,restSec'
+  && Object.keys(R.fitRange({ coach: true, rounds: 3, lenSec: 180, restSec: 60 }, true)).join() === 'rounds,lenSec,restSec');
+check('8e the screen switches the coach through withCoach', /setCfg\(c => withCoach\(c, on\)\)/.test(src));
+
+// ── RUSH (owner preview only for now) ───────────────────────────────────────
+const C = await import('../components/training-mode/data/concepts/index.js');
+check('7 the Rush row shows only for the owner (preview on) while it is held back, never on a ghost challenge',
+  R.showRushRow({ held: true, owner: true }) && !R.showRushRow({ held: true, owner: false })
+  && !R.showRushRow({ held: true, owner: true, challenge: {} }) && R.showRushRow({ held: false, owner: false }));
+store.clear();
+const before = C.isOwnerPreview();
+store.set('tm_owner_preview', '1');
+check('7b owner preview is tm_owner_preview=1 (off without it)', !before && C.isOwnerPreview());
+store.clear();
+check('7c the screen gates the row on that: held back (RUSH_ROW false), owner preview, no challenge',
+  /const RUSH_ROW = false;/.test(src) && /showRushRow\(\{ held: !RUSH_ROW, owner: isOwnerPreview\(\), challenge \}\)/.test(src) && /\{rushRow && <RushModeRow /.test(src));
+check('7d the default timing is RANDOM SURGES, off, explosive, no beat; the screen opens on it',
+  R.DEFAULT_RUSH.pattern === 'random' && R.DEFAULT_RUSH.on === false && R.DEFAULT_RUSH.mix === 'explosive' && R.DEFAULT_RUSH.beat === false && /\{ \.\.\.DEFAULT_RUSH \}/.test(src));
+const rc = R.rushStartCfg({ on: true, pattern: 'random', mix: 'both', beat: true });
+check('7e rushMode, rushPattern, rushMix and rushBeat go to the runner',
+  rc.rushMode === true && rc.rushPattern === 'random' && rc.rushMix === 'both' && rc.rushBeat === true
+  && R.rushStartCfg({ on: false, pattern: 'endRound' }).rushBeat === false && R.rushStartCfg({ on: false, pattern: 'endRound' }).rushMix === 'explosive');
+const startFn = src.slice(src.indexOf('const start = async () => {'), src.indexOf('const chip = (p) =>'));
+const calls = startFn.match(/on(StartTimer|StartCombo)\(\{[\s\S]*?\}\);/g) || [];
+check('7f all three starts (timer alone, Fight Focus, Combo Coach) carry them: rushCfg = rushStartCfg(rush), spread into each',
+  /const rushCfg = rushStartCfg\(rush\);/.test(startFn) && calls.length === 3 && calls.every((c) => c.includes('...rushCfg')), `${calls.length} calls`);
 
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
