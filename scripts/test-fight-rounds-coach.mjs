@@ -14,19 +14,12 @@ globalThis.localStorage = {
   clear: () => store.clear(),
 };
 const R = await import('../components/training-mode/data/fightRoundsCoach.js');
-const G = await import('../components/training-mode/data/sessionGenerator.js');
-const M = await import('../components/training-mode/data/comboMix.js');
-const { default: COMBOS, SINGLE_STRIKES, ADVANCED_STRIKES } = await import('../components/training-mode/data/comboCoachData.js');
-const { default: FOCUS } = await import('../components/training-mode/data/fightFocusData.js');
-const { formatCall } = await import('../components/training-mode/data/strikeNumbering.js');
-const { comboUsesOnlyLearned } = await import('../components/training-mode/data/arsenal.js');
 const { COMBO_DIFFICULTIES, FIGHT_DIFFICULTIES } = await import('../components/training-mode/data/fightPresets.js');
 
 let pass = 0, fail = 0;
 const check = (name, cond, extra = '') => { if (cond) { pass++; console.log(`  ok   ${name}`); } else { fail++; console.log(`  FAIL ${name}  ${extra}`); } };
 const DISC = ['Boxing', 'Kickboxing', 'Muay Thai', 'MMA'];
 const slug = (d) => d.toLowerCase().replace(/\s+/g, '-');
-const RANK = ['easy', 'normal', 'hard', 'advanced'];
 
 // ── the mapping ─────────────────────────────────────────────────────────────
 const P = R.coachPath;
@@ -40,61 +33,53 @@ check('1e the box shows the choice of each path: combos for cc, focus for ff, no
 check('1f and back: each choice sets the focus flag that maps to its own path',
   ['combos', 'focus'].every((c) => R.choiceOf(P({ coach: true, focus: R.focusFor(c) })) === c));
 
-// ── the lines: Combo Coach ──────────────────────────────────────────────────
-let combosOk = true, combosSeen = 0, combosBad = '';
+// ── the EXAMPLE per level ───────────────────────────────────────────────────
+const fs0 = await import('node:fs');
+const banks = ['female', 'male'].map((v) => JSON.parse(fs0.readFileSync(new URL(`../public/voice/${v}/manifest.json`, import.meta.url), 'utf8')).clips);
+const speakable = (name) => banks.every((b) => b[name] || b[name.toLowerCase()]);
+const EX = R.COACH_EXAMPLES;
+const MAX_COMBO_CHARS = 80, MAX_COMBO_NAMES = 10, MAX_FOCUS_CHARS = 30;
+let exOk = true, exBad = '';
+const bad = (m) => { exOk = false; exBad ||= m; };
 for (const d of DISC) {
-  const disc = slug(d);
-  const prepared = M.prepareCombos(COMBOS, disc);
-  const all = new Set([...COMBOS.filter((c) => c.discipline === disc).map((c) => c.comboText), ...(SINGLE_STRIKES[disc] || []), ...(ADVANCED_STRIKES[disc] || [])]);
+  const k = slug(d);
+  let prev = 0;
   for (const level of COMBO_DIFFICULTIES) {
-    const allowed = new Set(M.tierPool(prepared, level).map((c) => c.text));
-    for (const mode of ['Combo', 'Technical']) {
-      for (const style of ['names', 'numbers']) {
-        const lines = R.coachPreviewLines({ path: 'cc', discipline: d, level, mode, callStyle: style });
-        const said = new Map([...(mode === 'Combo' ? allowed : all)].map((t) => [formatCall(t, style).speech, t]));
-        combosSeen += lines.length;
-        if (!lines.length || lines.length > 2 || lines.some((l) => !said.has(l))) { combosOk = false; combosBad ||= `${d} ${level} ${mode} ${style}: ${JSON.stringify(lines)}`; }
-      }
+    const names = EX.combos[k]?.[level];
+    const line = R.coachExample({ path: 'cc', discipline: d, level });
+    if (!names?.length || !line) { bad(`${d} combos ${level}: none`); continue; }
+    if (line !== names.join(', ')) bad(`${d} combos ${level}: the line is not its names`);
+    if (line.length > MAX_COMBO_CHARS || names.length > MAX_COMBO_NAMES) bad(`${d} combos ${level}: too long (${line.length} chars, ${names.length} names)`);
+    if (names.length < prev) bad(`${d} combos ${level}: shorter than the level under it`);
+    prev = names.length;
+    for (const n of names) if (!speakable(n)) bad(`${d} combos ${level}: the coach has no clip for "${n}"`);
+  }
+  for (const level of FIGHT_DIFFICULTIES) {
+    const ex = EX.focus[k]?.[level];
+    const line = R.coachExample({ path: 'ff', discipline: d, level });
+    if (!ex || !line) { bad(`${d} focus ${level}: none`); continue; }
+    if (line.length > MAX_FOCUS_CHARS) bad(`${d} focus ${level}: too long (${line.length})`);
+    for (const n of ex.strikes) {
+      if (!speakable(n)) bad(`${d} focus ${level}: the coach has no clip for "${n}"`);
+      if (!line.toLowerCase().includes(n.toLowerCase())) bad(`${d} focus ${level}: "${n}" is not in its line`);
     }
   }
+  if (Object.keys(EX.focus[k] || {}).some((l) => !FIGHT_DIFFICULTIES.includes(l))) bad(`${d} focus: a level Fight Focus does not have`);
 }
-check('2 combos: 1 or 2 lines in every discipline, level, mode and call style, each a call that path deals at that level, in its call style', combosOk && combosSeen > 0, combosBad);
-const num = R.coachPreviewLines({ path: 'cc', discipline: 'Boxing', level: 'Easy', mode: 'Combo', callStyle: 'numbers' });
-check('2b NUMBERS says what the coach says (number words for punch-only combos, never digits)', num.every((l) => !/\d/.test(l)), JSON.stringify(num));
-const learned = ['Jab', 'Cross'];
-const beg = DISC.flatMap((d) => R.coachPreviewLines({ path: 'cc', discipline: d, level: 'Normal', mode: 'Combo', arsenalOnly: true, arsenal: learned }));
-check('2c a beginner hears only calls made of the strikes they have learned', beg.length > 0 && beg.every((l) => comboUsesOnlyLearned(l, learned)), JSON.stringify(beg));
-
-// ── the lines: Fight Focus ──────────────────────────────────────────────────
-let focusOk = true, focusBad = '';
-for (const d of DISC) {
-  const disc = slug(d);
-  for (const level of FIGHT_DIFFICULTIES) {
-    const may = FOCUS.filter((f) => f.discipline === disc && RANK.indexOf(f.minDifficulty) <= RANK.indexOf(level.toLowerCase()));
-    const lines = R.coachPreviewLines({ path: 'ff', discipline: d, level, rounds: 3, lenSec: 180 });
-    const ok = lines.length === 2 && lines.every((l, i) => may.some((f) => l === `Round ${i + 1}. ${f.title}. ${f.coachingCue}`));
-    if (!ok) { focusOk = false; focusBad ||= `${d} ${level}: ${JSON.stringify(lines)}`; }
-  }
-}
-check('3 focus: rounds 1 and 2 as FightFocusTimer says them ("Round N. <title>. <cue>"), a focus of that discipline at or under the level', focusOk, focusBad);
-const one = R.coachPreviewLines({ path: 'ff', discipline: 'Boxing', level: 'Normal', rounds: 1 });
-check('3b one round: one line', one.length === 1, JSON.stringify(one));
-const tab = R.coachPreviewLines({ path: 'ff', discipline: 'Boxing', level: 'Normal', rounds: 8, lenSec: 20 });
-check('3c a round of 45 s or less: only "Round N." (the timer says nothing more)', tab.join('|') === 'Round 1.|Round 2.', JSON.stringify(tab));
-
-// ── nothing, where nothing is honest ────────────────────────────────────────
-check('4 the timer alone has no lines', R.coachPreviewLines({ path: 'jt', discipline: 'Boxing', level: 'Normal' }).length === 0);
-check('4b a discipline with no lines of its own shows none (never another discipline\'s)',
-  ['Karate', '', undefined].every((d) => R.coachPreviewLines({ path: 'cc', discipline: d, level: 'Normal' }).length === 0 && R.coachPreviewLines({ path: 'ff', discipline: d, level: 'Normal' }).length === 0));
-
-// ── looking is not training ─────────────────────────────────────────────────
-store.clear();
-for (const d of DISC) { R.coachPreviewLines({ path: 'cc', discipline: d, level: 'Hard' }); R.coachPreviewLines({ path: 'ff', discipline: d, level: 'Hard' }); }
-check('5 the preview writes nothing (no repeat-avoidance history moves)', store.size === 0, [...store.keys()].join());
-G.generateFightFocusSession({ discipline: 'Boxing', difficulty: 'Normal', rounds: 3 });
-G.generateComboCoachSession({ discipline: 'Boxing', difficulty: 'Normal', byLevel: true });
-check('5b a real session still writes its history as before', store.has('tm_ff_recent_boxing_normal') || [...store.keys()].some((k) => k.startsWith('tm_ff_recent')), [...store.keys()].join());
-check('5c and Combo Coach\'s', [...store.keys()].some((k) => k.startsWith('tm_cc_recent')), [...store.keys()].join());
+check('2 an EXAMPLE for every discipline and level, combos (4 levels) and focus (3 levels), none empty, none over the length limit', exOk, exBad);
+check('2b every strike name an example shows is one the coach calls (a clip of its own in both voices)', exOk, exBad);
+check('2c the owner\'s boxing combo progression, as the app writes the names',
+  ['Jab, Cross', 'Double Jab, Cross, Hook', 'Jab, Cross to the Body, Hook, Hook, Cross', 'Jab, Step Back, Jab, Cross, Hook, Cross, Hook, Rear Uppercut, Body Hook, Cross']
+    .every((t, i) => R.coachExample({ path: 'cc', discipline: 'Boxing', level: COMBO_DIFFICULTIES[i] }) === t));
+check('2d the owner\'s boxing focus lines on Fight Focus\'s three levels',
+  ['Jab, hand only', 'Short combos', 'High-rep combos, step back'].every((t, i) => R.coachExample({ path: 'ff', discipline: 'Boxing', level: FIGHT_DIFFICULTIES[i] }) === t));
+check('2e each level shows a different example (the chips show a progression)',
+  DISC.every((d) => new Set(COMBO_DIFFICULTIES.map((l) => R.coachExample({ path: 'cc', discipline: d, level: l }))).size === 4
+    && new Set(FIGHT_DIFFICULTIES.map((l) => R.coachExample({ path: 'ff', discipline: d, level: l }))).size === 3));
+check('3 none for the timer alone, a discipline with no examples, or a level the path does not have',
+  R.coachExample({ path: 'jt', discipline: 'Boxing', level: 'Easy' }) === null
+  && ['Karate', '', undefined].every((d) => R.coachExample({ path: 'cc', discipline: d, level: 'Easy' }) === null)
+  && R.coachExample({ path: 'ff', discipline: 'Boxing', level: 'Advanced' }) === null);
 
 // ── the switch on the screen ────────────────────────────────────────────────
 const fs = await import('node:fs');

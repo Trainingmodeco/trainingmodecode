@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AudioLines, ChevronDown, Crosshair, Megaphone, Timer, Volume2 } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import VoiceStateChip from './shared/VoiceStateChip';
@@ -21,7 +21,7 @@ import { isBeginnerLearner, saveProfile, loadProfile } from './data/userProfile'
 import { CALL_STYLES, callStyleOf } from './data/strikeNumbering';
 import { loadStats } from './data/userStats';
 import { athleteStart } from './data/athleteLevel';
-import { coachPath, choiceOf, focusFor, coachPreviewLines } from './data/fightRoundsCoach';
+import { coachPath, choiceOf, focusFor, coachExample } from './data/fightRoundsCoach';
 import { FightBackdrop, FightHeader, FightLabel, FightDifficulty, FightToggle, fightTimerCSS } from './shared/FightTimerKit';
 import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MODES, FIGHT_DIFFICULTIES } from './data/fightPresets';
 
@@ -35,10 +35,10 @@ import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MO
 //                                             → Fight Focus (FightFocusTimer, generated focuses)
 // (data/fightRoundsCoach.js coachPath.) The coach box is look D of /coach-looks
 // (owner's pick, 2026-12-15): a big COACH OFF | COACH ON switch that glows when
-// on; on, the box opens in place to the two-way choice, a bubble with lines
-// the coach really says (data/fightRoundsCoach coachPreviewLines, the session's
-// own generators, nothing written), the level, and for combos one CHANGE line
-// that folds CALL STYLE, MODE and CADENCE.
+// on; on, the box opens in place to the two-way choice, a bubble with one short
+// EXAMPLE for the level picked (data/fightRoundsCoach COACH_EXAMPLES: it changes
+// with the difficulty chip, so the progression shows), the level, and for
+// combos one CHANGE line that folds CALL STYLE, MODE and CADENCE.
 // The old screen names open it (ScreenRouter): just_train on the coach state
 // last started, setup on a round focus (and a ghost challenge), combo_setup on
 // the coach with no focus. Rush Mode's row is held back (RUSH_ROW); a ghost
@@ -66,6 +66,8 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 /* Under 760px tall (394x716, 360x740) with the coach on: the DIFFICULTY label row goes (the chips,
    YOUR LEVEL and the bubble say enough), so START keeps clear of the resume pill. */
 @media (max-height: 759px){
+.fr-tight .fr-example-text{font-size:13px!important}
+.fr-tight .fr-example{padding-top:6px!important;padding-bottom:6px!important}
 .fr-tight [data-guide$="-difficulty"]>div:first-child{display:none!important}
 .fr-tight.ftk-col{gap:4px!important}
 }
@@ -84,6 +86,10 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 .fr-tight .ftk-togbtn{height:30px!important}
 .fr-tight .fr-change{height:30px!important}
 .fr-tight [data-guide="ff-ghost"]{padding:5px 13px!important}
+.fr-tight .fr-box{padding-top:4px!important}
+.fr-tight .fr-boxin{gap:4px!important;padding-bottom:3px!important}
+.fr-tight .fr-example{padding-top:4px!important;padding-bottom:4px!important}
+.fr-tight .fr-example-text{line-height:1.2!important}
 .fr-tight [data-guide="jt-start"] button{height:44px!important}
 }`;
 const BUILT_IN = JUST_TRAIN_PRESETS;
@@ -142,33 +148,17 @@ const initialState = (entry, challenge, saved) => {
 // The two answers to "what does the coach do?" (the round focus off / on).
 const CHOICE_WORDS = { combos: 'Calls the combos', focus: 'Sets a focus each round' };
 const CHOICE_ICON = { combos: Megaphone, focus: Crosshair };
-const reducedMotion = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
-
-// What you'll hear: the lines in turn, one every 2.6 s (the first only, held,
-// under reduced motion). Every line sits in the same grid cell, the others
-// hidden, so the bubble is as tall as its longest line and nothing moves.
-function CoachBubble({ lines }) {
-  const [i, setI] = useState(0);
-  const key = lines.join('|');
-  useEffect(() => {
-    setI(0);
-    if (lines.length < 2 || reducedMotion()) return undefined;
-    const t = setInterval(() => setI(n => (n + 1) % lines.length), 2600);
-    return () => clearInterval(t);
-  }, [key]); // eslint-disable-line react-hooks/exhaustive-deps
+// One short EXAMPLE of what the coach does at the level picked, at most two
+// lines (the bubble always keeps room for two, so changing the level moves
+// nothing). Display only, never spoken.
+function CoachExample({ text }) {
   return (
-    <div data-guide="fr-hear" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '8px 10px 8px 11px', borderRadius: '12px 12px 12px 3px', background: 'rgba(61,123,255,0.14)', border: '1px solid rgba(110,155,255,0.45)' }}>
-      <Volume2 size={16} color="#8FB4FF" aria-label="You'll hear" style={{ flexShrink: 0, marginTop: 1 }}/>
-      <div style={{ flex: 1, minWidth: 0, display: 'grid' }}>
-        {lines.map((l, k) => (
-          <div key={l} aria-hidden={k !== i || undefined} className={k === i ? 'fr-in' : undefined} style={{ gridArea: '1 / 1', visibility: k === i ? 'visible' : 'hidden', fontSize: 14, lineHeight: 1.25, color: '#FFFFFF', fontWeight: 600 }}>“{l}”</div>
-        ))}
+    <div data-guide="fr-hear" className="fr-example" style={{ display: 'flex', gap: 8, alignItems: 'flex-start', padding: '7px 10px 7px 11px', borderRadius: '12px 12px 12px 3px', background: 'rgba(61,123,255,0.14)', border: '1px solid rgba(110,155,255,0.45)' }}>
+      <Volume2 size={16} color="#8FB4FF" aria-hidden="true" style={{ flexShrink: 0, marginTop: 1 }}/>
+      <div className="fr-example-text" style={{ flex: 1, minWidth: 0, minHeight: '2.5em', fontSize: 14, lineHeight: 1.25, color: '#FFFFFF', fontWeight: 600 }}>
+        <span style={{ font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#F2BE45', marginRight: 6 }}>EXAMPLE</span>
+        <span key={text} className="fr-in">{text}</span>
       </div>
-      {lines.length > 1 && (
-        <span aria-hidden="true" style={{ display: 'flex', gap: 4, marginTop: 6, flexShrink: 0 }}>
-          {lines.map((l, k) => <span key={l} style={{ width: 6, height: 6, borderRadius: 3, background: k === i ? '#8FB4FF' : 'rgba(143,180,255,0.3)' }}/>)}
-        </span>
-      )}
     </div>
   );
 }
@@ -335,12 +325,9 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const levels = path === 'ff' ? FIGHT_DIFFICULTIES : COMBO_DIFFICULTIES;
   const level = path === 'ff' ? ffDiff : ccDiff;
   const sub = `${discipline} · ${path === 'jt' ? 'round timer' : path === 'ff' ? 'focus each round' : 'combo calls'}`;
-  // Lines this coach really says here (none for the timer alone, or when the
-  // data has none for the discipline: the bubble is then left out).
-  const hear = useMemo(() => coachPreviewLines({
-    path, discipline, level, mode, callStyle: callStyleId, arsenalOnly: beginner, arsenal,
-    ms: Math.round(cadenceSec * 1000), rounds: Math.min(2, cfg.rounds), lenSec: cfg.lenSec <= 45 ? 45 : 180,
-  }), [path, discipline, level, mode, callStyleId, beginner, cadenceSec, Math.min(2, cfg.rounds), cfg.lenSec <= 45]); // eslint-disable-line react-hooks/exhaustive-deps
+  // The EXAMPLE for this path and level (none for the timer alone, or a
+  // discipline with no example: the bubble is then left out).
+  const example = coachExample({ path, discipline, level });
   const numbersNote = String(discipline).toLowerCase() === 'boxing'
     ? 'Punch combos are called 1-2-3; ones with slips or rolls by name.'
     : 'Punch-only combos are called 1-2-3; kicks, knees and elbows by name.';
@@ -391,7 +378,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
             ]}
           />
           {/* The box hangs from the picked tab: no top edge, the tab's own blue running on. */}
-          <div style={{
+          <div className="fr-box" style={{
             display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 4px 4px', borderTop: 0,
             background: 'linear-gradient(180deg,#081026 0%,#0B0F22 60%)',
             border: '1px solid rgba(126,166,255,0.45)', borderTopWidth: 0, borderRadius: '0 0 14px 14px',
@@ -399,11 +386,11 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
           {!cfg.coach ? (
             <div className="fr-in" style={{ fontSize: 13, color: '#A9B4D6', lineHeight: 1.3, padding: '0 6px 4px' }}>Just the timer: bell, clock and rest.</div>
           ) : (
-            <div className="fr-in" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0 4px 6px' }}>
+            <div className="fr-in fr-boxin" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0 4px 6px' }}>
               <div role="radiogroup" aria-label="What the coach does" data-guide="fr-focus" style={{ display: 'flex', gap: 3, padding: 3, borderRadius: 11, background: '#070A18', border: '1px solid rgba(143,180,255,0.14)' }}>
                 {choiceTab('combos')}{choiceTab('focus')}
               </div>
-              {hear.length > 0 && <CoachBubble lines={hear}/>}
+              {example && <CoachExample text={example}/>}
               {path === 'ff' ? (
                 <FightDifficulty levels={levels} value={level} onChange={pickLevel} guide="ff-difficulty" ramp/>
               ) : (

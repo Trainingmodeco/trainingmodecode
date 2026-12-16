@@ -1,9 +1,5 @@
-import { generateFightFocusSession, generateComboCoachRoundPlans } from './sessionGenerator';
-import { formatCall } from './strikeNumbering';
-import { DISCIPLINES } from './comboMix';
-
 // FIGHT ROUNDS' coach box (owner chose look D, 2026-12-15): the state mapping
-// and the "you'll hear" preview, as plain functions so they can be tested.
+// and the EXAMPLE the box shows, as plain data and functions so they can be tested.
 //
 // The mapping is the screen's own, unchanged:
 //   COACH OFF                                   → 'jt' Just Train
@@ -17,39 +13,78 @@ export function coachPath({ coach, focus, ghost = null, challenge = null }) {
 export const choiceOf = (path) => (path === 'ff' ? 'focus' : path === 'cc' ? 'combos' : null);
 export const focusFor = (choice) => choice === 'focus';
 
+// One short EXAMPLE per level, so the difficulty chips show the progression
+// (owner, 2026-12-16: "the example must change with the difficulty, and be
+// short"). Display only: nothing here is spoken. A real session deals its own
+// calls at random; these show the size of a call at each level.
+//
+// Combos: strike names as the app writes them (comboCoachData), each one the
+// coach really calls (a clip of its own in both voices: test:rounds-coach
+// checks). The owner's boxing lines, with three names the coach has no clip
+// for written as the app writes them: "Double Hook" → "Hook, Hook",
+// "Hook to the Body" → "Body Hook", "Power Cross" → "Cross".
+// Focus: Fight Focus has three levels (FIGHT_DIFFICULTIES), so three lines;
+// `strikes` names the moves a line mentions, checked the same way.
+export const COACH_EXAMPLES = {
+  combos: {
+    boxing: {
+      Easy: ['Jab', 'Cross'],
+      Normal: ['Double Jab', 'Cross', 'Hook'],
+      Hard: ['Jab', 'Cross to the Body', 'Hook', 'Hook', 'Cross'],
+      Advanced: ['Jab', 'Step Back', 'Jab', 'Cross', 'Hook', 'Cross', 'Hook', 'Rear Uppercut', 'Body Hook', 'Cross'],
+    },
+    kickboxing: {
+      Easy: ['Jab', 'Low Kick'],
+      Normal: ['Jab', 'Cross', 'Body Kick'],
+      Hard: ['Jab', 'Cross', 'Lead Hook', 'Switch Kick'],
+      Advanced: ['Jab', 'Cross', 'Lead Hook', 'Low Kick', 'Teep', 'Cross', 'Hook', 'Spinning Back Kick'],
+    },
+    'muay-thai': {
+      Easy: ['Teep', 'Cross'],
+      Normal: ['Jab', 'Cross', 'Roundhouse'],
+      Hard: ['Jab', 'Rear Elbow', 'Lead Knee', 'Low Kick'],
+      Advanced: ['Teep', 'Jab', 'Cross', 'Lead Hook', 'Rear Elbow', 'Clinch', 'Rear Knee', 'Switch Kick'],
+    },
+    mma: {
+      Easy: ['Jab', 'Cross'],
+      Normal: ['Jab', 'Cross', 'Low Kick'],
+      Hard: ['Jab', 'Cross', 'Level Change', 'Sprawl'],
+      Advanced: ['Feint Shot', 'Jab', 'Cross', 'Lead Hook', 'Body Kick', 'Sprawl', 'Superman Punch'],
+    },
+  },
+  focus: {
+    boxing: {
+      Easy: { text: 'Jab, hand only', strikes: ['Jab'] },
+      Normal: { text: 'Short combos', strikes: [] },
+      Hard: { text: 'High-rep combos, step back', strikes: ['Step Back'] },
+    },
+    kickboxing: {
+      Easy: { text: 'Teep, lead leg only', strikes: ['Teep'] },
+      Normal: { text: 'Punches into a low kick', strikes: ['Low Kick'] },
+      Hard: { text: 'High-rep kicks, step back', strikes: ['Step Back'] },
+    },
+    'muay-thai': {
+      Easy: { text: 'Teep, lead leg only', strikes: ['Teep'] },
+      Normal: { text: 'Knees from the clinch', strikes: ['Clinch'] },
+      Hard: { text: 'Elbows, then a body kick', strikes: ['Body Kick'] },
+    },
+    mma: {
+      Easy: { text: 'Jab, then circle out', strikes: ['Jab', 'Circle Out'] },
+      Normal: { text: 'Short combos, then sprawl', strikes: ['Sprawl'] },
+      Hard: { text: 'Level change off the combo', strikes: ['Level Change'] },
+    },
+  },
+};
+
 // sessionGenerator's discipline key ('Muay Thai' → 'muay-thai').
 const slug = (d) => String(d || '').trim().toLowerCase().replace(/\s+/g, '-');
 
-/**
- * Up to two lines the coach really says on this path, at this level, for this
- * discipline: dealt by the session's own generators (`peek`, so no history is
- * written) and worded as the runners say them.
- *  - Combo Coach: two calls of round 1's deal (the level's mix, Combo or
- *    Technical mode, a beginner's learned strikes only), in the call style
- *    (formatCall's speech: NUMBERS says "one, two, three").
- *  - Fight Focus: the bell line of rounds 1 and 2, FightFocusTimer's words
- *    (`Round N. <title>. <cue>`; a round of 45 s or less says only `Round N.`).
- * Empty for the timer alone, and for a discipline the data has no lines for
- * (the generators would fall back to another discipline's: never shown).
- */
-export function coachPreviewLines({ path, discipline, level, mode = 'Combo', callStyle = 'names', arsenalOnly = false, arsenal = null, ms = 3500, rounds = 3, lenSec = 180 }) {
-  if (path === 'jt' || !DISCIPLINES.includes(slug(discipline))) return [];
-  try {
-    if (path === 'ff') {
-      const dealt = generateFightFocusSession({ discipline, difficulty: level, rounds: Math.max(1, rounds), peek: true }) || [];
-      const short = lenSec <= 45;
-      return dealt.slice(0, 2).map((r, i) => (short
-        ? `Round ${i + 1}.`
-        : `Round ${i + 1}. ${r.round_title || 'Free flow'}.${r.coach_prompt ? ` ${r.coach_prompt}` : ''}`));
-    }
-    const { plans } = generateComboCoachRoundPlans({
-      discipline, difficulty: level, speed: ms / 1000 >= 5.5 ? 'slow' : ms / 1000 <= 3.5 ? 'turbo' : 'medium',
-      rounds: 1, roundDuration: lenSec / 60, mode, arsenalOnly, arsenal, byLevel: true,
-      callsPerRound: 12, secondsPerCall: Math.max(2, ms / 1000 + 1.2), seed: 1, peek: true,
-    });
-    const calls = [...new Set((plans?.[0] || []).filter((c) => typeof c === 'string' && c.trim()))].slice(0, 2);
-    return calls.map((c) => formatCall(c, callStyle).speech);
-  } catch {
-    return [];
-  }
+// The EXAMPLE for a path, discipline and level, or null (the timer alone, a
+// discipline or level with no example: the bubble is then left out).
+export function coachExample({ path, discipline, level }) {
+  const kind = choiceOf(path);
+  const row = kind && COACH_EXAMPLES[kind][slug(discipline)];
+  const ex = row && row[level];
+  if (!ex) return null;
+  return kind === 'combos' ? ex.join(', ') : ex.text;
 }

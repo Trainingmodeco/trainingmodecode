@@ -144,3 +144,18 @@ blue, 48 px). FolderTabs gained `kind="radio"`, which makes it a radiogroup of r
 `disabled` and `className` (other screens are unchanged). The picked tab runs into the coach box: the box has no top
 edge and continues the tab's blue. COACH ON's glow sits on the tab (an opacity-only `::after`, still under reduced
 motion). Look D in /coach-looks draws the same.
+
+**EXAMPLE per level (owner, 2026-12-16).** The bubble now shows one short, curated EXAMPLE for the level that is
+picked, so the difficulty chips show the progression. It updates when a chip or the combos / focus choice is tapped.
+It replaces the dealt lines, the cycling and the dots, and the "you'll hear" preview code (with its `peek` flag) is gone.
+- The examples live in `data/fightRoundsCoach.js` `COACH_EXAMPLES`: combos for 4 levels and focus for Fight Focus's 3
+  levels, in boxing, kickboxing, Muay Thai and MMA.
+- Every strike name an example shows has a clip of its own in both voices. The bubble only displays it; nothing new is
+  spoken.
+- **Owner's boxing lines, three names changed:** the coach has no clip for "Double Hook", "Hook to the Body" or
+  "Power Cross". They are written as "Hook, Hook", "Body Hook" and "Cross".
+- **Owner's fourth focus line has no level:** "Pivot and counter combos" (Advanced) has nowhere to go, because Fight
+  Focus has only Easy, Normal and Hard.
+- **Fit:** the bubble always keeps room for two lines. Under 760 px tall its text is 13 px, and under 700 px the box
+  spacing tightens.
+- **Audit:** `audit-no-scroll` now also opens combos at Normal, Hard and Advanced, and focus at Easy and Hard.

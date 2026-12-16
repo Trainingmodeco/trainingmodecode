@@ -134,12 +134,13 @@ const CLASSIC_SCREENS = {
 
 // The simplified app's screens (what every user gets). FIGHT ROUNDS is Just Train, Fight Focus and
 // Combo Coach as one setup: COACH OFF, COACH ON with "Calls the combos", and with "Sets a focus each round".
-const rounds = async (a, kind) => {
+const rounds = async (a, kind, level = null) => {
   await fight(a); await tap(a, a.page.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first());
   const radio = (g, re) => a.page.getByRole('radiogroup', { name: g }).getByRole('radio', { name: re });
   if (kind === 'off') { await radio('Coach', /^COACH OFF$/).click({ timeout: 5000 }); await a.wait(400); return; }
   await radio('Coach', /^COACH ON$/).click({ timeout: 5000 }); await a.wait(400);
   await radio('What the coach does', kind === 'focus' ? /^Sets a focus each round$/ : /^Calls the combos$/).click({ timeout: 5000 }); await a.wait(400);
+  if (level) { await radio('Difficulty', new RegExp(`^${level}`)).click({ timeout: 5000 }); await a.wait(400); }
 };
 const qm = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-today"] button', { hasText: /^START$/ }).first()); };
 const builder = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-tabs-build"]')); await tap(a, btn(a, /^NEW WORKOUT$/)); };
@@ -162,6 +163,12 @@ const SCREENS = !CLASSIC ? {
   rounds_coach_off: async (a) => rounds(a, 'off'),
   rounds_combos: async (a) => rounds(a, 'combos'),
   rounds_focus: async (a) => rounds(a, 'focus'),
+  // Each level's EXAMPLE (the longest is Advanced's ten-strike combo): the bubble keeps two lines' room.
+  rounds_combos_normal: async (a) => rounds(a, 'combos', 'Normal'),
+  rounds_combos_hard: async (a) => rounds(a, 'combos', 'Hard'),
+  rounds_combos_advanced: async (a) => rounds(a, 'combos', 'Advanced'),
+  rounds_focus_easy: async (a) => rounds(a, 'focus', 'Easy'),
+  rounds_focus_hard: async (a) => rounds(a, 'focus', 'Hard'),
   camp_map: camp,
   camp_level_card: async (a) => { await camp(a); await campLevel1(a); },
   camp_readiness: async (a) => { await camp(a); await campLevel1(a); await tap(a, btn(a, /START SESSION/)); },
