@@ -76,7 +76,7 @@ const CL_CSS = `
   box-shadow:0 0 0 1px rgba(143,180,255,0.55),0 0 18px 3px rgba(61,123,255,0.6);opacity:.75;animation:clGlow 2.6s ease-in-out infinite}
 @keyframes clGlow{50%{opacity:1}}
 .ftb-tab.cl-tabglow.on::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
-  box-shadow:0 -4px 16px 1px rgba(61,123,255,0.6),inset 0 1.5px 0 #9FBCFF;opacity:.7;animation:clGlow 2.6s ease-in-out infinite}
+  box-shadow:0 -4px 16px 1px rgba(242,190,69,0.45),inset 0 1.5px 0 #FFE9A8;opacity:.7;animation:clGlow 2.6s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.cl-glow::after,.ftb-tab.cl-tabglow.on::after{animation:none}.cl-in{animation:none}}
 .cl-col .ftk-head{height:40px!important}
 .cl-col .cl-chips button{height:30px!important}
@@ -348,9 +348,9 @@ const tabLabel = (Icon, words) => <span style={{ display: 'inline-flex', alignIt
 function BoxLive({ coach, setCoach, choice, setChoice, level }) {
   return (
     <div data-coach-box="d" style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
-      <FolderTabs kind="radio" label="Coach" tone="blue" active={coach ? 'on' : 'off'} onPick={(id) => setCoach(id === 'on')} style={{ height: 48 }}
-        items={[{ id: 'off', label: tabLabel(Timer, 'COACH OFF') }, { id: 'on', label: tabLabel(AudioLines, 'COACH ON'), className: 'cl-tabglow' }]}/>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 4px 4px', background: 'linear-gradient(180deg,#081026 0%,#0B0F22 60%)', border: '1px solid rgba(126,166,255,0.45)', borderTopWidth: 0, borderRadius: '0 0 14px 14px' }}>
+      <FolderTabs kind="radio" label="Coach" tone="blue" slant active={coach ? 'on' : 'off'} onPick={(id) => setCoach(id === 'on')} style={{ height: 48 }}
+        items={[{ id: 'off', label: tabLabel(Timer, 'COACH OFF') }, { id: 'on', label: tabLabel(AudioLines, 'COACH ON'), tone: 'gold', className: 'cl-tabglow' }]}/>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '8px 4px 4px', background: 'linear-gradient(180deg,#081026 0%,#0B0F22 60%)', border: `1px solid ${coach ? 'rgba(242,190,69,0.6)' : 'rgba(126,166,255,0.45)'}`, borderTopWidth: 0, borderRadius: '0 0 14px 14px', boxShadow: coach ? '0 2px 16px rgba(242,190,69,0.16)' : 'none', transition: 'border-color .2s ease, box-shadow .2s ease' }}>
         {coach ? (
           <div className="cl-in" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0 4px 6px' }}>
             <ChoiceTabs choice={choice} setChoice={setChoice} accent={BLUE}/>

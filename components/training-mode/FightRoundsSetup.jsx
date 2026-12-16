@@ -54,9 +54,18 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 /* COACH ON glows a little: a soft outer glow in the active blue on its own
    layer; only its opacity breathes (no layout shift), still under reduced motion. */
 .ftb-tab.fr-glow.on::after{content:'';position:absolute;inset:0;pointer-events:none;z-index:0;
-  box-shadow:0 -4px 16px 1px rgba(61,123,255,0.6),inset 0 1.5px 0 #9FBCFF;opacity:.7;animation:frGlow 2.6s ease-in-out infinite}
+  box-shadow:0 -4px 16px 1px rgba(242,190,69,0.45),inset 0 1.5px 0 #FFE9A8;opacity:.7;animation:frGlow 2.6s ease-in-out infinite}
 @keyframes frGlow{50%{opacity:1}}
-@media (prefers-reduced-motion: reduce){.ftb-tab.fr-glow.on::after{animation:none}.fr-in{animation:none}}
+/* The lining under the tabs: royal blue with the coach off, gold with it on
+   (the COACH ON tab's tone). The box, the DIFFICULTY chips (a soft gold glow:
+   their own colours stay), the CALLS line and the four stepper rows.
+   Colour and glow only, no size: nothing moves. */
+.fr-box,.fr-change,.st-row,.ftk-diffbtn{transition:border-color .2s ease,box-shadow .2s ease}
+.fr-gold .fr-box{border-color:rgba(242,190,69,0.6)!important;box-shadow:0 2px 16px rgba(242,190,69,0.16)}
+.fr-gold .fr-change{border-color:rgba(242,190,69,0.55)!important;box-shadow:0 0 8px rgba(242,190,69,0.14)}
+.fr-gold .st-row{border-color:rgba(242,190,69,0.5)!important;box-shadow:0 0 9px rgba(242,190,69,0.14)}
+.fr-gold .ftk-diffbtn:not([aria-checked="true"]){box-shadow:0 0 8px rgba(242,190,69,0.22)}
+@media (prefers-reduced-motion: reduce){.ftb-tab.fr-glow.on::after{animation:none}.fr-in{animation:none}.fr-box,.fr-change,.st-row,.ftk-diffbtn{transition:none}}
 .fr-tight .ftk-head{height:40px!important}
 .fr-tight .fr-chips button{height:30px!important}
 .fr-tight .ftk-stack{gap:3px!important}
@@ -358,7 +367,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       <FightBackdrop/>
       <style dangerouslySetInnerHTML={{ __html: fightTimerCSS + FR_CSS }}/>
 
-      <div className={`${cfg.coach ? 'ftk-col fr-tight' : 'ftk-col'}${rushRow ? ' fr-rushrow' : ''}`} style={{
+      <div className={`${cfg.coach ? 'ftk-col fr-tight fr-gold' : 'ftk-col'}${rushRow ? ' fr-rushrow' : ''}`} style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: cfg.coach ? 5 : 8,
         padding: '6px 16px 0', '--ftk-gap-short': '6px',
         paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))',
@@ -383,11 +392,11 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
             CHANGE line (CALL STYLE, MODE, CADENCE). */}
         <div data-guide="fr-coach" style={{ display: 'flex', flexDirection: 'column', flexShrink: 0 }}>
           <FolderTabs
-            kind="radio" label="Coach" tone="blue" active={cfg.coach ? 'on' : 'off'}
+            kind="radio" label="Coach" tone="blue" slant active={cfg.coach ? 'on' : 'off'}
             onPick={(id) => setCoach(id === 'on')} style={{ height: 48 }}
             items={[
               { id: 'off', label: tabLabel(Timer, 'COACH OFF'), disabled: !!challenge },
-              { id: 'on', label: tabLabel(AudioLines, 'COACH ON'), className: 'fr-glow' },
+              { id: 'on', label: tabLabel(AudioLines, 'COACH ON'), tone: 'gold', className: 'fr-glow' },
             ]}
           />
           {/* The box hangs from the picked tab: no top edge, the tab's own blue running on. */}
