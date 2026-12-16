@@ -4,6 +4,7 @@ import FolderTabs from './shared/FolderTabs';
 import { ChevronRight, Heart, Play } from 'lucide-react';
 import { PROGRAMS, programDayIndex, loadCurrentProgram, startProgramDay, programMinutes, loadProgramEquipment } from './data/workoutPrograms';
 import { PLAN_PROGRAMS } from './data/workoutLibrary';
+import { goShineCss } from './shared/goShine';
 import { loadLastSession, describeSession } from './data/lastSession';
 
 // The simplified Fit hub's stack (switch simplify.fitHub; FitModeHub renders it
@@ -20,6 +21,7 @@ const titleCase = (s) => String(s).toLowerCase().replace(/\b[a-z]/g, c => c.toUp
 const css = `
 .fh-out { transition: border-color .18s, color .18s, background .18s; }
 .fh-out:hover, .fh-out:focus-visible { border-color: ${GOLD} !important; color: ${GOLD} !important; }
+${goShineCss('.fm-go', 'fm-shine')}
 `;
 
 const goldBtn = {

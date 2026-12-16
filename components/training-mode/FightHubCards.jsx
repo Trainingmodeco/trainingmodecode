@@ -3,6 +3,7 @@ import SafeImage from './SafeImage';
 import { ChevronRight, Play } from 'lucide-react';
 import { loadLastSession, describeSession } from './data/lastSession';
 import { simplifyOn } from './data/retentionFlags';
+import { goShineCss } from './shared/goShine';
 
 // The simplified Fight hub's stack (switch simplify.fightHub; FightModeHub
 // renders it in place of its banners and tiles): a top card that leads with
@@ -21,6 +22,7 @@ const css = `
 .fhc-pill { transition: border-color .18s, color .18s; -webkit-tap-highlight-color: transparent; }
 .fhc-pill:hover, .fhc-pill:focus-visible { border-color: ${GOLD} !important; color: ${GOLD} !important; }
 .fhc-top .fhc-go:hover, .fhc-top .fhc-go:focus-visible { filter: brightness(1.08); }
+${goShineCss('.fhc-go', 'fhc-shine')}
 `;
 
 const goldBtn = {
@@ -62,6 +64,8 @@ export default function FightHubCards({ top, campStage, fx, goMode, primeAtTap, 
   const order = ['rounds', 'camp', 'cond', 'prac'];
   const head = CARDS[top] ? top : 'rounds';
   const go = (c) => fx.wrap('fight', () => goMode(c.key), { onTap: () => primeAtTap(c.key), ready: c.ready });
+  // The top card's own go button lights like Fit's: the 'fit' effect on the whole card.
+  const goTop = (c) => fx.wrap('fit', () => goMode(c.key), { glow: '[data-guide="fh-top"]', onTap: () => primeAtTap(c.key), ready: c.ready });
 
   // Fight Focus and Combo Coach: the coached timers, until 2b folds them into Rounds.
   const coached = merged ? null : (
@@ -92,7 +96,7 @@ export default function FightHubCards({ top, campStage, fx, goMode, primeAtTap, 
               </span>
             )}
           </div>
-          <button type="button" className="fhc-go" data-guide={t.guide} data-tour={t.tour} onClick={go(t)} style={goldBtn}>
+          <button type="button" className="fhc-go" data-guide={t.guide} data-tour={t.tour} onClick={goTop(t)} style={goldBtn}>
             <Play size={14} fill="currentColor" strokeWidth={0}/>{t.go}
           </button>
         </div>
