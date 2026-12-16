@@ -13,6 +13,8 @@ import FolderTabs from './shared/FolderTabs';
 import { capsuleStart } from './shared/OpenCapsule';
 import { StepperRow, TotalRow } from './shared/Stepper';
 import RushModeRow from './shared/RushMode';
+import RushBeatRow from './shared/RushBeatRow';
+import { isOwnerPreview } from './data/concepts';
 import WarmupRow, { loadWarmup, saveWarmup } from './shared/WarmupRow';
 import { GhostBattleRow, GhostChallengeRow } from './shared/GhostBattleRow';
 import { getMyBestGhost, importGhostCode } from './data/ghostBattles';
@@ -63,6 +65,14 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 .fr-tight .st-row .st-btn{width:30px!important;height:30px!important}
 .fr-tight .ftk-diffbtn{height:38px!important}
 .fr-tight .ftk-togbtn{height:32px!important}
+/* The owner's RUSH row takes the ghost row's place on a phone under 760px tall (the ghost
+   row comes back on a taller phone): one screen, START above the tab bar. */
+@media (max-height: 759px){ .fr-rushrow [data-guide="ff-ghost"]{display:none!important} }
+@media (max-height: 699px){
+.fr-rushrow.fr-tight .st-row{height:28px!important}
+.fr-rushrow.fr-tight .st-row .st-btn{width:26px!important;height:26px!important}
+.fr-rushrow.fr-tight.ftk-col{gap:2px!important}
+}
 /* Under 760px tall (394x716, 360x740) with the coach on: the DIFFICULTY label row goes (the chips,
    YOUR LEVEL and the bubble say enough), so START keeps clear of the resume pill. */
 @media (max-height: 759px){
@@ -90,7 +100,7 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 .fr-tight .fr-boxin{gap:4px!important;padding-bottom:3px!important}
 .fr-tight .fr-example{padding-top:4px!important;padding-bottom:4px!important}
 .fr-tight .fr-example-text{line-height:1.2!important}
-.fr-tight [data-guide="jt-start"] button{height:44px!important}
+.fr-tight [data-guide="cc-start"] button{height:44px!important}
 }`;
 const BUILT_IN = JUST_TRAIN_PRESETS;
 const SAVED_KEY = 'tm_just_train_presets';
@@ -212,6 +222,11 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const callStyleId = callStyleOf(callStyle).id;
 
   const path = coachPath({ coach: cfg.coach, focus: cfg.focus, ghost, challenge });
+  // RUSH with its pace beat, owner preview only for now (tm_owner_preview);
+  // everyone else sees the screen as before (RUSH_ROW stays held back).
+  const [ownerRush] = useState(() => isOwnerPreview() && !challenge);
+  // LOOKS ONLY (local, not pushed): which drawing of the row (a | b | c).
+  const [rushLook] = useState(() => { try { return localStorage.getItem('tm_rush_row_look') || 'a'; } catch { return 'a'; } });
   const feature = FEATURE[path];
   // One WARM-UP row; it opens on the minutes last set for the path it opened on.
   const [warmupMin, setWarmup] = useState(() => loadWarmup(feature));
@@ -261,7 +276,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
     saveWarmup(feature, warmupMin);
     setVoiceGender(profile?.voiceCoach || 'FEMALE');
     await primeSpeech();
-    const rushCfg = { rushMode: rush.on, rushPattern: rush.pattern, rushMix: rush.mix || 'explosive' };
+    const rushCfg = { rushMode: rush.on, rushPattern: rush.pattern, rushMix: rush.mix || 'explosive', rushBeat: !!rush.beat };
     if (path === 'jt') {
       // Just Train: every round the same "Free flow" round, encouragement off.
       onStartTimer({
@@ -345,7 +360,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       <FightBackdrop/>
       <style dangerouslySetInnerHTML={{ __html: fightTimerCSS + FR_CSS }}/>
 
-      <div className={cfg.coach ? 'ftk-col fr-tight' : 'ftk-col'} style={{
+      <div className={`${cfg.coach ? 'ftk-col fr-tight' : 'ftk-col'}${ownerRush && rushLook !== 'c' ? ' fr-rushrow' : ''}`} style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: cfg.coach ? 5 : 8,
         padding: '6px 16px 0', '--ftk-gap-short': '6px',
         paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))',
@@ -456,15 +471,18 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
         )}
 
         {RUSH_ROW && !challenge && <RushModeRow rush={rush} onChange={setRush} discipline={discipline}/>}
+        {!RUSH_ROW && ownerRush && rushLook !== 'c' && <RushBeatRow rush={rush} onChange={setRush} discipline={discipline} level={path === 'jt' ? 'Normal' : level} look={rushLook}/>}
 
         {challenge
           ? <GhostChallengeRow challenge={challenge} guide="ff-ghost"/>
           : <GhostBattleRow ghost={ghost} myBest={myBest} onPick={pickGhost} onCode={() => setGhostCodeOpen(true)}/>}
 
         <VoiceStateChip/>
-        <div data-guide="jt-start"><div data-guide="ff-start"><div data-guide="cc-start">
+        <div data-guide="jt-start" style={ownerRush && rushLook === 'c' ? { display: 'flex', gap: 6, alignItems: 'stretch' } : undefined}>
+          {ownerRush && rushLook === 'c' && <RushBeatRow rush={rush} onChange={setRush} discipline={discipline} level={path === 'jt' ? 'Normal' : level} look="c"/>}
+          <div data-guide="ff-start" style={{ flex: 1, minWidth: 0 }}><div data-guide="cc-start">
           <TrainingCTA
-            variant="gold" label={cfg.coach ? `${startLabel} · ${Math.round(totalSec / 60)} MIN` : startLabel} icon={startIcon} height={48}
+            variant="gold" label={cfg.coach && !(ownerRush && rushLook === 'c') ? `${startLabel} · ${Math.round(totalSec / 60)} MIN` : startLabel} icon={startIcon} height={48}
             style={{ width: '100%', fontSize: 13, letterSpacing: '0.1em' }}
             onClick={(e) => (canRunRounds(cfg.rounds) ? capsuleStart(e, start, 'rounds-start') : start())}
           />

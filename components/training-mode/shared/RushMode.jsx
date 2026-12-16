@@ -60,7 +60,7 @@ const MIX_SEGMENTS = [
   { id: 'both', label: 'BOTH', color: '#fde047' },
 ];
 
-function RushModal({ sel, setSel, mixSel, setMixSel, beatSel, setBeatSel, discipline, onCancel, onActivate }) {
+export function RushModal({ sel, setSel, mixSel, setMixSel, beatSel, setBeatSel, discipline, onCancel, onActivate }) {
   const moveCount = explosivePoolFor(discipline).length;
   const discLabel = String(discipline || 'Boxing');
   const mixDescriptions = {
