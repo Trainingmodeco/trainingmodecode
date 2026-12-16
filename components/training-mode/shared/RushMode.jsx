@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Flame, X } from 'lucide-react';
+import { Flame, Metronome, X } from 'lucide-react';
 import { C } from '../Styles';
 import TrainingCTA from './TrainingCTA';
 import { RUSH_PATTERNS, rushPatternLabel } from './rushSchedule';
@@ -13,7 +13,8 @@ import { rushMixLabel, explosivePoolFor } from '../data/rushMoves';
 // (Cancel / 🔥 Activate); once activated the row lights up and glows like
 // flames. Tapping when on = off.
 // `rush` shape: { on: boolean, pattern: 'random'|'perMin10'|'perMin5'|'endRound',
-//                mix: 'explosive'|'strikes'|'both' }.
+//                mix: 'explosive'|'strikes'|'both', beat: boolean }.
+// `beat` = the pace beat (data/paceBeat.js): a tone that sets the pace of a surge, by level.
 
 const rushCSS = `
 @keyframes rush-flames {
@@ -59,7 +60,7 @@ const MIX_SEGMENTS = [
   { id: 'both', label: 'BOTH', color: '#fde047' },
 ];
 
-function RushModal({ sel, setSel, mixSel, setMixSel, discipline, onCancel, onActivate }) {
+function RushModal({ sel, setSel, mixSel, setMixSel, beatSel, setBeatSel, discipline, onCancel, onActivate }) {
   const moveCount = explosivePoolFor(discipline).length;
   const discLabel = String(discipline || 'Boxing');
   const mixDescriptions = {
@@ -73,7 +74,7 @@ function RushModal({ sel, setSel, mixSel, setMixSel, discipline, onCancel, onAct
       padding: 18, background: 'rgba(4,0,10,0.8)', backdropFilter: 'blur(3px)',
     }}>
       <div onClick={e => e.stopPropagation()} className="no-scrollbar" style={{
-        width: '100%', maxWidth: 320, marginBottom: '4vh', maxHeight: '86vh', overflowY: 'auto',
+        width: '100%', maxWidth: 320, marginBottom: '4vh', maxHeight: '92vh', overflowY: 'auto',
         background: 'linear-gradient(180deg,#1c0a0e,#0a0106)',
         borderRadius: 18, border: '1px solid rgba(249,115,22,0.5)',
         boxShadow: '0 0 40px rgba(239,68,68,0.3), 0 20px 50px rgba(0,0,0,0.55)',
@@ -120,6 +121,21 @@ function RushModal({ sel, setSel, mixSel, setMixSel, discipline, onCancel, onAct
           ))}
         </div>
 
+        {/* PACE BEAT: a tone that sets the pace of the surge, faster by level. */}
+        <button onClick={() => setBeatSel(!beatSel)} aria-pressed={beatSel} style={{
+          width: '100%', minHeight: 48, marginBottom: 12, textAlign: 'left', display: 'flex', alignItems: 'center', gap: 11,
+          borderRadius: 11, padding: '6px 13px', cursor: 'pointer',
+          background: beatSel ? 'rgba(249,115,22,0.12)' : 'rgba(16,4,30,0.7)',
+          border: beatSel ? '1.5px solid rgba(249,115,22,0.7)' : '1px solid rgba(168,85,247,0.25)',
+        }}>
+          <Metronome size={16} style={{ color: beatSel ? '#ff9a5c' : '#9a90b8', flexShrink: 0 }}/>
+          <span style={{ flex: 1 }}>
+            <span style={{ display: 'block', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 11, color: beatSel ? '#ff9a5c' : '#fff' }}>PACE BEAT</span>
+            <span style={{ display: 'block', fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 9.5, color: '#9a90b8', marginTop: 1 }}>A beep sets the pace. Faster by level.</span>
+          </span>
+          <span className={`tm-toggle ${beatSel ? 'on' : ''}`}><span className="tm-toggle-knob"/></span>
+        </button>
+
         <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
           <button onClick={onCancel} style={{ flex: 1, height: 46, borderRadius: 12, border: '1px solid rgba(255,255,255,0.15)', background: 'rgba(255,255,255,0.04)', color: '#c9bff0', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10, letterSpacing: '0.08em', cursor: 'pointer' }}>CANCEL</button>
           <div style={{ flex: 1.5, display: 'flex' }}>
@@ -136,11 +152,12 @@ export default function RushModeRow({ rush, onChange, discipline }) {
   const [open, setOpen] = useState(false);
   const [sel, setSel] = useState(rush?.pattern || 'endRound');
   const [mixSel, setMixSel] = useState(rush?.mix || 'explosive');
+  const [beatSel, setBeatSel] = useState(!!rush?.beat);
   const on = !!rush?.on;
 
   const clickRow = () => {
     if (on) { onChange({ ...rush, on: false }); }
-    else { setSel(rush?.pattern || 'endRound'); setMixSel(rush?.mix || 'explosive'); setOpen(true); }
+    else { setSel(rush?.pattern || 'endRound'); setMixSel(rush?.mix || 'explosive'); setBeatSel(!!rush?.beat); setOpen(true); }
   };
 
   return (
@@ -160,7 +177,7 @@ export default function RushModeRow({ rush, onChange, discipline }) {
               RUSH MODE{on && <span style={{ fontSize: 7, color: '#0a0014', background: '#f97316', borderRadius: 4, padding: '2px 5px', letterSpacing: '0.08em' }}>ACTIVE</span>}
             </div>
             <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 9.5, fontWeight: 600, color: on ? '#ffbf99' : C.faint, marginTop: 1 }}>
-              {on ? `${rushMixLabel(rush.mix)} · ${rushPatternLabel(rush.pattern)}` : 'Tap to add all-out surges'}
+              {on ? `${rushMixLabel(rush.mix)} · ${rushPatternLabel(rush.pattern)}${rush.beat ? ' · BEAT' : ''}` : 'Tap to add all-out surges'}
             </div>
           </div>
         </div>
@@ -172,9 +189,11 @@ export default function RushModeRow({ rush, onChange, discipline }) {
           setSel={setSel}
           mixSel={mixSel}
           setMixSel={setMixSel}
+          beatSel={beatSel}
+          setBeatSel={setBeatSel}
           discipline={discipline}
           onCancel={() => setOpen(false)}
-          onActivate={() => { onChange({ on: true, pattern: sel, mix: mixSel }); setOpen(false); }}
+          onActivate={() => { onChange({ on: true, pattern: sel, mix: mixSel, beat: beatSel }); setOpen(false); }}
         />
       )}
     </>

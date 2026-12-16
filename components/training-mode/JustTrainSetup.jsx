@@ -107,7 +107,7 @@ export default function JustTrainSetup({ discipline, onBack, onStart, onPaywall,
       rounds: cfg.rounds, roundMin: cfg.lenSec / 60, restSec: cfg.restSec,
       blockRounds: freeFlowRounds(cfg.rounds),
       voiceOn, encouragement: 'off',
-      rushMode: cfg.rush.on, rushPattern: cfg.rush.pattern, rushMix: cfg.rush.mix || 'explosive',
+      rushMode: cfg.rush.on, rushPattern: cfg.rush.pattern, rushMix: cfg.rush.mix || 'explosive', rushBeat: !!cfg.rush.beat,
       warmupMin: cfg.warmupMin,
     });
   };
