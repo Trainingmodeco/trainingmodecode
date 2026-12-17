@@ -2,7 +2,7 @@
 // Serves dist/, plays the gate with its clock paused (the page's window.__gateLooks hook) and
 // photographs it at fixed moments: a 12-frame filmstrip per size, a 60 fps MP4 at the first size,
 // the screen's light per frame (flash safety), then a real-time run per size (the overlay goes away
-// and the next screen is there), a reduced-motion run, and the no-scroll check of both screens.
+// and the next screen is there; a second visit to the area goes straight in), a reduced-motion run, and the no-scroll check of both screens.
 //
 //   npm run -s build:web
 //   node scripts/gate-looks-capture.mjs <out-dir> [--dist dist] [--sizes 394x716,360x640,390x844] [--d 1100]
@@ -111,6 +111,11 @@ for (const [w, h] of SIZES) {
   if (heldMs > D + 400) fails.push(`${tag}: input held ${heldMs} ms`);
   const areaFails = await noScroll(q);
   await q.screenshot({ path: path.join(OUT, `area-${tag}.png`) });
+  // Once per area per session: BACK, then the same area again goes straight in.
+  await q.click('text=BACK');
+  await q.click('[data-dest="arcade"]');
+  const again = await q.evaluate(() => ({ gate: !!document.querySelector('[data-gate]'), shown: document.body.innerText.includes('Stand-in screen') }));
+  if (again.gate || !again.shown) fails.push(`${tag}: second visit played the gate or did not go in`);
   await q.close();
   for (const x of [...hubFails, ...areaFails]) fails.push(`${tag}: ${x}`);
   console.log(`${tag}: strip ok, real-time gate gone after ~${heldMs} ms, next screen ${shown ? 'shown' : 'MISSING'}, no-scroll ${hubFails.length + areaFails.length ? 'FAIL' : 'ok'}`);

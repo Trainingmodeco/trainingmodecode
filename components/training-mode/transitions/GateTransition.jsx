@@ -25,8 +25,8 @@ export const GATE_STEPS = {
   glow: [250, 450], // lines glow, background dims
   logo: [450, 600], // logo lights up between the lines
   split: [600, 850], // doors open onto the white
-  haze: [850, 950], // white haze fills the screen; navigation runs here (COVER)
-  spark: [950, 1100], // white folds to a TV line, a spark, the next screen
+  haze: [850, 950], // dim white haze fills the screen; navigation runs here (COVER)
+  spark: [950, 1065], // white folds to a TV line and a faint white spark; the next screen
 };
 export const COVER_MS = 880;
 
@@ -96,8 +96,9 @@ function plan(w) {
     spark: [
       { opacity: 0, transform: 'scale(0) rotate(0deg)', offset: 0 },
       { opacity: 0, transform: 'scale(0) rotate(0deg)', offset: f(1010) },
-      { opacity: 1, transform: 'scale(1) rotate(20deg)', offset: f(1050), easing: 'cubic-bezier(.3,0,.7,1)' },
-      { opacity: 0, transform: 'scale(.2) rotate(45deg)', offset: 1 },
+      { opacity: 0.22, transform: 'scale(1) rotate(15deg)', offset: f(1035), easing: 'cubic-bezier(.3,0,.7,1)' },
+      { opacity: 0, transform: 'scale(.3) rotate(30deg)', offset: f(1065) },
+      { opacity: 0, transform: 'scale(.3) rotate(30deg)', offset: 1 },
     ],
   };
 }
@@ -113,7 +114,7 @@ export function GateTransition({ duration = GATE_MS, reduced = false, onCover, o
   const root = useRef(null);
   const refs = useRef({});
   const r = (k) => (el) => { refs.current[k] = el; };
-  const [logoW] = useState(() => Math.round(Math.min(150, (typeof window !== 'undefined' ? window.innerWidth : 390) * 0.36)));
+  const [logoW] = useState(() => Math.round(Math.min(220, (typeof window !== 'undefined' ? window.innerWidth : 390) * 0.54)));
 
   useEffect(() => {
     const el = root.current;
@@ -171,15 +172,14 @@ export function GateTransition({ duration = GATE_MS, reduced = false, onCover, o
       ) : (
         <>
           <div ref={r('dim')} style={{ ...fill, background: '#05040A', opacity: 0 }} />
-          <div ref={r('haze')} style={{ ...fill, opacity: 0, transform: 'scale3d(.004,1,1)', willChange: 'transform,opacity', background: 'radial-gradient(ellipse 75% 60% at 50% 50%, #FFF6E2 0%, #F8E6BC 50%, #E2BE74 100%)' }} />
+          <div ref={r('haze')} style={{ ...fill, opacity: 0, transform: 'scale3d(.004,1,1)', willChange: 'transform,opacity', background: 'radial-gradient(ellipse 75% 60% at 50% 50%, #E2DAC6 0%, #C3B9A2 50%, #8E8470 100%)' }} />
           {line('L')}
           {line('R')}
           {logoHalf('L')}
           {logoHalf('R')}
-          <div ref={r('spark')} style={{ position: 'absolute', top: '50%', left: '50%', width: 120, height: 120, margin: '-60px 0 0 -60px', opacity: 0 }}>
-            <svg viewBox="-60 -60 120 120" width="120" height="120" style={{ display: 'block' }}>
-              <path d="M0-58C3-12 12-3 58 0C12 3 3 12 0 58C-3 12-12 3-58 0C-12-3-3-12 0-58Z" fill="#FFF6DA" />
-              <circle r="9" fill="#FFFFFF" />
+          <div ref={r('spark')} style={{ position: 'absolute', top: '50%', left: '50%', width: 56, height: 56, margin: '-28px 0 0 -28px', opacity: 0 }}>
+            <svg viewBox="-60 -60 120 120" width="56" height="56" style={{ display: 'block' }}>
+              <path d="M0-58C3-12 12-3 58 0C12 3 3 12 0 58C-3 12-12 3-58 0C-12-3-3-12 0-58Z" fill="#FFFFFF" />
             </svg>
           </div>
         </>
@@ -188,20 +188,31 @@ export function GateTransition({ duration = GATE_MS, reduced = false, onCover, o
   );
 }
 
+// Areas already entered through the gate this session (this page load).
+const SEEN = new Set();
+export const gateSeen = (area) => SEEN.has(area);
+export const resetGateSession = () => SEEN.clear();
+
 // useGate(): const { gate, gateNode } = useGate(); render {gateNode} once, then
-// gate(() => router.push('/fight')) plays the gate and navigates under it.
+// gate(() => router.push('/fight'), { area: 'fight' }) plays the gate and
+// navigates under it. Once per area per session: an area already entered
+// goes straight in (opts.oncePerArea: false, or o.always, plays it every time).
 // opts.reduced overrides the system setting; opts.duration (ms) scales it.
 export function useGate(opts = {}) {
   const [run, setRun] = useState(null);
   // Warm the logo so the first gate never shows an empty middle.
   useEffect(() => { try { const i = new Image(); i.src = LOGO.replace(/\.png$/, '.webp'); } catch { /* no DOM */ } }, []);
   const gate = useCallback((navigate, o = {}) => {
+    const once = o.always ? false : (opts.oncePerArea ?? true);
+    if (once && o.area && SEEN.has(o.area)) { navigate(); return false; }
+    if (o.area) SEEN.add(o.area);
     setRun((cur) => {
       if (cur) return cur; // one gate at a time: a double tap is ignored
       const reduced = o.reduced ?? opts.reduced ?? reducedMotionPreferred();
       return { id: Date.now(), navigate, reduced, duration: o.duration ?? opts.duration ?? GATE_MS, seek: o.seek };
     });
-  }, [opts.reduced, opts.duration]);
+    return true;
+  }, [opts.reduced, opts.duration, opts.oncePerArea]);
   const gateNode = run ? (
     <GateTransition
       key={run.id}

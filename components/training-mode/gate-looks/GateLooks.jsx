@@ -3,13 +3,13 @@ import { Swords, Dumbbell, Tent, Gamepad2, ChevronLeft } from 'lucide-react';
 import { STYLE } from '../Styles';
 import SafeImage from '../SafeImage';
 import { HOME, SIDES, head, GOLD_BUTTON } from '../retention/ui/tokens';
-import { useGate, GATE_MS } from '../transitions/GateTransition';
+import { useGate, GATE_MS, gateSeen, resetGateSession } from '../transitions/GateTransition';
 
 // GATE LOOKS: the owner's "elevator door" stage-gate transition
 // (docs/retention/GATE-TRANSITION-CONCEPT.md) on a stand-in hub, as a look
 // only: nothing in the real app plays it. A hidden page (/gate-looks, noindex,
 // not linked). Each tile plays the gate into a stand-in screen for that area;
-// BACK returns without it (the gate is for entering, not leaving). Speed
+// BACK returns without it (the gate is for entering, not leaving); an area entered again this session goes straight in (NO GATE), NEW SESSION forgets them. Speed
 // presets and a reduced-motion switch below. ?d=<ms>&rm=1 start with those.
 // Locked to one screen (no scroll). window.__gateLooks (play, seek) is the
 // capture hook of scripts/gate-looks-capture.mjs.
@@ -31,11 +31,12 @@ export default function GateLooks() {
   const [ms, setMs] = useState(() => { const d = Number(param('d')); return SPEEDS.includes(d) ? d : GATE_MS; });
   const [rm, setRm] = useState(() => param('rm') === '1');
   const { gate, gateNode, playing } = useGate({ duration: ms, reduced: rm });
+  const [, bump] = useState(0);
 
   useEffect(() => {
     window.__gateLooks = {
-      play: (id, seek) => gate(() => setScreen(id), seek ? { seek } : {}),
-      reset: () => setScreen(null),
+      play: (id, seek) => gate(() => setScreen(id), { area: id, always: true, ...(seek ? { seek } : {}) }),
+      reset: () => { setScreen(null); resetGateSession(); bump((n) => n + 1); },
     };
     return () => { delete window.__gateLooks; };
   }, [gate]);
@@ -45,8 +46,8 @@ export default function GateLooks() {
     <div style={{ position: 'fixed', inset: 0, overflow: 'hidden', background: '#07060C', color: HOME.text, fontFamily: HOME.font, display: 'flex', justifyContent: 'center' }}>
       <style>{STYLE}</style>
       <div style={{ width: '100%', maxWidth: 440, height: '100%', display: 'flex', flexDirection: 'column', padding: '14px 16px 12px', boxSizing: 'border-box' }}>
-        {dest ? <AreaScreen d={dest} onBack={() => setScreen(null)} /> : <Hub onPick={(id) => gate(() => setScreen(id))} disabled={playing} />}
-        <Controls ms={ms} setMs={setMs} rm={rm} setRm={setRm} />
+        {dest ? <AreaScreen d={dest} onBack={() => setScreen(null)} /> : <Hub onPick={(id) => gate(() => setScreen(id), { area: id })} disabled={playing} />}
+        <Controls ms={ms} setMs={setMs} rm={rm} setRm={setRm} onNewSession={() => { resetGateSession(); bump((n) => n + 1); }} />
       </div>
       {gateNode}
     </div>
@@ -75,6 +76,7 @@ function Hub({ onPick, disabled }) {
                 <div style={head(16, 700, { color: '#fff' })}>{d.label}</div>
                 <div style={{ fontSize: 12, color: HOME.muted, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{d.sub}</div>
               </div>
+              {gateSeen(d.id) ? <span style={head(10, 700, { color: HOME.muted, border: `1px solid ${HOME.muted}55`, borderRadius: 6, padding: '3px 6px' })}>NO GATE</span> : null}
             </button>
           );
         })}
@@ -99,7 +101,7 @@ function AreaScreen({ d, onBack }) {
   );
 }
 
-function Controls({ ms, setMs, rm, setRm }) {
+function Controls({ ms, setMs, rm, setRm, onNewSession }) {
   const chip = (on) => ({ all: 'unset', cursor: 'pointer', flex: 1, minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10, boxSizing: 'border-box', ...head(12, 700), color: on ? '#1a1206' : HOME.soft, background: on ? GOLD_BUTTON : HOME.chip, border: `1px solid ${on ? 'transparent' : '#3a2f18'}` });
   return (
     <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -108,7 +110,11 @@ function Controls({ ms, setMs, rm, setRm }) {
           <button key={s} type="button" onClick={() => setMs(s)} style={chip(ms === s)} aria-pressed={ms === s}>{(s / 1000).toFixed(1)} s</button>
         ))}
       </div>
-      <button type="button" onClick={() => setRm(!rm)} style={chip(rm)} aria-pressed={rm}>REDUCED MOTION: {rm ? 'ON (200 ms fade)' : 'OFF'}</button>
+      <div style={{ display: 'flex', gap: 6 }}>
+        <button type="button" onClick={() => setRm(!rm)} style={{ ...chip(rm), flex: 1.6 }} aria-pressed={rm}>REDUCED MOTION: {rm ? 'ON' : 'OFF'}</button>
+        <button type="button" onClick={onNewSession} style={chip(false)}>NEW SESSION</button>
+      </div>
+      <div style={{ fontSize: 10, color: HOME.muted, textAlign: 'center' }}>Once per area per session: a second visit goes straight in.</div>
     </div>
   );
 }
