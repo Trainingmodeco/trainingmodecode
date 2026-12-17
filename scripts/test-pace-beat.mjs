@@ -61,4 +61,13 @@ for (const lv of ['easy', 'normal', 'hard', 'advanced']) {
   ok(new Set(one.map((b) => b.slot)).size === one.length, 'both on: each slot sounds once');
   ok(beatSpec('Easy').bpm === 120 && beatSpec('Normal').bpm === 160 && beatSpec('Hard').bpm === 200 && beatSpec('Advanced').bpm === 240, 'the row\'s chip names map to 120 / 160 / 200 / 240 BPM');
 }
+{ // one PACE BEAT control for both modals: Rush Mode's and Fight Rounds' MORE OPTIONS share it and the sheet
+  const fs = await import('node:fs');
+  const rush = fs.readFileSync(new URL('../components/training-mode/shared/RushMode.jsx', import.meta.url), 'utf8');
+  const fr = fs.readFileSync(new URL('../components/training-mode/FightRoundsSetup.jsx', import.meta.url), 'utf8');
+  ok(/export function BeatToggle/.test(rush) && /<BeatToggle on=\{beatSel\} onChange=\{setBeatSel\} level=\{beatLevel\}\/>/.test(rush) && /<BeatToggle on=\{beatOnNow\}/.test(fr),
+    'Rush Mode and MORE OPTIONS use the same PACE BEAT toggle');
+  ok(/export function ModalSheet/.test(rush) && /<ModalSheet tone=\{RUSH_TONE\}/.test(rush) && /<ModalSheet tone=\{GOLD_TONE\}/.test(fr), 'and the same modal sheet (ember for Rush, gold for MORE OPTIONS)');
+  ok(/\$\{spec\.bpm\} per minute/.test(rush), 'the toggle says the level and the pace when on');
+}
 console.log(`\n${n} checks passed`);

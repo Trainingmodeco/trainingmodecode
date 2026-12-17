@@ -132,9 +132,14 @@ check('7g the PACE BEAT row shows only for the owner while held back, only with 
   && !R.showBeatRow({ held: true, owner: false, path: 'cc' }) && !R.showBeatRow({ held: true, owner: false, path: 'ff' })
   && !R.showBeatRow({ held: true, owner: true, path: 'jt' }) && !R.showBeatRow({ held: true, owner: true, path: 'ff', challenge: {} })
   && R.showBeatRow({ held: false, owner: false, path: 'cc' }) && !R.showBeatRow({ held: false, owner: false, path: 'jt' }));
-check('7h one gate: BEAT_ROW is false and the screen passes it with the owner preview; the row sits in the coach box',
+check('7h one gate: BEAT_ROW is false and the screen passes it with the owner preview; MORE OPTIONS sits in the coach box and opens the modal',
   /const BEAT_ROW = false;/.test(src) && /showBeatRow\(\{ held: !BEAT_ROW, owner, path, challenge \}\)/.test(src)
-  && /useState\(isOwnerPreview\)/.test(src) && /\{beatRow && <BeatRow /.test(src));
+  && /useState\(isOwnerPreview\)/.test(src) && /\{beatRow && <MoreOptionsButton /.test(src) && /\{beatRow && optsOpen && \(/.test(src));
+check('7h2 everyone else keeps today\'s CALLS line and its CHANGE panel; the owner gets MORE OPTIONS in its place',
+  /\{path === 'cc' && !beatRow && \(/.test(src) && /\{path === 'cc' && !beatRow && more && \(/.test(src));
+check('7h3 the modal is the app\'s option modal (shared/RushMode ModalSheet, gold) with CALL STYLE, MODE, CADENCE (combos only) and the shared PACE BEAT toggle',
+  /<ModalSheet tone=\{GOLD_TONE\}/.test(src) && /\{combos && \(/.test(src) && /<BeatToggle on=\{beatOnNow\}/.test(src)
+  && /onCallStyle=\{pickCallStyle\}/.test(src) && /onCadence=\{setCadence\}/.test(src) && /onMode=\{setMode\}/.test(src));
 check('7i a normal user never starts with the beat (the row hidden = paceBeat false, even if saved on)',
   R.beatStartCfg({ shown: false, on: true }).paceBeat === false && R.beatStartCfg({ shown: true, on: true }).paceBeat === true
   && R.beatStartCfg({ shown: true, on: false }).paceBeat === false && R.beatStartCfg({ shown: true }).paceBeat === false);
@@ -142,8 +147,8 @@ check('7j all three starts carry paceBeat: beatCfg = beatStartCfg({ shown: beatR
   /const beatCfg = beatStartCfg\(\{ shown: beatRow, on: cfg\.paceBeat \}\);/.test(startFn) && calls.length === 3 && calls.every((c) => c.includes('...beatCfg')));
 check('7k the toggle is saved with the screen\'s settings (LAST_KEY) and opens on it, off by default',
   /paceBeat: !!cfg\.paceBeat \}\)\);/.test(startFn) && /paceBeat: !!last\?\.paceBeat/.test(src));
-check('7l under 760px tall the ghost row gives the beat row its place (as for the Rush row)',
-  /\.fr-beatrow \[data-guide="ff-ghost"\]\{display:none!important\}/.test(src) && /\$\{beatRow \? ' fr-beatrow' : ''\}/.test(src));
+check('7l MORE OPTIONS takes the CALLS line\'s height: no row is hidden for it (no beat-row CSS left); only the owner\'s 360x640 with Rush packs a few px',
+  !/fr-beatrow/.test(src) && !/fr-morerow[^\n]*ff-ghost/.test(src) && /data-guide="fr-more" className="ftk-hit fr-change"/.test(src));
 for (const f of ['ComboCoachActive.jsx', 'FightFocusTimer.jsx']) {
   const r = fs.readFileSync(new URL(`../components/training-mode/${f}`, import.meta.url), 'utf8');
   check(`7m ${f}: one usePaceBeat, active on beatOn(cfg, rush) (PACE BEAT or Rush's beat: one beat, never two)`,

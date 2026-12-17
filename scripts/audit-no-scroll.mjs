@@ -154,7 +154,9 @@ const ownerOn = async (a) => {
 const rushOpen = async (a) => { await a.page.getByText('RUSH MODE', { exact: true }).first().click({ timeout: 5000 }); await a.wait(700); };
 const rushActivate = async (a) => { await a.page.getByRole('button', { name: /ACTIVATE/ }).first().click({ timeout: 5000 }); await a.wait(700); };
 const rushBeat = async (a) => { await a.page.getByRole('button', { name: /PACE BEAT/ }).first().click({ timeout: 5000 }); await a.wait(400); };
-const beatRowOn = async (a) => { await a.page.getByRole('switch', { name: 'Pace beat' }).first().click({ timeout: 5000 }); await a.wait(400); };
+const moreOpen = async (a) => { await a.page.locator('[data-guide="fr-more"]').first().click({ timeout: 5000 }); await a.wait(600); };
+const moreBeat = async (a) => { await a.page.getByRole('dialog', { name: 'More options' }).getByRole('button', { name: /PACE BEAT/ }).click({ timeout: 5000 }); await a.wait(400); };
+const moreDone = async (a) => { await a.page.getByRole('dialog', { name: 'More options' }).getByRole('button', { name: /DONE/ }).click({ timeout: 5000 }); await a.wait(500); };
 const qm = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-today"] button', { hasText: /^START$/ }).first()); };
 const builder = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-tabs-build"]')); await tap(a, btn(a, /^NEW WORKOUT$/)); };
 const cc = async (a) => { await fight(a); await tap(a, a.page.locator('[data-guide="fh-conditioning"]')); };
@@ -184,12 +186,15 @@ const SCREENS = !CLASSIC ? {
   rounds_rush_modal: async (a) => { await ownerOn(a); await rounds(a, 'combos', 'Hard'); await rushOpen(a); },
   rounds_rush_modal_beat: async (a) => { await ownerOn(a); await rounds(a, 'combos', 'Hard'); await rushOpen(a); await rushBeat(a); },
   rounds_rush_timer_beat: async (a) => { await ownerOn(a); await rounds(a, 'off'); await rushOpen(a); await rushBeat(a); await rushActivate(a); },
-  // The owner's PACE BEAT row in the coach box (look B; owner preview only for now), off and on, combos
-  // and focus, and on beside an active Rush row: the ghost row gives it its place under 760px tall.
+  // The owner's MORE OPTIONS (owner preview only for now) in the CALLS line's place: the line with the
+  // beat off and on, combos and focus, its modal (CALL STYLE, MODE, CADENCE, PACE BEAT) open, and the beat
+  // on beside an active Rush row.
   rounds_beat_off: async (a) => { await ownerOn(a); await rounds(a, 'combos', 'Hard'); },
-  rounds_beat_on: async (a) => { await ownerOn(a); await rounds(a, 'combos', 'Hard'); await beatRowOn(a); },
-  rounds_beat_focus_on: async (a) => { await ownerOn(a); await rounds(a, 'focus', 'Hard'); await beatRowOn(a); },
-  rounds_beat_rush_on: async (a) => { await ownerOn(a); await rounds(a, 'combos', 'Advanced'); await beatRowOn(a); await rushOpen(a); await rushBeat(a); await rushActivate(a); },
+  rounds_beat_on: async (a) => { await ownerOn(a); await rounds(a, 'combos', 'Hard'); await moreOpen(a); await moreBeat(a); await moreDone(a); },
+  rounds_beat_modal: async (a) => { await ownerOn(a); await rounds(a, 'combos', 'Hard'); await moreOpen(a); await moreBeat(a); },
+  rounds_beat_focus_on: async (a) => { await ownerOn(a); await rounds(a, 'focus', 'Hard'); await moreOpen(a); await moreBeat(a); await moreDone(a); },
+  rounds_beat_focus_modal: async (a) => { await ownerOn(a); await rounds(a, 'focus', 'Hard'); await moreOpen(a); await moreBeat(a); },
+  rounds_beat_rush_on: async (a) => { await ownerOn(a); await rounds(a, 'combos', 'Advanced'); await moreOpen(a); await moreBeat(a); await moreDone(a); await rushOpen(a); await rushBeat(a); await rushActivate(a); },
   // Each level's EXAMPLE (the longest is Advanced's ten-strike combo): the bubble keeps two lines' room.
   rounds_combos_normal: async (a) => rounds(a, 'combos', 'Normal'),
   rounds_combos_hard: async (a) => rounds(a, 'combos', 'Hard'),
