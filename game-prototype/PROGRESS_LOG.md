@@ -14,3 +14,9 @@ UI kit (7 comps) · playable v0.1 slice (City Run, Flex, A/B builds) ·
 canon turnarounds + chibis (founder art) · prompt toolkits.
 NEXT SESSION: Week 2 — modular refactor + sprite animator (code can
 start before art lands; puppets remain fallback).
+
+## 2026-12-17 — THE GYM motion-training concept captured
+Founder + Jayway brainstorm: camera-based pad work / sparring / classes
+(Saitama-parody instructor), on-device pose tracking, consent-first
+privacy. Specced in docs/game-concept/11-INTERACTIVE-GYM-MOTION-SPEC.md;
+scheduled as Q2 spike + Q4/2028 build per plan rule 10. Jan untouched.

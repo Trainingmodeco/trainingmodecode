@@ -20,3 +20,5 @@ Statuses: Backlog / Ready / In Progress / Testing / Complete / Blocked
 | FEB female fighter shared rig | P1 | Backlog | — | W2 system | — |
 | FEB stage 1 full build | P1 | Backlog | — | W4 | — |
 | FEB FLEX boss v2 (telegraph library) | P1 | Backlog | — | W4 | — |
+| Q2 Tech spike: MediaPipe pose demo (jab count + pad targets) | P2 | Backlog | 16-24 | vertical slice done | runs 30fps on founder phone |
+| Q4 THE GYM: pad-work camera mode prototype | P2 | Backlog | — | spike pass | see docs/game-concept/11 |
