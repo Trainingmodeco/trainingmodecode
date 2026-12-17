@@ -20,3 +20,10 @@ Founder + Jayway brainstorm: camera-based pad work / sparring / classes
 (Saitama-parody instructor), on-device pose tracking, consent-first
 privacy. Specced in docs/game-concept/11-INTERACTIVE-GYM-MOTION-SPEC.md;
 scheduled as Q2 spike + Q4/2028 build per plan rule 10. Jan untouched.
+
+## 2026-12-18 — Motion-mode estimates + January art direction
+Estimated pad/fitness/sparring prototypes (see spec 11); founder: app
+gets pad work only, rest is game-side. New rendering direction logged
+in ART_BIBLE (Bloodlust x AoT x Berserk as chunky pixels) + January art
+scope cut to one character / shared base / boxing-first (~70-80 cells).
+Awaiting founder's Higgsfield design picks into assets/characters/.

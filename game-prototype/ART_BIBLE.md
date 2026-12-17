@@ -27,3 +27,22 @@ gold shorts + red gloves = in-ring/versus gear (two costumes, one truth).
 Same proportions, face, hair, emblem placement, light direction (violet
 rim = upper-back edge) across every sprite. Transparent PNG. One shared
 pivot: baseline at feet center. No readable text inside sprites.
+
+## Rendering direction (founder-set 2026-12-18)
+Target blend: Vampire Hunter D: Bloodlust (elegant gothic linework,
+dramatic shadow shapes) x Attack on Titan (sharp angular intensity,
+speed-line energy) x Berserk (heavy blacks, physical weight) — DELIVERED
+as chunky pixel art at Scott Pilgrim / TMNT Shredder's Revenge
+readability, not over-refined. Dark seinen linework, arcade clarity.
+Founder has Higgsfield design passes; cleanup toward this target before
+sprite production. Fighting styles planned: 4-5 (boxing, kickboxing,
+muay thai, MMA +TBD), ~3 strikes each, full fluid movement (SF4/Scott
+Pilgrim fluidity).
+
+## January art scope (agreed cut to stay shippable)
+ONE character (male): shared movement base (idle 6, walk 8, retreat 6,
+side-shift 4, guard 2) + BOXING complete (stance + 3 strikes) + one
+signature strike per other style as style tests (~70-80 cells). Each
+further style is then a ~20-cell layer in FEB-MAR (shared base). One
+grunt enemy, 2 strikes. Full 4-style x 2-hero set (~640 cells) is the
+2027 art budget, not January's.

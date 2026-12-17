@@ -68,3 +68,17 @@ is a hub mode, not a pivot.
 - TV flow: casting UX (phone camera + TV display) vs smart-TV app later.
 - Instructor name (parody-safe) + class content reuse from app drops.
 - Min device spec / fallback when pose fps too low (auto-offer buttons).
+
+## Rough prototype estimates (founder-requested 2026-12-18; solo+Claude, part-time)
+- PAD WORK: skeleton ~15-25h (1 focused week / 2-3 wks part-time);
+  TM-style prototype ~40-60h (4-6 wks); app Practice-Mode integration
+  +1-2 wks. APP GETS THIS ONE (founder decision) — Practice Mode is the
+  natural home (teaches strike -> throw it for real -> verified XP).
+- FITNESS/CLASSES: rep-counting skeleton ~25-40h (3-4 wks); usable class
+  prototype ~6-8 wks (content is the long pole; app programs reusable).
+  GAME-side.
+- SPARRING/SHADOWBOX: boxing-only skeleton ~2-3 months; all four
+  disciplines + reactive opponent 4-6+ months. Hard part = strike
+  CLASSIFICATION, not the opponent AI (state machine). Boxing first,
+  disciplines as content expansion. GAME-side, last.
+Order: pads -> fitness -> sparring.
