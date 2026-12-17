@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>TM Pad Work Prototype</title>
+<style>
+:root{--void:#080012;--gold:#fde047;--violet:#a855f7;--vlt:#c99cff;--red:#ef4444;--green:#22c55e;--orange:#ff8a4a;--ink:#ece6f7}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;background:#000;font-family:'Segoe UI',system-ui,sans-serif;overflow:hidden;touch-action:manipulation;user-select:none;color:var(--ink)}
+#stage{position:fixed;inset:0;background:var(--void)}
+video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);opacity:.85}
+#cv{position:absolute;inset:0;width:100%;height:100%}
+.overlay{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(800px 480px at 50% 25%,#1d0b3a,rgba(8,0,18,.97) 70%);text-align:center;padding:22px}
+.hide{display:none!important}
+h1{font-weight:900;letter-spacing:3px;color:var(--gold);font-size:clamp(19px,5vw,34px);text-shadow:0 0 22px rgba(253,224,71,.4)}
+.sub{font-size:11px;letter-spacing:4px;color:var(--vlt);font-weight:700}
+.card{max-width:460px;border:1px solid rgba(168,85,247,.4);border-radius:12px;background:rgba(8,2,18,.9);padding:14px 16px;font-size:13px;line-height:1.75;text-align:left;color:#d9c9f5}
+.card b{color:var(--gold)}
+.go{padding:13px 30px;border-radius:10px;border:none;background:linear-gradient(180deg,#ffef9a,var(--gold));color:#080012;font-weight:900;font-size:14px;letter-spacing:2px;cursor:pointer;box-shadow:0 0 22px rgba(253,224,71,.4)}
+.alt{padding:11px 22px;border-radius:10px;border:1.5px solid rgba(168,85,247,.55);background:rgba(8,2,18,.8);color:var(--vlt);font-weight:700;font-size:12px;letter-spacing:1.5px;cursor:pointer}
+.tiny{font-size:10px;color:#8f80ab;letter-spacing:1px;max-width:420px;line-height:1.7}
+#hud{position:fixed;top:0;left:0;right:0;z-index:10;display:flex;justify-content:space-between;align-items:flex-start;padding:10px 12px;pointer-events:none}
+.pill{background:rgba(8,2,18,.78);border:1px solid rgba(168,85,247,.4);border-radius:10px;padding:6px 12px;font-weight:800;font-size:13px;letter-spacing:1px}
+.pill small{display:block;font-size:8px;letter-spacing:2px;color:#8f80ab;font-weight:700}
+#call{position:fixed;top:16%;left:0;right:0;text-align:center;z-index:10;pointer-events:none;font-weight:900;font-size:clamp(30px,9vw,62px);letter-spacing:4px;color:var(--gold);text-shadow:0 0 26px rgba(253,224,71,.55),3px 3px 0 rgba(124,58,237,.8);transform:rotate(-2deg)}
+#fb{position:fixed;top:30%;left:0;right:0;text-align:center;z-index:10;pointer-events:none;font-weight:900;font-size:clamp(18px,5vw,30px);letter-spacing:3px}
+.rrow{display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+.rbox .k{font-size:9px;letter-spacing:2px;color:#8f80ab}.rbox .v{font-size:27px;font-weight:900;color:var(--gold)}
+#simnote{position:fixed;bottom:8px;left:0;right:0;text-align:center;font-size:9px;letter-spacing:2px;color:#6d5f8a;z-index:10;pointer-events:none}
+</style>
+</head>
+<body>
+<div id="stage"><video id="vid" playsinline muted></video><canvas id="cv"></canvas></div>
+<div id="hud" class="hide">
+  <div class="pill"><small>SCORE</small><span id="score">0</span></div>
+  <div class="pill" style="color:var(--orange)"><small>STREAK</small><span id="streak">0</span></div>
+  <div class="pill"><small>TIME</small><span id="time">60</span></div>
+</div>
+<div id="call" class="hide"></div><div id="fb" class="hide"></div>
+<div id="simnote" class="hide">TOUCH TEST MODE — tap the pads. Camera mode tracks your real punches.</div>
+
+<div id="intro" class="overlay">
+  <div class="sub">TRAINING MODE · PRACTICE MODE · STAGE 2</div>
+  <h1>PAD WORK — PROTOTYPE 1</h1>
+  <div class="card"><b>Stage 1:</b> you watched the technique.<br><b>Stage 2:</b> now throw it for real. COACH MAX holds the pads — hit the glowing target when the strike is called. Build the streak.<br><br><b>Camera &amp; privacy:</b> camera mode tracks your wrists <b>on this device only</b>. Nothing is recorded, nothing is uploaded, no video ever leaves your phone. Frames are analyzed and immediately discarded.</div>
+  <button class="go" id="bCam">✓ ACCEPT — USE CAMERA</button>
+  <button class="alt" id="bSim">TOUCH TEST MODE (no camera)</button>
+  <div class="tiny">Camera works best with your phone propped up, you 1–2 m back, hands visible. Decline anytime — touch mode is a full workout of the thumbs.</div>
+</div>
+
+<div id="result" class="overlay hide">
+  <div class="sub">ROUND COMPLETE</div>
+  <h1 id="rGrade">GOOD WORK</h1>
+  <div class="rrow">
+    <div class="rbox"><div class="k">HITS</div><div class="v" id="rHits">0</div></div>
+    <div class="rbox"><div class="k">ACCURACY</div><div class="v" id="rAcc">0%</div></div>
+    <div class="rbox"><div class="k">BEST STREAK</div><div class="v" id="rStk">0</div></div>
+    <div class="rbox"><div class="k">XP EARNED</div><div class="v" id="rXp">0</div></div>
+  </div>
+  <div class="card" id="rNote"></div>
+  <button class="go" onclick="location.reload()">ONE MORE ROUND</button>
+</div>
+
+<script>
+'use strict';
+/* ============ TM PAD WORK v0.1 — Practice Mode Stage 2 prototype ============
+   Tracking: MediaPipe Pose (Google, Apache-2.0) from jsdelivr CDN — wrists
+   only. All processing on-device. TOUCH TEST mode runs the identical game
+   loop with taps, so gameplay is testable with no camera at all.        */
+const $=id=>document.getElementById(id);
+const cv=$('cv'),ctx=cv.getContext('2d'),vid=$('vid');
+let W=0,H=0;function fit(){W=cv.width=innerWidth;H=cv.height=innerHeight;}addEventListener('resize',fit);fit();
+
+/* ---- audio ---- */
+let AC=null;const au=()=>{if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}}return AC;};
+function sfx(t){const c=au();if(!c)return;const n=c.currentTime,o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);
+ if(t==='hit'){o.type='square';o.frequency.setValueAtTime(190,n);o.frequency.exponentialRampToValueAtTime(70,n+.08);g.gain.setValueAtTime(.4,n);g.gain.exponentialRampToValueAtTime(.001,n+.1);o.start(n);o.stop(n+.11);}
+ if(t==='miss'){o.type='sine';o.frequency.setValueAtTime(220,n);o.frequency.linearRampToValueAtTime(110,n+.2);g.gain.setValueAtTime(.2,n);g.gain.exponentialRampToValueAtTime(.001,n+.22);o.start(n);o.stop(n+.25);}
+ if(t==='call'){o.type='triangle';o.frequency.setValueAtTime(660,n);g.gain.setValueAtTime(.15,n);g.gain.exponentialRampToValueAtTime(.001,n+.12);o.start(n);o.stop(n+.13);}
+ if(t==='bell'){o.type='sine';o.frequency.setValueAtTime(880,n);g.gain.setValueAtTime(.4,n);g.gain.exponentialRampToValueAtTime(.001,n+.8);o.start(n);o.stop(n+.85);}}
+
+/* ---- game state ---- */
+let mode=null, running=false, tLeft=60, score=0, streak=0, best=0, hits=0, calls=0;
+let target=null; // {side:'L'|'R', y:'HIGH'|'BODY', x,y px, r, born, window}
+let wrists={L:null,R:null,vL:0,vR:0,pL:null,pR:null};
+let coach={blink:0,nextBlink:1.5,state:'idle',stateT:0,grunt:'',gruntT:0,sway:0};
+const CALLS=[['JAB!','L','HIGH'],['CROSS!','R','HIGH'],['HOOK!','L','HIGH'],['BODY!','R','BODY'],['DOUBLE JAB!','L','HIGH'],['UPPERCUT!','R','BODY']];
+
+function startRound(m){
+ mode=m;$('intro').classList.add('hide');$('hud').classList.remove('hide');$('call').classList.remove('hide');$('fb').classList.remove('hide');
+ if(m==='sim')$('simnote').classList.remove('hide');
+ au();sfx('bell');running=true;tLeft=60;score=0;streak=0;best=0;hits=0;calls=0;
+ setTimeout(nextCall,1200);
+ timer=setInterval(()=>{if(!running)return;tLeft--;$('time').textContent=tLeft;if(tLeft<=0)endRound();},1000);
+}
+let timer=null;
+function nextCall(){
+ if(!running)return;
+ const c=CALLS[Math.floor(Math.random()*CALLS.length)];
+ calls++;
+ const side=c[1],lvl=c[2];
+ // pad positions: in front of coach panel (right third of screen), facing user
+ const px= W*(side==='L'?0.60:0.80), py= H*(lvl==='HIGH'?0.38:0.58);
+ target={side,lvl,x:px,y:py,r:Math.min(W,H)*0.09,born:performance.now(),win:1500};
+ $('call').textContent=c[0];sfx('call');
+ coach.state=side==='L'?'raiseL':'raiseR';coach.stateT=0;
+ clearTimeout(callTO);
+ callTO=setTimeout(()=>{ if(target){miss();} },target.win);
+}
+let callTO=null;
+function hit(){
+ hits++;streak++;best=Math.max(best,streak);
+ const speedBonus=Math.max(0,Math.round((target.win-(performance.now()-target.born))/100));
+ score+=10+speedBonus+Math.min(20,streak);
+ sfx('hit');flash=1;shake=6;coach.state='catch';coach.stateT=0;
+ coach.grunt=['GOOD!','TSK!','CRISP!','THERE IT IS!','AGAIN!'][Math.floor(Math.random()*5)];coach.gruntT=.8;
+ fb('#22c55e',streak>2?streak+' STREAK!':'HIT!');
+ target=null;clearTimeout(callTO);
+ setTimeout(nextCall,450+Math.random()*450);
+}
+function miss(){
+ streak=0;sfx('miss');coach.state='idle';
+ coach.grunt=['TOO SLOW.','HANDS UP.','AGAIN.','FOCUS.'][Math.floor(Math.random()*4)];coach.gruntT=.8;
+ fb('#ff8181','MISS');
+ target=null;setTimeout(nextCall,500);
+}
+function fb(c,t){const e=$('fb');e.style.color=c;e.textContent=t;e.style.opacity=1;clearTimeout(fb._t);fb._t=setTimeout(()=>e.style.opacity=0,500);}
+function endRound(){
+ running=false;clearInterval(timer);clearTimeout(callTO);sfx('bell');
+ $('hud').classList.add('hide');$('call').classList.add('hide');$('fb').classList.add('hide');$('simnote').classList.add('hide');
+ const acc=calls?Math.round(hits/calls*100):0, xp=Math.round(hits*5+best*8+acc);
+ $('result').classList.remove('hide');
+ $('rHits').textContent=hits;$('rAcc').textContent=acc+'%';$('rStk').textContent=best;$('rXp').textContent=xp;
+ $('rGrade').textContent=acc>=85?'IMMACULATE':acc>=65?'SHARP':acc>=40?'GETTING THERE':'SHOW UP AGAIN TOMORROW';
+ $('rNote').innerHTML='<b>Prototype note:</b> in the real app this XP flows into your Training Mode profile as a <b>validated</b> session — the camera watched you actually throw '+hits+' strikes. Stage 1: watch. Stage 2: do. '+(mode==='sim'?'<br><b>You played TOUCH TEST mode</b> — try camera mode propped up with room to punch.':'');
+}
+
+/* ---- input: touch sim ---- */
+addEventListener('pointerdown',e=>{
+ if(!running||mode!=='sim')return;
+ if(target&&Math.hypot(e.clientX-target.x,e.clientY-target.y)<target.r*1.4)hit();
+});
+
+/* ---- input: camera + MediaPipe Pose ---- */
+async function startCam(){
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:640,height:480},audio:false});
+  vid.srcObject=stream;await vid.play();
+ }catch(e){alert('Camera unavailable ('+e.name+'). Starting TOUCH TEST mode instead.');return startRound('sim');}
+ startRound('cam');
+ try{
+  const P=window.Pose;
+  if(!P)throw new Error('Pose lib not loaded (offline?)');
+  const pose=new P({locateFile:f=>'https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5/'+f});
+  pose.setOptions({modelComplexity:0,smoothLandmarks:true,minDetectionConfidence:.5,minTrackingConfidence:.5});
+  pose.onResults(onPose);
+  const pump=async()=>{if(vid.readyState>=2)await pose.send({image:vid});if(running||tLeft>0)requestAnimationFrame(pump);};
+  pump();
+ }catch(e){ $('simnote').classList.remove('hide');$('simnote').textContent='POSE TRACKING FAILED TO LOAD — TAP THE PADS INSTEAD ('+e.message+')';mode='sim'; }
+}
+function onPose(res){
+ const lm=res.poseLandmarks;if(!lm)return;
+ const map=p=>({x:(1-p.x)*W,y:p.y*H,v:p.visibility}); // mirror x
+ const L=map(lm[15]),R=map(lm[16]); // wrists
+ const now=performance.now();
+ if(wrists.pL){wrists.vL=Math.hypot(L.x-wrists.pL.x,L.y-wrists.pL.y)/Math.max(1,now-wrists.tL);}
+ if(wrists.pR){wrists.vR=Math.hypot(R.x-wrists.pR.x,R.y-wrists.pR.y)/Math.max(1,now-wrists.tR);}
+ wrists.pL=L;wrists.pR=R;wrists.tL=now;wrists.tR=now;wrists.L=L.v>.4?L:null;wrists.R=R.v>.4?R:null;
+ if(running&&target){
+  for(const w of [wrists.L,wrists.R]){
+   if(!w)continue;
+   const d=Math.hypot(w.x-target.x,w.y-target.y);
+   const vel=(w===wrists.L?wrists.vL:wrists.vR);
+   if(d<target.r*1.35&&vel>0.35){hit();break;} // speed-gated: a punch, not a hover
+  }
+ }
+}
+
+/* ---- COACH MAX: code-drawn pad holder (placeholder for founder art) ----
+   Limited animation on purpose: blink, sway, raise-pad L/R, catch flash,
+   grunt bubble. Speed Racer energy. Founder sprites replace this rig. */
+let flash=0,shake=0;
+function drawCoach(dt){
+ coach.sway+=dt;coach.stateT+=dt;coach.nextBlink-=dt;coach.gruntT-=dt;
+ if(coach.nextBlink<=0){coach.blink=.12;coach.nextBlink=1.2+Math.random()*2.4;}
+ coach.blink-=dt;
+ if(coach.stateT>.5&&coach.state==='catch')coach.state='idle';
+ const cxp=W*0.70+(shake>0?(Math.random()-0.5)*shake:0), cyp=H*0.52+Math.sin(coach.sway*1.6)*4;
+ shake*=.85;
+ const px=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h));};
+ const S=Math.min(W,H)/280; // scale unit
+ ctx.save();ctx.translate(cxp,cyp);
+ // torso (black tank, gold T)
+ px(-26*S,-60*S,52*S,78*S,'#15131a');px(-6*S,-48*S,12*S,14*S,'#fde047');
+ // head + fade + face
+ px(-16*S,-98*S,32*S,34*S,'#8a5a33');px(-16*S,-104*S,32*S,12*S,'#0c0a10');
+ // eyes (blink) + violet glow
+ if(coach.blink<=0){px(-9*S,-88*S,6*S,5*S,'#fff');px(4*S,-88*S,6*S,5*S,'#fff');px(-7*S,-87*S,3*S,3*S,'#7c3aed');px(6*S,-87*S,3*S,3*S,'#7c3aed');}
+ else{px(-9*S,-86*S,6*S,2*S,'#0c0a10');px(4*S,-86*S,6*S,2*S,'#0c0a10');}
+ // mouth: tiny, anime-minimal; opens only on grunt
+ px(-3*S,-74*S,7*S,(coach.gruntT>0?4:2)*S,'#0c0a10');
+ // arms + pads: raise toward called side; catch = pad flashes gold
+ const padC=flash>0?'#fde047':'#ef4444', padEdge='#7f1d1d';
+ const raiseL=coach.state==='raiseL'||((target||{}).side==='L'), raiseR=coach.state==='raiseR'||((target||{}).side==='R');
+ // left arm (screen-left pad)
+ px(-44*S,raiseL?-66*S:-46*S,20*S,10*S,'#8a5a33');
+ px(-62*S,raiseL?-84*S:-58*S,26*S,30*S,padEdge);px(-58*S,raiseL?-80*S:-54*S,18*S,22*S,padC);
+ // right arm
+ px(24*S,raiseR?-66*S:-46*S,20*S,10*S,'#8a5a33');
+ px(36*S,raiseR?-84*S:-58*S,26*S,30*S,padEdge);px(40*S,raiseR?-80*S:-54*S,18*S,22*S,padC);
+ // legs
+ px(-20*S,18*S,16*S,30*S,'#15131a');px(6*S,18*S,16*S,30*S,'#15131a');
+ ctx.restore();
+ flash=Math.max(0,flash-dt*4);
+ // grunt bubble
+ if(coach.gruntT>0){ctx.font='bold '+Math.round(13*S+8)+'px sans-serif';ctx.fillStyle='#fde047';ctx.textAlign='center';
+  ctx.fillText(coach.grunt,cxp,cyp-130*S);}
+}
+/* ---- render loop ---- */
+let last=performance.now();
+function loop(now){
+ requestAnimationFrame(loop);
+ const dt=Math.min(.05,(now-last)/1000);last=now;
+ ctx.clearRect(0,0,W,H);
+ if(!mode)return;
+ // vignette for readability over camera
+ const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'rgba(8,0,18,.55)');g.addColorStop(.4,'rgba(8,0,18,.1)');g.addColorStop(1,'rgba(8,0,18,.6)');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ drawCoach(dt);
+ // target pad ring
+ if(running&&target){
+  const age=(performance.now()-target.born)/target.win;
+  const r=target.r*(1.35-0.35*Math.min(1,age));
+  ctx.lineWidth=6;ctx.strokeStyle=age>.7?'#ef4444':'#fde047';
+  ctx.beginPath();ctx.arc(target.x,target.y,r,0,7);ctx.stroke();
+  ctx.fillStyle='rgba(253,224,71,.18)';ctx.beginPath();ctx.arc(target.x,target.y,target.r*.75,0,7);ctx.fill();
+ }
+ // wrist markers (camera mode)
+ for(const k of ['L','R']){const w=wrists[k];if(w&&mode==='cam'){ctx.fillStyle='rgba(168,85,247,.85)';ctx.beginPath();ctx.arc(w.x,w.y,10,0,7);ctx.fill();}}
+ $('score').textContent=score;$('streak').textContent=streak;
+}
+requestAnimationFrame(loop);
+$('bSim').onclick=()=>startRound('sim');
+$('bCam').onclick=()=>startCam();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@mediapipe/pose@0.5/pose.js" crossorigin="anonymous"></script>
+</body>
+</html>
