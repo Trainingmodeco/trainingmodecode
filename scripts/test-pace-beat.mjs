@@ -1,7 +1,7 @@
 // Rush pace beat (data/paceBeat.js): per-level bpm / pattern / accent, and the look-ahead
 // scheduler's times: evenly spaced, no drift over 10 minutes of 25 ms ticks.
 import assert from 'node:assert/strict';
-import { beatSpec, planBeats, LEVELS, PEAK_GAIN, BEAT_FREQ, ACCENT_FREQ } from '../components/training-mode/data/paceBeat.js';
+import { beatSpec, planBeats, beatOn, LEVELS, PEAK_GAIN, BEAT_FREQ, ACCENT_FREQ } from '../components/training-mode/data/paceBeat.js';
 
 let n = 0;
 const ok = (c, m) => { assert.ok(c, m); n++; console.log('ok  ', m); };
@@ -48,5 +48,17 @@ for (const lv of ['easy', 'normal', 'hard', 'advanced']) {
   const spec = beatSpec('normal');
   const p = planBeats(spec, 0, 0, 5.2, 5.3);
   ok(p.beats.length > 0 && p.beats.every((b) => b.t >= 5.2 - 0.03) && p.nextSlot > 0, 'a stalled audio clock skips missed beats');
+}
+{ // Fight Rounds' own PACE BEAT (cfg.paceBeat) works without Rush; Rush's beat only in a surge; both = one beat
+  ok(beatOn({ paceBeat: true }, false) && beatOn({ paceBeat: true, rushMode: false }, false), 'PACE BEAT sounds all round with Rush off');
+  ok(!beatOn({}, true) && !beatOn({ paceBeat: false, rushBeat: false, rushMode: true }, true) && !beatOn(null, false), 'nothing asked: no beat');
+  ok(beatOn({ rushBeat: true, rushMode: true }, true) && !beatOn({ rushBeat: true, rushMode: true }, false) && !beatOn({ rushBeat: true, rushMode: false }, true), "Rush's beat: in a surge only, as before");
+  ok(beatOn({ paceBeat: true, rushBeat: true, rushMode: true }, true) === true && beatOn({ paceBeat: true, rushBeat: true, rushMode: true }, false) === true,
+    'both on: one boolean for the one usePaceBeat (one beat, on through surges and between them)');
+  // Both on: the same scheduler run once, never doubled (one hook = one slot grid).
+  const spec = beatSpec('hard');
+  const one = run(spec, 10).out;
+  ok(new Set(one.map((b) => b.slot)).size === one.length, 'both on: each slot sounds once');
+  ok(beatSpec('Easy').bpm === 120 && beatSpec('Normal').bpm === 160 && beatSpec('Hard').bpm === 200 && beatSpec('Advanced').bpm === 240, 'the row\'s chip names map to 120 / 160 / 200 / 240 BPM');
 }
 console.log(`\n${n} checks passed`);

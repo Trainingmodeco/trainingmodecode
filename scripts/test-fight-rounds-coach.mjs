@@ -126,6 +126,30 @@ const calls = startFn.match(/on(StartTimer|StartCombo)\(\{[\s\S]*?\}\);/g) || []
 check('7f all three starts (timer alone, Fight Focus, Combo Coach) carry them: rushCfg = rushStartCfg(rush), spread into each',
   /const rushCfg = rushStartCfg\(rush\);/.test(startFn) && calls.length === 3 && calls.every((c) => c.includes('...rushCfg')), `${calls.length} calls`);
 
+// ── PACE BEAT on its own row (owner preview only for now) ──────────────────
+check('7g the PACE BEAT row shows only for the owner while held back, only with the coach on, never on a ghost challenge',
+  R.showBeatRow({ held: true, owner: true, path: 'cc' }) && R.showBeatRow({ held: true, owner: true, path: 'ff' })
+  && !R.showBeatRow({ held: true, owner: false, path: 'cc' }) && !R.showBeatRow({ held: true, owner: false, path: 'ff' })
+  && !R.showBeatRow({ held: true, owner: true, path: 'jt' }) && !R.showBeatRow({ held: true, owner: true, path: 'ff', challenge: {} })
+  && R.showBeatRow({ held: false, owner: false, path: 'cc' }) && !R.showBeatRow({ held: false, owner: false, path: 'jt' }));
+check('7h one gate: BEAT_ROW is false and the screen passes it with the owner preview; the row sits in the coach box',
+  /const BEAT_ROW = false;/.test(src) && /showBeatRow\(\{ held: !BEAT_ROW, owner, path, challenge \}\)/.test(src)
+  && /useState\(isOwnerPreview\)/.test(src) && /\{beatRow && <BeatRow /.test(src));
+check('7i a normal user never starts with the beat (the row hidden = paceBeat false, even if saved on)',
+  R.beatStartCfg({ shown: false, on: true }).paceBeat === false && R.beatStartCfg({ shown: true, on: true }).paceBeat === true
+  && R.beatStartCfg({ shown: true, on: false }).paceBeat === false && R.beatStartCfg({ shown: true }).paceBeat === false);
+check('7j all three starts carry paceBeat: beatCfg = beatStartCfg({ shown: beatRow, on: cfg.paceBeat }), spread into each',
+  /const beatCfg = beatStartCfg\(\{ shown: beatRow, on: cfg\.paceBeat \}\);/.test(startFn) && calls.length === 3 && calls.every((c) => c.includes('...beatCfg')));
+check('7k the toggle is saved with the screen\'s settings (LAST_KEY) and opens on it, off by default',
+  /paceBeat: !!cfg\.paceBeat \}\)\);/.test(startFn) && /paceBeat: !!last\?\.paceBeat/.test(src));
+check('7l under 760px tall the ghost row gives the beat row its place (as for the Rush row)',
+  /\.fr-beatrow \[data-guide="ff-ghost"\]\{display:none!important\}/.test(src) && /\$\{beatRow \? ' fr-beatrow' : ''\}/.test(src));
+for (const f of ['ComboCoachActive.jsx', 'FightFocusTimer.jsx']) {
+  const r = fs.readFileSync(new URL(`../components/training-mode/${f}`, import.meta.url), 'utf8');
+  check(`7m ${f}: one usePaceBeat, active on beatOn(cfg, rush) (PACE BEAT or Rush's beat: one beat, never two)`,
+    (r.match(/usePaceBeat\(/g) || []).length === 1 && /usePaceBeat\(\{ active: beatOn\(cfg, rush\) && /.test(r));
+}
+
 // ── The screen does not move when the coach goes on (owner, 2026-12-16) ─────
 check('9 one layout for COACH OFF and COACH ON: the tight rows and the gap are never tied to the coach (the screen slid up when it went on)',
   /className=\{`ftk-col fr-tight\$\{cfg\.coach \? ' fr-gold' : ''\}/.test(src) && /flexDirection: 'column', gap: 5,/.test(src) && !/gap: cfg\.coach \? 5 : 8/.test(src));

@@ -14,6 +14,7 @@ import useIntegritySession from './hooks/useIntegritySession';
 import PlayerTransport from './shared/PlayerTransport';
 import useAutoPauseOnHidden from './hooks/useAutoPauseOnHidden';
 import usePaceBeat from './hooks/usePaceBeat';
+import { beatOn } from './data/paceBeat';
 import Emoji from './shared/Emoji';
 import { playBell, playBeep, playRiser, playExtraLife, unlockAudio } from './data/audioEngine';
 import { newRushTally, judgeRush, tallyRush, rushSummary } from './data/rushVerdict';
@@ -163,8 +164,9 @@ export default function FightFocusTimer({ discipline, cfg, onEnd, initialPaused,
     setSlamOpen(true);
   }, [cfg.bossFinale, bossRevealDone, phase, countdown, roundIdx, bossRevealIdx]);
   const [showRushOverlay, setShowRushOverlay] = useState(false);
-  // Rush pace beat (tones only): sounds during a surge, by the session's level (Easy / Normal / Hard here), while the round runs.
-  usePaceBeat({ active: !!cfg.rushBeat && cfg.rushMode && rush && phase === 'round' && countdown === null && !paused && !done && !confirmEnd && !slamOpen, level: cfg.difficulty });
+  // The pace beat (tones only), by the session's level (Easy / Normal / Hard here), while the round runs:
+  // all round with Fight Rounds' PACE BEAT (cfg.paceBeat), during a surge with Rush's. One beat, never two.
+  usePaceBeat({ active: beatOn(cfg, rush) && phase === 'round' && countdown === null && !paused && !done && !confirmEnd && !slamOpen, level: cfg.difficulty });
   const [captionText, setCaptionText] = useState('');
   // 1.4 — motion-verified thrown strikes, counted only during a live work round.
   const [strikeSheetOpen, setStrikeSheetOpen] = useState(false);

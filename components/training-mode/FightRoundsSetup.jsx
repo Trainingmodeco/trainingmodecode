@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { ChevronDown, Crosshair, Megaphone, Timer, Volume2 } from 'lucide-react';
+import { ChevronDown, Crosshair, Megaphone, Metronome, Timer, Volume2 } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import VoiceStateChip from './shared/VoiceStateChip';
 import ScreenGuide from './shared/ScreenGuide';
@@ -22,8 +22,9 @@ import { isBeginnerLearner, saveProfile, loadProfile } from './data/userProfile'
 import { CALL_STYLES, callStyleOf } from './data/strikeNumbering';
 import { loadStats } from './data/userStats';
 import { athleteStart } from './data/athleteLevel';
-import { coachPath, choiceOf, focusFor, coachExample, DEFAULT_RUSH, showRushRow, rushStartCfg, RANGE, fitRange, withCoach } from './data/fightRoundsCoach';
+import { coachPath, choiceOf, focusFor, coachExample, DEFAULT_RUSH, showRushRow, rushStartCfg, showBeatRow, beatStartCfg, RANGE, fitRange, withCoach } from './data/fightRoundsCoach';
 import { FightBackdrop, FightHeader, FightLabel, FightDifficulty, FightToggle, fightTimerCSS } from './shared/FightTimerKit';
+import { beatSpec } from './data/paceBeat';
 import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MODES, FIGHT_DIFFICULTIES } from './data/fightPresets';
 
 // FIGHT ROUNDS (switch simplify.fightRounds, on for everyone since 2026-12-13):
@@ -46,6 +47,9 @@ import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MO
 // challenge still locks surprise rushes on.
 
 const RUSH_ROW = false;
+// The PACE BEAT row (look B, owner's pick 2026-12-17): owner preview only while this is false.
+// Turn it on to show the row to everyone (nothing else changes).
+const BEAT_ROW = false;
 // The rows a little shorter and the gaps tighter in BOTH states (owner, 2026-12-16: the screen
 // slid up when the coach went on, because only the coach-on layout was tight), so START and some
 // free space stay on a 360x740 phone with every coach option on the screen.
@@ -72,6 +76,27 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 /* The owner's RUSH row takes the ghost row's place on a phone under 760px tall (the ghost
    row comes back on a taller phone): one screen, START above the tab bar. */
 @media (max-height: 759px){ .fr-rushrow [data-guide="ff-ghost"]{display:none!important} }
+/* The PACE BEAT row takes the ghost row's place the same way (394x716, 360x640). */
+@media (max-height: 759px){ .fr-beatrow [data-guide="ff-ghost"]{display:none!important} }
+/* Both owner rows at once (PACE BEAT and RUSH, owner preview): the same rows packed a little
+   closer under 760px tall so START stays clear of the resume pill and the tab bar; no text is cut. */
+@media (max-height: 759px){
+.fr-beatrow.fr-rushrow.fr-tight.ftk-col{gap:3px!important}
+.fr-beatrow.fr-rushrow.fr-tight .st-row{height:30px!important}
+.fr-beatrow.fr-rushrow.fr-tight .st-row .st-btn{width:28px!important;height:28px!important}
+.fr-beatrow.fr-rushrow.fr-tight .fr-change{height:32px!important}
+.fr-beatrow.fr-rushrow.fr-tight .ftk-diffbtn{height:34px!important}
+.fr-beatrow.fr-rushrow.fr-tight .fr-boxin{gap:4px!important}
+}
+@media (max-height: 699px){
+.fr-beatrow.fr-rushrow.fr-tight.ftk-col{gap:2px!important}
+.fr-beatrow.fr-rushrow.fr-tight .st-row{height:26px!important}
+.fr-beatrow.fr-rushrow.fr-tight .st-row .st-btn{width:24px!important;height:24px!important}
+.fr-beatrow.fr-rushrow.fr-tight .fr-change{height:26px!important}
+.fr-beatrow.fr-rushrow.fr-tight .ftk-diffbtn{height:28px!important}
+.fr-beatrow.fr-rushrow.fr-tight [data-guide="fr-focus"] button{min-height:38px!important}
+.fr-beatrow.fr-rushrow.fr-tight .fr-boxin{gap:3px!important}
+}
 @media (max-height: 699px){
 .fr-rushrow.fr-tight .st-row{height:28px!important}
 .fr-rushrow.fr-tight .st-row .st-btn{width:26px!important;height:26px!important}
@@ -139,7 +164,7 @@ const initialState = (entry, challenge, saved) => {
   if (rc) shape = { rounds: rc.rounds || 3, lenSec: rc.roundSec || 180, restSec: rc.restSec ?? 60 };
   shape = fitRange({ rounds: shape.rounds, lenSec: shape.lenSec, restSec: shape.restSec }, coach || !!challenge);
   const preset = BUILT_IN.concat(saved).find(p => sameShape(p, shape));
-  return { coach: coach || !!challenge, focus: focus || !!challenge, ...shape, preset: preset ? preset.label : null };
+  return { coach: coach || !!challenge, focus: focus || !!challenge, ...shape, preset: preset ? preset.label : null, paceBeat: !!last?.paceBeat };
 };
 
 // The two answers to "what does the coach do?" (the round focus off / on).
@@ -157,6 +182,30 @@ function CoachExample({ text }) {
         <span key={text} className="fr-in">{text}</span>
       </div>
     </div>
+  );
+}
+
+// PACE BEAT: one row as tall as CALLS, the beat at the level's pace all round (data/paceBeat.js).
+// Off by default; its switch gold when on (the coach-on gold).
+function BeatRow({ on, level, onChange }) {
+  const spec = beatSpec(level);
+  return (
+    <button type="button" role="switch" aria-checked={on} aria-label="Pace beat" data-guide="fr-beat" className="ftk-hit fr-change" onClick={() => onChange(!on)} style={{
+      height: 38, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '0 8px 0 12px', borderRadius: 10, cursor: 'pointer',
+      background: '#0B0F22', border: '1px solid rgba(143,180,255,0.28)', whiteSpace: 'nowrap', minWidth: 0,
+    }}>
+      <Metronome size={16} strokeWidth={2} aria-hidden="true" style={{ flexShrink: 0, color: on ? '#F2BE45' : '#8FB4FF' }}/>
+      <span style={{ flex: 1, minWidth: 0, textAlign: 'left', font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#fff' }}>PACE BEAT</span>
+      <span style={{ font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', color: on ? '#F2BE45' : '#8E98BC' }}>
+        {on ? `${spec.level.toUpperCase()} · ${spec.bpm} BPM` : 'OFF'}
+      </span>
+      <span aria-hidden="true" style={{
+        width: 40, height: 22, borderRadius: 11, flexShrink: 0, position: 'relative', transition: 'background .2s ease',
+        background: on ? '#F2BE45' : 'rgba(143,180,255,0.18)', boxShadow: on ? '0 0 8px rgba(242,190,69,0.35)' : 'none',
+      }}>
+        <span style={{ position: 'absolute', top: 3, left: on ? 21 : 3, width: 16, height: 16, borderRadius: 8, background: on ? '#0B0F22' : '#E6E2F5', transition: 'left .2s ease' }}/>
+      </span>
+    </button>
   );
 }
 
@@ -213,6 +262,9 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   // RUSH with its pace beat, owner preview only for now (tm_owner_preview);
   // everyone else sees the screen as before (RUSH_ROW stays held back).
   const [rushRow] = useState(() => showRushRow({ held: !RUSH_ROW, owner: isOwnerPreview(), challenge }));
+  // PACE BEAT on its own row: owner preview only for now (BEAT_ROW), coach on, no ghost challenge.
+  const [owner] = useState(isOwnerPreview);
+  const beatRow = showBeatRow({ held: !BEAT_ROW, owner, path, challenge });
   const feature = FEATURE[path];
   // One WARM-UP row; it opens on the minutes last set for the path it opened on.
   const [warmupMin, setWarmup] = useState(() => loadWarmup(feature));
@@ -256,25 +308,26 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const start = async () => {
     if (!canRunRounds(cfg.rounds)) { setProGateOpen(true); return; }
     try {
-      if (!challenge) localStorage.setItem(LAST_KEY, JSON.stringify({ coach: cfg.coach, focus: cfg.focus, rounds: cfg.rounds, lenSec: cfg.lenSec, restSec: cfg.restSec }));
+      if (!challenge) localStorage.setItem(LAST_KEY, JSON.stringify({ coach: cfg.coach, focus: cfg.focus, rounds: cfg.rounds, lenSec: cfg.lenSec, restSec: cfg.restSec, paceBeat: !!cfg.paceBeat }));
       if (path === 'jt') localStorage.setItem(JT_LAST_KEY, JSON.stringify({ rounds: cfg.rounds, lenSec: cfg.lenSec, restSec: cfg.restSec, rush }));
     } catch { /* best-effort */ }
     saveWarmup(feature, warmupMin);
     setVoiceGender(profile?.voiceCoach || 'FEMALE');
     await primeSpeech();
     const rushCfg = rushStartCfg(rush);
+    const beatCfg = beatStartCfg({ shown: beatRow, on: cfg.paceBeat });
     if (path === 'jt') {
       // Just Train: every round the same "Free flow" round, encouragement off.
       onStartTimer({
         mode: 'Just Train', difficulty: 'Normal',
         rounds: cfg.rounds, roundMin: cfg.lenSec / 60, restSec: cfg.restSec,
         blockRounds: Array.from({ length: cfg.rounds }, () => ({ round_title: 'Free flow', coach_prompt: 'Your round, your pace.', description: '', session_type: 'Just Train' })),
-        voiceOn: true, encouragement: 'off', ...rushCfg, warmupMin,
+        voiceOn: true, encouragement: 'off', ...rushCfg, ...beatCfg, warmupMin,
       });
     } else if (path === 'ff') {
       onStartTimer({
         difficulty: ffDiff, mode: 'Technical', rounds: cfg.rounds,
-        roundMin: cfg.lenSec / 60, restSec: cfg.restSec, voiceOn: true, ...rushCfg,
+        roundMin: cfg.lenSec / 60, restSec: cfg.restSec, voiceOn: true, ...rushCfg, ...beatCfg,
         encouragement: profile?.encouragement || 'normal', warmupMin,
         ghost, ghostChallengeId: challenge?.id || null,
       });
@@ -283,7 +336,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
         discipline, difficulty: ccDiff, mode, ownLevel: own.toUpperCase(),
         speed: speedFor(cadenceSec), speedLabel: `${cadenceSec.toFixed(1)}s`, ms: Math.round(cadenceSec * 1000),
         rounds: cfg.rounds, roundMin: cfg.lenSec / 60, restSec: cfg.restSec,
-        voiceOn: true, ...rushCfg, encouragement: profile?.encouragement || 'normal',
+        voiceOn: true, ...rushCfg, ...beatCfg, encouragement: profile?.encouragement || 'normal',
         arsenalOnly: beginner, arsenal, warmupMin,
       });
     }
@@ -343,7 +396,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       <FightBackdrop/>
       <style dangerouslySetInnerHTML={{ __html: fightTimerCSS + FR_CSS }}/>
 
-      <div className={`ftk-col fr-tight${cfg.coach ? ' fr-gold' : ''}${rushRow ? ' fr-rushrow' : ''}`} style={{
+      <div className={`ftk-col fr-tight${cfg.coach ? ' fr-gold' : ''}${rushRow ? ' fr-rushrow' : ''}${beatRow ? ' fr-beatrow' : ''}`} style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: 5,
         padding: '6px 16px 0', '--ftk-gap-short': '6px',
         paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))',
@@ -419,6 +472,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
                   {callStyleId === 'numbers' && <div style={{ fontSize: 12, color: '#A9B4D6', lineHeight: 1.3 }}>{numbersNote}</div>}
                 </>
               )}
+              {beatRow && <BeatRow on={!!cfg.paceBeat} level={level} onChange={(v) => setCfg(c => ({ ...c, paceBeat: v }))}/>}
             </div>
           )}
           </div>
