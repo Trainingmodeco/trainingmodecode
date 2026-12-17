@@ -15,15 +15,22 @@ Not a new feature: the five routines run in the existing Combat Conditioning pla
   (2-12, default 10); REST is the rest between rounds. Inside a round: 5 s off the bag, 3 s
   between stations (a rest of 0 would stall the player, see "Gaps"). The reps do not change
   with INTENSITY.
-- `CombatConditioningSetup.jsx`: a gold **PRISON FIGHTER ›** button in the CIRCUIT PRESETS title
-  row. The first tap picks Prison Fighter Classic; each next tap moves to the next routine
-  (CLASSIC, BLITZ, KICKSTORM, GAUNTLET, MMA). The hero, WORKOUTS list, time estimate and START
-  CIRCUIT work as they do for the presets. Customize hides WORK (the bag is always 3:00).
-  **Owner preview only** (`tm_owner_preview`), like the Rush row: `PRISON_ROW` opens it for everyone.
+- `CombatConditioningSetup.jsx`: each routine is a CIRCUIT PRESET of its own (owner, 2026-12-17:
+  no separate button). With them shown the nine presets sit three across as short tiles, each
+  routine next to the preset it is closest to:
+  GAS TANK, PRISON CLASSIC, BOXING BLITZ / POWER, STRIKE & STRENGTH, KICKSTORM /
+  MUAY THAI GAUNTLET, FIGHT ATHLETE, MMA SURVIVAL. A routine's tile has a gold edge and an
+  "80 REPS · BAG" line. The hero, WORKOUTS list, time estimate, Customize and START CIRCUIT
+  work as for the other presets; Customize hides WORK (the bag is always 3:00). With
+  Customize open the tiles fold into one row that slides sideways, opened on the picked one.
+  **Owner preview only** (`tm_owner_preview`): everyone else sees the four presets as before.
+  `PRISON_ROW` opens them for everyone.
 - Tests: `npm run -s test:cc-prison` (760 checks, in `check:all` and CI). The Combat Conditioning
   sweep (`scripts/sweeps/small-sources.mjs`) now deals every routine, with and without the bag,
   and says the real 180 s. No-scroll audit states `cc_setup_owner`, `cc_prison`,
-  `cc_prison_custom`, `cc_prison_player`.
+  `cc_prison_custom`, `cc_prison_player`, `cc_owner_gas`. (With Customize open, a preset's page
+  already scrolls inside by 32 px at 360x640 for everyone today; with the nine presets it is
+  14 px; those states are not in the audit.)
 
 ## Bag work or shadowboxing
 

@@ -79,25 +79,29 @@ const PRESETS = [
   },
 ];
 // The owner's PRISON FIGHTER routines (data/combatConditioningData CC_PRISON_ROUTINES):
-// 3 minutes on the bag, then a 20/20/20/10/10 calisthenics circuit, every round.
-// Not a fifth card: the gold PRISON FIGHTER button in the presets' title row picks
-// them, and each tap moves to the next routine. Held back for the owner's phone
-// (tm_owner_preview) until it ships: PRISON_ROW opens it for everyone.
+// 3 minutes on the bag, then a 20/20/20/10/10 calisthenics circuit, every round. Each is
+// a preset of its own, set beside the one it is closest to; a gold edge and a
+// "80 REPS · BAG" line tell them apart. Held back for the owner's phone
+// (tm_owner_preview) until it ships: PRISON_ROW opens them for everyone.
 const PRISON_ROW = false;
-const prisonPreset = (routine) => ({
-  id: 'prison',
-  label: routine.title.toUpperCase(),
+const PRISON_ICONS = { 'prison-classic': '⛓️', 'prison-blitz': '⚡', 'prison-kickstorm': '🦵', 'prison-gauntlet': '🔱', 'prison-mma': '🤼' };
+const PRISON_PRESETS = CC_PRISON_ROUTINES.map((r) => ({
+  id: r.id,
+  prison: true,
+  label: r.title.toUpperCase(),
+  tileLabel: r.id === 'prison-classic' ? 'PRISON CLASSIC' : r.title.toUpperCase(),
   focusLabel: 'Prison Fighter',
-  focusShort: 'Bag + circuit',
-  icon: '⛓',
-  tint: '#F2BE45',
+  focusShort: '3:00 bag · 80 reps',
+  icon: PRISON_ICONS[r.id] || '⛓️',
+  tint: GOLD_UI,
   desc: '3 min bag, then 80 reps.',
   defaults: { rounds: 10, workSec: 180, restSec: 0, difficulty: 'Hard', equipment: 'BAG', blend: 50 },
-});
-function getPreset(id, prisonIdx = 0) {
-  if (id === 'prison') return prisonPreset(CC_PRISON_ROUTINES[prisonIdx % CC_PRISON_ROUTINES.length]);
-  return PRESETS.find(p => p.id === id);
-}
+}));
+// Nine across three rows: each routine next to the preset it is closest to (owner, 2026-12-17).
+const PRESET_ORDER = ['gas-tank', 'prison-classic', 'prison-blitz', 'power', 'strike-strength', 'prison-kickstorm', 'prison-gauntlet', 'fight-athlete', 'prison-mma'];
+const ALL_PRESETS = PRESET_ORDER.map((id) => [...PRESETS, ...PRISON_PRESETS].find((p) => p.id === id));
+function getPreset(id) { return ALL_PRESETS.find(p => p.id === id); }
+const isPrisonId = (id) => !!id && String(id).startsWith('prison-');
 
 // Intensity climbs from soft blue to deep red, and the top two carry a bolt,
 // so how hard a circuit is reads before the word. Only the selected option
@@ -321,7 +325,28 @@ function HeroStat({ icon, label, sub, accent, guide }) {
 }
 
 // ── Presets row (four across, one line) ────────────────────────────────
-function CircuitPresetSelector({ selected, onSelect, compact, prison }) {
+function CircuitPresetSelector({ selected, onSelect, compact, presets = PRESETS }) {
+  const tiles = presets.length > 4;
+  // Nine presets with Customize open: one row that slides sideways (the page keeps
+  // its height), opened on the picked one.
+  const strip = tiles && compact;
+  const stripRef = useRef(null);
+  useEffect(() => {
+    const box = stripRef.current;
+    const on = box && box.querySelector('[aria-pressed="true"]');
+    if (on) box.scrollLeft = Math.max(0, on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2);
+  }, [strip, selected]);
+  if (strip) {
+    return (
+      <div ref={stripRef} className="cc-scroll" style={{ display: 'flex', gap: 4, overflowX: 'auto', overflowY: 'hidden', position: 'relative' }}>
+        {presets.map(p => (
+          <div key={p.id} style={{ flex: '0 0 104px' }}>
+            <PresetTile preset={p} active={selected === p.id} onSelect={() => onSelect(p.id)} compact/>
+          </div>
+        ))}
+      </div>
+    );
+  }
   return (
     <div>
       {/* The title steps aside with the hero while Customize is open. */}
@@ -330,39 +355,68 @@ function CircuitPresetSelector({ selected, onSelect, compact, prison }) {
           fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 11,
           color: '#fff', letterSpacing: '0.08em',
         }}>CIRCUIT PRESETS</div>
-        {prison ? (
-          // A 30px hit area drawn into the title row's own height, so the page keeps its fit.
-          <button type="button" className="cc-tap" onClick={prison.onTap} aria-pressed={prison.on} data-testid="cc-prison" style={{
-            margin: '-9px 0', height: 30, padding: '0 9px', borderRadius: 8, cursor: 'pointer',
-            background: prison.on ? 'linear-gradient(90deg, rgba(242,190,69,0.32), rgba(11,15,34,0.9))' : 'linear-gradient(90deg, rgba(242,190,69,0.14), rgba(11,15,34,0.9))',
-            border: `${prison.on ? 1.5 : 1}px solid ${GOLD_UI}`, boxShadow: prison.on ? '0 0 12px rgba(242,190,69,0.45)' : 'none',
-            fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 8.5, color: GOLD_UI, letterSpacing: '0.08em', whiteSpace: 'nowrap',
-          }}>{prison.on ? `PRISON: ${prison.short} ›` : 'PRISON FIGHTER ›'}</button>
-        ) : (
-          <div style={{
-            fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 8,
-            color: C.faint, letterSpacing: '0.14em', whiteSpace: 'nowrap',
-          }}>PICK A WORKOUT. GET TO WORK. ›</div>
-        )}
+        <div style={{
+          fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 8,
+          color: C.faint, letterSpacing: '0.14em', whiteSpace: 'nowrap',
+        }}>PICK A WORKOUT. GET TO WORK. ›</div>
       </div>}
       <div style={{
         display: 'grid',
         // minmax(0, ..) so a long name wraps inside its card instead of
-        // pushing the row past the 16 px gutter on a 320 px phone.
-        gridTemplateColumns: 'repeat(4, minmax(0, 1fr))',
-        gap: 5,
+        // pushing the row past the 16 px gutter on a 320 px phone. Nine presets
+        // (the Prison routines shown) sit three across, as short tiles.
+        gridTemplateColumns: tiles ? 'repeat(3, minmax(0, 1fr))' : 'repeat(4, minmax(0, 1fr))',
+        gap: tiles ? 4 : 5,
       }}>
-        {PRESETS.map(p => (
-          <PresetCard key={p.id} preset={p} active={selected === p.id} onSelect={() => onSelect(p.id)} compact={compact}/>
+        {presets.map(p => (
+          tiles
+            ? <PresetTile key={p.id} preset={p} active={selected === p.id} onSelect={() => onSelect(p.id)} compact={compact}/>
+            : <PresetCard key={p.id} preset={p} active={selected === p.id} onSelect={() => onSelect(p.id)} compact={compact}/>
         ))}
       </div>
     </div>
   );
 }
 
-// The cards stay exactly as they were, per the design. While Customize is
-// open they compact to icon + name so the whole panel fits on one screen;
-// the description and round count come back when it closes.
+// A preset as a short tile (nine presets, three across): icon, name, and one line
+// under it. A Prison routine wears a gold edge and says "80 REPS · BAG".
+function PresetTile({ preset, active, onSelect, compact }) {
+  const gold = preset.prison;
+  return (
+    <button
+      type="button"
+      className="cc-tap cc-preset"
+      onClick={onSelect}
+      aria-pressed={active}
+      aria-label={`${preset.label} — ${preset.desc}`}
+      data-cc-preset={preset.id}
+      style={{
+        position: 'relative', borderRadius: 9, cursor: 'pointer', textAlign: 'left', width: '100%',
+        height: compact ? 34 : 42, padding: '0 6px', minWidth: 0,
+        background: active ? 'linear-gradient(160deg, rgba(239,68,68,0.14) 0%, rgba(8,2,18,0.9) 70%)' : gold ? 'linear-gradient(160deg, rgba(242,190,69,0.10) 0%, rgba(16,4,30,0.85) 70%)' : 'rgba(16,4,30,0.8)',
+        border: active ? `1.5px solid ${RED}` : `1px solid ${gold ? 'rgba(242,190,69,0.55)' : 'rgba(168,85,247,0.3)'}`,
+        boxShadow: active ? '0 0 14px rgba(239,68,68,0.4), inset 0 0 22px rgba(239,68,68,0.08)' : 'none',
+        color: '#fff', display: 'flex', alignItems: 'center', gap: 5,
+      }}
+    >
+      <span aria-hidden="true" style={{ fontSize: compact ? 13 : 15, lineHeight: 1, flexShrink: 0, filter: active ? 'drop-shadow(0 0 8px rgba(239,68,68,0.55))' : 'none' }}>{preset.icon}</span>
+      <span style={{ minWidth: 0, display: 'flex', flexDirection: 'column', gap: 1 }}>
+        <span style={{
+          fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 8, lineHeight: 1.1, letterSpacing: '0.01em',
+          color: active ? '#ff9a9a' : '#fff', overflowWrap: 'anywhere',
+          display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+        }}>{preset.tileLabel || preset.label}</span>
+        {!compact && (
+          <span style={{
+            fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 6, letterSpacing: '0.08em',
+            color: gold ? GOLD_UI : '#a89bc8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+          }}>{gold ? '80 REPS · BAG' : preset.focusShort.toUpperCase()}</span>
+        )}
+      </span>
+    </button>
+  );
+}
+
 function PresetCard({ preset, active, onSelect, compact }) {
   return (
     <button
@@ -511,7 +565,6 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
   // Folded by default, so START stays on the first screen: the header still names every drill.
   const [listOpen, setListOpen] = useState(false);
   const [prisonRow] = useState(() => PRISON_ROW || isOwnerPreview());
-  const [prisonIdx, setPrisonIdx] = useState(0);
 
   const scrollRef = useRef(null);
   useEffect(() => {
@@ -519,9 +572,10 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
     if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
   }, []);
 
-  const preset = useMemo(() => getPreset(focus, prisonIdx), [focus, prisonIdx]);
-  const isPrison = focus === 'prison';
-  const prisonRoutine = CC_PRISON_ROUTINES[prisonIdx % CC_PRISON_ROUTINES.length];
+  const preset = useMemo(() => getPreset(focus), [focus]);
+  const isPrison = isPrisonId(focus);
+  // The generator's own focus: a Prison routine is focus 'prison' plus its id.
+  const genFocus = isPrison ? 'prison' : focus;
   const hasPreset = !!preset;
   const open = hasPreset && customizeOpen;
 
@@ -539,7 +593,7 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
   // preset is a complete workout, and most people should just start it.
   const handleSelectPreset = (id) => {
     setFocus(id);
-    const d = getPreset(id, prisonIdx)?.defaults;
+    const d = getPreset(id)?.defaults;
     if (d) {
       setRounds(d.rounds);
       setWorkSec(d.workSec);
@@ -561,7 +615,7 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
   // setting that changes them changes. START hands this same mission to the player
   // (App.goCombatCondActive), so the list on screen is exactly what runs.
   const circuitMin = circuitMinutes(rounds, workSec, restSec);
-  const dealKey = hasPreset ? [style, focus, difficulty, equipment, rounds, workSec, restSec, isPrison ? prisonRoutine.id : ''].join('|') : null;
+  const dealKey = hasPreset ? [style, focus, difficulty, equipment, rounds, workSec, restSec, ].join('|') : null;
   const [deal, setDeal] = useState(null);
   useEffect(() => {
     if (!dealKey) return;
@@ -570,9 +624,9 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
       mission: generateCombatConditioningMission({
         style, duration: circuitMin, difficulty,
         equipment: EQUIPMENT_TIER[equipment] || 'Any',
-        format: 'Auto', focus, rounds, workSec, restSec,
+        format: 'Auto', focus: genFocus, rounds, workSec, restSec,
         voiceOn: true, formPreviewOn: true, cadenceCount: true, cadenceMs,
-        ...(isPrison ? { routine: prisonRoutine.id } : {}),
+        ...(isPrison ? { routine: focus } : {}),
       }),
     }));
     // dealKey holds every input the generator reads.
@@ -584,11 +638,6 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
   const durationMin = isPrison && mission
     ? warmupMin + mission.estimatedMinutes + (cardioAddon?.enabled ? Math.max(0, Number(cardioAddon.durationMin) || 0) : 0)
     : plainMin;
-  const pickPrison = () => {
-    const next = isPrison ? (prisonIdx + 1) % CC_PRISON_ROUTINES.length : prisonIdx;
-    setPrisonIdx(next);
-    if (!isPrison) handleSelectPreset('prison');
-  };
 
   // The coach's first lines, decoded now so they play from the recorded voice the
   // moment START is tapped (warmCoachLines takes the first 48 clips, in order):
@@ -625,9 +674,9 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
       format: 'Auto',
       voiceOn: true, formPreviewOn: true, cadenceCount: true,
       cadencePreset, cadenceMs, cardioAddon,
-      rounds, workSec, restSec, focus, circuitMin,
+      rounds, workSec, restSec, focus: genFocus, circuitMin,
       blend: preset?.defaults.blend ?? 50, warmupMin,
-      ...(isPrison ? { routine: prisonRoutine.id } : {}),
+      ...(isPrison ? { routine: focus } : {}),
       // The workouts shown above, run exactly as listed.
       mission: mission || undefined,
     });
@@ -681,8 +730,7 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
           )}
 
           <div data-guide="ccs-style" style={{ flexShrink: 0 }}>
-            <CircuitPresetSelector selected={focus} onSelect={handleSelectPreset} compact={open}
-              prison={prisonRow ? { on: isPrison, short: prisonRoutine.short, onTap: pickPrison } : null}/>
+            <CircuitPresetSelector selected={focus} onSelect={handleSelectPreset} compact={open} presets={prisonRow ? ALL_PRESETS : PRESETS}/>
           </div>
 
           {/* Collapsed until tapped: the preset is already a full workout. The
