@@ -19,16 +19,16 @@ export const KINDS = {
 };
 
 export const DEFAULT_PICKS = {
-  tab: 'tick-clean-low-2',
+  tab: 'tick-key-3',
   key: 'tick-key-1',
   space: 'tick-space-1',
   del: 'tick-del-1',
-  select: 'select-clean-1',
-  open: 'open-clean-2',
-  close: 'back-arcade-1',
-  back: 'back-arcade-1',
-  combo: 'combo-combo-1',
-  volume: 0.8,
+  select: 'select-clean-2',
+  open: 'combo-combo2-3',
+  close: 'combo-combo-3',
+  back: 'back-clean-2',
+  combo: 'combo-combo-3',
+  volume: 0.11,
 };
 
 const n3 = (p) => [1, 2, 3].map((i) => `${p}-${i}`);

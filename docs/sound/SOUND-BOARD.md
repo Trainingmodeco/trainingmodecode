@@ -18,9 +18,7 @@ should be like); this is where the owner picks which clip each action uses.
   tap; clips fetched early and decoded once. Monophonic per action, taps fire on pointer-down, ticks have a 40 ms
   debounce and +/-1.5% pitch jitter, select a 150 ms debounce.
 - **Picks are stored** in `localStorage` under `tm_sound_picks_v1` (`{ tab, key, space, del, select, open, close,
-  back, combo, volume }`, clip names), on that device only. Defaults: tab `tick-clean-low-2`, key/space/delete
-  `tick-key-1`/`tick-space-1`/`tick-del-1`, select `select-clean-1`, open `open-clean-2`, close and back
-  `back-arcade-1`, combo `combo-combo-1`.
+  back, combo, volume }`, clip names), on that device only. Defaults are the owner's picks of 2026-12-17: tab `tick-key-3`, key/space/delete `tick-key-1`/`tick-space-1`/`tick-del-1`, select `select-clean-2`, open pop-up `combo-combo2-3`, close (X) `combo-combo-3`, back `back-clean-2`, open+close `combo-combo-3`, volume 11%.
 
 ## Wiring it in later (not done)
 
