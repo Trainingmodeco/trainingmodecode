@@ -193,6 +193,12 @@ const SCREENS = !CLASSIC ? {
   camp_level_card: async (a) => { await camp(a); await campLevel1(a); },
   camp_readiness: async (a) => { await camp(a); await campLevel1(a); await tap(a, btn(a, /START SESSION/)); },
   cc_setup: cc,
+  // The owner's Prison Fighter routines (owner preview only: CombatConditioningSetup PRISON_ROW): the
+  // setup with the gold button, a routine picked, its Customize, and its player.
+  cc_setup_owner: async (a) => { await ownerOn(a); await cc(a); },
+  cc_prison: async (a) => { await ownerOn(a); await cc(a); await tap(a, a.page.locator('[data-testid="cc-prison"]')); },
+  cc_prison_custom: async (a) => { await ownerOn(a); await cc(a); await tap(a, a.page.locator('[data-testid="cc-prison"]')); await tap(a, a.page.locator('[data-guide="ccs-customize"]')); },
+  cc_prison_player: async (a) => { await ownerOn(a); await cc(a); await tap(a, a.page.locator('[data-testid="cc-prison"]')); await tap(a, btn(a, /START CIRCUIT/)); await skipWarm(a); await run(a, 8000); },
   qm_setup: qm,
   builder_setup: builder,
   builder_workout: async (a) => { await builder(a); await tap(a, btn(a, /^BUILD WORKOUT$/)); await a.wait(1500); },

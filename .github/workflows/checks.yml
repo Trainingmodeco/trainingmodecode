@@ -57,6 +57,11 @@ jobs:
       - name: Quick Mission at-your-pace tests
         run: npm run -s test:ayp
 
+      # Combat Conditioning's Prison Fighter routines: as written, bag or shadowbox,
+      # and the four presets untouched.
+      - name: Combat Conditioning Prison Fighter routines
+        run: npm run -s test:cc-prison
+
       # MAX OUT: the five max-rep workouts, their swap rules, the coach's words,
       # the XP, floors and caps, the saved score and Build Workout's hand-off.
       - name: MAX OUT tests

@@ -17,9 +17,12 @@ import { primeSpeech, setVoiceGender, warmCoachLines } from './voiceCoach';
 import { unlockAudio } from './data/audioEngine';
 import { generateCombatConditioningMission, CC_WARMUP_CHOICES, CC_WARMUP_DEFAULT, snapCcWarmup } from './data/combatConditioningGenerator';
 import CcDrillTile, { ccDose } from './shared/CcDrillTile';
+import { CC_PRISON_ROUTINES } from './data/combatConditioningData';
+import { isOwnerPreview } from './data/concepts';
 
 const GOLD = C.gold;
 const RED = '#ef4444';
+const GOLD_UI = '#F2BE45';
 const HERO_ART = '/static/hub/combat-hero.webp';
 
 // The shared tabs offer four disciplines; the conditioning generator has
@@ -75,7 +78,26 @@ const PRESETS = [
     defaults: { rounds: 5, workSec: 40, restSec: 20, difficulty: 'Hard', equipment: 'BAG', blend: 55 },
   },
 ];
-function getPreset(id) { return PRESETS.find(p => p.id === id); }
+// The owner's PRISON FIGHTER routines (data/combatConditioningData CC_PRISON_ROUTINES):
+// 3 minutes on the bag, then a 20/20/20/10/10 calisthenics circuit, every round.
+// Not a fifth card: the gold PRISON FIGHTER button in the presets' title row picks
+// them, and each tap moves to the next routine. Held back for the owner's phone
+// (tm_owner_preview) until it ships: PRISON_ROW opens it for everyone.
+const PRISON_ROW = false;
+const prisonPreset = (routine) => ({
+  id: 'prison',
+  label: routine.title.toUpperCase(),
+  focusLabel: 'Prison Fighter',
+  focusShort: 'Bag + circuit',
+  icon: '⛓',
+  tint: '#F2BE45',
+  desc: '3 min bag, then 80 reps.',
+  defaults: { rounds: 10, workSec: 180, restSec: 0, difficulty: 'Hard', equipment: 'BAG', blend: 50 },
+});
+function getPreset(id, prisonIdx = 0) {
+  if (id === 'prison') return prisonPreset(CC_PRISON_ROUTINES[prisonIdx % CC_PRISON_ROUTINES.length]);
+  return PRESETS.find(p => p.id === id);
+}
 
 // Intensity climbs from soft blue to deep red, and the top two carry a bolt,
 // so how hard a circuit is reads before the word. Only the selected option
@@ -299,7 +321,7 @@ function HeroStat({ icon, label, sub, accent, guide }) {
 }
 
 // ── Presets row (four across, one line) ────────────────────────────────
-function CircuitPresetSelector({ selected, onSelect, compact }) {
+function CircuitPresetSelector({ selected, onSelect, compact, prison }) {
   return (
     <div>
       {/* The title steps aside with the hero while Customize is open. */}
@@ -308,10 +330,20 @@ function CircuitPresetSelector({ selected, onSelect, compact }) {
           fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 11,
           color: '#fff', letterSpacing: '0.08em',
         }}>CIRCUIT PRESETS</div>
-        <div style={{
-          fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 8,
-          color: C.faint, letterSpacing: '0.14em', whiteSpace: 'nowrap',
-        }}>PICK A WORKOUT. GET TO WORK. ›</div>
+        {prison ? (
+          // A 30px hit area drawn into the title row's own height, so the page keeps its fit.
+          <button type="button" className="cc-tap" onClick={prison.onTap} aria-pressed={prison.on} data-testid="cc-prison" style={{
+            margin: '-9px 0', height: 30, padding: '0 9px', borderRadius: 8, cursor: 'pointer',
+            background: prison.on ? 'linear-gradient(90deg, rgba(242,190,69,0.32), rgba(11,15,34,0.9))' : 'linear-gradient(90deg, rgba(242,190,69,0.14), rgba(11,15,34,0.9))',
+            border: `${prison.on ? 1.5 : 1}px solid ${GOLD_UI}`, boxShadow: prison.on ? '0 0 12px rgba(242,190,69,0.45)' : 'none',
+            fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 8.5, color: GOLD_UI, letterSpacing: '0.08em', whiteSpace: 'nowrap',
+          }}>{prison.on ? `PRISON: ${prison.short} ›` : 'PRISON FIGHTER ›'}</button>
+        ) : (
+          <div style={{
+            fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 8,
+            color: C.faint, letterSpacing: '0.14em', whiteSpace: 'nowrap',
+          }}>PICK A WORKOUT. GET TO WORK. ›</div>
+        )}
       </div>}
       <div style={{
         display: 'grid',
@@ -478,6 +510,8 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
   const setWarmupMin = (m) => { const v = snapCcWarmup(m); saveWarmup('combatConditioning', v); setWarmupMinState(v); };
   // Folded by default, so START stays on the first screen: the header still names every drill.
   const [listOpen, setListOpen] = useState(false);
+  const [prisonRow] = useState(() => PRISON_ROW || isOwnerPreview());
+  const [prisonIdx, setPrisonIdx] = useState(0);
 
   const scrollRef = useRef(null);
   useEffect(() => {
@@ -485,13 +519,15 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
     if (typeof window !== 'undefined') window.scrollTo({ top: 0 });
   }, []);
 
-  const preset = useMemo(() => getPreset(focus), [focus]);
+  const preset = useMemo(() => getPreset(focus, prisonIdx), [focus, prisonIdx]);
+  const isPrison = focus === 'prison';
+  const prisonRoutine = CC_PRISON_ROUTINES[prisonIdx % CC_PRISON_ROUTINES.length];
   const hasPreset = !!preset;
   const open = hasPreset && customizeOpen;
 
   // Warm-up + work × rounds + rest × (rounds-1) + cardio addon minutes,
   // rounded up to whole minutes so the banner reads what the timer will run.
-  const durationMin = useMemo(() => {
+  const plainMin = useMemo(() => {
     const restBetween = Math.max(0, rounds - 1) * restSec;
     const work = rounds * workSec;
     const cardioMin = cardioAddon?.enabled ? Math.max(0, Number(cardioAddon.durationMin) || 0) : 0;
@@ -503,7 +539,7 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
   // preset is a complete workout, and most people should just start it.
   const handleSelectPreset = (id) => {
     setFocus(id);
-    const d = getPreset(id)?.defaults;
+    const d = getPreset(id, prisonIdx)?.defaults;
     if (d) {
       setRounds(d.rounds);
       setWorkSec(d.workSec);
@@ -525,7 +561,7 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
   // setting that changes them changes. START hands this same mission to the player
   // (App.goCombatCondActive), so the list on screen is exactly what runs.
   const circuitMin = circuitMinutes(rounds, workSec, restSec);
-  const dealKey = hasPreset ? [style, focus, difficulty, equipment, rounds, workSec, restSec].join('|') : null;
+  const dealKey = hasPreset ? [style, focus, difficulty, equipment, rounds, workSec, restSec, isPrison ? prisonRoutine.id : ''].join('|') : null;
   const [deal, setDeal] = useState(null);
   useEffect(() => {
     if (!dealKey) return;
@@ -536,12 +572,23 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
         equipment: EQUIPMENT_TIER[equipment] || 'Any',
         format: 'Auto', focus, rounds, workSec, restSec,
         voiceOn: true, formPreviewOn: true, cadenceCount: true, cadenceMs,
+        ...(isPrison ? { routine: prisonRoutine.id } : {}),
       }),
     }));
     // dealKey holds every input the generator reads.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [dealKey]);
   const mission = deal && deal.key === dealKey ? deal.mission : null;
+  // A Prison Fighter round is 3:00 on the bag plus the counted circuit, so its time is
+  // the routine's own estimate (data/combatConditioningGenerator prisonRoutineMission).
+  const durationMin = isPrison && mission
+    ? warmupMin + mission.estimatedMinutes + (cardioAddon?.enabled ? Math.max(0, Number(cardioAddon.durationMin) || 0) : 0)
+    : plainMin;
+  const pickPrison = () => {
+    const next = isPrison ? (prisonIdx + 1) % CC_PRISON_ROUTINES.length : prisonIdx;
+    setPrisonIdx(next);
+    if (!isPrison) handleSelectPreset('prison');
+  };
 
   // The coach's first lines, decoded now so they play from the recorded voice the
   // moment START is tapped (warmCoachLines takes the first 48 clips, in order):
@@ -580,6 +627,7 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
       cadencePreset, cadenceMs, cardioAddon,
       rounds, workSec, restSec, focus, circuitMin,
       blend: preset?.defaults.blend ?? 50, warmupMin,
+      ...(isPrison ? { routine: prisonRoutine.id } : {}),
       // The workouts shown above, run exactly as listed.
       mission: mission || undefined,
     });
@@ -633,7 +681,8 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
           )}
 
           <div data-guide="ccs-style" style={{ flexShrink: 0 }}>
-            <CircuitPresetSelector selected={focus} onSelect={handleSelectPreset} compact={open}/>
+            <CircuitPresetSelector selected={focus} onSelect={handleSelectPreset} compact={open}
+              prison={prisonRow ? { on: isPrison, short: prisonRoutine.short, onTap: pickPrison } : null}/>
           </div>
 
           {/* Collapsed until tapped: the preset is already a full workout. The
@@ -684,7 +733,8 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
                 />
               </div>
               <StepperRow tone="red" height={ROW_H} label="ROUNDS" value={rounds} min={2} max={12} step={1} parse={s => parseInt(s, 10)} onChange={setRounds}/>
-              <StepperRow tone="red" height={ROW_H} label="WORK" value={workSec} unit="S" min={10} max={120} step={5} parse={s => parseInt(s, 10)} onChange={setWorkSec}/>
+              {/* A Prison Fighter round's bag time is its own 3 minutes. */}
+              {!isPrison && <StepperRow tone="red" height={ROW_H} label="WORK" value={workSec} unit="S" min={10} max={120} step={5} parse={s => parseInt(s, 10)} onChange={setWorkSec}/>}
               <StepperRow tone="red" height={ROW_H} label="REST" value={restSec} unit="S" min={0} max={90} step={5} parse={s => parseInt(s, 10)} onChange={setRestSec}/>
             </div>
           )}

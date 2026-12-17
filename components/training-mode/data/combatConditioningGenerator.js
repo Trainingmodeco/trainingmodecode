@@ -6,7 +6,10 @@ import {
   CC_EXERCISE_LIBRARY,
   CC_CIRCUIT_TEMPLATES,
   CC_RANDOMIZER_RULES,
+  CC_PRISON_ROUTINES,
+  CC_PRISON_BAG,
 } from './combatConditioningData.js';
+import { FIT_MODE_EXERCISES } from '../fit-mode/fitModeExerciseData';
 
 // ─── Constants ─────────────────────────────────────────────────────────────────
 
@@ -708,6 +711,79 @@ export function ccRepMs(drill, cadenceMs) {
 }
 export const ccCountsReps = (drill) => !!drill && drill.workType === 'reps';
 
+// ─── Prison Fighter routines (owner, 2026-12-17) ───────────────────────────────
+
+// Rest inside a round: off the bag to the floor, and station to station. Kept above
+// zero: a rest of 0 after a drill that ended on 0 never starts the next one (the
+// player moves on when `remaining` changes to 0).
+const PRISON_BAG_REST = 5;
+const PRISON_STATION_REST = 3;
+const PRISON_SPEECH_SEC = 3; // each drill's start line, about
+export const prisonRoutineById = (id) => CC_PRISON_ROUTINES.find((r) => r.id === id) || CC_PRISON_ROUTINES[0];
+
+/**
+ * One of the owner's Prison Fighter routines as a mission: every round is the bag
+ * (3 minutes, or Shadowbox Rounds when the equipment has no heavy bag) and then the
+ * five stations at their reps, counted by the coach like every rep drill. REST is
+ * the rest between rounds (at least 5 s). Reps are the routine's own at every
+ * intensity.
+ */
+export function prisonRoutineMission(config = {}) {
+  const routine = prisonRoutineById(config.routine);
+  const rounds = config.rounds || 10;
+  const betweenRounds = Math.max(PRISON_BAG_REST, config.restSec != null ? config.restSec : 0);
+  const bagOk = exerciseEquipmentAllowed('Heavy Bag', config.equipment || 'Bags & Combat Gear');
+  const bagName = bagOk ? CC_PRISON_BAG.name : CC_PRISON_BAG.shadow;
+  const bagLib = CC_EXERCISE_LIBRARY.find((ex) => ex.name === bagName);
+  const bag = {
+    name: bagName, workType: 'timed', workSeconds: CC_PRISON_BAG.workSec, reps: null, restSeconds: PRISON_BAG_REST,
+    coachingCue: bagOk ? routine.bagCue : `${routine.bagCue} No bag today: shadowbox it.`,
+    safetyNote: bagLib ? bagLib.safetyNote : 'Wrap your hands.',
+    isCadenceSafe: false, isManualDone: false, category: bagLib ? bagLib.category : null,
+    secPerRep: null, loop: (bagLib && bagLib.loop) || null, mediaUrl: null,
+  };
+  const stations = routine.stations.map((st, i) => {
+    const cc = CC_EXERCISE_LIBRARY.find((ex) => ex.name === st.name);
+    const fit = FIT_MODE_EXERCISES.find((ex) => ex.name === st.name && ex.active !== false);
+    const last = i === routine.stations.length - 1;
+    return {
+      name: st.name, workType: 'reps', workSeconds: null, reps: st.reps,
+      restSeconds: last ? betweenRounds : PRISON_STATION_REST,
+      coachingCue: cc ? cc.coachingCue : (fit ? fit.coachNote : 'Good form first.'),
+      safetyNote: cc ? cc.safetyNote : 'Scale it to your level.',
+      isCadenceSafe: cc ? cc.isCadenceSafe : true,
+      isManualDone: cc ? cc.isManualDone : false,
+      category: cc ? cc.category : 'Calisthenics',
+      secPerRep: cc ? (cc.secPerRep || null) : null,
+      loop: (cc && cc.loop) || null,
+      mediaUrl: null,
+    };
+  });
+  const drills = [bag, ...stations];
+  const cadenceMs = config.cadenceMs || 2000;
+  const roundSec = drills.reduce((sum, d) => sum + PRISON_SPEECH_SEC
+    + (d.workType === 'timed' ? d.workSeconds : (d.reps * ccRepMs(d, cadenceMs)) / 1000), 0)
+    + PRISON_BAG_REST + (stations.length - 1) * PRISON_STATION_REST;
+  const estimatedMinutes = Math.round((roundSec * rounds + betweenRounds * Math.max(0, rounds - 1)) / 60);
+  return {
+    missionName: routine.title,
+    style: config.style || 'Boxing',
+    difficulty: config.difficulty || 'Hard',
+    focus: 'prison',
+    format: 'Round Circuit',
+    totalRounds: rounds,
+    drills,
+    totalDrills: drills.length,
+    estimatedMinutes,
+    voiceOn: config.voiceOn !== undefined ? config.voiceOn : true,
+    formPreviewOn: config.formPreviewOn !== undefined ? config.formPreviewOn : false,
+    cadenceMs,
+    cadenceCount: config.cadenceCount !== undefined ? config.cadenceCount : true,
+    sourceType: 'prison',
+    sourceId: routine.id,
+  };
+}
+
 // ─── Main Export ───────────────────────────────────────────────────────────────
 
 /**
@@ -751,6 +827,9 @@ export function generateCombatConditioningMission(config) {
     cadenceMs: config.cadenceMs,
     cadenceCount: config.cadenceCount,
   };
+
+  // The owner's Prison Fighter routines run exactly as written (focus 'prison').
+  if (config.focus === 'prison') return prisonRoutineMission(config);
 
   // Fight Athlete never resolves to a prebuilt. Its promise ("full body,
   // high output, no limits") is a hybrid drawn deliberately from every
