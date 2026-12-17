@@ -21,6 +21,7 @@ import OpenCapsule, { capsuleOn } from './OpenCapsule';
 //           'grow'  opens out of the box that was tapped (`origin`, an element)
 //
 // Sheets opened from inside (OVERLAY_Z, later in the body) paint over it.
+// `children` may be a function ({ close }) => node, so a DONE inside closes with the same motion as X.
 const css = `
 .gm-in { animation: gmOpen .36s cubic-bezier(.2,.8,.2,1) both; }
 .gm-out { animation: gmClose .28s cubic-bezier(.5,0,.8,.3) both; }
@@ -28,6 +29,7 @@ const css = `
 @keyframes gmClose { from { clip-path: var(--gm-to); } to { clip-path: var(--gm-from); } }
 @media (prefers-reduced-motion: reduce) { .gm-in, .gm-out { animation: none; } }
 `;
+const kids = (children, close) => (typeof children === 'function' ? children({ close }) : children);
 const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
 export default function GrowModal(props) {
@@ -50,7 +52,7 @@ function CapsuleModal({ title, onClose, origin, children, guide, quiet }) {
             }}><X size={20}/></button>
           </div>
           <div className="no-scrollbar" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', paddingBottom: 16 }}>
-            {children}
+            {kids(children, close)}
           </div>
         </div>
       )}
@@ -106,7 +108,7 @@ function ClipModal({ title, onClose, variant = 'full', origin, children, guide }
           }}><X size={20}/></button>
         </div>
         <div className="no-scrollbar" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', paddingBottom: variant === 'card' ? 12 : 'calc(env(safe-area-inset-bottom, 0px) + 16px)' }}>
-          {children}
+          {kids(children, close)}
         </div>
       </div>
     </OverlayPortal>
@@ -215,7 +217,7 @@ function SplitModal({ title, onClose, origin, children, guide }) {
             }}><X size={20}/></button>
           </div>
           <div className="no-scrollbar" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', paddingBottom: 16 }}>
-            {children}
+            {kids(children, close)}
           </div>
         </div>
       </div>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ChevronDown, Crosshair, Megaphone, SlidersHorizontal, Timer, Volume2 } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import VoiceStateChip from './shared/VoiceStateChip';
@@ -12,7 +12,8 @@ import TrainingCTA from './shared/TrainingCTA';
 import CoachTabs from './shared/CoachTabs';
 import { capsuleStart } from './shared/OpenCapsule';
 import { StepperRow, TotalRow } from './shared/Stepper';
-import RushModeRow, { ModalSheet, SectionLabel, BeatToggle, GOLD_TONE } from './shared/RushMode';
+import RushModeRow, { SectionLabel, BeatToggle } from './shared/RushMode';
+import GrowModal from './shared/GrowModal';
 import { isOwnerPreview } from './data/concepts';
 import WarmupRow, { loadWarmup, saveWarmup } from './shared/WarmupRow';
 import { GhostBattleRow, GhostChallengeRow } from './shared/GhostBattleRow';
@@ -23,7 +24,7 @@ import { CALL_STYLES, callStyleOf } from './data/strikeNumbering';
 import { loadStats } from './data/userStats';
 import { athleteStart } from './data/athleteLevel';
 import { coachPath, choiceOf, focusFor, coachExample, DEFAULT_RUSH, showRushRow, rushStartCfg, showBeatRow, beatStartCfg, RANGE, fitRange, withCoach } from './data/fightRoundsCoach';
-import { FightBackdrop, FightHeader, FightLabel, FightDifficulty, FightToggle, fightTimerCSS } from './shared/FightTimerKit';
+import { FightBackdrop, FightHeader, FightDifficulty, fightTimerCSS } from './shared/FightTimerKit';
 import { beatSpec } from './data/paceBeat';
 import { JUST_TRAIN_PRESETS, COMBO_CADENCE_BY_DIFF, COMBO_DIFFICULTIES, COMBO_MODES, FIGHT_DIFFICULTIES } from './data/fightPresets';
 
@@ -167,14 +168,16 @@ function CoachExample({ text }) {
   );
 }
 
-// MORE OPTIONS (owner preview, in the CALLS line's place): one line as tall as CALLS with a short
-// summary, opening the app's option modal (shared/RushMode ModalSheet, gold lining) with Combo
-// Coach's CALL STYLE, MODE and CADENCE and the PACE BEAT. Changes apply as they are made; DONE closes.
+// MORE OPTIONS (owner, 2026-12-17), in place of the old CALLS line and its CHANGE panel, for everyone:
+// one line as tall as CALLS with a short summary. It opens like the app's other modals (shared/GrowModal
+// 'split': the line splits and the panel opens between its halves, over the dimmed page; reduced motion:
+// at once) with Combo Coach's CALL STYLE, MODE and CADENCE (the same settings and saved values as before),
+// and PACE BEAT for the owner preview only (BEAT_ROW). Changes apply as they are made; DONE or X closes.
 const OPT_CSS = `.fr-opt .tm-toggle.on{background:#F2BE45;border-color:#F2BE45;box-shadow:0 0 12px rgba(242,190,69,0.5)}
 .fr-opt .tm-toggle.on .tm-toggle-knob{background:#0B0F22}`;
-function MoreOptionsButton({ summary, onClick }) {
+function MoreOptionsButton({ summary, onClick, btnRef }) {
   return (
-    <button type="button" data-guide="fr-more" className="ftk-hit fr-change" aria-haspopup="dialog" onClick={onClick} style={{
+    <button ref={btnRef} type="button" data-guide="fr-more" className="ftk-hit fr-change" aria-haspopup="dialog" onClick={onClick} style={{
       height: 38, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, padding: '0 8px 0 11px', borderRadius: 10, cursor: 'pointer',
       background: '#0B0F22', border: '1px solid rgba(143,180,255,0.28)', whiteSpace: 'nowrap', minWidth: 0,
     }}>
@@ -202,13 +205,17 @@ function GoldSegments({ label, options, value, onChange, format = (o) => o }) {
     </div>
   );
 }
-function MoreOptionsModal({ combos, callStyleId, onCallStyle, mode, onMode, cadenceSec, onCadence, numbersNote, beatOnNow, onBeat, level, onClose }) {
+function MoreOptionsModal({ origin, combos, beat, callStyleId, onCallStyle, mode, onMode, cadenceSec, onCadence, numbersNote, beatOnNow, onBeat, level, onClose }) {
   const setCad = (v) => onCadence(Math.min(8, Math.max(2, Math.round(v * 2) / 2)));
   const step = { width: 40, height: 40, borderRadius: 10, border: '1.5px solid rgba(242,190,69,0.5)', background: 'rgba(242,190,69,0.08)', color: '#F2BE45', font: "700 20px 'Chakra Petch',sans-serif", lineHeight: 1, cursor: 'pointer', padding: 0 };
   return (
-    <ModalSheet tone={GOLD_TONE} icon={SlidersHorizontal} title="MORE OPTIONS" label="More options" className="fr-opt"
-      sub={combos ? 'How the coach calls, and the pace beat.' : 'The pace beat for your rounds.'} onClose={onClose}>
+    <GrowModal title="MORE OPTIONS" variant="split" origin={origin} guide="fr-modal" onClose={onClose}>
+      {({ close }) => (
+      <div className="fr-opt" role="group" aria-label="More options" style={{ padding: '4px 18px 0', maxWidth: 420, margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
       <style dangerouslySetInnerHTML={{ __html: OPT_CSS }}/>
+      <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 12, fontWeight: 600, color: '#c4a4d8', marginBottom: 14 }}>
+        {combos ? (beat ? 'How the coach calls, and the pace beat.' : 'How the coach calls.') : 'The pace beat for your rounds.'}
+      </div>
       {combos && (
         <>
           <SectionLabel>CALL STYLE</SectionLabel>
@@ -224,26 +231,16 @@ function MoreOptionsModal({ combos, callStyleId, onCallStyle, mode, onMode, cade
           </div>
         </>
       )}
-      <SectionLabel>PACE BEAT</SectionLabel>
-      <BeatToggle on={beatOnNow} onChange={onBeat} level={level} accent="#F2BE45" accentSoft="#F7D88A" fill="rgba(242,190,69,0.12)" line="rgba(242,190,69,0.7)"/>
-      <TrainingCTA variant="gold" label="DONE" icon="✓" height={46} onClick={onClose} style={{ width: '100%', fontSize: 12, letterSpacing: '0.08em' }}/>
-    </ModalSheet>
-  );
-}
-
-// CADENCE beside MODE: the stepper's − value + in half a row.
-function CadenceCell({ value, onChange }) {
-  const set = (v) => onChange(Math.min(8, Math.max(2, Math.round(v * 2) / 2)));
-  const btn = { width: 28, height: 28, borderRadius: 7, border: '1px solid rgba(61,123,255,0.6)', background: 'rgba(61,123,255,0.1)', color: '#8FB4FF', font: "700 18px 'Chakra Petch',sans-serif", lineHeight: 1, cursor: 'pointer', flexShrink: 0, padding: 0 };
-  return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 7, minWidth: 0 }}>
-      <FightLabel>CADENCE</FightLabel>
-      <div className="ftk-togbtn" style={{ height: 38, boxSizing: 'border-box', display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 4, padding: '0 3px', borderRadius: 10, background: '#0B0F22', border: '1px solid rgba(143,180,255,0.18)' }}>
-        <button type="button" className="st-btn fight" aria-label="Decrease cadence" onClick={() => set(value - 0.5)} style={btn}>−</button>
-        <span style={{ font: "700 17px 'Chakra Petch',sans-serif", color: '#fff', whiteSpace: 'nowrap' }}>{value.toFixed(1)}<span style={{ fontSize: 10, color: '#8FB4FF', marginLeft: 2 }}>S</span></span>
-        <button type="button" className="st-btn fight" aria-label="Increase cadence" onClick={() => set(value + 0.5)} style={btn}>+</button>
+      {beat && (
+        <>
+          <SectionLabel>PACE BEAT</SectionLabel>
+          <BeatToggle on={beatOnNow} onChange={onBeat} level={level} accent="#F2BE45" accentSoft="#F7D88A" fill="rgba(242,190,69,0.12)" line="rgba(242,190,69,0.7)"/>
+        </>
+      )}
+      <TrainingCTA variant="gold" label="DONE" icon="✓" height={46} onClick={close} style={{ width: '100%', fontSize: 12, letterSpacing: '0.08em' }}/>
       </div>
-    </div>
+      )}
+    </GrowModal>
   );
 }
 
@@ -274,7 +271,6 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const [ffDiff, setFfDiff] = useState(() => (challenge ? levelOf(challenge.ghost.source?.difficulty) : 'Normal'));
   const [mode, setMode] = useState('Combo');
   // CALL STYLE, MODE and CADENCE fold into one CHANGE line in the coach box.
-  const [more, setMore] = useState(false);
   const [cadenceSec, setCadence] = useState(() => COMBO_CADENCE_BY_DIFF[own] ?? 3.5);
   const [callStyle, setCallStyle] = useState(profile?.callStyle || loadProfile()?.callStyle || 'names');
   const pickCallStyle = (id) => { setCallStyle(id); saveProfile({ ...loadProfile(), callStyle: id }); };
@@ -288,6 +284,9 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
   const [owner] = useState(isOwnerPreview);
   const beatRow = showBeatRow({ held: !BEAT_ROW, owner, path, challenge });
   const [optsOpen, setOptsOpen] = useState(false);
+  const moreRef = useRef(null);
+  // MORE OPTIONS: for everyone on Combo Coach (call settings); on Fight Focus only with the beat (owner).
+  const moreBtn = path === 'cc' || beatRow;
   const feature = FEATURE[path];
   // One WARM-UP row; it opens on the minutes last set for the path it opened on.
   const [warmupMin, setWarmup] = useState(() => loadWarmup(feature));
@@ -406,7 +405,9 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
     ? 'Punch combos are called 1-2-3; ones with slips or rolls by name.'
     : 'Punch-only combos are called 1-2-3; kicks, knees and elbows by name.';
   const beatWord = cfg.paceBeat ? `BEAT ${beatSpec(level).bpm}` : 'BEAT OFF';
-  const optsSummary = path === 'cc' ? `${callStyleOf(callStyleId).label} · ${cadenceSec.toFixed(1)}S · ${beatWord}` : beatWord;
+  const optsSummary = path !== 'cc' ? beatWord
+    : beatRow ? `${callStyleOf(callStyleId).label} · ${cadenceSec.toFixed(1)}S · ${beatWord}`
+      : `${callStyleOf(callStyleId).label} · ${mode.toUpperCase()} · ${cadenceSec.toFixed(1)}S`;
   const startLabel = path === 'jt' ? 'START TIMER' : path === 'ff' ? 'START SESSION' : 'START COMBOS';
   const StartIcon = path === 'jt' ? Timer : path === 'ff' ? Crosshair : Megaphone;
   const startIcon = <StartIcon size={15} strokeWidth={2.2} aria-hidden="true" style={{ verticalAlign: '-2px' }}/>;
@@ -421,7 +422,7 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       <FightBackdrop/>
       <style dangerouslySetInnerHTML={{ __html: fightTimerCSS + FR_CSS }}/>
 
-      <div className={`ftk-col fr-tight${cfg.coach ? ' fr-gold' : ''}${rushRow ? ' fr-rushrow' : ''}${beatRow ? ' fr-morerow' : ''}`} style={{
+      <div className={`ftk-col fr-tight${cfg.coach ? ' fr-gold' : ''}${rushRow ? ' fr-rushrow' : ''}${moreBtn ? ' fr-morerow' : ''}`} style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: 5,
         padding: '6px 16px 0', '--ftk-gap-short': '6px',
         paddingBottom: 'calc(max(96px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))',
@@ -469,35 +470,8 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
                   onChange={pickLevel}
                 />
               )}
-              {/* Combo Coach's own settings, one line; Fight Focus reads none of them. */}
-              {path === 'cc' && !beatRow && (
-                <button type="button" className="ftk-hit fr-change" aria-expanded={more} onClick={() => setMore(m => !m)} style={{
-                  height: 38, flexShrink: 0, display: 'flex', alignItems: 'center', gap: 6, padding: '0 10px 0 12px', borderRadius: 10, cursor: 'pointer',
-                  background: '#0B0F22', border: `1px solid ${more ? 'rgba(110,155,255,0.6)' : 'rgba(143,180,255,0.28)'}`, color: '#A9B4D6',
-                  font: "600 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', whiteSpace: 'nowrap', minWidth: 0,
-                }}>
-                  <span style={{ flex: 1, minWidth: 0, textAlign: 'left' }}>CALLS</span>
-                  {!more && <span style={{ color: '#fff' }}>{callStyleOf(callStyleId).label} · {mode.toUpperCase()} · {cadenceSec.toFixed(1)}S</span>}
-                  <span style={{ display: 'flex', alignItems: 'center', gap: 2, color: '#8FB4FF', font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.08em' }}>
-                    {more ? 'DONE' : 'CHANGE'}<ChevronDown size={14} style={{ transform: more ? 'rotate(180deg)' : 'none' }}/>
-                  </span>
-                </button>
-              )}
-              {path === 'cc' && !beatRow && more && (
-                <>
-                  <div style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', gap: 10, flexShrink: 0 }}>
-                    <FightToggle
-                      label="CALL STYLE" guide="cc-callstyle"
-                      options={CALL_STYLES.map(cs => cs.id)} value={callStyleId} onChange={pickCallStyle}
-                      format={id => CALL_STYLES.find(cs => cs.id === id)?.label || id}
-                    />
-                    <FightToggle label="MODE" guide="cc-mode" options={COMBO_MODES} value={mode} onChange={setMode}/>
-                    <CadenceCell value={cadenceSec} onChange={setCadence}/>
-                  </div>
-                  {callStyleId === 'numbers' && <div style={{ fontSize: 12, color: '#A9B4D6', lineHeight: 1.3 }}>{numbersNote}</div>}
-                </>
-              )}
-              {beatRow && <MoreOptionsButton summary={optsSummary} onClick={() => setOptsOpen(true)}/>}
+              {/* Combo Coach's own settings (and the owner's PACE BEAT) behind one line; Fight Focus reads none of the call settings. */}
+              {moreBtn && <MoreOptionsButton btnRef={moreRef} summary={optsSummary} onClick={() => setOptsOpen(true)}/>}
             </div>
           )}
           </div>
@@ -541,8 +515,8 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
         </div></div></div>
       </div>
 
-      {beatRow && optsOpen && (
-        <MoreOptionsModal
+      {moreBtn && optsOpen && (
+        <MoreOptionsModal origin={moreRef.current} beat={beatRow}
           combos={path === 'cc'} callStyleId={callStyleId} onCallStyle={pickCallStyle} mode={mode} onMode={setMode}
           cadenceSec={cadenceSec} onCadence={setCadence} numbersNote={numbersNote}
           beatOnNow={!!cfg.paceBeat} onBeat={(v) => setCfg(c => ({ ...c, paceBeat: v }))} level={level} onClose={() => setOptsOpen(false)}

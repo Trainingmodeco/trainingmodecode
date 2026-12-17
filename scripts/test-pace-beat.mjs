@@ -67,7 +67,7 @@ for (const lv of ['easy', 'normal', 'hard', 'advanced']) {
   const fr = fs.readFileSync(new URL('../components/training-mode/FightRoundsSetup.jsx', import.meta.url), 'utf8');
   ok(/export function BeatToggle/.test(rush) && /<BeatToggle on=\{beatSel\} onChange=\{setBeatSel\} level=\{beatLevel\}\/>/.test(rush) && /<BeatToggle on=\{beatOnNow\}/.test(fr),
     'Rush Mode and MORE OPTIONS use the same PACE BEAT toggle');
-  ok(/export function ModalSheet/.test(rush) && /<ModalSheet tone=\{RUSH_TONE\}/.test(rush) && /<ModalSheet tone=\{GOLD_TONE\}/.test(fr), 'and the same modal sheet (ember for Rush, gold for MORE OPTIONS)');
+  ok(/<GrowModal title="MORE OPTIONS" variant="split"/.test(fr) && /beat=\{beatRow\}/.test(fr), 'MORE OPTIONS opens as a split modal; the beat inside it only behind the owner gate');
   ok(/\$\{spec\.bpm\} per minute/.test(rush), 'the toggle says the level and the pace when on');
 }
 console.log(`\n${n} checks passed`);

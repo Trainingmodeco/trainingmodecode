@@ -132,14 +132,17 @@ check('7g the PACE BEAT row shows only for the owner while held back, only with 
   && !R.showBeatRow({ held: true, owner: false, path: 'cc' }) && !R.showBeatRow({ held: true, owner: false, path: 'ff' })
   && !R.showBeatRow({ held: true, owner: true, path: 'jt' }) && !R.showBeatRow({ held: true, owner: true, path: 'ff', challenge: {} })
   && R.showBeatRow({ held: false, owner: false, path: 'cc' }) && !R.showBeatRow({ held: false, owner: false, path: 'jt' }));
-check('7h one gate: BEAT_ROW is false and the screen passes it with the owner preview; MORE OPTIONS sits in the coach box and opens the modal',
+check('7h one gate for the beat: BEAT_ROW is false and the screen passes it with the owner preview; PACE BEAT sits in MORE OPTIONS only then',
   /const BEAT_ROW = false;/.test(src) && /showBeatRow\(\{ held: !BEAT_ROW, owner, path, challenge \}\)/.test(src)
-  && /useState\(isOwnerPreview\)/.test(src) && /\{beatRow && <MoreOptionsButton /.test(src) && /\{beatRow && optsOpen && \(/.test(src));
-check('7h2 everyone else keeps today\'s CALLS line and its CHANGE panel; the owner gets MORE OPTIONS in its place',
-  /\{path === 'cc' && !beatRow && \(/.test(src) && /\{path === 'cc' && !beatRow && more && \(/.test(src));
-check('7h3 the modal is the app\'s option modal (shared/RushMode ModalSheet, gold) with CALL STYLE, MODE, CADENCE (combos only) and the shared PACE BEAT toggle',
-  /<ModalSheet tone=\{GOLD_TONE\}/.test(src) && /\{combos && \(/.test(src) && /<BeatToggle on=\{beatOnNow\}/.test(src)
-  && /onCallStyle=\{pickCallStyle\}/.test(src) && /onCadence=\{setCadence\}/.test(src) && /onMode=\{setMode\}/.test(src));
+  && /useState\(isOwnerPreview\)/.test(src) && /beat=\{beatRow\}/.test(src) && /\{beat && \(/.test(src));
+check('7h2 MORE OPTIONS replaces the CALLS line and its CHANGE panel for everyone on Combo Coach (Fight Focus: only with the beat)',
+  /const moreBtn = path === 'cc' \|\| beatRow;/.test(src) && /\{moreBtn && <MoreOptionsButton /.test(src) && /\{moreBtn && optsOpen && \(/.test(src)
+  && !/aria-expanded=\{more\}/.test(src) && !/CadenceCell/.test(src) && !/>CALLS</.test(src));
+check('7h3 the modal opens like the app\'s other modals (GrowModal split from the tapped line) with CALL STYLE, MODE, CADENCE (combos) on the same setters, and DONE closes it the same way',
+  /<GrowModal title="MORE OPTIONS" variant="split" origin=\{origin\}/.test(src) && /origin=\{moreRef\.current\}/.test(src) && /\{combos && \(/.test(src)
+  && /<BeatToggle on=\{beatOnNow\}/.test(src) && /onCallStyle=\{pickCallStyle\}/.test(src) && /onCadence=\{setCadence\}/.test(src) && /onMode=\{setMode\}/.test(src)
+  && /label="DONE"[^\n]*onClick=\{close\}/.test(src));
+check('7h4 the cadence keeps its old range and step (2.0 to 8.0 s, by 0.5 s)', /Math\.min\(8, Math\.max\(2, Math\.round\(v \* 2\) \/ 2\)\)/.test(src));
 check('7i a normal user never starts with the beat (the row hidden = paceBeat false, even if saved on)',
   R.beatStartCfg({ shown: false, on: true }).paceBeat === false && R.beatStartCfg({ shown: true, on: true }).paceBeat === true
   && R.beatStartCfg({ shown: true, on: false }).paceBeat === false && R.beatStartCfg({ shown: true }).paceBeat === false);
