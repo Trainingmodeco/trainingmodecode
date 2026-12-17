@@ -31,7 +31,7 @@ export default function GateLooks() {
   const [screen, setScreen] = useState(null);
   const [ms, setMs] = useState(() => { const d = Number(param('d')); return SPEEDS.includes(d) ? d : GATE_MS; });
   const [rm, setRm] = useState(() => param('rm') === '1');
-  const [light, setLight] = useState(() => (param('light') === 'white' ? 'white' : 'warm'));
+  const [light, setLight] = useState(() => (param('light') === 'warm' ? 'warm' : 'white'));
   const { gate, gateNode, playing } = useGate({ duration: ms, reduced: rm, light });
   const [, bump] = useState(0);
 
