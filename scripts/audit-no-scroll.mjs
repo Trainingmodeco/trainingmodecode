@@ -157,6 +157,14 @@ const rushBeat = async (a) => { await a.page.getByRole('button', { name: /PACE B
 const qm = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-today"] button', { hasText: /^START$/ }).first()); };
 const builder = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-tabs-build"]')); await tap(a, btn(a, /^NEW WORKOUT$/)); };
 const cc = async (a) => { await fight(a); await tap(a, a.page.locator('[data-guide="fh-conditioning"]')); };
+// Re-pick GAS TANK until its pool deals a Prison routine (the bag drill leads the WORKOUTS row).
+const prisonDeal = async (a) => {
+  for (let i = 0; i < 25; i++) {
+    await a.page.locator('.cc-preset', { hasText: 'GAS TANK' }).first().click({ timeout: 5000 }); await a.wait(400);
+    if (/Round-Based Bag Work/.test(await a.page.locator('[data-testid="cc-workouts"]').innerText())) return;
+  }
+  throw new Error('no Prison deal in 25 picks');
+};
 const camp = async (a) => { await fight(a); await tap(a, a.page.locator('[data-guide="fh-camp"]')); };
 const firstRun = async (a, picks) => {
   await a.page.evaluate(() => { localStorage.removeItem('trainingModeOnboardingComplete'); localStorage.removeItem('tm_user_profile'); });
@@ -193,13 +201,12 @@ const SCREENS = !CLASSIC ? {
   camp_level_card: async (a) => { await camp(a); await campLevel1(a); },
   camp_readiness: async (a) => { await camp(a); await campLevel1(a); await tap(a, btn(a, /START SESSION/)); },
   cc_setup: cc,
-  // The owner's Prison Fighter routines (owner preview only: CombatConditioningSetup PRISON_ROW): nine
-  // presets, three across; a routine picked, its Customize and its player; an original preset picked.
+  // The owner's Prison Fighter pools (owner preview only: CombatConditioningSetup PRISON_POOLS): the four
+  // presets as always; GAS TANK re-picked until its pool deals a Prison routine, its Customize, its player.
   cc_setup_owner: async (a) => { await ownerOn(a); await cc(a); },
-  cc_prison: async (a) => { await ownerOn(a); await cc(a); await tap(a, a.page.locator('[data-cc-preset="prison-classic"]')); },
-  cc_prison_custom: async (a) => { await ownerOn(a); await cc(a); await tap(a, a.page.locator('[data-cc-preset="prison-mma"]')); await tap(a, a.page.locator('[data-guide="ccs-customize"]')); },
-  cc_prison_player: async (a) => { await ownerOn(a); await cc(a); await tap(a, a.page.locator('[data-cc-preset="prison-classic"]')); await tap(a, btn(a, /START CIRCUIT/)); await skipWarm(a); await run(a, 8000); },
-  cc_owner_gas: async (a) => { await ownerOn(a); await cc(a); await tap(a, a.page.locator('[data-cc-preset="gas-tank"]')); },
+  cc_prison: async (a) => { await ownerOn(a); await cc(a); await prisonDeal(a); },
+  cc_prison_custom: async (a) => { await ownerOn(a); await cc(a); await prisonDeal(a); await tap(a, a.page.locator('[data-guide="ccs-customize"]')); },
+  cc_prison_player: async (a) => { await ownerOn(a); await cc(a); await prisonDeal(a); await tap(a, btn(a, /START CIRCUIT/)); await skipWarm(a); await run(a, 8000); },
   qm_setup: qm,
   builder_setup: builder,
   builder_workout: async (a) => { await builder(a); await tap(a, btn(a, /^BUILD WORKOUT$/)); await a.wait(1500); },

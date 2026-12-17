@@ -2,11 +2,11 @@
 
 Owner, 2026-12-17: "just add the workout routines into Combat Conditioning", the workout he
 does himself: 3 minutes on the heavy bag, then a calisthenics circuit, every round.
-Not a new feature: the five routines run in the existing Combat Conditioning player.
+Not a new feature: ten routines run in the existing Combat Conditioning player, dealt from the four presets.
 
 ## What was added
 
-- `data/combatConditioningData.js` `CC_PRISON_ROUTINES` (five routines) and `CC_PRISON_BAG`.
+- `data/combatConditioningData.js` `CC_PRISON_ROUTINES` (ten routines), `CC_PRESET_POOLS` and `CC_PRISON_BAG`.
   Kept apart from `CC_PREBUILT_WORKOUTS`, which are dealt by score for the four presets:
   GAS TANK, POWER, STRIKE & STRENGTH and FIGHT ATHLETE deal exactly what they did.
 - `data/combatConditioningGenerator.js` `prisonRoutineMission`: focus `prison` plus a routine id
@@ -15,22 +15,33 @@ Not a new feature: the five routines run in the existing Combat Conditioning pla
   (2-12, default 10); REST is the rest between rounds. Inside a round: 5 s off the bag, 3 s
   between stations (a rest of 0 would stall the player, see "Gaps"). The reps do not change
   with INTENSITY.
-- `CombatConditioningSetup.jsx`: each routine is a CIRCUIT PRESET of its own (owner, 2026-12-17:
-  no separate button). With them shown the nine presets sit three across as short tiles, each
-  routine next to the preset it is closest to:
-  GAS TANK, PRISON CLASSIC, BOXING BLITZ / POWER, STRIKE & STRENGTH, KICKSTORM /
-  MUAY THAI GAUNTLET, FIGHT ATHLETE, MMA SURVIVAL. A routine's tile has a gold edge and an
-  "80 REPS · BAG" line. The hero, WORKOUTS list, time estimate, Customize and START CIRCUIT
-  work as for the other presets; Customize hides WORK (the bag is always 3:00). With
-  Customize open the tiles fold into one row that slides sideways, opened on the picked one.
-  **Owner preview only** (`tm_owner_preview`): everyone else sees the four presets as before.
-  `PRISON_ROW` opens them for everyone.
-- Tests: `npm run -s test:cc-prison` (760 checks, in `check:all` and CI). The Combat Conditioning
+- Five more routines in the same format (owner: "make 5 more"), library moves only:
+  **Cellblock Cardio** (Mountain Climbers, Prison Squats, Shoulder Taps 20 each; Bear Crawls, Flutter Kicks 10),
+  **Lockdown Legs** (Wide Squats, Reverse Lunges, Calf Raises 20; Jump Squats, Single-Leg Glute Bridges 10),
+  **Solitary Strength** (Wide Push-Ups, Superman Banana Rolls, Leg Raises 20; Diamond Push-Ups, Reverse Snow Angels 10),
+  **Yard Day** (Push-Ups, Lunges, Russian Twists 20; Inchworm Push-Ups, Glute Bridges 10),
+  **Fight Night** (Knuckle Push-Ups, Squats, Heel Touches 20; Sprawls, Bird Dogs 10).
+- `CombatConditioningSetup.jsx`: the four presets look and sit exactly as before. Each has a POOL
+  (`CC_PRESET_POOLS`): its own workout plus the routines that fit it. Picking a preset deals one
+  at random (`dealPresetWorkout`), again on every re-pick and every visit; the athlete does not
+  choose and there is no re-roll. The deal is held in state, so the hero, WORKOUTS list, time
+  and START CIRCUIT all show and run the same workout. A dealt routine reads PRISON on the hero
+  tag and "Prison" under the preset's stat, sets 10 rounds, HIGH, BAG and rest 0 (between rounds;
+  the routine keeps its own short rests inside a round), and Customize hides WORK.
+  **Owner preview only** (`tm_owner_preview`): everyone else gets each preset's own workout, as
+  today. `PRISON_POOLS` opens the pools for everyone.
+
+  | Preset | Pool |
+  |---|---|
+  | GAS TANK | its own, Prison Fighter Classic, Cellblock Cardio |
+  | POWER | its own, Kickstorm, Lockdown Legs |
+  | STRIKE & STRENGTH | its own, Boxing Blitz, Muay Thai Gauntlet, Solitary Strength |
+  | FIGHT ATHLETE | its own, MMA Survival, Yard Day, Fight Night |
+- Tests: `npm run -s test:cc-prison` (1,647 checks: ten routines, clips, pools, the random deal, in `check:all` and CI). The Combat Conditioning
   sweep (`scripts/sweeps/small-sources.mjs`) now deals every routine, with and without the bag,
-  and says the real 180 s. No-scroll audit states `cc_setup_owner`, `cc_prison`,
-  `cc_prison_custom`, `cc_prison_player`, `cc_owner_gas`. (With Customize open, a preset's page
-  already scrolls inside by 32 px at 360x640 for everyone today; with the nine presets it is
-  14 px; those states are not in the audit.)
+  and says the real 180 s. No-scroll audit states `cc_setup_owner`, `cc_prison` (GAS TANK re-picked until it
+  deals a routine), `cc_prison_custom`, `cc_prison_player`. (With Customize open, a preset's
+  page already scrolls inside by 32 px at 360x640 for everyone today; not changed here.)
 
 ## Bag work or shadowboxing
 

@@ -8,6 +8,7 @@ import {
   CC_RANDOMIZER_RULES,
   CC_PRISON_ROUTINES,
   CC_PRISON_BAG,
+  CC_PRESET_POOLS,
 } from './combatConditioningData.js';
 import { FIT_MODE_EXERCISES } from '../fit-mode/fitModeExerciseData';
 
@@ -719,6 +720,15 @@ export const ccCountsReps = (drill) => !!drill && drill.workType === 'reps';
 const PRISON_BAG_REST = 5;
 const PRISON_STATION_REST = 3;
 const PRISON_SPEECH_SEC = 3; // each drill's start line, about
+// Picking a circuit preset deals one workout of its pool at random: null for the preset's
+// own workout (dealt by the generator as always), else a Prison routine's id. `rand` is
+// injectable so tests are deterministic.
+export function dealPresetWorkout(presetId, rand = Math.random) {
+  const pool = CC_PRESET_POOLS[presetId];
+  if (!pool || !pool.length) return null;
+  const pick = pool[Math.min(pool.length - 1, Math.floor(rand() * pool.length))];
+  return pick === 'original' ? null : pick;
+}
 export const prisonRoutineById = (id) => CC_PRISON_ROUTINES.find((r) => r.id === id) || CC_PRISON_ROUTINES[0];
 
 /**

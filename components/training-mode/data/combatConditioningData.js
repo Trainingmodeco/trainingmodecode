@@ -342,7 +342,74 @@ export const CC_PRISON_ROUTINES = [
       { name: 'Inverted Rows', reps: 10, spec: 'bodyweight rows' },
     ],
   },
+  // Five more in the same format (owner, 2026-12-17: "make 5 more"), library moves only.
+  {
+    id: 'prison-cellblock', title: 'Cellblock Cardio', short: 'CELLBLOCK',
+    bagCue: 'Non-stop volume: light, fast combinations. Keep your feet moving the whole round.',
+    stations: [
+      { name: 'Mountain Climbers', reps: 20 },
+      { name: 'Prison Squats', reps: 20 },
+      { name: 'Shoulder Taps', reps: 20 },
+      { name: 'Bear Crawls', reps: 10 },
+      { name: 'Flutter Kicks', reps: 10 },
+    ],
+  },
+  {
+    id: 'prison-lockdown', title: 'Lockdown Legs', short: 'LOCKDOWN',
+    bagCue: 'Kicks and knees from a strong base. Sit down on every punch.',
+    stations: [
+      { name: 'Wide Squats', reps: 20 },
+      { name: 'Reverse Lunges', reps: 20 },
+      { name: 'Calf Raises', reps: 20 },
+      { name: 'Jump Squats', reps: 10 },
+      { name: 'Single-Leg Glute Bridges', reps: 10 },
+    ],
+  },
+  {
+    id: 'prison-solitary', title: 'Solitary Strength', short: 'SOLITARY',
+    bagCue: 'Power shots: one hard combination, reset, then the next. Quality over volume.',
+    stations: [
+      { name: 'Wide Push-Ups', reps: 20 },
+      { name: 'Superman Banana Rolls', reps: 20 },
+      { name: 'Leg Raises', reps: 20 },
+      { name: 'Diamond Push-Ups', reps: 10 },
+      { name: 'Reverse Snow Angels', reps: 10 },
+    ],
+  },
+  {
+    id: 'prison-yard', title: 'Yard Day', short: 'YARD',
+    bagCue: 'Mix it all: punches, kicks, knees. Circle the bag and change angles.',
+    stations: [
+      { name: 'Push-Ups', reps: 20 },
+      { name: 'Lunges', reps: 20 },
+      { name: 'Russian Twists', reps: 20 },
+      { name: 'Inchworm Push-Ups', reps: 10 },
+      { name: 'Glute Bridges', reps: 10 },
+    ],
+  },
+  {
+    id: 'prison-fightnight', title: 'Fight Night', short: 'FIGHT NIGHT',
+    bagCue: 'Fight the bag like a fight: jab to set up, combinations to finish, defend after every one.',
+    stations: [
+      { name: 'Knuckle Push-Ups', reps: 20 },
+      { name: 'Squats', reps: 20 },
+      { name: 'Heel Touches', reps: 20 },
+      { name: 'Sprawls', reps: 10 },
+      { name: 'Bird Dogs', reps: 10 },
+    ],
+  },
 ];
+
+// Each circuit preset's pool (owner, 2026-12-17): its own workout ('original', dealt by the
+// generator as always) and the routines that fit it. Picking the preset deals one of these at
+// random (generator dealPresetWorkout); the athlete does not choose. Only the owner's phone gets
+// the pools until CombatConditioningSetup's PRISON_POOLS opens them.
+export const CC_PRESET_POOLS = {
+  'gas-tank': ['original', 'prison-classic', 'prison-cellblock'],
+  power: ['original', 'prison-kickstorm', 'prison-lockdown'],
+  'strike-strength': ['original', 'prison-blitz', 'prison-gauntlet', 'prison-solitary'],
+  'fight-athlete': ['original', 'prison-mma', 'prison-yard', 'prison-fightnight'],
+};
 
 // ─── EXERCISE LIBRARY ──────────────────────────────────────────────────────────
 //
