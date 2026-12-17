@@ -10,7 +10,8 @@ import { useGate, GATE_MS, gateSeen, resetGateSession } from '../transitions/Gat
 // only: nothing in the real app plays it. A hidden page (/gate-looks, noindex,
 // not linked). Each tile plays the gate into a stand-in screen for that area;
 // BACK returns without it (the gate is for entering, not leaving); an area entered again this session goes straight in (NO GATE), NEW SESSION forgets them. Speed
-// presets and a reduced-motion switch below. ?d=<ms>&rm=1 start with those.
+// presets, a reduced-motion switch and the light behind the doors (warm dim or white) below.
+// ?d=<ms>&rm=1&light=white start with those.
 // Locked to one screen (no scroll). window.__gateLooks (play, seek) is the
 // capture hook of scripts/gate-looks-capture.mjs.
 
@@ -30,7 +31,8 @@ export default function GateLooks() {
   const [screen, setScreen] = useState(null);
   const [ms, setMs] = useState(() => { const d = Number(param('d')); return SPEEDS.includes(d) ? d : GATE_MS; });
   const [rm, setRm] = useState(() => param('rm') === '1');
-  const { gate, gateNode, playing } = useGate({ duration: ms, reduced: rm });
+  const [light, setLight] = useState(() => (param('light') === 'white' ? 'white' : 'warm'));
+  const { gate, gateNode, playing } = useGate({ duration: ms, reduced: rm, light });
   const [, bump] = useState(0);
 
   useEffect(() => {
@@ -47,7 +49,7 @@ export default function GateLooks() {
       <style>{STYLE}</style>
       <div style={{ width: '100%', maxWidth: 440, height: '100%', display: 'flex', flexDirection: 'column', padding: '14px 16px 12px', boxSizing: 'border-box' }}>
         {dest ? <AreaScreen d={dest} onBack={() => setScreen(null)} /> : <Hub onPick={(id) => gate(() => setScreen(id), { area: id })} disabled={playing} />}
-        <Controls ms={ms} setMs={setMs} rm={rm} setRm={setRm} onNewSession={() => { resetGateSession(); bump((n) => n + 1); }} />
+        <Controls ms={ms} setMs={setMs} rm={rm} setRm={setRm} light={light} setLight={setLight} onNewSession={() => { resetGateSession(); bump((n) => n + 1); }} />
       </div>
       {gateNode}
     </div>
@@ -101,7 +103,7 @@ function AreaScreen({ d, onBack }) {
   );
 }
 
-function Controls({ ms, setMs, rm, setRm, onNewSession }) {
+function Controls({ ms, setMs, rm, setRm, light, setLight, onNewSession }) {
   const chip = (on) => ({ all: 'unset', cursor: 'pointer', flex: 1, minHeight: 44, display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 10, boxSizing: 'border-box', ...head(12, 700), color: on ? '#1a1206' : HOME.soft, background: on ? GOLD_BUTTON : HOME.chip, border: `1px solid ${on ? 'transparent' : '#3a2f18'}` });
   return (
     <div style={{ marginTop: 10, display: 'flex', flexDirection: 'column', gap: 6 }}>
@@ -111,7 +113,8 @@ function Controls({ ms, setMs, rm, setRm, onNewSession }) {
         ))}
       </div>
       <div style={{ display: 'flex', gap: 6 }}>
-        <button type="button" onClick={() => setRm(!rm)} style={{ ...chip(rm), flex: 1.6 }} aria-pressed={rm}>REDUCED MOTION: {rm ? 'ON' : 'OFF'}</button>
+        <button type="button" onClick={() => setRm(!rm)} style={chip(rm)} aria-pressed={rm}>{rm ? 'REDUCED' : 'FULL MOTION'}</button>
+        <button type="button" onClick={() => setLight(light === 'warm' ? 'white' : 'warm')} style={chip(light === 'white')} aria-pressed={light === 'white'}>LIGHT: {light === 'white' ? 'WHITE' : 'WARM DIM'}</button>
         <button type="button" onClick={onNewSession} style={chip(false)}>NEW SESSION</button>
       </div>
       <div style={{ fontSize: 10, color: HOME.muted, textAlign: 'center' }}>Once per area per session: a second visit goes straight in.</div>

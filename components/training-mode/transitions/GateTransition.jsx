@@ -110,7 +110,14 @@ const fill = { position: 'absolute', inset: 0 };
 // Plays once on mount. onCover runs the navigation; onDone removes it.
 // seek: a test hook (the preview's capture) that pauses the clock: the parent
 // gets a function (ms) => void that draws that moment and runs onCover past COVER.
-export function GateTransition({ duration = GATE_MS, reduced = false, onCover, onDone, seek }) {
+// The light behind the doors: 'warm' (dim warm white, the default) or 'white'
+// (a clean white haze, softened to grey at the edges so its peak stays modest).
+export const GATE_LIGHTS = {
+  warm: 'radial-gradient(ellipse 75% 60% at 50% 50%, #E2DAC6 0%, #C3B9A2 50%, #8E8470 100%)',
+  white: 'radial-gradient(ellipse 75% 60% at 50% 50%, #FFFFFF 0%, #CCCCCC 45%, #7C7C7C 100%)',
+};
+
+export function GateTransition({ duration = GATE_MS, reduced = false, light = 'warm', onCover, onDone, seek }) {
   const root = useRef(null);
   const refs = useRef({});
   const r = (k) => (el) => { refs.current[k] = el; };
@@ -172,7 +179,7 @@ export function GateTransition({ duration = GATE_MS, reduced = false, onCover, o
       ) : (
         <>
           <div ref={r('dim')} style={{ ...fill, background: '#05040A', opacity: 0 }} />
-          <div ref={r('haze')} style={{ ...fill, opacity: 0, transform: 'scale3d(.004,1,1)', willChange: 'transform,opacity', background: 'radial-gradient(ellipse 75% 60% at 50% 50%, #E2DAC6 0%, #C3B9A2 50%, #8E8470 100%)' }} />
+          <div ref={r('haze')} style={{ ...fill, opacity: 0, transform: 'scale3d(.004,1,1)', willChange: 'transform,opacity', background: GATE_LIGHTS[light] || GATE_LIGHTS.warm }} />
           {line('L')}
           {line('R')}
           {logoHalf('L')}
@@ -197,7 +204,8 @@ export const resetGateSession = () => SEEN.clear();
 // gate(() => router.push('/fight'), { area: 'fight' }) plays the gate and
 // navigates under it. Once per area per session: an area already entered
 // goes straight in (opts.oncePerArea: false, or o.always, plays it every time).
-// opts.reduced overrides the system setting; opts.duration (ms) scales it.
+// opts.reduced overrides the system setting; opts.duration (ms) scales it;
+// opts.light picks the light behind the doors ('warm' or 'white').
 export function useGate(opts = {}) {
   const [run, setRun] = useState(null);
   // Warm the logo so the first gate never shows an empty middle.
@@ -209,14 +217,15 @@ export function useGate(opts = {}) {
     setRun((cur) => {
       if (cur) return cur; // one gate at a time: a double tap is ignored
       const reduced = o.reduced ?? opts.reduced ?? reducedMotionPreferred();
-      return { id: Date.now(), navigate, reduced, duration: o.duration ?? opts.duration ?? GATE_MS, seek: o.seek };
+      return { id: Date.now(), navigate, reduced, light: o.light ?? opts.light ?? 'warm', duration: o.duration ?? opts.duration ?? GATE_MS, seek: o.seek };
     });
     return true;
-  }, [opts.reduced, opts.duration, opts.oncePerArea]);
+  }, [opts.reduced, opts.duration, opts.oncePerArea, opts.light]);
   const gateNode = run ? (
     <GateTransition
       key={run.id}
       duration={run.duration}
+      light={run.light}
       reduced={run.reduced}
       onCover={run.navigate}
       onDone={() => setRun(null)}

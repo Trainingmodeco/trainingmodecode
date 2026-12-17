@@ -5,7 +5,7 @@
 // and the next screen is there; a second visit to the area goes straight in), a reduced-motion run, and the no-scroll check of both screens.
 //
 //   npm run -s build:web
-//   node scripts/gate-looks-capture.mjs <out-dir> [--dist dist] [--sizes 394x716,360x640,390x844] [--d 1100]
+//   node scripts/gate-looks-capture.mjs <out-dir> [--dist dist] [--sizes 394x716,360x640,390x844] [--d 1100] [--light warm|white]
 // Needs ffmpeg for the strip and the MP4. Exit 1 when a check fails.
 import http from 'node:http';
 import fs from 'node:fs';
@@ -22,6 +22,8 @@ const REPO = path.join(path.dirname(fileURLToPath(import.meta.url)), '..');
 const DIST = path.resolve(opt('dist', path.join(REPO, 'dist')));
 const SIZES = opt('sizes', '394x716,360x640,390x844').split(',').map((s) => s.split('x').map(Number));
 const D = Number(opt('d', 1100));
+const LIGHT = opt('light', 'warm'); // warm | white: the light behind the doors
+const SUF = LIGHT === 'warm' ? '' : `-${LIGHT}`;
 const STRIP = [0, 120, 250, 350, 450, 525, 600, 725, 850, 950, 1030, 1100].map((t) => Math.round((t * D) / 1100));
 fs.mkdirSync(OUT, { recursive: true });
 
@@ -41,7 +43,7 @@ const fails = [];
 
 async function open(w, h, q = '') {
   const p = await browser.newPage({ viewport: { width: w, height: h } });
-  await p.goto(`${BASE}gate-looks?d=${D}${q}`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}gate-looks?d=${D}&light=${LIGHT}${q}`, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => !!window.__gateLooks);
   await p.evaluate(() => document.fonts.ready);
   return p;
@@ -78,7 +80,7 @@ for (const [w, h] of SIZES) {
     await p.waitForTimeout(40);
     await p.screenshot({ path: path.join(dir, `f${String(i).padStart(2, '0')}.png`) });
   }
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(dir, 'f%02d.png'), '-vf', 'scale=iw/2:-1,pad=iw+6:ih+6:3:3:color=0x222222,tile=6x2', '-frames:v', '1', path.join(OUT, `filmstrip-${tag}.png`)]);
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-i', path.join(dir, 'f%02d.png'), '-vf', 'scale=iw/2:-1,pad=iw+6:ih+6:3:3:color=0x222222,tile=6x2', '-frames:v', '1', path.join(OUT, `filmstrip-${tag}${SUF}.png`)]);
   if (w === SIZES[0][0] && h === SIZES[0][1]) {
     const vdir = path.join(OUT, `video-${tag}`);
     fs.mkdirSync(vdir, { recursive: true });
@@ -92,10 +94,10 @@ for (const [w, h] of SIZES) {
       await p.screenshot({ path: f });
       rows.push({ ms: Math.round(t), ...light(f) });
     }
-    fs.writeFileSync(path.join(OUT, `light-${tag}.json`), JSON.stringify(rows, null, 1));
+    fs.writeFileSync(path.join(OUT, `light-${tag}${SUF}.json`), JSON.stringify(rows, null, 1));
     // 0.4 s of hub before, 0.6 s of the new screen after, 60 fps.
     execFileSync('ffmpeg', ['-v', 'error', '-y', '-loop', '1', '-t', '0.4', '-framerate', '60', '-i', path.join(OUT, `hub-${tag}.png`), '-framerate', '60', '-i', path.join(vdir, 'v%03d.png'),
-      '-filter_complex', `[0:v]scale=${w}:${h},setsar=1[a];[1:v]scale=${w}:${h},setsar=1,tpad=stop_mode=clone:stop_duration=0.6[b];[a][b]concat=n=2:v=1[o]`, '-map', '[o]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '60', path.join(OUT, `gate-${tag}.mp4`)]);
+      '-filter_complex', `[0:v]scale=${w}:${h},setsar=1[a];[1:v]scale=${w}:${h},setsar=1,tpad=stop_mode=clone:stop_duration=0.6[b];[a][b]concat=n=2:v=1[o]`, '-map', '[o]', '-c:v', 'libx264', '-pix_fmt', 'yuv420p', '-r', '60', path.join(OUT, `gate-${tag}${SUF}.mp4`)]);
     fs.rmSync(vdir, { recursive: true, force: true });
   }
   await p.close();
@@ -129,7 +131,7 @@ await r.waitForFunction(() => !document.querySelector('[data-gate]'), null, { ti
 console.log(`reduced motion: gone after ~${Date.now() - t1} ms`);
 await r.close();
 
-const L = JSON.parse(fs.readFileSync(path.join(OUT, `light-${SIZES[0][0]}x${SIZES[0][1]}.json`), 'utf8'));
+const L = JSON.parse(fs.readFileSync(path.join(OUT, `light-${SIZES[0][0]}x${SIZES[0][1]}${SUF}.json`), 'utf8'));
 const peak = L.reduce((a, b) => (b.mean > a.mean ? b : a));
 const lo = Math.min(...L.map((x) => x.mean));
 console.log(`light: frame mean relative luminance ${lo.toFixed(3)}..${peak.mean.toFixed(3)} (peak at ${peak.ms} ms, ${(peak.bright * 100).toFixed(0)}% of the screen above 0.8)`);

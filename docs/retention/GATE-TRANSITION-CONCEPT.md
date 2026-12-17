@@ -15,7 +15,7 @@ splits with them) onto a hazy warm white, then a TV-style flash and the next scr
 | 0-250 | drop | two 2 px gold lines, 10 px apart, fall from the top to full height (ease-in) |
 | 250-450 | glow + dim | a 20 px gold glow fades in round each line; the screen dims to 74 % black |
 | 450-600 | logo | the logo mark (`/static/logo-mark`, the splash's), 54 % of the screen width up to 220 px, scales 0.86 to 1 and lights up |
-| 600-850 | split | the lines slide to just past the screen edges; each logo half rides with its line; a soft dim white opens between them (90 % opaque, then 100 % at 850) |
+| 600-850 | split | the lines slide to just past the screen edges; each logo half rides with its line; the light opens between them (warm dim white by default, or the white look) (90 % opaque, then 100 % at 850) |
 | 850-950 | haze | the dim white covers the whole screen, fully opaque; **the navigation runs at 880 ms**, unseen under it |
 | 950-1065 | spark | the white folds to a thin horizontal TV line (950-1010), the line pinches to a point (1010-1060) and a small white four-point star (56 px, 22 % opacity at most) shows for 55 ms, barely visible; the new screen is already there |
 
@@ -72,7 +72,13 @@ sound hooks), plus a pass of the no-scroll and tap audits, which ignore a layer 
   is gradual (0.06 at 600 ms, 0.26 at 700, 0.37 at 800, 0.44 at 850), the fall takes 100 ms
   (0.24 at 1000, 0.02 at 1050). The light is a dim warm white (#E2DAC6 at the centre to #8E8470 at
   the edges), opaque at the cover so the swap is hidden; no saturated red. The spark is a 56 px white
-  point at 22 % opacity for 55 ms. (The first cut peaked at 0.74 with a brighter gold-white.) Users who ask for reduced motion never see the white.
+  point at 22 % opacity for 55 ms. (The first cut peaked at 0.74 with a brighter gold-white.)
+- **White light (second look, `light: 'white'`, LIGHT: WHITE on `/gate-looks`):** a clean white haze,
+  #FFFFFF at the centre to #CCCCCC at 45 % and #7C7C7C at the edges, no warm tint; lines and logo stay
+  gold, opaque at the cover. Peak mean relative luminance **0.50** (6 % of the screen above 0.8),
+  same single rise (0.06 at 600 ms, 0.29 at 700, 0.43 at 800, 0.50 at 850) and fall (0.28 at 1000,
+  0.03 at 1050): one flash per play. A first try with lighter edges (#D6D6D6 / #8A8A8A) peaked at
+  0.56, so the edges were softened rather than the hold shortened; the timing is unchanged. Users who ask for reduced motion never see the white.
 - **Frequency fatigue:** a 1.1 s gate on every entry would get old; hence once per area per session.
 
 ## Checking it
