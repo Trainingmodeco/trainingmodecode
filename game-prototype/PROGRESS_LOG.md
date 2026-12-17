@@ -27,3 +27,10 @@ gets pad work only, rest is game-side. New rendering direction logged
 in ART_BIBLE (Bloodlust x AoT x Berserk as chunky pixels) + January art
 scope cut to one character / shared base / boxing-first (~70-80 cells).
 Awaiting founder's Higgsfield design picks into assets/characters/.
+
+## 2026-12-18b — Pad Work v0.2 (founder device test fixes)
+Founder test: touch OK, camera strikes not registering; coach too small/
+right. Fixed cover-crop coordinate mapping (the real detection bug),
+replaced strict speed gate with zone-entry + velocity hybrid, centered
+coach at 80% screen height with targets anchored to his pads, body
+calls drop the pad low, tracking status indicator added.
