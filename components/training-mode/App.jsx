@@ -9,7 +9,7 @@ import { stakesFor } from './data/xpStakes';
 import { pickXpBanner } from './data/xpBanners';
 import { settleFightXp } from './data/fightSessionXp';
 import { consumeLabCode } from './data/strikeLab';
-import { completeCampLevel, markCampComplete, loadCampProgress, isCampComplete } from './data/campProgress';
+import { completeCampLevel, markCampComplete, loadCampProgress, isCampComplete, campDisc } from './data/campProgress';
 import { campSessionState, markCampSessionDone } from './data/campSessions';
 import { campSessionXp } from './protocol/content';
 import { clearArcadeStage } from './data/arcadeCampaignProgress';
@@ -1399,6 +1399,9 @@ export default function App() {
         return;
       }
       const level = campCtx?.level;
+      // Per discipline (data/campProgress): the session's own discipline, so a
+      // level cleared in MMA moves MMA's camp only.
+      const campDiscipline = campCtx?.discipline;
       const split = !!campCtx?.split;
       const slot = campCtx?.slot || 's1';
       // Camp progression respects the 1.6 anti-cheat: a session flagged invalid
@@ -1416,8 +1419,9 @@ export default function App() {
       const campMeta = { camp: {
         slot: split ? slot : 'one', verified: !!fullyValid,
         cut: Number.isInteger(vs.cut) ? vs.cut : null, startedAt: campCtx?.startedAt || null,
+        disc: campDisc(campDiscipline) || undefined,
       } };
-      const wasCleared = level != null && (level < loadCampProgress() || isCampComplete());
+      const wasCleared = level != null && (level < loadCampProgress(campDiscipline) || isCampComplete(campDiscipline));
       const xpEarned = awarded
         ? addCampSession(level, done, total, campSessionXp({
             difficulty: diff, roundMin: c?.roundMin ?? 2,
@@ -1426,15 +1430,15 @@ export default function App() {
         : 0;
       let cleared;
       if (split) {
-        let st = campSessionState(level);
-        if (sessionValid && level != null) st = markCampSessionDone(level, slot);
+        let st = campSessionState(level, campDiscipline);
+        if (sessionValid && level != null) st = markCampSessionDone(level, slot, campDiscipline);
         cleared = !!(st.s1 && st.s2);
       } else {
         cleared = sessionValid;
       }
-      const unlockedTo = (cleared && level != null) ? completeCampLevel(level) : null;
+      const unlockedTo = (cleared && level != null) ? completeCampLevel(level, campDiscipline) : null;
       // Item 13b — clearing L12 wins the title fight and finishes the camp.
-      const titleWon = cleared && level === 12 && markCampComplete();
+      const titleWon = cleared && level === 12 && markCampComplete(campDiscipline);
       trackEvent('session_complete', { mode: 'trainingCamp', level, slot: split ? slot : undefined, rounds: done });
       const staked = stagePlate(cleared || sessionValid, awarded, done, total, diff, xpEarned);
       // A replayed Session 1 of a cleared split level (switch `path`): the run
@@ -1475,21 +1479,23 @@ export default function App() {
         return;
       }
       const level = campCtx?.level;
+      // Per discipline (data/campProgress): the sitting's own discipline.
+      const campDiscipline = campCtx?.discipline;
       // 2.8 — real XP per block; both-block completion earns the full-arc bonus.
       const diff = campCtx?.difficulty || 'normal';
       const bothValid = s.valid && f.valid;
       let xpEarned = 0;
       // The camp's stars (data/campStars): both blocks start with the sitting,
       // so its Session 2 is never four to eight hours after its Session 1.
-      const fullMeta = (slot, b) => ({ camp: { slot, verified: !!b.valid, cut: Number.isInteger(b.cut) ? b.cut : null, startedAt: campCtx?.startedAt || null } });
+      const fullMeta = (slot, b) => ({ camp: { slot, verified: !!b.valid, cut: Number.isInteger(b.cut) ? b.cut : null, startedAt: campCtx?.startedAt || null, disc: campDisc(campDiscipline) || undefined } });
       if (level != null) {
-        if (s.valid) { xpEarned += addCampSession(level, s.done, s.total, campSessionXp({ difficulty: diff, roundMin: campCtx?.cfgSkill?.roundMin ?? 2, doneRounds: s.done, totalRounds: s.total, valid: true, fullArc: bothValid }), fullMeta('s1', s)); markCampSessionDone(level, 's1'); }
-        if (f.valid) { xpEarned += addCampSession(level, f.done, f.total, campSessionXp({ difficulty: diff, roundMin: campCtx?.cfgFit?.roundMin ?? 2, doneRounds: f.done, totalRounds: f.total, valid: true, fullArc: bothValid }), fullMeta('s2', f)); markCampSessionDone(level, 's2'); }
+        if (s.valid) { xpEarned += addCampSession(level, s.done, s.total, campSessionXp({ difficulty: diff, roundMin: campCtx?.cfgSkill?.roundMin ?? 2, doneRounds: s.done, totalRounds: s.total, valid: true, fullArc: bothValid }), fullMeta('s1', s)); markCampSessionDone(level, 's1', campDiscipline); }
+        if (f.valid) { xpEarned += addCampSession(level, f.done, f.total, campSessionXp({ difficulty: diff, roundMin: campCtx?.cfgFit?.roundMin ?? 2, doneRounds: f.done, totalRounds: f.total, valid: true, fullArc: bothValid }), fullMeta('s2', f)); markCampSessionDone(level, 's2', campDiscipline); }
       }
-      const st = level != null ? campSessionState(level) : {};
+      const st = level != null ? campSessionState(level, campDiscipline) : {};
       const cleared = !!(st.s1 && st.s2);
-      const unlockedTo = cleared ? completeCampLevel(level) : null;
-      const titleWon = cleared && level === 12 && markCampComplete();
+      const unlockedTo = cleared ? completeCampLevel(level, campDiscipline) : null;
+      const titleWon = cleared && level === 12 && markCampComplete(campDiscipline);
       trackEvent('session_complete', { mode: 'trainingCamp', level, format: 'full' });
       const unlockedC = onSessionComplete({ outcome: cleared ? 'pass' : 'partial', path: 'full_arc' });
       setCampResult({ level, difficulty: campCtx?.difficulty, discipline: campCtx?.discipline, rounds: s.done + f.done, total: s.total + f.total, xpEarned, integrityResult: null, cleared, unlockedTo, split: false, sessionValid: s.valid || f.valid, achievements: unlockedC, titleWon });

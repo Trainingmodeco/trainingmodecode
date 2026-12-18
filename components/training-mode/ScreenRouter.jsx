@@ -559,7 +559,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
     const cNearMiss = {
       key: campRetryKey(r.discipline, r.level, r.slot), token: r, outcome: r.cleared || missionDone ? 'pass' : cVerdict.outcome,
       unit: 'rounds', done: r.rounds, total: r.total, boss: r.level === 12 ? 'title' : false,
-      onRetry: () => { requestCampRetry(r.level); goCampMap(); }, onLeave: goHome,
+      onRetry: () => { requestCampRetry(r.level, r.discipline); goCampMap(); }, onLeave: goHome,
     };
     return (
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
