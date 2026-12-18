@@ -45,7 +45,7 @@ function OptionRow({ active, label, sub, onClick }) {
   );
 }
 
-function SectionLabel({ children }) {
+export function SectionLabel({ children }) {
   return (
     <div style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 8.5, color: '#c4a4d8', letterSpacing: '0.18em', margin: '2px 0 7px' }}>
       {children}
@@ -61,9 +61,64 @@ const MIX_SEGMENTS = [
   { id: 'both', label: 'BOTH', color: '#fde047' },
 ];
 
+// The modal sheet the app's option modals share (Rush Mode, Fight Rounds' MORE OPTIONS): a dimmed
+// backdrop, one card, a title with its icon, the close X and a one-line sub. `tone` sets the lining:
+// RUSH_TONE (ember) or GOLD_TONE (the coach-on gold).
+export const RUSH_TONE = { bg: 'linear-gradient(180deg,#1c0a0e,#0a0106)', border: 'rgba(249,115,22,0.5)', glow: 'rgba(239,68,68,0.3)', title: '#ff9a5c', icon: '#f97316' };
+export const GOLD_TONE = { bg: 'linear-gradient(180deg,#141022,#07060f)', border: 'rgba(242,190,69,0.6)', glow: 'rgba(242,190,69,0.22)', title: '#F2BE45', icon: '#F2BE45' };
+export function ModalSheet({ tone = RUSH_TONE, icon: Icon, title, sub, label, className = '', onClose, children }) {
+  return createPortal(
+    <div onClick={onClose} style={{
+      position: 'fixed', inset: 0, zIndex: 400, display: 'flex', alignItems: 'center', justifyContent: 'center',
+      padding: 18, background: 'rgba(4,0,10,0.8)', backdropFilter: 'blur(3px)',
+    }}>
+      <div role="dialog" aria-modal="true" aria-label={label || title} onClick={e => e.stopPropagation()} className={`no-scrollbar ${className}`.trim()} style={{
+        width: '100%', maxWidth: 320, marginBottom: '4vh', maxHeight: '92vh', overflowY: 'auto',
+        background: tone.bg,
+        borderRadius: 18, border: `1px solid ${tone.border}`,
+        boxShadow: `0 0 40px ${tone.glow}, 0 20px 50px rgba(0,0,0,0.55)`,
+        padding: '15px 16px 16px',
+      }}>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 4 }}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 13, color: tone.title, letterSpacing: '0.08em' }}>
+            {Icon && <Icon size={15} style={{ color: tone.icon }}/>} {title}
+          </div>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'transparent', border: 'none', color: C.muted, cursor: 'pointer', padding: 4 }}><X size={18}/></button>
+        </div>
+        <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 11, fontWeight: 600, color: '#c4a4d8', marginBottom: 12 }}>
+          {sub}
+        </div>
+        {children}
+      </div>
+    </div>,
+    document.body,
+  );
+}
+
+// PACE BEAT's on/off row, the same in Rush Mode and MORE OPTIONS: on, it says the level and the pace.
+export function BeatToggle({ on, onChange, level, accent = '#ff9a5c', accentSoft = '#ffbf99', fill = 'rgba(249,115,22,0.12)', line = 'rgba(249,115,22,0.7)' }) {
+  const spec = level ? beatSpec(level) : null;
+  return (
+    <button onClick={() => onChange(!on)} aria-pressed={on} style={{
+      width: '100%', minHeight: 48, marginBottom: 12, textAlign: 'left', display: 'flex', alignItems: 'center', gap: 11,
+      borderRadius: 11, padding: '6px 13px', cursor: 'pointer',
+      background: on ? fill : 'rgba(16,4,30,0.7)',
+      border: on ? `1.5px solid ${line}` : '1px solid rgba(168,85,247,0.25)',
+    }}>
+      <Metronome size={16} style={{ color: on ? accent : '#9a90b8', flexShrink: 0 }}/>
+      <span style={{ flex: 1 }}>
+        <span style={{ display: 'block', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 11, color: on ? accent : '#fff' }}>PACE BEAT</span>
+        <span style={{ display: 'block', fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 9.5, color: on && spec ? accentSoft : '#9a90b8', marginTop: 1 }}>
+          {on && spec ? `${spec.level.charAt(0).toUpperCase()}${spec.level.slice(1)} · ${spec.bpm} per minute` : 'A beep sets the pace. Faster by level.'}
+        </span>
+      </span>
+      <span className={`tm-toggle ${on ? 'on' : ''}`}><span className="tm-toggle-knob"/></span>
+    </button>
+  );
+}
+
 // `beatLevel` (optional): the session's level, so PACE BEAT says the pace it will use when on.
 function RushModal({ sel, setSel, mixSel, setMixSel, beatSel, setBeatSel, discipline, beatLevel, onCancel, onActivate }) {
-  const spec = beatLevel ? beatSpec(beatLevel) : null;
   const moveCount = explosivePoolFor(discipline).length;
   const discLabel = String(discipline || 'Boxing');
   const mixDescriptions = {
@@ -71,28 +126,8 @@ function RushModal({ sel, setSel, mixSel, setMixSel, beatSel, setBeatSel, discip
     strikes: <><b style={{ color: '#f97316' }}>Strikes</b> = your discipline ({discLabel}), half freestyle.</>,
     both: <><b style={{ color: '#fde047' }}>Both</b> = random across both strikes and explosive workouts.</>,
   };
-  return createPortal(
-    <div onClick={onCancel} style={{
-      position: 'fixed', inset: 0, zIndex: 400, display: 'flex', alignItems: 'center', justifyContent: 'center',
-      padding: 18, background: 'rgba(4,0,10,0.8)', backdropFilter: 'blur(3px)',
-    }}>
-      <div onClick={e => e.stopPropagation()} className="no-scrollbar" style={{
-        width: '100%', maxWidth: 320, marginBottom: '4vh', maxHeight: '92vh', overflowY: 'auto',
-        background: 'linear-gradient(180deg,#1c0a0e,#0a0106)',
-        borderRadius: 18, border: '1px solid rgba(249,115,22,0.5)',
-        boxShadow: '0 0 40px rgba(239,68,68,0.3), 0 20px 50px rgba(0,0,0,0.55)',
-        padding: '15px 16px 16px',
-      }}>
-        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', marginBottom: 4 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 7, fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 13, color: '#ff9a5c', letterSpacing: '0.08em' }}>
-            <Flame size={15} style={{ color: '#f97316' }}/> RUSH MODE
-          </div>
-          <button onClick={onCancel} style={{ background: 'transparent', border: 'none', color: C.muted, cursor: 'pointer', padding: 4 }}><X size={18}/></button>
-        </div>
-        <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 11, fontWeight: 600, color: '#c4a4d8', marginBottom: 12 }}>
-          Explosive surges — pick the mix and timing.
-        </div>
-
+  return (
+    <ModalSheet tone={RUSH_TONE} icon={Flame} title="RUSH MODE" sub="Explosive surges — pick the mix and timing." onClose={onCancel}>
         {/* 46b — CALL MIX first: a three-way segmented pick. */}
         <SectionLabel>CALL MIX</SectionLabel>
         <div style={{ display: 'flex', gap: 7, marginBottom: 9 }}>
@@ -125,21 +160,7 @@ function RushModal({ sel, setSel, mixSel, setMixSel, beatSel, setBeatSel, discip
         </div>
 
         {/* PACE BEAT: a tone that sets the pace of the surge, faster by level. */}
-        <button onClick={() => setBeatSel(!beatSel)} aria-pressed={beatSel} style={{
-          width: '100%', minHeight: 48, marginBottom: 12, textAlign: 'left', display: 'flex', alignItems: 'center', gap: 11,
-          borderRadius: 11, padding: '6px 13px', cursor: 'pointer',
-          background: beatSel ? 'rgba(249,115,22,0.12)' : 'rgba(16,4,30,0.7)',
-          border: beatSel ? '1.5px solid rgba(249,115,22,0.7)' : '1px solid rgba(168,85,247,0.25)',
-        }}>
-          <Metronome size={16} style={{ color: beatSel ? '#ff9a5c' : '#9a90b8', flexShrink: 0 }}/>
-          <span style={{ flex: 1 }}>
-            <span style={{ display: 'block', fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 11, color: beatSel ? '#ff9a5c' : '#fff' }}>PACE BEAT</span>
-            <span style={{ display: 'block', fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 9.5, color: beatSel && spec ? '#ffbf99' : '#9a90b8', marginTop: 1 }}>
-              {beatSel && spec ? `${spec.level.charAt(0).toUpperCase()}${spec.level.slice(1)} · ${spec.bpm} per minute` : 'A beep sets the pace. Faster by level.'}
-            </span>
-          </span>
-          <span className={`tm-toggle ${beatSel ? 'on' : ''}`}><span className="tm-toggle-knob"/></span>
-        </button>
+        <BeatToggle on={beatSel} onChange={setBeatSel} level={beatLevel}/>
 
         <div style={{ display: 'flex', gap: 10, alignItems: 'stretch' }}>
           <button onClick={onCancel} style={{ flex: 1, height: 46, borderRadius: 12, border: '1px solid rgba(255,255,255,0.15)', background: 'rgba(255,255,255,0.04)', color: '#c9bff0', fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 10, letterSpacing: '0.08em', cursor: 'pointer' }}>CANCEL</button>
@@ -147,9 +168,7 @@ function RushModal({ sel, setSel, mixSel, setMixSel, beatSel, setBeatSel, discip
             <TrainingCTA variant="red" label="ACTIVATE" icon="🔥" height={46} onClick={onActivate} style={{ fontSize: 12, letterSpacing: '0.08em' }}/>
           </div>
         </div>
-      </div>
-    </div>,
-    document.body,
+    </ModalSheet>
   );
 }
 

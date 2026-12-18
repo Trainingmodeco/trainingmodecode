@@ -15,6 +15,7 @@ import useIntegritySession from './hooks/useIntegritySession';
 import PlayerTransport from './shared/PlayerTransport';
 import useAutoPauseOnHidden from './hooks/useAutoPauseOnHidden';
 import usePaceBeat from './hooks/usePaceBeat';
+import { beatOn } from './data/paceBeat';
 import { playExtraLife, playBell, playBeep, playRiser, unlockAudio } from './data/audioEngine';
 import { newRushTally, judgeRush, tallyRush, rushSummary } from './data/rushVerdict';
 import { cleanRoundXp } from './data/xpStakes';
@@ -297,8 +298,9 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
   // live work round. Snapshotted via refs so end-of-session closures aren't stale.
   const [strikeSheetOpen, setStrikeSheetOpen] = useState(false);
   const roundActive = phase === 'round' && countdown === null && !paused && !done;
-  // Rush pace beat (tones only): sounds during a surge, by the session's level, while the round runs.
-  usePaceBeat({ active: !!cfg.rushBeat && cfg.rushMode && rush && roundActive && !confirmEnd, level: cfg.difficulty });
+  // The pace beat (tones only), by the session's level, while the round runs: all round with
+  // Fight Rounds' PACE BEAT (cfg.paceBeat), during a surge with Rush's. One beat, never two.
+  usePaceBeat({ active: beatOn(cfg, rush) && roundActive && !confirmEnd, level: cfg.difficulty });
   const strike = useStrikeCounter({ active: roundActive });
   const thrownRef = useRef(0);
   const motionRef = useRef(false);
