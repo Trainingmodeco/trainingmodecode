@@ -187,6 +187,8 @@ const SCREENS = !CLASSIC ? {
   fight_hub: fight,
   rounds_coach_off: async (a) => rounds(a, 'off'),
   rounds_combos: async (a) => rounds(a, 'combos'),
+  // The discipline tabs on FIGHT ROUNDS (owner, 2026-12-18): Kickboxing picked.
+  rounds_kickboxing: async (a) => { await rounds(a, 'combos'); await a.page.getByRole('tab', { name: 'KICKBOXING' }).click({ timeout: 5000 }); await a.wait(500); },
   rounds_focus: async (a) => rounds(a, 'focus'),
   // The owner's RUSH row (owner preview only for now: each turns tm_owner_preview on itself): the
   // Rush Mode row and its modal (PACE BEAT inside), at Hard so the beat says its pace.

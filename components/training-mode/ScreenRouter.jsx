@@ -626,7 +626,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
     const challenge = screen === 'setup' ? ghostLaunch : null;
     return (
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
-        <FightRoundsSetup key={`${screen}-${challenge?.id || 'plain'}`} entry={screen} discipline={disc} challenge={challenge} onBack={goFightHub} onStartTimer={c => goTimer(c)} onStartCombo={goComboActive} onPaywall={goPaywall} profile={profile}/>
+        <FightRoundsSetup key={`${screen}-${challenge?.id || 'plain'}`} entry={screen} discipline={disc} challenge={challenge} onBack={goFightHub} onStartTimer={(c, d) => goTimer(c, d)} onStartCombo={goComboActive} onPaywall={goPaywall} profile={profile}/>
       </WithNav>
     );
   }
