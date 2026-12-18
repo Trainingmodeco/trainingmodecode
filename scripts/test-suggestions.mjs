@@ -279,8 +279,119 @@ for (const [name, smp] of Object.entries(HINT_SAMPLES)) {
 section('pro spoken lines follow the voice rule');
 for (const l of S.allProSpokenLines()) check(`"${l}"`, /^([A-Z][A-Za-z' ]+: [a-z][a-z ]+\.|[A-Z][a-z' ]+\.|\d+ minutes\.)$/.test(l));
 
+// ── The wired free card (data/suggestCard, stage 1) ─────────────────────────
+section('wired: the gate');
+const C = await import('../components/training-mode/data/suggestCard.js');
+const U = await import('../components/training-mode/data/userStats.js');
+check('SUGGEST_CARD is off (owner preview only)', C.SUGGEST_CARD === false);
+store.clear();
+check('gate off for everyone', C.suggestCardOn() === false);
+store.set('tm_owner_preview', '1');
+check('gate on in the owner preview', C.suggestCardOn() === true);
+store.clear();
+
+section('wired: the hand-off to the end screen');
+C.noteFinishedSession({ kind: 'combo', outcome: 'pass', minutes: 30 }, NOW);
+check('the end screen takes the finished session once', C.takeFinishedSession(NOW + 2000)?.kind === 'combo' && C.takeFinishedSession(NOW + 2001) === null);
+C.noteFinishedSession({ kind: 'combo', outcome: 'pass', minutes: 30 }, NOW);
+check('a stale note is dropped', C.takeFinishedSession(NOW + C.NOTE_TTL_MS + 1) === null);
+C.noteFinishedSession({ kind: 'combo', outcome: 'pass', minutes: 30 }, NOW); C.clearFinishedSession();
+check('a new session start clears the note', C.takeFinishedSession(NOW) === null);
+check('nothing noted, nothing taken', C.takeFinishedSession(NOW) === null && !C.hasPendingSession());
+
+section('wired: sessions from what App holds');
+const ff = C.fightSession({ cfg: { mode: 'Just Train', rounds: 6, roundMin: 3, restSec: 60, preset: 'Bag 6×3' }, done: 6, total: 6, pass: true });
+check('Just Train Bag 6×3: bag, 23 minutes, pass', ff.kind === 'bag' && ff.minutes === 23 && ff.outcome === 'pass', JSON.stringify(ff));
+check('a Fight Focus stopped early is not finished', C.fightSession({ cfg: { rounds: 8, roundMin: 3 }, done: 3, total: 8, pass: true }).outcome === 'not-finished');
+check('a refused Fight Focus is not finished', C.fightSession({ cfg: { rounds: 3, roundMin: 3 }, done: 3, total: 3, pass: false }).outcome === 'not-finished');
+check('Tabata rounds: rounds kind, short', (() => { const x = C.fightSession({ cfg: { mode: 'Technical', rounds: 8, roundMin: 20 / 60, restSec: 10 }, done: 8, total: 8, pass: true }); return x.kind === 'rounds' && x.minutes > 3 && x.minutes < 5; })());
+check('Combo Coach: combo', C.comboSession({ cfg: { roundMin: 3 }, done: 5, total: 5, pass: true }).kind === 'combo');
+const fit = C.fitSession({ cfg: { duration: 35, muscleGroups: ['Chest', 'Quads'] }, done: 8, total: 8 });
+check('Workout Builder: build, groups, minutes', fit.kind === 'build' && fit.minutes === 35 && fit.groups.length === 2 && fit.outcome === 'pass');
+check('Workout Builder ended early: not finished', C.fitSession({ cfg: {}, done: 3, total: 8 }).outcome === 'not-finished');
+check('a program day: program', C.fitSession({ cfg: { programId: 'ppl' }, done: 1, total: 1 }).kind === 'program');
+const qm = C.questSession({ cfg: { focus: 'Core', duration: 10 }, result: {}, pass: true });
+check('Quick Mission generated: quick, its focus, its minutes', qm.kind === 'quick' && qm.focus === 'Core' && qm.minutes === 10);
+check('Quick Mission at your pace: minutes from the clock', C.questSession({ cfg: { duration: 20 }, result: { elapsedSec: 600 }, pass: true }).minutes === 10);
+check('a library (v2) mission has no focus (unknown)', !('focus' in C.questSession({ cfg: { v2: true, focus: 'Core' }, result: {}, pass: true })));
+check('a classic: classic, no focus', (() => { const x = C.questSession({ cfg: { focus: 'Core' }, result: {}, pass: true, classic: true }); return x.kind === 'classic' && !x.focus; })());
+check('Combat Conditioning on the bag: bag', C.conditioningSession({ mission: { estimatedMinutes: 20, drills: [{ equipment: 'Heavy Bag' }] }, result: { completed: true }, pass: true }).kind === 'bag');
+check('Combat Conditioning refused: not finished', C.conditioningSession({ mission: {}, result: { completed: true }, pass: false }).outcome === 'not-finished');
+check('Cardio Mode: cardio, minutes from the log', C.cardioSession({ completedTimeSeconds: 1620 }).minutes === 27);
+
+section('wired: the free card from real rows');
+const coreRow = { id: 'c', type: 'Quick Mission', completedAt: new Date(NOW - 2 * DAY).toISOString(), completedCount: 5, totalCount: 5, xpEarned: 90, kind: 'quick', focus: 'Core', minutes: 10 };
+const oldRow = { id: 'o', type: 'Quick Mission', completedAt: new Date(NOW - 2 * DAY).toISOString(), completedCount: 5, totalCount: 5, xpEarned: 90 };
+const upperS = { kind: "build", outcome: "pass", minutes: 18, groups: ["chest", "triceps"] };
+check('a stamped core row this week: no ABS', !C.freeSuggestion(upperS, { rows: [coreRow], now: NOW }).items.some((x) => x.id === 'abs'));
+check('an old row (no stamp) is unknown, never core: ABS', C.freeSuggestion(upperS, { rows: [oldRow], now: NOW }).items.some((x) => x.id === 'abs'));
+const today = (h) => ({ id: `t${h}`, type: 'Fight Focus', completedAt: new Date(NOW - h * 3600000).toISOString(), completedCount: 3, totalCount: 3, xpEarned: 60 });
+const third = C.freeSuggestion({ kind: 'combo', outcome: 'pass', minutes: 20 }, { rows: [today(5), today(3), today(0)], now: NOW });
+check('the third session today: recovery only', third.restOnly && third.items.every((x) => x.id === 'cooldown' || x.id === 'stretch'), ids(third));
+const freeShort = C.freeSuggestion({ kind: 'quick', outcome: 'pass', minutes: 8, focus: 'Lower' }, { rows: [], now: NOW });
+check('free: never a Pro pick, at most 3', freeShort.items.length <= 3 && !freeShort.items.some((x) => x.pro), ids(freeShort));
+check('free: no card after a stopped session', !C.freeSuggestion({ kind: 'combo', outcome: 'not-finished', minutes: 20 }, { now: NOW }).show);
+
+section('wired: every free target starts a real action');
+const starts = [];
+C.setSuggestStarter((t) => { starts.push(t.action); return true; });
+const freeIds = new Set();
+for (const smp of Object.values(SAMPLES)) for (const it of S.suggestNext(smp.session, { history: smp.history, pro: false, now: smp.now }).items) freeIds.add(it.id);
+const all = [S.suggestNext({ kind: 'cardio', outcome: 'pass', minutes: 27 }, { now: NOW }), S.suggestNext({ kind: 'bag', outcome: 'pass', minutes: 12 }, { now: NOW }), S.suggestNext({ kind: 'build', outcome: 'pass', minutes: 18, groups: ['chest'] }, { now: NOW })].flatMap((r) => r.items);
+for (const it of all) freeIds.add(it.id);
+check('the free card offers exactly ABS, CARDIO CIRCUIT, COOL-DOWN, STRETCH', [...freeIds].sort().join(',') === 'abs,circuit,cooldown,stretch', [...freeIds].join(','));
+const ACTIONS = new Set(['goQuickMissionActive', 'goCardioMode', 'goMobility', 'goJustTrain']);
+for (const it of all) {
+  const t = C.launchOf(it);
+  check(`${it.id}: launches ${t?.action}${it.needsNewRoutine ? ' (stand-in, labelled STAND-IN)' : ''}`, !!t && ACTIONS.has(t.action) && C.startSuggestion(it) && (!it.needsNewRoutine || !!t.short));
+}
+const circ = all.find((x) => x.id === 'circuit');
+const ce = C.cardioEntry(circ.target.with);
+check('the circuit opens Cardio Mode ROUNDS CUSTOM 40/20 and starts at once', ce.autoStart && ce.setup.categoryId === 'rounds' && ce.setup.roundFormat === 'custom' && ce.setup.intervalMode === 'target' && ce.setup.cfgByStyle.intervals.workSec === 40 && ce.setup.cfgByStyle.intervals.restSec === 20);
+check('the circuit is its minutes on the clock', [15, 20].every((m) => S.circuitMinutes(S.circuitCfg(m)) === m));
+const jt = C.justTrainCfg({ discipline: 'Muay Thai', rounds: 4, roundSec: 180, restSec: 60, preset: 'Bag' });
+check('rounds (goJustTrain): a Just Train timer cfg, 4 × 3:00, free flow', jt.mode === 'Just Train' && jt.rounds === 4 && jt.roundMin === 3 && jt.restSec === 60 && jt.blockRounds.length === 4 && jt.preset === 'Bag');
+C.setSuggestStarter(null);
+check('no starter registered: START does nothing', C.startSuggestion(all[0]) === false);
+
+section('wired: the row stamp (backward compatible)');
+check('the stamp keeps known small fields only', JSON.stringify(C.rowStamp({ kind: 'build', groups: ['Chest', 'chest', ''], minutes: 34.6, focus: 'x'.repeat(40), cardioDone: true, junk: 1 })) === JSON.stringify({ kind: 'build', groups: ['chest'], focus: 'x'.repeat(24), minutes: 35, cardioDone: true }));
+check('an unknown kind is no stamp', C.rowStamp({ kind: 'nap' }) === null && C.rowStamp(null) === null);
+store.clear();
+U.addFitModeSession(8, 8, 'Normal');
+const xpBefore = U.loadStats().xp;
+check('stampLastSession merges into the row just banked', U.stampLastSession('Fit Mode', C.rowStamp(fit)) === true);
+const r0 = U.loadStats().sessions.at(-1);
+check('the row keeps its XP, counts and id, and gains kind, groups, minutes', r0.kind === 'build' && r0.minutes === 35 && r0.groups.join() === 'chest,quads' && r0.completedCount === 8 && r0.xpEarned > 0 && U.loadStats().xp === xpBefore && typeof r0.id === 'string');
+check('a row is stamped once', U.stampLastSession('Fit Mode', { kind: 'quick' }) === false && U.loadStats().sessions.at(-1).kind === 'build');
+check('another type is left alone', U.stampLastSession('Combo Coach', { kind: 'combo' }) === false);
+check('an old row (over a minute) is left alone', (() => { const st = U.loadStats(); st.sessions.push({ ...oldRow, completedAt: new Date(Date.now() - 120000).toISOString() }); localStorage.setItem('tm_user_stats', JSON.stringify(st)); return U.stampLastSession('Quick Mission', { kind: 'quick' }, Date.now()) === false; })());
+const W = await import('../components/training-mode/data/weekStreak.js');
+check('a stamped row is still a training row (week streak, POWER)', W.isTrainingRow(r0));
+U.addCardioSession({ completedTimeSeconds: 1500 });
+const cr = U.loadStats().sessions.at(-1);
+check('a Cardio row carries kind cardio and its minutes', cr.kind === 'cardio' && cr.minutes === 25);
+store.clear();
+
+section('wired: App, the end screens, voiceless');
+const src = (f) => fs.readFileSync(new URL(`../components/training-mode/${f}`, import.meta.url), 'utf8');
+const app = src('App.jsx');
+for (const [fn, type] of [['addFightFocusSession(done', 'Fight Focus'], ['addComboCoachSession(done', 'Combo Coach'], ['addFitModeSession(done', 'Fit Mode'], ['addCombatConditioningSession(', 'Combat Conditioning']]) {
+  const i = app.indexOf(fn);
+  check(`App stamps the ${type} row right after banking it`, i > 0 && app.slice(i, i + 400).includes(`finishedSession('${type}'`));
+}
+check('App stamps both Quick Mission runs', (app.match(/finishedQuest\(/g) || []).length === 2);
+check('App notes a finished session only with the card on', /if \(s\?\.outcome === 'pass' && suggestCardOn\(\)\) noteFinishedSession\(s\);\s*else clearFinishedSession\(\);/.test(app));
+check('a new session start clears the note', /const freshStart = \(dest\) => \{\s*clearFinishedSession\(\);/.test(app));
+const mc = src('shared/MissionComplete.jsx');
+check('MissionComplete opens the card only on a win with no near-miss panel', mc.includes("suggest && variant === 'success' && !showNearMiss"));
+const sheet = src('shared/SuggestSheet.jsx');
+check('the card says nothing out loud (no voice import, no speak call)', !/voiceCoach|speak|preloadCoachLines|audioEngine/.test(sheet));
+check('the card banks nothing', !/add\w+Session|addBonusXp|saveStats|setItem/.test(sheet));
+check('Cardio Mode passes `suggest` only from its own log', (src('CardioMode.jsx').match(/\bsuggest\b\n/g) || []).length === 1);
+
 // The voice report: every line planned against the real banks.
-section('voice report (not wired, nothing recorded: informational)');
+section("voice report (the card is voiceless for now, nothing recorded: informational)");
 const { planClips, planLine } = await import('../components/training-mode/data/voiceClips.js');
 const banks = Object.fromEntries(['female', 'male'].map((v) => {
   const m = JSON.parse(fs.readFileSync(new URL(`../public/voice/${v}/manifest.json`, import.meta.url), 'utf8'));

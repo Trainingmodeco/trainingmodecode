@@ -276,6 +276,27 @@ export function addCombatConditioningSession(drillsCompleted, totalDrills, round
   return xpEarned;
 }
 
+// The after-workout card's stamp (data/suggestCard rowStamp): a few optional
+// fields ({ kind, groups?, focus?, minutes?, cardioDone? }) merged into the row
+// a session has just banked, the newest row of `type` written in the last
+// minute that has no stamp yet. Nothing else changes (XP, counts, ids). A row
+// banked before the stamp existed simply has none.
+export function stampLastSession(type, stamp, now = Date.now()) {
+  if (!stamp || typeof stamp !== 'object') return false;
+  const stats = loadStats();
+  const rows = stats.sessions;
+  for (let i = rows.length - 1; i >= 0 && i >= rows.length - 4; i--) {
+    const r = rows[i];
+    if (!r || r.type !== type) continue;
+    const age = now - Date.parse(r.completedAt);
+    if (!(age >= -5000 && age <= 60000) || r.kind) return false;
+    rows[i] = { ...r, ...stamp };
+    saveStats(stats);
+    return true;
+  }
+  return false;
+}
+
 const XP_START_HERE_LESSON = 20;
 export const XP_DAILY_MISSION_BONUS = 25;
 
@@ -396,6 +417,9 @@ export function addCardioSession(session) {
     cardioType: session?.cardioType || null,
     completedTimeSeconds: session?.completedTimeSeconds || 0,
     completedDistance: session?.completedDistance || null,
+    // The after-workout card's stamp (data/suggestCard): what the rules read.
+    kind: 'cardio',
+    ...(minutes > 0 ? { minutes } : {}),
   });
   saveStats(stats);
   return xpEarned;

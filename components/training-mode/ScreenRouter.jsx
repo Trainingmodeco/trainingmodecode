@@ -38,6 +38,7 @@ import ProgramsScreen from './ProgramsScreen';
 import TapesScreen from './TapesScreen';
 import { tapesEnabled } from './data/tapes';
 import CardioMode from './CardioMode';
+import MobilityBlock from './shared/MobilityBlock';
 import FitBuilderSetup from './FitBuilderSetup';
 import { maxOutHandoff } from './data/loadoutMissions';
 import FitBuilderWorkout from './FitBuilderWorkout';
@@ -755,6 +756,11 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
         <FitModeHub onGuide={() => actions.startHubGuide('fit')} onTapes={tapesEnabled() ? () => goTapes('fit') : undefined} onOpenConcept={(tab) => goConcept(tab, null, 'fit')} onHome={goHome} onBack={goHome} onFightMode={goFightHub} onWorkoutBuilder={goFitSetup} onQuickMission={goQuickMissionSetup} onPrograms={goPrograms} onStartProgramDay={goFitWorkout} onCombatConditioning={goCombatCondSetup} onCardioMode={() => goCardioMode()} onGhostMode={() => goCardioMode({ ghost: 'best' })}/>
       </WithNav>
     );
+  }
+  if (screen === 'mobility') {
+    // The after-workout card's STRETCH stand-in (data/suggestCard): the boss
+    // gate's 90-second mobility block on its own, until the filmed stretch exists.
+    return <MobilityBlock onDone={goHome} outro={null} skipLabel="DONE"/>;
   }
   if (screen === 'cardio_mode') {
     return (

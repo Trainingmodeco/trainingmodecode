@@ -99,13 +99,16 @@ export const TARGETS = {
   abs: { action: 'goQuickMissionActive', screen: 'qm_active', with: { quickMissionConfig: { duration: 10, focus: 'CORE', workoutType: 'Bodyweight' } }, label: 'Quick Mission · Core · 10 min' },
   circuit: (min) => ({
     action: 'goCardioMode', screen: 'cardio_mode',
-    with: { entry: { setup: { categoryId: 'rounds', roundFormat: 'custom', style: 'intervals', cfgByStyle: { intervals: circuitCfg(min) } } } },
+    with: { entry: { setup: { categoryId: 'rounds', roundFormat: 'custom', style: 'intervals', intervalMode: 'target', cfgByStyle: { intervals: circuitCfg(min) } } } },
     label: `Cardio Mode · Rounds · ${min} min`,
   }),
   burpeeHell: { action: 'goQuickMissionActive', screen: 'qm_active', with: { classic: 'burpee_hell' }, label: 'Quick Mission classic · BURPEE HELL', pro: true },
-  // Stand-ins, until the filmed routines exist.
-  walkOff: { action: 'goCardioMode', screen: 'cardio_mode', with: { entry: { setup: { categoryId: 'running', effortMode: 'jog', effortTier: 'easy', goalTimeSeconds: 300 } } }, label: 'Cardio Mode · easy jog · 5 min', short: 'For now: an easy 5-minute jog' },
-  mobility: { action: 'goMobility', screen: 'mobility', with: {}, label: 'Mobility block · 6 moves · 90 s (shared/MobilityBlock, needs its own route)', short: 'For now: the 90-second mobility block' },
+  // Stand-ins, until the filmed routines exist (2027). Wired (data/suggestCard,
+  // App startSuggested): the jog is Cardio Mode's RUNNING on JOG / EASY, a free
+  // run the athlete ends (GPS has no time limit); the mobility block is
+  // shared/MobilityBlock on its own screen ('mobility').
+  walkOff: { action: 'goCardioMode', screen: 'cardio_mode', with: { entry: { setup: { categoryId: 'running', effortMode: 'jog', effortTier: 'easy', goalTimeSeconds: 300 } } }, label: 'Cardio Mode · easy jog · 5 min', short: 'For now: an easy jog, about 5 minutes' },
+  mobility: { action: 'goMobility', screen: 'mobility', with: {}, label: 'Mobility block · 6 moves · 90 s (shared/MobilityBlock, screen mobility)', short: 'For now: the 90-second mobility block' },
 };
 
 // 40 s on, 20 s off: 20 min = 2 warm-up + 16 rounds + 2 cool-down; 15 min = 1 + 12 + 2.
@@ -443,7 +446,7 @@ function gapItem(f, gap, min, { easy = false } = {}) {
     const c = easy ? { ...sizedCircuitCfg(min), workSec: 30, restSec: 30 } : sizedCircuitCfg(min);
     const m = circuitMinutes(c);
     return { ...base, id: 'pro-cardio', title: REGION_TITLE.cardio, minutes: m, because, tag, why: `${c.rounds} rounds: ${c.workSec} seconds on, ${c.restSec} off.`,
-      target: { ...TARGETS.circuit(m), with: { entry: { setup: { categoryId: 'rounds', roundFormat: 'custom', style: 'intervals', cfgByStyle: { intervals: c } } } }, label: `Cardio Mode · Rounds · ${m} min` },
+      target: { ...TARGETS.circuit(m), with: { entry: { setup: { categoryId: 'rounds', roundFormat: 'custom', style: 'intervals', intervalMode: 'target', cfgByStyle: { intervals: c } } } }, label: `Cardio Mode · Rounds · ${m} min` },
       say: [SAY_PRO.pick.cardio, SAY.minutes(m)] };
   }
   if (g === 'fight') {

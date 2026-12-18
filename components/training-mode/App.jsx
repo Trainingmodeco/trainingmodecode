@@ -1,7 +1,9 @@
 import { useState, useCallback, useEffect, useMemo, useRef, Suspense } from 'react';
 import { STYLE, C, fixedColumnLeft } from './Styles';
 import ScreenRouter from './ScreenRouter';
-import { addFightFocusSession, addComboCoachSession, addFitModeSession, addQuickMissionSession, quickMissionXp, addQuickMissionSoloSession, addCombatConditioningSession, addDailyMissionBonus, addHybridTrainingBonus, addCampSession, addBonusXp, loadStats, getLevel } from './data/userStats';
+import { addFightFocusSession, addComboCoachSession, addFitModeSession, addQuickMissionSession, quickMissionXp, addQuickMissionSoloSession, addCombatConditioningSession, addDailyMissionBonus, addHybridTrainingBonus, addCampSession, addBonusXp, loadStats, getLevel, stampLastSession } from './data/userStats';
+import { suggestCardOn, noteFinishedSession, clearFinishedSession, setSuggestStarter, rowStamp, fightSession, comboSession, fitSession, questSession, conditioningSession, justTrainCfg, cardioEntry as suggestCardioEntry } from './data/suggestCard';
+import { quickMissionConfig } from './data/quickMissionConfig';
 import { stakesFor } from './data/xpStakes';
 import { pickXpBanner } from './data/xpBanners';
 import { settleFightXp } from './data/fightSessionXp';
@@ -877,6 +879,7 @@ export default function App() {
   };
 
   const freshStart = (dest) => {
+    clearFinishedSession();
     dropPausedFor(screen);
     if (dest && dest !== screen) dropPausedFor(dest);
     setResumeData(null);
@@ -896,6 +899,53 @@ export default function App() {
     // The weekly practice reminder, at most once a week, on opening the app.
     if (shouldShowWeekly(loadProfile())) { markWeeklyShown(); setPracticeInvite('weekly'); }
   };
+
+  // The after-workout card (data/suggestCard): stamp the row a session just
+  // banked with what the rules read (for everyone), and, with the card on (owner
+  // preview, or SUGGEST_CARD), hand the finished session to the end screen.
+  const finishedSession = (type, s) => {
+    try { stampLastSession(type, rowStamp(s)); } catch { /* the stamp is best-effort */ }
+    if (s?.outcome === 'pass' && suggestCardOn()) noteFinishedSession(s);
+    else clearFinishedSession();
+  };
+  const finishedQuest = (result, pass, cardRun) => {
+    const m = qmCfg?.mission;
+    const classic = !qmCfg?.v2 && !!m && !m.planId && m.id !== 'generated' && !isGeneratedMission(m);
+    const s = questSession({ cfg: qmCfg || {}, result: result || {}, pass, classic });
+    if (m?.planId) s.kind = 'program';
+    // A workout card run has its own results screen (FitCardResults): no card there.
+    finishedSession('Quick Mission', cardRun ? { ...s, outcome: 'not-finished' } : s);
+  };
+
+  // START on the card: the target's existing App action, straight into the
+  // workout (no setup screen). Every target of data/suggestions TARGETS.
+  const startSuggested = (t) => {
+    const w = t?.with || {};
+    switch (t?.action) {
+      case 'goQuickMissionActive':
+        if (!w.quickMissionConfig) return false; // the Pro classic (BURPEE HELL) is not on the free card
+        actions.goQuickMissionActive(quickMissionConfig(w.quickMissionConfig));
+        return true;
+      case 'goCardioMode': {
+        const entry = suggestCardioEntry(w);
+        if (!entry) return false;
+        actions.goCardioMode(entry);
+        return true;
+      }
+      case 'goMobility':
+        actions.goMobility();
+        return true;
+      case 'goJustTrain': {
+        const d = w.discipline || disc;
+        if (d) setDisc(d);
+        actions.goTimer(justTrainCfg(w), d);
+        return true;
+      }
+      default:
+        return false;
+    }
+  };
+  setSuggestStarter(startSuggested);
 
   const actions = {
     goStart:       () => setScreen('start'),
@@ -1008,6 +1058,7 @@ export default function App() {
           ...(cardFields ? { cardFields } : {}),
         });
         if (xp > 0) tryCompleteDailyMission('quickMission');
+        finishedQuest(result, settle.outcome === 'pass', !!card);
         trackEvent('session_complete', { mode: 'quickMission', solo: true, mission: result.missionId, exercises: result.exercisesCompleted });
         const board = finishBoardRun(qmCfg, { finished: settle.outcome === 'pass', score: (b) => missionBoardFinish({ board: b, result: { ...result, settle } }) });
         setQmResult({ ...result, xpEarned: xp, settle, rounds: splits, ...(card ? { card, cardDone, cardId } : {}), ...(board ? { board } : {}) });
@@ -1033,6 +1084,7 @@ export default function App() {
         if (dayCounts(result.exercisesCompleted, result.totalExercises, result.completed)) completePlanDay(qmCfg?.mission);
         // As in SOLO, a v2 run that pays nothing (a quit) does not complete the Mission of the Day.
         if (!settle || settle.xp > 0) tryCompleteDailyMission('quickMission');
+        finishedQuest({ ...result, settle }, settle ? settle.outcome === 'pass' : (!refused && !!result?.completed && result.exercisesCompleted >= result.totalExercises), !!card);
         trackEvent('session_complete', { mode: 'quickMission', exercises: result.exercisesCompleted });
         // MAX OUT run guided goes on its board too (AT YOUR PACE above).
         const board = settle ? finishBoardRun(qmCfg, { finished: settle.outcome === 'pass', score: (b) => missionBoardFinish({ board: b, result: { ...result, settle } }) }) : finishBoardRun(qmCfg, { finished: false });
@@ -1183,6 +1235,7 @@ export default function App() {
       const refusedCc = weeksOn && combatRunRefused(result, ccMission?.difficulty);
       addCombatConditioningSession(result.drillsCompleted, result.totalDrills, result.roundsCompleted, result.totalRounds, result.completed, refusedCc ? { unverified: true } : undefined);
       if (result.cleanRoundXp && result.integrityResult?.awardXp !== false) addBonusXp(result.cleanRoundXp);
+      finishedSession('Combat Conditioning', conditioningSession({ mission: ccMission || {}, result, pass: !refusedCc }));
       tryCompleteDailyMission('combatConditioning');
       trackEvent('session_complete', { mode: 'combatConditioning', drills: result.drillsCompleted });
       setCcResult(result);
@@ -1460,6 +1513,7 @@ export default function App() {
       // toward no trophy and no lifetime fight total.
       const unverified = verdict.outcome === 'validation_failed';
       addFightFocusSession(done, total, { justTrain, xp, unverified });
+      finishedSession('Fight Focus', fightSession({ cfg: c, done, total, pass: verdict.outcome === 'pass' }));
       const board = finishBoardRun(c, { finished: verdict.outcome === 'pass' && done >= total, score: (b) => fightBoardFinish({ board: b, finished: true, fightStats: fs }) });
       // 1.4/1.5 — Fight Focus has no called combos, so any strike count comes
       // from the accelerometer (motion-verified thrown strikes) or is zero.
@@ -1493,6 +1547,7 @@ export default function App() {
       const { xp, verdict } = settleFightXp({ completed: done, total, difficulty: comboCfg?.difficulty || 'Normal', integrityResult, mode: 'combo', bonusXp });
       const unverified = verdict.outcome === 'validation_failed';
       addComboCoachSession(done, total, { xp, unverified });
+      finishedSession('Combo Coach', comboSession({ cfg: comboCfg || {}, done, total, pass: verdict.outcome === 'pass' }));
       const board = finishBoardRun(comboCfg, { finished: verdict.outcome === 'pass' && done >= total, score: (b) => fightBoardFinish({ board: b, finished: true, fightStats: cs }) });
       // 1.5 — Combo Coach carries strike + streak tallies; roll them into the
       // lifetime totals and hand the session numbers to the summary screen.
@@ -1529,6 +1584,7 @@ export default function App() {
       const beforeLevel = getLevel(loadStats().xp);
       endSessionFor(screen); setResumeData(null);
       addFitModeSession(done, total, c?.difficulty, (c?.programId || fitCfg?.programId) ? { program: true } : undefined);
+      finishedSession('Fit Mode', fitSession({ cfg: { ...(c || {}), programId: c?.programId || fitCfg?.programId }, done, total }));
       if (dayCounts(done, total)) completeProgramDay(c?.programId ? c : fitCfg);
       recordConceptSession(c?.conceptId ? c : fitCfg, done, total);
       tryCompleteDailyMission('fitMode');
@@ -1586,6 +1642,10 @@ export default function App() {
       setLevelUp(null);
       setScreen(dest);
     },
+    // The 90-second mobility block (shared/MobilityBlock, from the boss gate) on
+    // its own: the after-workout card's STRETCH stand-in until the filmed
+    // stretch exists (2027). It banks nothing; DONE or SKIP goes Home.
+    goMobility:    () => { freshStart('mobility'); setScreen('mobility'); },
     goPractice:    (d) => { if (d) setDisc(d); setScreen('practice'); },
     // Practice, opened on the card of the next move of the shared discipline.
     goStartHere:   (d) => { if (d) setDisc(d); setScreen('practice_starthere'); },

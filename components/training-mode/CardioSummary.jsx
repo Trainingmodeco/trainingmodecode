@@ -3,6 +3,8 @@ import { C } from './Styles';
 import { CircleCheck as CheckCircle } from 'lucide-react';
 import { ARCADE, ArcadeHudPanel, ArcadeSectionLabel, ArcadePrimaryButton, ArcadeSecondaryButton, ArcadeStatusChip } from './ArcadeUI';
 import { createCardioSession, logCardioSession } from './data/cardioSessions';
+import { suggestCardOn, cardioSession } from './data/suggestCard';
+import SuggestSheet from './shared/SuggestSheet';
 import { addRunBonus } from './data/userStats';
 import { logRun } from './data/runLog';
 import { surfaceOf } from './data/runGhosts';
@@ -53,6 +55,9 @@ export default function CardioSummary({
   consoleUnit = null,
   runResult = null,
   awardXp = true,
+  // Cardio Mode's own log (not a finisher's): the after-workout card may open
+  // once the run is logged (data/suggestCard; owner preview until it is opened).
+  suggest = false,
   onDone,
 }) {
   const startMin = Math.floor((initialTimeSeconds || 0) / 60);
@@ -79,6 +84,7 @@ export default function CardioSummary({
   const [xpEarned, setXpEarned] = useState(0);
   // What a ghost challenge paid on this run (ghost stakes switch), or null.
   const [ghostStake, setGhostStake] = useState(null);
+  const [suggestSession, setSuggestSession] = useState(null);
   // A ghost run won: the ghost's 'defeat' sound (switch ghostSounds), once as
   // the summary opens, in the ghost challenge's sex.
   useEffect(() => {
@@ -148,6 +154,7 @@ export default function CardioSummary({
     setXpEarned((earned || 0) + chaseXp);
     setSaved(session);
     setLogged(true);
+    if (suggest && awardXp && suggestCardOn()) setSuggestSession(cardioSession({ completedTimeSeconds: session.completedTimeSeconds }));
   }
 
   if (logged && saved) {
@@ -203,6 +210,7 @@ export default function CardioSummary({
             />
           </div>
         </ArcadeHudPanel>
+        {suggestSession && <SuggestSheet session={suggestSession}/>}
       </div>
     );
   }

@@ -1,6 +1,7 @@
 # After-workout suggestion: concept
 
-Status: CONCEPT ONLY (2026-12-16). Nothing is live and no session flow changed. Owner's decisions of
+Status (2026-12-18): the FREE card (look A) is WIRED, owner preview only (section 11). The Pro layer
+(section 10) and the quiet Pro note are still concept only. Before that: CONCEPT ONLY (2026-12-16). Owner's decisions of
 2026-12-16: looks A (coach sheet, recommended) and B (next stage) are liked; the card is **free for
 everyone** (the basic rules as built, 3 picks at most, no Pro lock after a workout); **Pro gets a card built
 from the athlete's own training** (section 10). The rule module
@@ -388,3 +389,72 @@ About **1 to 1.5 days (9 to 10 h)**, with no Pro voice recording (late 2027, abo
 3. Comeback (more than 7 days off): stretch first, then a short workout of 10 minutes or under. Built.
 4. Numbers shown only; speaking them is late 2027. The estimate leaves out all Pro voice recording (see
    "Late 2027").
+
+## 11. Stage 1: the free card, wired (2026-12-18)
+
+Free for everyone once opened (the rules of section 2, at most 3 picks, never a Pro pick, no lock). Pro
+(section 10) and the quiet Pro note are later stages.
+
+**The gate.** `SUGGEST_CARD = false` in `data/suggestCard.js`: nobody sees the card except the owner
+preview (`isOwnerPreview()`, `?owner=1` on a deploy preview). Set it to `true` to open it to everyone. Off,
+App notes nothing, the end screens take nothing and no rule runs (the row stamp below still writes).
+
+**Where it shows.** `shared/SuggestSheet.jsx` (look A, a bottom sheet over the end screen, 1.3 s after it
+opens, after the 0.9 s XP count-up), on:
+
+- the shared end screen `shared/MissionComplete.jsx` after a finished Fight Focus / Just Train, Combo Coach
+  (both through `SessionSummary`), Workout Builder or program day, Quick Mission (guided and at your pace),
+  Combat Conditioning; only on the `success` variant and never with the near-miss panel up;
+- Cardio Mode's summary (`CardioSummary`, prop `suggest` from `CardioMode` only), once the run is logged
+  (LOG CARDIO); SKIP LOGGING shows none.
+
+Not on: a stopped, failed, refused or ended session (the near-miss panel's place), a lesson, under 3
+minutes, a workout card run (its own results screen), the cardio finisher's own screens (the card opens on
+the end screen after them; a finished add-on counts as `cardioDone`), Training Camp, the Arcade (not
+wired: the classic stage clear has NEXT STAGE, camp and the v2 stages are a later stage).
+
+The sheet is an overlay (`position: fixed`), so the locked end screen under it never moves or scrolls; NOT
+NOW (or a tap on the dimmed screen) closes it for this end screen.
+
+**The hand-off.** App calls `noteFinishedSession` as it banks a finished session (`finishedSession` /
+`finishedQuest` in App); the end screen takes it once (`takeFinishedSession`). A new session start
+(`freshStart`) clears it; a note older than 10 minutes is dropped.
+
+**Recorded on each session row** (`stampLastSession` in data/userStats, for everyone, gate on or off):
+`kind` (rounds, bag, combo, build, program, quick, classic, conditioning, cardio), `groups` (Workout Builder's
+muscle groups), `focus` (a generated Quick Mission's focus), `minutes`. Cardio rows carry `kind: 'cardio'`
+and `minutes` from `addCardioSession`. Optional fields on the local row only: no Supabase schema or RPC
+change (the rows sync inside the snapshot as they are). A row without them (every row banked before) reads
+as unknown, never as core. `hard` is not stamped (Pro, later). `cardioDone` is read from the end screen
+(`cardioResult`), not stamped. The minutes come from the config (rounds × length + rests, the builder's
+duration, the mission's minutes or its clock, the circuit's estimate + warm-up, the logged run).
+
+**What each pick starts** (App `startSuggested`, every one through an existing App action, no setup
+screen):
+
+| Pick | Starts | Verified |
+|---|---|---|
+| ABS | `goQuickMissionActive(quickMissionConfig({ duration: 10, focus: 'CORE' }))` | driven: a CORE 10-min mission runs |
+| CARDIO CIRCUIT | `goCardioMode({ setup: ROUNDS, CUSTOM, intervals 40/20 × 16 or 12, autoStart })` | driven: the 40/20 player runs; fixed: a handed-in `cfgByStyle` now keeps the other styles' defaults (CardioMode) |
+| COOL-DOWN (stand-in) | `goCardioMode` RUNNING on JOG / EASY: a free run the athlete ends (GPS has no time limit), "about 5 minutes" | driven: the jog starts |
+| STRETCH (stand-in) | `goMobility`: `shared/MobilityBlock` on its own screen (`mobility`), with no boss outro and DONE in place of SKIP → ROUND 1; banks nothing, ends Home | driven: the block runs, then Home |
+| rounds (Pro only, not on the free card) | `goTimer(justTrainCfg({ discipline, rounds, roundSec, restSec }))`, the Just Train cfg | unit test only |
+| BURPEE HELL (Pro only) | not wired (START returns false) | n/a |
+
+Stand-ins carry the STAND-IN tag and "For now: ... The filmed routine comes in 2027." on the card.
+
+**Voiceless.** The card shows the coach's line as text and says nothing; `test-suggestions` holds that
+`SuggestSheet` imports no voice code. The stretch stand-in's block speaks its own existing lines (the boss
+gate's, already in the bank) minus the boss outro. To speak the card later, record the 8 keys x 2 voices = 16
+clips of section 7 (`nice work`, `up next, cool down`, `up next, stretch`, `up next, abs`, `up next, cardio
+circuit`, `up next, burpee hell`, `no abs this week`, `or call it a day`), then add a sweep over
+`allSpokenLines()` (`scripts/sweeps/`), list the screen for `voice:coverage`, call `preloadCoachLines` when the
+sheet opens and speak `result.say`.
+
+**Checks.** `npm run test:suggestions` (the rules, plus the wiring: gate, hand-off, sessions, row stamp,
+targets, voiceless). `node scripts/suggest-live-check.mjs [--shots <dir>]` after `npm run -s build:web`:
+drives a real Just Train TABATA to its end on a fake clock and checks card off for everyone, no card after a
+stopped session, the card at 394x716, 360x640 and 390x844 with the end screen unmoved and unscrolled,
+NOT NOW, and each pick's START (circuit, then the card on the logged cardio summary, stretch, abs,
+cool-down).
+

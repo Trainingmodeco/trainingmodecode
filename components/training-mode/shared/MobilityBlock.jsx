@@ -30,13 +30,17 @@ const CSS = `
 @keyframes mb-in { 0% { opacity: 0; transform: translateY(10px); } 100% { opacity: 1; transform: none; } }
 `;
 
-export default function MobilityBlock({ onDone }) {
+// `outro`: the line said as the block ends (the boss gate's; null says nothing,
+// the after-workout card's STRETCH stand-in, which leads to no bell).
+export default function MobilityBlock({ onDone, outro = 'Loose enough. Answer the bell.', skipLabel = 'SKIP → ROUND 1' }) {
   useWakeLock(true);
   const [idx, setIdx] = useState(0);
   const [left, setLeft] = useState(PER_MOVE_SEC);
   const doneRef = useRef(false);
   const doneCb = useRef(onDone);
   doneCb.current = onDone;
+  const outroRef = useRef(outro);
+  outroRef.current = outro;
 
   const finish = () => {
     if (doneRef.current) return;
@@ -75,7 +79,7 @@ export default function MobilityBlock({ onDone }) {
         setIdx(i => {
           if (i + 1 >= MOVES.length) {
             playBell(1);
-            speakAsync('Loose enough. Answer the bell.').catch(() => {});
+            if (outroRef.current) speakAsync(outroRef.current).catch(() => {});
             setTimeout(finish, 900);
             return i;
           }
@@ -158,7 +162,7 @@ export default function MobilityBlock({ onDone }) {
           fontFamily: "'Orbitron',sans-serif", fontWeight: 800, fontSize: 11,
           color: MUTED, letterSpacing: '0.1em',
         }}>
-          SKIP → ROUND 1
+          {skipLabel}
         </button>
       </div>
     </div>

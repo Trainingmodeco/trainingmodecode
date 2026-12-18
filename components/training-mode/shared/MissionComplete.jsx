@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import { QmGold, QmGhost } from './QmButtons';
 import PhoneFrame from '../PhoneFrame';
 import Embers from '../Embers';
@@ -20,6 +20,8 @@ import NearMissPanel from '../retention/ui/NearMissPanel';
 import { takeReviveMoment, markPowerMoments, loadPower } from '../data/powerStore';
 import ReviveLine from '../retention/ui/ReviveLine';
 import { RustyPortraitImage } from '../retention/ui/RustyLook';
+import { takeFinishedSession } from '../data/suggestCard';
+import SuggestSheet from './SuggestSheet';
 
 // Design 24f — shared Mission Complete screen for every mode. A celebratory
 // medal hero with an animated XP count-up, a mode-tinted headline, a stat
@@ -235,6 +237,11 @@ export default function MissionComplete({
   const [nm] = useState(() => (!nearMiss ? null : nearMiss.gate ? nearMiss : nearMissOn ? settleNearMiss(nearMiss) : null));
   useEffect(() => { if (nm && nm !== nearMiss) noteAttempt(nm); }, [nm]); // eslint-disable-line react-hooks/exhaustive-deps
   const showNearMiss = !!nm?.show;
+  // The after-workout card (data/suggestCard): the finished session App handed
+  // over (only with the card on), taken once. Only on a win, never with the
+  // near-miss panel up; a finished cardio add-on counts as cardio done.
+  const [suggest] = useState(() => takeFinishedSession());
+  const suggestFor = useMemo(() => (suggest && variant === 'success' && !showNearMiss ? { ...suggest, cardioDone: !!(suggest.cardioDone || cardioResult?.completed) } : null), [suggest, variant, showNearMiss, cardioResult]);
   const shownActions = showNearMiss
     ? actions.filter((a) => a.role !== 'retry' && a.role !== 'home').map((a) => (a.kind === 'primary' ? { ...a, kind: 'secondary' } : a))
     : actions;
@@ -405,6 +412,7 @@ export default function MissionComplete({
           </button>
         </div>
       </div>
+      {suggestFor && <SuggestSheet session={suggestFor}/>}
     </PhoneFrame>
   );
 }
