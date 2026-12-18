@@ -10,20 +10,26 @@ Unzip so the files land at <app>/public<base>/ (e.g. public/pad-work/index.html)
 import argparse, pathlib, re, shutil, sys, zipfile
 ap = argparse.ArgumentParser()
 ap.add_argument('--base', default='/pad-work'); ap.add_argument('--out', required=True); ap.add_argument('--zip'); ap.add_argument('--no-camera', action='store_true')
+ap.add_argument('--no-compare', action='store_true', help='leave out the dev-only trainer comparison page and its link')
+ap.add_argument('--no-sw', action='store_true', help='do not ship or register the Pad Work service worker (use when the host app has its own and sets cache headers)')
 a = ap.parse_args()
 base = '/' + a.base.strip('/'); assert re.fullmatch(r'(/[A-Za-z0-9_-]+)+', base), 'base must look like /pad-work'
 root = pathlib.Path(__file__).resolve().parent.parent; dist = root / 'dist'; out = pathlib.Path(a.out)
 if out.exists(): shutil.rmtree(out)
-skip = shutil.ignore_patterns('vendor', 'models') if a.no_camera else None
-shutil.copytree(dist, out, ignore=skip)
+skipped = (['vendor', 'models'] if a.no_camera else []) + (['compare', 'comparison-data.js'] if a.no_compare else []) + (['sw.js'] if a.no_sw else [])
+shutil.copytree(dist, out, ignore=shutil.ignore_patterns(*skipped) if skipped else None)
 PAT = re.compile(r"""(["'(])/(compare|kickboxing|boxing|combo|defense|technique|moves|models|vendor|sw\.js)(?![A-Za-z0-9_])""")
 n = 0
 for f in out.rglob('*'):
     if f.is_file() and f.suffix in ('.html', '.js', '.css') and 'vendor' not in f.relative_to(out).parts:
-        t = f.read_text(encoding='utf8'); t2, k = PAT.subn(lambda m: m.group(1) + base + '/' + m.group(2), t)
+        t = f.read_text(encoding='utf8')
+        if a.no_compare: t = re.sub(r'<a class="compare-link" href="/compare/">[^<]*</a>', '', t)
+        if a.no_sw: t = t.replace("try{navigator.serviceWorker?.register('/sw.js');}catch{}", '')
+        t2, k = PAT.subn(lambda m: m.group(1) + base + '/' + m.group(2), t)
         if k: f.write_text(t2, encoding='utf8'); n += k
 left = [str(f.relative_to(out)) for f in out.rglob('*.html') if re.search(r"""["'(]/(moves|models|vendor|sw\.js)""", f.read_text(encoding='utf8'))]
 assert not left, f'un-rebased paths left in {left}'
+if a.no_compare: assert not [f for f in out.rglob('*.html') if '/compare/' in f.read_text(encoding='utf8')], 'a link to the comparison page is left'
 size = sum(f.stat().st_size for f in out.rglob('*') if f.is_file())
 print(f'{out}: {n} paths rebased to {base}/, {size / 1e6:.1f} MB' + (' (no camera files)' if a.no_camera else ''))
 if a.zip:

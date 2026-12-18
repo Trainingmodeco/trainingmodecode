@@ -93,3 +93,9 @@ Findings:
 - There is no approved still for these two poses. They follow the founder's spoken description and need the founder's eye, not an
   end-pose comparison.
 - Hit points: `measure_points.py` takes the HIGHER red blob on the last frame as the target for both new states.
+
+## Camera test clip (2026-12-18) — not game art
+
+- Job `d815fdc7-5a21-4ac8-93cd-6de585e23344`: 8 s clip of a generic person shadowboxing, full body, used only as fake camera
+  input for `verify-camera-live.mjs`. It is not shipped, not in the repo, and not a likeness of anyone.
+- Cost: 68.3 credits. Balance after: 3,258.28.

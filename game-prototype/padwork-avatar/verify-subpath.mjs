@@ -9,6 +9,7 @@ const srv=http.createServer((q,r)=>{let p=decodeURIComponent(q.url.split('?')[0]
 const origin=`http://localhost:${srv.address().port}`; const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']});
 let bad=0; const say=(ok,m)=>{if(!ok)bad++;console.log((ok?'OK   ':'FAIL ')+m);};
 for(const route of ['/','/boxing/','/combo/','/defense/','/kickboxing/','/technique/','/compare/']){
+  if(route==='/compare/'&&!fs.existsSync(path.join(site,base,'compare'))){console.log('SKIP '+base+route+' (not in this package)');continue;}
   const page=await (await b.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true})).newPage(); const errs=[],miss=[],outside=[];
   page.on('pageerror',e=>errs.push(e.message)); page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
   page.on('response',r=>{const u=new URL(r.url()); if(r.status()>=400)miss.push(u.pathname); if(u.origin===origin&&!u.pathname.startsWith(base+'/'))outside.push(u.pathname);});

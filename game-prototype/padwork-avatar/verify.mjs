@@ -11,7 +11,7 @@ const context={document:{querySelectorAll:()=>[],getElementById:id=>elements[id]
 vm.createContext(context);
 await vm.runInContext(js+`
 (async()=>{
- assert.equal(stance,'southpaw');
+ assert.equal(stance,'orthodox'); // founder's default since 2026-12-18: jab = left hand
  // Verify the rendered layers and view switch, without assuming camera hardware.
  const draws=[],fades=[],stack=[];
  Object.assign(ctx,{globalAlpha:1,clearRect(){},fillRect(){},beginPath(){},stroke(){fades.push(this.globalAlpha)},fill(){},arc(){},ellipse(){},moveTo(){},lineTo(){},drawImage(){draws.push(this.globalAlpha)},save(){stack.push(this.globalAlpha)},restore(){this.globalAlpha=stack.pop()}});
@@ -228,7 +228,9 @@ await vm.runInContext(js+`
  assert.equal(classifyCheck('L',{...raisedL,bendL:170},plain),null);
  assert.equal(classifyCheck('L',{...raisedL,bendL:NaN},plain),'check');
  assert.equal(framingAdvice(cropped,cropped.map(inFrame),true).prompt,'Show both knees');
- assert.equal(framingAdvice(kneeOnly,kneeOnly.map(inFrame),true).aligned,true);
+ // Kickboxing needs knees AND feet in frame (founder, 2026-12-18); boxing drills still treat them as optional.
+ assert.equal(framingAdvice(kneeOnly,kneeOnly.map(inFrame),true).prompt,'Show your feet');
+ assert.equal(framingAdvice(images,images.map(inFrame),true).aligned,true);
  for(const [st,lead,rear] of [['southpaw','R','L'],['orthodox','L','R']]){
   setStance(st);setPace(2);setClock(117000);begin('touch');runRound(117000);
   frame(117500);assert.equal(active.kick,'lead');assert.equal(active.checkLeg,lead);

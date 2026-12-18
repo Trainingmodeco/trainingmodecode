@@ -113,3 +113,27 @@ Block, check and female box/kick sheets shrink least (~25%): they are mostly sol
   jab = left hand, which is the Orthodox button. Flipping the default is a one-line change that has NOT been made. First load of touch
   Pad Work is 1.9 MB with all strips of one trainer. Gold stripes still render copper. The app host must serve `.wasm` as
   `application/wasm` for the camera round.
+
+## Update 2026-12-18 (last): Orthodox default, kickboxing needs knees and feet, camera run on footage
+
+- **Default stance is Orthodox** (left lead, right rear). A saved Southpaw choice is still restored.
+- **Tracking rule by discipline** (`tools/tracking_requirements.py`, applied to all six pages):
+  - Boxing (pads, defense, combo): head, both arms (shoulder, elbow, wrist, fist) and torso are required. Knees and feet are optional.
+  - Kickboxing (kick checks): head to feet. Both knees and both feet (ankle plus heel or toe) must be in frame, or the
+    round does not start and the guide says "Show both knees" / "Show your feet".
+  - All 33 body points are tracked and drawn in both, fists highlighted.
+- **Camera flow run end to end on video** (`verify-camera-live.mjs`, headless Chromium fed a clip as the camera, real MediaPipe model):
+
+  | Run | Body found | Head / arms / torso | Knees / feet | Outcome |
+  |---|---|---|---|---|
+  | Boxing, full body | 100% of samples | 100% | 100% | Round started, a jab was scored |
+  | Kickboxing, full body | 100% | 100% | 100% | Round started |
+  | Kickboxing, feet cropped out | 100% | 100% | feet 0% | Held at framing: "Show your feet" |
+  | Boxing, feet cropped out | 100% | 100% | feet 0% | Round started (feet optional) |
+
+  The clip is AI-generated footage of one person in good light (Higgsfield job `d815fdc7-5a21-4ac8-93cd-6de585e23344`,
+  kept out of the repo). This shows the pipeline runs and the gates work. **It is not a device accuracy result.**
+  Real Android phones, real rooms and real people are still untested.
+- **App embed** lives on the app-based branch `claude/pad-work-embed` (not merged): Practice Mode gets a held
+  `PAD WORK` entry (owner preview only) that frames `/pad-work/`. `package_for_app.py` gained `--no-compare` and `--no-sw`
+  for that copy (no comparison preview, no second service worker).
