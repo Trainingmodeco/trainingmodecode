@@ -139,12 +139,23 @@ check('7h2 MORE OPTIONS replaces the CALLS line and its CHANGE panel for everyon
   /const moreBtn = path === 'cc' \|\| beatRow;/.test(src) && /\{moreBtn && <MoreOptionsButton /.test(src) && /\{moreBtn && optsOpen && \(/.test(src)
   && !/aria-expanded=\{more\}/.test(src) && !/CadenceCell/.test(src) && !/>CALLS</.test(src));
 check('7h3 the modal opens like the app\'s other modals (GrowModal split from the tapped line) with CALL STYLE, MODE, CADENCE (combos) on the same setters, and DONE closes it the same way',
-  /<GrowModal title="MORE OPTIONS" variant="split" origin=\{origin\}/.test(src) && /origin=\{moreRef\.current\}/.test(src) && /\{combos && \(/.test(src)
+  /<GrowModal title="MORE OPTIONS" variant="split" size="card" origin=\{origin\}/.test(src) && /origin=\{moreRef\.current\}/.test(src) && /\{combos && \(/.test(src)
   && /<BeatSwitch on=\{beatOnNow\}/.test(src) && /onCallStyle=\{pickCallStyle\}/.test(src) && /onCadence=\{setCadence\}/.test(src) && /onMode=\{setMode\}/.test(src)
   && /label="DONE"[^\n]*onClick=\{close\}/.test(src));
 check('7h4 the cadence keeps its old range and step (2.0 to 8.0 s, by 0.5 s)', /Math\.min\(8, Math\.max\(2, Math\.round\(v \* 2\) \/ 2\)\)/.test(src) && /min=\{2\} max=\{8\} step=\{0\.5\}/.test(src));
 check('7h5 the modal\'s rows are Quick Mission\'s compact controls (CompactChips, CompactSlider) in its split modal',
   /<CompactChips label="Call style"/.test(src) && /<CompactChips label="Mode"/.test(src) && /<CompactSlider label="Cadence"/.test(src) && /className="cc-scale"/.test(src));
+
+{
+  const gm = fs.readFileSync(new URL('../components/training-mode/shared/GrowModal.jsx', import.meta.url), 'utf8');
+  const oc = fs.readFileSync(new URL('../components/training-mode/shared/OpenCapsule.jsx', import.meta.url), 'utf8');
+  check('7h6 MORE OPTIONS opens as the compact capsule card: GrowModal split, size="card"',
+    /<GrowModal title="MORE OPTIONS" variant="split" size="card"/.test(src));
+  check('7h7 the card variant: GrowModal passes size="card" to OpenCapsule as `card`; other callers keep the full panel (no size = card false)',
+    /const card = size === 'card';/.test(gm) && /onClosed=\{onClose\} card=\{card\}/.test(gm) && /card = false, children/.test(oc)
+    && /export const CARD_W = 340;/.test(oc) && /export const CARD_MAX_VH = 0\.7;/.test(oc)
+    && /maxHeight: `\$\{Math\.round\(CARD_MAX_VH \* 100\)\}vh`/.test(oc) && /if \(e\.target === e\.currentTarget\) close\(\)/.test(oc));
+}
 
 // ── The owner's URL switch: ?owner=1 / ?owner=0 on a test host only ─────────
 check('7n test hosts: deploy previews, branch deploys, localhost; never the live app or the site\'s own netlify.app address',

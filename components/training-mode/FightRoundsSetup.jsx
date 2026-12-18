@@ -208,7 +208,7 @@ function BeatSwitch({ on, level, onChange }) {
 }
 function MoreOptionsModal({ origin, combos, beat, callStyleId, onCallStyle, mode, onMode, cadenceSec, onCadence, numbersNote, beatOnNow, onBeat, level, onClose }) {
   return (
-    <GrowModal title="MORE OPTIONS" variant="split" origin={origin} guide="fr-modal" onClose={onClose}>
+    <GrowModal title="MORE OPTIONS" variant="split" size="card" origin={origin} guide="fr-modal" onClose={onClose}>
       {({ close }) => (
         <div className="cc-scale" role="group" aria-label="More options" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--cc-gap, 12px)', padding: '6px 16px 0' }}>
           <CompactStyle/>
