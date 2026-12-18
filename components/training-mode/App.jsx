@@ -4,6 +4,7 @@ import ScreenRouter from './ScreenRouter';
 import { addFightFocusSession, addComboCoachSession, addFitModeSession, addQuickMissionSession, quickMissionXp, addQuickMissionSoloSession, addCombatConditioningSession, addDailyMissionBonus, addHybridTrainingBonus, addCampSession, addBonusXp, loadStats, getLevel, stampLastSession } from './data/userStats';
 import { suggestCardOn, noteFinishedSession, clearFinishedSession, setSuggestStarter, rowStamp, fightSession, comboSession, fitSession, questSession, conditioningSession, justTrainCfg, cardioEntry as suggestCardioEntry } from './data/suggestCard';
 import { quickMissionConfig } from './data/quickMissionConfig';
+import { buildNamedMission } from './data/namedWorkouts';
 import { stakesFor } from './data/xpStakes';
 import { pickXpBanner } from './data/xpBanners';
 import { settleFightXp } from './data/fightSessionXp';
@@ -922,10 +923,19 @@ export default function App() {
   const startSuggested = (t) => {
     const w = t?.with || {};
     switch (t?.action) {
-      case 'goQuickMissionActive':
-        if (!w.quickMissionConfig) return false; // the Pro classic (BURPEE HELL) is not on the free card
+      case 'goQuickMissionActive': {
+        // A classic (the Pro card's BURPEE HELL): started as Quick Mission's own
+        // startClassic does (its workoutType, a bodyweight count, its level).
+        if (w.classic) {
+          const m = buildNamedMission(w.classic);
+          if (!m) return false;
+          actions.goQuickMissionActive({ ...quickMissionConfig({ duration: m.duration, focus: m.focus }), workoutType: m.workoutType, countType: 'Bodyweight', duration: m.duration, difficulty: m.difficulty || 'Hard', focus: m.focus, mission: m });
+          return true;
+        }
+        if (!w.quickMissionConfig) return false;
         actions.goQuickMissionActive(quickMissionConfig(w.quickMissionConfig));
         return true;
+      }
       case 'goCardioMode': {
         const entry = suggestCardioEntry(w);
         if (!entry) return false;
@@ -1493,7 +1503,7 @@ export default function App() {
     // once the concept page sees it in the run log (settleConceptRun).
     startConceptFit:   (c) => (c?.conceptRun ? actions.goCardioMode({ goal: c.goal, unit: c.unit }) : actions.goFitWorkout(c)),
     startConceptFight: (c, discipline) => { if (discipline) setDisc(discipline); actions.goTimer(c); },
-    goTimer:       (c, d) => { rememberSession('timer', c, disc); if (!c?.conceptId) recordKind('fight', 'rounds'); trackSessionStart(c?.mode === 'Just Train' ? 'justTrain' : 'fightFocus'); beginBoardRun(c?.mode === 'Just Train' ? 'jt' : 'ff', c, d || disc); freshStart('timer'); setCfg(c); setScreen('timer'); },
+    goTimer:       (c, d) => { rememberSession('timer', c, d || disc); if (!c?.conceptId) recordKind('fight', 'rounds'); trackSessionStart(c?.mode === 'Just Train' ? 'justTrain' : 'fightFocus'); beginBoardRun(c?.mode === 'Just Train' ? 'jt' : 'ff', c, d || disc); freshStart('timer'); setCfg(c); setScreen('timer'); },
     goSummary:     (rounds, c, completed, integrityResult, fightSessionStats) => {
       const beforeLevel = getLevel(loadStats().xp);
       endSessionFor(screen); setResumeData(null);

@@ -23,6 +23,10 @@ import { simplifyOn } from '../data/retentionFlags';
 // but the halves stop at the edges of a centred card that hugs its content (at most CARD_W wide and
 // CARD_MAX_VH of the screen tall; the children scroll inside it) instead of the screen's edges. The
 // page stays dimmed under it while it is open (DIM, a tap on it closes) and undims as it closes.
+// DOCKED (`bottomGap`, a CSS length, 2026-12-18, the after-workout card): the card rests DOCK_GAP
+// above that band at the bottom (the tab bar) instead of in the middle, at most the screen less the
+// band and DOCK_TOP tall; the dim and the flash stop at the band, and the band stays tappable (the
+// card's box lets taps through, the dim takes them). Halves and clips still use the viewport.
 //
 // One engine, two ways in:
 //   <OpenCapsule origin={el} onClosed={fn} quiet? flash?>{({ close }) => panel}</OpenCapsule>
@@ -51,6 +55,8 @@ const DIM = 'rgba(0,0,0,0.55)'; // the page around the capsule while it runs
 export const CARD_W = 340; // the card's widest (16 px from each edge on a narrower phone)
 export const CARD_MAX_VH = 0.7; // the card's tallest, a fraction of the screen
 const CARD_R = 16; // the card's corners
+const DOCK_TOP = 56; // a docked card's top margin
+const DOCK_GAP = 10; // a docked card's gap above the band it keeps clear
 const CARD_BAR = 10; // the halves stay as thin top and bottom bars of the card
 const SCREEN_BAR = 28; // a screen's bars: no taller than this (a big card's halves would be)
 export const reducedMotion = () => { try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
@@ -161,7 +167,7 @@ function pieces(layer, s, g, lk, { line, flash }) {
   };
   const top = half(0), bot = half(1);
   const ln = line ? div(`top:${g.cy - 1}px;left:${g.r.left + 8}px;width:${Math.max(0, g.r.width - 16)}px;height:2px;background:#fff;box-shadow:${GLOW_GOLD};opacity:0;`) : null;
-  const fl = flash ? div('inset:0;background:#fff;opacity:0;') : null;
+  const fl = flash ? div(g.gap ? `top:0;left:0;right:0;bottom:${g.gap};background:#fff;opacity:0;` : 'inset:0;background:#fff;opacity:0;') : null;
   const dims = [];
   return { top, bot, line: ln, flash: fl, dims, remove: () => [top.el, bot.el, ln, fl, ...dims].forEach((e) => e?.remove()) };
 }
@@ -274,10 +280,10 @@ export function useOpenCapsule() {
   return { isOpen: !!origin, open, origin, props: { origin, onClosed: () => setOrigin(null) } };
 }
 
-export default function OpenCapsule({ origin, onClosed, quiet = false, flash = !quiet, label, guide, z = OVERLAY_Z - 1, panelStyle, card = false, children }) {
+export default function OpenCapsule({ origin, onClosed, quiet = false, flash = !quiet, label, guide, z = OVERLAY_Z - 1, panelStyle, card = false, bottomGap = null, children }) {
   const [still] = useState(reducedMotion);
   const [s] = useState(() => (typeof window === 'undefined' ? null : spec(origin)));
-  const [g] = useState(() => (s ? { ...geom(s.rect, card ? CARD_BAR : 0), card } : null));
+  const [g] = useState(() => (s ? { ...geom(s.rect, card ? CARD_BAR : 0), card, ...(card && bottomGap ? { gap: bottomGap } : {}) } : null));
   const panelRef = useRef(null);
   const cardRef = useRef(null);
   const dimRef = useRef(null);
@@ -331,10 +337,16 @@ export default function OpenCapsule({ origin, onClosed, quiet = false, flash = !
   if (typeof document === 'undefined') return null;
   if (card) {
     const body = typeof children === 'function' ? children({ close }) : children;
+    const dock = bottomGap ? { maxHeight: `calc(100dvh - ${bottomGap} - ${DOCK_TOP + DOCK_GAP}px)`, pointerEvents: 'auto' } : null;
     return createPortal(
       <CapsuleCtx.Provider value={close}>
-        <div ref={dimRef} aria-hidden="true" className="oc-card-dim" style={{ position: 'fixed', inset: 0, zIndex: z, background: DIM, pointerEvents: 'none' }}/>
-        <div ref={panelRef} data-capsule="card" onClick={(e) => { if (e.target === e.currentTarget) close(); }} style={{
+        {bottomGap
+          ? <div ref={dimRef} aria-hidden="true" className="oc-card-dim" onClick={close} style={{ position: 'fixed', top: 0, left: 0, right: 0, bottom: bottomGap, zIndex: z, background: DIM }}/>
+          : <div ref={dimRef} aria-hidden="true" className="oc-card-dim" style={{ position: 'fixed', inset: 0, zIndex: z, background: DIM, pointerEvents: 'none' }}/>}
+        <div ref={panelRef} data-capsule="card" onClick={(e) => { if (e.target === e.currentTarget) close(); }} style={bottomGap ? {
+          position: 'fixed', inset: 0, zIndex: z, display: 'flex', alignItems: 'flex-end', justifyContent: 'center', boxSizing: 'border-box', pointerEvents: 'none',
+          padding: `${DOCK_TOP}px 16px calc(${bottomGap} + ${DOCK_GAP}px)`, clipPath: moving ? inset(g, lineBox(g)) : undefined,
+        } : {
           position: 'fixed', inset: 0, zIndex: z, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, boxSizing: 'border-box',
           clipPath: moving ? inset(g, lineBox(g)) : undefined,
         }}>
@@ -342,7 +354,7 @@ export default function OpenCapsule({ origin, onClosed, quiet = false, flash = !
           <div ref={cardRef} role="dialog" aria-modal="true" aria-label={label} data-guide={guide} tabIndex={-1} style={{
             width: `min(${CARD_W}px, 100%)`, maxHeight: `${Math.round(CARD_MAX_VH * 100)}vh`, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', outline: 'none',
             background: '#07020f', borderRadius: CARD_R, border: '1px solid rgba(242,190,69,0.45)', boxShadow: '0 20px 50px rgba(0,0,0,0.55)',
-            paddingTop: g ? g.bt : 0, paddingBottom: g ? g.bb : 0, overflow: 'hidden', ...panelStyle,
+            paddingTop: g ? g.bt : 0, paddingBottom: g ? g.bb : 0, overflow: 'hidden', ...dock, ...panelStyle,
           }}>
             {body}
           </div>

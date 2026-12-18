@@ -390,6 +390,100 @@ check('the card says nothing out loud (no voice import, no speak call)', !/voice
 check('the card banks nothing', !/add\w+Session|addBonusXp|saveStats|setItem/.test(sheet));
 check('Cardio Mode passes `suggest` only from its own log', (src('CardioMode.jsx').match(/\bsuggest\b\n/g) || []).length === 1);
 
+// ── The PRO layer, wired (data/suggestCard, stage 2) ────────────────────────
+section('wired pro: the gate (SUGGEST_PRO, owner preview only)');
+store.clear();
+check('SUGGEST_PRO is off (owner preview only)', C.SUGGEST_PRO === false);
+check('Pro layer off for everyone', C.suggestProOn() === false);
+check('stage 1 (layer off): the free card, no note, whatever the entitlement', JSON.stringify(C.cardKind({ layer: false, view: true, entitled: true })) === JSON.stringify({ pro: false, note: false, source: 'stage1' }));
+store.set('tm_owner_preview', '1');
+check('Pro layer on in the owner preview', C.suggestProOn() === true);
+store.clear();
+check('layer on: the entitlement decides (Pro)', C.cardKind({ layer: true, view: null, entitled: true }).pro === true);
+check('layer on: a free athlete gets the free card, note allowed', (() => { const k = C.cardKind({ layer: true, view: null, entitled: false }); return !k.pro && k.note; })());
+check("the owner's switch overrides the entitlement both ways", C.cardKind({ layer: true, view: true, entitled: false }).pro === true && C.cardKind({ layer: true, view: false, entitled: true }).pro === false);
+
+section("wired pro: the owner's view switch (?pro=1), test hosts only");
+const pv = (href, owner = true) => C.ownerProView({ href, owner, storage: localStorage });
+store.clear();
+check('localhost, owner, ?pro=1: Pro view, remembered', pv('http://localhost:8081/?pro=1') === true && store.get(C.PRO_VIEW_KEY) === '1' && pv('http://localhost:8081/') === true);
+check('a deploy preview, owner, ?pro=0: free view', pv('https://deploy-preview-110--lovely-hummingbird-5282da.netlify.app/?pro=0') === false);
+check('?pro=auto hands it back to the entitlement', pv('http://localhost:8081/?pro=auto') === null && !store.has(C.PRO_VIEW_KEY));
+store.clear();
+check('REFUSED on the live site: apptrainingmode.com ?pro=1 is ignored and stores nothing', pv('https://apptrainingmode.com/?pro=1') === null && !store.has(C.PRO_VIEW_KEY));
+check('REFUSED on the production netlify.app ?pro=1', pv('https://lovely-hummingbird-5282da.netlify.app/?pro=1') === null && !store.has(C.PRO_VIEW_KEY));
+store.set(C.PRO_VIEW_KEY, '1');
+check('REFUSED on the live site even when a test host stored it', pv('https://apptrainingmode.com/') === null && pv('https://www.apptrainingmode.com/?pro=0') === null && store.get(C.PRO_VIEW_KEY) === '1');
+check('REFUSED without the owner flag, even on a test host', pv('http://localhost:8081/?pro=1', false) === null);
+check('the switch reads the owner flag itself when not handed it', (() => { store.clear(); const a = C.ownerProView({ href: 'http://localhost/?pro=1', storage: localStorage }); store.set('tm_owner_preview', '1'); const b = C.ownerProView({ href: 'http://localhost/?pro=1', storage: localStorage }); store.clear(); return a === null && b === true; })());
+
+section('wired pro: only what is stored');
+store.clear();
+check('gear never set: no gear claimed (loadEquipment would assume all)', C.storedEquipment(localStorage).length === 0);
+store.set('tm_equipment', JSON.stringify(['HEAVY_BAG']));
+check('gear set: read as set', C.storedEquipment(localStorage).join() === 'HEAVY_BAG');
+store.clear();
+const { ATHLETES, TABATA, row: seedRow } = await import('./suggest-pro-athletes.mjs');
+const atStart = (a, plus = 5) => new Date(2026, 11, 18, a.start[0], a.start[1] + plus).getTime();
+const ownRow = (now, kind = 'rounds') => ({ id: 'own', type: 'Fight Focus', completedAt: new Date(now - 20000).toISOString(), completedCount: 8, totalCount: 8, xpEarned: 50, kind, minutes: 4 });
+const proFor = (a, o = {}) => { const now = o.now || atStart(a); return C.suggestionFor(o.session || TABATA, { kind: { pro: !a.free, note: !!a.free }, rows: [...a.rows(now), ...(o.own === false ? [] : [ownRow(now)])], now, profile: a.profile, gamePlan: a.gamePlan, equipment: a.equipment || [], weekSettings: { target: 4 }, features: o.features || { weeks: true, power: true }, lastHintAt: o.lastHintAt ?? null }); };
+check("the session's own row (banked a moment ago) is found and left out of the facts", C.ownRowIndex([seedRow(NOW, 1, 'quick', 10), ownRow(NOW)], TABATA, NOW) === 1 && C.ownRowIndex([seedRow(NOW, 1, 'quick', 10)], TABATA, NOW) === -1);
+const twoBanked = C.proSuggestion(TABATA, { rows: [seedRow(NOW, 3, 'rounds', 20), seedRow(NOW, 1, 'rounds', 20), ownRow(NOW)], now: NOW });
+check('learning under 3 sessions: 2 banked + this one is still learning ("1 more session")', twoBanked.mode === 'learning' && twoBanked.learning.need === 1 && /1 more session to go/.test(twoBanked.learning.line), twoBanked.learning?.line);
+check('learning: no personal claims (no chips, no tomorrow, reasons are the free ones)', twoBanked.chips.length === 0 && !twoBanked.tomorrow && twoBanked.items.every((x) => x.because === x.why));
+const MORNING = new Date(2026, 11, 16, 8, 0).getTime();
+const noProfile = C.proSuggestion({ kind: 'cardio', outcome: 'pass', minutes: 20 }, { rows: ATHLETES.muayThai.rows(MORNING), now: MORNING, profile: { goal: 'Train Like a Fighter' }, equipment: [] });
+const fightPick = noProfile.items.find((x) => x.id === 'pro-fight');
+check('no discipline stored: the rounds pick names none ("ROUNDS"), no bag claimed', !!fightPick && fightPick.title === 'ROUNDS' && !/bag/.test(fightPick.why) && fightPick.target.with.discipline === null, JSON.stringify(fightPick && { t: fightPick.title, w: fightPick.why }));
+const muayGap = C.proSuggestion({ kind: 'cardio', outcome: 'pass', minutes: 20 }, { rows: ATHLETES.muayThai.rows(MORNING), now: MORNING, profile: ATHLETES.muayThai.profile, equipment: ATHLETES.muayThai.equipment });
+check('discipline and bag stored: MUAY THAI ROUNDS on the bag', muayGap.items[0].id === 'pro-fight' && muayGap.items[0].title === 'MUAY THAI ROUNDS' && /on the bag/.test(muayGap.items[0].why) && muayGap.items[0].target.with.preset === 'Bag', ids(muayGap));
+const cbPlain = proFor(ATHLETES.comeback);
+const cbNoFeat = proFor(ATHLETES.comeback, { features: { weeks: false, power: false } });
+check('POWER switched off: the chips never name it', cbPlain.chips.includes('POWER 100%') && !cbNoFeat.chips.some((c) => /POWER/.test(c)), cbNoFeat.chips.join(','));
+check('week streak switched off: no streak chip, no streak line tomorrow', !cbNoFeat.chips.some((c) => /STREAK|DAYS$/.test(c)) && !cbNoFeat.tomorrow.streak && !cbNoFeat.say.includes(S.SAY_PRO.streak), JSON.stringify(cbNoFeat.tomorrow));
+check('a fractional session (TABATA 3.8 min) gives whole minutes in every reason', Object.values(ATHLETES).every((a) => proFor(a).items.every((x) => !/\d\.\d/.test(`${x.because || ''} ${x.tag || ''}`))));
+check('a HARD session is stamped hard (Pro load rule)', C.rowStamp(C.questSession({ cfg: { difficulty: 'Hard', focus: 'Core', duration: 20 }, pass: true })).hard === true && !('hard' in C.rowStamp(C.questSession({ cfg: { difficulty: 'Normal', duration: 20 }, pass: true }))));
+
+section('wired pro: the athletes of the live check');
+for (const [name, a] of Object.entries(ATHLETES)) {
+  const r = proFor(a);
+  if (a.free) { check(`${name}: the free card + the quiet note (${ids(r)})`, !r.pro && r.note === true && r.items.length <= 3 && !r.items.some((x) => x.pro)); continue; }
+  const e = a.expect;
+  check(`${name}: ${r.mode} · ${ids(r)}`, r.pro && r.mode === e.mode && r.items[0].id === e.top && (!e.second || r.items[1]?.id === e.second), JSON.stringify({ e, got: [r.mode, ids(r)] }));
+  check(`${name}: at most 5 picks, each with its reason`, r.items.length <= S.PRO_LIMIT && r.items.every((x) => x.because));
+}
+check('boxer: CORE sized to the usual minutes left (capped at 20), "Core: 0 of the last 14 days."', (() => { const r = proFor(ATHLETES.boxer); const t = r.items[0]; return t.minutes === 20 && t.target.with.quickMissionConfig.duration === 20 && t.target.with.quickMissionConfig.focus === 'CORE' && /^Core: 0 of the last 14 days\. 26 minutes left of your usual 30\.$/.test(t.because); })());
+check('heavy week: "7 training days of the last 7.", tomorrow REST, no more work', (() => { const r = proFor(ATHLETES.heavy); return r.items[0].because === '7 training days of the last 7.' && r.tomorrow.kind === 'rest' && r.items.every((x) => x.id === 'stretch' || x.id === 'cooldown'); })());
+check('comeback at 19:31: stretch first, then an EASY 10-minute core mission (comeback beats late)', (() => { const r = proFor(ATHLETES.comeback); const q = r.items[1].target.with.quickMissionConfig; return /^First session in 9 days\./.test(r.items[0].because) && q.duration === 10 && q.difficulty === 'EASY' && q.focus === 'CORE' && q.workoutType === 'Bodyweight'; })());
+check('frequent free athlete: the note shows once, then not for 30 days', proFor(ATHLETES.frequentFree).note && !proFor(ATHLETES.frequentFree, { lastHintAt: atStart(ATHLETES.frequentFree) - 29 * DAY }).note && proFor(ATHLETES.frequentFree, { lastHintAt: atStart(ATHLETES.frequentFree) - 30 * DAY }).note);
+check('the note is off in stage 1 (layer closed): the free card exactly as before', (() => { const a = ATHLETES.frequentFree; const now = atStart(a); const rows = [...a.rows(now), ownRow(now)]; const r = C.suggestionFor(TABATA, { kind: C.cardKind({ layer: false }), rows, now }); return !r.note && ids(r) === ids(C.freeSuggestion(TABATA, { rows, now })); })());
+check('the note is never on a Pro card', !proFor(ATHLETES.boxer).note);
+
+section('wired pro: every Pro pick starts a real action');
+const PRO_ACTIONS = new Set(['goQuickMissionActive', 'goCardioMode', 'goMobility', 'goJustTrain']);
+const proItems = new Map();
+for (const a of Object.values(ATHLETES)) for (const it of proFor(a).items) proItems.set(it.id, it);
+for (const smp of Object.values(PRO_SAMPLES)) for (const it of S.suggestPro(smp.session, S.athleteFacts({ ...smp.athlete, session: smp.session, now: smp.now }), { now: smp.now }).items) if (!proItems.has(it.id)) proItems.set(it.id, it);
+proItems.set('pro-fight', muayGap.items[0]);
+C.setSuggestStarter((t) => PRO_ACTIONS.has(t.action));
+for (const [id, it] of proItems) {
+  const t = C.launchOf(it);
+  const w = t?.with || {};
+  const shaped = t?.action === 'goQuickMissionActive' ? !!(w.quickMissionConfig?.duration >= 5 && w.quickMissionConfig.duration <= 20) || w.classic === 'burpee_hell'
+    : t?.action === 'goCardioMode' ? !!C.cardioEntry(w)
+      : t?.action === 'goJustTrain' ? C.justTrainCfg(w).mode === 'Just Train' : t?.action === 'goMobility';
+  check(`${id}: ${t?.label || t?.action}`, !!t && PRO_ACTIONS.has(t.action) && shaped && C.startSuggestion(it));
+}
+C.setSuggestStarter(null);
+check('the Pro card covers the sized mission, the sized circuit, rounds, the classic and both stand-ins', ['pro-core', 'pro-cardio', 'pro-fight', 'burpee-hell', 'stretch', 'cooldown', 'circuit'].every((k) => proItems.has(k)), [...proItems.keys()].join(','));
+const NW = await import('../components/training-mode/data/namedWorkouts.js');
+check('BURPEE HELL is a real classic (buildNamedMission)', !!NW.buildNamedMission('burpee_hell')?.exercises?.length);
+check('App starts a classic pick the way Quick Mission does (buildNamedMission, its own level)', /if \(w\.classic\) \{\s*const m = buildNamedMission\(w\.classic\);/.test(app) && /countType: 'Bodyweight'/.test(app.slice(app.indexOf('if (w.classic)'), app.indexOf('if (w.classic)') + 600)));
+check('the sheet decides Pro through cardKind and reads only stored data', /cardKind\(\)/.test(sheet) && /storedEquipment\(\)/.test(sheet) && /loadProfile\(\)/.test(sheet) && /loadGamePlan\(\)/.test(sheet) && /retentionOn\('power'\)/.test(sheet));
+check('the Pro card says nothing out loud either (no voice code in the sheet)', !/voiceCoach|speak\(|preloadCoachLines|audioEngine|playClip/.test(sheet));
+check('the note timer starts only when the note is really shown', /if \(open && r\?\.note\) markHintShown\(\)/.test(sheet));
+store.clear();
+
 // The voice report: every line planned against the real banks.
 section("voice report (the card is voiceless for now, nothing recorded: informational)");
 const { planClips, planLine } = await import('../components/training-mode/data/voiceClips.js');
