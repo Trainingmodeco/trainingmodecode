@@ -1,0 +1,122 @@
+{
+  "moves/base.webp": {
+    "width": 1024,
+    "height": 1344,
+    "mode": "RGBA",
+    "sha256": "6224729cacfe122e3550409f0d0b05da492a1594e9bb3a07a38f71e61f6c2a5d"
+  },
+  "moves/extra.webp": {
+    "width": 1024,
+    "height": 1792,
+    "mode": "RGBA",
+    "sha256": "bdbcb7d84d3a4aac9f8885d7d6f774a702d0db152064c0c1e1593e790f821bc8"
+  },
+  "moves/female-blocks.webp": {
+    "width": 1536,
+    "height": 1792,
+    "mode": "RGBA",
+    "sha256": "852eb1c805fa7da80241416feba4caba854cf90380bd8dc42d453d0f4740b546"
+  },
+  "moves/female-box-burgundy.webp": {
+    "width": 1536,
+    "height": 4928,
+    "mode": "RGBA",
+    "sha256": "2ec5dbde2c3b61d2631a81127853edf69f8144f7cba721f5d31060133a96b73e"
+  },
+  "moves/female-kick-burgundy.webp": {
+    "width": 1536,
+    "height": 4480,
+    "mode": "RGBA",
+    "sha256": "f0122bbf5952a2839f87024518bc158e0a4f30e8bf5eeeec9e5d41d1f9ce008a"
+  },
+  "moves/kick-inbetweens.webp": {
+    "width": 1024,
+    "height": 896,
+    "mode": "RGBA",
+    "sha256": "1773801e9baf839e1a38c5e376a6e2c5e545ee7783dd910276f522d4cc84bba9"
+  },
+  "moves/kick.webp": {
+    "width": 1024,
+    "height": 1792,
+    "mode": "RGBA",
+    "sha256": "81c27e148daae3ae62e11d2c76774b67532ebc37d2f063789b3b0504579a653a"
+  },
+  "moves/male-blocks.webp": {
+    "width": 1536,
+    "height": 1792,
+    "mode": "RGBA",
+    "sha256": "ea60c76df5149cf2907ae102fe7837f7016612af17d1c810f522835d732b7f9f"
+  },
+  "moves/male-checks.webp": {
+    "width": 1536,
+    "height": 448,
+    "mode": "RGBA",
+    "sha256": "dc3996013bfc6cfcccaaf2432eaacf68f1ba80b489d256251a5e5a7066aae247"
+  },
+  "moves/strike-g-inbetweens.webp": {
+    "width": 1536,
+    "height": 2240,
+    "mode": "RGBA",
+    "sha256": "9ab56f8a1bfd9925ec934a752b73504e2eaa3dacdb0fc7f95712a52e6552b444"
+  },
+  "moves/strike-p-inbetweens.webp": {
+    "width": 1536,
+    "height": 2688,
+    "mode": "RGBA",
+    "sha256": "4862034ffc9f65c49e974a6955934969203fe7eb4574a565a99270704aa7811f"
+  },
+  "moves/striking.webp": {
+    "width": 1024,
+    "height": 1792,
+    "mode": "RGBA",
+    "sha256": "9ab945395e294641f68ef701fc047f1cb873e18387c33f2736cd16c4cff31a4e"
+  },
+  "padwork-poses/male-neutral.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "c2176f5b6d139ae46e70bd2ca78d874d2f6007803609a9ebd48942437e80a1dc"
+  },
+  "padwork-poses/female-neutral.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "42d52ef7118a25d3771614d4cfad867cdc11bfca4056cec867121ae32303f1d8"
+  },
+  "padwork-poses/male-left.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "8ec78ac82bf270087057f9824e6473fe413aa5e20a92ed6da4a59a6d6f93230e"
+  },
+  "padwork-poses/female-left.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "ffbf8ae320c58760a9f81a54b8eced50f83ef87cca497c7f0ebd260be2cc83a1"
+  },
+  "padwork-poses/male-right.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "15169d0e4edb4ce93afd7fffe16764a1d937cf65c5b66cc986a00975b5cf3978"
+  },
+  "padwork-poses/female-right.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "a457dcd90333ff752ee78dde91b4197fd7682665fd2f9c00b7c515a03f53f774"
+  },
+  "padwork-poses/male-low.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "eac43c1f10c8d106352a05ce65b7ecdc3d46a2ec910cc05c7a530516094df733"
+  },
+  "padwork-poses/female-low.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "704f097a3d36046e0262b0c6c7c54739966639868e9c1e6f31e6c63a32d858b3"
+  }
+}
