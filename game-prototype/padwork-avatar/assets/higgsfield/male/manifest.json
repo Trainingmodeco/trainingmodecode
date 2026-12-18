@@ -1,0 +1,59 @@
+{
+ "trainer": "male",
+ "cell": [
+  142,
+  168
+ ],
+ "anchor": [
+  71,
+  168
+ ],
+ "fps": 8,
+ "palette_colors": 25,
+ "shared_box_px": [
+  46,
+  288,
+  634,
+  1016
+ ],
+ "orientation_qa": {
+  "left": {
+   "detected": "R",
+   "expected": "L",
+   "mirrored_by_tool": true
+  },
+  "right": {
+   "detected": "L",
+   "expected": "R",
+   "mirrored_by_tool": true
+  },
+  "low": {
+   "detected": "R",
+   "expected": "L",
+   "mirrored_by_tool": true
+  }
+ },
+ "body_axis_px": 71.2,
+ "states": {
+  "idle": {
+   "strip": "idle/strip.png",
+   "frames": 33,
+   "source": "male-idle.mp4"
+  },
+  "left": {
+   "strip": "left/strip.png",
+   "frames": 64,
+   "source": "male-left.mp4"
+  },
+  "right": {
+   "strip": "right/strip.png",
+   "frames": 64,
+   "source": "male-right.mp4"
+  },
+  "low": {
+   "strip": "low/strip.png",
+   "frames": 64,
+   "source": "male-low.mp4"
+  }
+ }
+}

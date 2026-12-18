@@ -1,0 +1,21 @@
+{
+ "box": [
+  116,
+  300,
+  534,
+  1022
+ ],
+ "frames": 64,
+ "cell": [
+  97,
+  168
+ ],
+ "anchor": [
+  48,
+  168
+ ],
+ "fps": 8,
+ "palette_colors": 31,
+ "source_video": "female-low.mp4",
+ "every_nth_frame": 3
+}

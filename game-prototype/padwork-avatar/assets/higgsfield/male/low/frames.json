@@ -1,0 +1,21 @@
+{
+ "box": [
+  46,
+  288,
+  634,
+  1016
+ ],
+ "frames": 64,
+ "cell": [
+  136,
+  168
+ ],
+ "anchor": [
+  68,
+  168
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-low.mp4",
+ "every_nth_frame": 3
+}
