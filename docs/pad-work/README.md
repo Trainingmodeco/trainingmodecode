@@ -1,0 +1,55 @@
+# Pad Work (camera pad round) — held, owner preview only
+
+Pad Work is the pad-holder round from the game prototype, embedded in Practice Mode.
+It is **held**: `PAD_WORK = false` in `components/training-mode/PracticeMode.jsx`.
+Nobody sees it except the owner preview. To release it, flip that constant to `true`.
+
+## What is in the app
+
+| Piece | Where |
+|---|---|
+| The round itself (static page, sprites, MediaPipe model) | `public/pad-work/` (about 41 MB, only loaded when the screen opens) |
+| The screen that frames it | `components/training-mode/PracticePadWork.jsx` |
+| Result check + XP rule | `components/training-mode/data/padworkResult.js` |
+| Entry button (LEARN / SHADOWBOX / PAD WORK) | `components/training-mode/PracticeMode.jsx` |
+| Service worker bypass for `/pad-work/` | `public/sw.js` |
+| Cache headers for the model and runtime | `netlify.toml` |
+
+Boxing and MMA open the punch pad round. Kickboxing and Muay Thai open the kick-check round.
+
+## Rules the app enforces
+
+- The page reports a round with one `padwork_result` message. The app accepts it only from
+  its own origin and its own frame, and checks every field.
+- The app works out XP itself: `xpFor(tier) × min(1, seconds / 60)`.
+  No XP under 30 seconds. At most 3 paid rounds a day. The number the page shows is ignored.
+- The round is logged as a `Pad Work` Practice session.
+
+## Camera
+
+- Touch play needs no camera permission.
+- The camera round asks for consent first. Video is processed on the phone. Nothing is recorded or uploaded.
+- Boxing needs head, arms and torso in frame. Knees and feet are optional.
+- Kickboxing needs head to feet. The round will not start until both knees and both feet are in frame.
+- Tracking has been run on test footage in desktop Chromium only.
+  **Accuracy on real phones is not measured yet.** Do not describe it as accurate until Android tests are done.
+
+## Updating the page
+
+The page is built in the prototype branch (`game-prototype/padwork-avatar`). To refresh this copy:
+
+```
+python3 tools/package_for_app.py --base /pad-work --no-compare --no-sw --out <app>/public/pad-work
+node scripts/lock-assets.mjs --write
+```
+
+## Checks
+
+- `npm run test:padwork` — result validation, XP rule, embed wiring, held flag.
+- `CHROME_PATH=... node scripts/pad-work-live-check.mjs` — on the built `dist/`: hidden without owner preview,
+  a touch round is played in the frame and logged with the app's XP, Kickboxing opens kick checks.
+
+## Known gaps
+
+- The page's own result card still shows its prototype score and "not saved". The app's line above the frame is the real award.
+- The page uses its own pixel look, not the app's fonts.

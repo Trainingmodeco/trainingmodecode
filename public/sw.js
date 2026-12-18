@@ -109,6 +109,10 @@ self.addEventListener('fetch', (event) => {
   // shadowboxing clip list (a stale copy would hide a new delivery), which the
   // app reads on opening Practice and treats a failed read as "no clips".
   if (/\.(mp4|webm)$/i.test(url.pathname) || url.pathname === '/static/practice/shadow/index.json') return;
+  // Pad Work (public/pad-work, shown in a frame by PracticePadWork.jsx) is a page of its own with a 34 MB pose
+  // model: it goes straight to the network and the browser's own cache (netlify.toml sets the headers). Its
+  // folder address must never reach the navigation branch below, which stores the answer as the app shell.
+  if (url.pathname.startsWith('/pad-work/')) return;
 
   // Standalone documents (privacy.html, 404.html…) are NOT the SPA. Two bugs
   // lived here (beta ND-03): a failed fetch fell back to the cached app shell,

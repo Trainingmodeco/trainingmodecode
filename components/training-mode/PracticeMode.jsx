@@ -6,6 +6,7 @@ import { FightBackdrop } from './shared/FightTimerKit';
 import PracticeRound, { primeDrill } from './PracticeRound';
 import PracticeMoveCard from './PracticeMoveCard';
 import PracticeShadowboxing from './PracticeShadowboxing';
+import PracticePadWork from './PracticePadWork';
 import ScrollCue from './shared/ScrollCue';
 import { warmClips } from './PracticeDrillVideo';
 import { GOLD, SOFT, GREEN, GOLD_FILL, label, practiceCSS, moveLabel, LoopVideo, Thumb, Play } from './PracticeParts';
@@ -16,10 +17,11 @@ import { PRACTICE_DISCIPLINES } from './practiceData';
 import {
   movesFor, groupsOf, watchFor, getLearned, isLearned, learnMove, learnMoves, nextMove, progressFor, drillFor, groupDrill, isStanceMove,
 } from './data/practiceMoves';
-import { buildRound, mmss, planSeconds } from './data/practiceRound';
+import { buildRound, mmss, planSeconds, tierFor } from './data/practiceRound';
 import { drillSources } from './data/drillClips';
 import { claimWeeklyBonus, notePracticed } from './data/practiceInvite';
 import { recordKind } from './data/lastKind';
+import { isOwnerPreview } from './data/concepts';
 
 // Practice Mode: the Ladder. A discipline's MOVES in the order they are
 // learned (data/practiceMoves.js), as an accordion (owner's concept
@@ -30,6 +32,10 @@ import { recordKind } from './data/lastKind';
 // move card: watch it, drill it, and it is LEARNED) and, while it is not
 // finished, its TEST OUT (the whole group in one drill). A long group scrolls
 // inside itself, with the shared MORE / UP pills. Nothing is ever locked.
+
+// PAD WORK (PracticePadWork.jsx: the pad holder game with touch and camera rounds) is held for everyone while this
+// is false: only the owner preview sees its entry, until the camera has been tested on real phones.
+export const PAD_WORK = false;
 
 const small = { font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', whiteSpace: 'nowrap' };
 
@@ -54,6 +60,8 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
   // SHADOWBOX side of the switch, and the watch video of many moves.
   const [shadowClips, setShadowClips] = useState(cachedShadowClips);
   const [shadowOpen, setShadowOpen] = useState(false);
+  const [padWork] = useState(() => PAD_WORK || isOwnerPreview());
+  const [padOpen, setPadOpen] = useState(false);
   useEffect(() => {
     let live = true;
     loadShadowClips().then((list) => { if (live) setShadowClips(list); });
@@ -144,6 +152,10 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
     };
   }, [drill, discipline, moves, beginner]);
 
+  if (padOpen && padWork) {
+    return <PracticePadWork discipline={discipline} tier={tierFor(done)} onBack={() => setPadOpen(false)}/>;
+  }
+
   if (shadowOpen && shadowClips.length) {
     return (
       <PracticeShadowboxing
@@ -184,16 +196,24 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
 
         <DisciplineTabs value={discipline} onChange={pickDiscipline}/>
 
-        {shadowClips.length > 0 && (
+        {(shadowClips.length > 0 || padWork) && (
           <div role="group" aria-label="Practice section" style={{ display: 'flex', flexShrink: 0, padding: 3, gap: 3, borderRadius: 10, background: '#0B0F22', border: '1px solid rgba(143,180,255,.18)' }}>
             <button type="button" aria-pressed="true" style={{
               flex: 1, height: 34, borderRadius: 7, border: 0, cursor: 'default', background: GOLD_FILL, color: '#1A1204',
               font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
             }}>LEARN</button>
-            <button type="button" className="pm-txt" aria-pressed="false" data-testid="shadow-entry" onClick={() => setShadowOpen(true)} style={{
-              flex: 1, height: 34, borderRadius: 7, border: 0, cursor: 'pointer', background: 'transparent', color: '#8E98BC',
-              font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
-            }}>SHADOWBOX</button>
+            {shadowClips.length > 0 && (
+              <button type="button" className="pm-txt" aria-pressed="false" data-testid="shadow-entry" onClick={() => setShadowOpen(true)} style={{
+                flex: 1, height: 34, borderRadius: 7, border: 0, cursor: 'pointer', background: 'transparent', color: '#8E98BC',
+                font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
+              }}>SHADOWBOX</button>
+            )}
+            {padWork && (
+              <button type="button" className="pm-txt" aria-pressed="false" data-testid="pad-work-entry" onClick={() => setPadOpen(true)} style={{
+                flex: 1, height: 34, borderRadius: 7, border: 0, cursor: 'pointer', background: 'transparent', color: '#8E98BC',
+                font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
+              }}>PAD WORK</button>
+            )}
           </div>
         )}
 

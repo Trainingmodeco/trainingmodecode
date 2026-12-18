@@ -171,6 +171,10 @@ jobs:
       - name: Back guard and screen boundary tests
         run: npm run -s test:back-guard
 
+      # Pad Work (held, owner preview): the round result is validated and XP is recomputed by the app.
+      - name: Pad Work result + embed wiring
+        run: npm run -s test:padwork
+
       - name: Arcade END leaves without credit
         run: npm run -s test:arcade-end
 
