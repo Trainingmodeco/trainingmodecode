@@ -304,7 +304,11 @@ const stopAfterRound1 = async (flags) => {
     await p.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1200 }).catch(() => {});
     await tapSide(p, 'FIGHT MODE'); await p.waitForTimeout(1200);
     await p.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first().click({ timeout: 4000 }); await p.waitForTimeout(1200);
-    await p.getByRole('button', { name: /^TABATA/ }).click({ timeout: 4000 });
+    // The preset chips are gone (the discipline tabs took their place): TABATA's shape, 8 x 0:20 with 10 s rest, typed into the steppers with the coach off.
+    await p.getByRole('radiogroup', { name: 'Coach' }).getByRole('radio', { name: /^COACH OFF$/ }).click({ timeout: 4000 });
+    for (const [label, val] of [['ROUNDS', '8'], ['ROUND LENGTH', '0.33'], ['ROUND REST', '10']]) {
+      const inp = p.getByLabel(label, { exact: true }); await inp.fill(val); await inp.press('Enter');
+    }
     await p.getByRole('radiogroup', { name: 'Coach' }).getByRole('radio', { name: /^COACH ON$/ }).click({ timeout: 4000 });
     await p.getByRole('radiogroup', { name: 'What the coach does' }).getByRole('radio', { name: /^Sets a focus each round$/ }).click({ timeout: 4000 });
     await p.getByRole('button', { name: /START SESSION/ }).click({ timeout: 4000 }); await p.waitForTimeout(1500);

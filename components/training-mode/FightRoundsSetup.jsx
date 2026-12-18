@@ -70,6 +70,7 @@ const FR_CSS = `@keyframes frIn{from{opacity:0;transform:translateY(-4px)}to{opa
 .fr-gold .ftk-diffbtn:not([aria-checked="true"]){box-shadow:0 0 8px rgba(242,190,69,0.22)}
 @media (prefers-reduced-motion: reduce){.fr-in{animation:none}.fr-box,.fr-change,.st-row,.ftk-diffbtn{transition:none}}
 .fr-tight .ftk-head{height:40px!important}
+.fr-tight [data-guide="fr-discipline"]{height:30px!important}
 .fr-tight .ftk-stack{gap:3px!important}
 .fr-tight .st-row{height:34px!important}
 .fr-tight .st-row .st-btn{width:30px!important;height:30px!important}
@@ -100,6 +101,7 @@ const FR_CSS = `@keyframes frIn{from{opacity:0;transform:translateY(-4px)}to{opa
 @media (max-height: 699px){
 .fr-tight.ftk-col{gap:3px!important}
 .fr-tight .ftk-head{height:34px!important}
+.fr-tight [data-guide="fr-discipline"]{height:28px!important}
 .fr-tight .st-row{height:30px!important}
 .fr-tight .ftk-stack{gap:2px!important}
 .fr-tight [data-guide$="-difficulty"]{gap:3px!important}
