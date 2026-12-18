@@ -159,3 +159,13 @@ rounds, length and gear above are all the app says, so the coach chooses the mov
 
 Also still without a video (short technique tutorials, not tapes): Practice mode techniques; the list is `MISSING-VIDEOS.md` section 2.
 When the owner talks about filming, YouTube or the tapes, remind them of this section in one line.
+
+## 10. Loops waiting for your approval (2026-12-16, filmed 2026-12-10 and 11)
+
+Twelve loops are on the Exercise Loop Board's REVIEW tab. Nothing is in `public/` and nothing is attached to a library entry until you say "push".
+
+- Moves the app already has, with no loop: Jump Rope, Goblet Bulgarian Split Squats, Goblet Lateral Lunges, Reverse Calf Raises, Scissor Tricep Kickbacks, Bent-Knee Bench Dips.
+- New names (not in the app; they need coach clips in both voices once you approve them, do not record yet): Weighted Glute Kickbacks, Push-Up Kickouts, Doorframe Rows, Single-Arm Doorframe Rows, Squat Knee Strikes, Alternating Cherry Pickers.
+- Weighted Glute Kickbacks is not the triceps Dumbbell Kickbacks: that one still has no loop.
+
+Cost note: `hf_mult_motion_control_flash` charged 4 credits a second of driving clip in this run (196 credits for 12), not 2. Get a live price before the next batch.
