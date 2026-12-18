@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 87,
+ "version": 90,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -29729,6 +29729,38 @@
   "rush hour": {
    "file": "rush_hour.a878ecf7.mp3",
    "ms": 888
+  },
+  "nice work": {
+   "file": "nice_work.9ab89a73.mp3",
+   "ms": 1080
+  },
+  "up next, cool down": {
+   "file": "up_next_cool_down__s.6e9e7615.mp3",
+   "ms": 1680
+  },
+  "up next, stretch": {
+   "file": "up_next_stretch__s.28544562.mp3",
+   "ms": 1824
+  },
+  "up next, abs": {
+   "file": "up_next_abs__s.2a6826bd.mp3",
+   "ms": 1584
+  },
+  "up next, cardio circuit": {
+   "file": "up_next_cardio_circuit__s.82d03640.mp3",
+   "ms": 1968
+  },
+  "up next, burpee hell": {
+   "file": "up_next_burpee_hell__s.ed7f6c5b.mp3",
+   "ms": 2232
+  },
+  "no abs this week": {
+   "file": "no_abs_this_week.ea95833d.mp3",
+   "ms": 1560
+  },
+  "or call it a day": {
+   "file": "or_call_it_a_day.126c5693.mp3",
+   "ms": 1296
   }
  },
  "count": 7432,

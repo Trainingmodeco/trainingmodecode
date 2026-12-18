@@ -155,7 +155,7 @@ It exists to bring people back, like the retention features.
 **Code still to write when it is built:** the MissionComplete hook and sheet, the kind/groups/minutes
 stamp on the rows, the mobility block's own route, and the five App calls above.
 
-## 7. Spoken coach lines it would need (NOT recorded)
+## 7. Spoken coach lines it would need (the 8 free keys recorded 2026-12-18, both voices)
 
 The coach says the intro, the first pick and its minutes, then the way out. Example: "Nice work. No abs
 this week. Up next: abs. 10 minutes. Or call it a day." Names and numbers sit after a colon or in their
@@ -189,6 +189,8 @@ sentence with a colon is one recording, key = its phrases joined with `, `):
 - `or call it a day`
 
 That is 8 keys x 2 voices = 16 clips, which covers the 5 above. The `N minutes.` closings already exist.
+Recorded 2026-12-18 (PR on top of the card): the 16 clips are in the banks and `scripts/sweeps/suggest-card.mjs` holds
+them in `test:spoken`. Nothing speaks them yet; the Pro lines (`allProSpokenLines`) are not recorded.
 When it is wired, add a sweep (`scripts/sweeps/`) over `allSpokenLines()` so `test:spoken` holds it.
 The screen that speaks must also be listed for `voice:coverage`. `preloadCoachLines` runs when the card
 opens.
