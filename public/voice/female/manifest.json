@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 84,
+ "version": 85,
  "clips": {
   "0": {
    "file": "0.4aa4d511.mp3",
@@ -29677,8 +29677,16 @@
   "or call it a day": {
    "file": "or_call_it_a_day.276d5f5a.mp3",
    "ms": 1008
+  },
+  "20 meters bear crawl": {
+   "file": "20_meters_bear_crawl.eb7c388d.mp3",
+   "ms": 1512
+  },
+  "10 meters bear crawl": {
+   "file": "10_meters_bear_crawl.dfb14198.mp3",
+   "ms": 1680
   }
  },
- "count": 7411,
+ "count": 7421,
  "builtAt": "2026-12-06T21:20:33.058Z"
 }
