@@ -4,9 +4,11 @@
 // A real Just Train TABATA (8 × 0:20) is run to its last bell, then:
 //   - card off for everyone (no owner preview): no card on the end screen;
 //   - owner preview, the session stopped after round 1: the near-miss panel, no card;
-//   - owner preview, finished: the card opens after the XP count-up, over the
-//     locked end screen (nothing under it moves, no scroll) at 394x716, 360x640
-//     and 390x844, and each pick's START opens its real workout:
+//   - owner preview, finished: after the XP count-up a WHAT'S NEXT pill flashes
+//     just above the tab bar and opens (the capsule) into the card, which rests
+//     above the tab bar (the tab bar stays in sight and tappable), over the
+//     locked end screen (nothing under it moves, no scroll) at 394x716, 360x640,
+//     360x740 and 390x844, and each pick's START opens its real workout:
 //       CARDIO CIRCUIT → Cardio Mode ROUNDS 40/20 running; logging that run opens
 //         the card on Cardio Mode's summary (COOL-DOWN, STRETCH);
 //       STRETCH (stand-in) → the 90-second mobility block, then Home;
@@ -29,7 +31,7 @@
 //   - the live site: `?pro=0` on apptrainingmode.com (mapped to this server) is
 //     refused, the entitlement decides (the Pro card), nothing is stored.
 //
-//   npm run -s build:web && node scripts/suggest-live-check.mjs [--shots <dir>] [--only <regex>]
+//   npm run -s build:web && node scripts/suggest-live-check.mjs [--shots <dir>] [--scale 2] [--only <regex>]
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -106,8 +108,9 @@ const check = async (name, fn) => {
 
 // One phone: boot, Fight Rounds, TABATA, coach off, START TIMER; the fake clock
 // runs the 8 rounds to the end screen (or `stopAfter` ms, then END SESSION).
-async function finishTabata({ owner = true, stopAfter = null, size = [390, 844], athlete = null, query = '', on = browser, base = BASE } = {}) {
-  const c = await on.newContext({ viewport: { width: size[0], height: size[1] }, isMobile: true, hasTouch: true, permissions: ['geolocation'], geolocation: { latitude: 40, longitude: -74, accuracy: 8 }, timezoneId: TZ });
+// `fine`: the last seconds in 0.1 s steps, stopping as the WHAT'S NEXT pill shows (before the card).
+async function finishTabata({ owner = true, stopAfter = null, size = [390, 844], athlete = null, query = '', on = browser, base = BASE, fine = false } = {}) {
+  const c = await on.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: Number(opt('scale', 1)), isMobile: true, hasTouch: true, permissions: ['geolocation'], geolocation: { latitude: 40, longitude: -74, accuracy: 8 }, timezoneId: TZ });
   const sd = athlete ? athleteSeed(athlete) : null;
   await c.addInitScript(seed, sd ? sd.arg : null);
   const p = await c.newPage();
@@ -135,11 +138,13 @@ async function finishTabata({ owner = true, stopAfter = null, size = [390, 844],
     await p.getByRole('button', { name: /^End session$/ }).first().dispatchEvent('click', {}, { timeout: 4000 }); await p.waitForTimeout(300);
     await p.getByRole('button', { name: /^END SESSION$/ }).first().dispatchEvent('click', {}, { timeout: 4000 });
   }
-  for (let i = 0; i < 400; i++) {
-    await p.clock.runFor(1000);
-    if (i % 10 !== 0) continue;
+  for (let i = 0; i < 1200; i++) {
+    const near = fine && i >= 200;
+    await p.clock.runFor(near ? 100 : 1000);
+    if (!near && i % 10 !== 0) continue;
+    if (fine && (await p.locator('[data-suggest="pill"]').count())) return { c, p, errors };
     const text = await p.evaluate(() => document.body.innerText);
-    if (/YOUR PROGRESS/.test(text)) break;
+    if (!fine && /YOUR PROGRESS/.test(text)) break;
     // A seeded athlete may level up on this session: RANK UP comes first, CONTINUE goes on to the end screen.
     if (/RANK UP/.test(text)) await p.getByRole('button', { name: /^CONTINUE$/ }).first().dispatchEvent('click', {}, { timeout: 3000 }).catch(() => {});
   }
@@ -147,7 +152,27 @@ async function finishTabata({ owner = true, stopAfter = null, size = [390, 844],
   if (!/YOUR PROGRESS/.test(await p.evaluate(() => document.body.innerText))) { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'debug-no-end-screen.png') }); throw new Error(`no end screen: ${(await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 160)}`); }
   return { c, p, errors };
 }
-const sheetOpen = async (p) => (await p.locator('[data-suggest="sheet"]').count()) > 0;
+// The capsule runs on the real clock (Web Animations), not the fake one: wait for it to finish opening.
+const settle = async (p) => {
+  for (let i = 0; i < 40; i++) {
+    const s = await p.evaluate(() => { const c = document.querySelector('[data-capsule="card"]'); return c ? c.style.clipPath : null; });
+    if (s === null || s === '' || s === 'none') break;
+    await p.waitForTimeout(100);
+  }
+};
+const sheetOpen = async (p) => { const n = await p.locator('[data-suggest="sheet"]').count(); if (n) await settle(p); return n > 0; };
+// The card rests above the tab bar: the tab bar is in sight and every tab takes a tap.
+const clearOfNav = (p) => p.evaluate(() => {
+  const nav = document.querySelector('[data-guide="nav-tabs"]');
+  if (!nav) return 'no tab bar';
+  const n = nav.getBoundingClientRect();
+  const card = document.querySelector('[data-capsule="card"] [role="dialog"]') || document.querySelector('[data-suggest="sheet"]');
+  const cb = card.getBoundingClientRect();
+  if (cb.bottom > n.top + 0.5) return `the card reaches into the tab bar (${Math.round(cb.bottom)} > ${Math.round(n.top)})`;
+  if (cb.top < 0) return `the card starts above the screen (${Math.round(cb.top)})`;
+  const hidden = [...nav.querySelectorAll('button')].filter((b) => { const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !e || !b.contains(e); }).map((b) => b.innerText.trim());
+  return hidden.length ? `tabs covered: ${hidden.join(' / ')}` : null;
+});
 const runClock = async (p, ms) => { for (let t = 0; t < ms; t += 500) await p.clock.runFor(500); await p.waitForTimeout(200); };
 const picks = (p) => p.evaluate(() => [...document.querySelectorAll('[data-suggest-start]')].map((e) => e.getAttribute('data-suggest-start')));
 // Where the end screen's own pieces sit (the XP card, the buttons), and what scrolls.
@@ -175,7 +200,7 @@ await check('owner preview: a session stopped after round 1 shows the near-miss 
 });
 
 let firstPicks = null;
-for (const [w, h] of [[394, 716], [360, 640], [390, 844]]) {
+for (const [w, h] of [[394, 716], [360, 640], [360, 740], [390, 844]]) {
   await check(`owner preview: finished, ${w}x${h}: the card opens after the count-up, over a locked end screen`, async () => {
     const { c, p, errors } = await finishTabata({ size: [w, h], query: FREE });
     try {
@@ -188,8 +213,8 @@ for (const [w, h] of [[394, 716], [360, 640], [390, 844]]) {
       const after = await layout(p);
       if (JSON.stringify(before) !== JSON.stringify(after)) throw new Error(`the end screen moved under the card: ${JSON.stringify(before)} → ${JSON.stringify(after)}`);
       if (after.page > 2 || after.scrollers) throw new Error(`the screen scrolls (${after.page}px, ${after.scrollers} boxes)`);
-      const sh = await p.locator('[data-suggest="sheet"]').boundingBox();
-      if (sh.y < 0 || sh.y + sh.height > h + 1) throw new Error(`the card does not fit (${Math.round(sh.y)}..${Math.round(sh.y + sh.height)})`);
+      const nav = await clearOfNav(p);
+      if (nav) throw new Error(nav);
       const covered = await p.evaluate(() => [...document.querySelectorAll('[data-suggest="sheet"] button')].filter((b) => { const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !e || !b.contains(e); }).map((b) => b.innerText.trim()));
       if (covered.length) throw new Error(`covered (tab bar, BETA pill...): ${covered.join(' / ')}`);
       const small = await p.evaluate(() => [...document.querySelectorAll('[data-suggest="sheet"] button')].filter((b) => b.getBoundingClientRect().height < 44).length);
@@ -205,13 +230,64 @@ for (const [w, h] of [[394, 716], [360, 640], [390, 844]]) {
   });
 }
 
+await check("the WHAT'S NEXT pill: shown just above the tab bar after the count-up, flashing, then it opens into the card (Pro boxer, 390x844)", async () => {
+  const { c, p } = await finishTabata({ athlete: ATHLETES.boxer, fine: true });
+  try {
+    if (await p.locator('[data-suggest="sheet"]').count()) throw new Error('the card came before the pill');
+    await p.waitForTimeout(220); // mid-flash (real clock)
+    const pill = await p.evaluate(() => {
+      const el = document.querySelector('[data-suggest="pill"]');
+      const r = el.getBoundingClientRect(), n = document.querySelector('[data-guide="nav-tabs"]').getBoundingClientRect();
+      return { flash: el.classList.contains('sg-flash'), text: el.innerText.replace(/\s+/g, ' '), gap: Math.round(n.top - r.bottom), h: Math.round(r.height) };
+    });
+    if (!pill.flash || pill.gap < 4 || pill.gap > 16 || !/WHAT'S NEXT/.test(pill.text) || !/PRO/.test(pill.text)) throw new Error(JSON.stringify(pill));
+    // The still: the pill's animations held at the first flash's peak (0.21 s), then let go.
+    // (They run on the real clock and may be over by now: replayed, then held.)
+    const held = await p.evaluate(() => {
+      const el = document.querySelector('[data-suggest="pill"]');
+      el.classList.remove('sg-flash'); void el.offsetWidth; el.classList.add('sg-flash');
+      const an = el.getAnimations();
+      an.forEach((a) => { a.pause(); a.currentTime = 210; });
+      return an.length;
+    });
+    if (held !== 2) throw new Error(`the pill's flash: ${held} animations`);
+    await shot(p, 'pill-flash-pro-390x844');
+    await p.evaluate(() => document.querySelector('[data-suggest="pill"]').getAnimations().forEach((a) => a.play()));
+    await runClock(p, 1000);
+    if (!(await sheetOpen(p))) throw new Error('the pill did not open into the card');
+    const nav = await clearOfNav(p);
+    if (nav) throw new Error(nav);
+    return `${pill.text}, ${pill.gap}px above the tab bar`;
+  } finally { await c.close(); }
+});
+
+await check('a tap on the dim closes the card; the tab bar takes a tap while it is open', async () => {
+  const { c, p } = await finishTabata({ query: FREE });
+  try {
+    await runClock(p, 2500);
+    if (!(await sheetOpen(p))) throw new Error('no card');
+    await p.mouse.click(20, 20);
+    await p.waitForTimeout(700);
+    if (await sheetOpen(p)) throw new Error('a tap on the dim did not close it');
+  } finally { await c.close(); }
+  const r2 = await finishTabata({ query: FREE });
+  try {
+    await runClock(r2.p, 2500);
+    if (!(await sheetOpen(r2.p))) throw new Error('no card');
+    await r2.p.locator('[data-guide="nav-tabs"] button', { hasText: 'PROGRESS' }).dispatchEvent('click');
+    await runClock(r2.p, 1000);
+    if (await sheetOpen(r2.p)) throw new Error('the card stayed after a tab');
+    if (/YOUR PROGRESS/.test(await r2.p.evaluate(() => document.body.innerText)) && !(await r2.p.evaluate(() => !!document.querySelector('[data-guide="nav-tabs"]')))) throw new Error('no tab bar');
+  } finally { await r2.c.close(); }
+});
+
 await check('NOT NOW closes the card; the end screen is as it was', async () => {
   const { c, p } = await finishTabata({ query: FREE });
   try {
     await runClock(p, 2500);
     const before = await layout(p);
     await p.locator('[data-suggest="not-now"]').dispatchEvent('click', {}, { timeout: 3000 });
-    await p.waitForTimeout(300);
+    await p.waitForTimeout(700); // the capsule's close (0.3 s, real clock)
     if (await sheetOpen(p)) throw new Error('still open');
     if (JSON.stringify(before) !== JSON.stringify(await layout(p))) throw new Error('the end screen moved');
     await runClock(p, 3000);
@@ -291,14 +367,17 @@ async function fits(p, h, before) {
   const after = await layout(p);
   if (before && JSON.stringify(before) !== JSON.stringify(after)) throw new Error(`the end screen moved under the card: ${JSON.stringify(before)} → ${JSON.stringify(after)}`);
   if (after.page > 2 || after.scrollers) throw new Error(`the screen scrolls (${after.page}px, ${after.scrollers} boxes)`);
-  const sh = await p.locator('[data-suggest="sheet"]').boundingBox();
-  if (sh.y < 0 || sh.y + sh.height > h + 1) throw new Error(`the card does not fit (${Math.round(sh.y)}..${Math.round(sh.y + sh.height)})`);
+  const nav = await clearOfNav(p);
+  if (nav) throw new Error(nav);
+  // It scrolls inside only when it must: then it is as tall as it may be (56 px from the top).
   const inner = await p.locator('[data-suggest="sheet"]').evaluate((e) => e.scrollHeight - e.clientHeight);
-  if (inner > 1) throw new Error(`the card scrolls inside (${inner}px)`);
+  const top = await p.evaluate(() => document.querySelector('[data-capsule="card"] [role="dialog"]').getBoundingClientRect().top);
+  if (inner > 1 && top > 58) throw new Error(`the card scrolls inside (${inner}px) and is not at its tallest (top ${Math.round(top)})`);
   const covered = await p.evaluate(() => [...document.querySelectorAll('[data-suggest="sheet"] button')].filter((b) => { const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !e || !b.contains(e); }).map((b) => b.innerText.trim()));
-  if (covered.length) throw new Error(`covered: ${covered.join(' / ')}`);
+  if (covered.length) throw new Error(`covered: ${covered.join(' / ')} (scrolls ${inner}px)`);
   const small = await p.evaluate(() => [...document.querySelectorAll('[data-suggest="sheet"] button')].filter((b) => b.getBoundingClientRect().height < 44).length);
   if (small) throw new Error(`${small} buttons under 44 px`);
+  return inner > 1 ? `${h}px tall: scrolls ${inner}px inside` : null;
 }
 // A Pro athlete's TABATA, finished, the card open.
 async function proCard(athlete, { size = [390, 844], query = '' } = {}) {
@@ -322,20 +401,20 @@ await check('pro: a fresh phone with no switch (everyone is Pro until the paywal
   } finally { await c.close(); }
 });
 
-for (const [w, h] of [[394, 716], [360, 640], [390, 844]]) {
+for (const [w, h] of [[394, 716], [360, 640], [360, 740], [390, 844]]) {
   await check(`pro: boxer, no core in 14 days, ${w}x${h}: CORE 20 leads, in his numbers; fits, the end screen unmoved`, async () => {
     const { c, p, errors, before } = await proCard(ATHLETES.boxer, { size: [w, h] });
     try {
-      await fits(p, h, before);
+      const fit = await fits(p, h, before);
       if ((await kindOf(p)) !== 'pro-build') throw new Error(`kind ${await kindOf(p)}`);
       const ids = await picks(p);
       if (ids[0] !== 'pro-core' || ids.length > 5) throw new Error(`picks ${ids}`);
       const because = await p.locator('[data-suggest="because"]').innerText();
       if (because !== 'Core: 0 of the last 14 days. 26 minutes left of your usual 30.') throw new Error(because);
       if (!(await p.locator('[data-suggest="tomorrow"]').count())) throw new Error('no tomorrow line');
-      if (w !== 394) await shot(p, `pro-boxer-${w}x${h}`);
+      await shot(p, `pro-boxer-${w}x${h}`);
       if (errors.length) throw new Error(errors[0]);
-      return `${ids.join(', ')}; chips ${(await p.locator('[data-suggest="chips"]').innerText().catch(() => '')).replace(/\s+/g, ' ')}`;
+      return `${fit ? `${fit}; ` : ''}${ids.join(', ')}; chips ${(await p.locator('[data-suggest="chips"]').innerText().catch(() => '')).replace(/\s+/g, ' ')}`;
     } finally { await c.close(); }
   });
 }
