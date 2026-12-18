@@ -1,7 +1,7 @@
 // UI sounds (concept, owner preview only; docs/sound/SOUND-BOARD.md). Short mono WAVs in
 // public/sounds/ui, played through one Web Audio context. The hidden /sound-board screen picks
 // which clip each action uses and saves the picks (tm_sound_picks_v1); playUi(kind) plays the
-// saved pick. NOT called from any real screen yet: wiring it in is a later, separate change.
+// saved pick. The real app calls it through uiSoundsWire.js (owner preview only; uiSoundsGate.js).
 
 export const PICKS_KEY = 'tm_sound_picks_v1';
 
@@ -96,7 +96,9 @@ const url = (name) => `/sounds/ui/${name}.wav`;
 export function prefetch(names = ALL_CLIPS) {
   for (const n of names) {
     if (bytes.has(n)) continue;
-    bytes.set(n, fetch(url(n)).then((r) => { if (!r.ok) throw new Error(`${n}: HTTP ${r.status}`); return r.arrayBuffer(); }));
+    const p = fetch(url(n)).then((r) => { if (!r.ok) throw new Error(`${n}: HTTP ${r.status}`); return r.arrayBuffer(); });
+    p.catch(() => {}); // reported when it is decoded (status.errors); never an unhandled rejection
+    bytes.set(n, p);
   }
 }
 
@@ -162,8 +164,8 @@ export function playClip(name, kind = 'select') {
   }).catch(() => {});
 }
 
-// For the real app later: play the owner's saved pick for an action. Not wired into any screen.
-// Rule when wiring: never over a starting coach clip (skip or duck), docs/sound/SOUND-BOARD.md.
+// Play the owner's saved pick for an action. The real app reaches it only through uiSoundsWire.js,
+// which keeps it quiet over the coach and during a session (docs/sound/SOUND-BOARD.md).
 export function playUi(kind) {
   const picks = loadPicks();
   if (master) master.gain.value = picks.volume;
