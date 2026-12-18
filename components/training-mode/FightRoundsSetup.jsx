@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ChevronDown, Crosshair, Megaphone, SlidersHorizontal, Timer, Volume2 } from 'lucide-react';
+import { ChevronDown, Crosshair, Megaphone, Metronome, SlidersHorizontal, Timer, Volume2 } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import VoiceStateChip from './shared/VoiceStateChip';
 import ScreenGuide from './shared/ScreenGuide';
@@ -12,7 +12,9 @@ import TrainingCTA from './shared/TrainingCTA';
 import CoachTabs from './shared/CoachTabs';
 import { capsuleStart } from './shared/OpenCapsule';
 import { StepperRow, TotalRow } from './shared/Stepper';
-import RushModeRow, { SectionLabel, BeatToggle } from './shared/RushMode';
+import RushModeRow from './shared/RushMode';
+import { CompactStyle, CompactChips, CompactSlider } from './shared/CompactControls';
+import { HEAD, BODY, MUTED, GOLD } from './shared/FitSetupKit';
 import GrowModal from './shared/GrowModal';
 import { isOwnerPreview } from './data/concepts';
 import WarmupRow, { loadWarmup, saveWarmup } from './shared/WarmupRow';
@@ -173,8 +175,6 @@ function CoachExample({ text }) {
 // 'split': the line splits and the panel opens between its halves, over the dimmed page; reduced motion:
 // at once) with Combo Coach's CALL STYLE, MODE and CADENCE (the same settings and saved values as before),
 // and PACE BEAT for the owner preview only (BEAT_ROW). Changes apply as they are made; DONE or X closes.
-const OPT_CSS = `.fr-opt .tm-toggle.on{background:#F2BE45;border-color:#F2BE45;box-shadow:0 0 12px rgba(242,190,69,0.5)}
-.fr-opt .tm-toggle.on .tm-toggle-knob{background:#0B0F22}`;
 function MoreOptionsButton({ summary, onClick, btnRef }) {
   return (
     <button ref={btnRef} type="button" data-guide="fr-more" className="ftk-hit fr-change" aria-haspopup="dialog" onClick={onClick} style={{
@@ -188,57 +188,42 @@ function MoreOptionsButton({ summary, onClick, btnRef }) {
     </button>
   );
 }
-function GoldSegments({ label, options, value, onChange, format = (o) => o }) {
+// PACE BEAT in the modal: one compact row (Quick Mission's row look), the metronome, the level's
+// pace when on, and a gold switch.
+function BeatSwitch({ on, level, onChange }) {
+  const spec = beatSpec(level);
   return (
-    <div role="radiogroup" aria-label={label} style={{ display: 'flex', gap: 7, marginBottom: 12 }}>
-      {options.map(o => {
-        const on = o === value;
-        return (
-          <button key={o} type="button" role="radio" aria-checked={on} onClick={() => onChange(o)} style={{
-            flex: 1, padding: '11px 0', borderRadius: 10, cursor: 'pointer',
-            fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 10, letterSpacing: '0.05em',
-            background: on ? '#F2BE45' : 'rgba(16,4,30,0.7)', color: on ? '#140a00' : '#F2BE45',
-            border: `1.5px solid ${on ? '#F2BE45' : 'rgba(242,190,69,0.33)'}`, boxShadow: on ? '0 0 14px rgba(242,190,69,0.4)' : 'none',
-          }}>{format(o)}</button>
-        );
-      })}
-    </div>
+    <button type="button" role="switch" aria-checked={on} aria-label="Pace beat" data-guide="fr-beat" onClick={() => onChange(!on)} style={{
+      flexShrink: 0, width: '100%', height: 'var(--cc-row, 36px)', display: 'flex', alignItems: 'center', gap: 9, padding: '0 8px 0 11px', borderRadius: 8, cursor: 'pointer',
+      background: on ? 'rgba(242,190,69,0.1)' : '#16131F', border: `1px solid ${on ? 'rgba(242,190,69,0.6)' : 'rgba(255,255,255,0.08)'}`, boxSizing: 'border-box',
+    }}>
+      <Metronome size={15} aria-hidden="true" style={{ flexShrink: 0, color: on ? GOLD : MUTED }}/>
+      <span style={{ flex: 1, minWidth: 0, textAlign: 'left', font: `700 11px ${HEAD}`, letterSpacing: '0.12em', color: '#fff', whiteSpace: 'nowrap' }}>PACE BEAT</span>
+      <span style={{ font: `700 11px ${HEAD}`, letterSpacing: '0.08em', color: on ? GOLD : MUTED, whiteSpace: 'nowrap' }}>{on ? `${spec.level.toUpperCase()} · ${spec.bpm} BPM` : 'OFF'}</span>
+      <span aria-hidden="true" style={{ width: 36, height: 20, borderRadius: 10, flexShrink: 0, position: 'relative', background: on ? GOLD : 'rgba(157,108,255,0.28)', transition: 'background .2s ease' }}>
+        <span style={{ position: 'absolute', top: 3, left: on ? 19 : 3, width: 14, height: 14, borderRadius: 7, background: on ? '#140a00' : '#E6E2F5', transition: 'left .2s ease' }}/>
+      </span>
+    </button>
   );
 }
 function MoreOptionsModal({ origin, combos, beat, callStyleId, onCallStyle, mode, onMode, cadenceSec, onCadence, numbersNote, beatOnNow, onBeat, level, onClose }) {
-  const setCad = (v) => onCadence(Math.min(8, Math.max(2, Math.round(v * 2) / 2)));
-  const step = { width: 40, height: 40, borderRadius: 10, border: '1.5px solid rgba(242,190,69,0.5)', background: 'rgba(242,190,69,0.08)', color: '#F2BE45', font: "700 20px 'Chakra Petch',sans-serif", lineHeight: 1, cursor: 'pointer', padding: 0 };
   return (
     <GrowModal title="MORE OPTIONS" variant="split" origin={origin} guide="fr-modal" onClose={onClose}>
       {({ close }) => (
-      <div className="fr-opt" role="group" aria-label="More options" style={{ padding: '4px 18px 0', maxWidth: 420, margin: '0 auto', width: '100%', boxSizing: 'border-box' }}>
-      <style dangerouslySetInnerHTML={{ __html: OPT_CSS }}/>
-      <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 12, fontWeight: 600, color: '#c4a4d8', marginBottom: 14 }}>
-        {combos ? (beat ? 'How the coach calls, and the pace beat.' : 'How the coach calls.') : 'The pace beat for your rounds.'}
-      </div>
-      {combos && (
-        <>
-          <SectionLabel>CALL STYLE</SectionLabel>
-          <GoldSegments label="Call style" options={CALL_STYLES.map(cs => cs.id)} value={callStyleId} onChange={onCallStyle} format={id => CALL_STYLES.find(cs => cs.id === id)?.label || id}/>
-          {callStyleId === 'numbers' && <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 11.5, fontWeight: 600, color: '#b9a8d6', lineHeight: 1.4, margin: '-4px 0 12px' }}>{numbersNote}</div>}
-          <SectionLabel>MODE</SectionLabel>
-          <GoldSegments label="Mode" options={COMBO_MODES} value={mode} onChange={onMode} format={m => m.toUpperCase()}/>
-          <SectionLabel>CADENCE</SectionLabel>
-          <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 10, marginBottom: 14, padding: '4px 6px', borderRadius: 11, background: 'rgba(16,4,30,0.7)', border: '1px solid rgba(168,85,247,0.25)' }}>
-            <button type="button" aria-label="Decrease cadence" onClick={() => setCad(cadenceSec - 0.5)} style={step}>−</button>
-            <span style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 18, color: '#fff' }}>{cadenceSec.toFixed(1)}<span style={{ fontSize: 10, color: '#F2BE45', marginLeft: 3 }}>S</span></span>
-            <button type="button" aria-label="Increase cadence" onClick={() => setCad(cadenceSec + 0.5)} style={step}>+</button>
-          </div>
-        </>
-      )}
-      {beat && (
-        <>
-          <SectionLabel>PACE BEAT</SectionLabel>
-          <BeatToggle on={beatOnNow} onChange={onBeat} level={level} accent="#F2BE45" accentSoft="#F7D88A" fill="rgba(242,190,69,0.12)" line="rgba(242,190,69,0.7)"/>
-        </>
-      )}
-      <TrainingCTA variant="gold" label="DONE" icon="✓" height={46} onClick={close} style={{ width: '100%', fontSize: 12, letterSpacing: '0.08em' }}/>
-      </div>
+        <div className="cc-scale" role="group" aria-label="More options" style={{ display: 'flex', flexDirection: 'column', gap: 'var(--cc-gap, 12px)', padding: '6px 16px 0' }}>
+          <CompactStyle/>
+          {combos && (
+            <>
+              <CompactChips label="Call style" options={CALL_STYLES.map(cs => ({ id: cs.id, label: cs.label }))} value={callStyleId} onPick={onCallStyle} guide="fr-callstyle"/>
+              {callStyleId === 'numbers' && <div style={{ font: `500 12px ${BODY}`, color: MUTED, lineHeight: 1.35, marginTop: -4 }}>{numbersNote}</div>}
+              <CompactChips label="Mode" options={COMBO_MODES.map(m => ({ id: m, label: m }))} value={mode} onPick={onMode} guide="fr-mode"/>
+              <CompactSlider label="Cadence" value={cadenceSec} min={2} max={8} step={0.5} text={v => `${Number(v).toFixed(1)} S`} ticks={[2, 4, 6, 8]}
+                onCommit={v => onCadence(Math.min(8, Math.max(2, Math.round(v * 2) / 2)))} guide="fr-cadence" ariaLabel="Cadence, seconds between calls"/>
+            </>
+          )}
+          {beat && <BeatSwitch on={beatOnNow} level={level} onChange={onBeat}/>}
+          <TrainingCTA variant="gold" label="DONE" icon="✓" height={44} onClick={close} style={{ width: '100%', fontSize: 12, letterSpacing: '0.1em', marginTop: 4 }}/>
+        </div>
       )}
     </GrowModal>
   );

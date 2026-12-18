@@ -65,8 +65,8 @@ for (const lv of ['easy', 'normal', 'hard', 'advanced']) {
   const fs = await import('node:fs');
   const rush = fs.readFileSync(new URL('../components/training-mode/shared/RushMode.jsx', import.meta.url), 'utf8');
   const fr = fs.readFileSync(new URL('../components/training-mode/FightRoundsSetup.jsx', import.meta.url), 'utf8');
-  ok(/export function BeatToggle/.test(rush) && /<BeatToggle on=\{beatSel\} onChange=\{setBeatSel\} level=\{beatLevel\}\/>/.test(rush) && /<BeatToggle on=\{beatOnNow\}/.test(fr),
-    'Rush Mode and MORE OPTIONS use the same PACE BEAT toggle');
+  ok(/export function BeatToggle/.test(rush) && /<BeatToggle on=\{beatSel\} onChange=\{setBeatSel\} level=\{beatLevel\}\/>/.test(rush) && /<BeatSwitch on=\{beatOnNow\}/.test(fr) && /\$\{spec\.bpm\} BPM/.test(fr),
+    'Rush Mode has its PACE BEAT toggle; MORE OPTIONS its compact PACE BEAT switch, saying the level and BPM');
   ok(/<GrowModal title="MORE OPTIONS" variant="split"/.test(fr) && /beat=\{beatRow\}/.test(fr), 'MORE OPTIONS opens as a split modal; the beat inside it only behind the owner gate');
   ok(/\$\{spec\.bpm\} per minute/.test(rush), 'the toggle says the level and the pace when on');
 }

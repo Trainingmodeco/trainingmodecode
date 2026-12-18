@@ -156,7 +156,7 @@ const rushActivate = async (a) => { await a.page.getByRole('button', { name: /AC
 const rushBeat = async (a) => { await a.page.getByRole('button', { name: /PACE BEAT/ }).first().click({ timeout: 5000 }); await a.wait(400); };
 const moreOpen = async (a) => { await a.page.locator('[data-guide="fr-more"]').first().click({ timeout: 5000 }); await a.wait(1100); };
 const moreOpts = (a) => a.page.getByRole('group', { name: 'More options' });
-const moreBeat = async (a) => { await moreOpts(a).getByRole('button', { name: /PACE BEAT/ }).click({ timeout: 5000 }); await a.wait(400); };
+const moreBeat = async (a) => { await moreOpts(a).getByRole('switch', { name: 'Pace beat' }).click({ timeout: 5000 }); await a.wait(400); };
 const moreDone = async (a) => { await moreOpts(a).getByRole('button', { name: /DONE/ }).click({ timeout: 5000 }); await a.wait(700); };
 const qm = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-today"] button', { hasText: /^START$/ }).first()); };
 const builder = async (a) => { await fit(a); await tap(a, a.page.locator('[data-guide="fit-tabs-build"]')); await tap(a, btn(a, /^NEW WORKOUT$/)); };

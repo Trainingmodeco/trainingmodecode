@@ -65,7 +65,33 @@ export function fmtEnd(entry) {
   return new Date(y, m - 1, d).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }).toUpperCase();
 }
 
+// The owner's URL switch (2026-12-18): on a test host only, `?owner=1` turns the owner preview on
+// and `?owner=0` turns it off, so the owner can see held-back features on a deploy-preview link
+// (each site address keeps its own storage). Test hosts: Netlify deploy previews and branch deploys
+// (`<name>--<site>.netlify.app`), localhost and 127.0.0.1. Never the live app: apptrainingmode.com
+// and the site's own `<site>.netlify.app` (production) ignore it.
+export function isTestHost(hostname) {
+  const h = String(hostname || '').toLowerCase();
+  return h === 'localhost' || h === '127.0.0.1' || /^[a-z0-9-]+--[a-z0-9-]+\.netlify\.app$/.test(h);
+}
+// true / false for a switch in this URL on a test host, null for none (or a live host).
+export function ownerUrlSwitch(href) {
+  try {
+    const u = new URL(href);
+    if (!isTestHost(u.hostname)) return null;
+    const v = u.searchParams.get('owner');
+    return v === '1' ? true : v === '0' ? false : null;
+  } catch { return null; }
+}
+let ownerUrlRead = false;
+function applyOwnerUrl() {
+  if (ownerUrlRead) return;
+  ownerUrlRead = true;
+  try { const v = typeof window === 'undefined' ? null : ownerUrlSwitch(window.location.href); if (v !== null) setOwnerPreview(v); } catch { /* no window */ }
+}
+
 function ownerPreview() {
+  applyOwnerUrl();
   try { return localStorage.getItem(OWNER_PREVIEW_KEY) === '1'; } catch { return false; }
 }
 export function setOwnerPreview(on) {
