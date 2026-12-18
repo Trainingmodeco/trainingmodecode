@@ -1,0 +1,148 @@
+{
+ "colors": 128,
+ "soft_alpha": false,
+ "files": {
+  "base.webp": {
+   "trainer": "male",
+   "before_kb": 737,
+   "after_kb": 186,
+   "opaque_px_changed_over_12": 6.5,
+   "mean_error": 4.15
+  },
+  "extra.webp": {
+   "trainer": "male",
+   "before_kb": 1020,
+   "after_kb": 269,
+   "opaque_px_changed_over_12": 8.6,
+   "mean_error": 5.08
+  },
+  "kick-inbetweens.webp": {
+   "trainer": "male",
+   "before_kb": 307,
+   "after_kb": 86,
+   "opaque_px_changed_over_12": 6.3,
+   "mean_error": 4.46
+  },
+  "kick.webp": {
+   "trainer": "male",
+   "before_kb": 604,
+   "after_kb": 163,
+   "opaque_px_changed_over_12": 7.8,
+   "mean_error": 4.81
+  },
+  "male-blocks.webp": {
+   "trainer": "male",
+   "before_kb": 319,
+   "after_kb": 272,
+   "opaque_px_changed_over_12": 7.7,
+   "mean_error": 4.88
+  },
+  "male-checks.webp": {
+   "trainer": "male",
+   "before_kb": 68,
+   "after_kb": 60,
+   "opaque_px_changed_over_12": 8.1,
+   "mean_error": 5.19
+  },
+  "strike-g-inbetweens.webp": {
+   "trainer": "male",
+   "before_kb": 1067,
+   "after_kb": 350,
+   "opaque_px_changed_over_12": 7.7,
+   "mean_error": 4.65
+  },
+  "strike-p-inbetweens.webp": {
+   "trainer": "male",
+   "before_kb": 1547,
+   "after_kb": 514,
+   "opaque_px_changed_over_12": 7.8,
+   "mean_error": 4.5
+  },
+  "striking.webp": {
+   "trainer": "male",
+   "before_kb": 659,
+   "after_kb": 177,
+   "opaque_px_changed_over_12": 6.4,
+   "mean_error": 4.43
+  },
+  "poses/male-left.webp": {
+   "trainer": "male",
+   "before_kb": 111,
+   "after_kb": 33,
+   "opaque_px_changed_over_12": 8.3,
+   "mean_error": 4.38
+  },
+  "poses/male-low.webp": {
+   "trainer": "male",
+   "before_kb": 109,
+   "after_kb": 33,
+   "opaque_px_changed_over_12": 8.2,
+   "mean_error": 4.35
+  },
+  "poses/male-right.webp": {
+   "trainer": "male",
+   "before_kb": 113,
+   "after_kb": 33,
+   "opaque_px_changed_over_12": 8.7,
+   "mean_error": 4.41
+  },
+  "poses/male.webp": {
+   "trainer": "male",
+   "before_kb": 110,
+   "after_kb": 28,
+   "opaque_px_changed_over_12": 7.4,
+   "mean_error": 4.15
+  },
+  "female-blocks.webp": {
+   "trainer": "female",
+   "before_kb": 309,
+   "after_kb": 255,
+   "opaque_px_changed_over_12": 7.7,
+   "mean_error": 5.66
+  },
+  "female-box-burgundy.webp": {
+   "trainer": "female",
+   "before_kb": 1143,
+   "after_kb": 827,
+   "opaque_px_changed_over_12": 8.6,
+   "mean_error": 5.65
+  },
+  "female-kick-burgundy.webp": {
+   "trainer": "female",
+   "before_kb": 1021,
+   "after_kb": 716,
+   "opaque_px_changed_over_12": 8.5,
+   "mean_error": 5.86
+  },
+  "poses/female-left.webp": {
+   "trainer": "female",
+   "before_kb": 109,
+   "after_kb": 29,
+   "opaque_px_changed_over_12": 8.3,
+   "mean_error": 4.86
+  },
+  "poses/female-low.webp": {
+   "trainer": "female",
+   "before_kb": 109,
+   "after_kb": 29,
+   "opaque_px_changed_over_12": 8.2,
+   "mean_error": 4.9
+  },
+  "poses/female-right.webp": {
+   "trainer": "female",
+   "before_kb": 110,
+   "after_kb": 29,
+   "opaque_px_changed_over_12": 8.5,
+   "mean_error": 4.89
+  },
+  "poses/female.webp": {
+   "trainer": "female",
+   "before_kb": 106,
+   "after_kb": 24,
+   "opaque_px_changed_over_12": 6.6,
+   "mean_error": 4.29
+  }
+ },
+ "total_before_kb": 9678,
+ "total_after_kb": 4113
+}

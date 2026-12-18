@@ -79,3 +79,9 @@ re-cut the strips at `--every 6` (about half the bytes) once the motion is appro
   (first load 1.94 MB -> 1.11 MB measured).
 - **7 Result event (prototype side done, app side drop-in).** `tools/result_event.py` adds `padwork_result` (counts only). `app-integration/` has the validator, the award
   recompute and the hookup steps. Not wired into the app; XP numbers are a proposal for the app owner.
+
+## Update 18 Dec (last): colors cut on the founder's sheets
+`tools/reduce_colors.py` (one 128-colour k-means palette per trainer, no dithering, alpha haze snapped to hard edges, lossless WebP). 9 sheets + 8 poses:
+9.7 MB -> 4.1 MB (58% smaller); 6-9% of opaque pixels shift by more than 12/255 (mean error ~4.5), visually near-identical in before/after crops.
+Originals are in `assets/original-art/` (with `REDUCTION-REPORT.json`) because the cut is lossy. Touch Pad Work first load is now 0.48 MB.
+Block, check and female box/kick sheets shrink least (~25%): they are mostly solid colour already.
