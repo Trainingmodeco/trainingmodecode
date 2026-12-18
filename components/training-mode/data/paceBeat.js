@@ -35,6 +35,14 @@ export function beatSpec(level, comboLen) {
   return { level: lv, bpm: base.bpm, pattern: base.pattern, accentEvery: base.accentEvery ? n : 0, slotSec: 60 / base.bpm };
 }
 
+// Should the runner's ONE beat sound now? Fight Rounds' own PACE BEAT row
+// (cfg.paceBeat: the whole of each working round, Rush or not) or Rush's beat
+// (cfg.rushBeat: during a surge only). Both on is still one beat: the runner
+// has one usePaceBeat, active when either asks, so two never overlap.
+export function beatOn(cfg, rushing) {
+  return !!cfg?.paceBeat || (!!cfg?.rushBeat && !!cfg?.rushMode && !!rushing);
+}
+
 // Is slot k a sound? 'pairs' rests on every third slot; 'steady' never rests.
 export function slotSounds(spec, k) {
   return spec.pattern === 'pairs' ? k % 3 !== 2 : true;

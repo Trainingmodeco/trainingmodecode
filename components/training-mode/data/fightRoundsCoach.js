@@ -99,6 +99,16 @@ export const showRushRow = ({ held = true, owner = false, challenge = null }) =>
 // What every start hands the runner about Rush, on all three paths.
 export const rushStartCfg = (rush) => ({ rushMode: rush.on, rushPattern: rush.pattern, rushMix: rush.mix || 'explosive', rushBeat: !!rush.beat });
 
+// PACE BEAT on its own row (owner chose look B, 2026-12-17): the beat at the
+// level's cadence (data/paceBeat.js) all through each coached round, with or
+// without Rush. Owner preview only for now (tm_owner_preview), like the Rush
+// row: a feature Google's reviewers did not see stays hidden until the
+// screen's BEAT_ROW constant is turned on. Coach on only (combos or focus),
+// never on a ghost challenge.
+export const showBeatRow = ({ held = true, owner = false, path, challenge = null }) => (!held || owner) && path !== 'jt' && !challenge;
+// What every start hands the runner about it: on only while the row shows.
+export const beatStartCfg = ({ shown, on }) => ({ paceBeat: !!shown && !!on });
+
 // The stepper ranges: Just Train's with the coach off, Fight Focus and Combo
 // Coach's (the same two) with it on, so a coached round is never set to a
 // length the coach screens never offered.
