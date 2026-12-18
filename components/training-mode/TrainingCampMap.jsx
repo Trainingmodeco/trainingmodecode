@@ -4,7 +4,8 @@ import { ChevronLeft, Lock, Check, X } from 'lucide-react';
 import { campLevels, roundTemplate, archetypesFor, isSplitAvailable, campSubs, blockRoundsFor, titleFight, campRoundPlan, campSessionMinutes } from './protocol/content';
 import ArchetypePicker from './shared/ArchetypePicker';
 import OverlayPortal, { OVERLAY_Z } from './shared/OverlayPortal';
-import { loadProfile } from './data/userProfile';
+import { loadProfile, saveProfile } from './data/userProfile';
+import DisciplineTabs from './shared/DisciplineTabs';
 import { getArchetypeId, setArchetypeId } from './data/campArchetype';
 import { loadCampProgress, isCampComplete } from './data/campProgress';
 import { loadCampSessions } from './data/campSessions';
@@ -129,7 +130,14 @@ function NodePips({ level, state, sess }) {
   return null;
 }
 
-export default function TrainingCampMap({ discipline = 'Boxing', onBack, onStartSession, onPaywall }) {
+export default function TrainingCampMap({ discipline: openedWith = 'Boxing', onBack, onStartSession, onPaywall }) {
+  // The discipline tabs (owner, 2026-12-18): the Fight hub's own pick, changeable here too, so a change of mind is
+  // one tap. Opens on the stored pick (as the hub shows it), the opener's as the fallback; saved on the profile.
+  const [discipline, setDisc] = useState(() => loadProfile()?.discipline || openedWith);
+  const pickDisc = (id) => {
+    setDisc(id);
+    try { saveProfile({ ...loadProfile(), discipline: id }); } catch { /* storage is best-effort */ }
+  };
   const discKey = DISC_KEY[discipline] || 'boxing';
   // 2.6 (stage 1) — PAR-Q+ screening. If it was taken and flagged a "yes",
   // the camp softly defaults to Easy (never a hard block). Asked the first
@@ -333,6 +341,9 @@ export default function TrainingCampMap({ discipline = 'Boxing', onBack, onStart
             )}
           </div>
           <HelpButton onClick={() => setHelpOpen(true)} />
+        </div>
+        <div style={{ flexShrink: 0, padding: '0 14px 6px' }}>
+          <DisciplineTabs value={discipline} onChange={pickDisc} guide="tc-discipline" style={{ height: 32 }}/>
         </div>
 
         {/* Ladder */}

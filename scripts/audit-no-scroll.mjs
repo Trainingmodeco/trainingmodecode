@@ -95,7 +95,7 @@ const skipWarm = async (a) => { await btn(a, /SKIP/).click({ timeout: 4000 }).ca
 // Training Camp's map is a path of 12 levels (switch path, on for everyone since 2026-12-13): the
 // road scrolls inside a locked page, opening on the current level, as Arcade sagas do.
 // Combat Conditioning's WORKOUTS capsule: the drill list scrolls inside it under a fixed header.
-const INNER_OK = new Set(['builder_workout', 'camp_map', 'cc_workouts', 'cc_prison_workouts']);
+const INNER_OK = new Set(['builder_workout', 'camp_map', 'camp_muay_thai', 'cc_workouts', 'cc_prison_workouts']);
 
 const CLASSIC_SCREENS = {
   home: async () => {},
@@ -215,6 +215,8 @@ const SCREENS = !CLASSIC ? {
   rounds_focus_easy: async (a) => rounds(a, 'focus', 'Easy'),
   rounds_focus_hard: async (a) => rounds(a, 'focus', 'Hard'),
   camp_map: camp,
+  // The discipline tabs on the camp map (owner, 2026-12-18): Muay Thai picked.
+  camp_muay_thai: async (a) => { await camp(a); await a.page.getByRole('tab', { name: 'MUAY THAI' }).click({ timeout: 5000 }); await a.wait(500); },
   camp_level_card: async (a) => { await camp(a); await campLevel1(a); },
   camp_readiness: async (a) => { await camp(a); await campLevel1(a); await tap(a, btn(a, /START SESSION/)); },
   cc_setup: cc,
