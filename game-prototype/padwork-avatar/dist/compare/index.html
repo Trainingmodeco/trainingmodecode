@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#130c1d"><link rel="icon" href="data:,"><title>Compare Trainers · Training Mode</title>
+<link rel="stylesheet" href="/compare/compare.css"><script defer src="/moves/comparison-data.js"></script><script defer src="/compare/player.js"></script></head>
+<body><main>
+<header><a href="/kickboxing/">Back to drills</a><span>TRAINING MODE</span></header>
+<section class="intro"><h1>Compare trainers</h1><p>Watch both trainers perform the same move, from guard through the reset. No camera or scoring.</p></section>
+<nav class="shortcuts" aria-label="Block and check previews">
+  <button type="button" data-move="shell">Shell block</button><button type="button" data-move="templeLeft">Left temple</button><button type="button" data-move="templeRight">Right temple</button><button type="button" data-move="leadCheck">Lead check</button><button type="button" data-move="rearCheck">Rear check</button>
+</nav>
+<section id="display" aria-labelledby="current"><div class="stage-title"><h2 id="current"></h2><span id="phase" aria-hidden="true"></span></div>
+<div class="comparison">
+  <figure><figcaption>Male trainer</figcaption><canvas id="male" aria-label="Male trainer animation"></canvas></figure>
+  <figure><figcaption>Female trainer</figcaption><canvas id="female" aria-label="Female trainer animation"></canvas></figure>
+</div>
+<p class="move-note" id="moveNote"></p><p id="loadState" class="load" role="status" hidden></p>
+</section>
+<section class="controls" aria-label="Animation controls">
+ <div class="selectors"><label for="move">Move<select id="move"></select></label><label for="speed">Pace<select id="speed"><option value=".30">Very slow</option><option value=".55" selected>Slow</option><option value="1">Normal</option></select></label></div>
+ <label class="timeline" for="seek">Scrub animation <input type="range" id="seek" min="0" max="1000" value="0"><output id="percent" for="seek">0%</output></label>
+ <div class="transport"><button id="play" type="button">Pause</button><button id="replay" type="button">Restart move</button><button id="playAll" type="button" aria-pressed="false">Play all moves</button></div>
+</section>
+</main></body></html>

@@ -45,3 +45,25 @@ Measured on the founder's 17 Dec build (`dist/`). "Est." = not measured here (au
 | 8 | `<link rel="icon" href="data:,">` | removes the only console error | 1 min |
 
 Do NOT do #5 or #6 blind: both change how the art/scoring looks and behaves and need before/after review on real hardware.
+
+## Update 18 Dec (later): optimizations applied and sprites wired
+Measured in real Chromium, touch Pad Work first load (`/`), same machine, no cache:
+| | Before | After |
+|---|---|---|
+| HTML entry page | 1.31 MB | 0.11 MB (poses are now cacheable files in `dist/moves/poses/`) |
+| First-load transfer | ~7.8 MB | **1.94 MB** (8 poses 0.9 MB + male animation strips 1.0 MB + page) |
+| Move sheets (6.5 MB) | always fetched | fetched only when a non-pad drill, the technique preview, or a route that starts there opens |
+| `/favicon.ico` 404 | 1 console error on first load | gone (`<link rel="icon" href="data:,">`) |
+Done with idempotent scripts, so they can be re-run on a fresh copy of the founder's build: `tools/externalize_poses.py`,
+`tools/lazy_sheets.py`, `tools/wire_sprites.py`. Tests: `verify.mjs`, `verify-compare.mjs`, `e2e-routes.mjs` (7/7 clean, now also
+checks the new files) and new `verify-sprites.mjs` (both trainers, both phone sizes: each mitt target sits on a red mitt).
+Backlog items 1, 2, 8 done; 4 done for the pad holder. Still open: 3 (self-host MediaPipe), 5, 6, 7.
+Next safe savings: load only the chosen trainer's 4 poses (-0.45 MB), fetch the left/right/low strips only after idle (-0.75 MB on first paint),
+re-cut the strips at `--every 6` (about half the bytes) once the motion is approved.
+
+### What the sprites change (and do not)
+- Pad Work rounds (touch and camera): the trainer now idles and raises the left, right or low mitt (240 ms), holds it, then lowers it.
+  Hit targets were re-measured per clip so the ring sits on the animated mitt. The still pose is the fallback until strips load.
+- Not changed: Defense, Combo defense, Kick Checks and the technique preview still use the founder's sheets/poses.
+- Sprite files live in `dist/moves/anim/<trainer>-<state>.png`; base path can be overridden with `<meta name="tm-sprite-base">`.
+- Note: `dist/` was git-ignored by the repo's root `.gitignore`, so earlier pushes did not contain the playable build. Fixed in this commit.

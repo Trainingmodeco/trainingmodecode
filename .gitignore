@@ -11,5 +11,6 @@ desktop.ini
 # Node (in case Bolt output lands here later)
 node_modules/
 dist/
+!game-prototype/padwork-avatar/dist/
 .env
 .env.local
