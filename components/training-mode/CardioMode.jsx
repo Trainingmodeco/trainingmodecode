@@ -275,7 +275,9 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
   });
   const [style, setStyle] = useState(rs?.style ?? 'steady');
   const [intervalMode, setIntervalMode] = useState(rs?.intervalMode ?? 'target'); // 'random' | 'target'
-  const [cfgByStyle, setCfgByStyle] = useState(rs?.cfgByStyle ?? CFG_DEFAULTS);
+  // A setup handed in may carry only the style it sets (the after-workout card's
+  // circuit hands `intervals` alone): the other styles keep their defaults.
+  const [cfgByStyle, setCfgByStyle] = useState(rs?.cfgByStyle ? { ...CFG_DEFAULTS, ...rs.cfgByStyle } : CFG_DEFAULTS);
   const [configOpen, setConfigOpen] = useState(false);
   // A run is FREE by default — no finish line, the athlete ends it. A distance
   // target is opt-in through the DISTANCE popup. A ghost challenge from the
@@ -785,6 +787,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
             initialDistanceUnit={playerResult?.distanceUnit || addon.distanceUnit || 'mi'}
             runResult={playerResult?.splits ? playerResult : null}
             awardXp
+            suggest
             onDone={onBack}
           />
         </div>

@@ -330,6 +330,8 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
         rounds: cfg.rounds, roundMin: cfg.lenSec / 60, restSec: cfg.restSec,
         blockRounds: Array.from({ length: cfg.rounds }, () => ({ round_title: 'Free flow', coach_prompt: 'Your round, your pace.', description: '', session_type: 'Just Train' })),
         voiceOn: true, encouragement: 'off', ...rushCfg, ...beatCfg, warmupMin,
+        // The preset it ran (Bag 6×3...): the after-workout card reads bag work from it.
+        ...(cfg.preset ? { preset: cfg.preset } : {}),
       });
     } else if (path === 'ff') {
       onStartTimer({
