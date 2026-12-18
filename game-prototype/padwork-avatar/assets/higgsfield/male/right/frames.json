@@ -5,7 +5,7 @@
   634,
   1016
  ],
- "frames": 64,
+ "frames": 17,
  "cell": [
   136,
   168
@@ -17,5 +17,5 @@
  "fps": 8,
  "palette_colors": 32,
  "source_video": "male-right.mp4",
- "every_nth_frame": 3
+ "every_nth_frame": 6
 }

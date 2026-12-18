@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import { validateResult, computeAward } from './padwork-result.js';
+const now = Date.parse('2026-12-20T12:00:00Z'), origin = 'https://app.example';
+const good = { v: 1, type: 'padwork_result', id: 'abcd-1234-efgh', mode: 'pad_work', difficulty: 'easy', input: 'touch', roundsPlanned: 1, roundsCompleted: 1,
+  activeSeconds: 60, endedEarly: false, strikesCalled: 24, strikesLanded: 20, accuracy: 0.99, endedAt: new Date(now - 1000).toISOString() };
+const ev = (d, o = origin) => ({ origin: o, data: d, source: 'win' });
+const v = (d, o, extra = {}) => validateResult(ev(d, o), { expectedOrigin: origin, expectedSource: 'win', now, ...extra });
+let r = v(good); assert.ok(r.ok); assert.equal(r.result.accuracy, 0.833, 'accuracy is recomputed, the sent 0.99 is ignored');
+assert.deepEqual(v(good, 'https://evil.example').reasons, ['origin']);
+assert.deepEqual(validateResult({ ...ev(good), source: 'other' }, { expectedOrigin: origin, expectedSource: 'win', now }).reasons, ['source']);
+assert.deepEqual(v({ ...good, type: 'x' }).reasons, ['shape']);
+assert.ok(v({ ...good, strikesLanded: 25 }).reasons.includes('landed>called'));
+assert.ok(v({ ...good, activeSeconds: 61 }).reasons.includes('activeSeconds'));
+assert.ok(v({ ...good, strikesCalled: 500, strikesLanded: 400 }).reasons.includes('implausible-rate'));
+assert.ok(v({ ...good, endedAt: new Date(now - 11 * 60000).toISOString() }).reasons.includes('timestamp'));
+assert.ok(v({ ...good, endedAt: new Date(now + 60000).toISOString() }).reasons.includes('timestamp'));
+assert.ok(v({ ...good, mode: 'hack' }).reasons.includes('mode'));
+assert.ok(v({ ...good, activeSeconds: -1 }).reasons.includes('activeSeconds'));
+assert.ok(v({ ...good, activeSeconds: 1.5 }).reasons.includes('activeSeconds'));
+assert.deepEqual(v(good, origin, { seenIds: new Set([good.id]) }).reasons, ['duplicate'], 'replayed id is rejected');
+const xpFor = (t) => 30 + 20 * t;
+assert.deepEqual(computeAward(r.result, { tier: 0, xpFor }), { practiceMinutes: 1, xp: 30, capped: false, tooShort: false });
+assert.equal(computeAward(r.result, { tier: 3, xpFor }).xp, 90);
+assert.equal(computeAward({ ...r.result, activeSeconds: 30 }, { tier: 0, xpFor }).xp, 15, 'half a round is half the XP');
+assert.equal(computeAward({ ...r.result, activeSeconds: 12 }, { tier: 0, xpFor }).xp, 0, 'under 30 s earns no XP');
+assert.equal(computeAward({ ...r.result, activeSeconds: 12 }, { tier: 0, xpFor }).practiceMinutes, 0.2, 'but the minutes still count');
+assert.equal(computeAward(r.result, { tier: 0, xpFor, awardsToday: 3 }).xp, 0, 'daily cap');
+console.log('PASS - result validation (origin, source, shape, bounds, rate, age, replay) and award recompute');

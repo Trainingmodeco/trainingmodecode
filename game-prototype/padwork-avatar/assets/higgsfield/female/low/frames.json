@@ -5,7 +5,7 @@
   534,
   1022
  ],
- "frames": 64,
+ "frames": 17,
  "cell": [
   97,
   168
@@ -17,5 +17,5 @@
  "fps": 8,
  "palette_colors": 31,
  "source_video": "female-low.mp4",
- "every_nth_frame": 3
+ "every_nth_frame": 6
 }

@@ -1,0 +1,35 @@
+# Pad Work -> app: result contract and hookup
+
+Status: prototype side DONE and tested (`verify-result.mjs`); app side is a drop-in module, NOT wired into the app (the live app is untouched).
+
+## Contract (`type: 'padwork_result'`, `v: 1`)
+Sent once per scored round (warm-up sends nothing) by `window.parent.postMessage(payload, location.origin)` and as the window event `tm-padwork-result`.
+Counts only. No video, images, landmarks, trainer choice or identity.
+
+| Field | Meaning |
+|---|---|
+| `id` | random per round; the app rejects repeats |
+| `mode` | `pad_work` / `defense` / `boxing_combo` / `kick_checks` |
+| `input`, `cameraVerified` | `touch` or `camera` |
+| `difficulty` | `easy` (Slowest, Slow) / `normal` / `hard` |
+| `roundsPlanned`, `roundsCompleted`, `endedEarly` | a stopped round is `roundsCompleted: 0` |
+| `activeSeconds` | 0-60, camera pauses excluded |
+| `strikesCalled`, `strikesLanded`, `accuracy` | for Defense / Kick Checks "landed" means successful cues |
+| `cleanRounds` | 1 if >= 6 cues at >= 80% |
+| `prototypeXp` | INFORMATIONAL ONLY; never award this |
+| `startedAt`, `endedAt` | ISO times |
+
+## App hookup (about half a day, needs the app owner)
+1. Host the build at a static route (e.g. `/pad-work/`) and mount `<iframe src="/pad-work/" allow="camera">` inside Practice Mode.
+2. Call `listenForPadworkResults({ iframe, getTier, xpFor, getAwardsToday, onAward, onReject })` from `padwork-result.js`. Pass the app's own
+   `xpFor` from `data/practiceRound.js`; `onAward(result, { practiceMinutes, xp })` then writes to the app's existing stores.
+3. Add the camera consent copy from the prototype's privacy dialog (`#privacy`) to the app's own flow; the iframe keeps its own consent step as a second gate.
+
+## Integrity rules the validator enforces
+origin and `event.source` must match the iframe; shape and enums; non-negative integers; landed <= called; `activeSeconds` <= 60 per round; at most 3 cues per active
+second; result time within the last 10 minutes and not in the future; no repeated `id`; accuracy is recomputed. XP is recomputed from `activeSeconds` and the app's tier.
+`computeAward` is a PROPOSAL (full `xpFor(tier)` for a 60 s round, proportional below, none under 30 s, 3 awards a day) with practice minutes always counted.
+Be honest about the limit: a determined user can still send fake messages from their own device (client-side code can always be tampered with). This stops accidents,
+replays, other origins and absurd numbers, and caps the damage; it does not prove the camera saw a person. If XP ever gates something valuable, verify server-side.
+
+Run the tests: `node app-integration/padwork-result.test.mjs` and `node verify-result.mjs`.

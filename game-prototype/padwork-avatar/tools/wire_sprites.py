@@ -16,9 +16,9 @@ MODULE = r"""
 const TMSprites=(()=>{
  const BASE=(typeof document!=='undefined'&&document.querySelector?.('meta[name="tm-sprite-base"]')?.content)||'/moves/anim/';
  const SET={
-  male:{cell:[142,168],n:{idle:33,left:64,right:64,low:64},pts:{left:[.119,.144],right:[.852,.089],low:[.594,.479]}},
-  female:{cell:[108,168],n:{idle:33,left:64,right:64,low:64},pts:{left:[.15,.148],right:[.846,.09],low:[.568,.481]}}};
- const FWD=31,RAISE=240,IDLE_FPS=8,store={};let cur=null,p=0,last=0,who='';
+  male:{cell:[142,168],n:{idle:33,left:17,right:17,low:17},pts:{left:[.119,.144],right:[.852,.089],low:[.594,.479]}},
+  female:{cell:[108,168],n:{idle:33,left:17,right:17,low:17},pts:{left:[.15,.148],right:[.846,.09],low:[.568,.481]}}};
+ const RAISE=240,IDLE_FPS=8,store={};let cur=null,p=0,last=0,who='';
  function strips(a){
   if(typeof location==='undefined'||!SET[a])return null;
   if(!store[a]){store[a]={};for(const s of Object.keys(SET[a].n)){const im=new Image();im.src=BASE+a+'-'+s+'.png';store[a][s]=im;}}
@@ -46,7 +46,7 @@ const TMSprites=(()=>{
   if(!cur&&want&&ok(s[want])){cur=want;p=0;}
   if(reduced)p=tgt;else p+=Math.sign(tgt-p)*Math.min(Math.abs(tgt-p),dt/RAISE);
   if(cur&&tgt===0&&p<=0){cur=want&&ok(s[want])?want:null;p=0;}
-  const strip=cur?s[cur]:s.idle,idx=cur?Math.round(p*FWD):(reduced?0:Math.floor(now/(1000/IDLE_FPS))%S.n.idle);
+  const strip=cur?s[cur]:s.idle,idx=cur?Math.round(p*(S.n[cur]-1)):(reduced?0:Math.floor(now/(1000/IDLE_FPS))%S.n.idle);
   const [cw,ch]=S.cell,sh=g.h,sw=sh*cw/ch,sx=g.x+g.w/2-sw/2;
   c.save();c.imageSmoothingEnabled=false;
   c.drawImage(strip,idx*cw,0,cw,ch,Math.round(sx),Math.round(g.y+off),Math.round(sw),Math.round(sh));

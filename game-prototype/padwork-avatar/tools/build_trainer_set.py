@@ -17,7 +17,8 @@ ap.add_argument('--trainer', required=True); ap.add_argument('--out', required=T
 ap.add_argument('--clip', action='append', required=True, help='state=video.mp4 (repeat)')
 ap.add_argument('--height', type=int, default=168); ap.add_argument('--colors', type=int, default=32)
 ap.add_argument('--palette-poses', help='dir of approved {trainer}-{neutral,left,right,low}.webp: build the palette from THIS art (brand colours) instead of the drifted video frames')
-ap.add_argument('--every', type=int, default=3); ap.add_argument('--fps', type=int, default=8)
+ap.add_argument('--every', type=int, default=3, help='keep every Nth video frame of strike clips'); ap.add_argument('--idle-every', type=int, help='same for the idle loop (default: --every)'); ap.add_argument('--fps', type=int, default=8)
+ap.add_argument('--forward-only', action='store_true', help='strike strips hold only the raise (neutral -> target); the game plays it backwards to lower. Halves the bytes vs ping-pong')
 a = ap.parse_args()
 tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'video_to_sprites.py')
 clips = [c.split('=', 1) for c in a.clip]
@@ -25,7 +26,7 @@ clips = [c.split('=', 1) for c in a.clip]
 def run(state, video, extra):
     d = os.path.join(a.out, state)
     cmd = [sys.executable, '-I', tool, '--video', video, '--out', d, '--height', str(a.height), '--colors', str(a.colors),
-           '--every', str(a.every), '--fps', str(a.fps), '--key', 'green'] + (['--pingpong'] if state != 'idle' else []) + extra
+           '--every', str((a.idle_every or a.every) if state == 'idle' else a.every), '--fps', str(a.fps), '--key', 'green'] + (['--pingpong'] if state != 'idle' and not a.forward_only else []) + extra
     subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     return d, json.load(open(os.path.join(d, 'frames.json')))
 
@@ -76,15 +77,30 @@ for st, fs in frames.items():
         side = raised_side(fs[(len(fs) + 1) // 2 - 1], nl, nr)                  # last forward frame (ping-pong midpoint)
         orient[st] = {'detected': side, 'expected': expect[st], 'mirrored_by_tool': side != expect[st]}
         if side != expect[st]: frames[st] = [flip(f, axis) for f in fs]
+def save_indexed(im, path):
+    """Lossless indexed PNG (transparent index 0 + the exact opaque colours): ~4x smaller than RGBA for limited-palette art.
+    Falls back to RGBA if alpha is not binary or there are more than 255 colours."""
+    cols = im.getcolors(maxcolors=1 << 20) or []
+    pal = sorted({c[:3] for n, c in cols if c[3] > 0})
+    if any(c[3] not in (0, 255) for n, c in cols) or len(pal) > 255: im.save(path); return
+    ix = {c: i + 1 for i, c in enumerate(pal)}; out = Image.new('P', im.size, 0); src, dst = im.load(), out.load()
+    for y in range(im.height):
+        for x in range(im.width):
+            r, g, b, al = src[x, y]
+            if al: dst[x, y] = ix[(r, g, b)]
+    flat = [0, 0, 0] + [v for c in pal for v in c]; out.putpalette(flat + [0] * (768 - len(flat)))
+    out.save(path, 'PNG', optimize=True, transparency=0, bits=5 if len(pal) < 31 else 8)
+
 for st, fs in frames.items():
     strip = Image.new('RGBA', (W * len(fs), H))
     for i, f in enumerate(fs): strip.paste(f, (i * W, 0))
-    strip.save(os.path.join(meta[st][0], 'strip.png'))
+    save_indexed(strip, os.path.join(meta[st][0], 'strip.png'))
 
 void = (8, 0, 18, 255)
 def show(f, k=3): c = Image.new('RGBA', f.size, void); c.alpha_composite(f); return c.resize((f.width * k, f.height * k), Image.NEAREST)
 order = [s for s in ('idle', 'left', 'idle', 'right', 'idle', 'low', 'idle') if s in frames]
-seq = [show(f).convert('P', palette=Image.ADAPTIVE) for s in order for f in frames[s]]
+back = lambda s_, fs_: fs_[-2:0:-1] if (a.forward_only and s_ != 'idle') else []   # preview GIF plays raise then lower
+seq = [show(f).convert('P', palette=Image.ADAPTIVE) for s in order for f in frames[s] + back(s, frames[s])]
 seq[0].save(os.path.join(a.out, 'sequence.gif'), save_all=True, append_images=seq[1:], duration=int(1000 / a.fps), loop=0, disposal=2)
 rows = [Image.new('RGBA', (W * 12, H), void) for _ in frames]               # contact sheet: one row per state (first 12 frames)
 for r, (s, fs) in zip(rows, frames.items()):
@@ -92,7 +108,7 @@ for r, (s, fs) in zip(rows, frames.items()):
 sheet = Image.new('RGB', (W * 12, H * len(rows)), void[:3])
 for i, r in enumerate(rows): sheet.paste(r.convert('RGB'), (0, i * H))
 sheet.resize((sheet.width * 2, sheet.height * 2), Image.NEAREST).save(os.path.join(a.out, 'sheet.png'))
-json.dump({'trainer': a.trainer, 'cell': [W, H], 'anchor': [W // 2, H], 'fps': a.fps, 'palette_colors': len(used), 'shared_box_px': union, 'orientation_qa': orient, 'body_axis_px': round(axis, 1),
+json.dump({'trainer': a.trainer, 'cell': [W, H], 'anchor': [W // 2, H], 'fps': a.fps, 'palette_colors': len(used), 'shared_box_px': union, 'forward_only': a.forward_only, 'every': {'strike': a.every, 'idle': a.idle_every or a.every}, 'orientation_qa': orient, 'body_axis_px': round(axis, 1),
            'states': {s: {'strip': f'{s}/strip.png', 'frames': meta[s][1]['frames'], 'source': os.path.basename(v)} for (s, v) in clips}},
           open(os.path.join(a.out, 'manifest.json'), 'w'), indent=1)
 print('orientation:', {k: ('MIRRORED' if v['mirrored_by_tool'] else 'ok') for k, v in orient.items()})

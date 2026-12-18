@@ -67,3 +67,15 @@ re-cut the strips at `--every 6` (about half the bytes) once the motion is appro
 - Not changed: Defense, Combo defense, Kick Checks and the technique preview still use the founder's sheets/poses.
 - Sprite files live in `dist/moves/anim/<trainer>-<state>.png`; base path can be overridden with `<meta name="tm-sprite-base">`.
 - Note: `dist/` was git-ignored by the repo's root `.gitignore`, so earlier pushes did not contain the playable build. Fixed in this commit.
+
+## Update 18 Dec (latest): backlog items 3, 4 and 7
+- **3 Self-hosted MediaPipe (done).** `dist/vendor/mediapipe/0.10.22-rc.20250304/` (bundle + wasm) and `dist/models/pose_landmarker_{full,lite}.task`, sha256 in
+  `INTEGRITY.json`, strict CSP (`script-src 'self'`, `connect-src 'self'`, no CDN hosts), `sw.js` caches them cache-first so a second camera round loads from cache.
+  `verify-selfhost.mjs` (fake camera): model created from our files, zero third-party requests, second visit served by the service worker.
+  Version: I pinned the EXACT build you tested. It is the only 0.10.22 release and is tagged rc; the newest stable (0.10.35) changes tracking, so move to it only after an
+  Android run. Runtime SRI was not added: the files are same-origin and hash-checked by the test, and `import()` cannot take an integrity attribute.
+  Cost: +34 MB in the repo/hosting (cached after first camera round, not loaded for touch play).
+- **4 Slimmer animation (done).** Strikes keep 17 forward frames (no ping-pong; the game reverses), strips are lossless indexed PNG: animation 1.64 MB -> 0.27 MB
+  (first load 1.94 MB -> 1.11 MB measured).
+- **7 Result event (prototype side done, app side drop-in).** `tools/result_event.py` adds `padwork_result` (counts only). `app-integration/` has the validator, the award
+  recompute and the hookup steps. Not wired into the app; XP numbers are a proposal for the app owner.

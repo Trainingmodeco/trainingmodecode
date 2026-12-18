@@ -16,6 +16,11 @@
   534,
   1022
  ],
+ "forward_only": true,
+ "every": {
+  "strike": 6,
+  "idle": 3
+ },
  "orientation_qa": {
   "left": {
    "detected": "L",
@@ -42,17 +47,17 @@
   },
   "left": {
    "strip": "left/strip.png",
-   "frames": 64,
+   "frames": 17,
    "source": "female-left.mp4"
   },
   "right": {
    "strip": "right/strip.png",
-   "frames": 64,
+   "frames": 17,
    "source": "female-right.mp4"
   },
   "low": {
    "strip": "low/strip.png",
-   "frames": 64,
+   "frames": 17,
    "source": "female-low.mp4"
   }
  }

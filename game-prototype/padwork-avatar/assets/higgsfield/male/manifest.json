@@ -9,13 +9,18 @@
   168
  ],
  "fps": 8,
- "palette_colors": 25,
+ "palette_colors": 24,
  "shared_box_px": [
   46,
   288,
   634,
   1016
  ],
+ "forward_only": true,
+ "every": {
+  "strike": 6,
+  "idle": 3
+ },
  "orientation_qa": {
   "left": {
    "detected": "R",
@@ -42,17 +47,17 @@
   },
   "left": {
    "strip": "left/strip.png",
-   "frames": 64,
+   "frames": 17,
    "source": "male-left.mp4"
   },
   "right": {
    "strip": "right/strip.png",
-   "frames": 64,
+   "frames": 17,
    "source": "male-right.mp4"
   },
   "low": {
    "strip": "low/strip.png",
-   "frames": 64,
+   "frames": 17,
    "source": "male-low.mp4"
   }
  }

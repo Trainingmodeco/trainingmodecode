@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="referrer" content="no-referrer">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' 'wasm-unsafe-eval' https://cdn.jsdelivr.net; style-src 'unsafe-inline'; img-src 'self' data:; connect-src https://cdn.jsdelivr.net https://storage.googleapis.com; media-src blob:; worker-src blob: https://cdn.jsdelivr.net; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; media-src blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="data:,"><title>Pad Work · Training Mode</title><style>
 *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;color:#f5eaff;background:#080012;font:16px system-ui,sans-serif}main{max-width:620px;margin:auto;padding:12px max(12px,env(safe-area-inset-right)) 14px max(12px,env(safe-area-inset-left))}header,.stats,.actions{display:flex;justify-content:space-between;gap:8px;align-items:center}header{height:36px;margin-bottom:7px}header strong{font:900 15px monospace;letter-spacing:.15em;color:#fde047}button{border:1px solid #8755a9;background:#211031;color:inherit;border-radius:7px;font:800 14px monospace;min-height:44px;padding:7px 12px;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fde047;outline-offset:2px}button[disabled]{opacity:.43;cursor:default}button.primary{background:#fde047;color:#170e22;border-color:#fde047}button[aria-pressed=true]{border-color:#fde047;color:#fde047}#sound{min-height:34px}
 .stats{border:1px solid #633a87;padding:6px 10px;margin-bottom:6px;font:700 12px monospace;letter-spacing:.08em}.stats strong{display:block;font:900 24px monospace;color:#fde047}.arena{position:relative;height:clamp(320px,63svh,665px);overflow:hidden;border:1px solid #8b49b2;isolation:isolate;background:radial-gradient(ellipse at 50% 64%,#310d51,#080012 72%);touch-action:manipulation}.arena:after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;opacity:.23;background:repeating-linear-gradient(0deg,#080012 0 1px,transparent 1px 4px)}video,canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}video{object-fit:contain;transform:scaleX(-1);opacity:.94}
@@ -109,9 +109,9 @@ const imgs={};for(const [key,a] of Object.entries(ART)){const im=new Image();im.
 const TMSprites=(()=>{
  const BASE=(typeof document!=='undefined'&&document.querySelector?.('meta[name="tm-sprite-base"]')?.content)||'/moves/anim/';
  const SET={
-  male:{cell:[142,168],n:{idle:33,left:64,right:64,low:64},pts:{left:[.119,.144],right:[.852,.089],low:[.594,.479]}},
-  female:{cell:[108,168],n:{idle:33,left:64,right:64,low:64},pts:{left:[.15,.148],right:[.846,.09],low:[.568,.481]}}};
- const FWD=31,RAISE=240,IDLE_FPS=8,store={};let cur=null,p=0,last=0,who='';
+  male:{cell:[142,168],n:{idle:33,left:17,right:17,low:17},pts:{left:[.119,.144],right:[.852,.089],low:[.594,.479]}},
+  female:{cell:[108,168],n:{idle:33,left:17,right:17,low:17},pts:{left:[.15,.148],right:[.846,.09],low:[.568,.481]}}};
+ const RAISE=240,IDLE_FPS=8,store={};let cur=null,p=0,last=0,who='';
  function strips(a){
   if(typeof location==='undefined'||!SET[a])return null;
   if(!store[a]){store[a]={};for(const s of Object.keys(SET[a].n)){const im=new Image();im.src=BASE+a+'-'+s+'.png';store[a][s]=im;}}
@@ -139,7 +139,7 @@ const TMSprites=(()=>{
   if(!cur&&want&&ok(s[want])){cur=want;p=0;}
   if(reduced)p=tgt;else p+=Math.sign(tgt-p)*Math.min(Math.abs(tgt-p),dt/RAISE);
   if(cur&&tgt===0&&p<=0){cur=want&&ok(s[want])?want:null;p=0;}
-  const strip=cur?s[cur]:s.idle,idx=cur?Math.round(p*FWD):(reduced?0:Math.floor(now/(1000/IDLE_FPS))%S.n.idle);
+  const strip=cur?s[cur]:s.idle,idx=cur?Math.round(p*(S.n[cur]-1)):(reduced?0:Math.floor(now/(1000/IDLE_FPS))%S.n.idle);
   const [cw,ch]=S.cell,sh=g.h,sw=sh*cw/ch,sx=g.x+g.w/2-sw/2;
   c.save();c.imageSmoothingEnabled=false;
   c.drawImage(strip,idx*cw,0,cw,ch,Math.round(sx),Math.round(g.y+off),Math.round(sw),Math.round(sh));
@@ -814,7 +814,7 @@ $('accept').onclick=async()=>{
   media.getVideoTracks().forEach(t=>t.addEventListener('ended',()=>{if(stream===media)showSetup('CAMERA STOPPED. TRY TOUCH TEST OR RECONNECT.');},{once:true}));
   v.srcObject=media;v.hidden=false;await v.play();if(my!==token)return;
   status('LOADING ON-DEVICE POSE TRACKING…');
-  model??=(async()=>{const root='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.22-rc.20250304';const {FilesetResolver,PoseLandmarker}=await import(root+'/vision_bundle.mjs');const files=await FilesetResolver.forVisionTasks(root+'/wasm');const open=(tier,delegate)=>PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/pose_landmarker/pose_landmarker_'+tier+'/float16/1/pose_landmarker_'+tier+'.task',delegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.55,minPosePresenceConfidence:.5,minTrackingConfidence:.5,outputSegmentationMasks:false});try{return await open('full','GPU')}catch{try{return await open('full','CPU')}catch{return open('lite','CPU')}}})();tracker=await model;if(my!==token)return;
+  model??=(async()=>{const root='/vendor/mediapipe/0.10.22-rc.20250304';try{navigator.serviceWorker?.register('/sw.js');}catch{}const {FilesetResolver,PoseLandmarker}=await import(root+'/vision_bundle.mjs');const files=await FilesetResolver.forVisionTasks(root+'/wasm');const open=(tier,delegate)=>PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'/models/pose_landmarker_'+tier+'.task',delegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.55,minPosePresenceConfidence:.5,minTrackingConfidence:.5,outputSegmentationMasks:false});try{return await open('full','GPU')}catch{try{return await open('full','CPU')}catch{return open('lite','CPU')}}})();tracker=await model;if(my!==token)return;
   mode='camera';state='frame';resetPose();setup.hidden=true;$('stop').hidden=false;$('poseHud').hidden=false;guide('red','Camera setup','Step into view','Show your head, arms and torso. Knees and feet are optional.',performance.now());status('FRAME HEAD, ARMS AND TORSO · KNEES AND FEET OPTIONAL.');
  }catch(e){if(my===token){model=null;showSetup(e?.name==='NotAllowedError'?'CAMERA NOT ALLOWED. TOUCH TEST IS STILL AVAILABLE.':'CAMERA OR POSE MODEL COULD NOT LOAD. TRY TOUCH TEST.');}}
 };
@@ -1034,5 +1034,27 @@ function frame(now){
  }
  draw(now,geometry());requestAnimationFrame(frame);
 }
+/* TM-RESULT v1: counts-only round result for the app (contract: app-integration/README.md) */
+(()=>{
+ const MODE={pads:'pad_work',defense:'defense',combo:'boxing_combo',kickcheck:'kick_checks'},DIFF={Slowest:'easy',Slow:'easy',Normal:'normal',Fast:'hard'};
+ const baseFinish=finish;let lastStamp=-1;
+ finish=function(early=false){
+  const wasWarm=!!(warming||warmStep),startedAtMs=Date.now();
+  baseFinish(early);
+  try{
+   if(wasWarm||state!=='result'||!out||stamp===lastStamp)return;lastStamp=stamp;
+   const hit=out.hit||0,miss=out.miss||0,seen=hit+miss,total=Math.round(RULE.round/1000),left=Math.max(0,Math.min(total,out.left||0)),sec=early?total-left:total;
+   const p={v:1,type:'padwork_result',id:(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():String(startedAtMs)+'-'+Math.random().toString(36).slice(2)),
+    feature:'practice_mode',mode:MODE[drill]||'pad_work',discipline:drill==='kickcheck'?'Kickboxing':'Boxing',difficulty:DIFF[pace.label]||'easy',
+    input:mode==='camera'?'camera':'touch',roundsPlanned:1,roundsCompleted:early?0:1,activeSeconds:sec,endedEarly:!!early,
+    strikesCalled:seen,strikesLanded:hit,accuracy:seen?+(hit/seen).toFixed(3):0,cleanRounds:!early&&seen>=6&&hit/seen>=.8?1:0,
+    cameraVerified:mode==='camera',prototypeXp:hit*5+(out.best||0)*2,
+    startedAt:new Date(startedAtMs-sec*1000).toISOString(),endedAt:new Date(startedAtMs).toISOString()};
+   window.TMLastResult=p;
+   try{window.dispatchEvent(new CustomEvent('tm-padwork-result',{detail:p}));}catch{}
+   try{if(window.parent&&window.parent!==window)window.parent.postMessage(p,location.origin);}catch{}
+  }catch{}
+ };
+})();
 requestAnimationFrame(frame);
 </script></body></html>

@@ -8,12 +8,12 @@ Output is a FIRST PASS: hand-clean in Aseprite before shipping (see `../../ART_B
 ## Result
 | | Male | Female |
 |---|---|---|
-| States | idle (33f loop), left, right, low (64f ping-pong each) | same |
+| States | idle (33f loop), left, right, low (17f raise only; the game plays it backwards to lower) | same |
 | Cell | 142x168 px, feet on a common baseline, body axis centred | 108x168 px |
-| Palette | 25 colours, shared by all states, built from the APPROVED poses | 23 colours |
-| Strips (4 states) | ~1.0 MB | ~0.64 MB |
+| Palette | 24 colours, shared by all states, built from the APPROVED poses | 23 colours |
+| Strips (4 states, indexed PNG) | 150 KB | 110 KB |
 Files per trainer: `<state>/strip.png`, `manifest.json`, `sequence.gif` (idle>left>idle>right>idle>low), `sheet.png`, `endpose-check.png`.
-Fewer/choppier frames (Speed Racer style) is one flag: `--every 6 --fps 6` halves the strips.
+Rebuilt with `--every 6 --idle-every 3 --forward-only` (strikes keep 17 frames; the old ping-pong 64-frame cut is in git history). Indexed PNG is lossless and about 4x smaller than RGBA for this art.
 
 ## How it was made
 1. Approved pose (380x560, transparent) -> composited on **flat #00FF00** at 1080x1920 -> uploaded to Higgsfield.
