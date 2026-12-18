@@ -52,4 +52,4 @@ node scripts/lock-assets.mjs --write
 ## Known gaps
 
 - The page's own result card still shows its prototype score and "not saved". The app's line above the frame is the real award.
-- The page uses its own pixel look, not the app's fonts.
+- The page now uses the app's fonts, navy cards and gold button, but it is still a separate page in a frame, not app components.
