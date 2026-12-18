@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 88,
+ "version": 89,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -29743,8 +29743,8 @@
    "ms": 1824
   },
   "up next, abs": {
-   "file": "up_next_abs__s.20a39be1.mp3",
-   "ms": 1824
+   "file": "up_next_abs__s.cbdad647.mp3",
+   "ms": 1992
   },
   "up next, cardio circuit": {
    "file": "up_next_cardio_circuit__s.82d03640.mp3",
@@ -29755,8 +29755,8 @@
    "ms": 2232
   },
   "no abs this week": {
-   "file": "no_abs_this_week.93823b0a.mp3",
-   "ms": 1824
+   "file": "no_abs_this_week.d2bd2cff.mp3",
+   "ms": 1080
   },
   "or call it a day": {
    "file": "or_call_it_a_day.126c5693.mp3",
