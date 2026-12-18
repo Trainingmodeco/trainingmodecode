@@ -73,6 +73,7 @@ import { dueRustyPopup } from './data/powerStore';
 import { settleTodaysBout, releaseBoutArm, holdBoutArm, resumeBoutArm } from './data/dailyMission';
 import { fightBoardStart, fightBoardFinish, missionBoardStart, missionBoardFinish } from './data/scoreBoardRules';
 import { startBoardRun, flushBoardQueue } from './data/scoreBoardCloud';
+import { consumeOwnerParam, installUiSounds } from './sound/uiSoundsGate';
 
 // 2.10 — v2 campaign stars: completion-quality is the gate (you only earn stars
 // by fully + validly clearing), difficulty sets the count. FULL ARC gets +1 for
@@ -752,6 +753,10 @@ export default function App() {
     clearChallengeFromURL();
     if (resolved) { setPendingChallenge(resolved); trackEvent('challenge_opened', { series: resolved.series.id, mode: resolved.mode }); }
   }, []);
+
+  // UI sounds (docs/sound/SOUND-BOARD.md): owner preview only while UI_SOUNDS is false. Gate
+  // off, nothing is imported or fetched. `?owner=1` opens the preview on a deploy preview.
+  useEffect(() => { consumeOwnerParam(); installUiSounds(); }, []);
 
   // Strike Lab — private diagnostics. Opens only from ?lab=<owner code>;
   // the code is checked against a hash and stripped from the URL. Nothing in

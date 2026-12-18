@@ -49,7 +49,9 @@ function walk(dir, base = '') {
 }
 const expoDir = join(distDir, '_expo');
 const precache = existsSync(expoDir)
-  ? walk(expoDir).filter((p) => /\.(js|css)$/i.test(p)).map((p) => `/_expo/${p}`)
+  // Not the UI-sound wiring (sound/uiSoundsWire.js): owner preview only, so a regular user's
+  // install never fetches it. Loaded on demand; a failed load leaves the app silent.
+  ? walk(expoDir).filter((p) => /\.(js|css)$/i.test(p) && !/(^|\/)uiSoundsWire-[^/]*\.js$/.test(p)).map((p) => `/_expo/${p}`)
   : [];
 
 // Stamp a per-build id into dist/sw.js so every deploy ships a byte-new
