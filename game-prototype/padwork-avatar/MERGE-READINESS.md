@@ -137,3 +137,18 @@ Block, check and female box/kick sheets shrink least (~25%): they are mostly sol
 - **App embed** lives on the app-based branch `claude/pad-work-embed` (not merged): Practice Mode gets a held
   `PAD WORK` entry (owner preview only) that frames `/pad-work/`. `package_for_app.py` gained `--no-compare` and `--no-sw`
   for that copy (no comparison preview, no second service worker).
+
+## Update 2026-12-18 (menu): app look and a shorter setup menu
+
+`tools/app_menu_style.py` (run it LAST, after every other patch tool; idempotent):
+- Fonts: Chakra Petch (headings, buttons, numbers) and Barlow (body), the app's two fonts, copied to `dist/moves/fonts`
+  (OFL). The page policy gained `font-src 'self'` for them.
+- Colours: navy cards, thin blue lines, the app's gold gradient button.
+- Setup menu: three switch rows (drill, trainer, stance, Orthodox first), one gold START CAMERA ROUND button, one outline
+  TOUCH TEST button. Warm-up, round pace, move library and the previews moved into a closed MORE OPTIONS section.
+- Inside the app's frame the page's own TRAINING MODE title is hidden (the app shows its own header).
+- Privacy text corrected: the tracking files load from this site, not a CDN.
+- All ids and data attributes are unchanged, so the page script and the result contract are untouched.
+
+Checks after the change: verify, e2e-routes (7 routes clean, which caught the fonts being blocked by the page policy
+before the fix), verify-sprites, verify-selfhost, verify-result, the result unit test, verify-subpath under `/pad-work/`.
