@@ -40,8 +40,7 @@ Not a new feature: ten routines run in the existing Combat Conditioning player, 
 - Tests: `npm run -s test:cc-prison` (1,647 checks: ten routines, clips, pools, the random deal, in `check:all` and CI). The Combat Conditioning
   sweep (`scripts/sweeps/small-sources.mjs`) now deals every routine, with and without the bag,
   and says the real 180 s. No-scroll audit states `cc_setup_owner`, `cc_prison` (GAS TANK re-picked until it
-  deals a routine), `cc_prison_custom`, `cc_prison_player`. (With Customize open, a preset's
-  page already scrolls inside by 32 px at 360x640 for everyone today; not changed here.)
+  deals a routine), `cc_prison_custom`, `cc_prison_player`.. Customize and WORKOUTS open in a capsule card (below).
 
 ## Bag work or shadowboxing
 
@@ -87,3 +86,14 @@ Every other station has the spec's own name. Alternating moves count each side a
 
 - Step-Back Burpees and Alternating Knee Drives as library exercises (recorded in both voices),
   if the stand-ins are not right.
+
+## CUSTOMIZE and WORKOUTS in a capsule (owner, 2026-12-18, everyone)
+
+Both rows stay on the setup as buttons with their summaries (CUSTOMIZE (OPTIONAL) ~N MIN; WORKOUTS and
+the drill names). A tap opens the app's capsule, `GrowModal variant="split" size="card"` (merged from
+#105, commit 77a226b4): the row splits and a compact card opens over the dimmed page. CUSTOMIZE holds the
+same rows as before; WORKOUTS lists every drill, scrolling inside the card under its fixed title. DONE, X,
+Escape or a tap on the dim close it the same way; reduced motion opens it at once. Settings, saved values,
+totals and the dealt circuit are unchanged. The page no longer grows when Customize opens, so its
+Customize-open states (`cc_custom`, `cc_workouts`, `cc_prison_custom`, `cc_prison_workouts`) are in the
+no-scroll audit again.
