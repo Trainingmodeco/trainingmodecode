@@ -269,6 +269,148 @@ export const CC_PREBUILT_WORKOUTS = [
   },
 ];
 
+// ─── PRISON FIGHTER ROUTINES (owner, 2026-12-17) ──────────────────────────────
+//
+// The owner's own workout: 3 minutes on the heavy bag, then a calisthenics circuit
+// (20/20/20/10/10 = 80 reps), repeated every round. Kept apart from
+// CC_PREBUILT_WORKOUTS on purpose: the prebuilts are dealt by score for the four
+// circuit presets, and these must never change what those deal. The setup starts
+// one by its id (focus prison, generator prisonRoutineMission). A routine's title
+// is only shown, never spoken, so it is kept out of the voice inventory's names.
+//
+// With no heavy bag in the setup's EQUIPMENT (NONE or WEIGHTS) the bag drill turns
+// into the shadow drill: the same equipment gate every Combat Conditioning drill
+// passes. Stations are exercises of the Fit library (fit-mode/fitModeExerciseData*.js)
+// or this library, each recorded as a plain clip in both voices. Where the owner's
+// word is not in the library the nearest existing exercise stands in (spec keeps his
+// word; docs/fight-mode/PRISON-FIGHTER-CIRCUIT.md lists them). Alternating moves
+// count each side as one rep.
+export const CC_PRISON_BAG = { name: 'Round-Based Bag Work', shadow: 'Shadowbox Rounds', workSec: 180 };
+export const CC_PRISON_ROUTINES = [
+  {
+    id: 'prison-classic', title: 'Prison Fighter Classic', short: 'CLASSIC',
+    bagCue: 'Boxing and kickboxing combinations. Move after every combo.',
+    stations: [
+      { name: 'Push-Ups', reps: 20 },
+      { name: 'Sit-Ups', reps: 20, spec: '20 abs (your pick)' },
+      { name: 'Squats', reps: 20 },
+      { name: 'Burpees', reps: 10 },
+      { name: 'Crunches', reps: 10 },
+    ],
+  },
+  {
+    id: 'prison-blitz', title: 'Boxing Blitz', short: 'BLITZ',
+    bagCue: 'Boxing combinations, defensive movement and counters.',
+    stations: [
+      { name: 'Push-Ups', reps: 20 },
+      { name: 'Inverted Rows', reps: 20, spec: 'bodyweight rows' },
+      { name: 'Mountain Climbers', reps: 20 },
+      { name: 'Squats', reps: 10 },
+      { name: 'Hanging Knee Raises', reps: 10, spec: 'hanging knee tucks' },
+    ],
+  },
+  {
+    id: 'prison-kickstorm', title: 'Kickstorm', short: 'KICKSTORM',
+    bagCue: 'Teeps, roundhouse kicks, punching combinations and footwork.',
+    stations: [
+      { name: 'Squats', reps: 20 },
+      { name: 'Calf Raises', reps: 20 },
+      { name: 'Glute Bridges', reps: 20 },
+      { name: 'Reverse Lunges', reps: 10 },
+      { name: 'Dead Bugs', reps: 10 },
+    ],
+  },
+  {
+    id: 'prison-gauntlet', title: 'Muay Thai Gauntlet', short: 'GAUNTLET',
+    bagCue: 'Boxing, knees, teeps and roundhouse kicks. Elbows light: show them, no full power.',
+    stations: [
+      { name: 'Push-Ups', reps: 20 },
+      { name: 'Step-Ups', reps: 20 },
+      { name: 'Reverse Crunches', reps: 20 },
+      { name: 'Inverted Rows', reps: 10, spec: 'bodyweight rows' },
+      { name: 'Burpees', reps: 10, spec: 'step-back burpees: step back, no jump' },
+    ],
+  },
+  {
+    id: 'prison-mma', title: 'MMA Survival', short: 'MMA',
+    bagCue: 'Stand-up striking, defensive footwork, explosive entries. Sprawls on open floor, never into the bag.',
+    stations: [
+      { name: 'Push-Ups', reps: 20 },
+      { name: 'Squats', reps: 20 },
+      { name: 'High Knees', reps: 20, spec: 'alternating knee drives' },
+      { name: 'Sprawls', reps: 10, spec: 'controlled sprawls' },
+      { name: 'Inverted Rows', reps: 10, spec: 'bodyweight rows' },
+    ],
+  },
+  // Five more in the same format (owner, 2026-12-17: "make 5 more"), library moves only.
+  {
+    id: 'prison-cellblock', title: 'Cellblock Cardio', short: 'CELLBLOCK',
+    bagCue: 'Non-stop volume: light, fast combinations. Keep your feet moving the whole round.',
+    stations: [
+      { name: 'Mountain Climbers', reps: 20 },
+      { name: 'Prison Squats', reps: 20 },
+      { name: 'Shoulder Taps', reps: 20 },
+      { name: 'Bear Crawls', reps: 10 },
+      { name: 'Flutter Kicks', reps: 10 },
+    ],
+  },
+  {
+    id: 'prison-lockdown', title: 'Lockdown Legs', short: 'LOCKDOWN',
+    bagCue: 'Kicks and knees from a strong base. Sit down on every punch.',
+    stations: [
+      { name: 'Wide Squats', reps: 20 },
+      { name: 'Reverse Lunges', reps: 20 },
+      { name: 'Calf Raises', reps: 20 },
+      { name: 'Jump Squats', reps: 10 },
+      { name: 'Single-Leg Glute Bridges', reps: 10 },
+    ],
+  },
+  {
+    id: 'prison-solitary', title: 'Solitary Strength', short: 'SOLITARY',
+    bagCue: 'Power shots: one hard combination, reset, then the next. Quality over volume.',
+    stations: [
+      { name: 'Wide Push-Ups', reps: 20 },
+      { name: 'Superman Banana Rolls', reps: 20 },
+      { name: 'Leg Raises', reps: 20 },
+      { name: 'Diamond Push-Ups', reps: 10 },
+      { name: 'Reverse Snow Angels', reps: 10 },
+    ],
+  },
+  {
+    id: 'prison-yard', title: 'Yard Day', short: 'YARD',
+    bagCue: 'Mix it all: punches, kicks, knees. Circle the bag and change angles.',
+    stations: [
+      { name: 'Push-Ups', reps: 20 },
+      { name: 'Lunges', reps: 20 },
+      { name: 'Russian Twists', reps: 20 },
+      { name: 'Inchworm Push-Ups', reps: 10 },
+      { name: 'Glute Bridges', reps: 10 },
+    ],
+  },
+  {
+    id: 'prison-fightnight', title: 'Fight Night', short: 'FIGHT NIGHT',
+    bagCue: 'Fight the bag like a fight: jab to set up, combinations to finish, defend after every one.',
+    stations: [
+      { name: 'Knuckle Push-Ups', reps: 20 },
+      { name: 'Squats', reps: 20 },
+      { name: 'Heel Touches', reps: 20 },
+      { name: 'Sprawls', reps: 10 },
+      { name: 'Bird Dogs', reps: 10 },
+    ],
+  },
+];
+
+// Each circuit preset's pool (owner, 2026-12-17): its own workout ('original', dealt by the
+// generator as always) and the routines that fit it. Picking the preset deals one of these at
+// random (generator dealPresetWorkout); the athlete does not choose. Only the owner's phone gets
+// the pools until CombatConditioningSetup's PRISON_POOLS opens them.
+export const CC_PRESET_POOLS = {
+  'gas-tank': ['original', 'prison-classic', 'prison-cellblock'],
+  power: ['original', 'prison-kickstorm', 'prison-lockdown'],
+  'strike-strength': ['original', 'prison-blitz', 'prison-gauntlet', 'prison-solitary'],
+  'fight-athlete': ['original', 'prison-mma', 'prison-yard', 'prison-fightnight'],
+};
+
 // ─── EXERCISE LIBRARY ──────────────────────────────────────────────────────────
 //
 // Two optional fields the player reads (the generator copies both onto the drill):

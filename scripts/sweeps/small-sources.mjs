@@ -52,7 +52,7 @@ async function harvestCombatConditioning() {
     if (!d || !d.name) return;
     const e = seen.get(d.name) || { reps: new Set(), shapes: new Set() };
     // Same branch order as CombatConditioningActive.jsx startDrill.
-    if (d.workType === 'timed') e.shapes.add('timed');
+    if (d.workType === 'timed') { e.shapes.add('timed'); if (d.workSeconds > 120) (e.secs ||= new Set()).add(d.workSeconds); }
     else { e.shapes.add('cadence'); e.reps.add(d.reps || 10); }
     seen.set(d.name, e);
   };
@@ -69,6 +69,11 @@ async function harvestCombatConditioning() {
         try { m = G.generateCombatConditioningMission({ ...cfg, voiceOn: true, cadenceCount: true }); } catch { m = null; }
         for (const d of m?.drills || []) note(d);
       }
+    }
+    // The owner's Prison Fighter routines (focus 'prison'): every routine, with the heavy bag
+    // and without (Shadowbox Rounds), at the rest choices the setup offers.
+    for (const r of D.CC_PRISON_ROUTINES) for (const equipment of EQUIP) for (const restSec of [0, 15, 90]) {
+      for (const d of G.generateCombatConditioningMission({ focus: 'prison', routine: r.id, style: 'Boxing', difficulty: 'Hard', equipment, rounds: 10, restSec, voiceOn: true, cadenceCount: true }).drills) note(d);
     }
   } finally { Math.random = realRandom; }
   // The pools themselves: every library drill and every prebuilt drill, so a
@@ -104,6 +109,8 @@ async function combatConditioning() {
   for (const name of names) {
     const e = seen.get(name);
     if (e.shapes.has('timed')) drillStart.push(`${name}. 40 seconds. Ready. Begin.`);
+    // A drill with its own time past the WORK field's 120 s (a Prison Fighter bag round, 180 s).
+    for (const sec of e.secs || []) drillStart.push(`${name}. ${sec} seconds. Ready. Begin.`);
     const reps = e.reps.size ? [...e.reps] : [10];
     for (const r of reps) {
       if (e.shapes.has('cadence')) drillStart.push(`${name}. ${r} reps. On my count. Begin.`);

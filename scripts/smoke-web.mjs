@@ -3142,10 +3142,11 @@ await check('combat conditioning: the warm-up is 5 minutes by default and a WARM
   if (!/Incl\. 5 min warm-up/.test(await hero.innerText())) throw new Error('the hero does not say the 5-minute warm-up: ' + (await hero.innerText()));
   if (await page.locator('[data-testid="cc-warmup"]').count() || await page.getByRole('radio', { name: /^5 MIN$/ }).count()) throw new Error('a warm-up control is on the page outside Customize');
   await page.locator('text=GAS TANK').first().click(); await S(600);
-  const est = () => page.locator('[data-guide="ccs-customize"]').innerText();
+  // The hero's time (the CUSTOMIZE row says the same; it is hidden while its capsule is open).
+  const est = () => page.locator('[data-guide="ccs-warmup"]').innerText();
   // GAS TANK: 5 x 40 s work + 4 x 15 s rest = 4.3 min, plus the warm-up.
   if (!/~9 MIN/.test(await est())) throw new Error('the estimate does not count the default warm-up: ' + (await est()));
-  await page.locator('[data-guide="ccs-customize"]').click(); await S(400);
+  await page.locator('[data-guide="ccs-customize"]').click(); await S(1200);
   const order = await page.locator('#cc-customize > *').evaluateAll((els) => els.map((e) => (e.querySelector('span') || e).innerText.trim()));
   if (order.join('|') !== 'INTENSITY|EQUIPMENT|WARM-UP|ROUNDS|WORK|REST') throw new Error('the Customize rows read ' + order.join(', '));
   const field = page.getByRole('textbox', { name: 'WARM-UP' });
@@ -3179,7 +3180,7 @@ await check('combat conditioning: the setup fits one screen with Customize shut 
       await ccSetup();
       await page.locator('text=GAS TANK').first().click(); await S(600);
       for (const state of ['shut', 'open']) {
-        if (state === 'open') { await page.locator('[data-guide="ccs-customize"]').click(); await S(400); }
+        if (state === 'open') { await page.locator('[data-guide="ccs-customize"]').click(); await S(1200); }
         const m = await page.evaluate(() => {
           const body = document.querySelector('[data-cc-body]');
           const start = document.querySelector('[data-guide="ccs-start"] button').getBoundingClientRect();
@@ -3190,6 +3191,7 @@ await check('combat conditioning: the setup fits one screen with Customize shut 
         if (m.page > m.h + 1 || m.inner > 1) throw new Error(`${at}: the setup scrolls (page ${m.page} of ${m.h}, ${m.inner}px more inside)`);
         if (m.side) throw new Error(`${at}: the setup scrolls sideways`);
         if (m.startTop < 0 || m.startBottom > m.betaTop) throw new Error(`${at}: START ends at ${Math.round(m.startBottom)}, under the BETA row at ${Math.round(m.betaTop)}`);
+        if (state === 'open') { await page.keyboard.press('Escape'); await S(800); }
       }
     }
   } finally { await page.setViewportSize({ width: 390, height: 844 }); }
@@ -3199,12 +3201,14 @@ await check('combat conditioning: the workouts listed on the setup are the sessi
   await ccSetup();
   if (await page.locator('[data-testid="cc-workouts"]').count()) throw new Error('a list shows before a circuit is picked');
   await page.locator('text=POWER & EXPLOSION').first().click(); await S(800);
-  // Folded, the header names every drill; open, one row per drill.
+  // The row names every drill; tapped, its capsule lists one row per drill (2026-12-18: a compact capsule, not inline).
   const names = await page.locator('[data-testid="cc-workouts"] [data-cc-names]').innerText();
-  await page.locator('[data-testid="cc-workouts"] button').first().click(); await S(400);
-  const listed = await page.locator('[data-testid="cc-workouts"] li[data-cc-drill]').evaluateAll((els) => els.map((e) => e.getAttribute('data-cc-drill')));
+  await page.locator('[data-testid="cc-workouts"] button').first().click(); await S(1200);
+  const listed = await page.locator('#cc-workout-rows li[data-cc-drill]').evaluateAll((els) => els.map((e) => e.getAttribute('data-cc-drill')));
   if (listed.length < 3) throw new Error('the list shows ' + listed.length + ' drills');
   if (names !== listed.join(' · ')) throw new Error('the folded header reads "' + names + '"');
+  await btn(/DONE/).click({ timeout: 4000 }); await S(800);
+  if (await page.locator('#cc-workout-rows').count()) throw new Error('DONE did not close the WORKOUTS capsule');
   await btn(/START CIRCUIT/).click({ timeout: 4000 }); await S(1500); await skipWarmup();
   const slots = JSON.parse(await page.evaluate(() => localStorage.getItem('trainingModePausedSession')) || '[]');
   const snap = slots.find((x) => x.screen === 'cc_active');
