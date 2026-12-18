@@ -1,15 +1,15 @@
 {
  "trainer": "female",
  "cell": [
-  108,
-  168
+  290,
+  448
  ],
  "anchor": [
-  54,
-  168
+  145,
+  448
  ],
  "fps": 8,
- "palette_colors": 23,
+ "palette_colors": 95,
  "shared_box_px": [
   116,
   300,
@@ -38,7 +38,7 @@
    "mirrored_by_tool": true
   }
  },
- "body_axis_px": 53.6,
+ "body_axis_px": 145.3,
  "states": {
   "idle": {
    "strip": "idle/strip.png",

@@ -16,8 +16,8 @@ MODULE = r"""
 const TMSprites=(()=>{
  const BASE=(typeof document!=='undefined'&&document.querySelector?.('meta[name="tm-sprite-base"]')?.content)||'/moves/anim/';
  const SET={
-  male:{cell:[142,168],n:{idle:33,left:17,right:17,low:17},pts:{left:[.119,.144],right:[.852,.089],low:[.594,.479]}},
-  female:{cell:[108,168],n:{idle:33,left:17,right:17,low:17},pts:{left:[.15,.148],right:[.846,.09],low:[.568,.481]}}};
+  male:{cell:[376,448],n:{idle:33,left:17,right:17,low:17},pts:{left:[0.122, 0.142],right:[0.855, 0.087],low:[0.594, 0.476]}},
+  female:{cell:[290,448],n:{idle:33,left:17,right:17,low:17},pts:{left:[0.145, 0.14],right:[0.844, 0.082],low:[0.574, 0.483]}}};
  const RAISE=240,IDLE_FPS=8,store={};let cur=null,p=0,last=0,who='';
  function strips(a){
   if(typeof location==='undefined'||!SET[a])return null;
@@ -48,7 +48,7 @@ const TMSprites=(()=>{
   if(cur&&tgt===0&&p<=0){cur=want&&ok(s[want])?want:null;p=0;}
   const strip=cur?s[cur]:s.idle,idx=cur?Math.round(p*(S.n[cur]-1)):(reduced?0:Math.floor(now/(1000/IDLE_FPS))%S.n.idle);
   const [cw,ch]=S.cell,sh=g.h,sw=sh*cw/ch,sx=g.x+g.w/2-sw/2;
-  c.save();c.imageSmoothingEnabled=false;
+  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   c.drawImage(strip,idx*cw,0,cw,ch,Math.round(sx),Math.round(g.y+off),Math.round(sw),Math.round(sh));
   c.restore();return true;
  }

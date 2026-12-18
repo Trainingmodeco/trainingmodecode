@@ -1,15 +1,15 @@
 {
  "trainer": "male",
  "cell": [
-  142,
-  168
+  376,
+  448
  ],
  "anchor": [
-  71,
-  168
+  188,
+  448
  ],
  "fps": 8,
- "palette_colors": 24,
+ "palette_colors": 89,
  "shared_box_px": [
   46,
   288,
@@ -38,7 +38,7 @@
    "mirrored_by_tool": true
   }
  },
- "body_axis_px": 71.2,
+ "body_axis_px": 187.9,
  "states": {
   "idle": {
    "strip": "idle/strip.png",

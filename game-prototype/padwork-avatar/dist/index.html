@@ -5,6 +5,7 @@
 <link rel="icon" href="data:,"><title>Pad Work · Training Mode</title><style>
 *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;color:#f5eaff;background:#080012;font:16px system-ui,sans-serif}main{max-width:620px;margin:auto;padding:12px max(12px,env(safe-area-inset-right)) 14px max(12px,env(safe-area-inset-left))}header,.stats,.actions{display:flex;justify-content:space-between;gap:8px;align-items:center}header{height:36px;margin-bottom:7px}header strong{font:900 15px monospace;letter-spacing:.15em;color:#fde047}button{border:1px solid #8755a9;background:#211031;color:inherit;border-radius:7px;font:800 14px monospace;min-height:44px;padding:7px 12px;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fde047;outline-offset:2px}button[disabled]{opacity:.43;cursor:default}button.primary{background:#fde047;color:#170e22;border-color:#fde047}button[aria-pressed=true]{border-color:#fde047;color:#fde047}#sound{min-height:34px}
 .stats{border:1px solid #633a87;padding:6px 10px;margin-bottom:6px;font:700 12px monospace;letter-spacing:.08em}.stats strong{display:block;font:900 24px monospace;color:#fde047}.arena{position:relative;height:clamp(320px,63svh,665px);overflow:hidden;border:1px solid #8b49b2;isolation:isolate;background:radial-gradient(ellipse at 50% 64%,#310d51,#080012 72%);touch-action:manipulation}.arena:after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;opacity:.23;background:repeating-linear-gradient(0deg,#080012 0 1px,transparent 1px 4px)}video,canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}video{object-fit:contain;transform:scaleX(-1);opacity:.94}
+.arena.arena[data-view=game],.arena.arena[data-view=trainer]{background:radial-gradient(ellipse 42% 52% at 50% 56%,rgba(8,2,18,.9) 0%,rgba(8,2,18,.82) 62%,rgba(8,2,18,0) 100%),linear-gradient(180deg,rgba(8,2,18,.62) 0%,rgba(8,2,18,.12) 42%,rgba(8,2,18,.55) 100%),url(/moves/ring/fight-ring-bg.webp) center 30%/cover no-repeat,#080012}/* TM-RING */
 .arena[data-view=trainer] video{opacity:.14;filter:saturate(.5)}
 @media(prefers-reduced-motion:no-preference){.arena video{transition:opacity 150ms ease}}video[hidden]{display:none}canvas{z-index:2}.cue{position:absolute;z-index:3;top:12px;left:0;right:0;text-align:center;color:#fde047;font:900 clamp(26px,7vw,48px) monospace;letter-spacing:.05em;text-shadow:2px 3px #14071e;pointer-events:none}.arenaButtons{position:absolute;z-index:4;inset:0;pointer-events:none}#target{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:86px;height:86px;border:0;background:transparent;color:transparent;padding:0}#stop{position:absolute;bottom:8px;right:8px;pointer-events:auto;background:#11051edd}.panel{position:absolute;z-index:5;inset:0;display:grid;place-items:center;background:#0b021bc2;padding:16px}.panel[hidden], [hidden]{display:none!important}.panel>div{width:min(100%,390px);padding:16px;background:#130624;border:1px solid #9d61c3;box-shadow:5px 5px #080012}.panel h1,.panel h2{font:900 clamp(23px,6vw,35px) monospace;color:#fde047;margin:0 0 8px}.panel p{margin:0 0 9px;color:#dfcff0;font-size:14px;line-height:1.39}.actions{justify-content:flex-start;flex-wrap:wrap}.select{margin:9px 0}.status{margin:8px 0 0;min-height:24px;font:700 12px monospace;color:#dfc0f8}.kicker{color:#a855f7;font:900 12px monospace;letter-spacing:.10em;margin-bottom:6px}.results{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}.results span{padding:8px;border:1px solid #5c3a7a;font:700 13px monospace}.results b{display:block;color:#fde047;font-size:23px}dialog{padding:19px;width:min(92vw,420px);background:#170929;color:#f5eaff;border:1px solid #a855f7;border-radius:7px}dialog::backdrop{background:#080012dd}dialog h2{font:900 22px monospace;color:#fde047;margin:0}dialog p{font-size:14px;line-height:1.42}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -109,8 +110,8 @@ const imgs={};for(const [key,a] of Object.entries(ART)){const im=new Image();im.
 const TMSprites=(()=>{
  const BASE=(typeof document!=='undefined'&&document.querySelector?.('meta[name="tm-sprite-base"]')?.content)||'/moves/anim/';
  const SET={
-  male:{cell:[142,168],n:{idle:33,left:17,right:17,low:17},pts:{left:[.119,.144],right:[.852,.089],low:[.594,.479]}},
-  female:{cell:[108,168],n:{idle:33,left:17,right:17,low:17},pts:{left:[.15,.148],right:[.846,.09],low:[.568,.481]}}};
+  male:{cell:[376,448],n:{idle:33,left:17,right:17,low:17},pts:{left:[0.122, 0.142],right:[0.855, 0.087],low:[0.594, 0.476]}},
+  female:{cell:[290,448],n:{idle:33,left:17,right:17,low:17},pts:{left:[0.145, 0.14],right:[0.844, 0.082],low:[0.574, 0.483]}}};
  const RAISE=240,IDLE_FPS=8,store={};let cur=null,p=0,last=0,who='';
  function strips(a){
   if(typeof location==='undefined'||!SET[a])return null;
@@ -141,7 +142,7 @@ const TMSprites=(()=>{
   if(cur&&tgt===0&&p<=0){cur=want&&ok(s[want])?want:null;p=0;}
   const strip=cur?s[cur]:s.idle,idx=cur?Math.round(p*(S.n[cur]-1)):(reduced?0:Math.floor(now/(1000/IDLE_FPS))%S.n.idle);
   const [cw,ch]=S.cell,sh=g.h,sw=sh*cw/ch,sx=g.x+g.w/2-sw/2;
-  c.save();c.imageSmoothingEnabled=false;
+  c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   c.drawImage(strip,idx*cw,0,cw,ch,Math.round(sx),Math.round(g.y+off),Math.round(sw),Math.round(sh));
   c.restore();return true;
  }

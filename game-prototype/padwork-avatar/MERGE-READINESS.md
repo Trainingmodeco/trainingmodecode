@@ -85,3 +85,11 @@ re-cut the strips at `--every 6` (about half the bytes) once the motion is appro
 9.7 MB -> 4.1 MB (58% smaller); 6-9% of opaque pixels shift by more than 12/255 (mean error ~4.5), visually near-identical in before/after crops.
 Originals are in `assets/original-art/` (with `REDUCTION-REPORT.json`) because the cut is lossy. Touch Pad Work first load is now 0.48 MB.
 Block, check and female box/kick sheets shrink least (~25%): they are mostly solid colour already.
+
+## Update 18 Dec (very last): ring background and sharper sprites
+- **Ring:** the app's own fight-ring backdrop (`public/static/fight-ring-bg.webp`, copied to `dist/moves/ring/`) now sits behind the trainer in touch rounds and the camera "trainer" view
+  (`tools/ring_background.py`). Same dark scrim as the app's `FightRingBackdrop`, plus a centre dim that hides the boxer silhouette painted into that image.
+  (I tried removing the silhouette by inpainting; it smeared, so it is dimmed instead.)
+- **Sharper:** strips rebuilt at 448 px tall (was 168), up to 128 colours shared per trainer (89 male, 95 female in practice), drawn with smoothing instead of nearest-neighbour.
+  Mitt hit points re-measured automatically (`tools/measure_points.py`). Cost: animation 0.27 MB -> 2.2 MB on disk; only the chosen trainer loads (male 1.25 MB). Touch first load 1.58 MB.
+  The video source is only about 485 px tall, so 448 is the real detail limit; going higher would only blur.

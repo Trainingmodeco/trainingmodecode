@@ -7,15 +7,15 @@
  ],
  "frames": 17,
  "cell": [
-  136,
-  168
+  362,
+  448
  ],
  "anchor": [
-  68,
-  168
+  181,
+  448
  ],
  "fps": 8,
- "palette_colors": 32,
+ "palette_colors": 127,
  "source_video": "male-low.mp4",
  "every_nth_frame": 6
 }

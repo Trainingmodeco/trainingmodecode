@@ -7,15 +7,15 @@
  ],
  "frames": 17,
  "cell": [
-  97,
-  168
+  259,
+  448
  ],
  "anchor": [
-  48,
-  168
+  129,
+  448
  ],
  "fps": 8,
- "palette_colors": 31,
+ "palette_colors": 127,
  "source_video": "female-low.mp4",
  "every_nth_frame": 6
 }
