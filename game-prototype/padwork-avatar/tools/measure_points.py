@@ -25,18 +25,22 @@ def blobs(im):
 
 def centroid(b, cw, ch): return [round(sum(p[0] for p in b) / len(b) / cw, 3), round(sum(p[1] for p in b) / len(b) / ch, 3)]
 
+STATES = ('idle', 'left', 'right', 'low', 'centerL', 'upperL')   # centerR / upperR are drawn mirrored by the game
 SET = {}
 for t in ('male', 'female'):
     m = json.loads((HF / t / 'manifest.json').read_text()); cw, ch = m['cell']; n = {}; pts = {}
-    for s in ('idle', 'left', 'right', 'low'):
-        st = Image.open(HF / t / s / 'strip.png').convert('RGBA'); n[s] = st.width // cw
-        last = st.crop((st.width - cw, 0, st.width, ch)) if s != 'idle' else None
-        if s == 'left': pts['left'] = centroid(blobs(last)[0], cw, ch)
-        if s == 'right': pts['right'] = centroid(blobs(last)[0], cw, ch)
-        if s == 'low': pts['low'] = max((centroid(b, cw, ch) for b in blobs(last)), key=lambda c: c[1])
+    for s in STATES:
+        f = HF / t / s / 'strip.png'
+        if not f.exists(): continue
+        st = Image.open(f).convert('RGBA'); n[s] = st.width // cw
+        if s == 'idle': continue
+        bl = [centroid(b, cw, ch) for b in blobs(st.crop((st.width - cw, 0, st.width, ch)))]
+        if s in ('left', 'right'): pts[s] = bl[0]                              # biggest red blob = the raised mitt
+        elif s == 'low': pts[s] = max(bl, key=lambda c: c[1])                  # the LOWER mitt is the body target
+        else: pts[s] = min(bl, key=lambda c: c[1])                              # centerL / upperL: the mitt that went UP to the face / chin is the higher red blob
     SET[t] = {'cell': [cw, ch], 'n': n, 'pts': pts}
 def js(t):
-    d = SET[t]; return "  %s:{cell:[%d,%d],n:{idle:%d,left:%d,right:%d,low:%d},pts:{left:%s,right:%s,low:%s}}" % (t, *d['cell'], d['n']['idle'], d['n']['left'], d['n']['right'], d['n']['low'], d['pts']['left'], d['pts']['right'], d['pts']['low'])
+    d = SET[t]; return "  %s:{cell:[%d,%d],n:{%s},pts:{%s}}" % (t, *d['cell'], ','.join('%s:%d' % kv for kv in d['n'].items()), ','.join('%s:%s' % kv for kv in d['pts'].items()))
 block = " const SET={\n" + js('male') + ",\n" + js('female') + "};"
 pat = re.compile(r" const SET=\{.*?\}\}\};", re.S)
 for f in [root / 'tools' / 'wire_sprites.py'] + [dist / p for p in PAGES]:

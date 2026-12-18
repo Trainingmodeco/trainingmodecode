@@ -71,10 +71,23 @@ def repad(f): o = Image.new('RGBA', (Wn, H), (0, 0, 0, 0)); o.paste(f, (shift, 0
 frames = {st: [repad(f) for f in fs] for st, fs in frames.items()}; W = Wn; axis = axis + shift
 n0 = red_xs(frames['idle'][0]); nl, nr = int(n0.min()), int(n0.max())
 expect = {'left': 'L', 'right': 'R', 'low': 'L'}                              # 'low' target = left mitt high, right mitt flat at the waist
+moved_expect = {'centerL': 'L', 'upperL': 'L'}                                # one mitt goes to the face / under the chin; canonical = the SCREEN-LEFT mitt moves (game mirrors it for the other hand)
+def red_mask(f):
+    a = np.asarray(f).astype(int); return (a[:, :, 0] >= 100) & (a[:, :, 0] - a[:, :, 1] >= 90) & (a[:, :, 0] - a[:, :, 2] >= 80) & (a[:, :, 3] > 0)
+def moved_side(f0, f1, ax):
+    """Which mitt left its neutral spot? The one whose neutral red area is LEAST still red in the final frame."""
+    a0, a1 = red_mask(f0), red_mask(f1); c = int(round(ax)); keep = a0 & a1
+    stay_l = keep[:, :c].sum() / max(1, a0[:, :c].sum()); stay_r = keep[:, c:].sum() / max(1, a0[:, c:].sum())
+    return 'L' if stay_l < stay_r else 'R'
+last_fwd = lambda fs: fs[-1] if a.forward_only else fs[(len(fs) + 1) // 2 - 1]
 orient = {}
 for st, fs in frames.items():
+    if st in moved_expect:
+        side = moved_side(fs[0], last_fwd(fs), axis)
+        orient[st] = {'detected': side, 'expected': moved_expect[st], 'mirrored_by_tool': side != moved_expect[st]}
+        if side != moved_expect[st]: frames[st] = [flip(f, axis) for f in fs]
     if st in expect:
-        side = raised_side(fs[(len(fs) + 1) // 2 - 1], nl, nr)                  # last forward frame (ping-pong midpoint)
+        side = raised_side(last_fwd(fs), nl, nr)                                # last forward frame
         orient[st] = {'detected': side, 'expected': expect[st], 'mirrored_by_tool': side != expect[st]}
         if side != expect[st]: frames[st] = [flip(f, axis) for f in fs]
 def save_indexed(im, path):

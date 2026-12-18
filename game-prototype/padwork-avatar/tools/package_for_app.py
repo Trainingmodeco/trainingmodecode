@@ -1,0 +1,34 @@
+#!/usr/bin/env python3
+"""Package the Pad Work build for hosting under a SUB-PATH of the app's own site (default /pad-work), ready to embed in Practice Mode.
+
+  python3 -I tools/package_for_app.py --base /pad-work --out build/pad-work [--zip build/pad-work.zip] [--no-camera]
+
+dist/ is written for the site root (/moves/..., /vendor/..., /models/..., /sw.js, and the /boxing /combo ... routes). The app already
+owns the root, so this copies dist/ and prefixes every root-absolute path with --base. dist/ itself is never modified.
+--no-camera leaves out the 34 MB MediaPipe runtime and pose models (touch rounds only; the camera button then reports it is unavailable).
+Unzip so the files land at <app>/public<base>/ (e.g. public/pad-work/index.html) and the page is served at https://<app-domain><base>/ ."""
+import argparse, pathlib, re, shutil, sys, zipfile
+ap = argparse.ArgumentParser()
+ap.add_argument('--base', default='/pad-work'); ap.add_argument('--out', required=True); ap.add_argument('--zip'); ap.add_argument('--no-camera', action='store_true')
+a = ap.parse_args()
+base = '/' + a.base.strip('/'); assert re.fullmatch(r'(/[A-Za-z0-9_-]+)+', base), 'base must look like /pad-work'
+root = pathlib.Path(__file__).resolve().parent.parent; dist = root / 'dist'; out = pathlib.Path(a.out)
+if out.exists(): shutil.rmtree(out)
+skip = shutil.ignore_patterns('vendor', 'models') if a.no_camera else None
+shutil.copytree(dist, out, ignore=skip)
+PAT = re.compile(r"""(["'(])/(compare|kickboxing|boxing|combo|defense|technique|moves|models|vendor|sw\.js)(?![A-Za-z0-9_])""")
+n = 0
+for f in out.rglob('*'):
+    if f.is_file() and f.suffix in ('.html', '.js', '.css') and 'vendor' not in f.relative_to(out).parts:
+        t = f.read_text(encoding='utf8'); t2, k = PAT.subn(lambda m: m.group(1) + base + '/' + m.group(2), t)
+        if k: f.write_text(t2, encoding='utf8'); n += k
+left = [str(f.relative_to(out)) for f in out.rglob('*.html') if re.search(r"""["'(]/(moves|models|vendor|sw\.js)""", f.read_text(encoding='utf8'))]
+assert not left, f'un-rebased paths left in {left}'
+size = sum(f.stat().st_size for f in out.rglob('*') if f.is_file())
+print(f'{out}: {n} paths rebased to {base}/, {size / 1e6:.1f} MB' + (' (no camera files)' if a.no_camera else ''))
+if a.zip:
+    z = pathlib.Path(a.zip); z.parent.mkdir(parents=True, exist_ok=True); top = base.strip('/').split('/')[-1]
+    with zipfile.ZipFile(z, 'w', zipfile.ZIP_DEFLATED, compresslevel=6) as zf:
+        for f in sorted(out.rglob('*')):
+            if f.is_file(): zf.write(f, f'{top}/{f.relative_to(out)}')
+    print(f'{z}: {z.stat().st_size / 1e6:.1f} MB (unzip into the app\'s public/ folder -> public/{top}/)')

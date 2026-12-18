@@ -1,0 +1,21 @@
+{
+ "box": [
+  46,
+  288,
+  634,
+  1016
+ ],
+ "frames": 17,
+ "cell": [
+  362,
+  448
+ ],
+ "anchor": [
+  181,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 112,
+ "source_video": "male-center.mp4",
+ "every_nth_frame": 6
+}

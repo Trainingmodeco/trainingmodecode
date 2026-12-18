@@ -59,3 +59,37 @@ Model: Seedance 2.5 via Higgsfield, 720p, 4 s clips. 280 credits total (3,721.38
 | female low | fd3ce96a-ccd4-4a91-9e38-e2642174b81a | used (mirrored) |
 | female idle | 6ebeed0d-ff61-422d-a85a-1a23d0bdb706 | used |
 Source clips: `src/*.mp4`. Inputs: the founder's own approved pose art only; no third-party art or faces.
+
+## Round 3 (2026-12-18): face-height and under-chin pad positions
+
+Why: the set had hooks and a body shot but nothing for straights or uppercuts. The founder asked for a mitt in front of the trainer's
+face for the jab and cross, and a mitt flat under the chin for uppercuts, for both hands and both trainers.
+
+| State | Trainer | Job ID | Start image (media id) | Result |
+|---|---|---|---|---|
+| `centerL` (face) | male | `14c1583e-15e4-48b1-89b1-77e4ef58d54f` | `b1b5bc23-2a8f-4d51-a9ec-6934f9fbc0c0` | correct mitt, used as is |
+| `upperL` (chin) | male | `751e8d45-7425-4f7e-bd7c-3d3299e05df7` | same | other mitt moved, auto-mirrored by the tool |
+| `centerL` (face) | female | `c64a0bb4-ad58-4459-9d42-0fc78a2b31cb` | `71a50a74-f803-4209-9c58-6b68fc15774d` | correct mitt, used as is |
+| `upperL` (chin) | female | `7b8014fa-fb93-4b55-b95e-8421d099531f` | same | correct mitt, used as is |
+
+Settings as before: Seedance 2.5 (`model: auto`), `omni_reference`, 4 s, 720p, 9:16, no audio, start image = the trainer's neutral pose
+on flat #00FF00. 28 credits per clip, 112 for the round (balance 3,438.58 -> 3,326.58). One male test clip was generated first and
+checked before the other three were submitted.
+
+Prompts (he/she swapped per trainer):
+- Face: "...quickly lifts ONE focus mitt up to directly in front of his own face and holds it there: the flat red padded surface faces
+  the camera and covers his nose and mouth, like a coach catching a straight jab at face height. The other mitt stays where it is at
+  chest height. He reaches the final pose within the first two seconds and then holds completely still until the end."
+- Chin: "...quickly lifts ONE focus mitt up to just under his own chin and holds it there: the mitt lies flat and horizontal directly
+  below his chin at collarbone height, padded red surface facing DOWN toward the floor, the mitt turned sideways across his body, like
+  a coach catching an uppercut. His face stays fully visible above the mitt. The other mitt stays..."
+- Both start with the shared style line (pixel-art sprite, flat #00FF00 background, full body, locked camera, no shadows/text/effects).
+
+Findings:
+- "ONE mitt" without naming a side is more reliable than asking for left or right: the model still picks a side at random, so the
+  tool decides. `build_trainer_set.py` now detects WHICH mitt left its neutral spot (`moved_side`) and mirrors the clip so the
+  screen-left mitt is always the one that moves. The game draws the same strip mirrored for the other hand (`centerR`, `upperR`),
+  so one clip covers both hands: 4 clips instead of 8.
+- There is no approved still for these two poses. They follow the founder's spoken description and need the founder's eye, not an
+  end-pose comparison.
+- Hit points: `measure_points.py` takes the HIGHER red blob on the last frame as the target for both new states.

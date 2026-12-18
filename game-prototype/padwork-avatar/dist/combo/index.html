@@ -5,7 +5,7 @@
 <link rel="icon" href="data:,"><title>Pad Work · Training Mode</title><style>
 *{box-sizing:border-box}html{color-scheme:dark}body{margin:0;color:#f5eaff;background:#080012;font:16px system-ui,sans-serif}main{max-width:620px;margin:auto;padding:12px max(12px,env(safe-area-inset-right)) 14px max(12px,env(safe-area-inset-left))}header,.stats,.actions{display:flex;justify-content:space-between;gap:8px;align-items:center}header{height:36px;margin-bottom:7px}header strong{font:900 15px monospace;letter-spacing:.15em;color:#fde047}button{border:1px solid #8755a9;background:#211031;color:inherit;border-radius:7px;font:800 14px monospace;min-height:44px;padding:7px 12px;cursor:pointer;touch-action:manipulation}button:focus-visible{outline:3px solid #fde047;outline-offset:2px}button[disabled]{opacity:.43;cursor:default}button.primary{background:#fde047;color:#170e22;border-color:#fde047}button[aria-pressed=true]{border-color:#fde047;color:#fde047}#sound{min-height:34px}
 .stats{border:1px solid #633a87;padding:6px 10px;margin-bottom:6px;font:700 12px monospace;letter-spacing:.08em}.stats strong{display:block;font:900 24px monospace;color:#fde047}.arena{position:relative;height:clamp(320px,63svh,665px);overflow:hidden;border:1px solid #8b49b2;isolation:isolate;background:radial-gradient(ellipse at 50% 64%,#310d51,#080012 72%);touch-action:manipulation}.arena:after{content:"";position:absolute;z-index:1;inset:0;pointer-events:none;opacity:.23;background:repeating-linear-gradient(0deg,#080012 0 1px,transparent 1px 4px)}video,canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}video{object-fit:contain;transform:scaleX(-1);opacity:.94}
-.arena.arena[data-view=game],.arena.arena[data-view=trainer]{background:radial-gradient(ellipse 42% 52% at 50% 56%,rgba(8,2,18,.9) 0%,rgba(8,2,18,.82) 62%,rgba(8,2,18,0) 100%),linear-gradient(180deg,rgba(8,2,18,.62) 0%,rgba(8,2,18,.12) 42%,rgba(8,2,18,.55) 100%),url(/moves/ring/fight-ring-bg.webp) center 30%/cover no-repeat,#080012}/* TM-RING */
+.arena.arena[data-view=game],.arena.arena[data-view=trainer]{background:linear-gradient(180deg,rgba(8,2,18,.52) 0%,rgba(8,2,18,.24) 38%,rgba(8,2,18,.46) 100%),url(/moves/ring/tm-ring-bg.webp) center 38%/115% auto no-repeat,#080012}/* TM-RING */
 .arena[data-view=trainer] video{opacity:.14;filter:saturate(.5)}
 @media(prefers-reduced-motion:no-preference){.arena video{transition:opacity 150ms ease}}video[hidden]{display:none}canvas{z-index:2}.cue{position:absolute;z-index:3;top:12px;left:0;right:0;text-align:center;color:#fde047;font:900 clamp(26px,7vw,48px) monospace;letter-spacing:.05em;text-shadow:2px 3px #14071e;pointer-events:none}.arenaButtons{position:absolute;z-index:4;inset:0;pointer-events:none}#target{position:absolute;transform:translate(-50%,-50%);pointer-events:auto;width:86px;height:86px;border:0;background:transparent;color:transparent;padding:0}#stop{position:absolute;bottom:8px;right:8px;pointer-events:auto;background:#11051edd}.panel{position:absolute;z-index:5;inset:0;display:grid;place-items:center;background:#0b021bc2;padding:16px}.panel[hidden], [hidden]{display:none!important}.panel>div{width:min(100%,390px);padding:16px;background:#130624;border:1px solid #9d61c3;box-shadow:5px 5px #080012}.panel h1,.panel h2{font:900 clamp(23px,6vw,35px) monospace;color:#fde047;margin:0 0 8px}.panel p{margin:0 0 9px;color:#dfcff0;font-size:14px;line-height:1.39}.actions{justify-content:flex-start;flex-wrap:wrap}.select{margin:9px 0}.status{margin:8px 0 0;min-height:24px;font:700 12px monospace;color:#dfc0f8}.kicker{color:#a855f7;font:900 12px monospace;letter-spacing:.10em;margin-bottom:6px}.results{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:12px 0}.results span{padding:8px;border:1px solid #5c3a7a;font:700 13px monospace}.results b{display:block;color:#fde047;font-size:23px}dialog{padding:19px;width:min(92vw,420px);background:#170929;color:#f5eaff;border:1px solid #a855f7;border-radius:7px}dialog::backdrop{background:#080012dd}dialog h2{font:900 22px monospace;color:#fde047;margin:0}dialog p{font-size:14px;line-height:1.42}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto}}
@@ -106,44 +106,66 @@ const cue=$('cue'), info=$('status'), target=$('target'), setup=$('setup'), resu
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const imgs={};for(const [key,a] of Object.entries(ART)){const im=new Image();im.src=a.url;imgs[key]=im;}
 
-/* TM-SPRITES v1: animated pad-holder strips (assets/higgsfield). Falls back to the still poses until loaded. */
+/* TM-SPRITES v2: animated pad-holder strips (assets/higgsfield). Falls back to the still poses until loaded.
+   States: idle, left, right, low (hooks / body), centerL/R (jab, cross: mitt in front of the face), upperL/R (mitt under the chin).
+   The R variants of center/upper are the L strip drawn mirrored (the body axis is the cell centre). */
 const TMSprites=(()=>{
  const BASE=(typeof document!=='undefined'&&document.querySelector?.('meta[name="tm-sprite-base"]')?.content)||'/moves/anim/';
  const SET={
-  male:{cell:[376,448],n:{idle:33,left:17,right:17,low:17},pts:{left:[0.122, 0.142],right:[0.855, 0.087],low:[0.594, 0.476]}},
-  female:{cell:[290,448],n:{idle:33,left:17,right:17,low:17},pts:{left:[0.145, 0.14],right:[0.844, 0.082],low:[0.574, 0.483]}}};
- const RAISE=240,IDLE_FPS=8,store={};let cur=null,p=0,last=0,who='';
- function strips(a){
-  if(typeof location==='undefined'||!SET[a])return null;
-  if(!store[a]){store[a]={};for(const s of Object.keys(SET[a].n)){const im=new Image();im.src=BASE+a+'-'+s+'.png';store[a][s]=im;}}
-  return store[a];
+  male:{cell:[376,448],n:{idle:33,left:17,right:17,low:17,centerL:17,upperL:17},pts:{left:[0.122, 0.142],right:[0.855, 0.087],low:[0.594, 0.476],centerL:[0.48, 0.171],upperL:[0.498, 0.205]}},
+  female:{cell:[290,448],n:{idle:33,left:17,right:17,low:17,centerL:17,upperL:17},pts:{left:[0.145, 0.14],right:[0.844, 0.082],low:[0.574, 0.483],centerL:[0.484, 0.218],upperL:[0.487, 0.228]}}};
+ const MIRROR={centerR:'centerL',upperR:'upperL'};
+ const RAISE=240,IDLE_FPS=8,store={};let cur=null,p=0,last=0,who='',lastPad=null,lastKey=null;
+ const src=k=>MIRROR[k]||k;
+ function get(a,k){
+  if(typeof location==='undefined'||!SET[a]||!SET[a].n[src(k)])return null;
+  const s=store[a]??={},f=src(k);
+  if(!s[f]){const im=new Image();im.src=BASE+a+'-'+f+'.png';s[f]=im;}
+  return s[f];
  }
  const ok=im=>!!(im&&im.complete&&im.naturalWidth);
- function ready(a){const s=strips(a);return !!(s&&ok(s.idle));}
- /* Resize the still-pose geometry to the sprite cell and move the three mitt targets to where the sprite draws them. */
+ function ready(a){const r=ok(get(a,'idle'));if(r&&SET[a])for(const k of Object.keys(SET[a].n))get(a,k);return r;} /* the strike strips start loading once idle is in */
+ /* Which strip does the current cue (or the hit flash right after it) want? */
+ function key(a,now){
+  const S=SET[a];if(!S)return null;
+  if(active?.pad){
+   let k=active.pad;
+   if(active.name==='JAB'||active.name==='CROSS')k='center'+active.side;
+   else if(/UPPERCUT/.test(active.name||''))k='upper'+active.side;
+   if(!S.n[src(k)])k=active.pad;
+   lastPad=active.pad;lastKey=S.n[src(k)]?k:null;return lastKey;
+  }
+  if(reaction?.kind==='hit'&&now<reaction.until&&reaction.pad===lastPad)return lastKey;
+  return null;
+ }
+ const point=(S,k)=>{const q=S.pts[src(k)];return q?(MIRROR[k]?[1-q[0],q[1]]:q):null;};
+ /* Resize the still-pose geometry to the sprite cell and move the mitt targets to where the sprite draws them. */
  function fit(g,a){
   if(!ready(a))return g;
   const S=SET[a],sr=S.cell[0]/S.cell[1];
   let {x,y,w,h}=g;
   if(h*sr>rect.w*.98){const k=rect.w*.98/(h*sr);const nh=h*k;y+=h-nh;w*=k;h=nh;x=(rect.w-w)/2;}
   const sw=h*sr,sx=x+w/2-sw/2,sy=y,head=a==='female'?.165:.140;
-  const pt=k=>({x:sx+sw*S.pts[k][0],y:sy+h*S.pts[k][1]});
-  return {...g,x,y,w,h,r:clamp(h*.096,25,54),sprite:true,points:{center:{x:x+w*.5,y:y+h*head},left:pt('left'),right:pt('right'),low:pt('low')}};
+  const pt=k=>{const q=point(S,k);return {x:sx+sw*q[0],y:sy+h*q[1]};};
+  const points={center:{x:x+w*.5,y:y+h*head},left:pt('left'),right:pt('right'),low:pt('low')};
+  const k=key(a,performance.now());if(k&&lastPad&&point(S,k))points[lastPad]=pt(k);
+  return {...g,x,y,w,h,r:clamp(h*.096,25,54),sprite:true,points};
  }
  /* Draws the trainer; returns false when the strips are not ready so the caller can draw the still pose. */
- function draw(c,g,a,now,off,pad){
+ function draw(c,g,a,now,off){
   if(!g.sprite||!ready(a))return false;
-  const S=SET[a],s=strips(a),want=(pad==='left'||pad==='right'||pad==='low')?pad:null;
+  const S=SET[a],want=key(a,now);
   if(who!==a){who=a;cur=null;p=0;}
   const dt=Math.min(64,Math.max(0,now-last));last=now;
   const tgt=(cur&&want!==cur)||!want?0:1;
-  if(!cur&&want&&ok(s[want])){cur=want;p=0;}
+  if(!cur&&want&&ok(get(a,want))){cur=want;p=0;}
   if(reduced)p=tgt;else p+=Math.sign(tgt-p)*Math.min(Math.abs(tgt-p),dt/RAISE);
-  if(cur&&tgt===0&&p<=0){cur=want&&ok(s[want])?want:null;p=0;}
-  const strip=cur?s[cur]:s.idle,idx=cur?Math.round(p*(S.n[cur]-1)):(reduced?0:Math.floor(now/(1000/IDLE_FPS))%S.n.idle);
-  const [cw,ch]=S.cell,sh=g.h,sw=sh*cw/ch,sx=g.x+g.w/2-sw/2;
+  if(cur&&tgt===0&&p<=0){cur=want&&ok(get(a,want))?want:null;p=0;}
+  const strip=cur?get(a,cur):get(a,'idle'),idx=cur?Math.round(p*(S.n[src(cur)]-1)):(reduced?0:Math.floor(now/(1000/IDLE_FPS))%S.n.idle);
+  const [cw,ch]=S.cell,sh=g.h,sw=sh*cw/ch,sx=Math.round(g.x+g.w/2-sw/2),dy=Math.round(g.y+off),dw=Math.round(sw),dh=Math.round(sh);
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
-  c.drawImage(strip,idx*cw,0,cw,ch,Math.round(sx),Math.round(g.y+off),Math.round(sw),Math.round(sh));
+  if(cur&&MIRROR[cur]){c.translate(sx+dw,dy);c.scale(-1,1);c.drawImage(strip,idx*cw,0,cw,ch,0,0,dw,dh);}
+  else c.drawImage(strip,idx*cw,0,cw,ch,sx,dy,dw,dh);
   c.restore();return true;
  }
  return {fit,draw,ready};

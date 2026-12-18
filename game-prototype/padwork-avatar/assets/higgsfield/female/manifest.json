@@ -9,7 +9,7 @@
   448
  ],
  "fps": 8,
- "palette_colors": 95,
+ "palette_colors": 99,
  "shared_box_px": [
   116,
   300,
@@ -36,6 +36,16 @@
    "detected": "R",
    "expected": "L",
    "mirrored_by_tool": true
+  },
+  "centerL": {
+   "detected": "L",
+   "expected": "L",
+   "mirrored_by_tool": false
+  },
+  "upperL": {
+   "detected": "L",
+   "expected": "L",
+   "mirrored_by_tool": false
   }
  },
  "body_axis_px": 145.3,
@@ -59,6 +69,16 @@
    "strip": "low/strip.png",
    "frames": 17,
    "source": "female-low.mp4"
+  },
+  "centerL": {
+   "strip": "centerL/strip.png",
+   "frames": 17,
+   "source": "female-center.mp4"
+  },
+  "upperL": {
+   "strip": "upperL/strip.png",
+   "frames": 17,
+   "source": "female-upper.mp4"
   }
  }
 }

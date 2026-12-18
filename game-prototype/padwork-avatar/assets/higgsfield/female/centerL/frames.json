@@ -1,0 +1,21 @@
+{
+ "box": [
+  116,
+  300,
+  534,
+  1022
+ ],
+ "frames": 17,
+ "cell": [
+  259,
+  448
+ ],
+ "anchor": [
+  129,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 120,
+ "source_video": "female-center.mp4",
+ "every_nth_frame": 6
+}

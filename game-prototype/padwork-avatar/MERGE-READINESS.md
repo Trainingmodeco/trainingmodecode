@@ -93,3 +93,23 @@ Block, check and female box/kick sheets shrink least (~25%): they are mostly sol
 - **Sharper:** strips rebuilt at 448 px tall (was 168), up to 128 colours shared per trainer (89 male, 95 female in practice), drawn with smoothing instead of nearest-neighbour.
   Mitt hit points re-measured automatically (`tools/measure_points.py`). Cost: animation 0.27 MB -> 2.2 MB on disk; only the chosen trainer loads (male 1.25 MB). Touch first load 1.58 MB.
   The video source is only about 485 px tall, so 448 is the real detail limit; going higher would only blur.
+
+## Update 2026-12-18 (later): face and chin pads, T-logo ring, app-ready package
+
+- **New pad positions.** Jab and cross now bring one mitt up in front of the trainer's face; uppercuts bring one mitt flat under the
+  chin. Sprite module is `TM-SPRITES v2`: states `centerL` and `upperL` per trainer, drawn mirrored for the other hand. The cue decides
+  the state (`JAB`/`CROSS` -> center, `*UPPERCUT` -> upper, with the cue's hand), hooks and body shots are unchanged. Idle loads first,
+  the strike strips load after it.
+- **Background.** The arena shows the app's T-logo ring (`public/static/app-bg.webp`, copied to `dist/moves/ring/tm-ring-bg.webp`),
+  drawn 115% wide so the T frames the trainer's head, under a light dark scrim. The earlier boxer-silhouette backdrop is removed.
+- **Sub-path packaging (this closes the "absolute /moves/ paths" risk above).** `tools/package_for_app.py --base /pad-work --out <dir>
+  --zip <file>` copies `dist/` and prefixes every root-absolute path (assets, MediaPipe, models, service worker, the drill routes) with
+  the base. `dist/` itself stays root-based. `verify-subpath.mjs <site-root> /pad-work` loads all 7 routes under the sub-path and fails
+  on any 404 or any request outside it. Result: PASS, 187 paths rebased, 42.6 MB unpacked, 26.5 MB zipped (34 MB of that is the
+  camera runtime; `--no-camera` leaves it out for a touch-only drop).
+- **Tests after these changes.** verify, verify-compare, e2e-routes (7 routes), verify-sprites (7 cue kinds x 2 trainers x 2 phone
+  sizes), verify-selfhost, verify-result, padwork-result.test, verify-subpath: all pass in headless Chromium.
+- **Still open.** Camera accuracy is untested on a real phone. The default stance is Southpaw (jab = right hand); the founder described
+  jab = left hand, which is the Orthodox button. Flipping the default is a one-line change that has NOT been made. First load of touch
+  Pad Work is 1.9 MB with all strips of one trainer. Gold stripes still render copper. The app host must serve `.wasm` as
+  `application/wasm` for the camera round.

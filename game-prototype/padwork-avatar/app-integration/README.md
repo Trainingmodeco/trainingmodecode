@@ -33,3 +33,16 @@ Be honest about the limit: a determined user can still send fake messages from t
 replays, other origins and absurd numbers, and caps the damage; it does not prove the camera saw a person. If XP ever gates something valuable, verify server-side.
 
 Run the tests: `node app-integration/padwork-result.test.mjs` and `node verify-result.mjs`.
+
+## Packaging for the app (sub-path)
+
+`dist/` assumes it owns the site root. To host it inside the app's site instead:
+
+```
+python3 -I tools/package_for_app.py --base /pad-work --out build/pad-work --zip build/pad-work.zip
+node verify-subpath.mjs build /pad-work
+```
+
+Unzip into the app's `public/` folder so the page is `public/pad-work/index.html`, served at `https://<app-domain>/pad-work/`.
+Practice Mode then embeds `<iframe src="/pad-work/" allow="camera">` and listens with `listenForPadworkResults` as described above.
+Use another `--base` if the route name changes; nothing else needs editing.
