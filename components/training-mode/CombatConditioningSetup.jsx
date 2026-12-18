@@ -13,6 +13,8 @@ import { loadWarmup, saveWarmup } from './shared/WarmupRow';
 import { StepperRow } from './shared/Stepper';
 import DisciplineTabs, { useDiscipline } from './shared/DisciplineTabs';
 import { ChevronDown } from 'lucide-react';
+import GrowModal from './shared/GrowModal';
+import TrainingCTA from './shared/TrainingCTA';
 import { primeSpeech, setVoiceGender, warmCoachLines } from './voiceCoach';
 import { unlockAudio } from './data/audioEngine';
 import { generateCombatConditioningMission, CC_WARMUP_CHOICES, CC_WARMUP_DEFAULT, snapCcWarmup, dealPresetWorkout, prisonRoutineById } from './data/combatConditioningGenerator';
@@ -414,54 +416,70 @@ function PresetCard({ preset, active, onSelect, compact }) {
 // tapped open, the count and rounds, then one row per drill: its place, its loop
 // thumbnail (or the drill tile's own look), its name and its reps or seconds, in a
 // short scroll area.
-function WorkoutsList({ mission, open, onToggle }) {
+function WorkoutsList({ mission, onOpen, btnRef }) {
   const drills = mission.drills || [];
   return (
     <div data-guide="ccs-workouts" data-testid="cc-workouts" style={{
       flexShrink: 0, borderRadius: 12, background: '#0B0F22', border: '1px solid rgba(239,68,68,0.32)', overflow: 'hidden',
     }}>
-      <button type="button" onClick={onToggle} aria-expanded={open} aria-controls="cc-workout-rows" aria-label={`Workouts, ${drills.length} drills`} className="cc-custom" style={{
+      <button ref={btnRef} type="button" onClick={onOpen} aria-haspopup="dialog" aria-label={`Workouts, ${drills.length} drills`} className="cc-custom" style={{
         width: '100%', height: ROW_H, display: 'flex', alignItems: 'center', gap: 8,
-        padding: '0 12px 0 14px', background: 'none', border: 'none', color: '#fff', cursor: 'pointer', textAlign: 'left',
+        padding: '0 12px 0 14px', background: '#0B0F22', border: 'none', color: '#fff', cursor: 'pointer', textAlign: 'left',
       }}>
         <span style={{ flexShrink: 0, font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.12em' }}>WORKOUTS</span>
-        {open ? (
-          <span style={{ flex: 1, minWidth: 0, font: "600 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#8E98BC', whiteSpace: 'nowrap' }}>
-            {drills.length} DRILLS · {mission.totalRounds} ROUNDS
-          </span>
-        ) : (
-          <>
-            <span data-cc-names="true" style={{
-              flex: 1, minWidth: 0, font: "600 12px 'Rajdhani',sans-serif", color: '#C9CFEA', lineHeight: 1.25,
-              whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
-            }}>{drills.map((d) => d.name).join(' · ')}</span>
-            <span style={{ flexShrink: 0, font: "600 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#8E98BC', whiteSpace: 'nowrap' }}>{drills.length} DRILLS</span>
-          </>
-        )}
-        <ChevronDown size={16} color="#8FB4FF" style={{ flexShrink: 0, transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}/>
+        <span data-cc-names="true" style={{
+          flex: 1, minWidth: 0, font: "600 12px 'Rajdhani',sans-serif", color: '#C9CFEA', lineHeight: 1.25,
+          whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
+        }}>{drills.map((d) => d.name).join(' · ')}</span>
+        <span style={{ flexShrink: 0, font: "600 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#8E98BC', whiteSpace: 'nowrap' }}>{drills.length} DRILLS</span>
+        <ChevronDown size={16} color="#8FB4FF" style={{ flexShrink: 0, transform: 'rotate(-90deg)' }}/>
       </button>
-      {open && (
-        <ol id="cc-workout-rows" aria-label="The circuit's workouts" className="cc-rows" style={{
-          listStyle: 'none', margin: 0, padding: '0 8px 8px', display: 'flex', flexDirection: 'column', gap: 5,
-          maxHeight: 196, overflowY: 'auto', overflowX: 'hidden',
-        }}>
-          {drills.map((d, i) => (
-            <li key={`${i}-${d.name}`} data-cc-drill={d.name} style={{
-              display: 'flex', alignItems: 'center', gap: 9, minHeight: 50, padding: '4px 8px 4px 4px', borderRadius: 9,
-              background: 'rgba(15,19,40,0.9)', border: '1px solid rgba(143,180,255,0.14)',
-            }}>
-              <span style={{ width: 14, flexShrink: 0, textAlign: 'center', font: "700 10px 'Orbitron',sans-serif", color: '#8E98BC' }}>{i + 1}</span>
-              <CcDrillTile drill={d} size={42}/>
-              <span style={{
-                flex: 1, minWidth: 0, font: "700 13px 'Rajdhani',sans-serif", color: '#fff', lineHeight: 1.15,
-                overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
-              }}>{d.name}</span>
-              <span style={{ flexShrink: 0, font: "700 11px 'Orbitron',sans-serif", letterSpacing: '0.06em', color: '#F2BE45', whiteSpace: 'nowrap' }}>{ccDose(d)}</span>
-            </li>
-          ))}
-        </ol>
-      )}
     </div>
+  );
+}
+
+// CUSTOMIZE and WORKOUTS open in the app's capsule (owner, 2026-12-18: shared/GrowModal 'split',
+// as Quick Mission's and Fight Rounds' MORE OPTIONS), size="card": a compact card, the page dimmed
+// around it; the list or the controls scroll inside it under a fixed header. DONE, X, ESC or a tap
+// on the dim close it the same way. The settings and the circuit are the same ones as before.
+function CapsuleDone({ close }) {
+  return (
+    <div style={{ padding: '10px 14px 0' }}>
+      <TrainingCTA variant="gold" label="DONE" icon="✓" height={44} onClick={close} style={{ width: '100%', fontSize: 12, letterSpacing: '0.08em' }}/>
+    </div>
+  );
+}
+function WorkoutsModal({ mission, origin, onClose }) {
+  const drills = mission.drills || [];
+  return (
+    <GrowModal title="WORKOUTS" variant="split" size="card" origin={origin} guide="ccs-workouts-modal" onClose={onClose}>
+      {({ close }) => (
+        <>
+          <div style={{ padding: '0 18px 8px', font: "600 10px 'Chakra Petch',sans-serif", letterSpacing: '0.12em', color: '#8E98BC' }}>
+            {drills.length} DRILLS · {mission.totalRounds} ROUNDS
+          </div>
+          <ol id="cc-workout-rows" aria-label="The circuit's workouts" style={{
+            listStyle: 'none', margin: 0, padding: '0 12px', display: 'flex', flexDirection: 'column', gap: 5,
+          }}>
+            {drills.map((d, i) => (
+              <li key={`${i}-${d.name}`} data-cc-drill={d.name} style={{
+                display: 'flex', alignItems: 'center', gap: 9, minHeight: 50, padding: '4px 8px 4px 4px', borderRadius: 9,
+                background: 'rgba(15,19,40,0.9)', border: '1px solid rgba(143,180,255,0.14)',
+              }}>
+                <span style={{ width: 14, flexShrink: 0, textAlign: 'center', font: "700 10px 'Orbitron',sans-serif", color: '#8E98BC' }}>{i + 1}</span>
+                <CcDrillTile drill={d} size={42}/>
+                <span style={{
+                  flex: 1, minWidth: 0, font: "700 13px 'Rajdhani',sans-serif", color: '#fff', lineHeight: 1.15,
+                  overflowWrap: 'anywhere', display: '-webkit-box', WebkitLineClamp: 2, WebkitBoxOrient: 'vertical', overflow: 'hidden',
+                }}>{d.name}</span>
+                <span style={{ flexShrink: 0, font: "700 11px 'Orbitron',sans-serif", letterSpacing: '0.06em', color: '#F2BE45', whiteSpace: 'nowrap' }}>{ccDose(d)}</span>
+              </li>
+            ))}
+          </ol>
+          <CapsuleDone close={close}/>
+        </>
+      )}
+    </GrowModal>
   );
 }
 
@@ -500,7 +518,8 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
 
   const preset = useMemo(() => getPreset(focus), [focus]);
   const hasPreset = !!preset;
-  const open = hasPreset && customizeOpen;
+  const customRef = useRef(null);
+  const listRef = useRef(null);
 
   // Warm-up + work × rounds + rest × (rounds-1) + cardio addon minutes,
   // rounded up to whole minutes so the banner reads what the timer will run.
@@ -644,32 +663,28 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
         >
           <DisciplineTabs value={disc} onChange={pickDisc} guide="ccs-discipline"/>
 
-          {/* The hero steps aside while Customize is open, so the whole panel
-              and START stay on one screen. */}
-          {!open && (
-            <CombatHeroBanner
-              preset={preset}
-              rounds={rounds}
-              difficulty={difficulty}
-              durationMin={shownMin}
-              warmupMin={warmupMin}
-              prisonTitle={prisonTitle}
-            />
-          )}
+          <CombatHeroBanner
+            preset={preset}
+            rounds={rounds}
+            difficulty={difficulty}
+            durationMin={shownMin}
+            warmupMin={warmupMin}
+            prisonTitle={prisonTitle}
+          />
 
           <div data-guide="ccs-style" style={{ flexShrink: 0 }}>
-            <CircuitPresetSelector selected={focus} onSelect={handleSelectPreset} compact={open}/>
+            <CircuitPresetSelector selected={focus} onSelect={handleSelectPreset} compact={false}/>
           </div>
 
-          {/* Collapsed until tapped: the preset is already a full workout. The
+          {/* Opens the CUSTOMIZE capsule: the preset is already a full workout. The
               gold estimate (warm-up included) says what START will run without
               opening it. */}
           {hasPreset && (
             <button
+              ref={customRef}
               type="button"
-              onClick={() => setCustomizeOpen(v => !v)}
-              aria-expanded={open}
-              aria-controls="cc-customize"
+              onClick={() => setCustomizeOpen(true)}
+              aria-haspopup="dialog"
               className="cc-custom"
               data-guide="ccs-customize"
               style={{
@@ -685,39 +700,14 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
               </span>
               <span style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
                 <span style={{ font: "700 12px 'Chakra Petch',sans-serif", color: '#F2BE45' }}>~{shownMin} MIN</span>
-                <ChevronDown size={16} color="#8FB4FF" style={{ transform: open ? 'rotate(180deg)' : 'none', transition: 'transform .2s' }}/>
+                <ChevronDown size={16} color="#8FB4FF" style={{ transform: 'rotate(-90deg)' }}/>
               </span>
             </button>
           )}
 
-          {/* WARM-UP sits between EQUIPMENT and ROUNDS, a stepper like them
-              (owner, 2026-12-09). Never opened, the circuit keeps its warm-up. */}
-          {open && (
-            <div id="cc-customize" style={{ display: 'flex', flexDirection: 'column', gap: 4, flexShrink: 0 }}>
-              <OptionRow
-                label="INTENSITY" options={INTENSITIES} value={difficulty} onChange={setDifficulty}
-                styleFor={(o, on) => (on ? INTENSITY_ON[o.id] : OPT_OFF)}
-              />
-              <OptionRow
-                label="EQUIPMENT" options={EQUIPMENT} value={equipment} onChange={setEquipment}
-                styleFor={(_o, on) => (on ? OPT_SELECTED : OPT_OFF)}
-              />
-              <div data-testid="cc-warmup">
-                <StepperRow
-                  tone="red" height={ROW_H} label="WARM-UP" value={warmupMin} unit={warmupMin > 0 ? 'MIN' : undefined}
-                  min={WARMUP_MIN} max={WARMUP_MAX} step={5} display={warmupShown} parse={warmupTyped} onChange={setWarmupMin}
-                />
-              </div>
-              <StepperRow tone="red" height={ROW_H} label="ROUNDS" value={rounds} min={2} max={12} step={1} parse={s => parseInt(s, 10)} onChange={setRounds}/>
-              {/* A dealt Prison routine's bag time is its own 3 minutes. */}
-              {!dealt && <StepperRow tone="red" height={ROW_H} label="WORK" value={workSec} unit="S" min={10} max={120} step={5} parse={s => parseInt(s, 10)} onChange={setWorkSec}/>}
-              <StepperRow tone="red" height={ROW_H} label="REST" value={restSec} unit="S" min={0} max={90} step={5} parse={s => parseInt(s, 10)} onChange={setRestSec}/>
-            </div>
-          )}
-
           {/* WORKOUTS — every drill the circuit will run, in order, as dealt above. */}
           {hasPreset && mission && (
-            <WorkoutsList mission={mission} open={listOpen} onToggle={() => setListOpen((v) => !v)}/>
+            <WorkoutsList mission={mission} btnRef={listRef} onOpen={() => setListOpen(true)}/>
           )}
 
           {/* ADD CARDIO — always visible */}
@@ -792,6 +782,40 @@ export default function CombatConditioningSetup({ onBack, onStart, onCardioOnly:
           <StartCircuitButton canStart={canStart} onClick={handleStart}/>
         </div>
       </div>
+
+      {hasPreset && customizeOpen && (
+        <GrowModal title="CUSTOMIZE" variant="split" size="card" origin={customRef.current} guide="ccs-modal" onClose={() => setCustomizeOpen(false)}>
+          {({ close }) => (
+            <>
+              {/* WARM-UP sits between EQUIPMENT and ROUNDS, a stepper like them (owner, 2026-12-09). */}
+              <div id="cc-customize" style={{ display: 'flex', flexDirection: 'column', gap: 6, padding: '0 12px' }}>
+                <OptionRow
+                  label="INTENSITY" options={INTENSITIES} value={difficulty} onChange={setDifficulty}
+                  styleFor={(o, on) => (on ? INTENSITY_ON[o.id] : OPT_OFF)}
+                />
+                <OptionRow
+                  label="EQUIPMENT" options={EQUIPMENT} value={equipment} onChange={setEquipment}
+                  styleFor={(_o, on) => (on ? OPT_SELECTED : OPT_OFF)}
+                />
+                <div data-testid="cc-warmup">
+                  <StepperRow
+                    tone="red" height={ROW_H} label="WARM-UP" value={warmupMin} unit={warmupMin > 0 ? 'MIN' : undefined}
+                    min={WARMUP_MIN} max={WARMUP_MAX} step={5} display={warmupShown} parse={warmupTyped} onChange={setWarmupMin}
+                  />
+                </div>
+                <StepperRow tone="red" height={ROW_H} label="ROUNDS" value={rounds} min={2} max={12} step={1} parse={s => parseInt(s, 10)} onChange={setRounds}/>
+                {/* A dealt Prison routine's bag time is its own 3 minutes. */}
+                {!dealt && <StepperRow tone="red" height={ROW_H} label="WORK" value={workSec} unit="S" min={10} max={120} step={5} parse={s => parseInt(s, 10)} onChange={setWorkSec}/>}
+                <StepperRow tone="red" height={ROW_H} label="REST" value={restSec} unit="S" min={0} max={90} step={5} parse={s => parseInt(s, 10)} onChange={setRestSec}/>
+              </div>
+              <CapsuleDone close={close}/>
+            </>
+          )}
+        </GrowModal>
+      )}
+      {hasPreset && mission && listOpen && (
+        <WorkoutsModal mission={mission} origin={listRef.current} onClose={() => setListOpen(false)}/>
+      )}
 
       {cardioSheetOpen && (
         <AddCardioSheet

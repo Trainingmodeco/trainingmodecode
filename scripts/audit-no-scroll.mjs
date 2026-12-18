@@ -94,7 +94,8 @@ const skipWarm = async (a) => { await btn(a, /SKIP/).click({ timeout: 4000 }).ca
 // by design (the Workout Builder's exercise list): only the page is held to it.
 // Training Camp's map is a path of 12 levels (switch path, on for everyone since 2026-12-13): the
 // road scrolls inside a locked page, opening on the current level, as Arcade sagas do.
-const INNER_OK = new Set(['builder_workout', 'camp_map']);
+// Combat Conditioning's WORKOUTS capsule: the drill list scrolls inside it under a fixed header.
+const INNER_OK = new Set(['builder_workout', 'camp_map', 'cc_workouts', 'cc_prison_workouts']);
 
 const CLASSIC_SCREENS = {
   home: async () => {},
@@ -201,11 +202,15 @@ const SCREENS = !CLASSIC ? {
   camp_level_card: async (a) => { await camp(a); await campLevel1(a); },
   camp_readiness: async (a) => { await camp(a); await campLevel1(a); await tap(a, btn(a, /START SESSION/)); },
   cc_setup: cc,
+  // CUSTOMIZE and WORKOUTS open in a compact capsule (shared/OpenCapsule compact) over the locked page.
+  cc_custom: async (a) => { await cc(a); await tap(a, a.page.locator('.cc-preset', { hasText: 'GAS TANK' }).first()); await tap(a, a.page.locator('[data-guide="ccs-customize"]')); await a.wait(1200); },
+  cc_workouts: async (a) => { await cc(a); await tap(a, a.page.locator('.cc-preset', { hasText: 'GAS TANK' }).first()); await tap(a, a.page.locator('[data-testid="cc-workouts"] button')); await a.wait(1200); },
   // The owner's Prison Fighter pools (owner preview only: CombatConditioningSetup PRISON_POOLS): the four
   // presets as always; GAS TANK re-picked until its pool deals a Prison routine, its Customize, its player.
   cc_setup_owner: async (a) => { await ownerOn(a); await cc(a); },
   cc_prison: async (a) => { await ownerOn(a); await cc(a); await prisonDeal(a); },
-  cc_prison_custom: async (a) => { await ownerOn(a); await cc(a); await prisonDeal(a); await tap(a, a.page.locator('[data-guide="ccs-customize"]')); },
+  cc_prison_custom: async (a) => { await ownerOn(a); await cc(a); await prisonDeal(a); await tap(a, a.page.locator('[data-guide="ccs-customize"]')); await a.wait(1200); },
+  cc_prison_workouts: async (a) => { await ownerOn(a); await cc(a); await prisonDeal(a); await tap(a, a.page.locator('[data-testid="cc-workouts"] button')); await a.wait(1200); },
   cc_prison_player: async (a) => { await ownerOn(a); await cc(a); await prisonDeal(a); await tap(a, btn(a, /START CIRCUIT/)); await skipWarm(a); await run(a, 8000); },
   qm_setup: qm,
   builder_setup: builder,
