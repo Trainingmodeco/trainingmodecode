@@ -328,7 +328,7 @@ export function rowFacts(row) {
 
 // The just-finished session as a row (it is banked at `now`).
 function sessionRow(session, now) {
-  return { type: 'Session', kind: session.kind, completedAt: new Date(now).toISOString(), completedCount: 1, xpEarned: 1, minutes: session.minutes, groups: session.groups, focus: session.focus, hard: session.boss || session.maxEffort, cardioDone: session.cardioDone };
+  return { type: 'Session', kind: session.kind, completedAt: new Date(now).toISOString(), completedCount: 1, xpEarned: 1, minutes: session.minutes, groups: session.groups, focus: session.focus, hard: session.boss || session.maxEffort || session.hard, cardioDone: session.cardioDone };
 }
 
 export function athleteFacts({ rows = [], session = null, profile = {}, gamePlan = {}, equipment = [], weekSettings = {}, level = null, now = Date.now() } = {}) {
@@ -432,7 +432,9 @@ export function sizedCircuitCfg(min) {
   return { warmupMin: 1, workSec: 40, restSec: 20, rounds: m - 2, cooldownMin: 1 };
 }
 
-const DISC_TITLE = (d) => (d ? String(d).toUpperCase() : 'BOXING');
+// With no discipline stored the title claims none (App starts the rounds in the
+// discipline already open).
+const DISC_TITLE = (d) => (d ? `${String(d).toUpperCase()} ROUNDS` : 'ROUNDS');
 
 // The pick that fills a gap, sized to `min` minutes, in the athlete's own gear
 // and discipline.
@@ -453,8 +455,8 @@ function gapItem(f, gap, min, { easy = false } = {}) {
     const rounds = clamp(Math.floor(min / 4), 1, 5);
     const bag = f.equipment.has('HEAVY_BAG');
     const m = rounds * 4;
-    return { ...base, id: 'pro-fight', title: `${DISC_TITLE(f.discipline)} ROUNDS`, minutes: m, because, tag, why: `${plural(rounds, 'round')} of 3 minutes${bag ? ' on the bag' : ''}.`,
-      target: { action: 'goJustTrain', screen: 'just_train', with: { discipline: f.discipline || 'Boxing', rounds, roundSec: 180, restSec: 60, preset: bag ? 'Bag' : null }, label: `Just Train · ${rounds} × 3:00` },
+    return { ...base, id: 'pro-fight', title: DISC_TITLE(f.discipline), minutes: m, because, tag, why: `${plural(rounds, 'round')} of 3 minutes${bag ? ' on the bag' : ''}.`,
+      target: { action: 'goJustTrain', screen: 'just_train', with: { discipline: f.discipline || null, rounds, roundSec: 180, restSec: 60, preset: bag ? 'Bag' : null }, label: `Just Train · ${rounds} × 3:00` },
       say: [SAY_PRO.pick.fight, SAY.minutes(m)] };
   }
   const weights = f.equipment.has('LIGHT_WEIGHTS');
@@ -529,7 +531,8 @@ export function suggestPro(session, facts, { sessionsToday = 0, now = facts?.now
   const today = regionsOf(session);
   if (STRIKING_KINDS.includes(session.kind)) today.add('fight');
   if (session.kind === 'cardio' || session.kind === 'conditioning' || session.cardioDone) today.add('cardio');
-  const minutes = Number(session.minutes) || 0;
+  // Whole minutes: a real session's length is fractional (a TABATA is 3.8).
+  const minutes = Math.round(Number(session.minutes) || 0);
   const leftOfUsual = f.usualMinutes ? f.usualMinutes - minutes : 0;
 
   const pick = (it, score) => ({ it, score });

@@ -12,6 +12,22 @@
 //       STRETCH (stand-in) → the 90-second mobility block, then Home;
 //       ABS → a Quick Mission CORE running; COOL-DOWN (stand-in) → Cardio Mode's jog running;
 //       NOT NOW closes it and leaves the end screen as it was.
+// The PRO layer (stage 2, data/suggestCard SUGGEST_PRO, owner preview): the
+// stage 1 checks above run with the owner's `?pro=0` (the free card); then real
+// athlete histories (scripts/suggest-pro-athletes.mjs) are seeded into the
+// phone's storage, the clock is set to their hour, and the TABATA is finished:
+//   - a fresh phone (no switch, everyone is Pro until the paywall): LEARNING;
+//   - the boxer with no core in 14 days at 394x716 / 360x640 / 390x844: CORE
+//     20 min leads, chips, tomorrow; START CORE → a 20-min Quick Mission CORE,
+//     START BURPEE HELL → the classic, START CARDIO CIRCUIT → the 40/20 player;
+//   - the heavy week: STRETCH (mobility block) and COOL-DOWN (the jog) only;
+//   - the comeback after 9 days off at 19:26: STRETCH, then an EASY 10-min CORE;
+//   - the Muay Thai fighter: a CARDIO CIRCUIT sized to 20 min, run and logged,
+//     then the card on the cardio summary: MUAY THAI ROUNDS on the bag → the
+//     Just Train timer, 2 × 3:00, preset Bag, in Muay Thai;
+//   - the frequent FREE athlete (`?pro=0`): the free card + the quiet Pro note;
+//   - the live site: `?pro=0` on apptrainingmode.com (mapped to this server) is
+//     refused, the entitlement decides (the Pro card), nothing is stored.
 //
 //   npm run -s build:web && node scripts/suggest-live-check.mjs [--shots <dir>] [--only <regex>]
 import http from 'node:http';
@@ -19,6 +35,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
+import { ATHLETES } from './suggest-pro-athletes.mjs';
 
 const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
@@ -37,9 +54,15 @@ const server = http.createServer((req, res) => {
 const BASE = `http://localhost:${server.address().port}/`;
 const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'], ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
 
-const seed = () => {
+const seed = (arg) => {
   const owner = location.search.includes('__owner');
-  if (location.search.includes('__reset')) { try { localStorage.clear(); sessionStorage.clear(); } catch {} history.replaceState(null, '', location.pathname); }
+  if (location.search.includes('__reset')) {
+    try { localStorage.clear(); sessionStorage.clear(); } catch {}
+    // The app's own switches (`?pro=0`) stay in the address; the seed's own go.
+    const q = new URLSearchParams(location.search);
+    for (const k of [...q.keys()]) if (k.startsWith('__')) q.delete(k);
+    history.replaceState(null, '', location.pathname + (q.toString() ? `?${q}` : ''));
+  }
   if (localStorage.getItem('__smoke')) return;
   localStorage.setItem('tm_first_tips_v1', JSON.stringify(['home', 'fit_hub', 'fight_hub', 'arcade', 'progress', 'profile', 'qm_setup', 'fit_setup', 'programs', 'cardio_mode', 'rounds', 'cc_setup', 'training_camp', 'practice']));
   localStorage.setItem('trainingModeOnboardingComplete', 'true');
@@ -54,9 +77,23 @@ const seed = () => {
     localStorage.setItem('tm_owner_preview', '1');
     localStorage.setItem('tm_concepts_v1', JSON.stringify(Object.fromEntries(['shoto', 'ultra-ego', 'flow-state', 'one-hundred', 'warrior-queen', 'night-vigilante'].map((id) => [id, { popupSeen: true }]))));
   }
+  // A seeded athlete (scripts/suggest-pro-athletes.mjs): their banked rows,
+  // profile, gear (only when they set it) and game plan.
+  if (arg && arg.rows) {
+    localStorage.setItem('tm_user_stats', JSON.stringify({ xp: arg.rows.length * 60, sessions: arg.rows }));
+    localStorage.setItem('tm_user_profile', JSON.stringify({ ...JSON.parse(localStorage.getItem('tm_user_profile')), ...arg.profile }));
+    if (arg.equipment) localStorage.setItem('tm_equipment', JSON.stringify(arg.equipment));
+    if (arg.gamePlan) localStorage.setItem('tm_game_plan_v1', JSON.stringify(arg.gamePlan));
+  }
   localStorage.setItem('__smoke', '1');
 };
+const TZ = Intl.DateTimeFormat().resolvedOptions().timeZone;
+// The day the athletes train on (local), and their rows as of their start.
+const DAY_OF = [2026, 11, 18];
+const athleteSeed = (a) => { const now = new Date(...DAY_OF, a.start[0], a.start[1]).getTime(); return { now, arg: { rows: a.rows(now), profile: a.profile, equipment: a.equipment, gamePlan: a.gamePlan } }; };
 
+// Stage 1's checks: the owner's free view (`?pro=0`, honoured on localhost).
+const FREE = 'pro=0';
 let pass = 0, fail = 0;
 const results = [];
 const ONLY = opt('only', null) ? new RegExp(opt('only')) : null;
@@ -69,23 +106,26 @@ const check = async (name, fn) => {
 
 // One phone: boot, Fight Rounds, TABATA, coach off, START TIMER; the fake clock
 // runs the 8 rounds to the end screen (or `stopAfter` ms, then END SESSION).
-async function finishTabata({ owner = true, stopAfter = null, size = [390, 844] } = {}) {
-  const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, isMobile: true, hasTouch: true, permissions: ['geolocation'], geolocation: { latitude: 40, longitude: -74, accuracy: 8 } });
-  await c.addInitScript(seed);
+async function finishTabata({ owner = true, stopAfter = null, size = [390, 844], athlete = null, query = '', on = browser, base = BASE } = {}) {
+  const c = await on.newContext({ viewport: { width: size[0], height: size[1] }, isMobile: true, hasTouch: true, permissions: ['geolocation'], geolocation: { latitude: 40, longitude: -74, accuracy: 8 }, timezoneId: TZ });
+  const sd = athlete ? athleteSeed(athlete) : null;
+  await c.addInitScript(seed, sd ? sd.arg : null);
   const p = await c.newPage();
   const errors = [];
   p.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
-  await p.clock.install();
-  await p.goto(BASE + '?__reset=1' + (owner ? '&__owner=1' : ''), { waitUntil: 'networkidle' });
+  await p.clock.install(sd ? { time: sd.now } : undefined);
+  await p.goto(base + '?__reset=1' + (owner ? '&__owner=1' : '') + (query ? `&${query}` : ''), { waitUntil: 'networkidle' });
   await p.clock.runFor(4000); await p.waitForTimeout(500);
   await p.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1200 }).catch(() => {});
+  // A seeded experienced athlete is invited to Training Camp at boot: not now.
+  if (await p.getByText(/REMIND ME NEXT WEEK/).count()) { await p.getByText(/REMIND ME NEXT WEEK/).first().dispatchEvent('click', {}, { timeout: 2000 }).catch(() => {}); await p.clock.runFor(800); await p.waitForTimeout(300); }
   const fightBtn = p.locator('button[aria-label="FIGHT MODE"]');
   const b = await fightBtn.boundingBox();
-  await fightBtn.click({ position: { x: Math.max(8, b.width - 24), y: Math.min(120, b.height / 2) }, timeout: 5000 });
+  await fightBtn.click({ position: { x: Math.max(8, b.width - 24), y: Math.min(120, b.height / 2) }, timeout: 5000 }).catch(async (e) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'debug-no-fight.png') }); throw new Error(`FIGHT MODE blocked: ${(await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 300)}`); });
   await p.clock.runFor(1500); await p.waitForTimeout(300);
   await p.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first().click({ timeout: 4000 });
   await p.clock.runFor(1500); await p.waitForTimeout(300);
-  await p.getByRole('button', { name: /^TABATA/ }).click({ timeout: 4000 });
+  await p.getByRole('button', { name: /^TABATA/ }).click({ timeout: 4000 }).catch(async (e) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'debug-no-tabata.png') }); throw new Error(`no TABATA: ${(await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 200)}`); });
   await p.getByRole('radiogroup', { name: 'Coach' }).getByRole('radio', { name: /^COACH OFF$/ }).click({ timeout: 4000 });
   await p.getByRole('button', { name: /START TIMER/ }).click({ timeout: 4000 });
   await p.clock.runFor(1500); await p.waitForTimeout(300);
@@ -97,10 +137,14 @@ async function finishTabata({ owner = true, stopAfter = null, size = [390, 844] 
   }
   for (let i = 0; i < 400; i++) {
     await p.clock.runFor(1000);
-    if (i % 10 === 0 && /YOUR PROGRESS/.test(await p.evaluate(() => document.body.innerText))) break;
+    if (i % 10 !== 0) continue;
+    const text = await p.evaluate(() => document.body.innerText);
+    if (/YOUR PROGRESS/.test(text)) break;
+    // A seeded athlete may level up on this session: RANK UP comes first, CONTINUE goes on to the end screen.
+    if (/RANK UP/.test(text)) await p.getByRole('button', { name: /^CONTINUE$/ }).first().dispatchEvent('click', {}, { timeout: 3000 }).catch(() => {});
   }
   await p.waitForTimeout(300);
-  if (!/YOUR PROGRESS/.test(await p.evaluate(() => document.body.innerText))) throw new Error('no end screen');
+  if (!/YOUR PROGRESS/.test(await p.evaluate(() => document.body.innerText))) { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'debug-no-end-screen.png') }); throw new Error(`no end screen: ${(await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 160)}`); }
   return { c, p, errors };
 }
 const sheetOpen = async (p) => (await p.locator('[data-suggest="sheet"]').count()) > 0;
@@ -122,7 +166,7 @@ await check('card off for everyone: a finished session shows no card', async () 
 });
 
 await check('owner preview: a session stopped after round 1 shows the near-miss panel, no card', async () => {
-  const { c, p } = await finishTabata({ stopAfter: 40000 });
+  const { c, p } = await finishTabata({ stopAfter: 40000, query: FREE });
   try {
     await runClock(p, 4000);
     if (await sheetOpen(p)) throw new Error('a card after a stopped session');
@@ -133,7 +177,7 @@ await check('owner preview: a session stopped after round 1 shows the near-miss 
 let firstPicks = null;
 for (const [w, h] of [[394, 716], [360, 640], [390, 844]]) {
   await check(`owner preview: finished, ${w}x${h}: the card opens after the count-up, over a locked end screen`, async () => {
-    const { c, p, errors } = await finishTabata({ size: [w, h] });
+    const { c, p, errors } = await finishTabata({ size: [w, h], query: FREE });
     try {
       const before = await layout(p);
       if (await sheetOpen(p)) {
@@ -162,7 +206,7 @@ for (const [w, h] of [[394, 716], [360, 640], [390, 844]]) {
 }
 
 await check('NOT NOW closes the card; the end screen is as it was', async () => {
-  const { c, p } = await finishTabata();
+  const { c, p } = await finishTabata({ query: FREE });
   try {
     await runClock(p, 2500);
     const before = await layout(p);
@@ -179,7 +223,7 @@ await check('NOT NOW closes the card; the end screen is as it was', async () => 
 const startPick = async (p, id) => { await p.locator(`[data-suggest-start="${id}"]`).dispatchEvent('click', {}, { timeout: 3000 }); await p.clock.runFor(2500); await p.waitForTimeout(500); };
 
 await check('CARDIO CIRCUIT starts Cardio Mode ROUNDS 40/20; its logged run opens the card with COOL-DOWN and STRETCH; STRETCH runs the mobility block, then Home', async () => {
-  const { c, p } = await finishTabata();
+  const { c, p } = await finishTabata({ query: FREE });
   try {
     await runClock(p, 2500);
     const ids = await picks(p);
@@ -213,7 +257,7 @@ await check('CARDIO CIRCUIT starts Cardio Mode ROUNDS 40/20; its logged run open
 });
 
 await check('ABS starts a 10-minute Quick Mission CORE', async () => {
-  const { c, p } = await finishTabata();
+  const { c, p } = await finishTabata({ query: FREE });
   try {
     await runClock(p, 2500);
     if (!(await picks(p)).includes('abs')) throw new Error('no ABS pick (a fresh phone has no core this week)');
@@ -225,7 +269,7 @@ await check('ABS starts a 10-minute Quick Mission CORE', async () => {
 });
 
 await check('COOL-DOWN (stand-in) starts Cardio Mode on an easy jog', async () => {
-  const { c, p } = await finishTabata();
+  const { c, p } = await finishTabata({ query: FREE });
   try {
     await runClock(p, 2500);
     if (!(await picks(p)).includes('cooldown')) throw new Error('no COOL-DOWN pick');
@@ -236,6 +280,202 @@ await check('COOL-DOWN (stand-in) starts Cardio Mode on an easy jog', async () =
     await shot(p, 'cooldown-jog');
   } finally { await c.close(); }
 });
+
+// ── PRO (stage 2) ───────────────────────────────────────────────────────────
+const lastSession = (p) => p.evaluate(() => { try { return JSON.parse(localStorage.getItem('tm_last_session_v1') || 'null'); } catch { return null; } });
+const kindOf = (p) => p.locator('[data-suggest="sheet"]').getAttribute('data-suggest-kind');
+const sheetText = async (p) => (await p.locator('[data-suggest="sheet"]').innerText()).replace(/\s+/g, ' ');
+// The card fits the phone, over an end screen that did not move, nothing scrolls
+// (the sheet itself included), every button 44 px or more and not covered.
+async function fits(p, h, before) {
+  const after = await layout(p);
+  if (before && JSON.stringify(before) !== JSON.stringify(after)) throw new Error(`the end screen moved under the card: ${JSON.stringify(before)} → ${JSON.stringify(after)}`);
+  if (after.page > 2 || after.scrollers) throw new Error(`the screen scrolls (${after.page}px, ${after.scrollers} boxes)`);
+  const sh = await p.locator('[data-suggest="sheet"]').boundingBox();
+  if (sh.y < 0 || sh.y + sh.height > h + 1) throw new Error(`the card does not fit (${Math.round(sh.y)}..${Math.round(sh.y + sh.height)})`);
+  const inner = await p.locator('[data-suggest="sheet"]').evaluate((e) => e.scrollHeight - e.clientHeight);
+  if (inner > 1) throw new Error(`the card scrolls inside (${inner}px)`);
+  const covered = await p.evaluate(() => [...document.querySelectorAll('[data-suggest="sheet"] button')].filter((b) => { const r = b.getBoundingClientRect(); const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !e || !b.contains(e); }).map((b) => b.innerText.trim()));
+  if (covered.length) throw new Error(`covered: ${covered.join(' / ')}`);
+  const small = await p.evaluate(() => [...document.querySelectorAll('[data-suggest="sheet"] button')].filter((b) => b.getBoundingClientRect().height < 44).length);
+  if (small) throw new Error(`${small} buttons under 44 px`);
+}
+// A Pro athlete's TABATA, finished, the card open.
+async function proCard(athlete, { size = [390, 844], query = '' } = {}) {
+  const run = await finishTabata({ athlete, size, query });
+  const before = await layout(run.p);
+  await runClock(run.p, 2500);
+  if (!(await sheetOpen(run.p))) { await run.c.close(); throw new Error('no card'); }
+  return { ...run, before };
+}
+
+await check('pro: a fresh phone with no switch (everyone is Pro until the paywall): the Pro card, LEARNING (0 banked: 3 more to go)', async () => {
+  const { c, p } = await finishTabata();
+  try {
+    await runClock(p, 2500);
+    if (!(await sheetOpen(p))) throw new Error('no card');
+    if ((await kindOf(p)) !== 'pro-learning') throw new Error(`kind ${await kindOf(p)}`);
+    const t = await sheetText(p);
+    if (!/Pro learns from your sessions: 3 more sessions to go\./.test(t)) throw new Error(t.slice(0, 200));
+    if (await p.locator('[data-suggest="chips"], [data-suggest="tomorrow"]').count()) throw new Error('a personal claim while learning');
+    return (await picks(p)).join(', ');
+  } finally { await c.close(); }
+});
+
+for (const [w, h] of [[394, 716], [360, 640], [390, 844]]) {
+  await check(`pro: boxer, no core in 14 days, ${w}x${h}: CORE 20 leads, in his numbers; fits, the end screen unmoved`, async () => {
+    const { c, p, errors, before } = await proCard(ATHLETES.boxer, { size: [w, h] });
+    try {
+      await fits(p, h, before);
+      if ((await kindOf(p)) !== 'pro-build') throw new Error(`kind ${await kindOf(p)}`);
+      const ids = await picks(p);
+      if (ids[0] !== 'pro-core' || ids.length > 5) throw new Error(`picks ${ids}`);
+      const because = await p.locator('[data-suggest="because"]').innerText();
+      if (because !== 'Core: 0 of the last 14 days. 26 minutes left of your usual 30.') throw new Error(because);
+      if (!(await p.locator('[data-suggest="tomorrow"]').count())) throw new Error('no tomorrow line');
+      if (w !== 394) await shot(p, `pro-boxer-${w}x${h}`);
+      if (errors.length) throw new Error(errors[0]);
+      return `${ids.join(', ')}; chips ${(await p.locator('[data-suggest="chips"]').innerText().catch(() => '')).replace(/\s+/g, ' ')}`;
+    } finally { await c.close(); }
+  });
+}
+
+await check('pro: boxer START CORE → a 20-minute Quick Mission CORE, bodyweight (no weights set)', async () => {
+  const { c, p } = await proCard(ATHLETES.boxer);
+  try {
+    await startPick(p, 'pro-core');
+    const live = await lastSession(p);
+    if (live?.kind !== 'quick_mission' || String(live.cfg?.focus).toLowerCase() !== 'core' || live.cfg?.duration !== 20 || live.cfg?.workoutType !== 'Bodyweight') throw new Error(JSON.stringify(live?.cfg || live).slice(0, 240));
+    await shot(p, 'pro-core-running');
+    return `${live.cfg.duration} min ${live.cfg.focus} ${live.cfg.difficulty}`;
+  } finally { await c.close(); }
+});
+
+await check('pro: boxer START BURPEE HELL → the classic runs', async () => {
+  const { c, p } = await proCard(ATHLETES.boxer);
+  try {
+    if (!(await picks(p)).includes('burpee-hell')) throw new Error('no BURPEE HELL pick');
+    await startPick(p, 'burpee-hell');
+    const live = await lastSession(p);
+    if (live?.kind !== 'quick_mission' || live.cfg?.mission?.named !== 'burpee_hell') throw new Error(JSON.stringify(live?.cfg || live).slice(0, 240));
+    if (!/BURPEE/i.test(await p.evaluate(() => document.body.innerText))) throw new Error('not on screen');
+    await shot(p, 'pro-burpee-hell-running');
+    return `${live.cfg.duration} min ${live.cfg.difficulty}`;
+  } finally { await c.close(); }
+});
+
+await check('pro: boxer START CARDIO CIRCUIT → the 40/20 player', async () => {
+  const { c, p } = await proCard(ATHLETES.boxer);
+  try {
+    await startPick(p, 'circuit');
+    const live = await lastSession(p);
+    const iv = live?.cfg?.setup?.cfgByStyle?.intervals;
+    if (live?.kind !== 'cardio' || iv?.workSec !== 40 || iv?.restSec !== 20 || iv?.rounds !== 16) throw new Error(JSON.stringify(live).slice(0, 240));
+    if (!/WORK|REST|WARM/i.test(await p.evaluate(() => document.body.innerText))) throw new Error('the player is not running');
+  } finally { await c.close(); }
+});
+
+await check('pro: heavy week (7 of 7 days): recover, STRETCH and COOL-DOWN only, tomorrow REST; STRETCH runs the mobility block', async () => {
+  const { c, p, before } = await proCard(ATHLETES.heavy);
+  try {
+    await fits(p, 844, before);
+    const ids = await picks(p);
+    if ((await kindOf(p)) !== 'pro-recover' || ids.join() !== 'stretch,cooldown') throw new Error(`${await kindOf(p)} ${ids}`);
+    const t = await sheetText(p);
+    if (!/7 training days of the last 7\./.test(t) || !/TOMORROW · REST DAY/.test(t)) throw new Error(t.slice(0, 300));
+    await shot(p, 'pro-heavy-week-390x844');
+    await startPick(p, 'stretch');
+    if (!/LOOSEN UP/.test(await p.evaluate(() => document.body.innerText))) throw new Error('no mobility block');
+    return ids.join(', ');
+  } finally { await c.close(); }
+});
+
+await check('pro: heavy week START COOL-DOWN → the easy jog', async () => {
+  const { c, p } = await proCard(ATHLETES.heavy);
+  try {
+    await startPick(p, 'cooldown');
+    const s = (await lastSession(p))?.cfg?.setup;
+    if (s?.categoryId !== 'running' || s?.effortMode !== 'jog' || s?.effortTier !== 'easy') throw new Error(JSON.stringify(s));
+  } finally { await c.close(); }
+});
+
+await check('pro: comeback after 9 days off at 19:26: STRETCH first, then an EASY 10-minute CORE that runs', async () => {
+  const { c, p, before } = await proCard(ATHLETES.comeback);
+  try {
+    await fits(p, 844, before);
+    const ids = await picks(p);
+    if ((await kindOf(p)) !== 'pro-comeback' || ids.join() !== 'stretch,pro-core') throw new Error(`${await kindOf(p)} ${ids}`);
+    const t = await sheetText(p);
+    if (!/First session in 9 days\. Loosen up first\./.test(t)) throw new Error(t.slice(0, 300));
+    await shot(p, 'pro-comeback-1930-390x844');
+    await startPick(p, 'pro-core');
+    const live = await lastSession(p);
+    if (live?.cfg?.duration !== 10 || String(live.cfg?.difficulty).toUpperCase() !== 'EASY' || String(live.cfg?.focus).toLowerCase() !== 'core') throw new Error(JSON.stringify(live?.cfg).slice(0, 240));
+    return `${ids.join(', ')}; ${live.cfg.duration} min ${live.cfg.difficulty} ${live.cfg.focus}`;
+  } finally { await c.close(); }
+});
+
+await check('pro: Muay Thai, no cardio in 14 days: CARDIO CIRCUIT sized to 20 min runs; logged, the card offers MUAY THAI ROUNDS on the bag, which starts Just Train', async () => {
+  const { c, p } = await proCard(ATHLETES.muayThai);
+  try {
+    const ids = await picks(p);
+    if (ids[0] !== 'pro-cardio') throw new Error(`picks ${ids}`);
+    await startPick(p, 'pro-cardio');
+    const iv = (await lastSession(p))?.cfg?.setup?.cfgByStyle?.intervals;
+    if (iv?.workSec !== 40 || iv?.restSec !== 20 || iv?.rounds !== 18 || iv?.warmupMin !== 1 || iv?.cooldownMin !== 1) throw new Error(JSON.stringify(iv));
+    for (let i = 0; i < 1500; i++) { await p.clock.runFor(1000); if (i % 20 === 0 && (await p.getByRole('button', { name: /COMPLETE CARDIO|LOG CARDIO/ }).count())) break; }
+    if (await p.getByRole('button', { name: /^COMPLETE CARDIO$/ }).count()) { await p.getByRole('button', { name: /^COMPLETE CARDIO$/ }).dispatchEvent('click', {}, { timeout: 4000 }); await runClock(p, 1500); }
+    await p.getByRole('button', { name: /LOG CARDIO/ }).dispatchEvent('click', {}, { timeout: 4000 });
+    await runClock(p, 2500);
+    if (!(await sheetOpen(p))) throw new Error('no card after the logged circuit');
+    const after = await picks(p);
+    const t = await sheetText(p);
+    if (after[0] !== 'pro-fight' || !/MUAY THAI ROUNDS/.test(t)) throw new Error(`${after}: ${t.slice(0, 300)}`);
+    await shot(p, 'pro-muaythai-after-circuit-390x844');
+    await startPick(p, 'pro-fight');
+    const live = await lastSession(p);
+    if (live?.kind !== 'timer' || live.cfg?.mode !== 'Just Train' || live.cfg?.preset !== 'Bag' || live.cfg?.rounds !== 2 || live.disc !== 'Muay Thai') throw new Error(JSON.stringify(live).slice(0, 300));
+    await shot(p, 'pro-muaythai-rounds-running');
+    return `${ids[0]} → ${after.join(', ')} → Just Train ${live.cfg.rounds} × ${live.cfg.roundMin}:00 ${live.disc} ${live.cfg.preset}`;
+  } finally { await c.close(); }
+});
+
+await check('pro: a frequent FREE athlete (?pro=0): the free card with the quiet Pro note, its timer stored', async () => {
+  const { c, p, before } = await proCard(ATHLETES.frequentFree, { query: FREE });
+  try {
+    await fits(p, 844, before);
+    if ((await kindOf(p)) !== 'free') throw new Error(`kind ${await kindOf(p)}`);
+    const note = await p.locator('[data-suggest="note"]').innerText();
+    if (note !== 'PRO builds this card from your own training.') throw new Error(note);
+    const ids = await picks(p);
+    if (ids.length > 3 || ids.some((x) => x.startsWith('pro-') || x === 'burpee-hell')) throw new Error(`picks ${ids}`);
+    const hint = await p.evaluate(() => localStorage.getItem('tm_suggest_hint_v1'));
+    if (!/lastShownAt/.test(hint || '')) throw new Error(`timer ${hint}`);
+    await shot(p, 'free-frequent-note-390x844');
+    return ids.join(', ');
+  } finally { await c.close(); }
+});
+
+await check('pro: a frequent free athlete at 360x640: the note fits', async () => {
+  const { c, p, before } = await proCard(ATHLETES.frequentFree, { query: FREE, size: [360, 640] });
+  try { await fits(p, 640, before); if (!(await p.locator('[data-suggest="note"]').count())) throw new Error('no note'); await shot(p, 'free-frequent-note-360x640'); }
+  finally { await c.close(); }
+});
+
+// The live site, mapped onto this server: the owner's `?pro=0` is refused.
+const live = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required', '--no-proxy-server', `--host-resolver-rules=MAP apptrainingmode.com 127.0.0.1:${server.address().port}`], ...(process.env.CHROME_PATH ? { executablePath: process.env.CHROME_PATH } : {}) });
+await check('pro: on the live host (apptrainingmode.com) the owner\'s ?pro=0 is refused: the entitlement decides, nothing stored', async () => {
+  const { c, p } = await finishTabata({ on: live, base: `http://apptrainingmode.com:${server.address().port}/`, query: FREE });
+  try {
+    if (!(await p.evaluate(() => location.hostname === 'apptrainingmode.com' && location.search.includes('pro=0')))) throw new Error('not on the live host with the switch');
+    await runClock(p, 2500);
+    if (!(await sheetOpen(p))) throw new Error('no card');
+    if (!String(await kindOf(p)).startsWith('pro-')) throw new Error(`kind ${await kindOf(p)} (the switch was honoured)`);
+    if (await p.evaluate(() => localStorage.getItem('tm_suggest_pro_view'))) throw new Error('the switch was stored');
+    return String(await kindOf(p));
+  } finally { await c.close(); }
+});
+await live.close();
 
 console.log(`\n${pass} passed, ${fail} failed`);
 await browser.close(); server.close();
