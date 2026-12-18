@@ -19,6 +19,11 @@ import { simplifyOn } from '../data/retentionFlags';
 //   whole run, flash included, and undimmed when it ends.
 //   prefers-reduced-motion: no halves, no flash, no dim, at once.
 //
+// CARD (2026-12-18, `card` here, `size="card"` on GrowModal 'split'): the same split and flash,
+// but the halves stop at the edges of a centred card that hugs its content (at most CARD_W wide and
+// CARD_MAX_VH of the screen tall; the children scroll inside it) instead of the screen's edges. The
+// page stays dimmed under it while it is open (DIM, a tap on it closes) and undims as it closes.
+//
 // One engine, two ways in:
 //   <OpenCapsule origin={el} onClosed={fn} quiet? flash?>{({ close }) => panel}</OpenCapsule>
 //     a modal panel (useOpenCapsule() keeps the origin for you); X, Escape or
@@ -43,6 +48,10 @@ const SHUTTER = 'cubic-bezier(.77,0,.18,1)';
 const GLOW_WHITE = '0 0 3px 1px #fff, 0 0 9px 2px rgba(255,255,255,0.75)';
 const GLOW_GOLD = `${GLOW_WHITE}, 0 0 14px 4px rgba(242,190,69,0.6)`;
 const DIM = 'rgba(0,0,0,0.55)'; // the page around the capsule while it runs
+export const CARD_W = 340; // the card's widest (16 px from each edge on a narrower phone)
+export const CARD_MAX_VH = 0.7; // the card's tallest, a fraction of the screen
+const CARD_R = 16; // the card's corners
+const CARD_BAR = 10; // the halves stay as thin top and bottom bars of the card
 const SCREEN_BAR = 28; // a screen's bars: no taller than this (a big card's halves would be)
 export const reducedMotion = () => { try { return !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches; } catch { return false; } };
 
@@ -62,7 +71,7 @@ function geom(rect, bar) {
   const W = window.innerWidth, H = window.innerHeight;
   const r = { left: rect.left, top: rect.top, width: rect.width, height: rect.height, right: rect.left + rect.width, bottom: rect.top + rect.height };
   const top = Math.round(r.height / 2), bot = r.height - top;
-  return { r, W, H, top, bot, bt: bar ? Math.min(top, bar) : top, bb: bar ? Math.min(bot, bar) : bot, cy: r.top + top };
+  return { r, W, H, top, bot, bt: bar ? Math.min(top, bar) : top, bb: bar ? Math.min(bot, bar) : bot, cy: r.top + top, box: { t: 0, b: H, l: 0, r: W }, card: false };
 }
 
 // The bars' own look: the origin's background, border and corners.
@@ -162,7 +171,8 @@ const inset = (g, b) => `inset(${px(b.t)} ${px(g.W - b.r)} ${px(g.H - b.b)} ${px
 // The page copy with a hole the shape of the panel (even-odd: outer box, then the hole).
 const hole = (g, b) => `polygon(evenodd, 0px 0px, ${px(g.W)} 0px, ${px(g.W)} ${px(g.H)}, 0px ${px(g.H)}, 0px 0px, ${px(b.l)} ${px(b.t)}, ${px(b.l)} ${px(b.b)}, ${px(b.r)} ${px(b.b)}, ${px(b.r)} ${px(b.t)}, ${px(b.l)} ${px(b.t)})`;
 const lineBox = (g) => ({ t: g.cy, b: g.cy, l: g.r.left, r: g.r.right });
-const fullBox = (g) => ({ t: 0, b: g.H, l: 0, r: g.W });
+// Where the panel ends up: the whole screen, or the card (g.box, measured as it opens).
+const fullBox = (g) => g.box || { t: 0, b: g.H, l: 0, r: g.W };
 
 // One run. `panel` is clipped to the panel (a modal, or a copy of a screen that
 // is closing); `cover` is a copy of the page with the panel cut out of it (a
@@ -178,10 +188,10 @@ function play(p, g, lk, mode, { panel, cover, screen }) {
   const st = {
     top0: { top: px(r.top), left: px(r.left), width: px(r.width), height: px(g.top), ...rad(lk.radius, 0) },
     topB: { top: px(r.top - 3), left: px(r.left), width: px(r.width), height: px(g.top), ...rad(lk.radius, 0) },
-    top1: { top: '0px', left: '0px', width: px(W), height: px(g.bt), ...rad(0, 0) },
+    top1: g.card ? { top: px(g.box.t), left: px(g.box.l), width: px(g.box.r - g.box.l), height: px(g.bt), ...rad(CARD_R, 0) } : { top: '0px', left: '0px', width: px(W), height: px(g.bt), ...rad(0, 0) },
     bot0: { top: px(g.cy), left: px(r.left), width: px(r.width), height: px(g.bot), ...rad(lk.radius, 1) },
     botB: { top: px(g.cy + 3), left: px(r.left), width: px(r.width), height: px(g.bot), ...rad(lk.radius, 1) },
-    bot1: { top: px(H - g.bb), left: '0px', width: px(W), height: px(g.bb), ...rad(0, 1) },
+    bot1: g.card ? { top: px(g.box.b - g.bb), left: px(g.box.l), width: px(g.box.r - g.box.l), height: px(g.bb), ...rad(CARD_R, 1) } : { top: px(H - g.bb), left: '0px', width: px(W), height: px(g.bb), ...rad(0, 1) },
   };
   // a: at the pill, b: broken apart, z: at the edges.
   const track = (a, b, z) => (rev
@@ -204,9 +214,10 @@ function play(p, g, lk, mode, { panel, cover, screen }) {
   // The dim (owner, 2026-12-12): the page around the panel goes dark for the
   // whole run (in over 80 ms, then steady), under the halves and the flash and
   // never over the panel (it has the panel's hole); gone when the run ends.
+  // (A card keeps its own steady dim under it instead: the run adds none.)
   const dim = document.createElement('div');
   dim.setAttribute('aria-hidden', 'true');
-  dim.style.cssText = `position:fixed;inset:0;pointer-events:none;background:${DIM};opacity:0;`;
+  dim.style.cssText = `position:fixed;inset:0;pointer-events:none;background:${g.card ? 'transparent' : DIM};opacity:0;`;
   p.top.el.parentNode?.insertBefore(dim, p.top.el);
   p.dims.push(dim);
   anims.push(dim.animate(track({ clipPath: hole(g, lb) }, { clipPath: hole(g, lb) }, { clipPath: hole(g, fb) }), opts),
@@ -263,11 +274,13 @@ export function useOpenCapsule() {
   return { isOpen: !!origin, open, origin, props: { origin, onClosed: () => setOrigin(null) } };
 }
 
-export default function OpenCapsule({ origin, onClosed, quiet = false, flash = !quiet, label, guide, z = OVERLAY_Z - 1, panelStyle, children }) {
+export default function OpenCapsule({ origin, onClosed, quiet = false, flash = !quiet, label, guide, z = OVERLAY_Z - 1, panelStyle, card = false, children }) {
   const [still] = useState(reducedMotion);
   const [s] = useState(() => (typeof window === 'undefined' ? null : spec(origin)));
-  const [g] = useState(() => (s ? geom(s.rect) : null));
+  const [g] = useState(() => (s ? { ...geom(s.rect, card ? CARD_BAR : 0), card } : null));
   const panelRef = useRef(null);
+  const cardRef = useRef(null);
+  const dimRef = useRef(null);
   const layerRef = useRef(null);
   const busy = useRef(false);
   const run = useRef(null);
@@ -280,11 +293,18 @@ export default function OpenCapsule({ origin, onClosed, quiet = false, flash = !
     if (busy.current) return;
     if (!moving || !run.current) { onClosed?.(); return; }
     busy.current = true;
+    if (card && panelRef.current) panelRef.current.style.clipPath = inset(g, fullBox(g));
+    dimRef.current?.animate([{ opacity: 1 }, { opacity: 0 }], { duration: CAPSULE_MS.close, fill: 'forwards' });
     play(run.current.p, g, run.current.lk, 'close', { panel: panelRef.current }).then(() => onClosed?.());
   };
   const closeRef = useRef(close);
   closeRef.current = close;
   useLayoutEffect(() => {
+    if (card && g && cardRef.current) {
+      // The card's own place, measured before the run: the halves stop at its edges.
+      const b = cardRef.current.getBoundingClientRect();
+      g.box = { t: b.top, b: b.bottom, l: b.left, r: b.right };
+    }
     if (moving) {
       const lk = look(s, g);
       const p = pieces(layerRef.current, s, g, lk, { line: true, flash });
@@ -309,6 +329,29 @@ export default function OpenCapsule({ origin, onClosed, quiet = false, flash = !
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   if (typeof document === 'undefined') return null;
+  if (card) {
+    const body = typeof children === 'function' ? children({ close }) : children;
+    return createPortal(
+      <CapsuleCtx.Provider value={close}>
+        <div ref={dimRef} aria-hidden="true" className="oc-card-dim" style={{ position: 'fixed', inset: 0, zIndex: z, background: DIM, pointerEvents: 'none' }}/>
+        <div ref={panelRef} data-capsule="card" onClick={(e) => { if (e.target === e.currentTarget) close(); }} style={{
+          position: 'fixed', inset: 0, zIndex: z, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16, boxSizing: 'border-box',
+          clipPath: moving ? inset(g, lineBox(g)) : undefined,
+        }}>
+          <style dangerouslySetInnerHTML={{ __html: '@keyframes ocDimIn{from{opacity:0}to{opacity:1}}.oc-card-dim{animation:ocDimIn .08s linear both}@media (prefers-reduced-motion: reduce){.oc-card-dim{animation:none}}' }}/>
+          <div ref={cardRef} role="dialog" aria-modal="true" aria-label={label} data-guide={guide} tabIndex={-1} style={{
+            width: `min(${CARD_W}px, 100%)`, maxHeight: `${Math.round(CARD_MAX_VH * 100)}vh`, display: 'flex', flexDirection: 'column', boxSizing: 'border-box', outline: 'none',
+            background: '#07020f', borderRadius: CARD_R, border: '1px solid rgba(242,190,69,0.45)', boxShadow: '0 20px 50px rgba(0,0,0,0.55)',
+            paddingTop: g ? g.bt : 0, paddingBottom: g ? g.bb : 0, overflow: 'hidden', ...panelStyle,
+          }}>
+            {body}
+          </div>
+        </div>
+        <div ref={layerRef} aria-hidden="true" style={{ position: 'fixed', inset: 0, zIndex: z, pointerEvents: 'none' }}/>
+      </CapsuleCtx.Provider>,
+      document.body,
+    );
+  }
   return createPortal(
     <CapsuleCtx.Provider value={close}>
       <div ref={panelRef} role="dialog" aria-modal="true" aria-label={label} data-guide={guide} data-capsule={quiet ? 'quiet' : 'open'} tabIndex={-1} style={{

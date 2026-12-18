@@ -16,6 +16,16 @@ import OpenCapsule, { capsuleOn } from './OpenCapsule';
 //                   halves stay as the panel's top and bottom bars (SplitModal)
 //                   With the switch simplify.capsule on it runs through
 //                   shared/OpenCapsule (closes in 0.3 s; `quiet`: 0.5 s, no flash)
+//                   size="card" (split only): the same open, but into a compact centred card that
+//                   hugs its content (at most 340 px wide and 70% of the screen tall, the body
+//                   scrolling inside; title and X stay put) over the dimmed page; a tap on the
+//                   dim, X, Escape or close() from `children({ close })` closes it. Without the
+//                   capsule switch it opens as the full split panel.
+//                   size="card" (split only): the same open, but into a compact centred card that
+//                   hugs its content (at most 340 px wide and 70% of the screen tall, the body
+//                   scrolling inside; title and X stay put) over the dimmed page; a tap on the
+//                   dim, X, Escape or close() from `children({ close })` closes it. Without the
+//                   capsule switch it opens as the full split panel.
 //           'full'  (default) fills the whole page, opening from the middle line
 //           'card'  a card with a margin over a dim scrim (a tap on the scrim closes)
 //           'grow'  opens out of the box that was tapped (`origin`, an element)
@@ -35,23 +45,25 @@ const reduced = () => { try { return window.matchMedia('(prefers-reduced-motion:
 export default function GrowModal(props) {
   if (props.variant !== 'split' || !props.origin?.getBoundingClientRect) return <ClipModal {...props}/>;
   return capsuleOn() ? <CapsuleModal {...props}/> : <SplitModal {...props}/>;
+
 }
 
 // 'split' through OPEN CAPSULE: the same panel (title, X, gold corners).
-function CapsuleModal({ title, onClose, origin, children, guide, quiet }) {
+function CapsuleModal({ title, onClose, origin, children, guide, quiet, size }) {
+  const card = size === 'card';
   return (
-    <OpenCapsule origin={origin} quiet={!!quiet} label={title} guide={guide} onClosed={onClose}>
+    <OpenCapsule origin={origin} quiet={!!quiet} label={title} guide={guide} onClosed={onClose} card={card}>
       {({ close }) => (
-        <div data-variant="split" style={{ position: 'relative', flex: 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
-          {['top-left', 'top-right', 'bottom-left', 'bottom-right'].map((p) => <Bracket key={p} pos={p}/>)}
-          <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: '14px 18px 8px' }}>
-            <span style={{ flex: 1, minWidth: 0, font: `700 18px ${HEAD}`, letterSpacing: '0.12em', color: '#fff' }}>{title}</span>
+        <div data-variant={card ? 'split-card' : 'split'} style={{ position: 'relative', flex: card ? '1 1 auto' : 1, minHeight: 0, display: 'flex', flexDirection: 'column' }}>
+          {!card && ['top-left', 'top-right', 'bottom-left', 'bottom-right'].map((p) => <Bracket key={p} pos={p}/>)}
+          <div style={{ flexShrink: 0, display: 'flex', alignItems: 'center', gap: 10, padding: card ? '8px 12px 6px 16px' : '14px 18px 8px' }}>
+            <span style={{ flex: 1, minWidth: 0, font: `700 ${card ? 15 : 18}px ${HEAD}`, letterSpacing: '0.12em', color: '#fff' }}>{title}</span>
             <button data-capsule-focus="" type="button" onClick={close} aria-label="Close" style={{
-              width: 44, height: 44, borderRadius: 10, border: '1px solid rgba(255,255,255,0.18)', background: '#16131F', color: '#fff',
+              width: card ? 40 : 44, height: card ? 40 : 44, borderRadius: 10, border: '1px solid rgba(255,255,255,0.18)', background: '#16131F', color: '#fff',
               display: 'flex', alignItems: 'center', justifyContent: 'center', cursor: 'pointer',
             }}><X size={20}/></button>
           </div>
-          <div className="no-scrollbar" style={{ flex: 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', paddingBottom: 16 }}>
+          <div className="no-scrollbar" style={{ flex: card ? '1 1 auto' : 1, minHeight: 0, overflowY: 'auto', overflowX: 'hidden', paddingBottom: card ? 12 : 16 }}>
             {kids(children, close)}
           </div>
         </div>
