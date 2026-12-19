@@ -7,8 +7,10 @@
 //   - the two sessions' cheers differ (the walk is kept in localStorage);
 //   - a session stopped with FINISH EARLY gets no cheer (--early adds that run).
 //   npm run -s build:web
-//   - --fight: FIGHT ROUNDS, one short round, coach on: one cheer as GOOD WORK settles (the shared
-//     end screen); coach off: no cheer.
+//   - --fight: FIGHT ROUNDS, one round (the shared end screen, MissionComplete): with the coach on
+//     (Fight Focus) and with COACH OFF (Just Train, whose round calls and closing line still play),
+//     one cheer as GOOD WORK settles, after the closing line and never the same words; with the
+//     VOICE fader at zero, no cheer.
 //   node scripts/e2e-coach-cheer.mjs [--dist dist] [--voices FEMALE,MALE] [--sessions 2] [--early] [--fight]
 import http from 'node:http';
 import fs from 'node:fs';
@@ -44,7 +46,7 @@ const BASE = `http://localhost:${server.address().port}/`;
 const exe = process.env.CHROME_PATH || ['/opt/pw-browsers/chromium'].find((p) => fs.existsSync(p));
 const browser = await chromium.launch({ headless: true, args: ['--autoplay-policy=no-user-gesture-required'], ...(exe ? { executablePath: exe } : {}) });
 
-function pageInit({ voice, walk }) {
+function pageInit({ voice, walk, muted }) {
   const rec = { plays: [], speaks: [] };
   Object.defineProperty(window, '__cheer', { value: rec, configurable: true });
   window.__tmVoiceTrace = [];
@@ -55,6 +57,7 @@ function pageInit({ voice, walk }) {
     localStorage.setItem('tm_user_profile', JSON.stringify({ name: 'E2E', sex: 'male', experience: 'Some Training', goal: 'Train Like a Fighter', voiceCoach: voice, coachStyle: 'STANDARD', encouragement: 'high', callStyle: 'names', discipline: 'Boxing' }));
     localStorage.setItem('tm_first_tips_v1', JSON.stringify(['home', 'fit_hub', 'fight_hub', 'arcade', 'progress', 'profile', 'qm_setup', 'fit_setup', 'programs', 'cardio_mode', 'rounds', 'cc_setup', 'training_camp', 'practice']));
     if (walk) localStorage.setItem('tm_cheer_v1', walk);
+    if (muted) localStorage.setItem('tm_audio_settings', JSON.stringify({ masterVolume: 1, sfxVolume: 1, voiceVolume: 0, musicVolume: 0.6, v: 3 }));
     localStorage.setItem('tm_camp_parq', JSON.stringify({ done: true, anyYes: false, ts: Date.now() }));
     localStorage.setItem('__seeded', '1');
   }
@@ -78,8 +81,8 @@ function pageInit({ voice, walk }) {
   AudioBufferSourceNode.prototype.start = function (...a) { const url = this.buffer ? bufUrl.get(this.buffer) : null; if (url) rec.plays.push({ t: Date.now(), url }); return origStart.apply(this, a); };
 }
 
-// FIGHT ROUNDS, one short round (the shared end screen, MissionComplete): coach on ('fight', a
-// Fight Focus) says one cheer as GOOD WORK settles; coach off ('fight_off', Just Train) says none.
+// FIGHT ROUNDS, one round (the shared end screen, MissionComplete): 'fight' (Fight Focus, coach
+// on), 'fight_off' (Just Train, COACH OFF) and 'fight_muted' (Fight Focus, VOICE fader at zero).
 async function fightLeg(page, voice, kind, s) {
   try {
     await page.goto(BASE, { waitUntil: 'networkidle' }); await page.waitForTimeout(2000);
@@ -117,19 +120,19 @@ async function runVoice(voice) {
   // One fresh phone per session (a reload would bring back the last session), carrying the
   // stored cheer walk over: the walk lives in localStorage, as on a phone between sessions.
   let walk = null; let ctx = null; let page = null;
-  const fresh = async () => {
+  const fresh = async (muted = false) => {
     if (ctx) await ctx.close().catch(() => {});
     ctx = await browser.newContext({ viewport: { width: 412, height: 811 }, isMobile: true, hasTouch: true });
-    await ctx.addInitScript(pageInit, { voice, walk });
+    await ctx.addInitScript(pageInit, { voice, walk, muted });
     page = await ctx.newPage();
     page.on('pageerror', (e) => out.errors.push(String(e.message).slice(0, 160)));
   };
   const plan = [...Array(SESSIONS)].map(() => 'full');
   if (EARLY) plan.push('early');
-  if (FIGHT) plan.push('fight', 'fight_off');
+  if (FIGHT) plan.push('fight', 'fight_off', 'fight_muted');
   for (const kind of plan) {
     const s = { kind };
-    await fresh();
+    await fresh(kind === 'fight_muted');
     if (kind.startsWith('fight')) { await fightLeg(page, voice, kind, s); out.sessions.push(s); console.log(`${voice} ${kind}: ${JSON.stringify(s)}`); continue; }
     try {
       await page.goto(BASE, { waitUntil: 'networkidle' }); await page.waitForTimeout(2000);
@@ -183,7 +186,7 @@ for (const r of results) {
     if (s.engine.length) bad(`${r.voice}: the phone engine said ${JSON.stringify(s.engine)}`);
   }
   for (let i = 1; i < full.length; i++) if (full[i].cheers?.[0] && full[i].cheers[0] === full[i - 1].cheers?.[0]) bad(`${r.voice}: sessions ${i} and ${i + 1} both said ${full[i].cheers[0]}`);
-  for (const s of r.sessions.filter((x) => x.kind === 'fight')) {
+  for (const s of r.sessions.filter((x) => x.kind === 'fight' || x.kind === 'fight_off')) {
     // The session's own closing line ("Session complete. Good work.") may share a clip with the
     // pool: the cheer is the one line asked on its own, and it never repeats that closing line.
     const said = (s.asks || []).filter((a) => CHEER_LINES.some((l) => l.toLowerCase() === String(a).toLowerCase()));
@@ -192,7 +195,10 @@ for (const r of results) {
     const echo = key && (s.asks || []).some((a) => a !== said[0] && String(a).toLowerCase().includes(key));
     if (s.error || said.length !== 1 || own !== 1 || echo || s.otherVoice || s.engine?.length) bad(`${r.voice} fight rounds: ${s.error || `cheers asked ${JSON.stringify(said)}, its clip played ${own}x, echo ${!!echo}, other voice ${s.otherVoice}, engine ${JSON.stringify(s.engine)}`}`);
   }
-  for (const s of r.sessions.filter((x) => x.kind === 'fight_off')) if (s.error || (s.asks || []).length) bad(`${r.voice} coach off: ${s.error || `asked ${JSON.stringify(s.asks)}`}`);
+  for (const s of r.sessions.filter((x) => x.kind === 'fight_muted')) {
+    const said = (s.asks || []).filter((a) => CHEER_LINES.some((l) => l.toLowerCase() === String(a).toLowerCase()));
+    if (s.error || said.length) bad(`${r.voice} voice fader at zero: ${s.error || `cheer asked ${JSON.stringify(said)}`}`);
+  }
   for (const s of r.sessions.filter((x) => x.kind === 'early')) if (s.error || s.cheers?.length || s.asks?.length) bad(`${r.voice} FINISH EARLY: ${s.error || `asked ${JSON.stringify(s.asks)}`}`);
   if (r.errors.length) console.log(`${r.voice} page errors: ${r.errors.join(' | ')}`);
 }
