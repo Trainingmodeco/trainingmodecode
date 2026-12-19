@@ -126,6 +126,11 @@ jobs:
       - name: Account sync tests
         run: npm run -s test:sync
 
+      # Training Camp per discipline: each discipline its own level, title and S1/S2 state; the old single
+      # camp moves once to the discipline of the latest camp session (else the profile's, else Boxing).
+      - name: Training Camp per-discipline tests
+        run: npm run -s test:camp-disc
+
       # Home's shortcut row (switch favorites) follows what the athlete trained most last week, picked
       # once a week: the owner's examples, ties, week edges, a week off, a new athlete, switch off.
       - name: Home favourites tests

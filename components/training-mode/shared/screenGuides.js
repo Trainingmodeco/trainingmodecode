@@ -194,12 +194,13 @@ export const withFightHub = (steps) => steps.flatMap((s) => {
 // held back on that screen: no step pointed at it.
 const ROUNDS_GONE = new Set(['fh-fight-focus', 'fh-combo']);
 const ROUNDS_PAGES_GONE = new Set([PAGE_TOURS.fight_focus.screen, PAGE_TOURS.combo_coach.screen]);
+const ROUNDS_DISCIPLINE_STEP = { target: 'fr-discipline', title: 'YOUR DISCIPLINE', body: 'Boxing, Kickboxing, Muay Thai or MMA. The same pick as the Fight hub.' };
 const ROUNDS_COACH_STEP = { target: 'fr-coach', title: 'COACH OFF OR ON', body: 'OFF: bell, clock and round calls. ON: the coach calls combos or a focus.' };
 export const withFightRounds = (steps) => steps.flatMap((s) => {
   if (s.screen === FIGHT && ROUNDS_GONE.has(s.target)) return [];
   if (s.back === FIGHT && ROUNDS_PAGES_GONE.has(s.screen)) return [];
   if (s.screen === FIGHT && s.target === 'fh-just-train') return [{ ...s, body: 'A round timer for bag, pads or sparring. The coach is yours to switch on.' }];
-  if (s.back === FIGHT && s.screen === PAGE_TOURS.just_train.screen && s.target === 'jt-presets') return [s, { ...s, ...ROUNDS_COACH_STEP }];
+  if (s.back === FIGHT && s.screen === PAGE_TOURS.just_train.screen && s.target === 'jt-presets') return [{ ...s, ...ROUNDS_DISCIPLINE_STEP }, { ...s, ...ROUNDS_COACH_STEP }];
   return [s];
 });
 
@@ -511,7 +512,7 @@ export const SCREEN_GUIDES = {
   // FIGHT ROUNDS (simplify.fightRounds): only rows that are always on the screen.
   fight_rounds_setup: [
     { target: null, title: '⏱ FIGHT ROUNDS', body: 'One round timer for bag, pads or sparring. The coach is yours to switch on.' },
-    { target: 'jt-presets', title: 'PRESETS', body: 'Common setups. Tap one to load it, or save your own.' },
+    { target: 'fr-discipline', title: 'YOUR DISCIPLINE', body: 'Boxing, Kickboxing, Muay Thai or MMA. The same pick as the Fight hub.' },
     { target: 'fr-coach', title: 'COACH OFF OR ON', body: 'OFF: just the timer. ON: it calls the combos or sets a focus each round.' },
     { target: 'jt-steppers', title: 'YOUR ROUNDS', body: 'Rounds, round length and rest. Tap a number to type it. Length is in minutes.' },
     { target: 'ff-ghost', title: '👻 GHOST BATTLES', body: 'Race a past run: MY BEST or a friend\'s CODE. The coach comes on.' },

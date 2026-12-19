@@ -1,6 +1,6 @@
 import { loadStats } from './userStats';
 import { getActiveChallenge as getArcadeActive } from './arcadeProgress';
-import { loadCampProgress } from './campProgress';
+import { loadCampProgress, currentCampDisc } from './campProgress';
 import { campLevels } from '../protocol/content';
 
 // Comeback cutscenes (Simplify revamp, Comeback.dc.html) — a full-screen
@@ -64,7 +64,9 @@ export function dueComeback(now = Date.now()) {
     const last = lastOf('Training Camp');
     const d = daysSince(last || first, now);
     if (d >= 30) {
-      const level = loadCampProgress();
+      // The camp of the athlete's current discipline (the stored profile pick;
+      // each discipline has its own camp, data/campProgress).
+      const level = loadCampProgress(currentCampDisc());
       const info = campLevels.find(l => l.level === level) || campLevels[0];
       return { view: 'camp', days: d, never: !last, level, phase: info?.phase_label || 'FOUNDATION', title: info?.title || '' };
     }

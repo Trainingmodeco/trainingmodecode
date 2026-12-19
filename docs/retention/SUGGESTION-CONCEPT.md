@@ -460,3 +460,44 @@ stopped session, the card at 394x716, 360x640 and 390x844 with the end screen un
 NOT NOW, and each pick's START (circuit, then the card on the logged cardio summary, stretch, abs,
 cool-down).
 
+
+## 12. Stage 2: the Pro card, wired (2026-12-18, owner preview)
+
+**The gate.** `SUGGEST_PRO = false` in `data/suggestCard.js`, on top of `SUGGEST_CARD`: nobody sees the Pro card or
+the free card's quiet note except the owner preview. Off, the free card is exactly stage 1. On, the existing
+entitlement check (`isPro()`) decides: Pro athletes get the Pro card, free athletes the free card (plus the note when
+due). **Until `PAYWALL_ENABLED` is on, `isPro()` is true for everyone**, so opening `SUGGEST_PRO` before the paywall
+would give everyone the Pro card.
+
+**The owner's switch.** On a test host only (a deploy preview or branch deploy `<name>--<site>.netlify.app`,
+localhost) and only with the owner flag: `?pro=1` shows the Pro card, `?pro=0` the free card (and its note),
+`?pro=auto` hands it back to the entitlement. It is remembered on that address (`tm_suggest_pro_view`). On the live
+site (apptrainingmode.com, lovely-hummingbird-5282da.netlify.app) the URL and anything stored are ignored (tested, and driven on
+a phone pointed at the live host name). Preview link: `<deploy preview>/?owner=1&pro=1` (or `&pro=0`).
+
+**What the Pro card reads (stored data only).** The banked rows (`tm_user_stats`; the session's own row, banked a
+moment before, is left out so it is not counted twice), the profile's goal and discipline, the game plan (usual
+minutes until 3 sessions know them, rest days), the gear the athlete **set** (`tm_equipment`; never set = no gear
+claimed, although `loadEquipment` assumes all gear for routing), the week target. Chips that name the week streak or
+POWER show only while those features are on (`retentionOn`). Under 3 banked sessions: the free picks and "Pro
+learns from your sessions: N more sessions to go.", no chips, no tomorrow. A fit row with no groups or focus in the
+window switches off every upper / legs / core claim (stage 1). No discipline stored: the rounds pick says "ROUNDS"
+and starts in the discipline open in the app. `hard` is now stamped on a HARD or ADVANCED session.
+
+**Text only.** No speech, no new clips (the Pro lines are late 2027, section 10). The sheet imports no voice code.
+
+**What each Pro pick starts** (App `startSuggested`, existing actions, driven in `scripts/suggest-live-check.mjs`):
+
+| Pick | Starts | Driven |
+|---|---|---|
+| CORE / LEGS / UPPER BODY, FINISHER (Quick Mission) | `quickMissionConfig({ duration: 5..20, focus, workoutType: Hybrid when light weights are set, difficulty EASY in a comeback })` | CORE 20 (boxer), EASY CORE 10 (comeback) |
+| CARDIO CIRCUIT (sized) | Cardio Mode ROUNDS 40/20 (30/30 in a comeback), 1 + rounds + 1 minutes | 20 min, 18 rounds, run and logged |
+| `<DISCIPLINE>` ROUNDS | Just Train, rounds × 3:00, preset Bag when a bag is set | MUAY THAI 2 × 3:00 Bag |
+| BURPEE HELL | the classic, as Quick Mission's startClassic (new: `w.classic`) | runs |
+| CARDIO CIRCUIT / ABS / STRETCH / COOL-DOWN | as stage 1 | circuit, stretch (mobility block), cool-down (jog) |
+
+**Checks.** `npm run test:suggestions` (the Pro wiring: gate, owner switch refused on the live host, stored-data
+only, the live check's athletes, every Pro target). `node scripts/suggest-live-check.mjs` after `npm run -s
+build:web`: stage 1 with `?pro=0`, then the athletes of `scripts/suggest-pro-athletes.mjs` (boxer with no core in 14
+days at 394x716, 360x640, 390x844; heavy week; comeback after 9 days off at 19:26; Muay Thai fighter; frequent free
+athlete with the note; the live-host refusal).

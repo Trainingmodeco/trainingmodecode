@@ -8,9 +8,12 @@
 // Run with `npm run test:path`.
 const store = new Map();
 let writes = 0;
+let campMigrations = 0;
 const ls = {
   getItem: (k) => (store.has(k) ? store.get(k) : null),
-  setItem: (k, v) => { writes++; store.set(k, String(v)); },
+  // The camp's one-time move to per-discipline camps (data/campProgress, on its
+  // first read) is the only write a read may make; counted apart.
+  setItem: (k, v) => { if (k === 'tm_camp_v2') campMigrations++; else writes++; store.set(k, String(v)); },
   removeItem: (k) => store.delete(k),
   clear: () => store.clear(),
 };
@@ -246,6 +249,7 @@ check('camp cursor 4: NEXT UP is level 4', nu?.kind === 'camp' && nu.number === 
 store.set('tm_last_session_v1', '{bad json');
 check('a broken record: no row, no throw', N.loadNextUp() === null);
 check('reading wrote nothing to storage', writes === 0, `writes ${writes}`);
+check('… but the camp\'s one-time migration, once', campMigrations === 1, `migrations ${campMigrations}`);
 
 section('the end screens\' stars row (as stored after the clear)');
 store.set('tm_arcade_progress', JSON.stringify({ 'grappler-protocol': { completedStages: { [GRAP.stages[0].id]: { completed: true, stars: 2, paths: ['fit', 'fight'] } } } }));

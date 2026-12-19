@@ -275,8 +275,10 @@ check('a concept saga\'s boss stage, from its cfg', S.conceptStageBoss({ concept
 check('… its first stage is not; a plain Fight Focus cfg is not', S.conceptStageBoss({ conceptId: entry.concept.id, conceptArc: 'hybrid', conceptStage: 0 }) === false && S.conceptStageBoss({ mode: 'Fight Focus' }) === false);
 
 section('camp: RETRY opens the map on that level');
-S.requestCampRetry(5);
-check('taken once', S.takeCampRetry() === 5 && S.takeCampRetry() === null);
+S.requestCampRetry(5, 'MMA');
+{ const t = S.takeCampRetry(); check('taken once, with its discipline', t?.level === 5 && t?.disc === 'MMA' && S.takeCampRetry() === null); }
+S.requestCampRetry(3);
+check('no discipline given: null (the map stays on its tab)', S.takeCampRetry()?.disc === null);
 
 section('the switch');
 store.clear();
