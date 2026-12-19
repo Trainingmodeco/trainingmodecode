@@ -46,3 +46,29 @@ node verify-subpath.mjs build /pad-work
 Unzip into the app's `public/` folder so the page is `public/pad-work/index.html`, served at `https://<app-domain>/pad-work/`.
 Practice Mode then embeds `<iframe src="/pad-work/" allow="camera">` and listens with `listenForPadworkResults` as described above.
 Use another `--base` if the route name changes; nothing else needs editing.
+
+## Embed mode and the next-step message (`padwork_next`, page side done 2026-12-19)
+
+Inside a same-origin frame the page switches itself to embed mode (`tools/app_embed.py`): no title row, no duplicate
+PAD WORK / KICK CHECKS heading, no stats before play (one compact HUD only while a round runs), the app's buttons, cards,
+fonts and 44 px tap targets, and the result card in the app's finish pattern. `?embed=app` forces it on, `?embed=off`
+turns it off; `package_for_app.py --embed` writes `<html data-embed="app">` so the app copy is in embed mode even when
+opened directly. Bottom room for the app's tab bar: the CSS variable `--padwork-bottom` (default `88px`, plus the safe-area
+inset). Change it with `?bottom=<px>` (0-240) on the frame address, or from the app (same origin):
+`frame.contentDocument.documentElement.style.setProperty('--padwork-bottom', '24px')`.
+
+The result card offers TAKE IT TO COMBO COACH, GO AGAIN and BACK TO PRACTICE. The two hand-offs send ONE message to the
+parent, same origin only, like `padwork_result`:
+
+| Field | Value |
+|---|---|
+| `v` | `1` |
+| `type` | `'padwork_next'` |
+| `to` | `'combo'` (Combo Coach) or `'back'` (Practice). `'shadowbox'` is reserved: no button sends it yet |
+
+It is also fired on the page as the window event `tm-padwork-next` (`detail: { to }`). Nothing else is in it: no ids, no
+counts. The app should accept it only when `event.origin === location.origin` and `event.source === frame.contentWindow`,
+then navigate (unmounting the frame). If nothing happens within 0.9 s the page shows a hint ("Use the back arrow at the
+top to leave Pad Work." / "Open Combo Coach from Practice Mode."), so an app that does not listen yet is harmless.
+GO AGAIN stays inside the page (back to the round menu). Opened with no parent frame the two hand-off buttons are hidden.
+Tested by `node verify-embed.mjs` (and `node verify-embed.mjs <site-root> /pad-work` on a packaged copy).
