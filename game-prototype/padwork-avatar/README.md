@@ -63,8 +63,8 @@ Inside the app's frame the page drops its own title row and pre-round stats, sho
 ### One round per discipline (2026-12-19)
 The owner: "Don't separate between pad work. Just separate between boxing, kickboxing, Muay Thai, and MMA." The page now runs
 ONE Pad Work round, and `?discipline=boxing|kickboxing|muay-thai|mma` decides what it holds: Boxing is the Boxing Combo round
-(punch pads, head movement, counters; camera and touch, unchanged); Kickboxing and Muay Thai mix punches with kicks (Muay
-Thai also knees, elbows, flying knee), block or check the trainer's strikes, then counter (touch only, no head movement);
+(punch pads, head movement, counters; camera and touch, unchanged); Kickboxing and Muay Thai mix punches with kicks and
+knees (Muay Thai also elbows and the flying knee; knees in Kickboxing are the owner's call of 2026-12-19), block or check the trainer's strikes, then counter (touch only, no head movement);
 MMA is wired like Kickboxing with the app's MMA list (content not decided by the owner). No drill tabs in the app's frame;
 standalone has a discipline picker and the old drills only by address (`?drill=pads|defense|kickcheck`). The trainer's arms do
 not hold a kick pad yet (existing holder poses stand in). Details and the credit estimate for real holder frames:

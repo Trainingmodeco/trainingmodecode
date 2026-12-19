@@ -48,7 +48,8 @@ const PUNCHES = ['JAB', 'CROSS', 'HOOK', 'REAR HOOK', 'LEAD UPPERCUT', 'REAR UPP
 const HEAD_MOVES = ['slip', 'duck', 'cover'];
 // The app's lists (components/training-mode/data/customCombos.js DISCIPLINE_STRIKES), as kick-side cue names.
 const KB = ['LEAD TEEP', 'REAR TEEP', 'LEAD LOW KICK', 'REAR LOW KICK', 'LEAD BODY KICK', 'REAR BODY KICK', 'LEAD HIGH KICK', 'REAR HIGH KICK', 'SWITCH KICK', 'HOOK KICK'];
-const LISTS = { kickboxing: KB, 'muay-thai': [...KB, 'LEAD KNEE', 'REAR KNEE', 'LEAD ELBOW', 'REAR ELBOW', 'FLYING KNEE'],
+// Kickboxing also gets the lead/rear knee (the owner, 2026-12-19), not on the app's Kickboxing list.
+const LISTS = { kickboxing: [...KB, 'LEAD KNEE', 'REAR KNEE'], 'muay-thai': [...KB, 'LEAD KNEE', 'REAR KNEE', 'LEAD ELBOW', 'REAR ELBOW', 'FLYING KNEE'],
   mma: [...KB, 'LEAD KNEE', 'REAR KNEE', 'LEAD ELBOW', 'REAR ELBOW', 'SUPERMAN PUNCH', 'SPINNING BACKFIST', 'SPINNING BACK ELBOW', 'QUESTION MARK KICK'] };
 
 // 1. Pools, defence and counters per discipline; embed: no tabs, no picker; camera only for boxing.
@@ -62,7 +63,7 @@ for (const [key, label] of Object.entries(DISCS)) {
     say(flat.every((n) => PUNCHES.includes(n)) && PUNCHES.every((n) => flat.includes(n)), 'boxing: punches only on the pads (jab, cross, both hooks, both uppercuts, body)');
     say(HEAD_MOVES.every((m) => s.def.includes(m)) && s.def.includes('block') && !s.def.includes('check'), 'boxing: head movement (slips, duck, covers) and the shell block, no kick checks: ' + [...new Set(s.def)].join(','));
   } else {
-    say(LISTS[key].every((n) => flat.includes(n)) && flat.every((n) => PUNCHES.includes(n) || LISTS[key].includes(n)), `${key}: every strike of the app's ${label} list is in the deck, nothing outside it`);
+    say(LISTS[key].every((n) => flat.includes(n)) && flat.every((n) => PUNCHES.includes(n) || LISTS[key].includes(n)), `${key}: every strike of the app's ${label} list${key === 'kickboxing' ? ' (plus the lead/rear knee)' : ''} is in the deck, nothing outside it`);
     const share = kicks.length / flat.length;
     say(share >= 0.55 && share <= 0.65, `${key}: ${Math.round(share * 100)}% kicks/knees/elbows, ${100 - Math.round(share * 100)}% punches on the pads (${flat.length} cues a deck)`);
     say(!s.def.some((m) => HEAD_MOVES.includes(m)) && s.def.includes('block') && s.def.includes('check'), `${key}: no head movement; shell block and kick checks only: ${[...new Set(s.def)].join(',')}`);
@@ -177,7 +178,7 @@ for (const [key, label] of Object.entries(DISCS)) for (const vp of [{ w: 360, h:
 // 4. Screenshots for the owner: menu, attack cues and a defence cue per discipline, both trainers, both phone sizes.
 if (shots) {
   fs.mkdirSync(shots, { recursive: true });
-  const SHOW = { boxing: ['HOOK'], kickboxing: ['REAR LOW KICK', 'LEAD BODY KICK', 'REAR HIGH KICK'], 'muay-thai': ['LEAD TEEP', 'REAR KNEE', 'REAR ELBOW'], mma: ['SUPERMAN PUNCH', 'QUESTION MARK KICK'] };
+  const SHOW = { boxing: ['HOOK'], kickboxing: ['REAR LOW KICK', 'LEAD BODY KICK', 'REAR HIGH KICK', 'REAR KNEE'], 'muay-thai': ['LEAD TEEP', 'REAR KNEE', 'REAR ELBOW'], mma: ['SUPERMAN PUNCH', 'QUESTION MARK KICK'] };
   for (const key of Object.keys(DISCS)) for (const vp of [{ w: 360, h: 740 }, { w: 390, h: 844 }]) for (const who of ['male', 'female']) {
     const { page, fr } = await framed(`/?discipline=${key}&trainer=${who}&bottom=16`, vp);
     const base = `${key}-${who}-${vp.w}x${vp.h}`;
