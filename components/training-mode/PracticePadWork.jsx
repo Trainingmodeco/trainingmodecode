@@ -5,7 +5,7 @@ import { xpFor } from './data/practiceRound';
 import { addPracticeSession } from './data/userStats';
 import { notePracticed } from './data/practiceInvite';
 import { recordKind } from './data/lastKind';
-import { validateResult, computeAward, awardsToday, noteAward, padWorkSrc, padWorkHint, isKickPage, readNext } from './data/padworkResult';
+import { validateResult, computeAward, awardsToday, noteAward, padWorkSrc, padWorkHint, readNext } from './data/padworkResult';
 import useWakeLock from './hooks/useWakeLock';
 import useBackGuard from './hooks/useBackGuard';
 import { loadProfile } from './data/userProfile';
@@ -105,11 +105,10 @@ export default function PracticePadWork({ discipline, tier = 0, onBack, onComboC
     return () => window.removeEventListener('message', onMessage);
   }, [tier]);
 
-  const did = isKickPage(discipline) ? 'checked' : 'landed';
   const line = !last ? padWorkHint(discipline)
-    : last.xp > 0 ? `+${last.xp} XP · ${last.strikesLanded} of ${last.strikesCalled} ${did}`
-      : last.capped ? `Logged · ${last.strikesLanded} of ${last.strikesCalled} ${did} · today's Pad Work XP is used up`
-        : `Logged · ${last.strikesLanded} of ${last.strikesCalled} ${did} · 30 seconds earns XP`;
+    : last.xp > 0 ? `+${last.xp} XP · ${last.strikesLanded} of ${last.strikesCalled} landed`
+      : last.capped ? `Logged · ${last.strikesLanded} of ${last.strikesCalled} landed · today's Pad Work XP is used up`
+        : `Logged · ${last.strikesLanded} of ${last.strikesCalled} landed · 30 seconds earns XP`;
 
   return (
     <PhoneFrame useBrandBg>

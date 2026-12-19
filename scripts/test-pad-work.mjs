@@ -57,17 +57,21 @@ check('a broken record reads as zero', P.awardsToday(NOW) === 0);
 
 console.log('the page and the app');
 const base = (d, x) => P.padWorkSrc(d, x).split('?')[0];
-check('boxing opens pad work', base('Boxing') === '/pad-work/index.html' && base('MMA') === '/pad-work/index.html');
-check('kicking disciplines open kick checks', base('Kickboxing') === '/pad-work/kickboxing/index.html' && base('Muay Thai') === '/pad-work/kickboxing/index.html');
+check('one page for every discipline', ['Boxing', 'Kickboxing', 'Muay Thai', 'MMA'].every((d) => base(d) === '/pad-work/index.html'));
+const q = (d, x) => new URLSearchParams(P.padWorkSrc(d, x).split('?')[1]);
+check('the page is told the discipline', q('Boxing').get('discipline') === 'boxing' && q('Kickboxing').get('discipline') === 'kickboxing' && q('Muay Thai').get('discipline') === 'muay-thai' && q('MMA').get('discipline') === 'mma');
+check('an unknown discipline gets the boxing round', [undefined, null, '', 'Karate'].every((d) => q(d).get('discipline') === 'boxing'));
 check('the frame addresses end in .html (a folder address would be stored as the app shell by an older worker)', ['Boxing', 'Kickboxing'].every((d) => ['male', 'female'].every((x) => base(d, x).endsWith('.html'))));
-check('a female profile gets the female trainer', P.padWorkSrc('Boxing', 'female') === '/pad-work/index.html?trainer=female&bottom=16' && P.padWorkSrc('Muay Thai', 'FEMALE') === '/pad-work/kickboxing/index.html?trainer=female&bottom=16');
-check('every other profile gets the male trainer', [undefined, null, '', 'male', 'MALE', 'other', 'x'].every((x) => P.padWorkSrc('Boxing', x) === '/pad-work/index.html?bottom=16'));
-check('the page is told the app keeps the tab bar room (?bottom=16)', ['Boxing', 'Kickboxing', 'MMA', 'Muay Thai'].every((d) => ['male', 'female'].every((x) => new URLSearchParams(P.padWorkSrc(d, x).split('?')[1]).get('bottom') === '16')));
+check('a female profile gets the female trainer', P.padWorkSrc('Boxing', 'female') === '/pad-work/index.html?discipline=boxing&trainer=female&bottom=16' && P.padWorkSrc('Muay Thai', 'FEMALE') === '/pad-work/index.html?discipline=muay-thai&trainer=female&bottom=16');
+check('every other profile gets the male trainer', [undefined, null, '', 'male', 'MALE', 'other', 'x'].every((x) => P.padWorkSrc('Boxing', x) === '/pad-work/index.html?discipline=boxing&bottom=16'));
+check('the page is told the app keeps the tab bar room (?bottom=16)', ['Boxing', 'Kickboxing', 'MMA', 'Muay Thai'].every((d) => ['male', 'female'].every((x) => q(d, x).get('bottom') === '16')));
+check('only boxing is kick-free', !P.hasKicks('Boxing') && ['Kickboxing', 'Muay Thai', 'MMA'].every((d) => P.hasKicks(d)));
 
 console.log('the line under the title');
-check('punch disciplines talk about punches', ['Boxing', 'MMA'].every((d) => /punch/i.test(P.padWorkHint(d)) && !/kick/i.test(P.padWorkHint(d))));
-check('Kickboxing and Muay Thai talk about checking kicks', ['Kickboxing', 'Muay Thai'].every((d) => /check/i.test(P.padWorkHint(d)) && /kick/i.test(P.padWorkHint(d)) && !/punch|mitt/i.test(P.padWorkHint(d))));
-check('the lines stay short', ['Boxing', 'Kickboxing'].every((d) => P.padWorkHint(d).length <= 64));
+check('boxing talks about punches', /punch/i.test(P.padWorkHint('Boxing')) && !/kick/i.test(P.padWorkHint('Boxing')));
+check('the kick disciplines talk about punches and kicks, not checks', ['Kickboxing', 'Muay Thai', 'MMA'].every((d) => /punch/i.test(P.padWorkHint(d)) && /kick/i.test(P.padWorkHint(d)) && !/check|camera/i.test(P.padWorkHint(d))));
+check('Muay Thai and MMA also name knees and elbows', ['Muay Thai', 'MMA'].every((d) => /knee/i.test(P.padWorkHint(d)) && /elbow/i.test(P.padWorkHint(d))) && !/knee|elbow/i.test(P.padWorkHint('Kickboxing')));
+check('the lines stay short', ['Boxing', 'Kickboxing', 'Muay Thai', 'MMA'].every((d) => P.padWorkHint(d).length <= 64));
 
 console.log('the page\'s hand-off (padwork_next)');
 const next = (data, over = {}) => P.readNext({ origin: ORIGIN, source: FRAME, data, ...over }, { expectedOrigin: ORIGIN, expectedSource: FRAME });
@@ -89,6 +93,8 @@ check('the page registers no service worker of its own', !page.includes('service
 check('the page posts its result to its own origin only', page.includes('postMessage(') && page.includes('location.origin') && !/postMessage\([^)]*['"]\*['"]/.test(page));
 check('the page loads no script from another site', !/<script[^>]+src=["']https?:/i.test(page) && /script-src 'self'/.test(page) && /connect-src 'self'/.test(page));
 check('kickboxing needs knees and feet, boxing does not', page.includes("legsNeeded=()=>drill==='kickcheck'") && page.includes('Show your feet') && page.includes('Knees and feet are optional'));
+check('the page runs one round per discipline (tools/discipline.py), no drill tabs in the app', /TM-DISC/.test(page) && /muay-thai/.test(page) && /\.tmField:has\(\[aria-label="Drill"\]\)\{display:none!important\}/.test(page));
+check('the page reports mode pad_work and the discipline for its round', /mode:window\.TMDisc&&TMDisc\.round\(\)\?'pad_work'/.test(page) && /discipline:window\.TMDisc&&TMDisc\.round\(\)\?TMDisc\.label/.test(page));
 check('the dev comparison page is not shipped', !fs.existsSync(root('public/pad-work/compare')) && !page.includes('/compare/'));
 const sw = read('public/sw.js');
 check('the app\'s service worker leaves /pad-work/ alone, before the navigation branch', sw.includes("url.pathname.startsWith('/pad-work/')") && sw.indexOf("startsWith('/pad-work/')") < sw.indexOf("req.mode === 'navigate'"));
@@ -108,7 +114,8 @@ check('the screen is kept awake while Pad Work is open', /useWakeLock\(true\)/.t
 check('the screen checks who sent a hand-off and acts on it', /readNext\(event, \{ expectedOrigin: window\.location\.origin, expectedSource: frame\.contentWindow \}\)/.test(screen)
   && /to === 'combo'[^\n]*onComboCoach\(\)/.test(screen) && /to === 'back'[^\n]*onBack/.test(screen));
 check('the frame ends above the tab bar (the Ladder\'s bottom lane)', screen.includes("calc(max(108px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))") && /paddingBottom: BOTTOM_LANE/.test(screen));
-check('the sub-line comes from padWorkHint (kicks on the kick page)', /padWorkHint\(discipline\)/.test(screen));
+check('the sub-line comes from padWorkHint (the discipline\'s wording)', /padWorkHint\(discipline\)/.test(screen));
+check('the result line says landed for every discipline', !/isKickPage|checked/.test(screen) && /of \$\{last\.strikesCalled\} landed/.test(screen));
 check('Back mid-round asks first: the back arrow and the phone Back (useBackGuard while the page is in a round)',
   /useBackGuard\([^\n]*running\)/.test(screen) && /const running = phase === 'round'/.test(screen) && /onClick=\{leave\}/.test(screen) && /END THIS ROUND\?/.test(screen));
 check('ending from the prompt presses the page\'s own STOP (logged as an early end, as today)', /getElementById\('stop'\)/.test(screen) && /stop\.click\(\)/.test(screen));

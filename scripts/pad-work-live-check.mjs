@@ -3,7 +3,8 @@
 //   - held for everyone: with no owner preview, Practice shows no PAD WORK entry;
 //   - owner preview: the entry opens the pad holder page in a frame of the same origin; a TOUCH round is played by
 //     tapping the lit mitt, stopped after 30 seconds, and the app logs a Practice session with XP it worked out itself;
-//   - Kickboxing opens the kick-check page, with the kick sub-line; Back returns to the Ladder;
+//   - one page for every discipline: Kickboxing, Muay Thai and MMA open it with ?discipline=, a punches-and-kicks
+//     sub-line, no camera button, kick pads in the round; Back returns to the Ladder;
 //   - the result card's hand-offs (padwork_next): COMBO COACH opens Combo Coach, BACK TO PRACTICE the Ladder;
 //   - mid-round, the back arrow and the phone's Back ask "End this round?"; END ROUND ends it as the page's STOP does;
 //   - the Practice order's hand-offs (drill end SHADOWBOX, Shadowbox's PAD WORK) show only in the owner preview;
@@ -113,7 +114,7 @@ await check('owner preview: PAD WORK opens the page, a touch round is played and
     await p.locator('[data-testid="pad-work-entry"]').click({ timeout: 4000 });
     await p.locator('[data-testid="pad-work-frame"]').waitFor({ timeout: 6000 });
     const src = await p.locator('[data-testid="pad-work-frame"]').getAttribute('src');
-    if (src !== '/pad-work/index.html?bottom=16') throw new Error(`frame src ${src}`);
+    if (src !== '/pad-work/index.html?discipline=boxing&bottom=16') throw new Error(`frame src ${src}`);
     const f = p.frameLocator('[data-testid="pad-work-frame"]');
     await f.locator('#touch').waitFor({ timeout: 10000 });
     if (await f.locator('#trainerSelect').isVisible()) throw new Error('the trainer picker shows in the app copy');
@@ -158,30 +159,47 @@ await check('owner preview: PAD WORK opens the page, a touch round is played and
   } finally { await c.close(); }
 });
 
-await check('owner preview: Kickboxing opens the kick-check page, and the app shell is not replaced', async () => {
-  const { c, p, errors, outside, foreign } = await openPractice({ owner: true });
-  try {
-    await p.getByRole('tab', { name: /^Kickboxing$/i }).click({ timeout: 4000 });
-    await S(500);
-    await p.locator('[data-testid="pad-work-entry"]').click({ timeout: 4000 });
-    const frame = p.locator('[data-testid="pad-work-frame"]');
-    await frame.waitFor({ timeout: 6000 });
-    const src = await frame.getAttribute('src');
-    if (src !== '/pad-work/kickboxing/index.html?bottom=16') throw new Error(`frame src ${src}`);
-    const sub = await p.locator('[data-testid="pad-work-line"]').innerText();
-    if (!/check/i.test(sub) || !/kick/i.test(sub) || /punch|mitt/i.test(sub)) throw new Error(`kick page sub-line: "${sub}"`);
-    const f = p.frameLocator('[data-testid="pad-work-frame"]');
-    await f.locator('#drillTitle').waitFor({ timeout: 10000 });
-    const title = await f.locator('#drillTitle').innerText();
-    if (!/KICK CHECKS/.test(title)) throw new Error(`drill title ${title}`);
-    await shot(p, 'pad-4-kickboxing');
-    await S(800);
-    if (outside.length) throw new Error(`the frame asked outside /pad-work/: ${[...new Set(outside)].slice(0, 4).join(', ')}`);
-    if (foreign.length) throw new Error(`the frame asked another site: ${foreign.slice(0, 3).join(', ')}`);
-    if (errors.length) throw new Error(errors.join(' | '));
-    return title;
-  } finally { await c.close(); }
-});
+for (const [tab, key] of [['Kickboxing', 'kickboxing'], ['Muay Thai', 'muay-thai'], ['MMA', 'mma']]) {
+  await check(`owner preview: ${tab} opens the one Pad Work page with its discipline (punches and kicks, touch only), and the app shell is not replaced`, async () => {
+    const { c, p, errors, outside, foreign } = await openPractice({ owner: true });
+    try {
+      await p.getByRole('tab', { name: new RegExp(`^${tab}$`, 'i') }).click({ timeout: 4000 });
+      await S(500);
+      await p.locator('[data-testid="pad-work-entry"]').click({ timeout: 4000 });
+      const frame = p.locator('[data-testid="pad-work-frame"]');
+      await frame.waitFor({ timeout: 6000 });
+      const src = await frame.getAttribute('src');
+      if (src !== `/pad-work/index.html?discipline=${key}&bottom=16`) throw new Error(`frame src ${src}`);
+      const sub = await p.locator('[data-testid="pad-work-line"]').innerText();
+      if (!/punch/i.test(sub) || !/kick/i.test(sub) || /check|camera/i.test(sub)) throw new Error(`sub-line: "${sub}"`);
+      const f = p.frameLocator('[data-testid="pad-work-frame"]');
+      await f.locator('#touch').waitFor({ timeout: 10000 });
+      if (await f.locator('#camera').isVisible()) throw new Error('the camera button shows in a kick discipline');
+      if (await f.locator('[data-drill]').first().isVisible().catch(() => false)) throw new Error('drill tabs show in the app copy');
+      const inside = await (await frame.elementHandle()).contentFrame();
+      const s = await inside.evaluate('({ key: TMDisc.key, drill, kicks: BOX_SEQUENCES.flat().filter((n) => / KICK|TEEP|KNEE|ELBOW/.test(n)).length })');
+      if (s.key !== key || s.drill !== 'combo' || s.kicks < 5) throw new Error(`page round ${JSON.stringify(s)}`);
+      await shot(p, `pad-4-${key}-menu`);
+      await f.locator('#touch').click({ timeout: 4000 });
+      let kick = '';
+      const t0 = Date.now();
+      while (Date.now() - t0 < 20000 && !kick) {
+        const n = await inside.evaluate('active && !active.contacts ? active.name : ""');
+        if (/KICK|TEEP|KNEE|ELBOW|SUPERMAN|BACKFIST/.test(n)) kick = n;
+        else { await f.locator('#target:not([hidden])').click({ timeout: 300, force: true }).catch(() => {}); await S(200); }
+      }
+      if (!kick) throw new Error('no kick-side pad called in 20 seconds');
+      await S(400);
+      await shot(p, `pad-5-${key}-round`);
+      await f.locator('#stop').click({ timeout: 4000 });
+      await S(800);
+      if (outside.length) throw new Error(`the frame asked outside /pad-work/: ${[...new Set(outside)].slice(0, 4).join(', ')}`);
+      if (foreign.length) throw new Error(`the frame asked another site: ${foreign.slice(0, 3).join(', ')}`);
+      if (errors.length) throw new Error(errors.join(' | '));
+      return `${src}; "${sub}"; first kick-side cue ${kick}`;
+    } finally { await c.close(); }
+  });
+}
 
 await check('the trainer follows the profile: male by default, female when the profile says female', async () => {
   const seen = {};
@@ -192,7 +210,7 @@ await check('the trainer follows the profile: male by default, female when the p
       const frame = p.locator('[data-testid="pad-work-frame"]');
       await frame.waitFor({ timeout: 6000 });
       const src = await frame.getAttribute('src');
-      const want = female ? '/pad-work/index.html?trainer=female&bottom=16' : '/pad-work/index.html?bottom=16';
+      const want = female ? '/pad-work/index.html?discipline=boxing&trainer=female&bottom=16' : '/pad-work/index.html?discipline=boxing&bottom=16';
       if (src !== want) throw new Error(`frame src ${src}, wanted ${want}`);
       const f = p.frameLocator('[data-testid="pad-work-frame"]');
       await f.locator('#touch').waitFor({ timeout: 10000 });
