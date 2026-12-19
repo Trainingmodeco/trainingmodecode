@@ -162,3 +162,11 @@ before the fix), verify-sprites, verify-selfhost, verify-result, the result unit
 - `package_for_app.py --no-trainer-picker`: the app copy shows no MALE / FEMALE picker (setup menu and move library) and no
   trainer wording. It uses the page's existing `data-profile-avatar` hook: male unless opened with `?trainer=female`.
   The prototype pages keep the picker.
+
+## Update 2026-12-19 (later): the trainer follows the profile in the app
+
+- Founder's rule: a profile that says female gets the female trainer; every other profile gets the male trainer. No picker.
+- App side (`claude/pad-work-embed`, draft PR #113): `padWorkSrc(discipline, sex)` adds `?trainer=female` to the frame address;
+  the app copy (packaged with `--no-trainer-picker`) reads it. Unit tests and the in-app check cover both profiles.
+- The app-drop zip now mirrors the app's root folder: `public/pad-work/`, the new app files, a patch for the five edited
+  files and a readme. Applied to a clean copy of the app branch it reproduces the pull request exactly.
