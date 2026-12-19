@@ -68,9 +68,31 @@ export function noteAward(now = Date.now()) {
 
 // The page for a discipline: kick checks for the disciplines that kick, pad work for the rest.
 export const PAD_WORK_BASE = '/pad-work';
+export const isKickPage = (discipline) => discipline === 'Kickboxing' || discipline === 'Muay Thai';
+// The app ends the frame above its own tab bar, so the page needs only a little room of its own at the bottom
+// (the page keeps 88 px by default, for when the tab bar sits over it).
+export const PAD_WORK_BOTTOM = 16;
 // The trainer follows the profile: a profile that says female gets the female trainer, everyone else the male one.
 export const padWorkTrainer = (sex) => (String(sex || 'male').toLowerCase() === 'female' ? 'female' : 'male');
 export function padWorkSrc(discipline, sex) {
-  const page = discipline === 'Kickboxing' || discipline === 'Muay Thai' ? `${PAD_WORK_BASE}/kickboxing/index.html` : `${PAD_WORK_BASE}/index.html`;
-  return padWorkTrainer(sex) === 'female' ? `${page}?trainer=female` : page;
+  const page = isKickPage(discipline) ? `${PAD_WORK_BASE}/kickboxing/index.html` : `${PAD_WORK_BASE}/index.html`;
+  const trainer = padWorkTrainer(sex) === 'female' ? 'trainer=female&' : '';
+  return `${page}?${trainer}bottom=${PAD_WORK_BOTTOM}`;
+}
+
+// The line under the screen's title before a round has been played: punches on the pad page, checks on the kick page.
+export const padWorkHint = (discipline) => (isKickPage(discipline)
+  ? 'Tap to check the kick, or use the camera and lift your shin.'
+  : 'Tap the mitt, or use the camera and throw the punch.');
+
+// The page's hand-off from its result card: { v: 1, type: 'padwork_next', to: 'combo' | 'back' }, posted to its own
+// origin. Answers where to go, or null for anything else (another origin or window, another shape, an unknown place).
+// 'shadowbox' is reserved by the page but no button sends it, so it is refused here too.
+export const PAD_WORK_NEXT = new Set(['combo', 'back']);
+export function readNext(event, { expectedOrigin, expectedSource } = {}) {
+  if (!event || event.origin !== expectedOrigin) return null;
+  if (!expectedSource || event.source !== expectedSource) return null;
+  const d = event.data;
+  if (!d || typeof d !== 'object' || d.type !== 'padwork_next' || d.v !== 1) return null;
+  return typeof d.to === 'string' && PAD_WORK_NEXT.has(d.to) ? d.to : null;
 }

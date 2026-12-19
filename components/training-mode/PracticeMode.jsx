@@ -36,6 +36,8 @@ import { isOwnerPreview } from './data/concepts';
 // PAD WORK (PracticePadWork.jsx: the pad holder game with touch and camera rounds) is held for everyone while this
 // is false: only the owner preview sees its entry, until the camera has been tested on real phones.
 export const PAD_WORK = false;
+// The Practice order the owner chose (docs/pad-work/PRACTICE-ORDER.md): Learn, Drill, Shadowbox, Pad Work, Combo Coach.
+// Its hand-offs (the drill's SHADOWBOX, Shadowbox's PAD WORK, Pad Work's COMBO COACH) show only where PAD WORK shows.
 
 const small = { font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', whiteSpace: 'nowrap' };
 
@@ -153,7 +155,12 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
   }, [drill, discipline, moves, beginner]);
 
   if (padOpen && padWork) {
-    return <PracticePadWork discipline={discipline} tier={tierFor(done)} onBack={() => setPadOpen(false)}/>;
+    return (
+      <PracticePadWork
+        discipline={discipline} tier={tierFor(done)} onBack={() => setPadOpen(false)}
+        onComboCoach={onComboCoach ? () => { setPadOpen(false); onComboCoach(discipline); } : undefined}
+      />
+    );
   }
 
   if (shadowOpen && shadowClips.length) {
@@ -161,6 +168,7 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
       <PracticeShadowboxing
         clips={shadowClips} discipline={discipline} onBack={() => setShadowOpen(false)} onComboCoach={onComboCoach}
         onDiscipline={pickDiscipline}
+        onPadWork={padWork ? () => { setShadowOpen(false); setPadOpen(true); } : undefined}
       />
     );
   }
@@ -352,6 +360,7 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
           onFinish={finishDrill}
           onNext={(m) => { setDrill(null); setCardId(m.id); }}
           onComboCoach={() => { setDrill(null); onComboCoach?.(discipline); }}
+          onShadowbox={padWork && shadowClips.length > 0 ? () => { setDrill(null); setShadowOpen(true); } : undefined}
         />
       )}
     </PhoneFrame>

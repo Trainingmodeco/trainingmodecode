@@ -3,12 +3,15 @@
 //   - held for everyone: with no owner preview, Practice shows no PAD WORK entry;
 //   - owner preview: the entry opens the pad holder page in a frame of the same origin; a TOUCH round is played by
 //     tapping the lit mitt, stopped after 30 seconds, and the app logs a Practice session with XP it worked out itself;
-//   - Kickboxing opens the kick-check page; Back returns to the Ladder;
+//   - Kickboxing opens the kick-check page, with the kick sub-line; Back returns to the Ladder;
+//   - the result card's hand-offs (padwork_next): COMBO COACH opens Combo Coach, BACK TO PRACTICE the Ladder;
+//   - mid-round, the back arrow and the phone's Back ask "End this round?"; END ROUND ends it as the page's STOP does;
+//   - the Practice order's hand-offs (drill end SHADOWBOX, Shadowbox's PAD WORK) show only in the owner preview;
 //   - the frame asks for nothing outside /pad-work/ and nothing from another site, and no page throws.
 // The camera round needs a person in front of a camera: it is checked on the prototype branch with real footage
 // (game-prototype/padwork-avatar/verify-camera-live.mjs) and, before release, on real phones.
 //
-//   npm run -s build:web && node scripts/pad-work-live-check.mjs [--shots <dir>]
+//   npm run -s build:web && node scripts/pad-work-live-check.mjs [--shots <dir>] [--only <regex>]
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -19,6 +22,7 @@ const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const SHOTS = opt('shots', null);
+const ONLY = opt('only', null) ? new RegExp(opt('only'), 'i') : null;   // --only <regex>: run the checks whose name matches
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 if (!fs.existsSync(path.join(ROOT, 'index.html'))) { console.error('dist/index.html missing: npm run -s build:web'); process.exit(2); }
 if (!fs.existsSync(path.join(ROOT, 'pad-work', 'index.html'))) { console.error('dist/pad-work/index.html missing'); process.exit(2); }
@@ -51,6 +55,7 @@ const seed = () => {
 
 let pass = 0, fail = 0;
 const check = async (name, fn) => {
+  if (ONLY && !ONLY.test(name)) return;
   let line;
   try { const note = await fn(); pass++; line = `  ok   ${name}${note ? `  (${note})` : ''}`; }
   catch (e) { fail++; line = `  FAIL ${name}  ${String(e.message).slice(0, 300)}`; }
@@ -108,7 +113,7 @@ await check('owner preview: PAD WORK opens the page, a touch round is played and
     await p.locator('[data-testid="pad-work-entry"]').click({ timeout: 4000 });
     await p.locator('[data-testid="pad-work-frame"]').waitFor({ timeout: 6000 });
     const src = await p.locator('[data-testid="pad-work-frame"]').getAttribute('src');
-    if (src !== '/pad-work/index.html') throw new Error(`frame src ${src}`);
+    if (src !== '/pad-work/index.html?bottom=16') throw new Error(`frame src ${src}`);
     const f = p.frameLocator('[data-testid="pad-work-frame"]');
     await f.locator('#touch').waitFor({ timeout: 10000 });
     if (await f.locator('#trainerSelect').isVisible()) throw new Error('the trainer picker shows in the app copy');
@@ -145,7 +150,9 @@ await check('owner preview: PAD WORK opens the page, a touch round is played and
     if (outside.length) throw new Error(`the frame asked outside /pad-work/: ${[...new Set(outside)].slice(0, 4).join(', ')}`);
     if (foreign.length) throw new Error(`the frame asked another site: ${foreign.slice(0, 3).join(', ')}`);
     if (errors.length) throw new Error(errors.join(' | '));
-    await p.getByRole('button', { name: 'Back to Practice Mode' }).click({ timeout: 4000 });
+    // BACK TO PRACTICE on the result card: the page posts padwork_next { to: 'back' } and the app goes back.
+    if (await p.locator('[data-testid="pad-work-confirm"]').count()) throw new Error('the End-this-round prompt shows on the result card');
+    await f.locator('#tmBack').click({ timeout: 4000 });
     await p.locator('[data-testid="practice-ladder"]').waitFor({ timeout: 6000 });
     return `${line}; ${taps} taps`;
   } finally { await c.close(); }
@@ -160,7 +167,9 @@ await check('owner preview: Kickboxing opens the kick-check page, and the app sh
     const frame = p.locator('[data-testid="pad-work-frame"]');
     await frame.waitFor({ timeout: 6000 });
     const src = await frame.getAttribute('src');
-    if (src !== '/pad-work/kickboxing/index.html') throw new Error(`frame src ${src}`);
+    if (src !== '/pad-work/kickboxing/index.html?bottom=16') throw new Error(`frame src ${src}`);
+    const sub = await p.locator('[data-testid="pad-work-line"]').innerText();
+    if (!/check/i.test(sub) || !/kick/i.test(sub) || /punch|mitt/i.test(sub)) throw new Error(`kick page sub-line: "${sub}"`);
     const f = p.frameLocator('[data-testid="pad-work-frame"]');
     await f.locator('#drillTitle').waitFor({ timeout: 10000 });
     const title = await f.locator('#drillTitle').innerText();
@@ -183,7 +192,7 @@ await check('the trainer follows the profile: male by default, female when the p
       const frame = p.locator('[data-testid="pad-work-frame"]');
       await frame.waitFor({ timeout: 6000 });
       const src = await frame.getAttribute('src');
-      const want = female ? '/pad-work/index.html?trainer=female' : '/pad-work/index.html';
+      const want = female ? '/pad-work/index.html?trainer=female&bottom=16' : '/pad-work/index.html?bottom=16';
       if (src !== want) throw new Error(`frame src ${src}, wanted ${want}`);
       const f = p.frameLocator('[data-testid="pad-work-frame"]');
       await f.locator('#touch').waitFor({ timeout: 10000 });
@@ -196,6 +205,161 @@ await check('the trainer follows the profile: male by default, female when the p
       await shot(p, female ? 'pad-5-female' : 'pad-5-male');
       if (errors.length) throw new Error(errors.join(' | '));
       seen[female ? 'female profile' : 'male profile'] = who;
+    } finally { await c.close(); }
+  }
+  return JSON.stringify(seen);
+});
+
+// Opens PAD WORK from the Ladder and starts a touch round; answers once the round is running.
+async function startTouchRound(p) {
+  await p.locator('[data-testid="pad-work-entry"]').click({ timeout: 4000 });
+  const f = p.frameLocator('[data-testid="pad-work-frame"]');
+  await f.locator('#touch').waitFor({ timeout: 10000 });
+  await f.locator('#touch').click({ timeout: 4000 });
+  // Past the countdown and the warm-up: the page's STOP ends only a scored round early (in the warm-up it goes back to
+  // the menu, logging nothing), and so does END ROUND, which presses it.
+  const inside = await (await p.locator('[data-testid="pad-work-frame"]').elementHandle()).contentFrame();
+  const t0 = Date.now();
+  while (Date.now() - t0 < 30000 && !(await inside.evaluate("state==='round'&&!warming&&!warmStep").catch(() => false))) await S(250);
+  if ((await f.locator('html').getAttribute('data-phase')) !== 'round') throw new Error('the round did not start');
+  return f;
+}
+
+await check('the frame ends above the tab bar and the page does not scroll (360x740 and 390x844)', async () => {
+  const notes = [];
+  for (const [w, h] of [[360, 740], [390, 844]]) {
+    const { c, p, errors } = await openPractice({ owner: true });
+    try {
+      await p.setViewportSize({ width: w, height: h });
+      await S(400);
+      await p.locator('[data-testid="pad-work-entry"]').click({ timeout: 4000 });
+      const f = p.frameLocator('[data-testid="pad-work-frame"]');
+      await f.locator('#touch').waitFor({ timeout: 10000 });
+      await S(600);
+      const m = await p.evaluate(() => {
+        const fr = document.querySelector('[data-testid="pad-work-frame"]').getBoundingClientRect();
+        // The app's tab bar: the lowest fixed bar holding the HOME tab.
+        const tabs = [...document.querySelectorAll('*')].filter((e) => getComputedStyle(e).position === 'fixed' && /HOME/.test(e.textContent || '') && e.getBoundingClientRect().height < 140 && e.getBoundingClientRect().bottom >= innerHeight - 2);
+        const bar = tabs.sort((a, b) => a.getBoundingClientRect().height - b.getBoundingClientRect().height).pop();
+        const beta = [...document.querySelectorAll('button, a, div')].filter((e) => /^\s*BETA\s*$/.test(e.textContent || '') && e.getBoundingClientRect().height > 0 && e.getBoundingClientRect().height < 60).map((e) => e.getBoundingClientRect().top);
+        return { frameBottom: Math.round(fr.bottom), barTop: bar ? Math.round(bar.getBoundingClientRect().top) : null, betaTop: beta.length ? Math.round(Math.min(...beta)) : null,
+          scroll: document.scrollingElement.scrollHeight - innerHeight };
+      });
+      if (m.barTop == null) throw new Error('no tab bar found');
+      if (m.frameBottom > m.barTop) throw new Error(`frame ends at ${m.frameBottom}, under the tab bar at ${m.barTop}`);
+      if (m.betaTop != null && m.frameBottom > m.betaTop) throw new Error(`frame ends at ${m.frameBottom}, under the BETA chip at ${m.betaTop}`);
+      if (m.scroll > 0) throw new Error(`the app document scrolls by ${m.scroll}px`);
+      const inner = await f.locator('html').evaluate(() => ({ bottom: getComputedStyle(document.documentElement).getPropertyValue('--padwork-bottom').trim(), over: document.scrollingElement.scrollHeight - innerHeight }));
+      if (!/^16px$/.test(inner.bottom)) throw new Error(`the page keeps --padwork-bottom ${inner.bottom}`);
+      if (errors.length) throw new Error(errors.join(' | '));
+      notes.push(`${w}x${h}: frame ${m.frameBottom} <= bar ${m.barTop}, beta ${m.betaTop}, page bottom ${inner.bottom}, inner overflow ${inner.over}`);
+    } finally { await c.close(); }
+  }
+  return notes.join('; ');
+});
+
+await check('mid-round the back arrow and the phone Back ask "End this round?"; END ROUND ends it like STOP and logs it', async () => {
+  const { c, p, errors } = await openPractice({ owner: true });
+  try {
+    const before = await sessions(p);
+    const f = await startTouchRound(p);
+    const box = p.locator('[data-testid="pad-work-confirm"]');
+    await p.getByRole('button', { name: 'Back to Practice Mode' }).click({ timeout: 4000 });
+    await box.waitFor({ timeout: 3000 });
+    if (!/END THIS ROUND\?/.test(await box.innerText())) throw new Error('prompt text');
+    await shot(p, 'pad-6-end-prompt');
+    await p.locator('[data-testid="pad-work-confirm-cancel"]').click();
+    await S(300);
+    if (await box.count()) throw new Error('CANCEL left the prompt up');
+    if ((await f.locator('html').getAttribute('data-phase')) !== 'round') throw new Error('CANCEL did not keep the round');
+    await p.goBack();
+    await box.waitFor({ timeout: 3000 });
+    if (!(await p.locator('[data-testid="pad-work-frame"]').count())) throw new Error('the phone Back left Pad Work');
+    await p.locator('[data-testid="pad-work-confirm-end"]').click();
+    const t0 = Date.now();
+    while (Date.now() - t0 < 5000 && (await f.locator('html').getAttribute('data-phase')) !== 'result') await S(200);
+    if ((await f.locator('html').getAttribute('data-phase')) !== 'result') throw new Error('END ROUND did not end the round');
+    await S(800);
+    const after = await sessions(p);
+    if (after.rows.length !== before.rows.length + 1) throw new Error(`Practice rows ${before.rows.length} -> ${after.rows.length}`);
+    const row = after.rows.at(-1);
+    if (row.xpEarned !== 0) throw new Error(`an early end under 30 s earned ${row.xpEarned} XP`);
+    // On the result card the back arrow leaves with no prompt.
+    await p.getByRole('button', { name: 'Back to Practice Mode' }).click({ timeout: 4000 });
+    await p.locator('[data-testid="practice-ladder"]').waitFor({ timeout: 6000 });
+    if (errors.length) throw new Error(errors.join(' | '));
+    return `logged ${JSON.stringify({ done: row.completed ?? row.roundsCompleted ?? row.done, xp: row.xpEarned })}`;
+  } finally { await c.close(); }
+});
+
+await check('the intro asks nothing: the back arrow leaves at once', async () => {
+  const { c, p } = await openPractice({ owner: true });
+  try {
+    await p.locator('[data-testid="pad-work-entry"]').click({ timeout: 4000 });
+    await p.frameLocator('[data-testid="pad-work-frame"]').locator('#touch').waitFor({ timeout: 10000 });
+    await p.getByRole('button', { name: 'Back to Practice Mode' }).click({ timeout: 4000 });
+    await p.locator('[data-testid="practice-ladder"]').waitFor({ timeout: 4000 });
+  } finally { await c.close(); }
+});
+
+await check('padwork_next combo opens Combo Coach; a bad payload does nothing', async () => {
+  const { c, p, errors } = await openPractice({ owner: true });
+  try {
+    const f = await startTouchRound(p);
+    await f.locator('#stop').click({ timeout: 4000 });
+    await f.locator('#tmCombo').waitFor({ timeout: 5000 });
+    await shot(p, 'pad-7-result-handoffs');
+    const inside = await (await p.locator('[data-testid="pad-work-frame"]').elementHandle()).contentFrame();
+    await inside.evaluate(() => { parent.postMessage({ v: 1, type: 'padwork_next', to: 'shadowbox' }, location.origin); parent.postMessage({ v: 1, type: 'padwork_next', to: 'nowhere' }, location.origin); parent.postMessage({ v: 2, type: 'padwork_next', to: 'combo' }, location.origin); });
+    await p.evaluate(() => window.postMessage({ v: 1, type: 'padwork_next', to: 'combo' }, location.origin));   // not from the frame
+    await S(800);
+    if (!(await p.locator('[data-testid="pad-work-frame"]').count())) throw new Error('a bad or foreign padwork_next moved the app');
+    await f.locator('#tmCombo').click({ timeout: 4000 });
+    await p.locator('[data-guide="cc-start"]').first().waitFor({ timeout: 6000 });
+    if (errors.length) throw new Error(errors.join(' | '));
+  } finally { await c.close(); }
+});
+
+await check('Practice order hand-offs: Shadowbox shows NEXT: PAD WORK in the owner preview only, and it opens Pad Work', async () => {
+  const seen = {};
+  for (const owner of [false, true]) {
+    const { c, p, errors } = await openPractice({ owner });
+    try {
+      await p.locator('[data-testid="shadow-entry"]').click({ timeout: 4000 });
+      await p.locator('[data-testid="shadow-view"]').waitFor({ timeout: 4000 });
+      const n = await p.locator('[data-testid="shadow-pad-work"]').count();
+      seen[owner ? 'owner' : 'everyone'] = n;
+      if (owner !== (n === 1)) throw new Error(`NEXT: PAD WORK count ${n} with owner preview ${owner}`);
+      if (owner) {
+        await shot(p, 'pad-8-shadowbox-handoff');
+        await p.locator('[data-testid="shadow-pad-work"]').click();
+        await p.locator('[data-testid="pad-work-frame"]').waitFor({ timeout: 4000 });
+      }
+      if (errors.length) throw new Error(errors.join(' | '));
+    } finally { await c.close(); }
+  }
+  return JSON.stringify(seen);
+});
+
+await check('Practice order hand-offs: the drill end shows SHADOWBOX in the owner preview only, and it opens Shadowbox', async () => {
+  const seen = {};
+  for (const owner of [false, true]) {
+    const { c, p, errors } = await openPractice({ owner });
+    try {
+      await p.clock.install();
+      await p.locator('[data-testid="pm-drill"]').click({ timeout: 4000 });
+      await p.locator('[data-testid="practice-drill"]').waitFor({ timeout: 4000 });
+      for (let i = 0; i < 40 && (await p.locator('[data-testid="drill-done"]').count()) === 0; i++) { await p.clock.runFor(5000); await S(60); }
+      await p.locator('[data-testid="drill-done"]').waitFor({ timeout: 3000 });
+      const n = await p.locator('[data-testid="drill-shadowbox"]').count();
+      seen[owner ? 'owner' : 'everyone'] = n;
+      if (owner !== (n === 1)) throw new Error(`SHADOWBOX count ${n} with owner preview ${owner}`);
+      if (owner) {
+        await shot(p, 'pad-9-drill-end-handoff');
+        await p.locator('[data-testid="drill-shadowbox"]').click();
+        await p.locator('[data-testid="shadow-view"]').waitFor({ timeout: 4000 });
+      }
+      if (errors.length) throw new Error(errors.join(' | '));
     } finally { await c.close(); }
   }
   return JSON.stringify(seen);
