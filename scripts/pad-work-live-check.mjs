@@ -40,7 +40,7 @@ const seed = () => {
   localStorage.setItem('tm_first_tips_v1', JSON.stringify(['home', 'fit_hub', 'fight_hub', 'arcade', 'progress', 'profile', 'qm_setup', 'fit_setup', 'programs', 'cardio_mode', 'rounds', 'cc_setup', 'training_camp', 'practice']));
   localStorage.setItem('trainingModeOnboardingComplete', 'true');
   localStorage.setItem('trainingModeTourComplete', 'true');
-  localStorage.setItem('tm_user_profile', JSON.stringify({ name: 'CHECK', sex: 'male', experience: 'Some Training', goal: 'Train Like a Fighter', voiceCoach: 'FEMALE', coachStyle: 'STANDARD', encouragement: 'normal' }));
+  localStorage.setItem('tm_user_profile', JSON.stringify({ name: 'CHECK', sex: location.search.includes('__female') ? 'female' : 'male', experience: 'Some Training', goal: 'Train Like a Fighter', voiceCoach: 'FEMALE', coachStyle: 'STANDARD', encouragement: 'normal' }));
   localStorage.setItem('tm_arcade_intro_seen', '{}');
   localStorage.setItem('tm_practice_invite_v1', JSON.stringify({ introShownAt: new Date().toISOString() }));
   localStorage.setItem('tm_tapfx_off', '1');
@@ -58,7 +58,7 @@ const check = async (name, fn) => {
 };
 const S = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function openPractice({ owner }) {
+async function openPractice({ owner, female = false }) {
   const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await c.addInitScript(seed);
   const p = await c.newPage();
@@ -71,7 +71,7 @@ async function openPractice({ owner }) {
     if (fromFrame && u.origin !== ORIGIN) foreign.push(r.url());
     else if (fromFrame && !u.pathname.startsWith('/pad-work/')) outside.push(u.pathname);
   });
-  await p.goto(`${ORIGIN}/${owner ? '?__owner=1' : ''}`, { waitUntil: 'networkidle' });
+  await p.goto(`${ORIGIN}/${owner ? `?__owner=1${female ? '&__female=1' : ''}` : ''}`, { waitUntil: 'networkidle' });
   await S(4500);
   await p.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1200 }).catch(() => {});
   const fightBtn = p.locator('button[aria-label="FIGHT MODE"]');
@@ -165,6 +165,33 @@ await check('owner preview: Kickboxing opens the kick-check page, and the app sh
     if (errors.length) throw new Error(errors.join(' | '));
     return title;
   } finally { await c.close(); }
+});
+
+await check('the trainer follows the profile: male by default, female when the profile says female', async () => {
+  const seen = {};
+  for (const female of [false, true]) {
+    const { c, p, errors } = await openPractice({ owner: true, female });
+    try {
+      await p.locator('[data-testid="pad-work-entry"]').click({ timeout: 4000 });
+      const frame = p.locator('[data-testid="pad-work-frame"]');
+      await frame.waitFor({ timeout: 6000 });
+      const src = await frame.getAttribute('src');
+      const want = female ? '/pad-work/index.html?trainer=female' : '/pad-work/index.html';
+      if (src !== want) throw new Error(`frame src ${src}, wanted ${want}`);
+      const f = p.frameLocator('[data-testid="pad-work-frame"]');
+      await f.locator('#touch').waitFor({ timeout: 10000 });
+      const inside = await (await frame.elementHandle()).contentFrame();
+      const who = await inside.evaluate('avatar');   // the page's own trainer variable, read inside the frame
+      if (who !== (female ? 'female' : 'male')) throw new Error(`the page shows the ${who} trainer for a ${female ? 'female' : 'male'} profile`);
+      if (await f.locator('#trainerSelect').isVisible()) throw new Error('the trainer picker shows');
+      await f.locator('#touch').click({ timeout: 4000 });
+      await S(5200);
+      await shot(p, female ? 'pad-5-female' : 'pad-5-male');
+      if (errors.length) throw new Error(errors.join(' | '));
+      seen[female ? 'female profile' : 'male profile'] = who;
+    } finally { await c.close(); }
+  }
+  return JSON.stringify(seen);
 });
 
 await browser.close(); server.close();

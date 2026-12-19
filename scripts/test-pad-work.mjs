@@ -58,7 +58,9 @@ check('a broken record reads as zero', P.awardsToday(NOW) === 0);
 console.log('the page and the app');
 check('boxing opens pad work', P.padWorkSrc('Boxing') === '/pad-work/index.html' && P.padWorkSrc('MMA') === '/pad-work/index.html');
 check('kicking disciplines open kick checks', P.padWorkSrc('Kickboxing') === '/pad-work/kickboxing/index.html' && P.padWorkSrc('Muay Thai') === '/pad-work/kickboxing/index.html');
-check('the frame addresses end in .html (a folder address would be stored as the app shell by an older worker)', ['Boxing', 'Kickboxing'].every((d) => P.padWorkSrc(d).endsWith('.html')));
+check('the frame addresses end in .html (a folder address would be stored as the app shell by an older worker)', ['Boxing', 'Kickboxing'].every((d) => ['male', 'female'].every((x) => P.padWorkSrc(d, x).split('?')[0].endsWith('.html'))));
+check('a female profile gets the female trainer', P.padWorkSrc('Boxing', 'female') === '/pad-work/index.html?trainer=female' && P.padWorkSrc('Muay Thai', 'FEMALE') === '/pad-work/kickboxing/index.html?trainer=female');
+check('every other profile gets the male trainer', [undefined, null, '', 'male', 'MALE', 'other', 'x'].every((x) => P.padWorkSrc('Boxing', x) === '/pad-work/index.html'));
 for (const f of ['index.html', 'kickboxing/index.html', 'moves/anim/male-idle.png', 'moves/anim/female-idle.png', 'moves/ring/tm-ring-bg.webp',
   'vendor/mediapipe/0.10.22-rc.20250304/vision_bundle.mjs', 'models/pose_landmarker_full.task', 'models/pose_landmarker_lite.task']) {
   check(`public/pad-work/${f} is there`, fs.existsSync(root(`public/pad-work/${f}`)));
@@ -76,6 +78,7 @@ const mode = read('components/training-mode/PracticeMode.jsx');
 check('PAD WORK is held: off for everyone but the owner preview', /export const PAD_WORK = false;/.test(mode) && mode.includes('PAD_WORK || isOwnerPreview()'));
 const screen = read('components/training-mode/PracticePadWork.jsx');
 check('the frame may use the camera and keep the screen on, nothing else', /allow="camera; screen-wake-lock"/.test(screen) && !/allow="[^"]*(microphone|geolocation)/.test(screen));
+check('the screen reads the trainer from the profile', /padWorkSrc\(discipline, loadProfile\(\)\?\.sex\)/.test(screen));
 check('the screen is kept awake while Pad Work is open', /useWakeLock\(true\)/.test(screen));
 {
   const page = fs.readFileSync(new URL('../public/pad-work/index.html', import.meta.url), 'utf8');

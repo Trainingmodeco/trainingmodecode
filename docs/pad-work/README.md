@@ -44,8 +44,9 @@ Nobody touches the phone during a camera round, so the screen timeout would swit
 
 ## Trainer
 
-The app copy has no trainer picker. It shows the male trainer unless the frame is opened with `?trainer=female`
-(the app does not send that yet).
+No picker. The trainer follows the profile: if the profile's sex is female the female trainer is used,
+otherwise the male trainer (the same rule the app uses elsewhere for its male/female art).
+The app sends it as `?trainer=female` on the frame address (`padWorkSrc(discipline, sex)`); opened without it, the page shows the male trainer.
 
 ## Updating the page
 

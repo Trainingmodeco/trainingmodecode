@@ -68,6 +68,9 @@ export function noteAward(now = Date.now()) {
 
 // The page for a discipline: kick checks for the disciplines that kick, pad work for the rest.
 export const PAD_WORK_BASE = '/pad-work';
-export function padWorkSrc(discipline) {
-  return discipline === 'Kickboxing' || discipline === 'Muay Thai' ? `${PAD_WORK_BASE}/kickboxing/index.html` : `${PAD_WORK_BASE}/index.html`;
+// The trainer follows the profile: a profile that says female gets the female trainer, everyone else the male one.
+export const padWorkTrainer = (sex) => (String(sex || 'male').toLowerCase() === 'female' ? 'female' : 'male');
+export function padWorkSrc(discipline, sex) {
+  const page = discipline === 'Kickboxing' || discipline === 'Muay Thai' ? `${PAD_WORK_BASE}/kickboxing/index.html` : `${PAD_WORK_BASE}/index.html`;
+  return padWorkTrainer(sex) === 'female' ? `${page}?trainer=female` : page;
 }
