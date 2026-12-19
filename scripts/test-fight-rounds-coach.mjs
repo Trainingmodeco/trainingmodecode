@@ -121,10 +121,15 @@ const rc = R.rushStartCfg({ on: true, pattern: 'random', mix: 'both', beat: true
 check('7e rushMode, rushPattern, rushMix and rushBeat go to the runner',
   rc.rushMode === true && rc.rushPattern === 'random' && rc.rushMix === 'both' && rc.rushBeat === true
   && R.rushStartCfg({ on: false, pattern: 'endRound' }).rushBeat === false && R.rushStartCfg({ on: false, pattern: 'endRound' }).rushMix === 'explosive');
-const startFn = src.slice(src.indexOf('const start = async () => {'), src.indexOf('const chip = (p) =>'));
-const calls = startFn.match(/on(StartTimer|StartCombo)\(\{[\s\S]*?\}\);/g) || [];
+const startFn = src.slice(src.indexOf('const start = async () => {'), src.indexOf('// The coach box. COACH OFF'));
+const calls = startFn.match(/on(StartTimer|StartCombo)\(\{[\s\S]*?\}(, discipline)?\);/g) || [];
 check('7f all three starts (timer alone, Fight Focus, Combo Coach) carry them: rushCfg = rushStartCfg(rush), spread into each',
   /const rushCfg = rushStartCfg\(rush\);/.test(startFn) && calls.length === 3 && calls.every((c) => c.includes('...rushCfg')), `${calls.length} calls`);
+
+// ── The discipline tabs took the preset chips' place (owner, 2026-12-18) ───
+check('7a2 the preset chips are gone; the four discipline tabs sit on top, locked on a ghost challenge, and both timer starts carry the pick',
+  !/fr-chips/.test(src.slice(src.indexOf('return (\n    <PhoneFrame'))) && /<DisciplineTabs value=\{discipline\}[\s\S]*?guide="fr-discipline"/.test(src) && /challenge \? \(\) => \{\} : pickDisc/.test(src)
+  && (startFn.match(/\}, discipline\);/g) || []).length === 2 && /discipline, difficulty: ccDiff/.test(startFn));
 
 // ── PACE BEAT on its own row (owner preview only for now) ──────────────────
 check('7g the PACE BEAT row shows only for the owner while held back, only with the coach on, never on a ghost challenge',

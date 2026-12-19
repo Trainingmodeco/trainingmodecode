@@ -95,7 +95,7 @@ const skipWarm = async (a) => { await btn(a, /SKIP/).click({ timeout: 4000 }).ca
 // Training Camp's map is a path of 12 levels (switch path, on for everyone since 2026-12-13): the
 // road scrolls inside a locked page, opening on the current level, as Arcade sagas do.
 // Combat Conditioning's WORKOUTS capsule: the drill list scrolls inside it under a fixed header.
-const INNER_OK = new Set(['builder_workout', 'camp_map', 'cc_workouts', 'cc_prison_workouts']);
+const INNER_OK = new Set(['builder_workout', 'camp_map', 'camp_muay_thai', 'camp_kickboxing', 'camp_mma', 'cc_workouts', 'cc_prison_workouts']);
 
 const CLASSIC_SCREENS = {
   home: async () => {},
@@ -187,6 +187,8 @@ const SCREENS = !CLASSIC ? {
   fight_hub: fight,
   rounds_coach_off: async (a) => rounds(a, 'off'),
   rounds_combos: async (a) => rounds(a, 'combos'),
+  // The discipline tabs on FIGHT ROUNDS (owner, 2026-12-18): Kickboxing picked.
+  rounds_kickboxing: async (a) => { await rounds(a, 'combos'); await a.page.getByRole('tab', { name: 'KICKBOXING' }).click({ timeout: 5000 }); await a.wait(500); },
   rounds_focus: async (a) => rounds(a, 'focus'),
   // The owner's RUSH row (owner preview only for now: each turns tm_owner_preview on itself): the
   // Rush Mode row and its modal (PACE BEAT inside), at Hard so the beat says its pace.
@@ -213,6 +215,11 @@ const SCREENS = !CLASSIC ? {
   rounds_focus_easy: async (a) => rounds(a, 'focus', 'Easy'),
   rounds_focus_hard: async (a) => rounds(a, 'focus', 'Hard'),
   camp_map: camp,
+  // The discipline tabs on the camp map (owner, 2026-12-18): Muay Thai picked.
+  camp_muay_thai: async (a) => { await camp(a); await a.page.getByRole('tab', { name: 'MUAY THAI' }).click({ timeout: 5000 }); await a.wait(500); },
+  // Each discipline has its own camp level (2026-12-18); seed tm_camp_v2 with --storage to see them differ.
+  camp_kickboxing: async (a) => { await camp(a); await a.page.getByRole('tab', { name: 'KICKBOXING' }).click({ timeout: 5000 }); await a.wait(500); },
+  camp_mma: async (a) => { await camp(a); await a.page.getByRole('tab', { name: 'MMA' }).click({ timeout: 5000 }); await a.wait(500); },
   camp_level_card: async (a) => { await camp(a); await campLevel1(a); },
   camp_readiness: async (a) => { await camp(a); await campLevel1(a); await tap(a, btn(a, /START SESSION/)); },
   cc_setup: cc,

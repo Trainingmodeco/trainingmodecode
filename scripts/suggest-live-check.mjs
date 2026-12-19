@@ -128,8 +128,11 @@ async function finishTabata({ owner = true, stopAfter = null, size = [390, 844],
   await p.clock.runFor(1500); await p.waitForTimeout(300);
   await p.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first().click({ timeout: 4000 });
   await p.clock.runFor(1500); await p.waitForTimeout(300);
-  await p.getByRole('button', { name: /^TABATA/ }).click({ timeout: 4000 }).catch(async (e) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, 'debug-no-tabata.png') }); throw new Error(`no TABATA: ${(await p.evaluate(() => document.body.innerText)).replace(/\s+/g, ' ').slice(0, 200)}`); });
+  // The preset chips are gone (the discipline tabs took their place): TABATA's shape, typed into the steppers with the coach off.
   await p.getByRole('radiogroup', { name: 'Coach' }).getByRole('radio', { name: /^COACH OFF$/ }).click({ timeout: 4000 });
+  for (const [label, val] of [['ROUNDS', '8'], ['ROUND LENGTH', '0.33'], ['ROUND REST', '10']]) {
+    const inp = p.getByLabel(label, { exact: true }); await inp.click(); await inp.fill(val); await inp.press('Enter');
+  }
   await p.getByRole('button', { name: /START TIMER/ }).click({ timeout: 4000 });
   await p.clock.runFor(1500); await p.waitForTimeout(300);
   await p.getByRole('button', { name: /SKIP/ }).first().click({ timeout: 1500 }).catch(() => {});

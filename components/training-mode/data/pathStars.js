@@ -196,7 +196,8 @@ export const readable = (s) => (/[a-z]/.test(String(s || '')) ? String(s) : titl
 // session, it was neither, the saga cannot be played, or it is all cleared.
 //   find: { series({ seriesId, conceptId }) → series | null,
 //           progress(series) → progress, playable(series) → bool,
-//           camp() → { levels, current, campDone, sessions } }
+//           camp(disc) → { levels, current, campDone, sessions } of that
+//           discipline's own camp (each discipline has its own, data/campProgress) }
 export function nextUpFrom(last, find) {
   if (!last?.cfg) return null;
   const c = last.cfg;
@@ -214,12 +215,15 @@ export function nextUpFrom(last, find) {
     };
   }
   if (last.kind === 'camp') {
-    const camp = find.camp();
+    // The camp of the discipline the last camp session ran in (the one the row
+    // names and opens), at that discipline's own level.
+    const disc = last.disc || c.discipline || 'Boxing';
+    const camp = find.camp(disc);
     const p = campPath(camp);
     if (p.current < 0) return null;
     const node = p.nodes[p.current];
     return {
-      kind: 'camp', disc: last.disc || c.discipline || 'Boxing', saga: 'Training Camp',
+      kind: 'camp', disc, saga: 'Training Camp',
       number: node.number, title: node.boss ? 'Title Fight' : readable(node.title), boss: node.boss,
     };
   }

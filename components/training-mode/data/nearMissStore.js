@@ -112,12 +112,14 @@ export function conceptStageBoss(cfg) {
 
 // ── camp: RETRY opens the camp map on that level's card ───────────────────
 // Kept in memory until the map takes it (the readiness and gear checks run
-// as on any start), dropped after 15 s.
+// as on any start), dropped after 15 s. It carries the session's discipline,
+// since each discipline has its own camp (data/campProgress): the map turns to
+// that tab. → { level, disc } | null
 let campRetry = null;
-export function requestCampRetry(level) { campRetry = Number(level) > 0 ? { level: Number(level), at: Date.now() } : null; }
+export function requestCampRetry(level, disc = null) { campRetry = Number(level) > 0 ? { level: Number(level), disc: disc || null, at: Date.now() } : null; }
 export function takeCampRetry() {
   if (!campRetry || Date.now() - campRetry.at > 15000) { campRetry = null; return null; }
-  const { level } = campRetry;
+  const { level, disc } = campRetry;
   campRetry = null;
-  return level;
+  return { level, disc };
 }

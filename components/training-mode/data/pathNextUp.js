@@ -1,17 +1,20 @@
 // The path + stars (retention feature 2): Home's NEXT UP row reads the real
 // stores here, and a tap on it opens the saga or the camp on its current node.
-// Nothing here writes to storage: the "open on the current node" request is a
-// one-shot kept in memory until the screen it names takes it.
+// Reading writes nothing (but the camp's one-time per-discipline migration,
+// data/campProgress): the "open on the current node" request is a one-shot
+// kept in memory until the screen it names takes it. The camp's NEXT UP tap
+// saves its discipline as the athlete's pick, so the map opens on it.
 import { nextUpFrom, stageStars, endStarsLine } from './pathStars';
 import { CAMPAIGN_SERIES } from './arcadeCampaignSeries';
 import { loadLastSession } from './lastSession';
 import { getSeriesById, isSeriesPlayable } from './trainingArcadeData';
 import { getSeriesProgress } from './arcadeProgress';
 import { conceptSaga, conceptSagaProgress, retiredSagaIds } from './concepts/saga';
-import { loadCampProgress, isCampComplete } from './campProgress';
+import { loadCampProgress, isCampComplete, campRowsFor } from './campProgress';
 import { loadCampSessions } from './campSessions';
 import { campLevels } from '../protocol/content';
 import { loadStats } from './userStats';
+import { loadProfile, saveProfile } from './userProfile';
 import { campLevelStars, campKind, campEndStars } from './campStars';
 
 const seriesFor = ({ seriesId, conceptId }) => {
@@ -20,7 +23,9 @@ const seriesFor = ({ seriesId, conceptId }) => {
   return s && !retiredSagaIds().has(s.id) ? s : null;
 };
 const progressFor = (series) => (series.conceptId ? conceptSagaProgress(series.conceptId) : getSeriesProgress(series.id));
-const campNow = () => ({ levels: campLevels, current: loadCampProgress(), campDone: isCampComplete(), sessions: loadCampSessions() });
+// One discipline's camp (data/campProgress keeps one per discipline): NEXT UP
+// asks for the discipline of the last camp session, the one its row names.
+const campNow = (disc) => ({ levels: campLevels, current: loadCampProgress(disc), campDone: isCampComplete(disc), sessions: loadCampSessions(disc) });
 
 export function loadNextUp(last = loadLastSession()) {
   try {
@@ -42,7 +47,12 @@ export function takePathFocus(key) {
 // Continue) or the camp, asked to open on its current node.
 export function openNextUp(next, { goArcadeDetail, goTrainingCamp }) {
   if (!next) return;
-  if (next.kind === 'camp') { requestPathFocus('camp'); goTrainingCamp?.(next.disc); return; }
+  if (next.kind === 'camp') {
+    // The camp map opens on the stored discipline pick: make it the row's
+    // discipline, so the map shows the level the row named.
+    try { if (next.disc && loadProfile()?.discipline !== next.disc) saveProfile({ ...loadProfile(), discipline: next.disc }); } catch { /* best-effort */ }
+    requestPathFocus('camp'); goTrainingCamp?.(next.disc); return;
+  }
   const series = seriesFor({ seriesId: next.seriesId, conceptId: next.conceptId });
   if (!series) return;
   const last = loadLastSession();
@@ -96,11 +106,12 @@ export function campSessionEndStars(r, rows = loadStats().sessions, now = Date.n
     if (!r || r.arcade || !r.sessionValid) return null;
     const lv = campLevels.find((l) => l.level === r.level);
     if (!lv) return null;
-    const current = loadCampProgress();
-    const campDone = isCampComplete();
+    // The session's own discipline's camp, and only its rows.
+    const current = loadCampProgress(r.discipline);
+    const campDone = isCampComplete(r.discipline);
     const cleared = lv.level < current || (campDone && lv.level >= current);
     if (!cleared) return null;
-    const info = campLevelStars({ level: lv.level, kind: campKind(lv), cleared, rows, now });
+    const info = campLevelStars({ level: lv.level, kind: campKind(lv), cleared, rows: campRowsFor(rows, r.discipline), now });
     return campEndStars(info, { justS1: !!r.replayS1 });
   } catch { return null; }
 }

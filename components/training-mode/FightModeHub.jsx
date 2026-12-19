@@ -126,7 +126,9 @@ export default function FightModeHub({ onGuide, onHome, onBack, onFitMode, onJus
   // tap (TapFx `ready`), so it opens at ARRIVE without 'LOADING…'.
   const loadCampMap = () => import('./TrainingCampMap');
 
-  const campStage = Math.min(loadCampProgress(), 12);
+  // The camp card shows the level of the discipline picked in the tabs above
+  // (each discipline has its own camp, data/campProgress).
+  const campStage = Math.min(loadCampProgress(disc), 12);
 
   const banners = onTapes && !simple ? [...BANNERS, TAPES_BANNER] : BANNERS;
   // The guide's concept step points at the concept card; with no drop live the

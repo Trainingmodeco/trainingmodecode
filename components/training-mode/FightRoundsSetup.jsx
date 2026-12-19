@@ -22,6 +22,7 @@ import { GhostBattleRow, GhostChallengeRow } from './shared/GhostBattleRow';
 import { getMyBestGhost, importGhostCode } from './data/ghostBattles';
 import { getEffectiveArsenal } from './data/arsenal';
 import { isBeginnerLearner, saveProfile, loadProfile } from './data/userProfile';
+import DisciplineTabs from './shared/DisciplineTabs';
 import { CALL_STYLES, callStyleOf } from './data/strikeNumbering';
 import { loadStats } from './data/userStats';
 import { athleteStart } from './data/athleteLevel';
@@ -56,8 +57,7 @@ const BEAT_ROW = false;
 // The rows a little shorter and the gaps tighter in BOTH states (owner, 2026-12-16: the screen
 // slid up when the coach went on, because only the coach-on layout was tight), so START and some
 // free space stay on a 360x740 phone with every coach option on the screen.
-const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{display:none}
-@keyframes frIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+const FR_CSS = `@keyframes frIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 .fr-in{animation:frIn .22s ease-out both}
 /* The lining under the tabs: royal blue with the coach off, gold with it on
    (the COACH ON tab's tone). The box, the DIFFICULTY chips (a soft gold glow:
@@ -70,7 +70,7 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 .fr-gold .ftk-diffbtn:not([aria-checked="true"]){box-shadow:0 0 8px rgba(242,190,69,0.22)}
 @media (prefers-reduced-motion: reduce){.fr-in{animation:none}.fr-box,.fr-change,.st-row,.ftk-diffbtn{transition:none}}
 .fr-tight .ftk-head{height:40px!important}
-.fr-tight .fr-chips button{height:30px!important}
+.fr-tight [data-guide="fr-discipline"]{height:30px!important}
 .fr-tight .ftk-stack{gap:3px!important}
 .fr-tight .st-row{height:34px!important}
 .fr-tight .st-row .st-btn{width:30px!important;height:30px!important}
@@ -101,7 +101,7 @@ const FR_CSS = `.fr-chips{scrollbar-width:none}.fr-chips::-webkit-scrollbar{disp
 @media (max-height: 699px){
 .fr-tight.ftk-col{gap:3px!important}
 .fr-tight .ftk-head{height:34px!important}
-.fr-tight .fr-chips button{height:28px!important}
+.fr-tight [data-guide="fr-discipline"]{height:28px!important}
 .fr-tight .st-row{height:30px!important}
 .fr-tight .ftk-stack{gap:2px!important}
 .fr-tight [data-guide$="-difficulty"]{gap:3px!important}
@@ -229,10 +229,19 @@ function MoreOptionsModal({ origin, combos, beat, callStyleId, onCallStyle, mode
   );
 }
 
-export default function FightRoundsSetup({ entry = 'just_train', discipline, challenge = null, onBack, onStartTimer, onStartCombo, onPaywall, profile }) {
+export default function FightRoundsSetup({ entry = 'just_train', discipline: openedWith, challenge = null, onBack, onStartTimer, onStartCombo, onPaywall, profile }) {
   const [helpOpen, setHelpOpen] = useState(false);
   const [proGateOpen, setProGateOpen] = useState(false);
-  const [saved, setSaved] = useState(loadSaved);
+  // The discipline tabs (owner, 2026-12-18) replace the preset chips: the same shared pick as the Fight hub,
+  // Practice and Combat Conditioning (saved on the profile). A ghost challenge is tied to the discipline it
+  // was set in, so its tabs are shown but locked. The screen opens on the stored pick, as the hub shows it
+  // (the opener's copy can be older); the opener's is the fallback.
+  const [discipline, setDisc] = useState(() => (challenge ? openedWith : (loadProfile()?.discipline || openedWith)) || 'Boxing');
+  const pickDisc = (id) => {
+    setDisc(id);
+    try { saveProfile({ ...loadProfile(), discipline: id }); } catch { /* storage is best-effort */ }
+  };
+  const [saved] = useState(loadSaved);
   const [cfg, setCfg] = useState(() => initialState(entry, challenge, saved));
   // Rush surges are dealt at random once activated: RANDOM SURGES is the default timing.
   const [rush, setRush] = useState(() => (challenge ? SURPRISE_RUSH : { ...DEFAULT_RUSH }));
@@ -282,10 +291,6 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
 
   // Touching a stepper means the values no longer match any preset.
   const set = (k, v) => setCfg(c => ({ ...c, [k]: v, preset: null }));
-  const pick = (p) => setCfg(c => {
-    const shape = fitRange({ rounds: p.rounds, lenSec: p.lenSec, restSec: p.restSec }, c.coach);
-    return { ...c, ...shape, preset: sameShape(shape, p) ? p.label : null };
-  });
   const setCoach = (on) => {
     if (challenge && !on) return;
     if (!on && ghost) setGhost(null);
@@ -301,15 +306,6 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
     setCcDiff(v); setCadence(c => COMBO_CADENCE_BY_DIFF[v] ?? c);
   };
 
-  const saveCurrent = () => {
-    const shape = { rounds: cfg.rounds, lenSec: cfg.lenSec, restSec: cfg.restSec };
-    const label = `${shape.rounds}×${mmss(shape.lenSec)}`;
-    const next = [{ label, ...shape }, ...saved.filter(s => !sameShape(s, shape))].slice(0, MAX_SAVED);
-    setSaved(next);
-    try { localStorage.setItem(SAVED_KEY, JSON.stringify(next)); } catch { /* best-effort */ }
-    setCfg(c => ({ ...c, preset: label }));
-  };
-  const alreadySaved = BUILT_IN.concat(saved).some(p => sameShape(p, cfg));
   const totalSec = warmupMin * 60 + cfg.rounds * cfg.lenSec + Math.max(0, cfg.rounds - 1) * cfg.restSec;
 
   const start = async () => {
@@ -332,14 +328,14 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
         voiceOn: true, encouragement: 'off', ...rushCfg, ...beatCfg, warmupMin,
         // The preset it ran (Bag 6×3...): the after-workout card reads bag work from it.
         ...(cfg.preset ? { preset: cfg.preset } : {}),
-      });
+      }, discipline);
     } else if (path === 'ff') {
       onStartTimer({
         difficulty: ffDiff, mode: 'Technical', rounds: cfg.rounds,
         roundMin: cfg.lenSec / 60, restSec: cfg.restSec, voiceOn: true, ...rushCfg, ...beatCfg,
         encouragement: profile?.encouragement || 'normal', warmupMin,
         ghost, ghostChallengeId: challenge?.id || null,
-      });
+      }, discipline);
     } else {
       onStartCombo({
         discipline, difficulty: ccDiff, mode, ownLevel: own.toUpperCase(),
@@ -351,17 +347,6 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
     }
   };
 
-  const chip = (p) => {
-    const on = cfg.preset === p.label;
-    return (
-      <button key={p.label} type="button" className="ftk-hit" onClick={() => pick(p)} aria-pressed={on} style={{
-        height: 34, padding: '0 11px', borderRadius: 3, cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap',
-        background: on ? 'rgba(61,123,255,0.22)' : '#0F1328',
-        border: `1px solid ${on ? 'rgba(110,155,255,0.7)' : 'transparent'}`,
-        color: on ? '#8FB4FF' : '#E6E2F5', font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em',
-      }}>{p.label.toUpperCase()}</button>
-    );
-  };
   // The coach box. COACH OFF | COACH ON: the Home FIT MODE | FIGHT MODE tabs
   // (shared/CoachTabs on ModeTabs' CSS, a radiogroup); the picked tab runs into
   // the box below it, COACH ON lined in gold. A ghost challenge locks it on.
@@ -416,18 +401,9 @@ export default function FightRoundsSetup({ entry = 'just_train', discipline, cha
       }}>
         <FightHeader title="FIGHT ROUNDS" sub={sub} onBack={onBack} onHelp={() => setHelpOpen(true)}/>
 
-        {/* Presets: one line that scrolls sideways inside itself (the page never
-            does). + SAVE sits at its end when the numbers are not a preset yet. */}
-        <div data-guide="jt-presets" className="fr-chips" style={{ display: 'flex', gap: 6, overflowX: 'auto', flexShrink: 0, margin: '0 -16px', padding: '0 16px' }}>
-          {BUILT_IN.map(chip)}
-          {saved.map(chip)}
-          {!alreadySaved && (
-            <button type="button" className="ftk-tog" onClick={saveCurrent} style={{
-              height: 34, padding: '0 8px', background: 'transparent', border: '1px dashed rgba(143,180,255,0.4)', borderRadius: 3, cursor: 'pointer', flexShrink: 0, whiteSpace: 'nowrap',
-              color: '#8FB4FF', font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em',
-            }}>+ SAVE</button>
-          )}
-        </div>
+        {/* The discipline tabs, the Fight hub's own (shared/DisciplineTabs): Boxing, Kickboxing, Muay Thai, MMA.
+            They took the place of the preset chips. A ghost challenge locks them (it was set in one discipline). */}
+        <DisciplineTabs value={discipline} onChange={challenge ? () => {} : pickDisc} guide="fr-discipline" style={{ height: 34, ...(challenge ? { pointerEvents: 'none', opacity: 0.7 } : null) }}/>
 
         {/* The coach box: OFF is the timer alone; ON opens, in place, the
             two-way choice, the lines you'll hear, the level, and for combos one
