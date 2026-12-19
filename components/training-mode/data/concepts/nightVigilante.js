@@ -325,7 +325,7 @@ export const NIGHT_VIGILANTE = {
       { title: 'IRON CAGE', format: '4 rounds', plan: { rounds: 4, len: 150, rest: 45 }, items: ['8 dips', '15 s L-sit', '20 push-ups'], easyItems: ['10 bench dips', '10 s tuck sit', '10 incline push-ups'] },
       { title: 'NIGHT RUN', format: '1 mile for time', plan: { rounds: 1, len: 720, rest: 0 }, items: ['1 mile run', '20 squats at the finish'], easyItems: ['1 mile run-walk', '15 squats at the finish'] },
       { title: 'THE CLIMB', format: '3 rounds', plan: { rounds: 3, len: 180, rest: 60 }, items: ['monkey bars there and back', '30 s hang', '10 deadlifts'], easyItems: ['10 assisted hang shifts', '20 s hang', '10 dumbbell RDLs'] },
-      { title: 'NIGHT SHIFT', format: '5 × 2:00', plan: { rounds: 5, len: 120, rest: 45 }, items: ['10 squats', '10 push-ups', '20 m bear crawl'], easyItems: ['10 goblet squats', '8 incline push-ups', '10 m bear crawl'] },
+      { title: 'NIGHT SHIFT', format: '5 × 2:00', plan: { rounds: 5, len: 120, rest: 45 }, items: ['10 squats', '10 push-ups', '20 meters bear crawl'], easyItems: ['10 goblet squats', '8 incline push-ups', '10 meters bear crawl'] },
       { title: 'BOSS · THE MASK', format: 'For time', boss: true, plan: { rounds: 1, len: 1500, rest: 0 }, items: ['1 mile run', '3 rope climbs', '30 kettlebell swings', '15 pull-ups', '50 push-ups'], easyItems: ['1 mile run-walk', '5 lying rope pulls', '20 dumbbell swings', '15 ring rows', '30 incline push-ups'] },
     ],
     fight: [
