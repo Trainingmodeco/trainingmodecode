@@ -56,3 +56,6 @@ The female trainer uses the dark burgundy ponytail palette in all animation shee
 
 ### Full-sequence trainer comparison
 Open `/compare/` to see the male and female trainers animate together, with a shared scrubber, slow/normal pace, restart, and a 27-move playlist. Five direct blocks/checks buttons replay shell (both gloves up), the two one-glove temple covers, or the two outward bent-knee checks. Left/right refer to the trainer's anatomy; lead/rear show the default southpaw pose in comparison. The separate Move Library also contains these five animations. Temple blocks are demonstration clips, not additional camera-scored inputs. Existing Kick Checks and Shell Block scoring are unchanged.
+
+### Embed mode inside the app (2026-12-19)
+Inside the app's frame the page drops its own title row and pre-round stats, shows one compact HUD during a round, uses the app's buttons, cards and fonts, and ends with the app's finish pattern and a `padwork_next` hand-off message. Opened on its own nothing changes. See `CHANGES-FOR-APP.md`, `tools/app_embed.py` (run after app_menu_style.py and app_award.py) and `node verify-embed.mjs`.
