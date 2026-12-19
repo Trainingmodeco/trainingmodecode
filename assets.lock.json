@@ -295,6 +295,138 @@
     "size": 28416,
     "sha1": "17be16bb371d2f4f204f8fe7daa9cbc773358612"
   },
+  "pad-work/moves/anim/female-centerL.png": {
+    "size": 118936,
+    "sha1": "288f834fc4d160113b07f238639cab2dbac0131a"
+  },
+  "pad-work/moves/anim/female-idle.png": {
+    "size": 405085,
+    "sha1": "3dbf5cbe355ca4f16c058a664e64da70a4d1eef7"
+  },
+  "pad-work/moves/anim/female-left.png": {
+    "size": 218885,
+    "sha1": "f119b19365fa48c59f76dbc5debcc412cdbcb320"
+  },
+  "pad-work/moves/anim/female-low.png": {
+    "size": 150571,
+    "sha1": "cbb16a3f60323d2831c1595ec6e26e2898baee2f"
+  },
+  "pad-work/moves/anim/female-right.png": {
+    "size": 218697,
+    "sha1": "68c87bccb9c5cfb6cbd009a085d80e9f911798dc"
+  },
+  "pad-work/moves/anim/female-upperL.png": {
+    "size": 97213,
+    "sha1": "d8990790d9e7b2c01de269763cbd1441135fdcfe"
+  },
+  "pad-work/moves/anim/male-centerL.png": {
+    "size": 125066,
+    "sha1": "73f839f79662b36944eb06e64420cd84ed84509b"
+  },
+  "pad-work/moves/anim/male-idle.png": {
+    "size": 426917,
+    "sha1": "18825ba4881d327f4bfccb17d50f352085808bc2"
+  },
+  "pad-work/moves/anim/male-left.png": {
+    "size": 253422,
+    "sha1": "94729ebbedae84baf7535b7d8adafd7a8863b155"
+  },
+  "pad-work/moves/anim/male-low.png": {
+    "size": 293951,
+    "sha1": "441ee8af01094a82f2d291aea7b4446742178900"
+  },
+  "pad-work/moves/anim/male-right.png": {
+    "size": 276714,
+    "sha1": "2c0ee073df1044b09289e0075433e8a42cd04ae1"
+  },
+  "pad-work/moves/anim/male-upperL.png": {
+    "size": 205383,
+    "sha1": "b7bec97b49e51b3295a5cb38f3dd02d91e1d187a"
+  },
+  "pad-work/moves/base.webp": {
+    "size": 190176,
+    "sha1": "e2efbb5cc8215c68f7c7edc4158e6b5649e5f8fd"
+  },
+  "pad-work/moves/extra.webp": {
+    "size": 275452,
+    "sha1": "602d4621f94fb698af41bfdd37cdd5013af87af2"
+  },
+  "pad-work/moves/female-blocks.webp": {
+    "size": 261480,
+    "sha1": "e9af13c792e61c94d10f1653dc22070f4055facb"
+  },
+  "pad-work/moves/female-box-burgundy.webp": {
+    "size": 847308,
+    "sha1": "ce11e0b0c57de26bb6b3950c96fb3cca8a2f32e8"
+  },
+  "pad-work/moves/female-kick-burgundy.webp": {
+    "size": 733568,
+    "sha1": "f2dbe24802f564888f3fa6118630b927c6887bab"
+  },
+  "pad-work/moves/kick-inbetweens.webp": {
+    "size": 87552,
+    "sha1": "0d0466ce66fc5eb26f7d153e392b465dcbcb4389"
+  },
+  "pad-work/moves/kick.webp": {
+    "size": 166942,
+    "sha1": "06f8ba74f9d648a8a0177ae15066bfa82d21b2fb"
+  },
+  "pad-work/moves/male-blocks.webp": {
+    "size": 278344,
+    "sha1": "801237e8a5d4300a0acac8ac1d743a207e030228"
+  },
+  "pad-work/moves/male-checks.webp": {
+    "size": 61548,
+    "sha1": "82858e648048d5d07e645d1a6dd6125295941a99"
+  },
+  "pad-work/moves/poses/female-left.webp": {
+    "size": 29260,
+    "sha1": "4fe7b77be6787912c58d3931f07d258920bf0319"
+  },
+  "pad-work/moves/poses/female-low.webp": {
+    "size": 29518,
+    "sha1": "d7725f9a9bc0d7a38c237aa3e588347421797259"
+  },
+  "pad-work/moves/poses/female-right.webp": {
+    "size": 29890,
+    "sha1": "bd13b786d61b072c49fbcf68ff83e261eebc7cab"
+  },
+  "pad-work/moves/poses/female.webp": {
+    "size": 24420,
+    "sha1": "aab155f52b04532bf5b63a86044adafc4efb7b7e"
+  },
+  "pad-work/moves/poses/male-left.webp": {
+    "size": 33858,
+    "sha1": "70a5d40d505de40345cce57f64405322e4ca46a1"
+  },
+  "pad-work/moves/poses/male-low.webp": {
+    "size": 33358,
+    "sha1": "2e99d5b8d5bd0bb6ca41df18acac63a56a747f6d"
+  },
+  "pad-work/moves/poses/male-right.webp": {
+    "size": 34176,
+    "sha1": "23e17f9414217e087ab5bf62fa4812e8bcde9a05"
+  },
+  "pad-work/moves/poses/male.webp": {
+    "size": 28970,
+    "sha1": "c1334a4e59f43aec1dcfd5eee2feb3799d0687c9"
+  },
+  "pad-work/moves/ring/tm-ring-bg.webp": {
+    "size": 51468,
+    "sha1": "1e12efcb50ab4f842e9e7ad7acab8a052860cd20"
+  },
+  "pad-work/moves/strike-g-inbetweens.webp": {
+    "size": 358706,
+    "sha1": "2fe2df598016c3e2e95e16cc966e149a328f65cd"
+  },
+  "pad-work/moves/strike-p-inbetweens.webp": {
+    "size": 525936,
+    "sha1": "470948f35bc71a37d0a3c22751fa246209cb6cb0"
+  },
+  "pad-work/moves/striking.webp": {
+    "size": 181344,
+    "sha1": "bfc281e8d059398bb8ffb6a8c4b95b939b60ff91"
+  },
   "rewards/trophy-fight-mode.png": {
     "size": 181891,
     "sha1": "82b68667eedd35dd4eec792f168eab1aa1ec18a8"
