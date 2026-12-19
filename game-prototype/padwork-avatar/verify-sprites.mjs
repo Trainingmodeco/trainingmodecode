@@ -15,7 +15,7 @@ for (const vp of [{width:390,height:844},{width:360,height:640}]) for (const who
   for(let attempt=0;attempt<6&&Object.keys(seen).length<KINDS.length;attempt++){
   const page=await (await b.newContext({viewport:vp,isMobile:true,hasTouch:true})).newPage(); 
   page.on('pageerror',e=>errs.push(e.message)); page.on('console',m=>{if(m.type()==='error')errs.push(m.text())});
-  await page.goto(base+'/'); await page.waitForTimeout(800);
+  await page.goto(base+'/?drill=pads'); await page.waitForTimeout(800); // the single pad drill (a standalone demo since tools/discipline.py)
   if(who==='female') await page.click('#trainerSelect [data-avatar="female"]');
   await page.click('#touch');
   for(let i=0;i<900&&Object.keys(seen).length<KINDS.length;i++){

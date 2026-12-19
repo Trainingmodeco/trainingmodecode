@@ -13,8 +13,8 @@ Gameplay, timing, scoring, the camera path and the trainer animation are unchang
   radii 12 / 10 / 7, Barlow + Chakra Petch, Orbitron for the big call, the HUD numbers and the XP line (Orbitron 900 copied
   into `dist/moves/fonts`, OFL). Every tap target 44 px or more. Visible focus rings. No default checkbox, slider, select
   or disclosure triangles.
-- Drill tabs: the punch page hides KICKS, the kick page hides PADS (KICKS first). DEFENSE and COMBO stay. Stance stays.
-  MORE OPTIONS stays (warm-up, pace, MOVE LIBRARY), restyled.
+- Drill tabs: gone (2026-12-19, `tools/discipline.py`). One round per discipline, picked by `?discipline=` (see `DISCIPLINES.md`).
+  Stance stays. MORE OPTIONS stays (warm-up, pace, MOVE LIBRARY), restyled.
 - Arena: app card with a purple edge, the ring backdrop with a soft purple rim light behind the trainer and a ground
   shadow under the feet; the lit-pad ring is app gold. The sprites and their animation are the same.
 - Status line: in the menu it shows only when it says something new (a camera message), as a gold notice above the menu.
@@ -48,6 +48,7 @@ Gameplay, timing, scoring, the camera path and the trainer animation are unchang
 ## Packaging (exact command, from `game-prototype/padwork-avatar`)
 ```
 python3 -I tools/app_embed.py <app>/public/fonts      # only needed if dist/moves/fonts lacks orbitron-latin-900
+python3 -I tools/discipline.py                        # after app_embed.py (already applied to dist/)
 python3 -I tools/package_for_app.py --base /pad-work --no-compare --no-sw --no-trainer-picker --embed --out <app>/public/pad-work
 node scripts/lock-assets.mjs --write                  # in the app
 ```

@@ -74,14 +74,15 @@ hold = 2500;
 }
 hold = 0;
 // 3. Embed setup: one header (the app's), app shapes, 44 px targets, tab-bar room.
-for (const [r, hideDrill, keep] of [['/', 'kickcheck', 'pads'], ['/kickboxing/', 'pads', 'kickcheck']]) {
+for (const r of ['/', '/kickboxing/', '/?discipline=muay-thai']) {
   const { page, fr } = await framed(r);
   const s = await fr.evaluate(() => ({ phase: document.documentElement.getAttribute('data-phase'), pad: parseFloat(getComputedStyle(document.querySelector('main')).paddingBottom),
     title: document.getElementById('drillTitle').getBoundingClientRect().width, cam: getComputedStyle(document.getElementById('camera')).clipPath,
-    gold: getComputedStyle(document.getElementById('camera')).backgroundImage }));
+    gold: getComputedStyle(document.getElementById('camera')).backgroundImage, tcam: getComputedStyle(document.getElementById('touch')).clipPath, tgold: getComputedStyle(document.getElementById('touch')).backgroundImage, camOn: !document.getElementById('camera').hidden }));
   say(s.phase === 'setup' && !(await shown(fr, 'header')) && !(await shown(fr, '.stats')) && s.title <= 1, `${r} embed: no title row, no drill heading, no HUD before play`);
-  say(!(await shown(fr, `[data-drill=${hideDrill}]`)) && await shown(fr, `[data-drill=${keep}]`), `${r} embed: drill tab ${hideDrill} hidden, ${keep} shown`);
-  say(/polygon/.test(s.cam) && /242, 190, 69/.test(s.gold), `${r} embed: gold clipped-corner primary button`);
+  // One round per discipline (tools/discipline.py): no drill tabs and no discipline picker in the app's frame.
+  say(!(await shown(fr, '[data-drill=pads]')) && !(await shown(fr, '[data-drill=kickcheck]')) && !(await shown(fr, '[data-drill=combo]')) && !(await shown(fr, '#tmDisc')), `${r} embed: no drill tabs, no discipline picker`);
+  say(s.camOn ? /polygon/.test(s.cam) && /242, 190, 69/.test(s.gold) : /polygon/.test(s.tcam) && /242, 190, 69/.test(s.tgold), `${r} embed: gold clipped-corner primary button (${s.camOn ? 'camera round' : 'touch round: kick disciplines are touch only'})`);
   say(s.pad >= 88, `${r} embed: bottom padding ${s.pad}px >= 88`);
   await fr.click('#moreOptions summary'); const tiny = await small(fr, '#setup');
   say(!tiny.length, `${r} embed: every tap target in the menu is 44 px or more ` + JSON.stringify(tiny));

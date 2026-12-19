@@ -9,7 +9,8 @@ Counts only. No video, images, landmarks, trainer choice or identity.
 | Field | Meaning |
 |---|---|
 | `id` | random per round; the app rejects repeats |
-| `mode` | `pad_work` / `defense` / `boxing_combo` / `kick_checks` |
+| `mode` | `pad_work` for the discipline round (the app's page, every discipline); `defense` / `boxing_combo` / `kick_checks` only from the standalone demo drills (`?drill=`) |
+| `discipline` | `Boxing` / `Kickboxing` / `Muay Thai` / `MMA` (from `?discipline=`, see `DISCIPLINES.md`); informational, the app knows its own |
 | `input`, `cameraVerified` | `touch` or `camera` |
 | `difficulty` | `easy` (Slowest, Slow) / `normal` / `hard` |
 | `roundsPlanned`, `roundsCompleted`, `endedEarly` | a stopped round is `roundsCompleted: 0` |

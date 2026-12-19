@@ -60,8 +60,12 @@ Open `/compare/` to see the male and female trainers animate together, with a sh
 ### Embed mode inside the app (2026-12-19)
 Inside the app's frame the page drops its own title row and pre-round stats, shows one compact HUD during a round, uses the app's buttons, cards and fonts, and ends with the app's finish pattern and a `padwork_next` hand-off message. Opened on its own nothing changes. See `CHANGES-FOR-APP.md`, `tools/app_embed.py` (run after app_menu_style.py and app_award.py) and `node verify-embed.mjs`.
 
-### Kick Pads behind a flag (2026-12-19)
-Open `/kickboxing/?kicks=1` (add `&discipline=muay-thai` or `mma`) for KICK PADS: the trainer calls kicks, knees and elbows and the
-page draws a gold-edged pad at calf, body or head height on the side the strike lands. Touch Test only. Off by default: without
-`?kicks=1` nothing changes. The trainer's arms do not hold a kick pad yet (existing holder poses stand in). Plan, inventory and
-the credit estimate for real holder frames: `KICKS-PLAN.md`. Build: `tools/kick_pads.py`. Check: `node verify-kicks.mjs`.
+### One round per discipline (2026-12-19)
+The owner: "Don't separate between pad work. Just separate between boxing, kickboxing, Muay Thai, and MMA." The page now runs
+ONE Pad Work round, and `?discipline=boxing|kickboxing|muay-thai|mma` decides what it holds: Boxing is the Boxing Combo round
+(punch pads, head movement, counters; camera and touch, unchanged); Kickboxing and Muay Thai mix punches with kicks (Muay
+Thai also knees, elbows, flying knee), block or check the trainer's strikes, then counter (touch only, no head movement);
+MMA is wired like Kickboxing with the app's MMA list (content not decided by the owner). No drill tabs in the app's frame;
+standalone has a discipline picker and the old drills only by address (`?drill=pads|defense|kickcheck`). The trainer's arms do
+not hold a kick pad yet (existing holder poses stand in). Details and the credit estimate for real holder frames:
+`DISCIPLINES.md`. Build: `tools/discipline.py` (replaces `tools/kick_pads.py` and its `?kicks=1` flag). Check: `node verify-kicks.mjs`.
