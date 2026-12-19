@@ -284,7 +284,22 @@ const t=q.get('trainer'),embed=d.hasAttribute('data-embed');
 if(!d.hasAttribute('data-profile-avatar')&&(t==='male'||t==='female'||embed))d.setAttribute('data-profile-avatar',t==='female'?'female':'male');
 if(/\/kickboxing(\/|$)/.test(location.pathname)||q.get('drill')==='kickcheck')d.setAttribute('data-page','kick');
 const b=Number(q.get('bottom'));if(q.has('bottom')&&Number.isFinite(b)&&b>=0&&b<=240)d.style.setProperty('--padwork-bottom',b+'px');
-if(embed)d.setAttribute('data-phase','setup');}catch(x){}})();</script></head>
+if(embed)d.setAttribute('data-phase','setup');}catch(x){}})();</script><style data-tm="disc">/* TM-DISC v1 */
+.tmField:has([aria-label="Drill"]){display:none!important}
+#camera[hidden],#warmOption[hidden]{display:none!important}
+#tmDisc{display:flex;gap:0;margin:0;padding:0}
+#tmDisc button{flex:1 1 0;min-width:0;min-height:44px;margin:0 0 0 -6px;padding:4px 2px 4px 10px;border:0;border-radius:0;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%);
+ background:rgba(30,34,72,.85);box-shadow:inset 0 -2px 0 rgba(143,180,255,.28);color:#8F96B8;font:700 11px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap}
+#tmDisc button:first-child{margin-left:0}
+#tmDisc button[aria-pressed=true]{box-shadow:inset 0 -2px 0 #F2BE45}
+#tmDisc button[aria-pressed=true][data-disc=boxing]{background:linear-gradient(180deg,#8E1420 0%,#4A0A12 60%,#2A060B 100%);color:#fff}
+#tmDisc button[aria-pressed=true][data-disc=kickboxing]{background:linear-gradient(180deg,#16307A 0%,#0C1838 60%,#081026 100%);color:#fff}
+#tmDisc button[aria-pressed=true][data-disc=muay-thai]{background:linear-gradient(180deg,#3A2A08 0%,#15100A 60%,#0A0806 100%);color:#F2BE45}
+#tmDisc button[aria-pressed=true][data-disc=mma]{background:linear-gradient(180deg,#26262B 0%,#101014 60%,#060608 100%);color:#fff}
+#tmDisc button:focus-visible{outline:2px solid #F2BE45;outline-offset:-2px}
+html[data-disc-touch] .tmCta #touch{background:linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%);color:#1A1204;border-color:transparent}
+html[data-embed][data-disc-touch] .tmCta #touch{height:54px;min-height:54px;border:0;border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);font-size:15px}
+</style></head>
 <body><div id="tmLoad" role="status" aria-live="polite"><i aria-hidden="true"></i><span>LOADING</span></div><main><header><strong>TRAINING MODE</strong><button id="sound" type="button" aria-pressed="false">SOUND OFF</button></header>
 <div class="stats"><div><span id="roundPhase">TIME</span><strong id="time">60</strong></div><div><span id="hitsLabel">HITS</span><strong id="hits">00</strong></div><div>STREAK<strong id="streak">00</strong></div><div>SCORE<strong id="score">000</strong></div></div>
 <div class="arena" id="arena"><video id="video" muted playsinline autoplay hidden></video><canvas id="canvas" aria-hidden="true"></canvas><div class="cue" id="cue" aria-live="polite"></div>
@@ -1181,7 +1196,7 @@ function draw(now,g){
  $('recenter').hidden=!(mode==='camera'&&state==='round'&&pauseAt===null);
  const onDefense=defensiveCue(),mixedLive=drill==='combo'&&state==='round'&&pauseAt===null&&!!active;
  const label=$('comboPhase');label.hidden=!mixedLive;
- if(mixedLive){label.dataset.kind=onDefense?'defend':active.counter?'counter':'attack';const n=onDefense?'DEFEND':active.counter?'COUNTER · HIT THE PAD':'ATTACK · PUNCH '+active.comboStep+' OF '+active.comboSize;if(label.textContent!==n)label.textContent=n;}
+ if(mixedLive){label.dataset.kind=onDefense?'defend':active.counter?'counter':'attack';const n=onDefense?'DEFEND':active.counter?'COUNTER · HIT THE PAD':'ATTACK · '+(window.TMDisc&&TMDisc.kicks?'STRIKE ':'PUNCH ')+active.comboStep+' OF '+active.comboSize;if(label.textContent!==n)label.textContent=n;}
  const buttons=$('defenseKeys'),defInput=onDefense&&active.index<active.contacts.length;
  buttons.hidden=!(mode==='touch'&&state==='round'&&defInput);
  const options=defInput?defenseControls(active.name):[];
@@ -1280,7 +1295,7 @@ function frame(now){
    if(wasWarm||state!=='result'||!out||stamp===lastStamp)return;lastStamp=stamp;
    const hit=out.hit||0,miss=out.miss||0,seen=hit+miss,total=Math.round(RULE.round/1000),left=Math.max(0,Math.min(total,out.left||0)),sec=early?total-left:total;
    const p={v:1,type:'padwork_result',id:(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():String(startedAtMs)+'-'+Math.random().toString(36).slice(2)),
-    feature:'practice_mode',mode:MODE[drill]||'pad_work',discipline:drill==='kickpads'?((window.TMKicks&&TMKicks.discipline)||'Kickboxing'):drill==='kickcheck'?'Kickboxing':'Boxing',difficulty:DIFF[pace.label]||'easy',
+    feature:'practice_mode',mode:window.TMDisc&&TMDisc.round()?'pad_work':MODE[drill]||'pad_work',discipline:window.TMDisc&&TMDisc.round()?TMDisc.label:drill==='kickcheck'?'Kickboxing':'Boxing',difficulty:DIFF[pace.label]||'easy',
     input:mode==='camera'?'camera':'touch',roundsPlanned:1,roundsCompleted:early?0:1,activeSeconds:sec,endedEarly:!!early,
     strikesCalled:seen,strikesLanded:hit,accuracy:seen?+(hit/seen).toFixed(3):0,cleanRounds:!early&&seen>=6&&hit/seen>=.8?1:0,
     cameraVerified:mode==='camera',prototypeXp:hit*5+(out.best||0)*2,
@@ -1292,16 +1307,13 @@ function frame(now){
  };
 })();
 requestAnimationFrame(frame);
-</script><script data-tm="kicks">/* TM-KICKS v1: kick, knee and elbow pads in Touch Test, behind ?kicks=1 (off by default). KICKS-PLAN.md */(()=>{
-const d=document.documentElement,q=new URLSearchParams(location.search),f=q.get('kicks');
-if(f==='1')d.setAttribute('data-kicks','1');else if(f==='0')d.removeAttribute('data-kicks');
-if(d.getAttribute('data-kicks')!=='1')return;
-const kickPage=d.getAttribute('data-page')==='kick'||/\/kickboxing(\/|$)/.test(location.pathname);
-const dq=(q.get('discipline')||'').toLowerCase().replace(/[^a-z]/g,'');
-const discipline=dq==='muaythai'?'Muay Thai':dq==='mma'?'MMA':dq==='kickboxing'?'Kickboxing':dq==='boxing'?null:(kickPage?'Kickboxing':null);
-if(!discipline)return;
-/* Where each pad sits (a centre pad stays on the body axis; a held mitt only sets its height), in trainer heights (h) from the body axis and from the top of the sprite cell.
-   hold: the existing holder strip that stands in until kick-pad holder frames exist. */
+</script><script data-tm="disc">/* TM-DISC v1: one Pad Work round per discipline (boxing, kickboxing, muay-thai, mma). DISCIPLINES.md */(()=>{
+const d=document.documentElement,q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
+const embed=d.getAttribute('data-embed')==='app',kickRoute=/\/kickboxing(\/|$)/.test(location.pathname);
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z]/g,'');
+const KEYS={boxing:'boxing',kickboxing:'kickboxing',muaythai:'muay-thai',mma:'mma'};
+/* Kick-side strikes: where the pad sits (trainer heights h from the body axis and from the top of the cell) and which
+   existing holder strip stands in (hold). The trainer's arms do not hold a kick pad yet. */
 const PADS={
  calf:{dx:.13,dy:.70,w:.085,h:.17,tag:'LOW'},
  body:{dx:.14,dy:.45,w:.09,h:.18,tag:'BODY'},
@@ -1311,31 +1323,49 @@ const PADS={
  fly:{dx:0,dy:.27,w:.16,h:.10,tag:'KNEE',hold:'upper'}};
 /* lead: lead or rear limb. cross: lands on the far side (hook kick, spins). pad: a PADS key, or mitt: an existing mitt. */
 const S={
- 'LEAD TEEP':{label:'Lead teep',limb:'LEG',lead:1,pad:'teep',slow:1},
- 'REAR TEEP':{label:'Rear teep',limb:'LEG',lead:0,pad:'teep',slow:1},
- 'LEAD LOW KICK':{label:'Lead low kick',limb:'LEG',lead:1,pad:'calf',slow:1},
- 'REAR LOW KICK':{label:'Rear low kick',limb:'LEG',lead:0,pad:'calf',slow:1},
- 'LEAD BODY KICK':{label:'Lead body kick',limb:'LEG',lead:1,pad:'body',slow:1},
- 'REAR BODY KICK':{label:'Rear body kick',limb:'LEG',lead:0,pad:'body',slow:1},
- 'LEAD HIGH KICK':{label:'Lead high kick',limb:'LEG',lead:1,pad:'high',slow:1},
- 'REAR HIGH KICK':{label:'Rear high kick',limb:'LEG',lead:0,pad:'high',slow:1},
- 'SWITCH KICK':{label:'Switch kick',limb:'LEG',lead:1,pad:'body',slow:1},
- 'HOOK KICK':{label:'Hook kick',limb:'LEG',lead:1,pad:'high',cross:1,slow:1},
- 'QUESTION MARK KICK':{label:'Question mark kick',limb:'LEG',lead:1,pad:'high',slow:1},
- 'LEAD KNEE':{label:'Lead knee',limb:'KNEE',lead:1,pad:'knee',slow:1},
- 'REAR KNEE':{label:'Rear knee',limb:'KNEE',lead:0,pad:'knee',slow:1},
- 'FLYING KNEE':{label:'Flying knee',limb:'KNEE',lead:0,pad:'fly',slow:1},
- 'LEAD ELBOW':{label:'Lead elbow',limb:'ELBOW',lead:1,mitt:'side'},
- 'REAR ELBOW':{label:'Rear elbow',limb:'ELBOW',lead:0,mitt:'side'},
- 'SPINNING BACK ELBOW':{label:'Spinning back elbow',limb:'ELBOW',lead:0,mitt:'side',cross:1,slow:1},
- 'SPINNING BACKFIST':{label:'Spinning backfist',limb:'HAND',lead:0,mitt:'side',cross:1,slow:1},
- 'SUPERMAN PUNCH':{label:'Superman punch',limb:'HAND',lead:0,mitt:'center',slow:1}};
-/* The app's strike list per discipline (components/training-mode/data/customCombos.js, DISCIPLINE_STRIKES). */
+ 'LEAD TEEP':{label:'Lead teep',short:'Lead teep',limb:'LEG',lead:1,pad:'teep',slow:1},
+ 'REAR TEEP':{label:'Rear teep',short:'Rear teep',limb:'LEG',lead:0,pad:'teep',slow:1},
+ 'LEAD LOW KICK':{label:'Lead low kick',short:'Lead low',limb:'LEG',lead:1,pad:'calf',slow:1},
+ 'REAR LOW KICK':{label:'Rear low kick',short:'Rear low',limb:'LEG',lead:0,pad:'calf',slow:1},
+ 'LEAD BODY KICK':{label:'Lead body kick',short:'Lead body',limb:'LEG',lead:1,pad:'body',slow:1},
+ 'REAR BODY KICK':{label:'Rear body kick',short:'Rear body',limb:'LEG',lead:0,pad:'body',slow:1},
+ 'LEAD HIGH KICK':{label:'Lead high kick',short:'Lead high',limb:'LEG',lead:1,pad:'high',slow:1},
+ 'REAR HIGH KICK':{label:'Rear high kick',short:'Rear high',limb:'LEG',lead:0,pad:'high',slow:1},
+ 'SWITCH KICK':{label:'Switch kick',short:'Switch',limb:'LEG',lead:1,pad:'body',slow:1},
+ 'HOOK KICK':{label:'Hook kick',short:'Hook kick',limb:'LEG',lead:1,pad:'high',cross:1,slow:1},
+ 'QUESTION MARK KICK':{label:'Question mark kick',short:'Q-mark',limb:'LEG',lead:1,pad:'high',slow:1},
+ 'LEAD KNEE':{label:'Lead knee',short:'Lead knee',limb:'KNEE',lead:1,pad:'knee',slow:1},
+ 'REAR KNEE':{label:'Rear knee',short:'Rear knee',limb:'KNEE',lead:0,pad:'knee',slow:1},
+ 'FLYING KNEE':{label:'Flying knee',short:'Fly knee',limb:'KNEE',lead:0,pad:'fly',slow:1},
+ 'LEAD ELBOW':{label:'Lead elbow',short:'Lead elbow',limb:'ELBOW',lead:1,mitt:'side'},
+ 'REAR ELBOW':{label:'Rear elbow',short:'Rear elbow',limb:'ELBOW',lead:0,mitt:'side'},
+ 'SPINNING BACK ELBOW':{label:'Spinning back elbow',short:'Spin elbow',limb:'ELBOW',lead:0,mitt:'side',cross:1,slow:1},
+ 'SPINNING BACKFIST':{label:'Spinning backfist',short:'Backfist',limb:'HAND',lead:0,mitt:'side',cross:1,slow:1},
+ 'SUPERMAN PUNCH':{label:'Superman punch',short:'Superman',limb:'HAND',lead:0,mitt:'center',slow:1}};
+for(const [k,v] of Object.entries(S)){labels[k]=v.label;comboShort[k]=v.short;}
+/* The app's strike lists (components/training-mode/data/customCombos.js, DISCIPLINE_STRIKES). */
 const KB=['LEAD TEEP','REAR TEEP','LEAD LOW KICK','REAR LOW KICK','LEAD BODY KICK','REAR BODY KICK','LEAD HIGH KICK','REAR HIGH KICK','SWITCH KICK','HOOK KICK'];
-const POOLS={Kickboxing:KB,'Muay Thai':[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','FLYING KNEE'],
- MMA:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','SUPERMAN PUNCH','SPINNING BACKFIST','SPINNING BACK ELBOW','QUESTION MARK KICK']};
-const WINDOW={kick:1.25,hand:1};  /* a kick takes longer to throw than a punch; pace still scales both */
-for(const [k,v] of Object.entries(S))labels[k]=v.label;
+const BOX0=BOX_SEQUENCES.map(s=>s.slice()),DEF0=DEF.slice(),BLOCK=DEF0.find(s=>s.name==='block');
+/* Each discipline: its pad sequences (punches between kicks, about 60% kicks/knees/elbows), its defensive exchanges
+   (each followed by a counter punch) and whether the camera round is offered. Boxing is the Boxing Combo round as it was. */
+const DISC={
+ boxing:{label:'Boxing',kicks:false,camera:true,seq:BOX0,def:DEF0,
+  blurb:'Boxing pad work: punch combos on the mitts, slip and duck when the trainer throws, then counter.'},
+ kickboxing:{label:'Kickboxing',kicks:true,camera:false,pool:KB,def:[BLOCK,...KICK_DEF],
+  blurb:'Kickboxing pad work: punches and kicks on the pads, block or check when the trainer strikes, then counter. Touch only.',
+  seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR HIGH KICK'],['SWITCH KICK','CROSS'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],
+   ['HOOK KICK','CROSS'],['CROSS','LEAD HIGH KICK'],['LEAD BODY KICK','REAR LOW KICK'],['JAB','REAR BODY KICK'],['REAR LOW KICK','LEAD TEEP'],['LEAD TEEP','REAR HIGH KICK']]},
+ 'muay-thai':{label:'Muay Thai',kicks:true,camera:false,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','FLYING KNEE'],def:[BLOCK,...KICK_DEF],
+  blurb:'Muay Thai pad work: punches, kicks, knees and elbows on the pads, block or check when the trainer strikes, then counter. Touch only.',
+  seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR KNEE'],['LEAD ELBOW','REAR ELBOW'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],['JAB','FLYING KNEE'],
+   ['CROSS','LEAD HIGH KICK'],['SWITCH KICK','REAR KNEE'],['JAB','REAR HIGH KICK'],['LEAD KNEE','CROSS'],['HOOK KICK','CROSS'],['LEAD BODY KICK','REAR ELBOW']]},
+ /* MMA: content not decided by the owner. Wired like Kickboxing, with the app's MMA strike list. */
+ mma:{label:'MMA',kicks:true,camera:false,undecided:true,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','SUPERMAN PUNCH','SPINNING BACKFIST','SPINNING BACK ELBOW','QUESTION MARK KICK'],def:[BLOCK,...KICK_DEF],
+  blurb:'MMA pad work: punches, kicks, knees, elbows and spinning strikes on the pads, block or check when the trainer strikes, then counter. Touch only.',
+  seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR KNEE'],['JAB','SUPERMAN PUNCH'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],['SPINNING BACKFIST','CROSS'],
+   ['CROSS','LEAD HIGH KICK'],['SWITCH KICK','REAR KNEE'],['JAB','SPINNING BACK ELBOW'],['LEAD ELBOW','REAR ELBOW'],['HOOK KICK','CROSS'],['QUESTION MARK KICK','REAR HIGH KICK'],['LEAD KNEE','LEAD BODY KICK'],['REAR BODY KICK','LEAD TEEP']]}};
+COUNTERS.check='CROSS';  /* after a checked kick: the rear cross on the open mitt */
+let key=KEYS[norm(q.get('discipline'))]||(kickRoute?'kickboxing':'boxing'),cfg=DISC[key];
 /* Side logic, same rule as the punch pads: the limb is lead or rear for the stance; a right-side strike lands on the
    trainer's left, drawn on screen right (padFor in the page). cross flips it. Centre pads say the limb in the hand line. */
 function plan(name,st){
@@ -1348,8 +1378,6 @@ function plan(name,st){
   hold=P.hold==='side'?(screen==='R'?'right':'left'):P.hold==='upper'?'upper'+side:P.hold||null;}
  return {side,screen:s.mitt==='center'||(s.pad&&!PADS[s.pad].dx)?'C':screen,pad,hold};
 }
-let deck=[];
-function draw1(){if(!deck.length){deck=shuffled(POOLS[discipline]);if(deck[0]===lastLabel&&deck.length>1)deck.push(deck.shift());}return deck.shift();}
 const kickPad=p=>typeof p==='string'&&p.startsWith('k-');
 const basePadTarget=padTarget;
 padTarget=function(g,pad){
@@ -1357,28 +1385,58 @@ padTarget=function(g,pad){
  const [,kind,sc]=pad.split('-'),P=PADS[kind],sx=sc==='L'?-1:sc==='R'?1:0,anchor=P.hold&&g.sprite?g.points[pad]:null;
  return {x:anchor&&P.dx?anchor.x:g.x+g.w/2+sx*P.dx*g.h,y:anchor?anchor.y:g.y+P.dy*g.h,r:Math.max(29,Math.max(P.w,P.h)*g.h*.62),kind};
 };
+/* A kick-side call inside a pad sequence: the fields of a punch call, a longer window for kicks, knees and spins. */
+const WINDOW={kick:1.25,hand:1};
 const baseNewCall=newCall;
 newCall=function(now,forced,counter=false){
- if(drill!=='kickpads')return baseNewCall(now,forced,counter);
- const name=forced&&S[forced]?forced:draw1(),s=S[name],p=plan(name,stance);
- const win=Math.round(padWindow(false)*(s.slow?WINDOW.kick:WINDOW.hand));
- lastLabel=name;active={name,side:p.side,pad:p.pad,hold:p.hold,kick:true,base:pose,fistBase:null,trackedFrames:0,nearMissAt:null,counter:false,comboStep:0,comboSize:0,at:now,window:win,until:Math.min(end,now+win)};
+ if(!forced||!S[forced])return baseNewCall(now,forced,counter);
+ const name=forced,s=S[name],p=plan(name,stance),win=Math.round(padWindow(counter)*(s.slow?WINDOW.kick:WINDOW.hand));
+ lastLabel=name;active={name,side:p.side,pad:p.pad,hold:p.hold,strike:true,base:pose,fistBase:null,trackedFrames:0,nearMissAt:null,counter,comboStep:group?group.step+1:0,comboSize:group?.moves.length??0,at:now,window:win,until:Math.min(end,now+win)};
  next=now+win+Math.round(450*pace.gap*(s.slow?1.4:1));spoken='';
- setCue(s.label.toUpperCase()+'!');setHand(handName(p.side)+' '+s.limb+' · '+(s.lead?'LEAD':'REAR'));tone(s.slow?470:550,.075);
+ setCue(s.label.toUpperCase()+'!',!counter);
+ setHand(handName(p.side)+' '+s.limb+' · '+(s.lead?'LEAD':'REAR')+(group?' · '+group.moves.map(m=>comboShort[m]).join(' → '):''));tone(s.slow?470:550,.075);
 };
+function controls(on){
+ const cam=$('camera'),warm=$('warmOption'),touch=$('touch');
+ d.toggleAttribute('data-disc-touch',!on);if(cam)cam.hidden=!on;if(warm)warm.hidden=!on;
+ if(touch)touch.textContent=on?'TOUCH TEST · NO CAMERA':'START TOUCH ROUND';
+}
+function apply(){
+ BOX_SEQUENCES.splice(0,BOX_SEQUENCES.length,...cfg.seq.map(s=>s.slice()));DEF.splice(0,DEF.length,...cfg.def);
+ d.setAttribute('data-discipline',key);controls(cfg.camera);
+ for(const b of document.querySelectorAll('[data-disc]'))b.setAttribute('aria-pressed',String(b.dataset.disc===key));
+}
+function restore(){
+ BOX_SEQUENCES.splice(0,BOX_SEQUENCES.length,...BOX0.map(s=>s.slice()));DEF.splice(0,DEF.length,...DEF0);
+ d.removeAttribute('data-discipline');controls(true);
+ for(const b of document.querySelectorAll('[data-disc]'))b.setAttribute('aria-pressed','false');
+}
 const baseDrill=setDrill;
 setDrill=function(value){
- const cam=document.getElementById('camera');
- if(value!=='kickpads'){if(cam)cam.hidden=false;return baseDrill(value);}
- baseDrill('pads');drill='kickpads';
- document.getElementById('drillTitle').textContent='KICK PADS';
- document.getElementById('drillBlurb').textContent='Tap the lit pad for each kick'+(discipline==='Kickboxing'?'':', knee and elbow')+' before it goes out. Touch Test only for now.';
- document.querySelectorAll('[data-drill]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.drill==='kickpads'));
- if(cam)cam.hidden=true;
+ baseDrill(value);
+ if(value!=='combo'){restore();return;}
+ apply();$('drillTitle').textContent='PAD WORK';$('drillBlurb').textContent=cfg.blurb;$('hitsLabel').textContent='LANDED';
 };
+function setDisc(k){if(!DISC[k])return;key=k;cfg=DISC[k];setDrill('combo');}
 const baseBegin=begin;
-begin=function(kind){if(drill==='kickpads'&&kind!=='touch')kind='touch';baseBegin(kind);if(drill==='kickpads'){deck=[];status('TOUCH TEST / TAP THE LIT PAD.');}};
-/* The pad drawn over the trainer: navy, gold edge, clipped corners, a tag. */
+begin=function(kind){
+ if(drill==='combo'&&!cfg.camera)kind='touch';
+ baseBegin(kind);
+ if(drill==='combo'&&cfg.kicks&&mode==='touch')status('TOUCH TEST / TAP THE LIT PAD ON ATTACK, THEN USE THE BLOCK AND CHECK BUTTONS.');
+};
+/* Result card: the discipline in the heading; kick disciplines list blocks and checks, not slips and ducks. */
+const baseFinish=finish;
+finish=function(early=false){
+ baseFinish(early);
+ if(drill!=='combo'||state!=='result')return;
+ $('resultMode').textContent='PAD WORK · '+cfg.label.toUpperCase()+' / '+(mode==='camera'?'CAMERA':'TOUCH TEST');
+ if(!cfg.kicks||!out)return;
+ const name=e=>e.firstChild&&e.firstChild.textContent;
+ for(const e of [...document.querySelectorAll('#metrics span')])if(['OUTSIDE / INSIDE','DUCKS / BLOCKS','COVERS'].includes(name(e)))e.remove();
+ const e=document.createElement('span'),b=document.createElement('b');b.textContent=(out.defense.block||0)+' / '+(out.defense.check||0);e.append('BLOCKS / CHECKS',b);
+ const lost=[...document.querySelectorAll('#metrics span')].find(x=>name(x)==='POINTS LOST');$('metrics').insertBefore(e,lost||null);
+};
+/* The kick pad drawn over the trainer: navy, gold edge, clipped corners, a tag. */
 function shield(g,pad,now){
  const p=padTarget(g,pad),P=PADS[p.kind],w=P.w*g.h,h=P.h*g.h,x=p.x-w/2,y=p.y-h/2,c=Math.min(w,h)*.24;
  const lit=!!active&&active.pad===pad,flash=!lit&&reaction?.kind==='hit'&&now<reaction.until;
@@ -1395,18 +1453,25 @@ function shield(g,pad,now){
 const baseDraw=draw;
 draw=function(now,g){
  baseDraw(now,g);
- if(drill!=='kickpads'||state!=='round')return;
+ if(state!=='round')return;
  const pad=active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null);
  if(kickPad(pad))shield(g,pad,now);
- if(active&&mode==='touch'&&kickPad(active.pad))target.setAttribute('aria-label','Hit the '+S[active.name].label.toLowerCase()+' pad');
+ if(active?.strike&&S[active.name]&&mode==='touch')target.setAttribute('aria-label','Hit the '+S[active.name].label.toLowerCase()+' pad');
 };
-/* The tab, and its CSS (added only when the flag is on). */
-const st=document.createElement('style');st.textContent='html[data-kicks] #camera[hidden]{display:none!important}html[data-kicks][data-page=kick] [data-drill=kickpads]{order:-2}';document.head.append(st);
-const kicks=document.querySelector('[data-drill="kickcheck"]'),btn=document.createElement('button');
-btn.dataset.drill='kickpads';btn.setAttribute('aria-pressed','false');btn.textContent='KICK PADS';btn.onclick=()=>setDrill('kickpads');
-if(kicks)kicks.parentNode.insertBefore(btn,kickPage?kicks:kicks.nextSibling);
-window.TMKicks={discipline,pool:POOLS[discipline].slice(),strikes:S,pads:PADS,plan,padTarget:(pad)=>padTarget(geometry(),pad)};
-const want=q.get('drill');if(want==='kickpads'||((kickPage||dq)&&!want))setDrill('kickpads');
+/* Standalone: a small discipline picker in place of the drill tabs. Embed: the app decides, no picker. */
+const drillRow=document.querySelector('[aria-label="Drill"]')?.closest('.tmField');if(drillRow)drillRow.hidden=true;
+if(!embed&&drillRow){
+ const f=document.createElement('div');f.className='tmField';f.id='tmDiscField';
+ const l=document.createElement('span');l.className='tmLabel';l.setAttribute('aria-hidden','true');l.textContent='DISCIPLINE';
+ const row=document.createElement('div');row.id='tmDisc';row.setAttribute('role','group');row.setAttribute('aria-label','Discipline');
+ for(const k of Object.keys(DISC)){const b=document.createElement('button');b.type='button';b.dataset.disc=k;b.textContent=DISC[k].label.toUpperCase();b.setAttribute('aria-pressed','false');b.onclick=()=>setDisc(k);row.append(b);}
+ f.append(l,row);drillRow.before(f);
+}
+window.TMDisc={get key(){return key;},get label(){return cfg.label;},get kicks(){return cfg.kicks;},get camera(){return cfg.camera;},round:()=>drill==='combo',
+ set:setDisc,configs:DISC,strikes:S,pads:PADS,plan,padTarget:(pad)=>padTarget(geometry(),pad)};
+/* Standalone demos of the old single drills: ?drill=pads|defense|kickcheck, or the /defense/ route. */
+const demo=q.get('drill'),demoOk=!embed&&(['pads','defense','kickcheck'].includes(demo)||(!demo&&!q.has('discipline')&&/\/defense(\/|$)/.test(location.pathname)));
+if(demoOk){if(demo)setDrill(demo);}else setDisc(key);
 })();</script>
 <script data-tm="awake">/* TM-AWAKE v1 */(()=>{let lock=null,busy=false,tries=0,last='';
 const get=async()=>{if(lock||busy||document.visibilityState!=='visible'||!navigator.wakeLock)return;busy=true;tries++;
@@ -1468,7 +1533,7 @@ function dress(){const r=$('result'),title=$('resultTitle'),again=$('again');if(
  const f=framed();combo.hidden=back.hidden=!f;d.toggleAttribute('data-handoff',f);
  again.textContent='GO AGAIN';
  const early=/ENDED/.test(title.textContent);if(!early&&title.textContent!=='ROUND DONE')title.textContent='ROUND DONE';
- sub.textContent=(NAMES[g(()=>drill,'pads')]||'Pad Work')+' \u00b7 '+(g(()=>mode,'touch')==='camera'?'camera round':'touch round');
+ sub.textContent=(window.TMDisc&&TMDisc.round()?'Pad Work \u00b7 '+TMDisc.label:NAMES[g(()=>drill,'pads')]||'Pad Work')+' \u00b7 '+(g(()=>mode,'touch')==='camera'?'camera round':'touch round');
  clearTimeout(timer);hint.textContent='';tagMetrics();syncXp();tidyNote();}
 const vis=id=>{const e=$(id);return !!e&&!e.hidden;};
 function sync(){const p=vis('result')?'result':vis('setup')?'setup':(vis('techniquePreview')||vis('previewPanel'))?'library':'round';

@@ -19,7 +19,7 @@ for(const route of ['/','/boxing/','/combo/','/defense/','/kickboxing/','/techni
     if(playable){ await page.click('#touch'); await page.waitForTimeout(2500);
       const s=await page.evaluate(()=>({sprite:!!geometry().sprite,bg:getComputedStyle(arena).backgroundImage.includes('tm-ring-bg')})); extra=` drill=${drill} sprite=${s.sprite} ringBg=${s.bg}`; if(!s.bg)errs.push('ring background missing'); }
     else { await page.waitForTimeout(1500); extra=` drill=${drill} (preview, no round)`; }
-    if(route==='/kickboxing/'&&drill!=='kickcheck')errs.push('kickboxing route did not select kick checks'); }
+    if(route==='/kickboxing/'&&(drill!=='combo'||await page.evaluate(()=>TMDisc.key)!=='kickboxing'))errs.push('kickboxing route did not open the kickboxing round'); }
   say(!errs.length&&!miss.length&&!outside.length,`${base}${route}${extra}`+(errs.length?' errors: '+errs.join('; '):'')+(miss.length?' missing: '+miss.join(', '):'')+(outside.length?' requests outside '+base+': '+outside.join(', '):''));
   await page.context().close();
 }
