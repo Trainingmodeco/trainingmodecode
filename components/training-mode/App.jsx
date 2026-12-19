@@ -977,6 +977,10 @@ export default function App() {
     // other session entry it was not clearing resumeData. Now that an interval
     // session restores from it, a stale one would drop somebody who tapped
     // CARDIO MODE straight back into a Tabata they finished yesterday.
+    // A Cardio run or protocol that ran to its end is over: drop the paused copy the autosaver stashed while it ran
+    // (storage and slots), or the next launch restores the finished run as a paused one (and could bank it twice).
+    // Not endSessionFor: that blocks the saver for the screen, and Cardio's summary can start another run.
+    endCardioRun:  () => { const stored = loadPausedSessions(); if (stored.some(x => x.screen === 'cardio_mode')) savePausedSessions(stored.filter(x => x.screen !== 'cardio_mode')); dropPausedFor('cardio_mode'); },
     goCardioMode:  (opts) => { setResumeData(null); activeSessionStateRef.current = null; setCardioEntry(opts && typeof opts === 'object' ? opts : null); setScreen('cardio_mode'); },
     // Cardio records itself for Home's Continue card when a session starts.
     rememberCardio: (setup) => { rememberSession('cardio', { setup }); recordKind('fit', 'cardio'); trackSessionStart('cardio', { kind: setup?.categoryId || null }); },
