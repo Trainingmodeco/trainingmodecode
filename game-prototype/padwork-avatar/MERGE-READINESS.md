@@ -152,3 +152,13 @@ Block, check and female box/kick sheets shrink least (~25%): they are mostly sol
 
 Checks after the change: verify, e2e-routes (7 routes clean, which caught the fonts being blocked by the page policy
 before the fix), verify-sprites, verify-selfhost, verify-result, the result unit test, verify-subpath under `/pad-work/`.
+
+## Update 2026-12-19: screen stays on, and no trainer picker in the app copy
+
+- `tools/keep_awake.py`: each page holds a screen wake lock while it is open (asked on open, on any touch, and each time the
+  page becomes visible again; released on leaving). Reported by the founder: the phone slept during a camera round because
+  nobody touches the screen. `verify-awake.mjs` checks the lock is held on open, through a hands-off round, and is taken
+  back after a release. It runs in desktop Chromium; **the fix has not been confirmed on a phone yet.** Battery saver can refuse the lock.
+- `package_for_app.py --no-trainer-picker`: the app copy shows no MALE / FEMALE picker (setup menu and move library) and no
+  trainer wording. It uses the page's existing `data-profile-avatar` hook: male unless opened with `?trainer=female`.
+  The prototype pages keep the picker.

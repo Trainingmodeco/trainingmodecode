@@ -56,6 +56,7 @@ html[data-framed] header strong{{visibility:hidden}}
 dialog{{background:var(--tm-card);color:#fff;border:1px solid var(--tm-line);border-radius:16px}}
 dialog h2{{font-weight:700;letter-spacing:.08em;color:#fff}}dialog p{{color:var(--tm-mute)}}
 .tmField{{margin:11px 0 0}}
+.tmField:has(#trainerSelect[hidden]){{display:none}}
 .tmLabel{{display:block;font:600 10px {HEAD};letter-spacing:.22em;color:var(--tm-mute);margin:0 0 5px}}
 .tmSeg.tmSeg{{display:flex;flex-wrap:nowrap;gap:4px;margin:0;padding:4px;border:1px solid var(--tm-line);border-radius:12px;background:var(--tm-well)}}
 .tmSeg button{{flex:1 1 0;min-width:0;min-height:40px;padding:4px 4px;border-color:transparent;background:transparent;color:var(--tm-mute);font-size:12px;letter-spacing:.1em;border-radius:9px}}
