@@ -102,7 +102,14 @@ const mode = read('components/training-mode/PracticeMode.jsx');
 check('PAD WORK is held: off for everyone but the owner preview', /export const PAD_WORK = false;/.test(mode) && mode.includes('PAD_WORK || isOwnerPreview()'));
 const screen = read('components/training-mode/PracticePadWork.jsx');
 check('the frame may use the camera and keep the screen on, nothing else', /allow="camera; screen-wake-lock"/.test(screen) && !/allow="[^"]*(microphone|geolocation)/.test(screen));
-check('the screen reads the trainer from the profile', /padWorkSrc\(discipline, loadProfile\(\)\?\.sex\)/.test(screen));
+check('the screen reads the trainer from the profile, once', /const \[sex\] = useState\(\(\) => loadProfile\(\)\?\.sex\)/.test(screen) && /padWorkSrc\(discipline, sex\)/.test(screen));
+check('the discipline tabs are Practice Mode\'s own, on the profile\'s pick', /import DisciplineTabs from '\.\/shared\/DisciplineTabs'/.test(screen)
+  && /<DisciplineTabs value=\{discipline\} onChange=\{pick\}/.test(screen) && /onDiscipline=\{pickDiscipline\}/.test(mode) && /<DisciplineTabs value=\{discipline\} onChange=\{pickDiscipline\}\/>/.test(mode));
+check('a tab is ignored mid-round, and the tabs are locked while the page is in a round', /if \(running \|\| d === discipline \|\| !onDiscipline\) return;/.test(screen)
+  && /data-testid="pad-work-tabs" aria-disabled=\{running \? 'true' : undefined\}/.test(screen) && /running \? \{ opacity: 0\.45, pointerEvents: 'none' \}/.test(screen));
+check('a tab starts the screen over on a new frame (no history entry, the round state reset, the phase watch re-attached)', /key=\{src\}/.test(screen)
+  && /setLast\(null\);\s*setPhase\('setup'\);\s*setConfirmEnd\(false\);\s*onDiscipline\(d\);/.test(screen) && /\}, \[src\]\);/.test(screen));
+check('the tabs are 30 px (28 on a short screen)', /style=\{\{ height: 30 \}\}/.test(screen) && /max-height: 699px\)\{'/.test(screen) && /\[data-testid="pad-work-tabs"\] \[role="tablist"\]\{height:28px!important\}/.test(screen));
 check('the screen answers the page with the award it worked out', /type: 'padwork_award'/.test(screen) && /xp: award\.xp/.test(screen) && /window\.location\.origin\)/.test(screen));
 check('the screen is kept awake while Pad Work is open', /useWakeLock\(true\)/.test(screen));
 {

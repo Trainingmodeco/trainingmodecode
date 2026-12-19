@@ -157,7 +157,7 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
   if (padOpen && padWork) {
     return (
       <PracticePadWork
-        discipline={discipline} tier={tierFor(done)} onBack={() => setPadOpen(false)}
+        discipline={discipline} tier={tierFor(done)} onBack={() => setPadOpen(false)} onDiscipline={pickDiscipline}
         onComboCoach={onComboCoach ? () => { setPadOpen(false); onComboCoach(discipline); } : undefined}
       />
     );

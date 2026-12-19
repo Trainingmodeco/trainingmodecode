@@ -9,6 +9,7 @@ import { validateResult, computeAward, awardsToday, noteAward, padWorkSrc, padWo
 import useWakeLock from './hooks/useWakeLock';
 import useBackGuard from './hooks/useBackGuard';
 import { loadProfile } from './data/userProfile';
+import DisciplineTabs from './shared/DisciplineTabs';
 
 // Fight Mode › Practice › PAD WORK (held: PAD_WORK in PracticeMode.jsx, owner preview only until the camera has been
 // tested on real phones). The pad holder game is its own page under public/pad-work, shown in a frame of the same
@@ -20,19 +21,33 @@ import { loadProfile } from './data/userProfile';
 // While a round runs (the page's <html data-phase="round">), the back arrow and the phone's Back button ask
 // "End this round?" first, as the app's other players do. END ROUND presses the page's own STOP, so an early end is
 // logged exactly as when the athlete stops it in the page.
+// The discipline tabs (owner, 2026-12-19: "the tabs for all the disciplines like with most of Practice mode") are
+// Practice Mode's own (shared/DisciplineTabs, the profile's pick through onDiscipline), under the header. A pick opens
+// a fresh frame on that discipline's round; nothing is logged for the frame it replaces. While a round runs they are
+// locked (dimmed, taps ignored), so a tap cannot end a round: only END ROUND or STOP does.
 
 const GOLD = '#F2BE45';
 const SOFT = '#A9B4D6';
 const FAINT = '#9a90b8';
 // The Ladder's bottom lane: clears the tab bar and the BETA chip that floats just above it.
 const BOTTOM_LANE = 'calc(max(108px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))';
+// The tabs are 30 px high (as Fight Rounds' tabs on a tight screen), 28 px on a short one. On a short screen (360x640)
+// they cost the page's menu its last row, so the header and the line above the frame give that room back.
+const TABS_CSS = '@media (max-height: 699px){'
+  + '[data-testid="pad-work"]{padding-top:4px!important}'
+  + '[data-testid="pad-work-head"],[data-testid="pad-work-head"]>button{height:38px!important}'
+  + '[data-testid="pad-work-tabs"]{padding-bottom:5px!important}'
+  + '[data-testid="pad-work-tabs"] [role="tablist"]{height:28px!important}'
+  + '[data-testid="pad-work-line"]{padding-bottom:5px!important;font-size:11px!important;line-height:1.2!important}}';
 
-export default function PracticePadWork({ discipline, tier = 0, onBack, onComboCoach }) {
+export default function PracticePadWork({ discipline, tier = 0, onBack, onComboCoach, onDiscipline }) {
   // Nobody touches the screen during a camera round: keep the phone awake while this screen is open.
   // (The page asks for the lock too, so it also holds when it is opened on its own.)
   useWakeLock(true);
-  // Read once: the frame must not reload (and lose a round) if the profile is saved again while it is open.
-  const [src] = useState(() => padWorkSrc(discipline, loadProfile()?.sex));
+  // The trainer is read once: the frame must not reload (and lose a round) if the profile is saved again while it is
+  // open. Only a discipline tab (locked mid-round) changes the address.
+  const [sex] = useState(() => loadProfile()?.sex);
+  const src = padWorkSrc(discipline, sex);
   const frameRef = useRef(null);
   const seen = useRef(new Set());
   const [last, setLast] = useState(null);
@@ -62,7 +77,7 @@ export default function PracticePadWork({ discipline, tier = 0, onBack, onComboC
     frame.addEventListener('load', attach);
     attach();
     return () => { frame.removeEventListener('load', attach); watch?.disconnect(); };
-  }, []);
+  }, [src]);
 
   // The round ended under the prompt (its minute ran out, or STOP in the page): nothing left to ask.
   useEffect(() => { if (!running) setConfirmEnd(false); }, [running]);
@@ -70,6 +85,14 @@ export default function PracticePadWork({ discipline, tier = 0, onBack, onComboC
   useBackGuard(() => setConfirmEnd((c) => !c), running);
 
   const leave = () => (running ? setConfirmEnd(true) : onBack?.());
+  // A discipline tab: never mid-round. The screen starts over on the new round (the frame is a new one, see key).
+  const pick = (d) => {
+    if (running || d === discipline || !onDiscipline) return;
+    setLast(null);
+    setPhase('setup');
+    setConfirmEnd(false);
+    onDiscipline(d);
+  };
   // END ROUND: the page's own STOP, so the round ends (and is logged) exactly as if the athlete had stopped it there.
   const endRound = useCallback(() => {
     setConfirmEnd(false);
@@ -116,7 +139,7 @@ export default function PracticePadWork({ discipline, tier = 0, onBack, onComboC
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', height: '100dvh', boxSizing: 'border-box',
         padding: '10px 0 0', paddingBottom: BOTTOM_LANE, color: '#fff', fontFamily: 'Barlow, system-ui, sans-serif',
       }}>
-        <header style={{ display: 'flex', alignItems: 'center', gap: 8, height: 48, flexShrink: 0, padding: '0 16px' }}>
+        <header data-testid="pad-work-head" style={{ display: 'flex', alignItems: 'center', gap: 8, height: 48, flexShrink: 0, padding: '0 16px' }}>
           <button type="button" aria-label="Back to Practice Mode" onClick={leave} style={{
             width: 40, height: 44, marginLeft: -10, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
             background: 'none', border: 'none', color: '#fff', cursor: 'pointer',
@@ -124,9 +147,17 @@ export default function PracticePadWork({ discipline, tier = 0, onBack, onComboC
           <div style={{ flexGrow: 1, minWidth: 0, font: "700 clamp(15px, 4.8vw, 20px) 'Chakra Petch',sans-serif", letterSpacing: '0.06em', lineHeight: 1, whiteSpace: 'nowrap' }}>PAD WORK</div>
           <span style={{ font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.14em', color: GOLD, border: `1px solid ${GOLD}`, borderRadius: 6, padding: '4px 7px', flexShrink: 0 }}>PREVIEW</span>
         </header>
+        <style>{TABS_CSS}</style>
+        <div data-testid="pad-work-tabs" aria-disabled={running ? 'true' : undefined} style={{
+          flexShrink: 0, padding: '0 16px 8px', transition: 'opacity .18s ease',
+          ...(running ? { opacity: 0.45, pointerEvents: 'none' } : null),
+        }}>
+          <DisciplineTabs value={discipline} onChange={pick} style={{ height: 30 }}/>
+        </div>
         <div role="status" data-testid="pad-work-line" style={{ flexShrink: 0, padding: '0 16px 8px', fontSize: 12, lineHeight: 1.3, color: last && last.xp > 0 ? GOLD : SOFT, overflowWrap: 'anywhere' }}>{line}</div>
         <iframe
-          ref={frameRef} title="Pad Work" data-testid="pad-work-frame" src={src} allow="camera; screen-wake-lock"
+          // A new frame per address: changing src on the same frame would add a history entry for the phone's Back.
+          key={src} ref={frameRef} title="Pad Work" data-testid="pad-work-frame" src={src} allow="camera; screen-wake-lock"
           style={{ flex: '1 1 auto', minHeight: 0, width: '100%', border: 0, display: 'block', background: '#080012' }}
         />
       </div>
