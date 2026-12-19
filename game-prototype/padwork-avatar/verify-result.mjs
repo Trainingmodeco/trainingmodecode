@@ -20,5 +20,25 @@ let got=await round(false); say(got.length===1,'full round: exactly one message 
 say(m&&m.fromFrame&&m.origin===base,'sent from the iframe, same origin'); say(m&&m.data.type==='padwork_result'&&m.data.roundsCompleted===1&&m.data.activeSeconds===60&&!m.data.endedEarly,'full round: completed, 60 s, not early');
 say(m&&Object.keys(m.data).every(k=>/^(v|type|id|feature|mode|discipline|difficulty|input|rounds\w+|activeSeconds|endedEarly|strikes\w+|accuracy|cleanRounds|cameraVerified|prototypeXp|startedAt|endedAt)$/.test(k)),'payload carries only the documented count fields');
 let v=validateResult({origin:base,data:m.data,source:'w'},{expectedOrigin:base,expectedSource:'w',now:Date.parse(m.data.endedAt)+1000}); say(v.ok,'app validator accepts it'+(v.ok?'':' '+v.reasons)); if(v.ok)say(computeAward(v.result,{tier:0}).xp===30,'award recompute: 30 XP at tier 0');
+// The app answers with its own award; the card must show that number, and fall back to a dash if no answer comes.
+async function cardAfter(reply){
+  const page=await (await b.newContext({viewport:{width:420,height:820},hasTouch:true})).newPage(); await page.clock.install({time:new Date(2026,11,20,12)});
+  await page.goto(base+'/__host.html'); await page.clock.runFor(1500); const fr=page.frames().find(f=>f!==page.mainFrame());
+  await fr.click('#touch');
+  // Step the clock until the round's message arrives, so the 2.5 s "no answer" timer has not run yet.
+  for(let i=0;i<200&&!(await page.evaluate(()=>got.length));i++)await page.clock.runFor(500);
+  const read=()=>fr.evaluate(()=>({xp:[...document.querySelectorAll('#metrics span')].find(s=>s.firstChild.textContent==='SESSION XP').lastChild.textContent,note:document.getElementById('awardNote').textContent,status:document.getElementById('status').textContent}));
+  const waiting=await read();
+  if(reply)await page.evaluate(([r,o])=>{const f=document.getElementById('f').contentWindow;const id=got[0].data.id;f.postMessage(Object.assign({v:1,type:'padwork_award',id:r.badId?'other':id},r.msg),o);},[reply,base]);
+  else await page.clock.runFor(3000);
+  await page.clock.runFor(200); const after=await read(); await page.context().close(); return {waiting,after};
+}
+let c=await cardAfter({msg:{xp:21,reason:''}});
+say(c.waiting.xp==='\u2026'&&/Adding/.test(c.waiting.note),'card waits for the app: XP cell "\u2026" ('+c.waiting.xp+')');
+say(c.after.xp==='21'&&/\+21 XP added/.test(c.after.note)&&/LOGGED/.test(c.after.status),'card shows the app award: 21 ('+c.after.xp+', "'+c.after.note.slice(0,28)+'")');
+c=await cardAfter({msg:{xp:0,reason:'capped'}}); say(c.after.xp==='0'&&/used up/.test(c.after.note),'capped: 0 XP and the reason is shown');
+c=await cardAfter({msg:{xp:0,reason:'short'}}); say(c.after.xp==='0'&&/30 seconds/.test(c.after.note),'too short: 0 XP and the reason is shown');
+c=await cardAfter({badId:true,msg:{xp:99,reason:''}}); say(c.after.xp!=='99','a reply for another round is ignored ('+c.after.xp+')');
+c=await cardAfter(null); say(c.after.xp==='\u2013'&&/No XP was added/.test(c.after.note),'no reply: dash and "no XP was added" ('+c.after.xp+')');
 got=await round(true); m=got[0]; say(got.length===1&&m.data.endedEarly&&m.data.roundsCompleted===0&&m.data.activeSeconds>=8&&m.data.activeSeconds<=20,'early stop: one message, endedEarly, '+(m&&m.data.activeSeconds)+' s');
 console.log(bad?'FAIL':'PASS - result event contract'); await b.close(); srv.close(); process.exit(bad?1:0);

@@ -153,7 +153,7 @@ dialog h2{font-weight:700;letter-spacing:.08em;color:#fff}dialog p{color:var(--t
 <option value="leadCheck">Lead Check Block</option><option value="rearCheck">Rear Check Block</option>
 <option value="leadTeep">Lead Teep</option><option value="rearTeep">Rear Teep</option><option value="switchKick">Switch Kick</option>
 <option value="leadKnee">Lead Knee</option><option value="rearKnee">Rear Knee</option><option value="leadElbow">Lead Hook Elbow</option><option value="rearElbow">Rear Hook Elbow</option></select><button id="techniqueSpeed" aria-pressed="false">FULL SPEED</button><button id="techniqueBack">BACK</button><a class="compare-link" href="/compare/">SIDE BY SIDE</a></div></section>
-<section class="panel" id="result" hidden><div><div class="kicker" id="resultMode"></div><h2 id="resultTitle">ROUND COMPLETE</h2><div class="results" id="metrics"></div><details id="padReview" hidden><summary>Camera cue review</summary><p id="padReviewSummary"></p><ol id="padReviewList"></ol></details><div id="rom" hidden></div><p>Prototype XP only. Camera estimates are not a form grade.</p><div class="actions"><button id="again" class="primary">BACK TO DRILLS</button></div></div></section></div>
+<section class="panel" id="result" hidden><div><div class="kicker" id="resultMode"></div><h2 id="resultTitle">ROUND COMPLETE</h2><div class="results" id="metrics"></div><details id="padReview" hidden><summary>Camera cue review</summary><p id="padReviewSummary"></p><ol id="padReviewList"></ol></details><div id="rom" hidden></div><p id="awardNote">Prototype XP only. Camera estimates are not a form grade.</p><div class="actions"><button id="again" class="primary">BACK TO DRILLS</button></div></div></section></div>
 <section id="poseHud" hidden aria-label="Pose coverage"><div id="trackSummary"></div><div id="trackingParts"></div><div id="trackingTrace" hidden></div></section><div class="status" id="status" role="status">TOUCH TEST WORKS WITHOUT A CAMERA.</div></main>
 <dialog id="privacy"><h2>CAMERA PRIVACY</h2><p>Pad Work processes camera frames on this device. This prototype does not record, store, or upload them. The tracking files load from this site.</p><p id="boxingFrameTip">Prop up your phone and start roughly 3–6 ft (1–2 m) back. Keep your head, shoulders, elbows, hands and torso in view, with room to move. Knees and feet are optional. Shadowbox in the air with enough clearance that you cannot reach the phone.</p><p id="kickFrameTip" hidden>Step back until your whole body is visible, head to feet. Kickboxing needs both knees and both feet in frame. Shadowbox in the air with room to move. Camera checks are experimental; Touch Test works without the camera.</p><p id="padCueTip">For pad cues, move the gold fist marker through the lit ring. The jab and cross use the head-level target. During the round your camera fades behind the trainer; Recenter brings the full preview back.</p><details id="trackOptions"><summary>Optional tracking aids</summary>
 <label><input id="motionAssist" type="checkbox"> Motion assist preview</label>
@@ -1152,4 +1152,16 @@ try{const l=await navigator.wakeLock.request('screen');lock=l;last='held';l.addE
 addEventListener('pointerdown',get,{capture:true,passive:true});addEventListener('keydown',get,true);
 document.addEventListener('visibilitychange',get);addEventListener('pageshow',get);
 addEventListener('pagehide',()=>{try{lock&&lock.release();}catch(e){}lock=null;});
-window.__tmAwake=()=>({supported:!!navigator.wakeLock,held:!!lock,tries,last});get();})();</script></body></html>
+window.__tmAwake=()=>({supported:!!navigator.wakeLock,held:!!lock,tries,last});get();})();</script><script data-tm="award">/* TM-AWARD v1 */(()=>{
+const framed=()=>{try{return !!window.parent&&window.parent!==window;}catch(e){return false;}};
+let rid=null,timer=0;
+const xpCell=()=>[...document.querySelectorAll('#metrics span')].find(s=>s.firstChild&&s.firstChild.textContent==='SESSION XP');
+const show=(xp,note,status)=>{const s=xpCell();if(s&&s.lastChild)s.lastChild.textContent=xp;const n=document.getElementById('awardNote');if(n)n.textContent=note;const t=document.getElementById('status');if(t)t.textContent=status;};
+addEventListener('tm-padwork-result',e=>{if(!framed())return;rid=e.detail&&e.detail.id||null;show('\u2026','Adding your XP\u2026','SESSION RESULTS / SAVING\u2026');clearTimeout(timer);
+ timer=setTimeout(()=>{if(rid){rid=null;show('\u2013','No XP was added for this round. Camera estimates are not a form grade.','SESSION RESULTS / NOT ADDED.');}},2500);});
+addEventListener('message',e=>{const d=e.data;
+ if(!framed()||e.source!==window.parent||e.origin!==location.origin||!d||d.type!=='padwork_award'||d.v!==1||!rid||d.id!==rid)return;
+ const xp=Number.isInteger(d.xp)&&d.xp>=0&&d.xp<=1000?d.xp:0;clearTimeout(timer);rid=null;
+ const why=d.reason==='capped'?"Today's Pad Work XP is used up.":d.reason==='short'?'Rounds of 30 seconds or more earn XP.':'';
+ show(xp,(xp>0?'+'+xp+' XP added to Practice Mode.':'No XP this round. '+why)+' Camera estimates are not a form grade.','SESSION RESULTS / LOGGED IN PRACTICE MODE.');});
+})();</script></body></html>

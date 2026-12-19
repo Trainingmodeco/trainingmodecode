@@ -170,3 +170,14 @@ before the fix), verify-sprites, verify-selfhost, verify-result, the result unit
   the app copy (packaged with `--no-trainer-picker`) reads it. Unit tests and the in-app check cover both profiles.
 - The app-drop zip now mirrors the app's root folder: `public/pad-work/`, the new app files, a patch for the five edited
   files and a readme. Applied to a clean copy of the app branch it reproduces the pull request exactly.
+
+## Update 2026-12-19 (result card): the card shows the XP the app awarded
+
+- `tools/app_award.py` (run after the other patch tools): inside the app the page's SESSION XP cell shows "…" while the app works
+  the XP out, then the app's number, with a note ("+21 XP added to Practice Mode.", "Today's Pad Work XP is used up.",
+  "Rounds of 30 seconds or more earn XP."). No reply in 2.5 s: a dash and "No XP was added for this round."
+  Opened on its own, the prototype card is unchanged.
+- The app screen replies with one `padwork_award` message (`{v:1, type, id, xp, reason}`) to its own origin; the page accepts it
+  only from its parent frame, same origin, for the round it just sent.
+- `verify-result.mjs` covers: waiting state, app award shown, capped, too short, reply for another round ignored, no reply.
+  The app's `pad-work-live-check.mjs` checks the card's XP equals the app's line and the Practice row.
