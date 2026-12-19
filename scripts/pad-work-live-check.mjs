@@ -129,6 +129,13 @@ await check('owner preview: PAD WORK opens the page, a touch round is played and
     const line = await p.locator('[data-testid="pad-work-line"]').innerText();
     const m = /^\+(\d+) XP · (\d+) of (\d+) landed/.exec(line);
     if (!m) throw new Error(`no award line: "${line}"`);
+    // The page's own result card must show the XP the app awarded, not the prototype's number.
+    const card = await f.locator('#metrics').innerText();
+    const cardXp = /SESSION XP\s*\n?\s*(\S+)/.exec(card)?.[1];
+    if (cardXp !== m[1]) throw new Error(`the result card shows XP "${cardXp}", the app awarded ${m[1]}`);
+    const note = await f.locator('#awardNote').innerText();
+    if (!new RegExp(`\\+${m[1]} XP added`).test(note)) throw new Error(`card note: "${note}"`);
+    await shot(p, 'pad-3-result');
     const after = await sessions(p);
     if (after.rows.length !== before.rows.length + 1) throw new Error(`Practice rows ${before.rows.length} -> ${after.rows.length}`);
     const row = after.rows.at(-1);

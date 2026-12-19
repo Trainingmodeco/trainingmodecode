@@ -79,9 +79,11 @@ check('PAD WORK is held: off for everyone but the owner preview', /export const 
 const screen = read('components/training-mode/PracticePadWork.jsx');
 check('the frame may use the camera and keep the screen on, nothing else', /allow="camera; screen-wake-lock"/.test(screen) && !/allow="[^"]*(microphone|geolocation)/.test(screen));
 check('the screen reads the trainer from the profile', /padWorkSrc\(discipline, loadProfile\(\)\?\.sex\)/.test(screen));
+check('the screen answers the page with the award it worked out', /type: 'padwork_award'/.test(screen) && /xp: award\.xp/.test(screen) && /window\.location\.origin\)/.test(screen));
 check('the screen is kept awake while Pad Work is open', /useWakeLock\(true\)/.test(screen));
 {
   const page = fs.readFileSync(new URL('../public/pad-work/index.html', import.meta.url), 'utf8');
+  check('the page shows the app\'s award on its result card', /TM-AWARD/.test(page) && /padwork_award/.test(page) && /id="awardNote"/.test(page));
   check('the page keeps the screen on by itself too', /TM-AWAKE/.test(page) && /wakeLock\.request\('screen'\)/.test(page));
   check('the app copy sets the trainer itself (no picker)', /data-tm="trainer"/.test(page) && !/Pick your trainer|Both trainers/.test(page));
 }

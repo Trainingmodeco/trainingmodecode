@@ -48,6 +48,12 @@ No picker. The trainer follows the profile: if the profile's sex is female the f
 otherwise the male trainer (the same rule the app uses elsewhere for its male/female art).
 The app sends it as `?trainer=female` on the frame address (`padWorkSrc(discipline, sex)`); opened without it, the page shows the male trainer.
 
+## Result card
+
+The app replies to each round with one `padwork_award` message (same origin only). The page's result card shows that XP
+and a note ("+21 XP added to Practice Mode.", or why there is none). If the app does not answer, the card shows a dash.
+The page's own prototype XP number is never shown inside the app.
+
 ## Updating the page
 
 The page is built in the prototype branch (`game-prototype/padwork-avatar`). To refresh this copy:
@@ -65,5 +71,4 @@ node scripts/lock-assets.mjs --write
 
 ## Known gaps
 
-- The page's own result card still shows its prototype score and "not saved". The app's line above the frame is the real award.
 - The page now uses the app's fonts, navy cards and gold button, but it is still a separate page in a frame, not app components.

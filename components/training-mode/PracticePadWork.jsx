@@ -41,6 +41,10 @@ export default function PracticePadWork({ discipline, tier = 0, onBack }) {
       notePracticed();
       recordKind('fight', 'prac');
       if (award.xp > 0) noteAward();
+      // Tell the page what the app awarded, so its result card shows the real XP (the page's own number is only a prototype figure).
+      try {
+        frame.contentWindow.postMessage({ v: 1, type: 'padwork_award', id: v.result.id, xp: award.xp, reason: award.capped ? 'capped' : award.tooShort ? 'short' : '' }, window.location.origin);
+      } catch { /* the frame was closed */ }
       setLast({ ...v.result, ...award });
     };
     window.addEventListener('message', onMessage);
