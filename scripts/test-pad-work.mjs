@@ -119,7 +119,7 @@ check('the page copy is in embed mode and sends padwork_next to its own origin',
   const shadow = read('components/training-mode/PracticeShadowboxing.jsx');
   check('the hand-offs are gated like PAD WORK (owner preview or the flag)',
     /onShadowbox=\{padWork && shadowClips\.length > 0 \?/.test(mode) && /onPadWork=\{padWork \?/.test(mode) && /const \[padWork\] = useState\(\(\) => PAD_WORK \|\| isOwnerPreview\(\)\)/.test(mode));
-  check('the drill end shows SHADOWBOX only when it is handed one', /\{onShadowbox && \(/.test(round) && /data-testid="drill-shadowbox"/.test(round));
+  check('the drill end shows SHADOWBOX only when it is handed one (in one row with COMBO COACH and BACK)', /\{onShadowbox \? \(/.test(round) && /data-testid="drill-ways"/.test(round) && /data-testid="drill-shadowbox"/.test(round));
   check('Shadowbox shows PAD WORK only when it is handed one', /\{onPadWork && \(/.test(shadow) && /data-testid="shadow-pad-work"/.test(shadow));
 }
 check('the screen checks who sent a result', screen.includes('expectedSource: frame.contentWindow') && screen.includes('expectedOrigin: window.location.origin'));

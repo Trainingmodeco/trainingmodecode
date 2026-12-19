@@ -9,7 +9,7 @@ PAD WORK entry. Everyone else sees Practice exactly as before.
 | From | Hand-off | Where it lives |
 |---|---|---|
 | Learn (move card) | DRILL IT | `PracticeMoveCard.jsx` (unchanged, for everyone) |
-| Drill end | **SHADOWBOX** (outlined, after the learned move's NEXT, before TAKE IT TO COMBO COACH) | `PracticeRound.jsx`, prop `onShadowbox`; passed by `PracticeMode.jsx` only when `padWork` and shadow clips exist (the condition of the SHADOWBOX switch) |
+| Drill end | **SHADOWBOX** (after the learned move's NEXT, in one row with COMBO COACH and BACK TO THE LIST so the screen fits a 360x640 phone; everyone else keeps the stacked buttons) | `PracticeRound.jsx`, prop `onShadowbox`; passed by `PracticeMode.jsx` only when `padWork` and shadow clips exist (the condition of the SHADOWBOX switch) |
 | Shadowbox | **NEXT: PAD WORK ›** (outlined, under the clip grid) | `PracticeShadowboxing.jsx`, prop `onPadWork`; passed only when `padWork` |
 | Pad Work result card | TAKE IT TO COMBO COACH, GO AGAIN, BACK TO PRACTICE | the page (`public/pad-work`), `padwork_next` handled in `PracticePadWork.jsx` |
 

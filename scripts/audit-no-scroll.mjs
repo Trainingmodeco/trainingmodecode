@@ -95,7 +95,10 @@ const skipWarm = async (a) => { await btn(a, /SKIP/).click({ timeout: 4000 }).ca
 // Training Camp's map is a path of 12 levels (switch path, on for everyone since 2026-12-13): the
 // road scrolls inside a locked page, opening on the current level, as Arcade sagas do.
 // Combat Conditioning's WORKOUTS capsule: the drill list scrolls inside it under a fixed header.
-const INNER_OK = new Set(['builder_workout', 'camp_map', 'camp_muay_thai', 'camp_kickboxing', 'camp_mma', 'cc_workouts', 'cc_prison_workouts']);
+// practice_ladder_owner: the Ladder's list scrolls inside its own box when the group headings alone do not fit (360x640),
+// with the MORE / UP pills (PracticeMode.jsx). The ladder everyone sees does the same by the same +70 px there: the owner
+// preview adds nothing to its height (the LEARN | SHADOWBOX switch row is already shown to everyone).
+const INNER_OK = new Set(['builder_workout', 'camp_map', 'camp_muay_thai', 'camp_kickboxing', 'camp_mma', 'cc_workouts', 'cc_prison_workouts', 'practice_ladder_owner']);
 
 const CLASSIC_SCREENS = {
   home: async () => {},

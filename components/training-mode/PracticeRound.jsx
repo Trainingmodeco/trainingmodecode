@@ -53,6 +53,11 @@ const plainBtn = {
   width: '100%', height: 48, flexShrink: 0, borderRadius: 12, background: 'transparent', border: '1px solid rgba(168,85,247,.5)', color: '#fff',
   font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.14em', cursor: 'pointer',
 };
+// A button in the owner preview's row of three ways on (SHADOWBOX, COMBO COACH, BACK TO THE LIST): a label may wrap.
+const rowBtn = {
+  flex: '1 1 0', width: 'auto', height: 48, minWidth: 0, padding: '0 6px', display: 'flex', alignItems: 'center', justifyContent: 'center',
+  font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', lineHeight: 1.15, textAlign: 'center', overflowWrap: 'anywhere',
+};
 
 // Key points worth repeating mid-round: skip the set-up and rep-count lines.
 const cuesFrom = (points = []) => {
@@ -401,14 +406,22 @@ export default function PracticeRound({ discipline, drill, move, watch, points, 
               <span style={{ minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>NEXT: {nextUp.name.toUpperCase()}</span><span aria-hidden="true">›</span>
             </button>
           )}
-          {/* The next step of the Practice order (Learn, Drill, Shadowbox, Pad Work, Combo Coach): only where Pad Work shows. */}
-          {onShadowbox && (
-            <button type="button" className="pr-hit" data-testid="drill-shadowbox" onClick={() => onShadowbox()} style={plainBtn}>SHADOWBOX</button>
+          {/* The Practice order (Learn, Drill, Shadowbox, Pad Work, Combo Coach) adds SHADOWBOX, only where Pad Work shows.
+              Its three ways on share one row, so the done view still fits a small phone with no scroll. */}
+          {onShadowbox ? (
+            <div data-testid="drill-ways" style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
+              <button type="button" className="pr-hit" data-testid="drill-shadowbox" onClick={() => onShadowbox()} style={{ ...plainBtn, ...rowBtn }}>SHADOWBOX</button>
+              <button type="button" className={nextUp ? 'pr-hit' : 'pr-gold'} data-testid="drill-combo" onClick={() => onComboCoach?.()} style={nextUp ? { ...plainBtn, ...rowBtn } : { ...goldBtn, ...rowBtn, clipPath: 'polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px)', boxShadow: 'none' }}>COMBO COACH</button>
+              <button type="button" className="pr-hit" data-testid="drill-back" onClick={onClose} style={{ ...plainBtn, ...rowBtn, border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF' }}>BACK TO THE LIST</button>
+            </div>
+          ) : (
+            <>
+              <button type="button" className={nextUp ? 'pr-hit' : 'pr-gold'} data-testid="drill-combo" onClick={() => onComboCoach?.()} style={nextUp ? plainBtn : goldBtn}>
+                {!nextUp && <Play size={14}/>}TAKE IT TO COMBO COACH
+              </button>
+              <button type="button" className="pr-hit" data-testid="drill-back" onClick={onClose} style={{ ...plainBtn, border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF' }}>BACK TO THE LIST</button>
+            </>
           )}
-          <button type="button" className={nextUp ? 'pr-hit' : 'pr-gold'} data-testid="drill-combo" onClick={() => onComboCoach?.()} style={nextUp ? plainBtn : goldBtn}>
-            {!nextUp && <Play size={14}/>}TAKE IT TO COMBO COACH
-          </button>
-          <button type="button" className="pr-hit" data-testid="drill-back" onClick={onClose} style={{ ...plainBtn, border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF' }}>BACK TO THE LIST</button>
         </div>
       )}
     </div>,
