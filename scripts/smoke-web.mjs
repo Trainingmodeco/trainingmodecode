@@ -304,13 +304,12 @@ const stopAfterRound1 = async (flags) => {
     await p.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1200 }).catch(() => {});
     await tapSide(p, 'FIGHT MODE'); await p.waitForTimeout(1200);
     await p.locator('[data-guide="fh-top"] button', { hasText: /^START$/ }).first().click({ timeout: 4000 }); await p.waitForTimeout(1200);
-    // The preset chips are gone (the discipline tabs took their place): TABATA's shape, 8 x 0:20 with 10 s rest, typed into the steppers with the coach off.
-    await p.getByRole('radiogroup', { name: 'Coach' }).getByRole('radio', { name: /^COACH OFF$/ }).click({ timeout: 4000 });
-    for (const [label, val] of [['ROUNDS', '8'], ['ROUND LENGTH', '0.33'], ['ROUND REST', '10']]) {
-      const inp = p.getByLabel(label, { exact: true }); await inp.fill(val); await inp.press('Enter');
-    }
+    // The preset chips are gone (the discipline tabs took their place): 8 rounds of 0:30 with 10 s rest (the coach's shortest round), typed into the steppers once the coach is on.
     await p.getByRole('radiogroup', { name: 'Coach' }).getByRole('radio', { name: /^COACH ON$/ }).click({ timeout: 4000 });
     await p.getByRole('radiogroup', { name: 'What the coach does' }).getByRole('radio', { name: /^Sets a focus each round$/ }).click({ timeout: 4000 });
+    for (const [label, val] of [['ROUNDS', '8'], ['ROUND LENGTH', '0.5'], ['ROUND REST', '10']]) {
+      const inp = p.getByLabel(label, { exact: true }); await inp.click(); await inp.fill(val); await inp.press('Enter');
+    }
     await p.getByRole('button', { name: /START SESSION/ }).click({ timeout: 4000 }); await p.waitForTimeout(1500);
     await p.getByRole('button', { name: /SKIP/ }).first().click({ timeout: 1500 }).catch(() => {});
     await p.clock.runFor(40000); await p.waitForTimeout(400);
@@ -320,6 +319,7 @@ const stopAfterRound1 = async (flags) => {
     await p.waitForTimeout(1200);
     const t = await p.evaluate(() => document.body.innerText);
     if (!/YOUR PROGRESS/.test(t)) throw new Error('no end screen');
+    if (process.env.SMOKE_DEBUG) console.log('--- end screen text:\n' + t.slice(0, 900));
     return { panel: await p.locator('[data-retention="near-miss"]').count(), text: t };
   } finally { await c.close(); }
 };
