@@ -3,6 +3,7 @@ import { normalizeSpeech } from './data/voicePhrases';
 import { loadVoiceBank, getLoadedBank, bankStatus, planClips, planLine, planMs, prefetchBank, playPlan, clipGain, BUFFER_WAIT_DEAD_MS } from './data/voiceClips';
 import { requestPersistentStorage } from './data/persistentStorage';
 import { noteVoiceMiss, getVoiceMisses, clearVoiceMisses as clearMissList } from './data/voiceMisses';
+import { peekCheers } from './data/coachCheer';
 
 export { normalizeSpeech };
 
@@ -662,6 +663,9 @@ export async function primeSpeech() {
   // Settings while an earlier session held its voice applies from here on).
   heldVoice = null;
   syncVoice();
+  // The end screen's cheer (shared/useEndScreenCheer.js) is said after the
+  // session: its next lines are downloaded now, while the session runs.
+  preloadCoachLines(peekCheers(), { decode: 0 });
   // The recorded voice: load the manifest (waited for briefly, so the first
   // lines of the session can use it) and decode the clips in the background.
   await awaitCoachReady(BANK_PRIME_WAIT_MS);
@@ -792,6 +796,12 @@ let currentSpeechPriority = -1;
 let currentSpeechText = '';
 
 export function isSpeechBusy() { return currentSpeechPromise !== null; }
+
+// The last line a screen asked the coach for, and when. A screen whose
+// session ran with the voice off asked for none (the end screen's cheer reads
+// this: shared/useEndScreenCheer.js).
+let lastAsk = { at: 0, text: '' };
+export function lastCoachLine() { return { ...lastAsk }; }
 export function currentSpeechLevel() { return currentSpeechPriority; }
 
 function estimateMs(text, rate) {
@@ -1067,6 +1077,7 @@ export async function speakAsync(rawText, opts = {}) {
     return;
   }
 
+  lastAsk = { at: Date.now(), text: normalizeSpeech(rawText) };
   trace('ask', normalizeSpeech(rawText), { priority: opts.priority, preempt: !!opts.preempt, dropIfBusy: !!opts.dropIfBusy });
   const gen = cancelGen;
   await ensureVoicesReady();

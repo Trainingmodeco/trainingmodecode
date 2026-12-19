@@ -22,6 +22,7 @@ import ReviveLine from '../retention/ui/ReviveLine';
 import { RustyPortraitImage } from '../retention/ui/RustyLook';
 import { takeFinishedSession } from '../data/suggestCard';
 import SuggestSheet from './SuggestSheet';
+import useEndScreenCheer from './useEndScreenCheer';
 
 // Design 24f — shared Mission Complete screen for every mode. A celebratory
 // medal hero with an animated XP count-up, a mode-tinted headline, a stat
@@ -185,6 +186,7 @@ export default function MissionComplete({
                             // { key, token, unit, done, total, outcome, boss?, maxEffort?,
                             //   onRetry, onLeave, retryLabel? } (data/nearMissStore), or a
                             // settled { miss, gate, show } (the gallery)
+  cheer = true,             // the coach's recorded cheer on a real finish (shared/useEndScreenCheer)
   compact = false,          // the fight end screens (SessionSummary): the tighter look at every
                             // height, the week strip's title as a chip in YOUR PROGRESS's
                             // header, the share card as one row (see .mc-compact)
@@ -209,6 +211,9 @@ export default function MissionComplete({
     : ended ? null
     : partial ? partialBadge : heroImage;
   const displayXp = useCountUp(xp);
+  // A finished workout (MISSION COMPLETE / GOOD WORK) gets the coach's cheer as
+  // the count-up starts: audio only, never on a stop, a failure or an END.
+  useEndScreenCheer(cheer && variant === 'success');
 
   // Retention feature 1 (week streak switch): the one quiet strip in YOUR
   // PROGRESS when this session filled a training day, completed the week,
