@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 88,
+ "version": 90,
  "clips": {
   "0": {
    "file": "0.4aa4d511.mp3",
@@ -4155,8 +4155,8 @@
    "ms": 1848
   },
   "light dumbbell lateral raise": {
-   "file": "light_dumbbell_lateral_raise.18d8e623.mp3",
-   "ms": 2352
+   "file": "light_dumbbell_lateral_raise.3d3a9c28.mp3",
+   "ms": 1968
   },
   "light dumbbell row": {
    "file": "light_dumbbell_row.d96762e7.mp3",
@@ -9179,8 +9179,8 @@
    "ms": 864
   },
   "tuck jump burpees": {
-   "file": "tuck_jump_burpees.67cf3aeb.mp3",
-   "ms": 1704
+   "file": "tuck_jump_burpees.3dc27934.mp3",
+   "ms": 1464
   },
   "tuck the chin": {
    "file": "tuck_the_chin.00ee1566.mp3",
@@ -9419,8 +9419,8 @@
    "ms": 2016
   },
   "weighted turkish get ups": {
-   "file": "weighted_turkish_get_ups.45761d07.mp3",
-   "ms": 2064
+   "file": "weighted_turkish_get_ups.af67f6c6.mp3",
+   "ms": 1776
   },
   "when someone shoots in": {
    "file": "when_someone_shoots_in.b5f01c8a.mp3",
