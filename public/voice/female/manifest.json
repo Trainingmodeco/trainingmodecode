@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 88,
+ "version": 89,
  "clips": {
   "0": {
    "file": "0.4aa4d511.mp3",
@@ -9419,8 +9419,8 @@
    "ms": 2016
   },
   "weighted turkish get ups": {
-   "file": "weighted_turkish_get_ups.45761d07.mp3",
-   "ms": 2064
+   "file": "weighted_turkish_get_ups.af67f6c6.mp3",
+   "ms": 1776
   },
   "when someone shoots in": {
    "file": "when_someone_shoots_in.b5f01c8a.mp3",
