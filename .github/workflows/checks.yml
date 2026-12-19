@@ -269,6 +269,8 @@ jobs:
       # older checks drive the classic screens through the test hook tm_classic_ui.
       - name: Runtime smoke test (production build)
         run: npm run -s smoke:web
+      - name: Cardio run end leaves no paused copy (production build)
+        run: npm run -s e2e:cardio-reload
 
       # The round recap's "+N more" line on the session summary opens every round in a centered
       # card: present only when rounds are hidden, zooms from the button (a fade under reduced
