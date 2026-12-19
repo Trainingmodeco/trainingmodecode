@@ -788,6 +788,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
             runResult={playerResult?.splits ? playerResult : null}
             awardXp
             suggest
+            cheer={playerResult ? (playerResult.finished ?? playerResult.completed === true) : false}
             onDone={onBack}
           />
         </div>

@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 85,
+ "version": 86,
  "clips": {
   "0": {
    "file": "0.4aa4d511.mp3",
@@ -29685,8 +29685,24 @@
   "10 meters bear crawl": {
    "file": "10_meters_bear_crawl.dfb14198.mp3",
    "ms": 1680
+  },
+  "good job": {
+   "file": "good_job.58c6d000.mp3",
+   "ms": 600
+  },
+  "job well done": {
+   "file": "job_well_done.d38f4b2c.mp3",
+   "ms": 1344
+  },
+  "solid session": {
+   "file": "solid_session.c8e1fe51.mp3",
+   "ms": 1056
+  },
+  "strong finish": {
+   "file": "strong_finish.7406032e.mp3",
+   "ms": 984
   }
  },
- "count": 7421,
+ "count": 7425,
  "builtAt": "2026-12-06T21:20:33.058Z"
 }

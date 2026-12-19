@@ -15,6 +15,7 @@ import { playGhostSound } from './data/ghostSoundPlayer';
 import RouteMap from './shared/RouteMap';
 import RunSplits from './shared/RunSplits';
 import SharePromptModal from './SharePromptModal';
+import useEndScreenCheer from './shared/useEndScreenCheer';
 
 function formatClock(totalSeconds) {
   const s = Math.max(0, Math.round(totalSeconds || 0));
@@ -58,6 +59,10 @@ export default function CardioSummary({
   // Cardio Mode's own log (not a finisher's): the after-workout card may open
   // once the run is logged (data/suggestCard; owner preview until it is opened).
   suggest = false,
+  // Cardio Mode's own end, after a run or protocol that really finished (not
+  // FINISH EARLY / END): the coach's recorded cheer as the summary opens
+  // (shared/useEndScreenCheer). Off for a log inside another session.
+  cheer = false,
   onDone,
 }) {
   const startMin = Math.floor((initialTimeSeconds || 0) / 60);
@@ -85,6 +90,7 @@ export default function CardioSummary({
   // What a ghost challenge paid on this run (ghost stakes switch), or null.
   const [ghostStake, setGhostStake] = useState(null);
   const [suggestSession, setSuggestSession] = useState(null);
+  useEndScreenCheer(cheer);
   // A ghost run won: the ghost's 'defeat' sound (switch ghostSounds), once as
   // the summary opens, in the ghost challenge's sex.
   useEffect(() => {
