@@ -6,6 +6,7 @@ import { addPracticeSession } from './data/userStats';
 import { notePracticed } from './data/practiceInvite';
 import { recordKind } from './data/lastKind';
 import { validateResult, computeAward, awardsToday, noteAward, padWorkSrc } from './data/padworkResult';
+import useWakeLock from './hooks/useWakeLock';
 
 // Fight Mode › Practice › PAD WORK (held: PAD_WORK in PracticeMode.jsx, owner preview only until the camera has been
 // tested on real phones). The pad holder game is its own page under public/pad-work, shown in a frame of the same
@@ -17,6 +18,9 @@ const GOLD = '#F2BE45';
 const SOFT = '#A9B4D6';
 
 export default function PracticePadWork({ discipline, tier = 0, onBack }) {
+  // Nobody touches the screen during a camera round: keep the phone awake while this screen is open.
+  // (The page asks for the lock too, so it also holds when it is opened on its own.)
+  useWakeLock(true);
   const frameRef = useRef(null);
   const seen = useRef(new Set());
   const [last, setLast] = useState(null);
@@ -61,7 +65,7 @@ export default function PracticePadWork({ discipline, tier = 0, onBack }) {
         </header>
         <div role="status" data-testid="pad-work-line" style={{ flexShrink: 0, padding: '0 16px 8px', fontSize: 12, lineHeight: 1.3, color: last && last.xp > 0 ? GOLD : SOFT, overflowWrap: 'anywhere' }}>{line}</div>
         <iframe
-          ref={frameRef} title="Pad Work" data-testid="pad-work-frame" src={padWorkSrc(discipline)} allow="camera"
+          ref={frameRef} title="Pad Work" data-testid="pad-work-frame" src={padWorkSrc(discipline)} allow="camera; screen-wake-lock"
           style={{ flex: '1 1 auto', minHeight: 0, width: '100%', border: 0, display: 'block', background: '#080012' }}
         />
       </div>

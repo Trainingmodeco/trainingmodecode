@@ -111,6 +111,8 @@ await check('owner preview: PAD WORK opens the page, a touch round is played and
     if (src !== '/pad-work/index.html') throw new Error(`frame src ${src}`);
     const f = p.frameLocator('[data-testid="pad-work-frame"]');
     await f.locator('#touch').waitFor({ timeout: 10000 });
+    if (await f.locator('#trainerSelect').isVisible()) throw new Error('the trainer picker shows in the app copy');
+    if (await f.getByText('TRAINER', { exact: true }).isVisible().catch(() => false)) throw new Error('the TRAINER row shows in the app copy');
     const before = await sessions(p);
     await f.locator('#touch').click({ timeout: 4000 });
     let taps = 0;

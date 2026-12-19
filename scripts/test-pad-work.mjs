@@ -75,7 +75,13 @@ check('the app\'s service worker leaves /pad-work/ alone, before the navigation 
 const mode = read('components/training-mode/PracticeMode.jsx');
 check('PAD WORK is held: off for everyone but the owner preview', /export const PAD_WORK = false;/.test(mode) && mode.includes('PAD_WORK || isOwnerPreview()'));
 const screen = read('components/training-mode/PracticePadWork.jsx');
-check('the frame may use the camera and nothing else', /allow="camera"/.test(screen) && !/allow="[^"]*(microphone|geolocation)/.test(screen));
+check('the frame may use the camera and keep the screen on, nothing else', /allow="camera; screen-wake-lock"/.test(screen) && !/allow="[^"]*(microphone|geolocation)/.test(screen));
+check('the screen is kept awake while Pad Work is open', /useWakeLock\(true\)/.test(screen));
+{
+  const page = fs.readFileSync(new URL('../public/pad-work/index.html', import.meta.url), 'utf8');
+  check('the page keeps the screen on by itself too', /TM-AWAKE/.test(page) && /wakeLock\.request\('screen'\)/.test(page));
+  check('the app copy sets the trainer itself (no picker)', /data-tm="trainer"/.test(page) && !/Pick your trainer|Both trainers/.test(page));
+}
 check('the screen checks who sent a result', screen.includes('expectedSource: frame.contentWindow') && screen.includes('expectedOrigin: window.location.origin'));
 
 console.log(`\n${pass} passed, ${fail} failed`);

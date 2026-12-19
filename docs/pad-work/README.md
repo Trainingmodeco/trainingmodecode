@@ -34,12 +34,25 @@ Boxing and MMA open the punch pad round. Kickboxing and Muay Thai open the kick-
 - Tracking has been run on test footage in desktop Chromium only.
   **Accuracy on real phones is not measured yet.** Do not describe it as accurate until Android tests are done.
 
+## Screen stays on
+
+Nobody touches the phone during a camera round, so the screen timeout would switch it off.
+- The Pad Work screen holds a screen wake lock while it is open (`useWakeLock(true)`), and the frame is allowed to hold one too.
+- The page asks for its own lock on open, on any touch, and each time it becomes visible again, so the direct link behaves the same.
+- Browsers without the Wake Lock API are not covered (current Chrome on Android and Safari on iOS have it).
+  Battery saver mode can refuse the lock.
+
+## Trainer
+
+The app copy has no trainer picker. It shows the male trainer unless the frame is opened with `?trainer=female`
+(the app does not send that yet).
+
 ## Updating the page
 
 The page is built in the prototype branch (`game-prototype/padwork-avatar`). To refresh this copy:
 
 ```
-python3 tools/package_for_app.py --base /pad-work --no-compare --no-sw --out <app>/public/pad-work
+python3 tools/package_for_app.py --base /pad-work --no-compare --no-sw --no-trainer-picker --out <app>/public/pad-work
 node scripts/lock-assets.mjs --write
 ```
 
