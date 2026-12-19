@@ -209,7 +209,7 @@ const lab=make('span','tmLabel','SOUND');lab.setAttribute('aria-hidden','true');
 if(cta)cta.before(soundField);
 // Result card parts, built once.
 let built=false,ring,sub,xp,combo,back,hint,timer=0;
-const NAMES={pads:'Pad Work',defense:'Defense',combo:'Boxing Combo',kickcheck:'Kick Checks'};
+const NAMES={pads:'Pad Work',defense:'Defense',combo:'Boxing Combo',kickcheck:'Kick Checks',kickpads:'Kick Pads'};
 function xpCell(){return [...document.querySelectorAll('#metrics span')].find(s=>s.firstChild&&s.firstChild.textContent==='SESSION XP');}
 function tagMetrics(){for(const s of document.querySelectorAll('#metrics span')){const k=s.firstChild&&s.firstChild.textContent==='SESSION XP'?'xp':'';if(k&&s.dataset.k!==k)s.dataset.k=k;}}
 function syncXp(){if(!xp)return;const c=xpCell(),v=c&&c.lastChild?c.lastChild.textContent:'';xp.hidden=!framed()||!v;
