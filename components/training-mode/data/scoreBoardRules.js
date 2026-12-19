@@ -47,11 +47,20 @@ const FIGHT_HOUSE_PER_MIN = [112, 104, 96, 88, 80, 72, 64, 56, 48, 40, 33, 27];
 const FIGHT_LEVEL_FACTOR = { easy: 0.85, normal: 1, hard: 1.1, advanced: 1.2 };
 const FIGHT_CAP_PER_MIN = 200;
 
+// The Just Train board shapes, said in numbers from the presets themselves (so the line cannot drift):
+// "6 × 3 (60 s rest), 8 × 2 (45 s), 5 × 3 (60 s) or 8 × 0:20 (10 s)". The round length is minutes (0:20 for a short one).
+const jtShapeLine = () => {
+  const len = (sec) => (sec % 60 === 0 ? String(sec / 60) : `0:${String(sec).padStart(2, '0')}`);
+  // Non-breaking spaces keep each shape whole when the line wraps on a small phone.
+  const parts = JUST_TRAIN_PRESETS.map((p, i) => `${p.rounds} × ${len(p.lenSec)} (${p.restSec} s${i === 0 ? ' rest' : ''})`.replace(/ /g, '\u00a0'));
+  return `Board settings only: ${parts.slice(0, -1).join(', ')} or ${parts[parts.length - 1]}.`;
+};
+
 // The one-line reasons a finished session does not go on a board.
 export const BOARD_LINES = {
   ffSetting: 'Board settings only: 3 × 3 or 5 × 3 min, 60 s rest.',
   ccSetting: "Board settings only: 3 × 3 or 5 × 3 min, 60 s rest, the level's own cadence.",
-  jtPreset: 'Board presets only: Bag, Pads, Spar or Tabata.',
+  jtPreset: jtShapeLine(),
   rush: "Rush Mode and ghost runs don't go on the board.",
   counting: "Strike counting was off, so this one can't go on the board.",
   ownMoves: "Swapped or scaled moves don't go on the board.",
