@@ -130,6 +130,9 @@ owner, 2026-12-19).
 
 ## D. Cost plan for real holder art (nothing spent)
 
+**Superseded 2026-12-19 by `THAI-PAD-HOLDERS.md`:** the owner sent Thai-pad photos (kicks and knees), so the plan is
+now six Thai-pad holder states per trainer with real quotes. The table below is the earlier mitt-based estimate.
+
 Price from `assets/higgsfield/HIGGSFIELD-WORKFLOW.md`: Seedance 2.5 via Higgsfield, 4 s, 720p, 9:16, no audio,
 **28 credits a clip** (rounds 1-3: 280 credits for eight clips including two discarded, then 112 for four). Last balance
 in that doc: 3,258.28 (check before spending). Each state is one clip per trainer, start image = the trainer's neutral
