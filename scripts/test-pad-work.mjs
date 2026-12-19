@@ -56,11 +56,29 @@ store.set(P.AWARDS_KEY, '{broken');
 check('a broken record reads as zero', P.awardsToday(NOW) === 0);
 
 console.log('the page and the app');
-check('boxing opens pad work', P.padWorkSrc('Boxing') === '/pad-work/index.html' && P.padWorkSrc('MMA') === '/pad-work/index.html');
-check('kicking disciplines open kick checks', P.padWorkSrc('Kickboxing') === '/pad-work/kickboxing/index.html' && P.padWorkSrc('Muay Thai') === '/pad-work/kickboxing/index.html');
-check('the frame addresses end in .html (a folder address would be stored as the app shell by an older worker)', ['Boxing', 'Kickboxing'].every((d) => ['male', 'female'].every((x) => P.padWorkSrc(d, x).split('?')[0].endsWith('.html'))));
-check('a female profile gets the female trainer', P.padWorkSrc('Boxing', 'female') === '/pad-work/index.html?trainer=female' && P.padWorkSrc('Muay Thai', 'FEMALE') === '/pad-work/kickboxing/index.html?trainer=female');
-check('every other profile gets the male trainer', [undefined, null, '', 'male', 'MALE', 'other', 'x'].every((x) => P.padWorkSrc('Boxing', x) === '/pad-work/index.html'));
+const base = (d, x) => P.padWorkSrc(d, x).split('?')[0];
+check('boxing opens pad work', base('Boxing') === '/pad-work/index.html' && base('MMA') === '/pad-work/index.html');
+check('kicking disciplines open kick checks', base('Kickboxing') === '/pad-work/kickboxing/index.html' && base('Muay Thai') === '/pad-work/kickboxing/index.html');
+check('the frame addresses end in .html (a folder address would be stored as the app shell by an older worker)', ['Boxing', 'Kickboxing'].every((d) => ['male', 'female'].every((x) => base(d, x).endsWith('.html'))));
+check('a female profile gets the female trainer', P.padWorkSrc('Boxing', 'female') === '/pad-work/index.html?trainer=female&bottom=16' && P.padWorkSrc('Muay Thai', 'FEMALE') === '/pad-work/kickboxing/index.html?trainer=female&bottom=16');
+check('every other profile gets the male trainer', [undefined, null, '', 'male', 'MALE', 'other', 'x'].every((x) => P.padWorkSrc('Boxing', x) === '/pad-work/index.html?bottom=16'));
+check('the page is told the app keeps the tab bar room (?bottom=16)', ['Boxing', 'Kickboxing', 'MMA', 'Muay Thai'].every((d) => ['male', 'female'].every((x) => new URLSearchParams(P.padWorkSrc(d, x).split('?')[1]).get('bottom') === '16')));
+
+console.log('the line under the title');
+check('punch disciplines talk about punches', ['Boxing', 'MMA'].every((d) => /punch/i.test(P.padWorkHint(d)) && !/kick/i.test(P.padWorkHint(d))));
+check('Kickboxing and Muay Thai talk about checking kicks', ['Kickboxing', 'Muay Thai'].every((d) => /check/i.test(P.padWorkHint(d)) && /kick/i.test(P.padWorkHint(d)) && !/punch|mitt/i.test(P.padWorkHint(d))));
+check('the lines stay short', ['Boxing', 'Kickboxing'].every((d) => P.padWorkHint(d).length <= 64));
+
+console.log('the page\'s hand-off (padwork_next)');
+const next = (data, over = {}) => P.readNext({ origin: ORIGIN, source: FRAME, data, ...over }, { expectedOrigin: ORIGIN, expectedSource: FRAME });
+check('combo opens Combo Coach', next({ v: 1, type: 'padwork_next', to: 'combo' }) === 'combo');
+check('back returns to Practice', next({ v: 1, type: 'padwork_next', to: 'back' }) === 'back');
+check('the reserved shadowbox and unknown places are ignored', [ 'shadowbox', 'home', '', 1, null, undefined ].every((to) => next({ v: 1, type: 'padwork_next', to }) === null));
+check('another origin is ignored', next({ v: 1, type: 'padwork_next', to: 'combo' }, { origin: 'https://evil.example' }) === null);
+check('another window is ignored', next({ v: 1, type: 'padwork_next', to: 'combo' }, { source: {} }) === null);
+check('another version or type is ignored', next({ v: 2, type: 'padwork_next', to: 'combo' }) === null && next({ v: 1, type: 'padwork_result', to: 'combo' }) === null && next('combo') === null && next(null) === null);
+check('no expected window means nothing is accepted', P.readNext({ origin: ORIGIN, source: undefined, data: { v: 1, type: 'padwork_next', to: 'back' } }, { expectedOrigin: ORIGIN }) === null);
+
 for (const f of ['index.html', 'kickboxing/index.html', 'moves/anim/male-idle.png', 'moves/anim/female-idle.png', 'moves/ring/tm-ring-bg.webp',
   'vendor/mediapipe/0.10.22-rc.20250304/vision_bundle.mjs', 'models/pose_landmarker_full.task', 'models/pose_landmarker_lite.task']) {
   check(`public/pad-work/${f} is there`, fs.existsSync(root(`public/pad-work/${f}`)));
@@ -86,6 +104,23 @@ check('the screen is kept awake while Pad Work is open', /useWakeLock\(true\)/.t
   check('the page shows the app\'s award on its result card', /TM-AWARD/.test(page) && /padwork_award/.test(page) && /id="awardNote"/.test(page));
   check('the page keeps the screen on by itself too', /TM-AWAKE/.test(page) && /wakeLock\.request\('screen'\)/.test(page));
   check('the app copy sets the trainer itself (no picker)', /data-tm="trainer"/.test(page) && !/Pick your trainer|Both trainers/.test(page));
+}
+check('the screen checks who sent a hand-off and acts on it', /readNext\(event, \{ expectedOrigin: window\.location\.origin, expectedSource: frame\.contentWindow \}\)/.test(screen)
+  && /to === 'combo'[^\n]*onComboCoach\(\)/.test(screen) && /to === 'back'[^\n]*onBack/.test(screen));
+check('the frame ends above the tab bar (the Ladder\'s bottom lane)', screen.includes("calc(max(108px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))") && /paddingBottom: BOTTOM_LANE/.test(screen));
+check('the sub-line comes from padWorkHint (kicks on the kick page)', /padWorkHint\(discipline\)/.test(screen));
+check('Back mid-round asks first: the back arrow and the phone Back (useBackGuard while the page is in a round)',
+  /useBackGuard\([^\n]*running\)/.test(screen) && /const running = phase === 'round'/.test(screen) && /onClick=\{leave\}/.test(screen) && /END THIS ROUND\?/.test(screen));
+check('ending from the prompt presses the page\'s own STOP (logged as an early end, as today)', /getElementById\('stop'\)/.test(screen) && /stop\.click\(\)/.test(screen));
+check('the page has that STOP, which ends a running round early', /\$\('stop'\)\.onclick=\(\)=>state==='round'&&!warming\?finish\(true\)/.test(page) && /data-phase/.test(page));
+check('the page copy is in embed mode and sends padwork_next to its own origin', /data-embed="app"/.test(page) && /postMessage\(\{v:1,type:'padwork_next',to\},location\.origin\)/.test(page));
+{
+  const round = read('components/training-mode/PracticeRound.jsx');
+  const shadow = read('components/training-mode/PracticeShadowboxing.jsx');
+  check('the hand-offs are gated like PAD WORK (owner preview or the flag)',
+    /onShadowbox=\{padWork && shadowClips\.length > 0 \?/.test(mode) && /onPadWork=\{padWork \?/.test(mode) && /const \[padWork\] = useState\(\(\) => PAD_WORK \|\| isOwnerPreview\(\)\)/.test(mode));
+  check('the drill end shows SHADOWBOX only when it is handed one (in one row with COMBO COACH and BACK)', /\{onShadowbox \? \(/.test(round) && /data-testid="drill-ways"/.test(round) && /data-testid="drill-shadowbox"/.test(round));
+  check('Shadowbox shows PAD WORK only when it is handed one', /\{onPadWork && \(/.test(shadow) && /data-testid="shadow-pad-work"/.test(shadow));
 }
 check('the screen checks who sent a result', screen.includes('expectedSource: frame.contentWindow') && screen.includes('expectedOrigin: window.location.origin'));
 

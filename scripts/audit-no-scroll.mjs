@@ -95,7 +95,10 @@ const skipWarm = async (a) => { await btn(a, /SKIP/).click({ timeout: 4000 }).ca
 // Training Camp's map is a path of 12 levels (switch path, on for everyone since 2026-12-13): the
 // road scrolls inside a locked page, opening on the current level, as Arcade sagas do.
 // Combat Conditioning's WORKOUTS capsule: the drill list scrolls inside it under a fixed header.
-const INNER_OK = new Set(['builder_workout', 'camp_map', 'camp_muay_thai', 'camp_kickboxing', 'camp_mma', 'cc_workouts', 'cc_prison_workouts']);
+// practice_ladder_owner: the Ladder's list scrolls inside its own box when the group headings alone do not fit (360x640),
+// with the MORE / UP pills (PracticeMode.jsx). The ladder everyone sees does the same by the same +70 px there: the owner
+// preview adds nothing to its height (the LEARN | SHADOWBOX switch row is already shown to everyone).
+const INNER_OK = new Set(['builder_workout', 'camp_map', 'camp_muay_thai', 'camp_kickboxing', 'camp_mma', 'cc_workouts', 'cc_prison_workouts', 'practice_ladder_owner']);
 
 const CLASSIC_SCREENS = {
   home: async () => {},
@@ -127,6 +130,13 @@ const CLASSIC_SCREENS = {
   camp_player: async (a) => { await campStart(a); await skipWarm(a); await run(a, 8000); },
   arcade_player: async (a) => { await arcadeStage(a); await tap(a, a.page.getByRole('button', { name: /^▶ START$/ })); await skipWarm(a); await run(a, 8000); },
   practice_drill: async (a) => { await tap(a, a.page.getByRole('button', { name: 'START', exact: true })); await a.page.locator('button[aria-label="Close"]').first().click({ timeout: 1500 }).catch(() => {}); await tap(a, btn(a, /DRILL IT/)); await run(a, 5000); },
+  // Practice in the owner preview (Pad Work is held: only the owner sees it and the Practice order's hand-offs).
+  // Shadowbox is a long clip list that scrolls by design, so it is not listed.
+  practice_ladder_owner: async (a) => { await ownerOn(a); await practiceOwner(a); },
+  practice_drill_end_owner: async (a) => { await ownerOn(a); await practiceOwner(a); await tap(a, btn(a, /DRILL IT/)); await run(a, 10 * 60 * 1000); await a.wait(1500); },
+  practice_padwork_intro: async (a) => { await ownerOn(a); await practiceOwner(a); await padWork(a); },
+  practice_padwork_round: async (a) => { await ownerOn(a); await practiceOwner(a); const f = await padWork(a); await f.locator('#touch').click({ timeout: 5000 }); await run(a, 8000); await a.wait(800); },
+  practice_padwork_result: async (a) => { await ownerOn(a); await practiceOwner(a); const f = await padWork(a); await f.locator('#touch').click({ timeout: 5000 }); await run(a, 8000); await f.locator('#stop').click({ timeout: 5000 }); await run(a, 2000); await a.wait(800); },
   // end screens: the session played out on the page's clock
   just_train_end: async (a) => { await fight(a); await tap(a, a.page.locator('.fb', { hasText: 'JUST TRAIN' })); await tap(a, btn(a, /START TIMER|^START/)); await run(a, 60 * 60 * 1000); await a.wait(2500); },
   fight_focus_end: async (a) => { await fight(a); await tap(a, a.page.locator('.fb', { hasText: 'FIGHT FOCUS' })); await tap(a, btn(a, /START SESSION/)); await skipWarm(a); await run(a, 60 * 60 * 1000); await a.wait(2500); },
@@ -151,6 +161,14 @@ const ownerOn = async (a) => {
   await a.page.reload({ waitUntil: 'networkidle' }); await a.wait(1800);
   await a.page.locator('button[aria-label="Close"]').first().click({ force: true, timeout: 1500 }).catch(() => {});
   await a.wait(300);
+};
+const practiceOwner = async (a) => { await fight(a); await tap(a, a.page.locator('[data-guide="fh-practice"]')); await a.page.locator('button[aria-label="Close"]').first().click({ timeout: 1500 }).catch(() => {}); };
+// PAD WORK from the Ladder: its page loads in a frame (the page's clock runs on the audit's fake clock too).
+const padWork = async (a) => {
+  await tap(a, a.page.locator('[data-testid="pad-work-entry"]'));
+  const f = a.page.frameLocator('[data-testid="pad-work-frame"]');
+  for (let i = 0; i < 20 && !(await f.locator('#touch').isVisible().catch(() => false)); i++) { await run(a, 500); await a.wait(250); }
+  return f;
 };
 const rushOpen = async (a) => { await a.page.getByText('RUSH MODE', { exact: true }).first().click({ timeout: 5000 }); await a.wait(700); };
 const rushActivate = async (a) => { await a.page.getByRole('button', { name: /ACTIVATE/ }).first().click({ timeout: 5000 }); await a.wait(700); };
@@ -255,6 +273,13 @@ const SCREENS = !CLASSIC ? {
   arcade_player: CLASSIC_SCREENS.arcade_player,
   // Through the Fight hub's PRACTICE (Home's START is RESUME while a session is paused).
   practice_drill: async (a) => { await fight(a); await tap(a, a.page.locator('[data-guide="fh-practice"]')); await a.page.locator('button[aria-label="Close"]').first().click({ timeout: 1500 }).catch(() => {}); await tap(a, btn(a, /DRILL IT/)); await run(a, 5000); },
+  // Practice in the owner preview (Pad Work is held: only the owner sees it and the Practice order's hand-offs).
+  // Shadowbox is a long clip list that scrolls by design, so it is not listed.
+  practice_ladder_owner: async (a) => { await ownerOn(a); await practiceOwner(a); },
+  practice_drill_end_owner: async (a) => { await ownerOn(a); await practiceOwner(a); await tap(a, btn(a, /DRILL IT/)); await run(a, 10 * 60 * 1000); await a.wait(1500); },
+  practice_padwork_intro: async (a) => { await ownerOn(a); await practiceOwner(a); await padWork(a); },
+  practice_padwork_round: async (a) => { await ownerOn(a); await practiceOwner(a); const f = await padWork(a); await f.locator('#touch').click({ timeout: 5000 }); await run(a, 8000); await a.wait(800); },
+  practice_padwork_result: async (a) => { await ownerOn(a); await practiceOwner(a); const f = await padWork(a); await f.locator('#touch').click({ timeout: 5000 }); await run(a, 8000); await f.locator('#stop').click({ timeout: 5000 }); await run(a, 2000); await a.wait(800); },
   // end screens: the session played out on the page's clock
   just_train_end: async (a) => { await rounds(a, 'off'); await tap(a, btn(a, /START TIMER/)); await run(a, 60 * 60 * 1000); await a.wait(2500); },
   fight_focus_end: async (a) => { await rounds(a, 'focus'); await tap(a, btn(a, /START SESSION/)); await skipWarm(a); await run(a, 60 * 60 * 1000); await a.wait(2500); },
