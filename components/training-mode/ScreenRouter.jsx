@@ -767,7 +767,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
         {/* TM-16 census caught this: CardioMode only accepts onBack — the
             onHome prop was passed and silently dropped. */}
-        <CardioMode onBack={goFitHub} onFightMode={goFightHub} onSessionState={reportSessionState} onStarted={actions.rememberCardio} entry={cardioEntry} resumeData={resumeData}/>
+        <CardioMode onBack={goFitHub} onFightMode={goFightHub} onSessionState={reportSessionState} onRunEnded={actions.endCardioRun} onStarted={actions.rememberCardio} entry={cardioEntry} resumeData={resumeData}/>
       </WithNav>
     );
   }

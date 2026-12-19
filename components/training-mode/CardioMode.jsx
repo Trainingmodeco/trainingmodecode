@@ -255,7 +255,7 @@ function ConfigModal({ styleId, cfg, onChange, onClose }) {
 
 // Standalone Cardio Mode (design 12a). Compact, breathable options with the START
 // pinned high; awards normal cardio XP once (via CardioSummary), never the bonus.
-export default function CardioMode({ onBack, onFightMode, onSessionState, onStarted, entry = null, resumeData = null }) {
+export default function CardioMode({ onBack, onFightMode, onSessionState, onRunEnded, onStarted, entry = null, resumeData = null }) {
   // A restored INTERVAL/TABATA/HIIT session. Distance runs have their own live
   // store (data/liveRun.js); the protocol player had nothing, so a Tabata lost
   // to a phone call was simply gone. The stash carries the whole setup, because
@@ -729,7 +729,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
                 autoStart
                 onState={onRunState}
                 onGpsDenied={() => { if (!liveRestore) setPhase('gps'); }}
-                onComplete={(result) => { onSessionState?.(null); setLiveRestore(null); setPlayerResult(result); setPhase('summary'); trackEvent('session_complete', { mode: 'cardio', kind: 'run' }); }}
+                onComplete={(result) => { onSessionState?.(null); onRunEnded?.(); setLiveRestore(null); setPlayerResult(result); setPhase('summary'); trackEvent('session_complete', { mode: 'cardio', kind: 'run' }); }}
               />
             ) : (
             <CardioProtocolPlayer
@@ -756,7 +756,7 @@ export default function CardioMode({ onBack, onFightMode, onSessionState, onStar
               deferManualLog={useDistanceGauge}
               onStateChange={reportProtocol}
               initialResumeData={resumeData?.protocol || null}
-              onComplete={(result) => { onSessionState?.(null); setPlayerResult(result); setPhase('summary'); trackEvent('session_complete', { mode: 'cardio', kind: 'protocol' }); }}
+              onComplete={(result) => { onSessionState?.(null); onRunEnded?.(); setPlayerResult(result); setPhase('summary'); trackEvent('session_complete', { mode: 'cardio', kind: 'protocol' }); }}
             />
             )}
           </div>
