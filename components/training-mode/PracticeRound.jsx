@@ -74,7 +74,7 @@ export function primeDrill(profile) {
 //   watch   that move's watch video (practiceMoves watchFor), if any
 //   points  its key points, for the cue under the call
 //   ready   the promise primeDrill returned in the opening tap
-export default function PracticeRound({ discipline, drill, move, watch, points, ready, profile, onClose, onFinish, onNext, onComboCoach }) {
+export default function PracticeRound({ discipline, drill, move, watch, points, ready, profile, onClose, onFinish, onNext, onComboCoach, onShadowbox }) {
   const round = useMemo(() => buildRound(drill), [drill]);
   const { plan, tier, xp } = round;
   const focus = drill.focus;
@@ -400,6 +400,10 @@ export default function PracticeRound({ discipline, drill, move, watch, points, 
             <button type="button" className="pr-gold" data-testid="drill-next" onClick={() => onNext?.(nextUp)} style={goldBtn}>
               <span style={{ minWidth: 0, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>NEXT: {nextUp.name.toUpperCase()}</span><span aria-hidden="true">›</span>
             </button>
+          )}
+          {/* The next step of the Practice order (Learn, Drill, Shadowbox, Pad Work, Combo Coach): only where Pad Work shows. */}
+          {onShadowbox && (
+            <button type="button" className="pr-hit" data-testid="drill-shadowbox" onClick={() => onShadowbox()} style={plainBtn}>SHADOWBOX</button>
           )}
           <button type="button" className={nextUp ? 'pr-hit' : 'pr-gold'} data-testid="drill-combo" onClick={() => onComboCoach?.()} style={nextUp ? plainBtn : goldBtn}>
             {!nextUp && <Play size={14}/>}TAKE IT TO COMBO COACH

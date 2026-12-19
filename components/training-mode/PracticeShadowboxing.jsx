@@ -137,7 +137,7 @@ function ClipCard({ clip, index, total, onPrev, onNext, onClose, onCombo }) {
   );
 }
 
-export default function PracticeShadowboxing({ clips, discipline, onDiscipline, onBack, onComboCoach }) {
+export default function PracticeShadowboxing({ clips, discipline, onDiscipline, onBack, onComboCoach, onPadWork }) {
   const [openId, setOpenId] = useState(null);
 
   const filtered = useMemo(() => shadowClipsFor(clips, discipline), [clips, discipline]);
@@ -229,6 +229,14 @@ export default function PracticeShadowboxing({ clips, discipline, onDiscipline, 
             <div style={{ padding: '24px 0', textAlign: 'center', fontSize: 13, color: SOFT }}>No shadowboxing clips for {discipline} yet — try another discipline.</div>
           )}
         </div>
+
+        {/* The next step of the Practice order (Learn, Drill, Shadowbox, Pad Work, Combo Coach): only where Pad Work shows. */}
+        {onPadWork && (
+          <button type="button" className="sb-hit sb-txt" data-testid="shadow-pad-work" onClick={onPadWork} style={{
+            height: 44, flexShrink: 0, borderRadius: 9, background: 'transparent', cursor: 'pointer',
+            border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF', font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
+          }}>NEXT: PAD WORK ›</button>
+        )}
       </div>
 
       {open && (
