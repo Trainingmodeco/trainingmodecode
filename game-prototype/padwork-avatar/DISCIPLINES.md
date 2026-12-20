@@ -16,16 +16,18 @@ not been measured on real phones.
 | Discipline | On the pads | When the trainer attacks | Then | Camera |
 |---|---|---|---|---|
 | Boxing | Jab, cross, lead and rear hook, lead and rear uppercut, body shot (the ten Boxing Combo sequences) | Head movement: slip left/right, duck under the hook, shell against the jab-cross, cover left/right | Counter punch on the open mitt | Camera round and touch (as before) |
-| Kickboxing | Punches + lead/rear teep, lead/rear low (calf) kick, lead/rear body kick, lead/rear high kick, switch kick, hook kick (12 sequences) | Shell block against the jab-cross, bent-knee check against the lead or rear roundhouse. No head movement | Counter punch (jab after the block, cross after a check) | Touch only |
-| Muay Thai | Kickboxing's list + lead/rear knee, lead/rear elbow, flying knee (13 sequences) | Same as Kickboxing | Counter punch | Touch only |
-| MMA (content **not decided by the owner**) | Kickboxing's list + lead/rear knee, lead/rear elbow, superman punch, spinning backfist, spinning back elbow, question mark kick (15 sequences) | Same as Kickboxing for now | Counter punch | Touch only |
+| Kickboxing | Punches + lead/rear teep, lead/rear low (calf) kick, lead/rear body kick, lead/rear high kick, switch kick, hook kick, lead/rear knee (14 sequences) | Shell block against the jab-cross, bent-knee check against the lead or rear roundhouse. No head movement | Counter punch (jab after the block, cross after a check) | Touch only |
+| Muay Thai | Kickboxing's list (knees included) + lead/rear elbow, flying knee (13 sequences) | Same as Kickboxing | Counter punch | Touch only |
+| MMA (content **not decided by the owner**) | Kickboxing's list (knees included) + lead/rear elbow, superman punch, spinning backfist, spinning back elbow, question mark kick (15 sequences) | Same as Kickboxing for now | Counter punch | Touch only |
 
 - **Boxing is the Boxing Combo round, unchanged**: same sequences, defence deck, timing, scoring, counters and camera path.
   Overhand is on the app's Boxing list but the page has no overhand pose or cue, so it is not called.
 - **The mix in the kick disciplines.** Each sequence is one to three strikes, punches between kicks, so a deck of
-  sequences is about 60% kicks/knees/elbows and 40% punches on the pads (Kickboxing 62%, Muay Thai 61%, MMA 59%; the
+  sequences is about 60% kicks/knees/elbows and 40% punches on the pads (Kickboxing 60%, Muay Thai 61%, MMA 59%; the
   superman punch and the spinning backfist count as punches). Every strike of the app's list for the discipline appears
-  in its deck (`components/training-mode/data/customCombos.js`, `DISCIPLINE_STRIKES`). Counter punches come on top, after
+  in its deck (`components/training-mode/data/customCombos.js`, `DISCIPLINE_STRIKES`), and Kickboxing also has the lead and
+  rear knee: the owner (2026-12-19) wants knees in Kickboxing, Muay Thai and MMA, though the app's Kickboxing list has
+  none. Elbows stay Muay Thai and MMA only; the flying knee stays Muay Thai only. Counter punches come on top, after
   each defensive exchange.
 - **Pacing is today's.** One 60-second round, the same Round Pace slider, the same rhythm: one to three pad sequences
   (one to two at Slowest), then a defensive exchange, then its counter. Kicks, knees and spins get 1.25x the punch window
@@ -123,9 +125,13 @@ strips are a different art set (`dist/moves/anim/<trainer>-<state>.png`, Higgsfi
 The app's strike lists (`components/training-mode/data/customCombos.js`, `DISCIPLINE_STRIKES` on `app`):
 Boxing = Jab, Cross, Hook, Uppercut, Overhand, Body Jab/Cross/Hook. Kickboxing = Boxing + Roundhouse, Low Kick, Body Kick,
 High Kick, Teep, Switch Kick, Hook Kick. Muay Thai = Kickboxing + Knee, Elbow, Flying Knee. MMA = Kickboxing + Knee, Elbow,
-Superman Punch, Spinning Backfist, Spinning Back Elbow, Question Mark Kick.
+Superman Punch, Spinning Backfist, Spinning Back Elbow, Question Mark Kick. The page adds Knee to Kickboxing (the
+owner, 2026-12-19).
 
 ## D. Cost plan for real holder art (nothing spent)
+
+**Superseded 2026-12-19 by `THAI-PAD-HOLDERS.md`:** the owner sent Thai-pad photos (kicks and knees), so the plan is
+now six Thai-pad holder states per trainer with real quotes. The table below is the earlier mitt-based estimate.
 
 Price from `assets/higgsfield/HIGGSFIELD-WORKFLOW.md`: Seedance 2.5 via Higgsfield, 4 s, 720p, 9:16, no audio,
 **28 credits a clip** (rounds 1-3: 280 credits for eight clips including two discarded, then 112 for four). Last balance
@@ -164,7 +170,8 @@ What re-uses existing frames today, no credits:
 ## What the owner decides
 
 1. MMA content: it is wired like Kickboxing with the app's MMA list for now.
-2. Whether Kickboxing also gets knees and elbows (the app's Kickboxing list has none, so the page has none).
+2. ~~Whether Kickboxing also gets knees and elbows~~ Decided 2026-12-19: knees yes (lead and rear knee, in the page now),
+   elbows no. The app's `DISCIPLINE_STRIKES.kickboxing` still lists no knee: the app side adds it if the builder should offer it.
 3. Kick-pad holder art (part D): which version and the credit ceiling. Nothing is spent until then.
 4. Camera for the kick disciplines: hidden today. A punch-only camera round inside a kick discipline is possible later,
    but it would not score most of the round.

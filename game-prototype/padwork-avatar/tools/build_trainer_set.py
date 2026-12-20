@@ -18,6 +18,7 @@ ap.add_argument('--clip', action='append', required=True, help='state=video.mp4 
 ap.add_argument('--height', type=int, default=168); ap.add_argument('--colors', type=int, default=32)
 ap.add_argument('--palette-poses', help='dir of approved {trainer}-{neutral,left,right,low}.webp: build the palette from THIS art (brand colours) instead of the drifted video frames')
 ap.add_argument('--every', type=int, default=3, help='keep every Nth video frame of strike clips'); ap.add_argument('--idle-every', type=int, help='same for the idle loop (default: --every)'); ap.add_argument('--fps', type=int, default=8)
+ap.add_argument('--pad', choices=['red', 'gold'], default='red', help='pad colour for the orientation QA: red = focus mitts, gold = Thai pads (only large gold blobs count: the gold trim is ignored, tools/pad_color.py)')
 ap.add_argument('--forward-only', action='store_true', help='strike strips hold only the raise (neutral -> target); the game plays it backwards to lower. Halves the bytes vs ping-pong')
 a = ap.parse_args()
 tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'video_to_sprites.py')
@@ -54,9 +55,12 @@ for s, im in strips.items():
 from PIL import ImageOps
 def body_axis(f):
     a = np.asarray(f)[:, :, 3] > 0; ys, xs = np.where(a); low = ys >= ys.max() - int(0.12 * f.height); return float(xs[low].mean())
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from pad_color import pad_mask
+def red_mask(f):
+    return pad_mask(np.asarray(f), a.pad)                                       # mitt red, or the Thai pads' large gold blobs
 def red_xs(f):
-    a = np.asarray(f).astype(int); red = (a[:, :, 0] >= 100) & (a[:, :, 0] - a[:, :, 1] >= 90) & (a[:, :, 0] - a[:, :, 2] >= 80) & (a[:, :, 3] > 0)
-    return np.where(red)[1]                                                    # x of every mitt-red pixel (palette-independent: only mitts are strongly red-dominant)
+    return np.where(red_mask(f))[1]                                            # x of every pad pixel
 def raised_side(f, nl, nr):
     """Which way did the red mass extend beyond its NEUTRAL horizontal band (nl..nr)? A raised mitt pushes red out on its own side; hair
     specks that share the mitt's palette colour stay inside the band, so (unlike 'highest red pixel') this cannot be fooled by hair."""
@@ -72,8 +76,6 @@ frames = {st: [repad(f) for f in fs] for st, fs in frames.items()}; W = Wn; axis
 n0 = red_xs(frames['idle'][0]); nl, nr = int(n0.min()), int(n0.max())
 expect = {'left': 'L', 'right': 'R', 'low': 'L'}                              # 'low' target = left mitt high, right mitt flat at the waist
 moved_expect = {'centerL': 'L', 'upperL': 'L'}                                # one mitt goes to the face / under the chin; canonical = the SCREEN-LEFT mitt moves (game mirrors it for the other hand)
-def red_mask(f):
-    a = np.asarray(f).astype(int); return (a[:, :, 0] >= 100) & (a[:, :, 0] - a[:, :, 1] >= 90) & (a[:, :, 0] - a[:, :, 2] >= 80) & (a[:, :, 3] > 0)
 def moved_side(f0, f1, ax):
     """Which mitt left its neutral spot? The one whose neutral red area is LEAST still red in the final frame."""
     a0, a1 = red_mask(f0), red_mask(f1); c = int(round(ax)); keep = a0 & a1

@@ -1343,7 +1343,8 @@ const S={
  'SPINNING BACKFIST':{label:'Spinning backfist',short:'Backfist',limb:'HAND',lead:0,mitt:'side',cross:1,slow:1},
  'SUPERMAN PUNCH':{label:'Superman punch',short:'Superman',limb:'HAND',lead:0,mitt:'center',slow:1}};
 for(const [k,v] of Object.entries(S)){labels[k]=v.label;comboShort[k]=v.short;}
-/* The app's strike lists (components/training-mode/data/customCombos.js, DISCIPLINE_STRIKES). */
+/* The app's strike lists (components/training-mode/data/customCombos.js, DISCIPLINE_STRIKES). Kickboxing adds the
+   lead/rear knee (the owner, 2026-12-19, over the app's list); no elbows and no flying knee in Kickboxing. */
 const KB=['LEAD TEEP','REAR TEEP','LEAD LOW KICK','REAR LOW KICK','LEAD BODY KICK','REAR BODY KICK','LEAD HIGH KICK','REAR HIGH KICK','SWITCH KICK','HOOK KICK'];
 const BOX0=BOX_SEQUENCES.map(s=>s.slice()),DEF0=DEF.slice(),BLOCK=DEF0.find(s=>s.name==='block');
 /* Each discipline: its pad sequences (punches between kicks, about 60% kicks/knees/elbows), its defensive exchanges
@@ -1351,10 +1352,11 @@ const BOX0=BOX_SEQUENCES.map(s=>s.slice()),DEF0=DEF.slice(),BLOCK=DEF0.find(s=>s
 const DISC={
  boxing:{label:'Boxing',kicks:false,camera:true,seq:BOX0,def:DEF0,
   blurb:'Boxing pad work: punch combos on the mitts, slip and duck when the trainer throws, then counter.'},
- kickboxing:{label:'Kickboxing',kicks:true,camera:false,pool:KB,def:[BLOCK,...KICK_DEF],
-  blurb:'Kickboxing pad work: punches and kicks on the pads, block or check when the trainer strikes, then counter. Touch only.',
+ kickboxing:{label:'Kickboxing',kicks:true,camera:false,pool:[...KB,'LEAD KNEE','REAR KNEE'],def:[BLOCK,...KICK_DEF],
+  blurb:'Kickboxing pad work: punches, kicks and knees on the pads, block or check when the trainer strikes, then counter. Touch only.',
   seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR HIGH KICK'],['SWITCH KICK','CROSS'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],
-   ['HOOK KICK','CROSS'],['CROSS','LEAD HIGH KICK'],['LEAD BODY KICK','REAR LOW KICK'],['JAB','REAR BODY KICK'],['REAR LOW KICK','LEAD TEEP'],['LEAD TEEP','REAR HIGH KICK']]},
+   ['HOOK KICK','CROSS'],['CROSS','LEAD HIGH KICK'],['LEAD BODY KICK','REAR LOW KICK'],['JAB','REAR BODY KICK'],['REAR LOW KICK','LEAD TEEP'],['LEAD TEEP','REAR HIGH KICK'],
+   ['JAB','REAR KNEE'],['LEAD KNEE','CROSS']]},
  'muay-thai':{label:'Muay Thai',kicks:true,camera:false,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','FLYING KNEE'],def:[BLOCK,...KICK_DEF],
   blurb:'Muay Thai pad work: punches, kicks, knees and elbows on the pads, block or check when the trainer strikes, then counter. Touch only.',
   seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR KNEE'],['LEAD ELBOW','REAR ELBOW'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],['JAB','FLYING KNEE'],
