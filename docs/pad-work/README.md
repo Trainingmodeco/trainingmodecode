@@ -16,7 +16,23 @@ Nobody sees it except the owner preview. To release it, flip that constant to `t
 | Service worker bypass for `/pad-work/` | `public/sw.js` |
 | Cache headers for the model and runtime | `netlify.toml` |
 
-Boxing and MMA open the punch pad round. Kickboxing and Muay Thai open the kick-check round.
+## One round per discipline (owner, 2026-12-19)
+
+"Don't separate between pad work. Just separate between boxing, kickboxing, Muay Thai, and MMA." Every discipline opens
+the same page, `/pad-work/index.html?discipline=<boxing|kickboxing|muay-thai|mma>` (`padWorkSrc`), and the discipline
+decides what the ONE round holds. No drill tabs in the frame.
+
+| Discipline | On the pads | When the trainer attacks | Then | Camera |
+|---|---|---|---|---|
+| Boxing | Jab, cross, both hooks, both uppercuts, body shot | Head movement: slips, duck, shell, covers | Counter punch | Camera round or touch |
+| Kickboxing | Punches + teeps, low (calf), body and high kicks, switch kick, hook kick (about 60% kicks) | Shell block or bent-knee check (no head movement) | Counter punch | Touch only |
+| Muay Thai | As Kickboxing + knees, elbows, flying knee | Shell block or check | Counter punch | Touch only |
+| MMA | As Kickboxing + knees, elbows, superman punch, spinning backfist, spinning back elbow, question mark kick. **Content not decided by the owner**: wired like Kickboxing for now | Shell block or check | Counter punch | Touch only |
+
+The camera does not score kicks, so the kick disciplines hide the camera button. The trainer's arms do not hold a kick pad
+yet: existing holder poses stand in and the page draws the pad (kick-pad holder art is a paid step, not approved).
+Every round reports mode `pad_work` and its discipline; the XP rule below is unchanged. The line under the title follows
+the discipline (`padWorkHint`): punches for Boxing, punches and kicks (and knees and elbows) for the others.
 
 ## Rules the app enforces
 
@@ -30,8 +46,8 @@ Boxing and MMA open the punch pad round. Kickboxing and Muay Thai open the kick-
 
 - Touch play needs no camera permission.
 - The camera round asks for consent first. Video is processed on the phone. Nothing is recorded or uploaded.
-- Boxing needs head, arms and torso in frame. Knees and feet are optional.
-- Kickboxing needs head to feet. The round will not start until both knees and both feet are in frame.
+- Only Boxing offers the camera round. It needs head, arms and torso in frame; knees and feet are optional.
+- Kickboxing, Muay Thai and MMA are touch only (the camera does not score kicks).
 - Tracking has been run on test footage in desktop Chromium only.
   **Accuracy on real phones is not measured yet.** Do not describe it as accurate until Android tests are done.
 
@@ -63,7 +79,7 @@ The page's own prototype XP number is never shown inside the app.
 - The result card's COMBO COACH and BACK TO PRACTICE post `{ v: 1, type: 'padwork_next', to: 'combo' | 'back' }`.
   The app accepts it only from its own origin and its own frame (`readNext` in `data/padworkResult.js`), then opens
   Combo Coach or goes back to the Ladder. Anything else is ignored (`'shadowbox'` is reserved by the page and unused).
-- The line under the title talks about punches on the pad page and about checking kicks on the kick page.
+- The line under the title follows the discipline: punches for Boxing, punches and kicks for the others.
 
 ## Leaving mid-round
 
@@ -76,7 +92,9 @@ other players do not guard it either). A reload on Pad Work returns to the Ladde
 
 ## Updating the page
 
-The page is built in the prototype branch (`game-prototype/padwork-avatar`). To refresh this copy:
+The page is built in the prototype branch (`game-prototype/padwork-avatar`). This copy was packaged from prototype commit
+`9c950f6c620c1946d37fb757cc81f9b2b417a58b` (branch `claude/padwork-discipline`: one round per discipline, `tools/discipline.py`,
+`DISCIPLINES.md`). To refresh this copy:
 
 ```
 python3 tools/package_for_app.py --base /pad-work --no-compare --no-sw --no-trainer-picker --embed --out <app>/public/pad-work
@@ -87,7 +105,8 @@ node scripts/lock-assets.mjs --write
 
 - `npm run test:padwork` — result validation, XP rule, embed wiring, `padwork_next`, `?bottom`, the kick line, the Back prompt, held flag, gated hand-offs.
 - `CHROME_PATH=... node scripts/pad-work-live-check.mjs` — on the built `dist/`: hidden without owner preview,
-  a touch round is played in the frame and logged with the app's XP, Kickboxing opens kick checks, the frame ends above
+  a touch round is played in the frame and logged with the app's XP, Kickboxing / Muay Thai / MMA open the same page with
+  their discipline (no camera button, kick pads called), the frame ends above
   the tab bar, the Back prompt, `padwork_next` combo/back, and the Practice order hand-offs only in the owner preview.
 
 ## Known gaps

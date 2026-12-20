@@ -66,24 +66,32 @@ export function noteAward(now = Date.now()) {
   try { localStorage.setItem(AWARDS_KEY, JSON.stringify({ day: dayOf(now), n: awardsToday(now) + 1 })); } catch { /* storage */ }
 }
 
-// The page for a discipline: kick checks for the disciplines that kick, pad work for the rest.
+// One Pad Work page for every discipline (owner, 2026-12-19: "Just base it off the discipline"). The app tells the page
+// which one with ?discipline=: Boxing gets the punch mitts, head movement and counter punches; Kickboxing and Muay Thai
+// get punches and kicks (Muay Thai also knees and elbows) and counter punches, no head movement; MMA is wired like
+// Kickboxing with its own list until the owner decides its content. The page reports mode 'pad_work' for every one.
 export const PAD_WORK_BASE = '/pad-work';
-export const isKickPage = (discipline) => discipline === 'Kickboxing' || discipline === 'Muay Thai';
+export const PAD_WORK_DISCIPLINES = { Boxing: 'boxing', Kickboxing: 'kickboxing', 'Muay Thai': 'muay-thai', MMA: 'mma' };
+export const padWorkDiscipline = (discipline) => PAD_WORK_DISCIPLINES[discipline] || 'boxing';
+// The disciplines whose round has kicks (and so is touch only: the camera does not score kicks).
+export const hasKicks = (discipline) => padWorkDiscipline(discipline) !== 'boxing';
 // The app ends the frame above its own tab bar, so the page needs only a little room of its own at the bottom
 // (the page keeps 88 px by default, for when the tab bar sits over it).
 export const PAD_WORK_BOTTOM = 16;
 // The trainer follows the profile: a profile that says female gets the female trainer, everyone else the male one.
 export const padWorkTrainer = (sex) => (String(sex || 'male').toLowerCase() === 'female' ? 'female' : 'male');
 export function padWorkSrc(discipline, sex) {
-  const page = isKickPage(discipline) ? `${PAD_WORK_BASE}/kickboxing/index.html` : `${PAD_WORK_BASE}/index.html`;
   const trainer = padWorkTrainer(sex) === 'female' ? 'trainer=female&' : '';
-  return `${page}?${trainer}bottom=${PAD_WORK_BOTTOM}`;
+  return `${PAD_WORK_BASE}/index.html?discipline=${padWorkDiscipline(discipline)}&${trainer}bottom=${PAD_WORK_BOTTOM}`;
 }
 
-// The line under the screen's title before a round has been played: punches on the pad page, checks on the kick page.
-export const padWorkHint = (discipline) => (isKickPage(discipline)
-  ? 'Tap to check the kick, or use the camera and lift your shin.'
-  : 'Tap the mitt, or use the camera and throw the punch.');
+// The line under the screen's title before a round has been played: what the discipline's round asks for.
+export const padWorkHint = (discipline) => {
+  const d = padWorkDiscipline(discipline);
+  if (d === 'boxing') return 'Tap the mitt, or use the camera and throw the punch.';
+  if (d === 'kickboxing') return 'Tap the lit pad for each punch and kick.';
+  return 'Tap the lit pad for each punch, kick, knee and elbow.';
+};
 
 // The page's hand-off from its result card: { v: 1, type: 'padwork_next', to: 'combo' | 'back' }, posted to its own
 // origin. Answers where to go, or null for anything else (another origin or window, another shape, an unknown place).

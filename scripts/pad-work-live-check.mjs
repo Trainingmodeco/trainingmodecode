@@ -3,15 +3,18 @@
 //   - held for everyone: with no owner preview, Practice shows no PAD WORK entry;
 //   - owner preview: the entry opens the pad holder page in a frame of the same origin; a TOUCH round is played by
 //     tapping the lit mitt, stopped after 30 seconds, and the app logs a Practice session with XP it worked out itself;
-//   - Kickboxing opens the kick-check page, with the kick sub-line; Back returns to the Ladder;
+//   - one page for every discipline: Kickboxing, Muay Thai and MMA open it with ?discipline=, a punches-and-kicks
+//     sub-line, no camera button, kick pads in the round; Back returns to the Ladder;
 //   - the result card's hand-offs (padwork_next): COMBO COACH opens Combo Coach, BACK TO PRACTICE the Ladder;
 //   - mid-round, the back arrow and the phone's Back ask "End this round?"; END ROUND ends it as the page's STOP does;
+//   - the discipline tabs (Practice Mode's own): each opens a fresh frame on its discipline, saves the pick, logs
+//     nothing; mid-round they are locked and a tap changes nothing;
 //   - the Practice order's hand-offs (drill end SHADOWBOX, Shadowbox's PAD WORK) show only in the owner preview;
 //   - the frame asks for nothing outside /pad-work/ and nothing from another site, and no page throws.
 // The camera round needs a person in front of a camera: it is checked on the prototype branch with real footage
 // (game-prototype/padwork-avatar/verify-camera-live.mjs) and, before release, on real phones.
 //
-//   npm run -s build:web && node scripts/pad-work-live-check.mjs [--shots <dir>] [--only <regex>]
+//   npm run -s build:web && node scripts/pad-work-live-check.mjs [--shots <dir>] [--only <regex>] [--dpr 2]
 import http from 'node:http';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -22,6 +25,7 @@ const argv = process.argv.slice(2);
 const opt = (n, d) => { const i = argv.indexOf(`--${n}`); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
 const ROOT = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'dist');
 const SHOTS = opt('shots', null);
+const DPR = Number(opt('dpr', 1)) || 1;   // --dpr 2: screenshots at the phone's density
 const ONLY = opt('only', null) ? new RegExp(opt('only'), 'i') : null;   // --only <regex>: run the checks whose name matches
 if (SHOTS) fs.mkdirSync(SHOTS, { recursive: true });
 if (!fs.existsSync(path.join(ROOT, 'index.html'))) { console.error('dist/index.html missing: npm run -s build:web'); process.exit(2); }
@@ -63,8 +67,8 @@ const check = async (name, fn) => {
 };
 const S = (ms) => new Promise((r) => setTimeout(r, ms));
 
-async function openPractice({ owner, female = false }) {
-  const c = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
+async function openPractice({ owner, female = false, size = [390, 844] }) {
+  const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: DPR, isMobile: true, hasTouch: true });
   await c.addInitScript(seed);
   const p = await c.newPage();
   const errors = [], outside = [], foreign = [];
@@ -113,7 +117,7 @@ await check('owner preview: PAD WORK opens the page, a touch round is played and
     await p.locator('[data-testid="pad-work-entry"]').click({ timeout: 4000 });
     await p.locator('[data-testid="pad-work-frame"]').waitFor({ timeout: 6000 });
     const src = await p.locator('[data-testid="pad-work-frame"]').getAttribute('src');
-    if (src !== '/pad-work/index.html?bottom=16') throw new Error(`frame src ${src}`);
+    if (src !== '/pad-work/index.html?discipline=boxing&bottom=16') throw new Error(`frame src ${src}`);
     const f = p.frameLocator('[data-testid="pad-work-frame"]');
     await f.locator('#touch').waitFor({ timeout: 10000 });
     if (await f.locator('#trainerSelect').isVisible()) throw new Error('the trainer picker shows in the app copy');
@@ -158,30 +162,47 @@ await check('owner preview: PAD WORK opens the page, a touch round is played and
   } finally { await c.close(); }
 });
 
-await check('owner preview: Kickboxing opens the kick-check page, and the app shell is not replaced', async () => {
-  const { c, p, errors, outside, foreign } = await openPractice({ owner: true });
-  try {
-    await p.getByRole('tab', { name: /^Kickboxing$/i }).click({ timeout: 4000 });
-    await S(500);
-    await p.locator('[data-testid="pad-work-entry"]').click({ timeout: 4000 });
-    const frame = p.locator('[data-testid="pad-work-frame"]');
-    await frame.waitFor({ timeout: 6000 });
-    const src = await frame.getAttribute('src');
-    if (src !== '/pad-work/kickboxing/index.html?bottom=16') throw new Error(`frame src ${src}`);
-    const sub = await p.locator('[data-testid="pad-work-line"]').innerText();
-    if (!/check/i.test(sub) || !/kick/i.test(sub) || /punch|mitt/i.test(sub)) throw new Error(`kick page sub-line: "${sub}"`);
-    const f = p.frameLocator('[data-testid="pad-work-frame"]');
-    await f.locator('#drillTitle').waitFor({ timeout: 10000 });
-    const title = await f.locator('#drillTitle').innerText();
-    if (!/KICK CHECKS/.test(title)) throw new Error(`drill title ${title}`);
-    await shot(p, 'pad-4-kickboxing');
-    await S(800);
-    if (outside.length) throw new Error(`the frame asked outside /pad-work/: ${[...new Set(outside)].slice(0, 4).join(', ')}`);
-    if (foreign.length) throw new Error(`the frame asked another site: ${foreign.slice(0, 3).join(', ')}`);
-    if (errors.length) throw new Error(errors.join(' | '));
-    return title;
-  } finally { await c.close(); }
-});
+for (const [tab, key] of [['Kickboxing', 'kickboxing'], ['Muay Thai', 'muay-thai'], ['MMA', 'mma']]) {
+  await check(`owner preview: ${tab} opens the one Pad Work page with its discipline (punches and kicks, touch only), and the app shell is not replaced`, async () => {
+    const { c, p, errors, outside, foreign } = await openPractice({ owner: true });
+    try {
+      await p.getByRole('tab', { name: new RegExp(`^${tab}$`, 'i') }).click({ timeout: 4000 });
+      await S(500);
+      await p.locator('[data-testid="pad-work-entry"]').click({ timeout: 4000 });
+      const frame = p.locator('[data-testid="pad-work-frame"]');
+      await frame.waitFor({ timeout: 6000 });
+      const src = await frame.getAttribute('src');
+      if (src !== `/pad-work/index.html?discipline=${key}&bottom=16`) throw new Error(`frame src ${src}`);
+      const sub = await p.locator('[data-testid="pad-work-line"]').innerText();
+      if (!/punch/i.test(sub) || !/kick/i.test(sub) || /check|camera/i.test(sub)) throw new Error(`sub-line: "${sub}"`);
+      const f = p.frameLocator('[data-testid="pad-work-frame"]');
+      await f.locator('#touch').waitFor({ timeout: 10000 });
+      if (await f.locator('#camera').isVisible()) throw new Error('the camera button shows in a kick discipline');
+      if (await f.locator('[data-drill]').first().isVisible().catch(() => false)) throw new Error('drill tabs show in the app copy');
+      const inside = await (await frame.elementHandle()).contentFrame();
+      const s = await inside.evaluate('({ key: TMDisc.key, drill, kicks: BOX_SEQUENCES.flat().filter((n) => / KICK|TEEP|KNEE|ELBOW/.test(n)).length })');
+      if (s.key !== key || s.drill !== 'combo' || s.kicks < 5) throw new Error(`page round ${JSON.stringify(s)}`);
+      await shot(p, `pad-4-${key}-menu`);
+      await f.locator('#touch').click({ timeout: 4000 });
+      let kick = '';
+      const t0 = Date.now();
+      while (Date.now() - t0 < 20000 && !kick) {
+        const n = await inside.evaluate('active && !active.contacts ? active.name : ""');
+        if (/KICK|TEEP|KNEE|ELBOW|SUPERMAN|BACKFIST/.test(n)) kick = n;
+        else { await f.locator('#target:not([hidden])').click({ timeout: 300, force: true }).catch(() => {}); await S(200); }
+      }
+      if (!kick) throw new Error('no kick-side pad called in 20 seconds');
+      await S(400);
+      await shot(p, `pad-5-${key}-round`);
+      await f.locator('#stop').click({ timeout: 4000 });
+      await S(800);
+      if (outside.length) throw new Error(`the frame asked outside /pad-work/: ${[...new Set(outside)].slice(0, 4).join(', ')}`);
+      if (foreign.length) throw new Error(`the frame asked another site: ${foreign.slice(0, 3).join(', ')}`);
+      if (errors.length) throw new Error(errors.join(' | '));
+      return `${src}; "${sub}"; first kick-side cue ${kick}`;
+    } finally { await c.close(); }
+  });
+}
 
 await check('the trainer follows the profile: male by default, female when the profile says female', async () => {
   const seen = {};
@@ -192,7 +213,7 @@ await check('the trainer follows the profile: male by default, female when the p
       const frame = p.locator('[data-testid="pad-work-frame"]');
       await frame.waitFor({ timeout: 6000 });
       const src = await frame.getAttribute('src');
-      const want = female ? '/pad-work/index.html?trainer=female&bottom=16' : '/pad-work/index.html?bottom=16';
+      const want = female ? '/pad-work/index.html?discipline=boxing&trainer=female&bottom=16' : '/pad-work/index.html?discipline=boxing&bottom=16';
       if (src !== want) throw new Error(`frame src ${src}, wanted ${want}`);
       const f = p.frameLocator('[data-testid="pad-work-frame"]');
       await f.locator('#touch').waitFor({ timeout: 10000 });
@@ -225,9 +246,77 @@ async function startTouchRound(p) {
   return f;
 }
 
-await check('the frame ends above the tab bar and the page does not scroll (360x740 and 390x844)', async () => {
+await check('owner preview: the discipline tabs switch the round (a fresh frame, the pick saved, nothing logged) and lock mid-round (360x740, 390x844)', async () => {
   const notes = [];
-  for (const [w, h] of [[360, 740], [390, 844]]) {
+  for (const size of [[360, 740], [390, 844]]) {
+    const { c, p, errors } = await openPractice({ owner: true, size });
+    const tag = `${size[0]}x${size[1]}`;
+    try {
+      await p.locator('[data-testid="pad-work-entry"]').click({ timeout: 4000 });
+      const frame = p.locator('[data-testid="pad-work-frame"]');
+      const tabs = p.locator('[data-testid="pad-work-tabs"] [role="tab"]');
+      await p.frameLocator('[data-testid="pad-work-frame"]').locator('#touch').waitFor({ timeout: 10000 });
+      const labels = await tabs.allInnerTexts();
+      if (labels.join('|') !== 'BOXING|KICKBOXING|MUAY THAI|MMA') throw new Error(`tabs ${labels.join('|')}`);
+      const sel = async () => (await p.locator('[data-testid="pad-work-tabs"] [role="tab"][aria-selected="true"]').innerText()).trim();
+      if ((await sel()) !== 'BOXING') throw new Error(`opens on ${await sel()}, the profile has none (Boxing)`);
+      const before = await sessions(p);
+      const hist = await p.evaluate(() => history.length);
+      await shot(p, `pad-tabs-${tag}-boxing`);
+      for (const [label, key] of [['KICKBOXING', 'kickboxing'], ['MUAY THAI', 'muay-thai'], ['MMA', 'mma'], ['BOXING', 'boxing']]) {
+        await tabs.filter({ hasText: new RegExp(`^${label}$`) }).click({ timeout: 4000 });
+        const t0 = Date.now();
+        while (Date.now() - t0 < 4000 && !(await frame.getAttribute('src')).includes(`discipline=${key}&`)) await S(100);
+        const src = await frame.getAttribute('src');
+        if (!src.includes(`discipline=${key}&`) || !src.endsWith('bottom=16')) throw new Error(`${label}: frame src ${src}`);
+        if ((await sel()) !== label) throw new Error(`${label}: the selected tab reads ${await sel()}`);
+        await p.frameLocator('[data-testid="pad-work-frame"]').locator('#touch').waitFor({ timeout: 10000 });
+        const inside = await (await frame.elementHandle()).contentFrame();
+        const k = await inside.evaluate('TMDisc.key');
+        if (k !== key) throw new Error(`${label}: the page runs ${k}`);
+        const saved = await p.evaluate(() => JSON.parse(localStorage.getItem('tm_user_profile') || '{}').discipline);
+        const want = { BOXING: 'Boxing', KICKBOXING: 'Kickboxing', 'MUAY THAI': 'Muay Thai', MMA: 'MMA' }[label];
+        if (saved !== want) throw new Error(`${label}: the profile keeps ${saved}`);
+        const line = await p.locator('[data-testid="pad-work-line"]').innerText();
+        if ((key === 'boxing') === /kick/i.test(line)) throw new Error(`${label}: line "${line}"`);
+        await S(500);
+        if (key !== 'boxing') await shot(p, `pad-tabs-${tag}-${key}`);
+      }
+      const after = await sessions(p);
+      if (after.rows.length !== before.rows.length || after.xp !== before.xp) throw new Error(`switching logged ${after.rows.length - before.rows.length} rows, ${after.xp - before.xp} XP`);
+      if ((await p.evaluate(() => history.length)) !== hist) throw new Error('switching added history entries (the phone Back would step through frames)');
+      const m = await p.evaluate(() => ({ scroll: document.scrollingElement.scrollHeight - innerHeight, frameBottom: Math.round(document.querySelector('[data-testid="pad-work-frame"]').getBoundingClientRect().bottom) }));
+      if (m.scroll > 0) throw new Error(`the app document scrolls by ${m.scroll}px`);
+      // Mid-round the tabs are locked: a tap (forced past the lock) changes nothing and the round keeps running.
+      const f = p.frameLocator('[data-testid="pad-work-frame"]');
+      await f.locator('#touch').click({ timeout: 4000 });
+      const t0 = Date.now();
+      while (Date.now() - t0 < 6000 && (await f.locator('html').getAttribute('data-phase')) !== 'round') await S(150);
+      if ((await f.locator('html').getAttribute('data-phase')) !== 'round') throw new Error('the round did not start');
+      await S(3500);
+      if ((await p.locator('[data-testid="pad-work-tabs"]').getAttribute('aria-disabled')) !== 'true') throw new Error('the tabs are not locked mid-round');
+      await shot(p, `pad-tabs-${tag}-round-locked`);
+      const srcBefore = await frame.getAttribute('src');
+      await tabs.filter({ hasText: /^MMA$/ }).click({ force: true, timeout: 2000 }).catch(() => {});
+      await tabs.filter({ hasText: /^MMA$/ }).dispatchEvent('click');
+      await S(600);
+      if ((await frame.getAttribute('src')) !== srcBefore) throw new Error('a tab mid-round changed the frame');
+      if ((await f.locator('html').getAttribute('data-phase')) !== 'round') throw new Error('a tab mid-round ended the round');
+      if ((await sel()) !== 'BOXING') throw new Error('a tab mid-round changed the pick');
+      await f.locator('#stop').click({ timeout: 4000 });
+      const t1 = Date.now();
+      while (Date.now() - t1 < 4000 && (await p.locator('[data-testid="pad-work-tabs"]').getAttribute('aria-disabled')) === 'true') await S(150);
+      if ((await p.locator('[data-testid="pad-work-tabs"]').getAttribute('aria-disabled')) === 'true') throw new Error('the tabs stay locked after the round');
+      if (errors.length) throw new Error(errors.join(' | '));
+      notes.push(`${tag}: frame bottom ${m.frameBottom}, no scroll`);
+    } finally { await c.close(); }
+  }
+  return notes.join('; ');
+});
+
+await check('the frame ends above the tab bar and the page does not scroll (the five audit sizes)', async () => {
+  const notes = [];
+  for (const [w, h] of [[360, 640], [394, 716], [360, 740], [390, 844], [430, 932]]) {
     const { c, p, errors } = await openPractice({ owner: true });
     try {
       await p.setViewportSize({ width: w, height: h });
@@ -251,6 +340,8 @@ await check('the frame ends above the tab bar and the page does not scroll (360x
       if (m.scroll > 0) throw new Error(`the app document scrolls by ${m.scroll}px`);
       const inner = await f.locator('html').evaluate(() => ({ bottom: getComputedStyle(document.documentElement).getPropertyValue('--padwork-bottom').trim(), over: document.scrollingElement.scrollHeight - innerHeight }));
       if (!/^16px$/.test(inner.bottom)) throw new Error(`the page keeps --padwork-bottom ${inner.bottom}`);
+      // The page's menu fits its frame with the discipline tabs above it (on 360x640 the header gives the room back).
+      if (inner.over > 0) throw new Error(`the page's menu scrolls by ${inner.over}px inside the frame`);
       if (errors.length) throw new Error(errors.join(' | '));
       notes.push(`${w}x${h}: frame ${m.frameBottom} <= bar ${m.barTop}, beta ${m.betaTop}, page bottom ${inner.bottom}, inner overflow ${inner.over}`);
     } finally { await c.close(); }
