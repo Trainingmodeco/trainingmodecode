@@ -185,3 +185,11 @@ On the REVIEW tab, nothing in `public/`, nothing attached until you say "push". 
 - New names (need coach clips in both voices once approved, do not record yet): Barbell Overhead Lunges, Single-Arm Dumbbell Devil Press, Single-Arm Kettlebell Overhead Squat, Double Kettlebell Overhead Press, Skater Hops, Plate Push Press, Plate Punch-Outs, Plate Uppercuts, Plate Ground to Overhead, Knee Strike Burpees, Explosive Front Presses, Front Squat to Push Press.
 - The barbell lunge and the kettlebell overhead squat play once and fade; the skater hop figure drifts toward the frame edge.
 - Price this run: 16 credits for a 4 s driving clip, 20 for 5 s (200 credits for the twelve).
+
+### 10d. Four more loops on the board (2026-12-20, San Pedro)
+
+On the REVIEW tab, nothing in `public/`, nothing attached until you say "push". Asked for 20: only four more clips were new moves and filmed close enough (the rest repeat moves with loops, or the athlete is a few pixels tall).
+
+- New names (need coach clips in both voices once approved, do not record yet): Front Squat Hops, High Knee Skips, Front Kick to Knee Raise (clip list called it Lunge to Chamber, check the name), Teep to Knee (seen from behind).
+- High Knee Skips and Teep to Knee play once and fade.
+- Price this run: 16 credits for 4 s, 24 for 6 s, 32 for 8 s (88 credits for the four).
