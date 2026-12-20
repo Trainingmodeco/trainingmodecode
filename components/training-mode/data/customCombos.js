@@ -20,7 +20,9 @@ const BOX = ['Jab', 'Cross', 'Hook', 'Uppercut', 'Overhand', 'Body Jab', 'Body C
 const KICK = [...BOX, 'Roundhouse', 'Low Kick', 'Body Kick', 'High Kick', 'Teep', 'Switch Kick', 'Hook Kick'];
 export const DISCIPLINE_STRIKES = {
   boxing: BOX,
-  kickboxing: KICK,
+  // Knees are in Kickboxing too (owner, 2026-12-19: Pad Work's Kickboxing round has lead/rear knees); elbows and the
+  // flying knee stay Muay Thai (and MMA) only.
+  kickboxing: [...KICK, 'Knee'],
   'muay-thai': [...KICK, 'Knee', 'Elbow', 'Flying Knee'],
   mma: [...KICK, 'Knee', 'Elbow', 'Superman Punch', 'Spinning Backfist', 'Spinning Back Elbow', 'Question Mark Kick'],
 };

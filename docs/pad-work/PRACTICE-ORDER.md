@@ -13,6 +13,9 @@ PAD WORK entry. Everyone else sees Practice exactly as before.
 | Shadowbox | **NEXT: PAD WORK ›** (outlined, under the clip grid) | `PracticeShadowboxing.jsx`, prop `onPadWork`; passed only when `padWork` |
 | Pad Work result card | TAKE IT TO COMBO COACH, GO AGAIN, BACK TO PRACTICE | the page (`public/pad-work`), `padwork_next` handled in `PracticePadWork.jsx` |
 
+After a FAIL the page shows its result card (and these buttons) only after the fail animation, about 6 s; tap the arena
+to skip it. The app has the result before the animation starts, so nothing in the order waits on it.
+
 The LEARN | SHADOWBOX | PAD WORK switch already reads in this order and is not changed.
 The page's reserved `padwork_next` value `'shadowbox'` is not used: Shadowbox comes before Pad Work.
 

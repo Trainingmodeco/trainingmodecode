@@ -363,6 +363,126 @@
     "size": 733568,
     "sha1": "f2dbe24802f564888f3fa6118630b927c6887bab"
   },
+  "pad-work/moves/intro/female-fail-camera-kickboxing.webp": {
+    "size": 322234,
+    "sha1": "29d024134b5cbbfba16c354858886f06d95b717e"
+  },
+  "pad-work/moves/intro/female-fail-camera-mma.webp": {
+    "size": 343028,
+    "sha1": "d54ff273e944acb7155840dfe1eedb113de3a3e5"
+  },
+  "pad-work/moves/intro/female-fail-camera.webp": {
+    "size": 334434,
+    "sha1": "3d9357ab3aa225b9fe8564bec4d1cee3e83cc682"
+  },
+  "pad-work/moves/intro/female-fail-kickboxing.webp": {
+    "size": 361896,
+    "sha1": "44e27702bf3d3445e5a2fbfcb458fd62417f55f4"
+  },
+  "pad-work/moves/intro/female-fail-mma.webp": {
+    "size": 384458,
+    "sha1": "2ef023f2b6c861fb5649c23795a979a025bed869"
+  },
+  "pad-work/moves/intro/female-fail.webp": {
+    "size": 374786,
+    "sha1": "9770ea0fd3e49cf18370cccd4140bf8bb4ccb9b1"
+  },
+  "pad-work/moves/intro/female-pad-kickboxing.webp": {
+    "size": 9102,
+    "sha1": "4d4b6f3b57677db6a917420cc5f9c219b8b2f810"
+  },
+  "pad-work/moves/intro/female-pad-mma.webp": {
+    "size": 7772,
+    "sha1": "66c0913dbcf0f9eb29e807afaf37067ef28fd276"
+  },
+  "pad-work/moves/intro/female-pad.webp": {
+    "size": 10312,
+    "sha1": "a3f4b18a477d049c070e49ee4684dd50c6578f6f"
+  },
+  "pad-work/moves/intro/female-pads-down-one-kickboxing.webp": {
+    "size": 91446,
+    "sha1": "9dcaa86acef85865d5e47fc0d33c569f618e013e"
+  },
+  "pad-work/moves/intro/female-pads-down-one-mma.webp": {
+    "size": 90610,
+    "sha1": "d9ca5a722fdd8b99514e1df9455f105311a35542"
+  },
+  "pad-work/moves/intro/female-pads-down-one.webp": {
+    "size": 92228,
+    "sha1": "0bdf6b6e579417a6c50c85fe0959402ef8dee385"
+  },
+  "pad-work/moves/intro/female-starter-kickboxing.webp": {
+    "size": 369378,
+    "sha1": "1c2b41e7b047a000ff31b80034c35e02adf4ff3b"
+  },
+  "pad-work/moves/intro/female-starter-mma.webp": {
+    "size": 398198,
+    "sha1": "bb145b7eb5a052163d911644f4c9e2fee1c17bbf"
+  },
+  "pad-work/moves/intro/female-starter.webp": {
+    "size": 383802,
+    "sha1": "3ad9da95293ccdd9ba491ac15e98d15923fbe1ed"
+  },
+  "pad-work/moves/intro/male-fail-camera-kickboxing.webp": {
+    "size": 317712,
+    "sha1": "2c6fee2077c4adcc596ab04615b79f694915e833"
+  },
+  "pad-work/moves/intro/male-fail-camera-mma.webp": {
+    "size": 337106,
+    "sha1": "f121e5081a22bc00965377e0dfaf3b89176736ab"
+  },
+  "pad-work/moves/intro/male-fail-camera.webp": {
+    "size": 334582,
+    "sha1": "0936c095406488d8b15eb9f251c0b0e81786751b"
+  },
+  "pad-work/moves/intro/male-fail-kickboxing.webp": {
+    "size": 416974,
+    "sha1": "e099cbacf31a03a7d6e7f4c7fdf39271c33996e8"
+  },
+  "pad-work/moves/intro/male-fail-mma.webp": {
+    "size": 419446,
+    "sha1": "d5bdd793f903fb9a5b55edd33d5f2ec1f887cd4a"
+  },
+  "pad-work/moves/intro/male-fail.webp": {
+    "size": 418026,
+    "sha1": "cf5ff612e20d6ca709d8c9358532f5d817216401"
+  },
+  "pad-work/moves/intro/male-pad-kickboxing.webp": {
+    "size": 7892,
+    "sha1": "93560f1eb76830f9d0549f4a6dfa0878f789cf87"
+  },
+  "pad-work/moves/intro/male-pad-mma.webp": {
+    "size": 7152,
+    "sha1": "40a49d835bb742ac3ac2401058ee0c50429d42e4"
+  },
+  "pad-work/moves/intro/male-pad.webp": {
+    "size": 8502,
+    "sha1": "05e5f0cbb8e0ab0a203677889ee7ee797864ed65"
+  },
+  "pad-work/moves/intro/male-pads-down-one-kickboxing.webp": {
+    "size": 102774,
+    "sha1": "c03ee79e9e36668749336aff4c0cd90d32530558"
+  },
+  "pad-work/moves/intro/male-pads-down-one-mma.webp": {
+    "size": 101848,
+    "sha1": "f1201817afac4f632e7fd6b479d5585e22ac3cd0"
+  },
+  "pad-work/moves/intro/male-pads-down-one.webp": {
+    "size": 102964,
+    "sha1": "1f392d83a2ee3a62b22c8f657d94e26df8407151"
+  },
+  "pad-work/moves/intro/male-starter-kickboxing.webp": {
+    "size": 525666,
+    "sha1": "2344cc007e60260d57f54ec961fcee8407edd149"
+  },
+  "pad-work/moves/intro/male-starter-mma.webp": {
+    "size": 558222,
+    "sha1": "85715dbda1f810be654248641e5ab711dfab6b65"
+  },
+  "pad-work/moves/intro/male-starter.webp": {
+    "size": 544688,
+    "sha1": "539b325449dbfe65a2266768666803ccb91aa413"
+  },
   "pad-work/moves/kick-inbetweens.webp": {
     "size": 87552,
     "sha1": "0d0466ce66fc5eb26f7d153e392b465dcbcb4389"
@@ -391,6 +511,126 @@
     "size": 29890,
     "sha1": "bd13b786d61b072c49fbcf68ff83e261eebc7cab"
   },
+  "pad-work/moves/poses/female-thai-body-kickboxing.webp": {
+    "size": 21828,
+    "sha1": "8f16661df860c9516735107fd51ee56fc77eb7a9"
+  },
+  "pad-work/moves/poses/female-thai-body-mma.webp": {
+    "size": 22288,
+    "sha1": "c07aa7ddc3c238862a3c109043aaea96ef8e9da6"
+  },
+  "pad-work/moves/poses/female-thai-body.webp": {
+    "size": 22028,
+    "sha1": "df065e90f6903f1a47214b51afd1dafeb55ba85e"
+  },
+  "pad-work/moves/poses/female-thai-high-kickboxing.webp": {
+    "size": 21592,
+    "sha1": "eaa0c29989425b44f01937ef22440591226aba4d"
+  },
+  "pad-work/moves/poses/female-thai-high-mma.webp": {
+    "size": 21664,
+    "sha1": "cd7aef8a5237105fe48048bc7dbf93bcadedc073"
+  },
+  "pad-work/moves/poses/female-thai-high.webp": {
+    "size": 21492,
+    "sha1": "b21cad68e2c7836b9ec5979a4665d0825e949047"
+  },
+  "pad-work/moves/poses/female-thai-hook-kickboxing.webp": {
+    "size": 24866,
+    "sha1": "a37f4b8ac64328223b690e613cb96240738f3ebd"
+  },
+  "pad-work/moves/poses/female-thai-hook-mma.webp": {
+    "size": 26298,
+    "sha1": "14052b3a6630133d50966077b785dae6efd0229d"
+  },
+  "pad-work/moves/poses/female-thai-hook.webp": {
+    "size": 24172,
+    "sha1": "ec058dd878149ed135e3c320f88e2bbe2e89fba8"
+  },
+  "pad-work/moves/poses/female-thai-jab-cross-kickboxing.webp": {
+    "size": 23912,
+    "sha1": "b66ec9c231ce200a757d62cc6e68ec61aa4f2cd7"
+  },
+  "pad-work/moves/poses/female-thai-jab-cross-mma.webp": {
+    "size": 24360,
+    "sha1": "b196b1d3a1b556326aafd2740ef4861abf128ff9"
+  },
+  "pad-work/moves/poses/female-thai-jab-cross.webp": {
+    "size": 23526,
+    "sha1": "bb5abcc4b7d6c49c260b7a392fd9e032f6253b04"
+  },
+  "pad-work/moves/poses/female-thai-knee-kickboxing.webp": {
+    "size": 23632,
+    "sha1": "a9ed98cfa574b0ce9a37b2280a8dcb5e6b7cc16b"
+  },
+  "pad-work/moves/poses/female-thai-knee-mma.webp": {
+    "size": 24496,
+    "sha1": "f59e1e6c77c292d2c1243d75d851860788a96f46"
+  },
+  "pad-work/moves/poses/female-thai-knee.webp": {
+    "size": 23216,
+    "sha1": "0e2d445b01b8534e4e3b4fbadace2af794e1618e"
+  },
+  "pad-work/moves/poses/female-thai-low-kickboxing.webp": {
+    "size": 27218,
+    "sha1": "ec5a2db8671e893b771723a9838f394b779c7d08"
+  },
+  "pad-work/moves/poses/female-thai-low-mma.webp": {
+    "size": 27708,
+    "sha1": "27a15f28eafcfef0f719e84174d8efdba6abc7ea"
+  },
+  "pad-work/moves/poses/female-thai-low.webp": {
+    "size": 26688,
+    "sha1": "a6d8522f53ed092063ed7ad5e0f217c9c47c4a0b"
+  },
+  "pad-work/moves/poses/female-thai-pads-down-kickboxing.webp": {
+    "size": 24832,
+    "sha1": "9934dd7b8fb2c31208a33ffd3c0702b93660734a"
+  },
+  "pad-work/moves/poses/female-thai-pads-down-mma.webp": {
+    "size": 26002,
+    "sha1": "c7bcc84f7a37551acbeb025f9ebd175a6911a949"
+  },
+  "pad-work/moves/poses/female-thai-pads-down.webp": {
+    "size": 24650,
+    "sha1": "28776f30a0e8dae966753f969b7fa07801a72bf7"
+  },
+  "pad-work/moves/poses/female-thai-ready-kickboxing.webp": {
+    "size": 21804,
+    "sha1": "4fcdb3891edbd9147516bc2de314471dd187c20b"
+  },
+  "pad-work/moves/poses/female-thai-ready-mma.webp": {
+    "size": 22014,
+    "sha1": "9cc1361da354b3d0e80fef4de5c529f8bbd957e7"
+  },
+  "pad-work/moves/poses/female-thai-ready.webp": {
+    "size": 21588,
+    "sha1": "256f3bf466ae2ae9ff72b0eb72d5a197ba94a9d9"
+  },
+  "pad-work/moves/poses/female-thai-teep-kickboxing.webp": {
+    "size": 21134,
+    "sha1": "aab8948a1fc42554a3bfca6fc1de01dbcdb71fd2"
+  },
+  "pad-work/moves/poses/female-thai-teep-mma.webp": {
+    "size": 21612,
+    "sha1": "38fa8dc7902002a838dbabd6eebf81b84522b28f"
+  },
+  "pad-work/moves/poses/female-thai-teep.webp": {
+    "size": 21216,
+    "sha1": "ff0c683fca13658c9f155717e1ea9fd7d4aa93c4"
+  },
+  "pad-work/moves/poses/female-thai-uppercut-kickboxing.webp": {
+    "size": 24006,
+    "sha1": "68a745b969732008ad386f2555701262bc42570c"
+  },
+  "pad-work/moves/poses/female-thai-uppercut-mma.webp": {
+    "size": 25178,
+    "sha1": "236901abac8684140a807fe75e07e77d0bd18601"
+  },
+  "pad-work/moves/poses/female-thai-uppercut.webp": {
+    "size": 23674,
+    "sha1": "9597ce375354f5b7bde0b6518f26ebf7af9ff2ba"
+  },
   "pad-work/moves/poses/female.webp": {
     "size": 24420,
     "sha1": "aab155f52b04532bf5b63a86044adafc4efb7b7e"
@@ -406,6 +646,126 @@
   "pad-work/moves/poses/male-right.webp": {
     "size": 34176,
     "sha1": "23e17f9414217e087ab5bf62fa4812e8bcde9a05"
+  },
+  "pad-work/moves/poses/male-thai-body-kickboxing.webp": {
+    "size": 23566,
+    "sha1": "d04dedec0d6b7d11f4743ebdc7d219198f96dd98"
+  },
+  "pad-work/moves/poses/male-thai-body-mma.webp": {
+    "size": 25194,
+    "sha1": "8ac39779978b2907aea8c9bb000846a1eb8a0b0c"
+  },
+  "pad-work/moves/poses/male-thai-body.webp": {
+    "size": 23846,
+    "sha1": "cb031a0efa9c9e0a923b9ad37bb213afbc059bc4"
+  },
+  "pad-work/moves/poses/male-thai-high-kickboxing.webp": {
+    "size": 22140,
+    "sha1": "be7660a7b8bee7f754f037418d87a39ba0790d02"
+  },
+  "pad-work/moves/poses/male-thai-high-mma.webp": {
+    "size": 23140,
+    "sha1": "4e8d26e4a544d3249a85bc5fd872fc26d8bee7f3"
+  },
+  "pad-work/moves/poses/male-thai-high.webp": {
+    "size": 22378,
+    "sha1": "c2c6f94963cd8410a623f478a0b68525a2b9ae10"
+  },
+  "pad-work/moves/poses/male-thai-hook-kickboxing.webp": {
+    "size": 23406,
+    "sha1": "9ce4a37d4c8bbd9b35ce4286348f19625279b7cd"
+  },
+  "pad-work/moves/poses/male-thai-hook-mma.webp": {
+    "size": 24992,
+    "sha1": "ae8f5e40a4ddbb6e8dac884e81cc1aedd4baef6b"
+  },
+  "pad-work/moves/poses/male-thai-hook.webp": {
+    "size": 23066,
+    "sha1": "8d76548087b2bd6b212701d5659c4dce2b39fdb7"
+  },
+  "pad-work/moves/poses/male-thai-jab-cross-kickboxing.webp": {
+    "size": 23822,
+    "sha1": "8ab55a1a6a9d308ce0208aa59fabfe66cfbc6185"
+  },
+  "pad-work/moves/poses/male-thai-jab-cross-mma.webp": {
+    "size": 24396,
+    "sha1": "1d086f995c72cf477d18f5851dc29a2dcb19da7d"
+  },
+  "pad-work/moves/poses/male-thai-jab-cross.webp": {
+    "size": 23506,
+    "sha1": "0c233d871d7d55f84e654e5d60994cbf458f4be2"
+  },
+  "pad-work/moves/poses/male-thai-knee-kickboxing.webp": {
+    "size": 23430,
+    "sha1": "b9d8da603537b38e567930b5b9044bfb1e23a352"
+  },
+  "pad-work/moves/poses/male-thai-knee-mma.webp": {
+    "size": 24152,
+    "sha1": "ffd17eb31218a7d3ff9435cedaf1ba9466c92d38"
+  },
+  "pad-work/moves/poses/male-thai-knee.webp": {
+    "size": 23090,
+    "sha1": "19497251396a167afe396631b51824f5fb68a42e"
+  },
+  "pad-work/moves/poses/male-thai-low-kickboxing.webp": {
+    "size": 25656,
+    "sha1": "90770320392153ffa40ac51a21414b2a84856873"
+  },
+  "pad-work/moves/poses/male-thai-low-mma.webp": {
+    "size": 25702,
+    "sha1": "5049dd0a54b3ce01bfc9981838efc82a1c215b8b"
+  },
+  "pad-work/moves/poses/male-thai-low.webp": {
+    "size": 24978,
+    "sha1": "6defc2bd64f98cc88cdc9ed436819593b3d64944"
+  },
+  "pad-work/moves/poses/male-thai-pads-down-kickboxing.webp": {
+    "size": 24188,
+    "sha1": "ea0c58e122a22381ffe6877d471068c185f31076"
+  },
+  "pad-work/moves/poses/male-thai-pads-down-mma.webp": {
+    "size": 24676,
+    "sha1": "e2e30809d6b72ac336d1ecec9370bd3234acead9"
+  },
+  "pad-work/moves/poses/male-thai-pads-down.webp": {
+    "size": 23404,
+    "sha1": "a394a67a670d89987d2e51f7199396e86fa0d10f"
+  },
+  "pad-work/moves/poses/male-thai-ready-kickboxing.webp": {
+    "size": 20294,
+    "sha1": "5fe4ad54f6cf6ec6bd18b381fcff0568a8c2f5ba"
+  },
+  "pad-work/moves/poses/male-thai-ready-mma.webp": {
+    "size": 20912,
+    "sha1": "815064f73b9a98d8bfdf102edbf9ea18cc3a6ece"
+  },
+  "pad-work/moves/poses/male-thai-ready.webp": {
+    "size": 20386,
+    "sha1": "ec3f27fbdd2b9a18fea1f2bbcddf14be9c604b43"
+  },
+  "pad-work/moves/poses/male-thai-teep-kickboxing.webp": {
+    "size": 21844,
+    "sha1": "91e994e53ba88236411d6418ad7f4e67933ebca5"
+  },
+  "pad-work/moves/poses/male-thai-teep-mma.webp": {
+    "size": 22142,
+    "sha1": "dde81d4783da0fd8b3c190e81bfff7eb74c07686"
+  },
+  "pad-work/moves/poses/male-thai-teep.webp": {
+    "size": 21754,
+    "sha1": "d6719877b21ed647f420fe12502986e1bb7bae0f"
+  },
+  "pad-work/moves/poses/male-thai-uppercut-kickboxing.webp": {
+    "size": 23918,
+    "sha1": "dc3bf93b6c8d3af622b6a7bc6dd81804ae8adf9c"
+  },
+  "pad-work/moves/poses/male-thai-uppercut-mma.webp": {
+    "size": 25064,
+    "sha1": "2fda77fd37981a5c4019bb5296e05fa3dddac5e6"
+  },
+  "pad-work/moves/poses/male-thai-uppercut.webp": {
+    "size": 23764,
+    "sha1": "4206c952a7b5ed772673d8474c5e1b9a4edef485"
   },
   "pad-work/moves/poses/male.webp": {
     "size": 28970,
@@ -426,6 +786,222 @@
   "pad-work/moves/striking.webp": {
     "size": 181344,
     "sha1": "bfc281e8d059398bb8ffb6a8c4b95b939b60ff91"
+  },
+  "pad-work/moves/thai/female-body-kickboxing.webp": {
+    "size": 275620,
+    "sha1": "8d292d91ac6a356f8e8a274e593fec0b96293885"
+  },
+  "pad-work/moves/thai/female-body-mma.webp": {
+    "size": 292180,
+    "sha1": "2ae9ca2d889976ffe03b814279bd87e7f664acb6"
+  },
+  "pad-work/moves/thai/female-body.webp": {
+    "size": 283060,
+    "sha1": "d0c6e5c280f5a44b4f33cce2ba35101b95c34ea0"
+  },
+  "pad-work/moves/thai/female-high-kickboxing.webp": {
+    "size": 212632,
+    "sha1": "32430b394b282f18c87c8788c5f0fe19dabca5f5"
+  },
+  "pad-work/moves/thai/female-high-mma.webp": {
+    "size": 229226,
+    "sha1": "a26c61cb5d70f16a4786335dcb9129ce629c57c1"
+  },
+  "pad-work/moves/thai/female-high.webp": {
+    "size": 225646,
+    "sha1": "fc9fdc423daddd353340357ef927fcc8a2ce21f8"
+  },
+  "pad-work/moves/thai/female-hook-kickboxing.webp": {
+    "size": 309342,
+    "sha1": "94d2f98b76f65331c2a5ade717dd28b86f5e8ad0"
+  },
+  "pad-work/moves/thai/female-hook-mma.webp": {
+    "size": 341156,
+    "sha1": "a585db583347618859f8a257ac86a8aa49dbddae"
+  },
+  "pad-work/moves/thai/female-hook.webp": {
+    "size": 309920,
+    "sha1": "e7699e7151003e5256ae2d510e29cf8b00fd06dd"
+  },
+  "pad-work/moves/thai/female-jab-cross-kickboxing.webp": {
+    "size": 173670,
+    "sha1": "8bb849cb792e97a3ef223f41eb20838a68e39b21"
+  },
+  "pad-work/moves/thai/female-jab-cross-mma.webp": {
+    "size": 179866,
+    "sha1": "5bf533166692fa0d09893abaa1a80b1d12abe563"
+  },
+  "pad-work/moves/thai/female-jab-cross.webp": {
+    "size": 176828,
+    "sha1": "7330bb76f4bad8d55b4b52efc2b750c58f0c8315"
+  },
+  "pad-work/moves/thai/female-knee-kickboxing.webp": {
+    "size": 218222,
+    "sha1": "5368da9f5baa06d90fdd981a20734f7258bf1472"
+  },
+  "pad-work/moves/thai/female-knee-mma.webp": {
+    "size": 226030,
+    "sha1": "1ba13a269506505f892724a9f60bc9990858bf04"
+  },
+  "pad-work/moves/thai/female-knee.webp": {
+    "size": 223098,
+    "sha1": "4f41c95005b70fc298bb76dbbba199488429743b"
+  },
+  "pad-work/moves/thai/female-low-kickboxing.webp": {
+    "size": 381918,
+    "sha1": "ab103fb6561cab1c067de2e28d8192f21ae2388b"
+  },
+  "pad-work/moves/thai/female-low-mma.webp": {
+    "size": 409472,
+    "sha1": "0b9dee653774a90a25e1213d29cf66b3a979a544"
+  },
+  "pad-work/moves/thai/female-low.webp": {
+    "size": 377086,
+    "sha1": "4d7bac6a4cb83c636f8cdab885282363bd574103"
+  },
+  "pad-work/moves/thai/female-ready-kickboxing.webp": {
+    "size": 260394,
+    "sha1": "1ae2184cd6b2af11399c9037d3d7799e532780d1"
+  },
+  "pad-work/moves/thai/female-ready-mma.webp": {
+    "size": 266838,
+    "sha1": "00235149e297de15d499e16de62a52bb834d20cb"
+  },
+  "pad-work/moves/thai/female-ready.webp": {
+    "size": 273222,
+    "sha1": "25ad7052bacf91abdefde41ab23c49392dfb5a7e"
+  },
+  "pad-work/moves/thai/female-teep-kickboxing.webp": {
+    "size": 236374,
+    "sha1": "7b4d2d2518103232dfc9598eaf930928eb0a6e34"
+  },
+  "pad-work/moves/thai/female-teep-mma.webp": {
+    "size": 262886,
+    "sha1": "665db7309af065fc79e1f77436f8db942844f5dc"
+  },
+  "pad-work/moves/thai/female-teep.webp": {
+    "size": 243480,
+    "sha1": "3d22747117a9b20f62d7a45f9a9dd85ea707cbe2"
+  },
+  "pad-work/moves/thai/female-uppercut-kickboxing.webp": {
+    "size": 220816,
+    "sha1": "bcc4499a0cd970cd8cacf7f8313c2fa4dadce862"
+  },
+  "pad-work/moves/thai/female-uppercut-mma.webp": {
+    "size": 242856,
+    "sha1": "668c597873226863ae26acf7a776f52764041468"
+  },
+  "pad-work/moves/thai/female-uppercut.webp": {
+    "size": 235676,
+    "sha1": "cdf59c513ba9ec69f279f93394ee4b3b3c8b8471"
+  },
+  "pad-work/moves/thai/male-body-kickboxing.webp": {
+    "size": 286386,
+    "sha1": "750689173ebd62a3cdb680664bc95120e66d7219"
+  },
+  "pad-work/moves/thai/male-body-mma.webp": {
+    "size": 324744,
+    "sha1": "56e23359d7503e65e28391588ba13c06ee73e45c"
+  },
+  "pad-work/moves/thai/male-body.webp": {
+    "size": 306030,
+    "sha1": "e938f2f0939831173d94f00096b14407955bbc92"
+  },
+  "pad-work/moves/thai/male-high-kickboxing.webp": {
+    "size": 331100,
+    "sha1": "5df26c20f7f39cd0b3b98d2457cb98d004bccf32"
+  },
+  "pad-work/moves/thai/male-high-mma.webp": {
+    "size": 365406,
+    "sha1": "de3386f6d210a2dc419cd77b3d4b192227abb5b4"
+  },
+  "pad-work/moves/thai/male-high.webp": {
+    "size": 338334,
+    "sha1": "610812df1936008b149a2759db1e44b42c5fa17c"
+  },
+  "pad-work/moves/thai/male-hook-kickboxing.webp": {
+    "size": 304400,
+    "sha1": "fed19fc910cbd327242e7dda0e09aab659ee705a"
+  },
+  "pad-work/moves/thai/male-hook-mma.webp": {
+    "size": 316494,
+    "sha1": "76665e94c55b8c1efc83b2d449cd5849ae6afd31"
+  },
+  "pad-work/moves/thai/male-hook.webp": {
+    "size": 302962,
+    "sha1": "1d622616d25c059e9279dde1112d539820f1d409"
+  },
+  "pad-work/moves/thai/male-jab-cross-kickboxing.webp": {
+    "size": 344444,
+    "sha1": "090617c1f9430e30cf9d010a04e101b08b3e3dc8"
+  },
+  "pad-work/moves/thai/male-jab-cross-mma.webp": {
+    "size": 353138,
+    "sha1": "b5f2003768e82ea1be8219aa29a3549487b59244"
+  },
+  "pad-work/moves/thai/male-jab-cross.webp": {
+    "size": 352280,
+    "sha1": "342fe931b6056beb3c89f0ef94f778e395d1746e"
+  },
+  "pad-work/moves/thai/male-knee-kickboxing.webp": {
+    "size": 367226,
+    "sha1": "1261d5011709d805a81c502492bfd8ec1938322a"
+  },
+  "pad-work/moves/thai/male-knee-mma.webp": {
+    "size": 385610,
+    "sha1": "5a866dae03054e929001506e27062977bc84646c"
+  },
+  "pad-work/moves/thai/male-knee.webp": {
+    "size": 377662,
+    "sha1": "237b8fc53e8d15979463777e6708b928af383868"
+  },
+  "pad-work/moves/thai/male-low-kickboxing.webp": {
+    "size": 344706,
+    "sha1": "5062ab306795bfba2c6b34ae2fea573dd86dc4f2"
+  },
+  "pad-work/moves/thai/male-low-mma.webp": {
+    "size": 356166,
+    "sha1": "5adea8286318a432b05b65f284632c9bc6a49e56"
+  },
+  "pad-work/moves/thai/male-low.webp": {
+    "size": 359026,
+    "sha1": "8bbf9e4393039ff9c48bba8935c9e83024b59726"
+  },
+  "pad-work/moves/thai/male-ready-kickboxing.webp": {
+    "size": 281720,
+    "sha1": "acb15780454ab39e55d41c35f7a930e1ba2c901c"
+  },
+  "pad-work/moves/thai/male-ready-mma.webp": {
+    "size": 288374,
+    "sha1": "420d7d618d5cda3e1184ccfbc4c652b8549dd06d"
+  },
+  "pad-work/moves/thai/male-ready.webp": {
+    "size": 278230,
+    "sha1": "d871285999bb259954620e290ea59952049ad72a"
+  },
+  "pad-work/moves/thai/male-teep-kickboxing.webp": {
+    "size": 331682,
+    "sha1": "5d22256db927f6347f6cab1bfa239e94e188f6f7"
+  },
+  "pad-work/moves/thai/male-teep-mma.webp": {
+    "size": 335186,
+    "sha1": "aabc3868f1879496e8b702bec7b0cd360ef33505"
+  },
+  "pad-work/moves/thai/male-teep.webp": {
+    "size": 328812,
+    "sha1": "412a1077f6af115949a7af4c68f7c83df85ed7c7"
+  },
+  "pad-work/moves/thai/male-uppercut-kickboxing.webp": {
+    "size": 410436,
+    "sha1": "5bd8772be76065b620bffa052632c2ca7cacdde7"
+  },
+  "pad-work/moves/thai/male-uppercut-mma.webp": {
+    "size": 430522,
+    "sha1": "13563e57c55ffaaff28ef09bd0c1c0d7cd5224c4"
+  },
+  "pad-work/moves/thai/male-uppercut.webp": {
+    "size": 397860,
+    "sha1": "212cc7b2357c679b3579ea533dde74dd922c9104"
   },
   "rewards/trophy-fight-mode.png": {
     "size": 181891,
