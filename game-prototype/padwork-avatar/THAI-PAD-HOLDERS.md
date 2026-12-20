@@ -48,7 +48,7 @@ the same rule as `centerL`/`upperL` (one clip covers both sides).
 | State | Pose (stance, arms, pads, head) | Photo | Sides | Clips |
 |---|---|---|---|---|
 | **READY** (idle loop) | Soft guard stance, feet shoulder width, knees soft. Both pads upright and together in front of the chest, tops at the chin, hands in the straps, elbows bent and tucked. Eyes over the pads. A small breathing bob. | 86dbec89 | Centre | 1 (start = end = READY still, seamless loop) |
-| **LOW** (low / calf kick; lead and rear) | **v3, the owner's own demonstration (2026-12-20, final pose):** wide, low, bent-knee stance, the kick-side (screen-left) foot stepped out at an angle. The holder LEANS AWAY from the kick: hips pushed toward the kick side, torso, shoulders and head tilted the other way. The kick-side arm hangs down with the forearm twisted OUTWARD, its pad against the OUTSIDE of the thigh between hip and knee, the pad face turned SIDEWAYS toward the incoming leg. The other arm is bent with its pad held upright right beside the cheek and ear (high guard, ready for a punch). Eyes on the attacker. The rear-leg kick is the mirror (leaning the other way). (v1: knee check; v2: horizontal pad at the hip; both replaced.) | owner's demonstration photos | Mirrored | 1 |
+| **LOW** (low / calf kick; lead and rear) | **v4, the owner's corrected demonstration (2026-12-20):** near-UPRIGHT, only a very small lean back, feet about shoulder width, the kick-side (screen-left) knee slightly bent and forward. The kick-side arm hangs straight down with the wrist turned OUTWARD, its pad hanging vertically BESIDE and OUTSIDE the thigh (not in front of the leg, not across it), the pad face pointing sideways toward the kicker. The other pad is held upright pressed against the cheek and ear, hugging the face. Eyes on the attacker. The rear-leg kick is the mirror. (v1 knee check, v2 horizontal pad at the hip, v3 strong lean: all replaced.) | owner's demonstration photos (2 sets) | Mirrored | 1 |
 | **BODY** (body kick, switch kick, body shot) | Wide stance, slight lean toward the screen-left. Both pads stacked upright on the screen-left side at rib height (top at the armpit, bottom at the hip), the inner arm braced behind them, elbow tight to the ribs. Chin tucked, head turned slightly away. | 6fba2014 | Mirrored | 1 |
 | **HIGH** (high kick, hook kick, question mark kick) | As BODY but both pads raised to the side of the head: top above the head, bottom at the shoulder, both elbows up, head tucked behind the inner pad. | 6fba2014 | Mirrored | 1 |
 | **TEEP** (lead and rear teep) | **Final: the approved TEEP-3** (owner: "use the old teep"). Both pads side by side, faces forward, held over the belly, elbows bent, one foot back to brace. (A stacked-shield v2 was made and not used.) | 99c97499 | Centre | 1 |
@@ -172,10 +172,10 @@ clip, checked; (4) the other 11 clips; (5) pipeline, Aseprite, wiring, checks; (
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | Male stills, 6 kick states | **Approved** (owner, 2026-12-20): READY-3, BODY-2, HIGH-3, TEEP-3 (final, owner: "use the old teep"), KNEE-6; LOW redone as v3 from the owner's own demonstration, **v3 pick pending** (LOW-20 suggested) |
+| 1 | Male stills, 6 kick states | **Approved** (owner, 2026-12-20): READY-3, BODY-2, HIGH-3, TEEP-3 (final, owner: "use the old teep"), KNEE-6; LOW redone as v4 from the owner's corrected demonstration, **v4 pick pending** (LOW-21 suggested) |
 | 1b | Male keyed stills | **Done** for the 5 approved: `assets/padwork-poses/male-thai-{ready,body,high,teep,knee}.webp` |
 | 1c | Male stills, 3 punch states (JAB_CROSS, HOOK, UPPERCUT) | **Done, waiting for the owner's pick** |
-| 2 | Female stills | READY, BODY, HIGH, TEEP, KNEE **done, waiting for the owner's pick**; LOW waits for the male LOW v3 pick; punch states not started |
+| 2 | Female stills | READY, BODY, HIGH, TEEP, KNEE **done, waiting for the owner's pick**; LOW waits for the male LOW v4 pick; punch states not started |
 | 3 | One male BODY test clip (Seedance 2.5) | **Done**, verdict below: good enough to continue |
 | 4 | The other clips (17 more, 18 in all) | Not started: needs a new ceiling (see the new quote) |
 | 5 | Pipeline (gold pad finding done), Aseprite, wiring, checks | Gold pad finding done (`tools/pad_color.py`, `build_trainer_set.py --pad gold`); the rest not started |
@@ -240,19 +240,19 @@ sideways, and fixed it.
 | UPPERCUT v2 | 5 `721342b3`, 6 `2bcc7038`, 7 `eb75b1b2`, 8 `1595510e` | **6, approved by the owner (final)** |
 | TEEP v2 | 5 `83ba2436`, 6 `c627dae2`, 7 `0fb8b92b`, 8 `2db58b7a` | not used: the owner kept the old TEEP-3 |
 | LOW v3 round 1 | 13 `e8bb0ee0`, 14 `cdacc74a`, 15 `f90beba7`, 16 `a87c5b65` | the lean is too small |
-| LOW v3 round 2 | 17 `968d32ac`, 18 `d55ca9dc`, 19 `78197e5b`, 20 `914bd69c` | 20, 17 |
+| LOW v3 round 2 | 17 `968d32ac`, 18 `d55ca9dc`, 19 `78197e5b`, 20 `914bd69c` | rejected by the owner (lean far too strong) |
+| LOW v4 | 21 `40fb64a5`, 22 `87812e63`, 23 `d59d1fc1`, 24 `e8695cde` | 21, 23 |
 
 **TEEP is final as TEEP-3** (owner: "use the old teep"); the keyed `male-thai-teep.webp` stays, and no v2 file is made.
 **UPPERCUT is final as UPPER-6** (owner: "upper 6 is good").
 
-**LOW v3** (the owner's own demonstration photos, described in words, never uploaded). Round 1 had the arms right
-(the kick-side pad turned out on the outside of the thigh, the other pad up beside the head) but almost no lean. Round
-2 asked for the hips pushed toward the kick and the torso and head tilted clearly away, and got it. Pick **LOW-20**:
-the strongest lean (a diagonal from the stepped-out foot to the head), the low pad turned out against the outer
-thigh with its back and straps toward us, the high pad tight against the cheek. Alt **LOW-17**: the same lean, a
-little less tilt, and the low pad shows more of its gold face. Honest gaps: the raised pad sits beside the head
-rather than pressed flat to the cheek as in the photo, and the lean widens the figure, so the 380 px cell must be
-checked for clipping when it is keyed. Not keyed until the owner approves.
+**LOW v4** (the owner's second demonstration: "wrists are turned outward, pads outside, very small lean back, upper
+pads close to the face"; v3's strong lean was rejected). One round, all four near-upright. Pick **LOW-21**: the low
+pad hangs beside and outside the thigh with its black back and straps toward us, so its face points sideways at the
+kick; the top pad rests against the cheek and ear; a barely visible lean. Alt **LOW-23**: the same hold, the low pad
+a little more edge-on. LOW-22 and LOW-24 show more of the low pad's gold face toward us (less turned out). Honest
+gaps: none of the four shows the slight forward bend of the kick-side knee, and a "tiny lean back" is hard to read
+from the front (LOW-21 has the most). Not keyed until the owner approves.
 
 **Keyed male stills.** `tools/key_still.py` keys each approved still with the clip pipeline's green key and despill,
 scales it so READY's head-to-feet height equals the neutral pose's, puts the feet on the neutral pose's baseline and the
@@ -294,13 +294,14 @@ model; a hold loop is only needed if the game must hold a pose for longer than t
 | 2026-12-20 | Male HOOK round 2: 1 call x 4 | 3 | 3,044.38 |
 | 2026-12-20 | Male UPPERCUT v2 (pad high under the chin): 1 call x 4 | 3 | |
 | 2026-12-20 | Male TEEP v2 (pads stacked as a shield; not used): 1 call x 4 | 3 | 3,038.38 |
-| 2026-12-20 | Male LOW v3, 2 rounds x 4 (owner's demonstration) | 6 | 3,032.38 |
-| | **Total spent of 520** | **94** | |
+| 2026-12-20 | Male LOW v3, 2 rounds x 4 (owner's demonstration; rejected) | 6 | 3,032.38 |
+| 2026-12-20 | Male LOW v4, 1 call x 4 (owner's second demonstration) | 3 | 3,029.38 |
+| | **Total spent of 520** | **97** | |
 
 ## New quote: 9 states x 2 trainers (2026-12-20)
 
 Prices are the same as quoted (estimate tools, today): a 4-variant still call is 3 credits, a 4 s Seedance 2.5 clip is
-28. Spent so far: **94** (stills 66, the BODY test clip 28); balance **3,032.38**.
+28. Spent so far: **97** (stills 69, the BODY test clip 28); balance **3,029.38**.
 
 | Item | Count | Credits |
 |---|---|---|
@@ -309,7 +310,7 @@ Prices are the same as quoted (estimate tools, today): a 4-variant still call is
 | Clips, 1 take: 9 states x 2 trainers (the hold-loop test is not counted as a state clip) | 18 x 28 | 504 |
 | Clip retakes, about 30% | 6 x 28 | 168 |
 
-- **1 take:** 94 + 12 + 504 = **610**, which is **90 over** the 520 ceiling.
-- **With spare still rounds and 30% clip retakes:** 94 + 24 + 504 + 168 = **790**, which is **270 over**.
-- **Recommended new ceiling: 790 credits** (balance after, at most about 2,336). If the BODY hold-loop test is accepted as
+- **1 take:** 97 + 12 + 504 = **613**, which is **93 over** the 520 ceiling.
+- **With spare still rounds and 30% clip retakes:** 97 + 24 + 504 + 168 = **793**, which is **273 over**.
+- **Recommended new ceiling: 800 credits** (balance after, at most about 2,326). If the BODY hold-loop test is accepted as
   the male BODY clip, one clip less: 750.
