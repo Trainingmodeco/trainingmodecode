@@ -202,3 +202,17 @@ On the REVIEW tab, nothing in `public/`, nothing attached until you say "push". 
 - Assisted Pull-Ups (band): made from the existing pull-up loop with a band drawn in, as asked. The figure turns around mid-rep, check it. Barbell Push Press looks see-through in the middle.
 - Still no footage for the open list items: Superman Pulls, Resistance Towel Curls, Sliding Leg Curls, Cable Oblique Pushdown, Clamshells, Glute-Ham Raises.
 - Price this run: 4 credits a second of driving clip, 392 credits for the 21.
+
+## 10f. Kettlebell variants and San Pedro movement loops (2026-12-20)
+
+On the Exercise Loop Board for approval. Nothing is attached to the library yet.
+
+New names (not in the app; each needs a coach clip in both voices later, do not record now): Goblet Reverse Lunges, Kettlebell Side Lunge, Sandbag Carries, Sandbag Lift to Shoulder, Jump Rope, Battle Ropes to Burpee, Battle Rope Plank Shakes.
+
+Variants of moves the library already has: Kettlebell Sumo Squats, Kettlebell Halos (second loop of that clip), Bodyweight Squats (side view), Squat Jumps, Tuck Jumps, Bear Crawl, Ladder Drill High Knees, Battle Rope Waves, Alternating Battle Rope Waves.
+
+Check before approving: Tuck Jumps and Squat Jumps (the figure turns around in the air), Ladder Drill High Knees (the figure changes size). Plays once and fades: Kettlebell Side Lunge, Bodyweight Squats, Tuck Jumps, Sandbag Lift to Shoulder, Battle Ropes to Burpee.
+
+Dropped as poor footage, not made: landmine rows, step-ups, and the boxing and heavy-bag clips (no bag drawn by the style). One Goblet Reverse Lunge take failed on Higgsfield and was refunded.
+
+Price: 4 credits a second of driving clip. 72 credits for the 4 kettlebell loops, 228 for the 12 San Pedro loops.
