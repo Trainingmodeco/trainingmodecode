@@ -384,7 +384,7 @@ const TMSprites=(()=>{
   if(!cur&&want&&ok(get(a,want))){cur=want;p=0;}
   if(reduced)p=tgt;else p+=Math.sign(tgt-p)*Math.min(Math.abs(tgt-p),dt/RAISE);
   if(cur&&tgt===0&&p<=0){cur=want&&ok(get(a,want))?want:null;p=0;}
-  const strip=cur?get(a,cur):get(a,'idle'),idx=cur?Math.round(p*(S.n[src(cur)]-1)):(reduced?0:Math.floor(now/(1000/IDLE_FPS))%S.n.idle);
+  if(!cur&&window.TMThai){const th=TMThai(a);if(th){c.drawImage(th,Math.round(g.x),Math.round(g.y+off),Math.round(g.w),Math.round(g.h));return true;}}const strip=cur?get(a,cur):get(a,'idle'),idx=cur?Math.round(p*(S.n[src(cur)]-1)):(reduced?0:Math.floor(now/(1000/IDLE_FPS))%S.n.idle);
   const [cw,ch]=S.cell,sh=g.h,sw=sh*cw/ch,sx=Math.round(g.x+g.w/2-sw/2),dy=Math.round(g.y+off),dw=Math.round(sw),dh=Math.round(sh);
   c.save();c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
   if(cur&&MIRROR[cur]){c.translate(sx+dw,dy);c.scale(-1,1);c.drawImage(strip,idx*cw,0,cw,ch,0,0,dw,dh);}
@@ -1226,7 +1226,7 @@ function draw(now,g){
  }
  else if((drill==='defense'||drill==='kickcheck')&&state==='round'&&pauseAt===null){drawDefense(g,now);}
  else if(drill==='combo'&&onDefense&&state==='round'&&pauseAt===null){drawDefense(g,now);}
- else if(has&&state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))){if(!TMSprites.draw(ctx,g,avatar,now,idle+jolts,active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null)))ctx.drawImage(imgs[g.key],Math.round(g.x),Math.round(g.y+idle+jolts),Math.round(g.w),Math.round(g.h));}
+ else if(has&&state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))){if(!TMSprites.draw(ctx,g,avatar,now,idle+jolts,active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null)))ctx.drawImage((!active?.pad&&window.TMThai&&TMThai(avatar))||imgs[g.key],Math.round(g.x),Math.round(g.y+idle+jolts),Math.round(g.w),Math.round(g.h));}
  else if(state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))){ctx.fillStyle='#2a1238';ctx.fillRect(g.x+g.w*.21,g.y+g.h*.22,g.w*.58,g.h*.64);ctx.fillStyle='#a855f7';ctx.fillRect(g.x+g.w*.33,g.y,g.w*.34,g.h*.22);}
  if(state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))&&drill!=='defense'&&!onDefense&&(!has||(active?.pad==='low'&&!g.key.endsWith('-low'))))for(const k of (!has?['left','right','low']:['low'])){let p=g.points[k];ctx.fillStyle='#ef4444';ctx.strokeStyle='#080012';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y,g.r*.54,g.r*.68,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
  const pad=active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null);
@@ -1469,6 +1469,10 @@ if(!embed&&drillRow){
  for(const k of Object.keys(DISC)){const b=document.createElement('button');b.type='button';b.dataset.disc=k;b.textContent=DISC[k].label.toUpperCase();b.setAttribute('aria-pressed','false');b.onclick=()=>setDisc(k);row.append(b);}
  f.append(l,row);drillRow.before(f);
 }
+/* Thai-pad READY still for the kick disciplines' neutral stance, in the discipline's tab colour (Kickboxing blue, Muay Thai
+   gold, MMA black with white piping); same 380x560 frame as the poses, next to them. */
+const thai={},THAI_SUF={kickboxing:'-kickboxing',mma:'-mma'};window.TMThai=a=>{if(!cfg.kicks||drill!=='combo'||typeof ART==='undefined'||!ART[a])return null;
+ const n=a+'-thai-ready'+(THAI_SUF[key]||''),im=thai[n]??=(()=>{const i=new Image();i.src=ART[a].url.replace(/[^/]+$/,n+'.webp');return i;})();return im.complete&&im.naturalWidth?im:null;};
 window.TMDisc={get key(){return key;},get label(){return cfg.label;},get kicks(){return cfg.kicks;},get camera(){return cfg.camera;},round:()=>drill==='combo',
  set:setDisc,configs:DISC,strikes:S,pads:PADS,plan,padTarget:(pad)=>padTarget(geometry(),pad)};
 /* Standalone demos of the old single drills: ?drill=pads|defense|kickcheck, or the /defense/ route. */
