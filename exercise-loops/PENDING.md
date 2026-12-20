@@ -218,3 +218,5 @@ Dropped as poor footage, not made: landmine rows, step-ups, and the boxing and h
 Price: 4 credits a second of driving clip. 72 credits for the 4 kettlebell loops, 228 for the 12 San Pedro loops.
 
 Added later the same day: Plank to Bear Crawl (variant) and Switch Kick and Back Step Knee (new name; heavy-bag footage, the bag is not drawn and the figure is seen from behind, a test for bag work). 40 credits. The other heavy-bag clips were not made: the athlete is small and the bag cannot be drawn.
+
+10g (2026-12-20): 13 more San Pedro bag-work and combo loops on the board, 288 credits. New names needing coach clips later: Standing Knee Drives, Heavy Bag Power Punches, Heavy Bag Back Kicks, Heavy Bag Speed Punches, Switch Kick, Check Roundhouse, Blitz Combo One Two Switch Roundhouse, Blitz Combo with Switch, Dip to Roundhouse, Teep to Knee, Knee Strikes, One Two Three Low Kick Sprawl, Low Kick Sprawl Clinch Lift. Check before approving: the two punch loops draw a heavy bag; Dip to Roundhouse and Teep to Knee turn to show the back; Low Kick Sprawl Clinch Lift does not show the clinch and lift.
