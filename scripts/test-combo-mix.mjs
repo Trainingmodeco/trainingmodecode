@@ -72,6 +72,18 @@ const poolMax = Math.max(...POOL.map(c => M.pieceCount(c.comboText)));
 check('2f the real pool: easy combos hold at most 3 pieces, normal 4, hard 6; none is over 7',
   ['easy', 'normal', 'hard'].map(t => Math.max(...POOL.filter(c => c.minDifficulty === t).map(c => M.pieceCount(c.comboText)))).join() === '3,4,6' && poolMax === 7, `max ${poolMax}`);
 
+// ── Kickboxing: some knees (owner, 2026-12-20) ──────────────────────────────
+{
+  const { strikesFrom } = await import('../components/training-mode/data/arsenal.js');
+  const kb = POOL.filter(c => c.discipline === 'kickboxing');
+  const knees = kb.filter(c => /\bknee\b/i.test(c.comboText));
+  check('2g Kickboxing calls some knees: 6 combos, at easy, normal and hard', knees.length === 6 && ['easy', 'normal', 'hard'].every(t => knees.some(c => c.minDifficulty === t)),
+    knees.map(c => `${c.id} ${c.comboText}`).join(' | '));
+  check('2h Kickboxing knees stay kickboxing: no elbow, no clinch, no flying knee anywhere in its pool', kb.every(c => !/elbow|clinch|flying/i.test(c.comboText)));
+  check('2i each knee combo is only real strikes, and a knee is a strike the arsenal gates on', knees.every(c => M.piecesOf(c.comboText).every(p => p.kind === 'strike')) && knees.every(c => strikesFrom(c.comboText).includes('Knee')));
+  check('2j Muay Thai and MMA keep their own knee calls (unchanged)', POOL.filter(c => c.discipline === 'muay-thai' && /knee/i.test(c.comboText)).length >= 15 && POOL.filter(c => c.discipline === 'mma' && /knee/i.test(c.comboText)).length >= 10);
+}
+
 // ── difficult kicks ─────────────────────────────────────────────────────────
 const HARDY = ['High Kick', 'Head Kick', 'Switch Kick', 'Jab Cross High Kick', 'Switch Kick Cross', 'Spinning Back Kick', 'Spinning Heel Kick', 'Tornado Kick', 'Wheel Kick', 'Question Mark Kick', 'Hook Kick', 'Axe Kick', 'Jumping Kick',
   'Flying Knee', 'Jab Spinning Backfist', 'Jab Spinning Back Fist Roundhouse', 'Spinning Back Elbow', 'Jab Cross Spinning Elbow Knee', 'Superman Punch', 'Lead Hook Low Kick Spinning Backfist', 'Double Low Kick Cross Hook Spinning Kick'];

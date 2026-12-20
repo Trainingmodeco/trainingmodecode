@@ -190,6 +190,16 @@ const COMBO_POOL = [
   { id: 'mt-72', discipline: 'muay-thai', minDifficulty: 'normal', comboText: 'Check Jab Cross', category: 'counter', coachingCue: 'Check the kick, answer with the hands.' },
   { id: 'kb-69', discipline: 'kickboxing', minDifficulty: 'normal', comboText: 'Check Jab Cross', category: 'counter', coachingCue: 'Check the kick, answer with the hands.' },
 
+  // ===== KICKBOXING — some knees (owner, 2026-12-20) =====
+  // Straight knees off the punches and the teep, kickboxing style: no clinch, no elbows, no flying knee.
+  // Every strike here is already a plain clip in both voices (jab, cross, hook, teep, knee, lead knee, rear knee, low kick).
+  { id: 'kb-70', discipline: 'kickboxing', minDifficulty: 'easy', comboText: 'Rear Knee', category: 'single', coachingCue: 'Hips forward. Spear it.' },
+  { id: 'kb-71', discipline: 'kickboxing', minDifficulty: 'easy', comboText: 'Jab Cross Knee', category: 'basic', coachingCue: 'Close the distance with the knee.' },
+  { id: 'kb-72', discipline: 'kickboxing', minDifficulty: 'easy', comboText: 'Cross Knee', category: 'basic', coachingCue: 'Punch pulls them in, knee meets them.' },
+  { id: 'kb-73', discipline: 'kickboxing', minDifficulty: 'normal', comboText: 'Jab Lead Knee Hook', category: 'combination', coachingCue: 'Mix in the knee.' },
+  { id: 'kb-74', discipline: 'kickboxing', minDifficulty: 'normal', comboText: 'Teep Jab Cross Knee', category: 'combination', coachingCue: 'Push the range, then close it.' },
+  { id: 'kb-75', discipline: 'kickboxing', minDifficulty: 'hard', comboText: 'Jab Cross Hook Knee Low Kick', category: 'advanced', coachingCue: 'Hands, knee, then the leg.' },
+
   // ===== MMA — easy expansion =====
   { id: 'mma-31', discipline: 'mma', minDifficulty: 'easy', comboText: 'Jab Cross Hook', category: 'basic', coachingCue: 'Basic hands. Chin down.' },
   { id: 'mma-32', discipline: 'mma', minDifficulty: 'easy', comboText: 'Sprawl Cross', category: 'basic', coachingCue: 'Stuff it, then make them pay.' },

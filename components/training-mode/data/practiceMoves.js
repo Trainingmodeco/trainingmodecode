@@ -54,6 +54,7 @@ export const LESSON_TO_MOVES = {
   kb_cross: ['Cross'],
   kb_front_kick: ['Lead Teep'],
   kb_roundhouse: ['Rear Roundhouse Kick'],
+  kb_knee: ['Rear Knee'],
   kb_combo: [],
   mt_stance: ['Muay Thai Stance'],
   mt_jab_cross: ['Jab', 'Cross'],

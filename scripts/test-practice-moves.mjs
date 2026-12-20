@@ -111,6 +111,11 @@ check('a lesson of two moves gives its calls to the later one: the jab drill nev
   same(by('Boxing', 'Cross').calls, ['CROSS', 'CROSS × 2', 'JAB → CROSS', 'JAB → JAB → CROSS']) && PRACTICE_DISCIPLINES.every((d) => by(d, 'Jab').calls.every((c) => !/CROSS/.test(c)))
   && same(by('MMA', 'Lead Teep').calls, ['LEAD TEEP']) && same(by('MMA', 'Low Kick').calls, ['LOW KICK', 'TEEP', 'JAB → LOW KICK']));
 check('the tutorial: the library\'s video, else the lesson\'s, else none', by('Muay Thai', 'Rear Knee').tutorialUrl === '/static/practice/rear-knee.mp4' && by('Kickboxing', 'Rear Roundhouse Kick').tutorialUrl === '/static/practice/rear-roundhouse-kick.mp4' && by('Boxing', 'Jab').tutorialUrl === '');
+check('Kickboxing teaches some knees (owner, 2026-12-20): Lead Knee and Rear Knee under KNEES, the knee lesson\'s calls on Rear Knee, no elbow or flying knee',
+  by('Kickboxing', 'Lead Knee')?.group === 'KNEES' && by('Kickboxing', 'Rear Knee')?.kind === 'KNEE'
+  && same(by('Kickboxing', 'Rear Knee').calls, ['REAR KNEE', 'LEAD KNEE', 'JAB → CROSS → KNEE']) && same(by('Kickboxing', 'Rear Knee').lessonIds, ['kb_knee'])
+  && by('Kickboxing', 'Rear Knee').tutorialUrl === '/static/practice/rear-knee.mp4'
+  && movesFor('Kickboxing').every((m) => !/elbow|flying|clinch/i.test(`${m.name} ${m.calls.join(' ')}`)));
 check('an unknown discipline gets Boxing, and a list is the same list every call', movesFor('Wrestling') === movesFor('Boxing') && movesFor('MMA') === movesFor('MMA'));
 
 // ── LESSON_TO_MOVES ────────────────────────────────────────────────────────
