@@ -1777,6 +1777,86 @@
    "name": "Goblet Squats",
    "loop": "dumbbell-goblet-squats",
    "why": "loop map 2026-12-13: Goblet Squats resolved to elevator-kettlebell-swings (see loop-match-exclude.json); the dumbbell goblet squat loop is the real one"
+  },
+  {
+   "name": "Torso Twists",
+   "loop": "medicine-ball-squeeze-twist",
+   "why": "owner 2026-12-20: standing torso twist with a ball"
+  },
+  {
+   "name": "Lunge Hops",
+   "loop": "jumping-lunges",
+   "why": "owner 2026-12-20: same move"
+  },
+  {
+   "name": "Clean and Jerks",
+   "loop": "barbell-clean-and-push-press",
+   "why": "owner 2026-12-20: floor to overhead with a barbell"
+  },
+  {
+   "name": "Push Jerks",
+   "loop": "barbell-push-press",
+   "why": "owner 2026-12-20: dip and drive overhead"
+  },
+  {
+   "name": "Hang Power Clean + Push Press",
+   "loop": "barbell-clean-and-push-press",
+   "why": "owner 2026-12-20: clean then push press"
+  },
+  {
+   "name": "Front-Rack Reverse Lunges",
+   "loop": "goblet-reverse-lunges",
+   "why": "owner 2026-12-20: front-loaded reverse lunge"
+  },
+  {
+   "name": "Dead-Stop Barbell Rows",
+   "loop": "barbell-bent-over-rows",
+   "why": "owner 2026-12-20: use the one we have"
+  },
+  {
+   "name": "Dumbbell Halos",
+   "loop": "kettlebell-halos",
+   "why": "owner 2026-12-20: use the one we have"
+  },
+  {
+   "name": "Ab Rollouts",
+   "loop": "ab-wheel-rollouts",
+   "why": "owner 2026-12-20: same move"
+  },
+  {
+   "name": "Dumbbell Floor Presses",
+   "loop": "dumbbell-floor-press",
+   "why": "owner 2026-12-20: same move"
+  },
+  {
+   "name": "Kettlebell Push Presses",
+   "loop": "kettlebell-push-press",
+   "why": "owner 2026-12-20: same move"
+  },
+  {
+   "name": "Front Squat + Push Press",
+   "loop": "front-squat-to-push-press",
+   "why": "owner 2026-12-20: same move"
+  },
+  {
+   "name": "Ground-to-Overheads",
+   "loop": "plate-ground-to-overhead",
+   "why": "owner 2026-12-20: floor to overhead"
+  },
+  {
+   "name": "Push Press",
+   "loop": "plate-push-press",
+   "why": "owner 2026-12-20: same move"
+  },
+  {
+   "name": "Muscle Clean and Strict Press",
+   "loop": "barbell-clean-and-strict-press",
+   "why": "owner 2026-12-20: owner approved"
+  },
+  {
+   "name": "Kettlebell Dead Bugs",
+   "loop": "medicine-ball-dead-bug",
+   "why": "owner 2026-12-20: the weighted dead bug"
   }
  ]
 }
