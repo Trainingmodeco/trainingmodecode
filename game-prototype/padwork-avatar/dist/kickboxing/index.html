@@ -139,8 +139,168 @@ dialog h2{font-weight:700;letter-spacing:.08em;color:#fff}dialog p{color:var(--t
 .arena:has(#setup:not([hidden])) #setup{position:relative}
 @media(max-width:370px){.panel{padding:8px}.panel>div{padding:12px}.tmSeg button{font-size:11px;letter-spacing:.06em}}
 /* /TM-APP-MENU */
-</style><script data-tm="framed">/* TM-APP-MENU */try{if(window.parent&&window.parent!==window)document.documentElement.setAttribute('data-framed','1');}catch(e){}</script></head>
-<body><main><header><strong>TRAINING MODE</strong><button id="sound" type="button" aria-pressed="false">SOUND OFF</button></header>
+
+/* TM-EMBED v1 */
+@font-face{font-family:'Orbitron';font-weight:900;font-display:swap;src:url(/moves/fonts/orbitron-latin-900-normal.woff2) format('woff2')}
+#tmLoad{display:none}
+html[data-profile-avatar] .tmField:has(#trainerSelect),html[data-embed] .tmField:has(#trainerSelect){display:none}
+html[data-embed]{--padwork-bottom:88px;--tm-navy:#0B0F22;--tm-well:#0B0916;--tm-edge:rgba(143,180,255,.18);--tm-soft:#A9B4D6;--tm-mute:#A9A3C4;--tm-v:#B794FF;--tm-purple:rgba(168,85,247,.5)}
+html[data-embed]:not([data-ready]) #tmLoad{display:flex;position:fixed;inset:0;z-index:50;flex-direction:column;align-items:center;justify-content:center;gap:16px;background:#080012;
+ font:700 11px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.22em;color:var(--tm-soft);animation:tmLoadGone 0s 12s forwards}
+#tmLoad i{width:38px;height:38px;border-radius:50%;border:3px solid rgba(242,190,69,.22);border-top-color:#F2BE45;animation:tmSpin .9s linear infinite}
+@keyframes tmSpin{to{transform:rotate(360deg)}}@keyframes tmLoadGone{to{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){#tmLoad i{animation:none;border-color:#F2BE45}}
+html[data-embed] body{font-family:Barlow,system-ui,sans-serif;background:#080012}
+html[data-embed] main{display:flex;flex-direction:column;max-width:560px;padding:8px max(16px,env(safe-area-inset-right)) calc(var(--padwork-bottom) + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left))}
+html[data-embed] header{display:none}
+html[data-embed] button,html[data-embed] .compare-link,html[data-embed] select{min-height:44px}
+html[data-embed] button:focus-visible,html[data-embed] summary:focus-visible,html[data-embed] .compare-link:focus-visible,html[data-embed] select:focus-visible,html[data-embed] input:focus-visible{outline:2px solid #F2BE45;outline-offset:2px}
+html[data-embed] button[aria-pressed=true]{border-color:#F2BE45;color:#F2BE45}
+/* one compact HUD, only while a round runs */
+html[data-embed] .stats{display:none}
+html[data-embed][data-phase=round] .stats{display:flex;align-items:center;gap:4px;height:52px;margin:0 0 8px;padding:3px 4px 3px 12px;background:var(--tm-navy);border:1px solid var(--tm-edge);border-radius:12px;
+ font:700 9px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.14em;color:var(--tm-soft)}
+html[data-embed][data-phase=round] .stats>div{flex:1 1 0;min-width:0;white-space:nowrap}
+html[data-embed][data-phase=round] .stats strong{font:900 18px Orbitron,'Chakra Petch',system-ui,sans-serif;letter-spacing:.02em;color:#F2BE45;line-height:1.15}
+html[data-embed][data-phase=round] .stats>div:first-child strong{color:#fff}
+html[data-embed] .stats #sound{flex:0 0 auto;width:64px;min-height:44px;height:44px;padding:0 4px;border-radius:10px;font:700 9px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.1em;line-height:1.15;white-space:normal}
+html[data-embed] #sound{min-height:44px;background:transparent;border:1px solid var(--tm-edge);color:var(--tm-soft)}
+html[data-embed] #sound[aria-pressed=true]{border-color:#F2BE45;color:#F2BE45}
+/* the arena: app card, purple edge, ring backdrop with a rim light and a ground shadow under the trainer */
+html[data-embed] .arena{border:1px solid rgba(168,85,247,.45);border-radius:12px;box-shadow:0 0 24px rgba(168,85,247,.16);background:radial-gradient(ellipse at 50% 64%,#1A1030,#080012 72%)}
+html[data-embed][data-phase=round] .arena{height:clamp(300px,calc(100svh - 150px - var(--padwork-bottom)),640px)}
+html[data-embed] .arena.arena[data-view=game],html[data-embed] .arena.arena[data-view=trainer]{background:
+ radial-gradient(ellipse 32% 3% at 50% 93.6%,rgba(0,0,0,.78),rgba(0,0,0,.35) 55%,transparent 78%),
+ radial-gradient(ellipse 55% 42% at 50% 52%,rgba(183,148,255,.17),transparent 72%),
+ linear-gradient(180deg,rgba(8,8,20,.55) 0%,rgba(11,15,34,.22) 40%,rgba(7,7,15,.62) 100%),
+ url(/moves/ring/tm-ring-bg.webp) center 38%/115% auto no-repeat,#080012}
+html[data-embed] .arena:after{opacity:.1}
+html[data-embed] .cue{font-family:Orbitron,'Chakra Petch',system-ui,sans-serif;font-weight:900;color:#F2BE45;letter-spacing:.04em;text-shadow:0 0 14px rgba(242,190,69,.55),0 2px 0 #07070F}
+html[data-embed] #cueHand{font:700 12px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.12em;background:rgba(11,15,34,.82);color:#fff}
+html[data-embed] #comboPhase{border-radius:7px;background:var(--tm-navy);font:700 11px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.12em}
+html[data-embed] #defenseFlash{border-radius:9px;background:rgba(11,15,34,.92);font:700 14px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.1em}
+html[data-embed] #defenseMeter{border-radius:4px;border-color:var(--tm-v);background:#1A1030}html[data-embed] #defenseFill{background:#F2BE45}
+html[data-embed] #stop{min-height:44px;border-radius:12px;background:rgba(7,7,15,.82);border:1px solid rgba(239,68,68,.5);color:#F87171;font:700 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.16em}
+html[data-embed] #recenter{min-height:44px;border-radius:12px;background:rgba(7,7,15,.82);border:1px solid var(--tm-purple);color:#fff;font:700 12px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.14em}
+html[data-embed] #defenseKeys button{min-height:48px;border-radius:12px;background:rgba(11,15,34,.9);border:1px solid var(--tm-purple);color:#fff;font:700 12px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.12em}
+html[data-embed] #defenseKeys button[aria-pressed=true]{border-color:#4ADE80;color:#4ADE80}
+html[data-embed] .guideCard{border-radius:12px;background:rgba(11,15,34,.94)}
+html[data-embed] #guidePhase{font:700 11px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.16em}html[data-embed] #guidePrompt{font:700 clamp(19px,4.8vw,26px) 'Chakra Petch',system-ui,sans-serif;letter-spacing:.03em}html[data-embed] #guideTip{font:500 13px Barlow,system-ui,sans-serif;color:var(--tm-soft)}
+html[data-embed] #poseHud{margin-top:8px;border:1px solid var(--tm-edge);border-radius:12px;background:var(--tm-navy);font:500 13px Barlow,system-ui,sans-serif}
+html[data-embed] #trackingParts span{border-radius:7px}
+/* status line: under the arena in a round; above the menu while choosing, so a camera message is seen */
+html[data-embed] .status{margin:8px 0 0;min-height:20px;font:700 10.5px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.14em;color:var(--tm-soft)}
+html[data-embed][data-phase=setup] .status{order:-1;margin:0 0 10px}
+html[data-embed][data-phase=setup]:not([data-note]) .status{display:none}
+html[data-embed][data-phase=setup][data-note] .status{padding:10px 12px;border:1px solid rgba(242,190,69,.45);border-radius:10px;background:rgba(242,190,69,.08);color:#F2BE45;line-height:1.4}
+html[data-embed][data-phase=result] .status{display:none}
+/* setup and result sit flat on the page, like an app screen, not a card in a box */
+html[data-embed] .arena.arena:has(#setup:not([hidden])),html[data-embed] .arena.arena:has(#result:not([hidden])){height:auto;min-height:0;border:0;border-radius:0;box-shadow:none;background:none;overflow:visible}
+html[data-embed][data-phase=setup] .arena canvas,html[data-embed][data-phase=result] .arena canvas,html[data-embed][data-phase=setup] .arena:after,html[data-embed][data-phase=result] .arena:after{display:none}
+html[data-embed] .panel{position:relative;inset:auto;display:block;background:none;padding:0;overflow:visible}
+html[data-embed] .panel>div{width:100%;background:none;border:0;border-radius:0;box-shadow:none;padding:0}
+/* kept for screen readers (the frame's own heading), not shown: the app's header says it */
+html[data-embed] #drillTitle{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+html[data-embed] #drillBlurb{margin:2px 0 4px;font:500 14px/1.4 Barlow,system-ui,sans-serif;color:#CFC9E4}
+html[data-embed] .tmField{margin:12px 0 0}
+html[data-embed] .tmLabel{font:700 10px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.16em;color:var(--tm-soft);margin:0 0 6px}
+html[data-embed] .tmSeg.tmSeg{gap:3px;padding:3px;background:var(--tm-navy);border:1px solid var(--tm-edge);border-radius:10px}
+html[data-embed] .tmSeg.tmSeg button{min-height:44px;border-radius:7px;font:700 12px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.1em;color:var(--tm-soft);background:transparent;border:0}
+html[data-embed] .tmSeg.tmSeg button[aria-pressed=true]{background:linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%);color:#1A1204}
+html[data-embed]:not([data-page=kick]) [data-drill=kickcheck],html[data-embed][data-page=kick] [data-drill=pads]{display:none}
+html[data-embed][data-page=kick] [data-drill=kickcheck]{order:-1}
+html[data-embed] #stanceRead{font:500 12px Barlow,system-ui,sans-serif;color:var(--tm-mute);margin:6px 2px 0}
+html[data-embed] #tmSoundField #sound{width:100%;border-radius:10px;font:700 12px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.12em}
+html[data-embed] .tmCta.tmCta{gap:10px;margin:18px 0 0}
+html[data-embed] .tmGold,html[data-embed] button.primary,html[data-embed] .tmCta #camera{height:54px;min-height:54px;width:100%;border:0;border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%);color:#1A1204;box-shadow:none;
+ font:700 15px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.14em;padding:0 14px}
+html[data-embed] .tmGold:focus-visible,html[data-embed] button.primary:focus-visible{outline:0;filter:brightness(1.1);box-shadow:inset 0 0 0 3px #fff}
+html[data-embed] button.primary[disabled]{filter:grayscale(.6);opacity:.5}
+html[data-embed] .tmPlain,html[data-embed] .tmCta #touch{height:48px;width:100%;border-radius:12px;background:transparent;border:1px solid var(--tm-purple);color:#fff;font:700 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.14em}
+html[data-embed] .tmQuiet{height:48px;width:100%;border-radius:12px;background:transparent;border:1px solid rgba(143,180,255,.3);color:#8FB4FF;font:700 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.14em}
+html[data-embed] .tmMore{margin-top:14px;border:1px solid var(--tm-edge);border-radius:12px;background:var(--tm-navy);padding:0 14px}
+html[data-embed] .tmMore[open]{padding-bottom:14px}
+html[data-embed] .tmMore summary{min-height:48px;font:700 11px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.16em;color:var(--tm-soft)}
+html[data-embed] #techniqueOpen,html[data-embed] #checkPreview,html[data-embed] #previewAttack,html[data-embed] .tmMore .compare-link{min-height:44px;border-radius:12px;background:transparent;border:1px solid rgba(143,180,255,.3);color:#8FB4FF;font:700 12px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.14em}
+html[data-embed] #paceField{background:var(--tm-well);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:10px 12px}
+html[data-embed] #paceField label{font:700 10px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.16em;color:var(--tm-soft)}html[data-embed] #paceName{color:#F2BE45}
+html[data-embed] #paceTicks{font:600 10px 'Chakra Petch',system-ui,sans-serif;color:var(--tm-mute)}html[data-embed] #paceHint{font:500 12px Barlow,system-ui,sans-serif;color:var(--tm-mute)}
+/* no default browser controls: checkboxes, the pace slider, the move picker, disclosure triangles */
+html[data-embed] input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:0 0 auto;width:22px;height:22px;margin:0;border:1.5px solid rgba(143,180,255,.45);border-radius:6px;background:var(--tm-well);display:inline-grid;place-content:center;cursor:pointer}
+html[data-embed] input[type=checkbox]:checked{background:#F2BE45;border-color:#F2BE45}
+html[data-embed] input[type=checkbox]:checked::after{content:'';width:6px;height:11px;border:solid #1A1204;border-width:0 2.5px 2.5px 0;transform:translateY(-1px) rotate(45deg)}
+html[data-embed] input[type=checkbox]:disabled{opacity:.4}
+html[data-embed] #warmOption,html[data-embed] #coachOption,html[data-embed] #trackOptions label{display:flex;align-items:center;gap:10px;min-height:44px;margin:4px 0 0;font:500 14px Barlow,system-ui,sans-serif;color:#fff}
+html[data-embed] input[type=range]{appearance:none;-webkit-appearance:none;width:100%;height:44px;margin:0;background:transparent;cursor:pointer}
+html[data-embed] input[type=range]::-webkit-slider-runnable-track{height:6px;border-radius:3px;background:#1A1030;border:1px solid var(--tm-edge)}
+html[data-embed] input[type=range]::-moz-range-track{height:6px;border-radius:3px;background:#1A1030;border:1px solid var(--tm-edge)}
+html[data-embed] input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:24px;height:24px;margin-top:-10px;border-radius:50%;background:#F2BE45;border:2px solid #1A1204;box-shadow:0 0 10px rgba(242,190,69,.5)}
+html[data-embed] input[type=range]::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:#F2BE45;border:2px solid #1A1204}
+html[data-embed] select{appearance:none;-webkit-appearance:none;border-radius:10px;background:var(--tm-navy) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%23F2BE45' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;
+ border:1px solid var(--tm-edge);color:#fff;font:600 14px Barlow,system-ui,sans-serif;padding:0 34px 0 12px}
+html[data-embed] details>summary{list-style:none;cursor:pointer}html[data-embed] details>summary::-webkit-details-marker{display:none}
+html[data-embed] #trackOptions>summary,html[data-embed] #padReview>summary{display:flex;align-items:center;justify-content:space-between;min-height:44px;font:700 11px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.14em;color:var(--tm-soft)}
+html[data-embed] #trackOptions>summary::after,html[data-embed] #padReview>summary::after{content:'+';font-size:18px;color:#F2BE45}
+html[data-embed] #trackOptions[open]>summary::after,html[data-embed] #padReview[open]>summary::after{content:'\2013'}
+/* the move library and the attack preview */
+html[data-embed] #techniquePreview,html[data-embed] #previewPanel{background:rgba(11,15,34,.96);border-top:1px solid var(--tm-edge)}
+html[data-embed] #techniquePreview p,html[data-embed] #previewPanel p{font:700 10px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.14em;color:var(--tm-soft)}
+html[data-embed] #techniquePreview button,html[data-embed] #previewPanel button{border-radius:10px;background:transparent;border:1px solid var(--tm-edge);color:#fff;font:700 12px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.12em}
+html[data-embed] #techniquePreview button[aria-pressed=true],html[data-embed] #previewPanel button[aria-pressed=true]{border-color:#F2BE45;color:#F2BE45}
+/* result: the app's finish pattern */
+html[data-embed] #result>div{display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;padding:10px 0 0}
+html[data-embed] .tmRing{width:58px;height:58px;border-radius:50%;display:flex;align-items:center;justify-content:center;border:2px solid #F2BE45;color:#F2BE45;font-size:28px;box-shadow:0 0 18px rgba(242,190,69,.35)}
+html[data-embed] #resultMode{display:none}
+html[data-embed] #result h2#resultTitle{margin:0;font:900 26px/1.1 Orbitron,'Chakra Petch',system-ui,sans-serif;letter-spacing:.08em;color:#fff}
+html[data-embed] .tmSub{margin:0!important;font:500 15px Barlow,system-ui,sans-serif!important;color:#CFC9E4!important}
+html[data-embed] .tmXp{font:900 30px Orbitron,'Chakra Petch',system-ui,sans-serif;color:#F2BE45;text-shadow:0 0 18px rgba(242,190,69,.5)}
+html[data-embed] #awardNote{margin:0;font:500 13px/1.4 Barlow,system-ui,sans-serif;color:var(--tm-mute)}
+html[data-embed] #metrics{display:flex;flex-direction:column;gap:8px;width:100%;margin:4px 0 0;padding:12px;border-radius:12px;background:var(--tm-well);border:1px solid rgba(255,255,255,.07);text-align:left}
+html[data-embed] #metrics::before{content:'THIS ROUND';font:700 10px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.16em;color:var(--tm-mute)}
+html[data-embed] #metrics span{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:0;border:0;border-radius:0;background:none;font:500 14px Barlow,system-ui,sans-serif;letter-spacing:0;color:#CFC9E4}
+html[data-embed] #metrics b{display:inline;font:700 14px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.04em;color:#fff;white-space:nowrap}
+html[data-embed] #metrics span:first-of-type b{color:#F2BE45}
+html[data-embed] #metrics span[data-k=xp]{position:absolute!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;overflow:hidden!important;clip:rect(0 0 0 0);clip-path:inset(50%);white-space:nowrap}
+html[data-embed] #padReview,html[data-embed] #rom{width:100%;text-align:left;border:1px solid var(--tm-edge);border-radius:12px;background:var(--tm-navy);padding:0 12px}
+html[data-embed] #rom:empty{display:none}
+html[data-embed] .romtable{font:500 12px Barlow,system-ui,sans-serif}
+html[data-embed] #result .actions.tmEnd{display:flex;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;width:100%;margin:10px 0 0}
+html[data-embed] #result #again{height:48px;min-height:48px;width:100%;border-radius:12px;clip-path:none;background:transparent;border:1px solid var(--tm-purple);color:#fff;font:700 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.14em}
+html[data-embed]:not([data-handoff]) #result #again{height:54px;min-height:54px;border:0;border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%);color:#1A1204;font-size:15px}
+html[data-embed] .tmHint{margin:0;min-height:18px;font:500 13px Barlow,system-ui,sans-serif;color:var(--tm-mute)}
+/* camera consent: an app modal */
+html[data-embed] dialog{width:min(calc(100vw - 32px),400px);top:0;bottom:var(--padwork-bottom);max-height:calc(100svh - var(--padwork-bottom) - 20px);overflow:auto;overscroll-behavior:contain;padding:20px 18px 18px;background:var(--tm-navy);border:1px solid var(--tm-edge);border-radius:12px;box-shadow:0 20px 60px rgba(0,0,0,.6);color:#fff}
+html[data-embed] dialog::backdrop{background:rgba(4,4,12,.78)}
+html[data-embed] dialog h2{font:700 18px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.12em;color:#fff;margin:0 0 10px}
+html[data-embed] dialog p{font:500 14px/1.45 Barlow,system-ui,sans-serif;color:#CFC9E4;margin:0 0 10px}
+html[data-embed] dialog .actions{flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:10px;margin-top:12px}
+html[data-embed] dialog #cancel{height:48px;width:100%;border-radius:12px;background:transparent;border:1px solid rgba(143,180,255,.3);color:#8FB4FF;font:700 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.14em}
+@media(max-width:370px){html[data-embed] .tmSeg.tmSeg button{font-size:11px;letter-spacing:.06em}html[data-embed] .tmCta #camera,html[data-embed] .tmGold,html[data-embed] button.primary{font-size:14px;letter-spacing:.1em}}
+/* /TM-EMBED */
+</style><script data-tm="framed">/* TM-APP-MENU */try{if(window.parent&&window.parent!==window)document.documentElement.setAttribute('data-framed','1');}catch(e){}</script><script data-tm="embed-head">/* TM-EMBED v1 */(()=>{try{const d=document.documentElement,q=new URLSearchParams(location.search),e=q.get('embed');let framed=false;
+try{framed=window.parent!==window&&window.parent.location.origin===location.origin;}catch(x){}
+if(e!=='off'&&(e==='app'||framed||d.getAttribute('data-embed')==='app'))d.setAttribute('data-embed','app');else d.removeAttribute('data-embed');
+const t=q.get('trainer'),embed=d.hasAttribute('data-embed');
+if(!d.hasAttribute('data-profile-avatar')&&(t==='male'||t==='female'||embed))d.setAttribute('data-profile-avatar',t==='female'?'female':'male');
+if(/\/kickboxing(\/|$)/.test(location.pathname)||q.get('drill')==='kickcheck')d.setAttribute('data-page','kick');
+const b=Number(q.get('bottom'));if(q.has('bottom')&&Number.isFinite(b)&&b>=0&&b<=240)d.style.setProperty('--padwork-bottom',b+'px');
+if(embed)d.setAttribute('data-phase','setup');}catch(x){}})();</script><style data-tm="disc">/* TM-DISC v1 */
+.tmField:has([aria-label="Drill"]){display:none!important}
+#camera[hidden],#warmOption[hidden]{display:none!important}
+#tmDisc{display:flex;gap:0;margin:0;padding:0}
+#tmDisc button{flex:1 1 0;min-width:0;min-height:44px;margin:0 0 0 -6px;padding:4px 2px 4px 10px;border:0;border-radius:0;clip-path:polygon(12px 0,100% 0,100% 100%,0 100%);
+ background:rgba(30,34,72,.85);box-shadow:inset 0 -2px 0 rgba(143,180,255,.28);color:#8F96B8;font:700 11px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.02em;white-space:nowrap}
+#tmDisc button:first-child{margin-left:0}
+#tmDisc button[aria-pressed=true]{box-shadow:inset 0 -2px 0 #F2BE45}
+#tmDisc button[aria-pressed=true][data-disc=boxing]{background:linear-gradient(180deg,#8E1420 0%,#4A0A12 60%,#2A060B 100%);color:#fff}
+#tmDisc button[aria-pressed=true][data-disc=kickboxing]{background:linear-gradient(180deg,#16307A 0%,#0C1838 60%,#081026 100%);color:#fff}
+#tmDisc button[aria-pressed=true][data-disc=muay-thai]{background:linear-gradient(180deg,#3A2A08 0%,#15100A 60%,#0A0806 100%);color:#F2BE45}
+#tmDisc button[aria-pressed=true][data-disc=mma]{background:linear-gradient(180deg,#26262B 0%,#101014 60%,#060608 100%);color:#fff}
+#tmDisc button:focus-visible{outline:2px solid #F2BE45;outline-offset:-2px}
+html[data-disc-touch] .tmCta #touch{background:linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%);color:#1A1204;border-color:transparent}
+html[data-embed][data-disc-touch] .tmCta #touch{height:54px;min-height:54px;border:0;border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);font-size:15px}
+</style></head>
+<body><div id="tmLoad" role="status" aria-live="polite"><i aria-hidden="true"></i><span>LOADING</span></div><main><header><strong>TRAINING MODE</strong><button id="sound" type="button" aria-pressed="false">SOUND OFF</button></header>
 <div class="stats"><div><span id="roundPhase">TIME</span><strong id="time">60</strong></div><div><span id="hitsLabel">HITS</span><strong id="hits">00</strong></div><div>STREAK<strong id="streak">00</strong></div><div>SCORE<strong id="score">000</strong></div></div>
 <div class="arena" id="arena"><video id="video" muted playsinline autoplay hidden></video><canvas id="canvas" aria-hidden="true"></canvas><div class="cue" id="cue" aria-live="polite"></div>
 <div id="comboPhase" hidden></div><div id="cueHand" hidden></div><div id="frameGuide" data-level="red" hidden><div class="guideCard"><div id="guidePhase">Camera setup</div><div id="guidePrompt" role="status"></div><div id="guideTip"></div></div></div><div id="defenseFlash" hidden role="status"></div><div id="defenseMeter" hidden aria-hidden="true"><i id="defenseFill"></i></div><div class="arenaButtons"><div id="defenseKeys" hidden aria-label="Defense touch controls"><button data-move="left">SLIP LEFT</button><button data-move="right">SLIP RIGHT</button><button data-move="duck">DUCK</button><button data-move="block">BLOCK</button><button data-move="check-left" hidden>CHECK LEFT</button><button data-move="check-right" hidden>CHECK RIGHT</button><button data-move="cover-left" hidden>COVER LEFT</button><button data-move="cover-right" hidden>COVER RIGHT</button></div><button id="recenter" hidden>RECENTER</button><button id="target" aria-label="Hit the active pad" hidden>Hit pad</button><button id="stop" hidden>END ROUND</button></div>
@@ -161,6 +321,7 @@ dialog h2{font-weight:700;letter-spacing:.08em;color:#fff}dialog p{color:var(--t
 <p>An outlined dot is an estimate. It doesn’t score until the hand is tracked again.</p></details><label id="coachOption"><input type="checkbox" id="coachAudio" checked> Spoken setup cues and ready chime</label><div class="actions"><button class="primary" id="accept">ACCEPT &amp; ENABLE</button><button id="cancel">CANCEL</button></div></dialog>
 <script>
 'use strict';
+/* TM-EMBED: lit-pad ring colour (app gold in embed mode) */var TM_PAD=(typeof document!=='undefined'&&document.documentElement?.dataset?.embed)?['#F2BE45','#F2BE4566']:['#fde047','#fde04766'];
 const ART = {"male":{"ratio":0.6785714285714286,"m":[0.3632,0.3357,0.6553,0.3321,0.3632,0.3357],"url":"/moves/poses/male.webp"},"female":{"ratio":0.6785714285714286,"m":[0.3947,0.3643,0.6053,0.3643,0.6053,0.3643],"url":"/moves/poses/female.webp"},"male-left":{"ratio":0.6785714285714286,"m":[0.2158,0.2089,0.6684,0.3661,0.6684,0.3661],"url":"/moves/poses/male-left.webp"},"female-left":{"ratio":0.6785714285714286,"m":[0.2079,0.2196,0.6211,0.3857,0.6211,0.3857],"url":"/moves/poses/female-left.webp"},"male-right":{"ratio":0.6785714285714286,"m":[0.3368,0.3607,0.8289,0.2,0.3368,0.3607],"url":"/moves/poses/male-right.webp"},"female-right":{"ratio":0.6785714285714286,"m":[0.3737,0.3714,0.8,0.2214,0.3737,0.3714],"url":"/moves/poses/female-right.webp"},"male-low":{"ratio":0.6785714285714286,"m":[0.3,0.2214,0.6632,0.4429,0.6632,0.4429],"url":"/moves/poses/male-low.webp"},"female-low":{"ratio":0.6785714285714286,"m":[0.2895,0.2357,0.5974,0.4482,0.5974,0.4482],"url":"/moves/poses/female-low.webp"}}; // EMBEDDED_ART
 const RULE={round:60000,window:2100,first:450};
 const $=s=>document.getElementById(s),v=$('video'),c=$('canvas'),arena=$('arena'),ctx=c.getContext('2d');
@@ -191,7 +352,7 @@ const TMSprites=(()=>{
  function key(a,now){
   const S=SET[a];if(!S)return null;
   if(active?.pad){
-   let k=active.pad;
+   let k=active.hold||active.pad;
    if(active.name==='JAB'||active.name==='CROSS')k='center'+active.side;
    else if(/UPPERCUT/.test(active.name||''))k='upper'+active.side;
    if(!S.n[src(k)])k=active.pad;
@@ -1035,7 +1196,7 @@ function draw(now,g){
  $('recenter').hidden=!(mode==='camera'&&state==='round'&&pauseAt===null);
  const onDefense=defensiveCue(),mixedLive=drill==='combo'&&state==='round'&&pauseAt===null&&!!active;
  const label=$('comboPhase');label.hidden=!mixedLive;
- if(mixedLive){label.dataset.kind=onDefense?'defend':active.counter?'counter':'attack';const n=onDefense?'DEFEND':active.counter?'COUNTER · HIT THE PAD':'ATTACK · PUNCH '+active.comboStep+' OF '+active.comboSize;if(label.textContent!==n)label.textContent=n;}
+ if(mixedLive){label.dataset.kind=onDefense?'defend':active.counter?'counter':'attack';const n=onDefense?'DEFEND':active.counter?'COUNTER · HIT THE PAD':'ATTACK · '+(window.TMDisc&&TMDisc.kicks?'STRIKE ':'PUNCH ')+active.comboStep+' OF '+active.comboSize;if(label.textContent!==n)label.textContent=n;}
  const buttons=$('defenseKeys'),defInput=onDefense&&active.index<active.contacts.length;
  buttons.hidden=!(mode==='touch'&&state==='round'&&defInput);
  const options=defInput?defenseControls(active.name):[];
@@ -1070,8 +1231,8 @@ function draw(now,g){
  if(state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))&&drill!=='defense'&&!onDefense&&(!has||(active?.pad==='low'&&!g.key.endsWith('-low'))))for(const k of (!has?['left','right','low']:['low'])){let p=g.points[k];ctx.fillStyle='#ef4444';ctx.strokeStyle='#080012';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y,g.r*.54,g.r*.68,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
  const pad=active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null);
  if(pad){const p=padTarget(g,pad), r=p.r, n=active?clamp((active.until-now)/(active.window||padWindow()),0,1):0;
-  ctx.fillStyle=active?'#a855f72d':now<fistFlashUntil?'#6ee7b788':'#fde04766';ctx.strokeStyle=active?'#a855f7':'#fde047';ctx.lineWidth=3;
-  ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle='#fde047';ctx.beginPath();ctx.arc(p.x,p.y,r*(1+(.8*n)),0,Math.PI*2);ctx.stroke();
+  ctx.fillStyle=active?'#a855f72d':now<fistFlashUntil?'#6ee7b788':TM_PAD[1];ctx.strokeStyle=active?'#a855f7':TM_PAD[0];ctx.lineWidth=3;
+  ctx.beginPath();ctx.arc(p.x,p.y,r,0,Math.PI*2);ctx.fill();ctx.stroke();ctx.lineWidth=3;ctx.strokeStyle=TM_PAD[0];ctx.beginPath();ctx.arc(p.x,p.y,r*(1+(.8*n)),0,Math.PI*2);ctx.stroke();
   if(active&&mode==='touch'){target.hidden=false;target.setAttribute('aria-label',pad==='center'?'Hit head target':'Hit the pad');target.style.left=p.x+'px';target.style.top=p.y+'px';target.style.width=target.style.height=Math.max(58,r*2)+'px';}
  }
  if(!active||mode!=='touch')target.hidden=true;
@@ -1134,7 +1295,7 @@ function frame(now){
    if(wasWarm||state!=='result'||!out||stamp===lastStamp)return;lastStamp=stamp;
    const hit=out.hit||0,miss=out.miss||0,seen=hit+miss,total=Math.round(RULE.round/1000),left=Math.max(0,Math.min(total,out.left||0)),sec=early?total-left:total;
    const p={v:1,type:'padwork_result',id:(typeof crypto!=='undefined'&&crypto.randomUUID?crypto.randomUUID():String(startedAtMs)+'-'+Math.random().toString(36).slice(2)),
-    feature:'practice_mode',mode:MODE[drill]||'pad_work',discipline:drill==='kickcheck'?'Kickboxing':'Boxing',difficulty:DIFF[pace.label]||'easy',
+    feature:'practice_mode',mode:window.TMDisc&&TMDisc.round()?'pad_work':MODE[drill]||'pad_work',discipline:window.TMDisc&&TMDisc.round()?TMDisc.label:drill==='kickcheck'?'Kickboxing':'Boxing',difficulty:DIFF[pace.label]||'easy',
     input:mode==='camera'?'camera':'touch',roundsPlanned:1,roundsCompleted:early?0:1,activeSeconds:sec,endedEarly:!!early,
     strikesCalled:seen,strikesLanded:hit,accuracy:seen?+(hit/seen).toFixed(3):0,cleanRounds:!early&&seen>=6&&hit/seen>=.8?1:0,
     cameraVerified:mode==='camera',prototypeXp:hit*5+(out.best||0)*2,
@@ -1146,7 +1307,175 @@ function frame(now){
  };
 })();
 requestAnimationFrame(frame);
-</script><script data-tm="awake">/* TM-AWAKE v1 */(()=>{let lock=null,busy=false,tries=0,last='';
+</script><script data-tm="disc">/* TM-DISC v1: one Pad Work round per discipline (boxing, kickboxing, muay-thai, mma). DISCIPLINES.md */(()=>{
+const d=document.documentElement,q=new URLSearchParams(location.search),$=id=>document.getElementById(id);
+const embed=d.getAttribute('data-embed')==='app',kickRoute=/\/kickboxing(\/|$)/.test(location.pathname);
+const norm=s=>String(s||'').toLowerCase().replace(/[^a-z]/g,'');
+const KEYS={boxing:'boxing',kickboxing:'kickboxing',muaythai:'muay-thai',mma:'mma'};
+/* Kick-side strikes: where the pad sits (trainer heights h from the body axis and from the top of the cell) and which
+   existing holder strip stands in (hold). The trainer's arms do not hold a kick pad yet. */
+const PADS={
+ calf:{dx:.13,dy:.70,w:.085,h:.17,tag:'LOW'},
+ body:{dx:.14,dy:.45,w:.09,h:.18,tag:'BODY'},
+ high:{dx:.17,dy:.12,w:.09,h:.16,tag:'HIGH',hold:'side'},
+ teep:{dx:0,dy:.50,w:.18,h:.10,tag:'TEEP',hold:'low'},
+ knee:{dx:0,dy:.54,w:.16,h:.10,tag:'KNEE',hold:'low'},
+ fly:{dx:0,dy:.27,w:.16,h:.10,tag:'KNEE',hold:'upper'}};
+/* lead: lead or rear limb. cross: lands on the far side (hook kick, spins). pad: a PADS key, or mitt: an existing mitt. */
+const S={
+ 'LEAD TEEP':{label:'Lead teep',short:'Lead teep',limb:'LEG',lead:1,pad:'teep',slow:1},
+ 'REAR TEEP':{label:'Rear teep',short:'Rear teep',limb:'LEG',lead:0,pad:'teep',slow:1},
+ 'LEAD LOW KICK':{label:'Lead low kick',short:'Lead low',limb:'LEG',lead:1,pad:'calf',slow:1},
+ 'REAR LOW KICK':{label:'Rear low kick',short:'Rear low',limb:'LEG',lead:0,pad:'calf',slow:1},
+ 'LEAD BODY KICK':{label:'Lead body kick',short:'Lead body',limb:'LEG',lead:1,pad:'body',slow:1},
+ 'REAR BODY KICK':{label:'Rear body kick',short:'Rear body',limb:'LEG',lead:0,pad:'body',slow:1},
+ 'LEAD HIGH KICK':{label:'Lead high kick',short:'Lead high',limb:'LEG',lead:1,pad:'high',slow:1},
+ 'REAR HIGH KICK':{label:'Rear high kick',short:'Rear high',limb:'LEG',lead:0,pad:'high',slow:1},
+ 'SWITCH KICK':{label:'Switch kick',short:'Switch',limb:'LEG',lead:1,pad:'body',slow:1},
+ 'HOOK KICK':{label:'Hook kick',short:'Hook kick',limb:'LEG',lead:1,pad:'high',cross:1,slow:1},
+ 'QUESTION MARK KICK':{label:'Question mark kick',short:'Q-mark',limb:'LEG',lead:1,pad:'high',slow:1},
+ 'LEAD KNEE':{label:'Lead knee',short:'Lead knee',limb:'KNEE',lead:1,pad:'knee',slow:1},
+ 'REAR KNEE':{label:'Rear knee',short:'Rear knee',limb:'KNEE',lead:0,pad:'knee',slow:1},
+ 'FLYING KNEE':{label:'Flying knee',short:'Fly knee',limb:'KNEE',lead:0,pad:'fly',slow:1},
+ 'LEAD ELBOW':{label:'Lead elbow',short:'Lead elbow',limb:'ELBOW',lead:1,mitt:'side'},
+ 'REAR ELBOW':{label:'Rear elbow',short:'Rear elbow',limb:'ELBOW',lead:0,mitt:'side'},
+ 'SPINNING BACK ELBOW':{label:'Spinning back elbow',short:'Spin elbow',limb:'ELBOW',lead:0,mitt:'side',cross:1,slow:1},
+ 'SPINNING BACKFIST':{label:'Spinning backfist',short:'Backfist',limb:'HAND',lead:0,mitt:'side',cross:1,slow:1},
+ 'SUPERMAN PUNCH':{label:'Superman punch',short:'Superman',limb:'HAND',lead:0,mitt:'center',slow:1}};
+for(const [k,v] of Object.entries(S)){labels[k]=v.label;comboShort[k]=v.short;}
+/* The app's strike lists (components/training-mode/data/customCombos.js, DISCIPLINE_STRIKES). Kickboxing adds the
+   lead/rear knee (the owner, 2026-12-19, over the app's list); no elbows and no flying knee in Kickboxing. */
+const KB=['LEAD TEEP','REAR TEEP','LEAD LOW KICK','REAR LOW KICK','LEAD BODY KICK','REAR BODY KICK','LEAD HIGH KICK','REAR HIGH KICK','SWITCH KICK','HOOK KICK'];
+const BOX0=BOX_SEQUENCES.map(s=>s.slice()),DEF0=DEF.slice(),BLOCK=DEF0.find(s=>s.name==='block');
+/* Each discipline: its pad sequences (punches between kicks, about 60% kicks/knees/elbows), its defensive exchanges
+   (each followed by a counter punch) and whether the camera round is offered. Boxing is the Boxing Combo round as it was. */
+const DISC={
+ boxing:{label:'Boxing',kicks:false,camera:true,seq:BOX0,def:DEF0,
+  blurb:'Boxing pad work: punch combos on the mitts, slip and duck when the trainer throws, then counter.'},
+ kickboxing:{label:'Kickboxing',kicks:true,camera:false,pool:[...KB,'LEAD KNEE','REAR KNEE'],def:[BLOCK,...KICK_DEF],
+  blurb:'Kickboxing pad work: punches, kicks and knees on the pads, block or check when the trainer strikes, then counter. Touch only.',
+  seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR HIGH KICK'],['SWITCH KICK','CROSS'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],
+   ['HOOK KICK','CROSS'],['CROSS','LEAD HIGH KICK'],['LEAD BODY KICK','REAR LOW KICK'],['JAB','REAR BODY KICK'],['REAR LOW KICK','LEAD TEEP'],['LEAD TEEP','REAR HIGH KICK'],
+   ['JAB','REAR KNEE'],['LEAD KNEE','CROSS']]},
+ 'muay-thai':{label:'Muay Thai',kicks:true,camera:false,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','FLYING KNEE'],def:[BLOCK,...KICK_DEF],
+  blurb:'Muay Thai pad work: punches, kicks, knees and elbows on the pads, block or check when the trainer strikes, then counter. Touch only.',
+  seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR KNEE'],['LEAD ELBOW','REAR ELBOW'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],['JAB','FLYING KNEE'],
+   ['CROSS','LEAD HIGH KICK'],['SWITCH KICK','REAR KNEE'],['JAB','REAR HIGH KICK'],['LEAD KNEE','CROSS'],['HOOK KICK','CROSS'],['LEAD BODY KICK','REAR ELBOW']]},
+ /* MMA: content not decided by the owner. Wired like Kickboxing, with the app's MMA strike list. */
+ mma:{label:'MMA',kicks:true,camera:false,undecided:true,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','SUPERMAN PUNCH','SPINNING BACKFIST','SPINNING BACK ELBOW','QUESTION MARK KICK'],def:[BLOCK,...KICK_DEF],
+  blurb:'MMA pad work: punches, kicks, knees, elbows and spinning strikes on the pads, block or check when the trainer strikes, then counter. Touch only.',
+  seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR KNEE'],['JAB','SUPERMAN PUNCH'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],['SPINNING BACKFIST','CROSS'],
+   ['CROSS','LEAD HIGH KICK'],['SWITCH KICK','REAR KNEE'],['JAB','SPINNING BACK ELBOW'],['LEAD ELBOW','REAR ELBOW'],['HOOK KICK','CROSS'],['QUESTION MARK KICK','REAR HIGH KICK'],['LEAD KNEE','LEAD BODY KICK'],['REAR BODY KICK','LEAD TEEP']]}};
+COUNTERS.check='CROSS';  /* after a checked kick: the rear cross on the open mitt */
+let key=KEYS[norm(q.get('discipline'))]||(kickRoute?'kickboxing':'boxing'),cfg=DISC[key];
+/* Side logic, same rule as the punch pads: the limb is lead or rear for the stance; a right-side strike lands on the
+   trainer's left, drawn on screen right (padFor in the page). cross flips it. Centre pads say the limb in the hand line. */
+function plan(name,st){
+ const s=S[name],lead=st==='southpaw'?'R':'L',side=s.lead?lead:(lead==='R'?'L':'R');
+ const screen=s.cross?(side==='R'?'L':'R'):side;
+ let pad,hold=null;
+ if(s.mitt==='side')pad=screen==='R'?'right':'left';
+ else if(s.mitt==='center'){pad='center';hold='center'+side;}
+ else{const P=PADS[s.pad];pad='k-'+s.pad+'-'+(P.dx?screen:'C');
+  hold=P.hold==='side'?(screen==='R'?'right':'left'):P.hold==='upper'?'upper'+side:P.hold||null;}
+ return {side,screen:s.mitt==='center'||(s.pad&&!PADS[s.pad].dx)?'C':screen,pad,hold};
+}
+const kickPad=p=>typeof p==='string'&&p.startsWith('k-');
+const basePadTarget=padTarget;
+padTarget=function(g,pad){
+ if(!kickPad(pad))return basePadTarget(g,pad);
+ const [,kind,sc]=pad.split('-'),P=PADS[kind],sx=sc==='L'?-1:sc==='R'?1:0,anchor=P.hold&&g.sprite?g.points[pad]:null;
+ return {x:anchor&&P.dx?anchor.x:g.x+g.w/2+sx*P.dx*g.h,y:anchor?anchor.y:g.y+P.dy*g.h,r:Math.max(29,Math.max(P.w,P.h)*g.h*.62),kind};
+};
+/* A kick-side call inside a pad sequence: the fields of a punch call, a longer window for kicks, knees and spins. */
+const WINDOW={kick:1.25,hand:1};
+const baseNewCall=newCall;
+newCall=function(now,forced,counter=false){
+ if(!forced||!S[forced])return baseNewCall(now,forced,counter);
+ const name=forced,s=S[name],p=plan(name,stance),win=Math.round(padWindow(counter)*(s.slow?WINDOW.kick:WINDOW.hand));
+ lastLabel=name;active={name,side:p.side,pad:p.pad,hold:p.hold,strike:true,base:pose,fistBase:null,trackedFrames:0,nearMissAt:null,counter,comboStep:group?group.step+1:0,comboSize:group?.moves.length??0,at:now,window:win,until:Math.min(end,now+win)};
+ next=now+win+Math.round(450*pace.gap*(s.slow?1.4:1));spoken='';
+ setCue(s.label.toUpperCase()+'!',!counter);
+ setHand(handName(p.side)+' '+s.limb+' · '+(s.lead?'LEAD':'REAR')+(group?' · '+group.moves.map(m=>comboShort[m]).join(' → '):''));tone(s.slow?470:550,.075);
+};
+function controls(on){
+ const cam=$('camera'),warm=$('warmOption'),touch=$('touch');
+ d.toggleAttribute('data-disc-touch',!on);if(cam)cam.hidden=!on;if(warm)warm.hidden=!on;
+ if(touch)touch.textContent=on?'TOUCH TEST · NO CAMERA':'START TOUCH ROUND';
+}
+function apply(){
+ BOX_SEQUENCES.splice(0,BOX_SEQUENCES.length,...cfg.seq.map(s=>s.slice()));DEF.splice(0,DEF.length,...cfg.def);
+ d.setAttribute('data-discipline',key);controls(cfg.camera);
+ for(const b of document.querySelectorAll('[data-disc]'))b.setAttribute('aria-pressed',String(b.dataset.disc===key));
+}
+function restore(){
+ BOX_SEQUENCES.splice(0,BOX_SEQUENCES.length,...BOX0.map(s=>s.slice()));DEF.splice(0,DEF.length,...DEF0);
+ d.removeAttribute('data-discipline');controls(true);
+ for(const b of document.querySelectorAll('[data-disc]'))b.setAttribute('aria-pressed','false');
+}
+const baseDrill=setDrill;
+setDrill=function(value){
+ baseDrill(value);
+ if(value!=='combo'){restore();return;}
+ apply();$('drillTitle').textContent='PAD WORK';$('drillBlurb').textContent=cfg.blurb;$('hitsLabel').textContent='LANDED';
+};
+function setDisc(k){if(!DISC[k])return;key=k;cfg=DISC[k];setDrill('combo');}
+const baseBegin=begin;
+begin=function(kind){
+ if(drill==='combo'&&!cfg.camera)kind='touch';
+ baseBegin(kind);
+ if(drill==='combo'&&cfg.kicks&&mode==='touch')status('TOUCH TEST / TAP THE LIT PAD ON ATTACK, THEN USE THE BLOCK AND CHECK BUTTONS.');
+};
+/* Result card: the discipline in the heading; kick disciplines list blocks and checks, not slips and ducks. */
+const baseFinish=finish;
+finish=function(early=false){
+ baseFinish(early);
+ if(drill!=='combo'||state!=='result')return;
+ $('resultMode').textContent='PAD WORK · '+cfg.label.toUpperCase()+' / '+(mode==='camera'?'CAMERA':'TOUCH TEST');
+ if(!cfg.kicks||!out)return;
+ const name=e=>e.firstChild&&e.firstChild.textContent;
+ for(const e of [...document.querySelectorAll('#metrics span')])if(['OUTSIDE / INSIDE','DUCKS / BLOCKS','COVERS'].includes(name(e)))e.remove();
+ const e=document.createElement('span'),b=document.createElement('b');b.textContent=(out.defense.block||0)+' / '+(out.defense.check||0);e.append('BLOCKS / CHECKS',b);
+ const lost=[...document.querySelectorAll('#metrics span')].find(x=>name(x)==='POINTS LOST');$('metrics').insertBefore(e,lost||null);
+};
+/* The kick pad drawn over the trainer: navy, gold edge, clipped corners, a tag. */
+function shield(g,pad,now){
+ const p=padTarget(g,pad),P=PADS[p.kind],w=P.w*g.h,h=P.h*g.h,x=p.x-w/2,y=p.y-h/2,c=Math.min(w,h)*.24;
+ const lit=!!active&&active.pad===pad,flash=!lit&&reaction?.kind==='hit'&&now<reaction.until;
+ ctx.save();ctx.beginPath();ctx.moveTo(x+c,y);ctx.lineTo(x+w,y);ctx.lineTo(x+w,y+h-c);ctx.lineTo(x+w-c,y+h);ctx.lineTo(x,y+h);ctx.lineTo(x,y+c);ctx.closePath();
+ ctx.fillStyle=flash?'#F2BE45':'#0B0F22';ctx.globalAlpha=flash?.85:.94;ctx.fill();ctx.globalAlpha=1;
+ ctx.lineWidth=3;ctx.strokeStyle='#F2BE45';ctx.stroke();
+ ctx.strokeStyle='#F2BE4566';ctx.lineWidth=2;const v=h>w;ctx.beginPath();
+ for(const t of [.3,.7]){if(v){ctx.moveTo(x+3,y+h*t);ctx.lineTo(x+w-3,y+h*t);}else{ctx.moveTo(x+w*t,y+3);ctx.lineTo(x+w*t,y+h-3);}}ctx.stroke();
+ const fs=Math.max(9,Math.round(Math.min(w*.3,h*.22)));ctx.font='700 '+fs+'px "Chakra Petch",system-ui,sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+ ctx.fillStyle=flash?'#1A1204':'#F2BE45';
+ if(v){ctx.translate(p.x,p.y);ctx.rotate(-Math.PI/2);ctx.fillText(P.tag,0,0);}else ctx.fillText(P.tag,p.x,p.y);
+ ctx.restore();
+}
+const baseDraw=draw;
+draw=function(now,g){
+ baseDraw(now,g);
+ if(state!=='round')return;
+ const pad=active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null);
+ if(kickPad(pad))shield(g,pad,now);
+ if(active?.strike&&S[active.name]&&mode==='touch')target.setAttribute('aria-label','Hit the '+S[active.name].label.toLowerCase()+' pad');
+};
+/* Standalone: a small discipline picker in place of the drill tabs. Embed: the app decides, no picker. */
+const drillRow=document.querySelector('[aria-label="Drill"]')?.closest('.tmField');if(drillRow)drillRow.hidden=true;
+if(!embed&&drillRow){
+ const f=document.createElement('div');f.className='tmField';f.id='tmDiscField';
+ const l=document.createElement('span');l.className='tmLabel';l.setAttribute('aria-hidden','true');l.textContent='DISCIPLINE';
+ const row=document.createElement('div');row.id='tmDisc';row.setAttribute('role','group');row.setAttribute('aria-label','Discipline');
+ for(const k of Object.keys(DISC)){const b=document.createElement('button');b.type='button';b.dataset.disc=k;b.textContent=DISC[k].label.toUpperCase();b.setAttribute('aria-pressed','false');b.onclick=()=>setDisc(k);row.append(b);}
+ f.append(l,row);drillRow.before(f);
+}
+window.TMDisc={get key(){return key;},get label(){return cfg.label;},get kicks(){return cfg.kicks;},get camera(){return cfg.camera;},round:()=>drill==='combo',
+ set:setDisc,configs:DISC,strikes:S,pads:PADS,plan,padTarget:(pad)=>padTarget(geometry(),pad)};
+/* Standalone demos of the old single drills: ?drill=pads|defense|kickcheck, or the /defense/ route. */
+const demo=q.get('drill'),demoOk=!embed&&(['pads','defense','kickcheck'].includes(demo)||(!demo&&!q.has('discipline')&&/\/defense(\/|$)/.test(location.pathname)));
+if(demoOk){if(demo)setDrill(demo);}else setDisc(key);
+})();</script>
+<script data-tm="awake">/* TM-AWAKE v1 */(()=>{let lock=null,busy=false,tries=0,last='';
 const get=async()=>{if(lock||busy||document.visibilityState!=='visible'||!navigator.wakeLock)return;busy=true;tries++;
 try{const l=await navigator.wakeLock.request('screen');lock=l;last='held';l.addEventListener('release',()=>{if(lock===l)lock=null;});}catch(e){last=String(e&&e.name||e);}busy=false;};
 addEventListener('pointerdown',get,{capture:true,passive:true});addEventListener('keydown',get,true);
@@ -1164,4 +1493,64 @@ addEventListener('message',e=>{const d=e.data;
  const xp=Number.isInteger(d.xp)&&d.xp>=0&&d.xp<=1000?d.xp:0;clearTimeout(timer);rid=null;
  const why=d.reason==='capped'?"Today's Pad Work XP is used up.":d.reason==='short'?'Rounds of 30 seconds or more earn XP.':'';
  show(xp,(xp>0?'+'+xp+' XP added to Practice Mode.':'No XP this round. '+why)+' Camera estimates are not a form grade.','SESSION RESULTS / LOGGED IN PRACTICE MODE.');});
+})();</script><script data-tm="embed">/* TM-EMBED v1 */(()=>{
+const d=document.documentElement,$=id=>document.getElementById(id);
+if(d.getAttribute('data-embed')!=='app'){d.setAttribute('data-ready','1');return;}
+const framed=()=>{try{return window.parent!==window&&window.parent.location.origin===location.origin;}catch(e){return false;}};
+const make=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text)e.textContent=text;return e;};
+const g=(f,v)=>{try{return f();}catch(e){return v;}};
+// Camera consent in plain words: the video stays on the phone.
+const first=$('privacy')&&$('privacy').querySelector('p');
+if(first&&/prototype/i.test(first.textContent))first.textContent='Video is processed on this phone. Nothing is recorded or uploaded. The tracking files load from this app.';
+// Sound: a row in the menu, a small button in the round HUD.
+const snd=$('sound'),stats=document.querySelector('.stats'),cta=document.querySelector('.tmCta');
+const soundField=make('div','tmField');soundField.id='tmSoundField';
+const lab=make('span','tmLabel','SOUND');lab.setAttribute('aria-hidden','true');soundField.append(lab);
+if(cta)cta.before(soundField);
+// Result card parts, built once.
+let built=false,ring,sub,xp,combo,back,hint,timer=0;
+const NAMES={pads:'Pad Work',defense:'Defense',combo:'Boxing Combo',kickcheck:'Kick Checks',kickpads:'Kick Pads'};
+function xpCell(){return [...document.querySelectorAll('#metrics span')].find(s=>s.firstChild&&s.firstChild.textContent==='SESSION XP');}
+function tagMetrics(){for(const s of document.querySelectorAll('#metrics span')){const k=s.firstChild&&s.firstChild.textContent==='SESSION XP'?'xp':'';if(k&&s.dataset.k!==k)s.dataset.k=k;}}
+function syncXp(){if(!xp)return;const c=xpCell(),v=c&&c.lastChild?c.lastChild.textContent:'';xp.hidden=!framed()||!v;
+ const t=/^\d+$/.test(v)?(+v>0?'+'+v+' XP':'0 XP'):v+' XP';if(xp.textContent!==t)xp.textContent=t;}
+function tidyNote(){const n=$('awardNote');if(!n)return;const t=n.textContent;
+ if(/^Prototype XP only/.test(t)){n.hidden=true;return;}n.hidden=false;
+ if(g(()=>mode,'touch')!=='camera'&&/Camera estimates are not a form grade\./.test(t)){const s=t.replace(/\s*Camera estimates are not a form grade\./,'').trim();if(s!==t)n.textContent=s;}}
+function go(to){try{if(framed())window.parent.postMessage({v:1,type:'padwork_next',to},location.origin);}catch(e){}
+ try{window.dispatchEvent(new CustomEvent('tm-padwork-next',{detail:{to}}));}catch(e){}
+ clearTimeout(timer);hint.textContent='';
+ timer=setTimeout(()=>{hint.textContent=to==='back'?'Use the back arrow at the top to leave Pad Work.':'Open Combo Coach from Practice Mode.';},900);}
+function dress(){const r=$('result'),title=$('resultTitle'),again=$('again');if(!r||!title||!again)return;
+ if(!built){built=true;
+  ring=make('div','tmRing','\u2713');ring.setAttribute('aria-hidden','true');title.before(ring);
+  sub=make('p','tmSub');xp=make('div','tmXp');xp.id='tmXp';xp.setAttribute('aria-hidden','true');title.after(sub,xp);
+  const acts=again.parentNode;acts.classList.add('tmEnd');
+  combo=make('button','tmGold','TAKE IT TO COMBO COACH');combo.id='tmCombo';combo.type='button';combo.onclick=()=>go('combo');
+  back=make('button','tmQuiet','BACK TO PRACTICE');back.id='tmBack';back.type='button';back.onclick=()=>go('back');
+  acts.insertBefore(combo,again);acts.append(back);hint=make('p','tmHint');hint.id='tmHint';hint.setAttribute('role','status');acts.after(hint);
+  again.addEventListener('click',()=>{clearTimeout(timer);try{scrollTo(0,0);}catch(e){}});
+  new MutationObserver(()=>{tagMetrics();syncXp();tidyNote();}).observe(r,{subtree:true,childList:true,characterData:true});
+ }
+ const f=framed();combo.hidden=back.hidden=!f;d.toggleAttribute('data-handoff',f);
+ again.textContent='GO AGAIN';
+ const early=/ENDED/.test(title.textContent);if(!early&&title.textContent!=='ROUND DONE')title.textContent='ROUND DONE';
+ sub.textContent=(window.TMDisc&&TMDisc.round()?'Pad Work \u00b7 '+TMDisc.label:NAMES[g(()=>drill,'pads')]||'Pad Work')+' \u00b7 '+(g(()=>mode,'touch')==='camera'?'camera round':'touch round');
+ clearTimeout(timer);hint.textContent='';tagMetrics();syncXp();tidyNote();}
+const vis=id=>{const e=$(id);return !!e&&!e.hidden;};
+function sync(){const p=vis('result')?'result':vis('setup')?'setup':(vis('techniquePreview')||vis('previewPanel'))?'library':'round';
+ if(d.getAttribute('data-phase')!==p)d.setAttribute('data-phase',p);
+ const home=p==='round'?stats:soundField;if(snd&&home&&snd.parentNode!==home)home.append(snd);
+ if(p==='result')dress();}
+const watch=new MutationObserver(sync);for(const id of ['setup','result','techniquePreview','previewPanel'])if($(id))watch.observe($(id),{attributes:true,attributeFilter:['hidden']});
+// The status line shows above the menu only when it says something new (a camera message), not the default hint.
+const info=$('status'),DEFAULT_NOTE='TOUCH TEST WORKS WITHOUT A CAMERA.';
+const note=()=>{const on=!!info&&!!info.textContent&&info.textContent!==DEFAULT_NOTE;if(d.hasAttribute('data-note')!==on)d.toggleAttribute('data-note',on);};
+if(info)new MutationObserver(note).observe(info,{childList:true,characterData:true,subtree:true});note();
+// The trainer follows the app profile: the blurb does not ask to pick one.
+const blurb=$('drillBlurb');
+const tidyBlurb=()=>{if(!blurb)return;const t=blurb.textContent,s=t.replace(' Pick your trainer and stance.',' Pick your stance.').replace(' Both trainers support this drill.','');if(s!==t)blurb.textContent=s;};
+if(blurb)new MutationObserver(tidyBlurb).observe(blurb,{childList:true,characterData:true,subtree:true});tidyBlurb();
+sync();d.setAttribute('data-ready','1');
+window.__tmEmbed={v:1,next:go};
 })();</script></body></html>

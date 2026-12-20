@@ -56,3 +56,16 @@ The female trainer uses the dark burgundy ponytail palette in all animation shee
 
 ### Full-sequence trainer comparison
 Open `/compare/` to see the male and female trainers animate together, with a shared scrubber, slow/normal pace, restart, and a 27-move playlist. Five direct blocks/checks buttons replay shell (both gloves up), the two one-glove temple covers, or the two outward bent-knee checks. Left/right refer to the trainer's anatomy; lead/rear show the default southpaw pose in comparison. The separate Move Library also contains these five animations. Temple blocks are demonstration clips, not additional camera-scored inputs. Existing Kick Checks and Shell Block scoring are unchanged.
+
+### Embed mode inside the app (2026-12-19)
+Inside the app's frame the page drops its own title row and pre-round stats, shows one compact HUD during a round, uses the app's buttons, cards and fonts, and ends with the app's finish pattern and a `padwork_next` hand-off message. Opened on its own nothing changes. See `CHANGES-FOR-APP.md`, `tools/app_embed.py` (run after app_menu_style.py and app_award.py) and `node verify-embed.mjs`.
+
+### One round per discipline (2026-12-19)
+The owner: "Don't separate between pad work. Just separate between boxing, kickboxing, Muay Thai, and MMA." The page now runs
+ONE Pad Work round, and `?discipline=boxing|kickboxing|muay-thai|mma` decides what it holds: Boxing is the Boxing Combo round
+(punch pads, head movement, counters; camera and touch, unchanged); Kickboxing and Muay Thai mix punches with kicks and
+knees (Muay Thai also elbows and the flying knee; knees in Kickboxing are the owner's call of 2026-12-19), block or check the trainer's strikes, then counter (touch only, no head movement);
+MMA is wired like Kickboxing with the app's MMA list (content not decided by the owner). No drill tabs in the app's frame;
+standalone has a discipline picker and the old drills only by address (`?drill=pads|defense|kickcheck`). The trainer's arms do
+not hold a kick pad yet (existing holder poses stand in). Details and the credit estimate for real holder frames:
+`DISCIPLINES.md`. Build: `tools/discipline.py` (replaces `tools/kick_pads.py` and its `?kicks=1` flag). Check: `node verify-kicks.mjs`.
