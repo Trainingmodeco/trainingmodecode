@@ -2643,6 +2643,22 @@
     "size": 4342,
     "sha1": "71bff1f1011edb389136d073331c38bc9ebbbb23"
   },
+  "static/store/shot-fight-hub.jpg": {
+    "size": 40750,
+    "sha1": "21267a35db0ebd53d8e8f28f364bd5ff1501d104"
+  },
+  "static/store/shot-fight-rounds.jpg": {
+    "size": 34250,
+    "sha1": "3e4f8346655061b4eb07797f19c740dc890ebe51"
+  },
+  "static/store/shot-home.jpg": {
+    "size": 64403,
+    "sha1": "52468cc93b8bd816c310244e9977a906923eee32"
+  },
+  "static/store/shot-quick-mission.jpg": {
+    "size": 41343,
+    "sha1": "20794e566a878c85cfc0339d09406abb5b053de1"
+  },
   "static/tiers/champion-female.png": {
     "size": 404996,
     "sha1": "131b339a73717fd032512a248b934b49123176fd"

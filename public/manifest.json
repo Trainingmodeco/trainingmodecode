@@ -2,11 +2,18 @@
   "name": "Training Mode",
   "short_name": "Training Mode",
   "description": "Combat fitness training app with Fight Focus, Combo Coach, Workout Builder, and more.",
+  "id": "/",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#0a0014",
   "theme_color": "#0a0014",
+  "categories": [
+    "health",
+    "fitness",
+    "sports"
+  ],
   "icons": [
     {
       "src": "/static/brand/icon-192.png",
@@ -31,6 +38,36 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "/static/store/shot-home.jpg",
+      "sizes": "540x1080",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Home: today's pick and the two modes"
+    },
+    {
+      "src": "/static/store/shot-quick-mission.jpg",
+      "sizes": "540x1080",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Quick Mission: set time, level and gear"
+    },
+    {
+      "src": "/static/store/shot-fight-hub.jpg",
+      "sizes": "540x1080",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Fight Mode: rounds, camp and practice"
+    },
+    {
+      "src": "/static/store/shot-fight-rounds.jpg",
+      "sizes": "540x1080",
+      "type": "image/jpeg",
+      "form_factor": "narrow",
+      "label": "Fight Rounds: bell, clock and coach"
     }
   ]
 }
