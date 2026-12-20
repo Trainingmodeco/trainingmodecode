@@ -107,7 +107,7 @@ than the arena. Decorative layers are `aria-hidden="true"` and `pointer-events:n
 | t (ms from impact) | What |
 |---|---|
 | 0 | **Flash:** a white layer at opacity 0.85 -> 0 in 120 ms. **Pad squash:** scaleX 1.15 / scaleY 0.85 for 60 ms. |
-| 0 | **Sound** (only with the page's SOUND ON): the page's existing `tone()` oscillator helper, which already makes every beep on the page, as a short thud, `tone(70,.18,0,'triangle')` plus a crack tick `tone(1800,.04,0,'square')`. No sample file. If the owner wants no sound here, drop these two calls. |
+| 0 | **Sound** (only with the page's SOUND ON): the page's existing `tone()` oscillator helper, which already makes every beep on the page, as a short thud, `tone(70,.18,0,'triangle')` plus a crack tick `tone(1800,.04,0,'square')`. No sample file. **Owner decided yes (2026-12-20): add the glass crack thud.** |
 | 0-240 | **Shake:** the arena's inner wrapper (not the arena) moves 8, -7, 5, -4, 2, 0 px in x (and half that in y), six steps of 40 ms. |
 | 0-180 | **Crack:** an inline SVG over the whole arena: 12 jagged lines out from the impact point (3-4 segments each, random angle jitter from a fixed seed, so it is the same every time) and 2 broken rings at about 40 px and 90 px. Stroke white 2 px with a 1 px dark under-stroke, so it reads on the dark arena and on the gold. Lines draw in with `stroke-dashoffset` over 180 ms. A faint white tint (opacity 0.06) in the small centre polygon. |
 | 60-560 | The pad slides down the glass and drops out of the bottom of the arena (gravity ease-in, 500 ms, a little spin). |
