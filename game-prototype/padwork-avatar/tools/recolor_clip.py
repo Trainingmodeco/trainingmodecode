@@ -2,6 +2,7 @@
 """Recolour the gold Thai pads of a green-screen HOLD-LOOP clip into a discipline's colour, steady across frames.
 
   python3 -I tools/recolor_clip.py --theme kickboxing in.mp4 out.mp4
+  python3 -I tools/recolor_clip.py --side-faces --theme kickboxing --theme mma female-body.mp4 kb.mp4 mma.mp4   (female BODY, HIGH)
 
 Needs tools/recolor_pads.py (PR #128: the themes and the per-frame pad finder). recolor_pads.py --video finds the pads
 in each frame on its own; where a pad is seen edge-on (the flat KNEE pad, its rims) the finder's thickness test passes in
@@ -28,7 +29,7 @@ def frame_rgba(path):
     return a, href
 
 
-def clip_mask(a, href, region, grow=3):
+def clip_mask(a, href, region, grow=3, side_faces=False):
     k = (href / 560.0) if href else a.shape[0] / 560.0
     m = pad_pixels(a, k=k)
     h, s, v = hsv_arrays(a.astype(int))
@@ -57,10 +58,24 @@ def clip_mask(a, href, region, grow=3):
     warm |= (h >= 30) & (h <= 70) & (s >= 0.12) & (v >= 0.85) & (a[..., 3] > 0)
     for _ in range(max(grow, round(grow * k))):
         m = m | ((np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)) & warm)
+    if side_faces:
+        # The far pad's side face (owner, 2026-12-20: "the thin brown shade on the far pad's side", female BODY and HIGH):
+        # the gold band of the pad's thickness beside the face, cut into short pieces by its black stitches, so the
+        # finder's thickness test drops it. Here every gold-to-tan piece (hue 27-62: skin is 13-22) that lies mostly within
+        # 30 px (at 560) of a pad face joins (the earrings sit 40 or more away in BODY and HIGH). Only for the clips that need it (--side-faces): next to the head (HOOK) the
+        # earrings would qualify too.
+        near = m.copy()
+        for _ in range(max(2, round(30 * k))):
+            near = near | np.roll(near, 1, 0) | np.roll(near, -1, 0) | np.roll(near, 1, 1) | np.roll(near, -1, 1)
+        gs = (h >= 27) & (h <= 62) & (s >= 0.35) & (v >= 0.28) & (a[..., 3] > 0) & ~m
+        for size, ys, xs in components(gs):
+            if size >= 4 and near[ys, xs].mean() >= 0.5: m[ys, xs] = True
+        for _ in range(max(grow, round(grow * k))):
+            m = m | ((np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)) & warm)
     return m
 
 
-def do_clip(src, dst, themes):
+def do_clip(src, dst, themes, side_faces=False):
     with tempfile.TemporaryDirectory() as tmp:
         subprocess.run(['ffmpeg', '-v', 'error', '-y', '-i', src, os.path.join(tmp, '%05d.png')], check=True)
         fps = subprocess.run(['ffprobe', '-v', 'error', '-select_streams', 'v', '-show_entries', 'stream=r_frame_rate',
@@ -71,7 +86,7 @@ def do_clip(src, dst, themes):
             a, href = frame_rgba(os.path.join(tmp, f))
             m = pad_pixels(a, k=(href / 560.0) if href else None)
             region = m if region is None else region | m
-        masks = [clip_mask(*frame_rgba(os.path.join(tmp, f)), region) for f in fs]
+        masks = [clip_mask(*frame_rgba(os.path.join(tmp, f)), region, side_faces=side_faces) for f in fs]
         for theme, out in zip(themes, dst):
             od = os.path.join(tmp, theme); os.makedirs(od)
             orig = recolor_pads.pad_pixels
@@ -89,7 +104,8 @@ def do_clip(src, dst, themes):
 if __name__ == '__main__':
     ap = argparse.ArgumentParser()
     ap.add_argument('--theme', action='append', choices=sorted(THEMES), required=True, help='repeatable')
+    ap.add_argument('--side-faces', action='store_true', help='also turn the far pad\'s gold side face (female BODY and HIGH)')
     ap.add_argument('src'); ap.add_argument('dst', nargs='+', help='one output per --theme, in order')
     a = ap.parse_args()
     assert len(a.theme) == len(a.dst), 'one output per --theme'
-    do_clip(a.src, a.dst, a.theme)
+    do_clip(a.src, a.dst, a.theme, a.side_faces)

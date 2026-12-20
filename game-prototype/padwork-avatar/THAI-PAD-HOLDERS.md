@@ -442,6 +442,20 @@ pose (READY to a hold and back). The scale and the foot line do not change betwe
 `dist/moves/thai/` (2.3-3.2 MB per trainer and colour, the only set a round loads), plus 48 small stills (1.0 MB) in
 `dist/moves/poses/`.
 
+**Female BODY and HIGH side face (owner, 2026-12-20: "fix the female thin brown shade first").** The far pad's thickness
+shows as a gold band beside its face, cut into short pieces by black stitches, so the finder dropped it and it stayed
+tan to brown in Kickboxing and MMA. `tools/recolor_clip.py --side-faces` adds every gold-to-tan piece (hue 27-62; skin
+is 13-22) lying mostly within 30 px (at 560) of a pad face; the Kickboxing and MMA strips of female BODY and HIGH were
+re-keyed with it (gold unchanged). Only those two clips use the option: next to the head (HOOK) the earrings would
+qualify too. Left: a few gold rivets on the HIGH wrist strap turn blue (MMA: white), and MMA draws piping around the
+stitch pieces of the side band.
+
+### Open items
+
+- **Male LOW hold clip** (owner, 2026-12-20: "the female low kick is better than the male low kick but can fix that
+  later just remind me"): the approved retake holds the upper pad at shoulder height, not across the chest as in the
+  LOW still; the female LOW matches its still. Remind the owner; a retake is 28 credits.
+
 ## Credit ledger (ceiling 520, raised to 810 on 2026-12-20)
 
 | Date | What | Credits | Balance after |
