@@ -1,0 +1,110 @@
+// Real Chromium: the trainer STARTER / FAIL / FAIL_CAMERA animations (tools/intro_fail.py, INTRO-FAIL-ANIMATIONS.md).
+// Checks: STARTER once per session on START of a touch round, before the count-in, skippable, never under reduced motion;
+// FAIL on the plan's rules (stopped early after 5-30 s, or 6+ calls under 40% accuracy) and not otherwise; FAIL_CAMERA on
+// the 3rd fail in a row, once per session, with the crack, flash and thud; Boxing walks off without a throw and never
+// cracks the glass; the padwork_result message goes out once, before the animation, and the app's validator accepts it;
+// <html data-phase> stays "result"; the page never scrolls at 360x640; skip ends the fail at once; the result card comes
+// back. Usage: node verify-intro.mjs [dist-dir]   env: PW_MODULES, CHROME
+import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
+import { validateResult } from './app-integration/padwork-result.js';
+const { chromium } = createRequire(process.env.PW_MODULES || '/opt/node22/lib/node_modules/')('playwright');
+const dist = path.resolve(process.argv[2] || new URL('./dist', import.meta.url).pathname);
+let bad = 0; const say = (ok, m) => { if (!ok) bad++; console.log((ok ? 'OK   ' : 'FAIL ') + m); };
+const types = { '.html': 'text/html', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.js': 'text/javascript', '.json': 'application/json' };
+const HOST = (src) => `<!doctype html><meta name=viewport content="width=device-width"><body style="margin:0"><iframe id="f" src="${src}" style="width:100vw;height:100vh;border:0;display:block"></iframe><script>window.got=[];addEventListener("message",e=>got.push({t:performance.now(),origin:e.origin,data:e.data}))</script>`;
+const srv = http.createServer((q, r) => {
+  const u = new URL(q.url, 'http://x');
+  if (u.pathname === '/__host.html') { r.writeHead(200, { 'content-type': 'text/html' }).end(HOST(u.searchParams.get('src'))); return; }
+  let p = decodeURIComponent(u.pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.join(dist, p);
+  if (!f.startsWith(dist) || !fs.existsSync(f)) { r.writeHead(404).end(); return; }
+  r.writeHead(200, { 'content-type': types[path.extname(f)] || 'application/octet-stream' }).end(fs.readFileSync(f));
+}).listen(0);
+const origin = `http://localhost:${srv.address().port}`;
+const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
+const errs = [];
+async function open(disc, { w = 390, h = 844, store = {}, reduced = false, trainer = 'male' } = {}) {
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true, reducedMotion: reduced ? 'reduce' : 'no-preference' });
+  await ctx.addInitScript((s) => { if (window.top === window && location.pathname !== '/__host.html') return; for (const [k, v] of Object.entries(s)) try { if (sessionStorage.getItem('__seeded') !== '1') sessionStorage.setItem(k, v); } catch {} try { sessionStorage.setItem('__seeded', '1'); } catch {} }, store);
+  const page = await ctx.newPage(); page.on('pageerror', (e) => errs.push(disc + ' ' + e.message));
+  await page.clock.install({ time: new Date(2026, 11, 20, 12) });
+  await page.goto(`${origin}/__host.html?src=${encodeURIComponent(`/?discipline=${disc}&trainer=${trainer}`)}`); await page.clock.runFor(1500);
+  const fr = page.frames().find((x) => x !== page.mainFrame());
+  await fr.evaluate(() => { window.__tones = []; const t = tone; tone = function (...a) { __tones.push(a); return t.apply(this, a); }; });
+  return { page, fr, ctx };
+}
+const st = (fr) => fr.evaluate(() => ({ state, busy: TMIntro.busy(), anim: document.documentElement.getAttribute('data-tm-anim'), phase: document.documentElement.getAttribute('data-phase'),
+  skip: !!document.getElementById('tmIntroSkip'), cap: document.getElementById('tmIntroCap')?.textContent || '', crack: !!document.querySelector('#tmIntro svg'), result: !document.getElementById('result').hidden && getComputedStyle(document.getElementById('result')).display !== 'none',
+  scroll: document.scrollingElement.scrollHeight - innerHeight }));
+
+// 1. STARTER: on START, before the count-in, once per session; skip; reduced motion
+{ const { page, fr } = await open('muay-thai');
+  await fr.click('#touch'); await page.clock.runFor(200);
+  const a = await st(fr); say(a.state === 'intro' && a.busy && a.skip && a.cap === 'Tap to skip', `STARTER plays on START before the count-in (state ${a.state}, "${a.cap}")`);
+  await page.clock.runFor(800); const crack = await fr.evaluate(() => __tones.some((t) => t[0] === 1800));
+  await page.clock.runFor(2600); const b2 = await st(fr);
+  say(crack && b2.state === 'count' && !b2.busy, `then the neck-crack tick and the count-in (state ${b2.state})`);
+  await page.clock.runFor(3200); say((await st(fr)).state === 'round', 'then the round');
+  await fr.click('#stop'); await page.clock.runFor(300); await fr.evaluate(() => showSetup()); await page.clock.runFor(200);
+  await fr.click('#touch'); await page.clock.runFor(200); const c = await st(fr);
+  say(c.state === 'count' && !c.busy, 'STARTER only once a session: the next START goes straight to the count-in');
+  await page.context().close(); }
+{ const { page, fr } = await open('kickboxing');
+  await fr.click('#touch'); await page.clock.runFor(600); await fr.click('#tmIntroSkip'); await page.clock.runFor(50);
+  const a = await st(fr); say(a.state === 'count' && !a.busy && !a.skip, 'tap skips the STARTER to the count-in');
+  await page.context().close(); }
+{ const { page, fr } = await open('muay-thai', { reduced: true });
+  await fr.click('#touch'); await page.clock.runFor(200); const a = await st(fr);
+  say(a.state === 'count' && !a.busy, 'reduced motion: no STARTER'); await page.context().close(); }
+
+// 2. FAIL rules, in the page (the same rule the round end uses)
+{ const { page, fr } = await open('muay-thai', { store: { 'tm-pad-starter-seen': '1' } });
+  await fr.click('#touch'); await page.clock.runFor(3300);
+  const rule = await fr.evaluate(() => { const r = [];
+    for (const [hit, miss] of [[10, 2], [1, 8], [2, 3]]) { state = 'round'; warming = warmStep = false; out.hit = hit; out.miss = miss; document.documentElement.removeAttribute('data-tm-anim');
+      TMIntro.cfg.CAMERA_CHANCE = 0; finish(false); r.push(TMIntro.busy()); if (TMIntro.busy()) document.getElementById('tmIntroSkip').click(); showSetup(); begin('touch'); }
+    return r; });
+  say(rule[0] === false && rule[1] === true && rule[2] === false, `FAIL on 6+ calls under 40%: 10/12 no, 1/9 yes, 2/5 (under 6 calls) no ${JSON.stringify(rule)}`);
+  await page.context().close(); }
+for (const [sec, want] of [[3, false], [8, true]]) {
+  const { page, fr } = await open('muay-thai', { store: { 'tm-pad-starter-seen': '1' } });
+  await fr.evaluate(() => { TMIntro.cfg.CAMERA_CHANCE = 0; });
+  await fr.click('#touch'); await page.clock.runFor(3300); await page.clock.runFor(sec * 1000);
+  await fr.click('#stop'); await page.clock.runFor(100);
+  const a = await st(fr), msgs = await page.evaluate(() => got.filter((m) => m.data?.type === 'padwork_result'));
+  say(a.busy === want && (a.anim === 'fail') === want, `stopped after ${sec} s: ${want ? 'FAIL plays' : 'no FAIL (under 5 s: backed out)'}`);
+  if (want) {
+    const v = msgs[0] && validateResult({ origin, source: 'f', data: msgs[0].data }, { expectedOrigin: origin, expectedSource: 'f', now: Date.parse(msgs[0].data.endedAt) + 1000 });
+    say(msgs.length === 1 && v?.ok && a.phase === 'result' && !a.result, `FAIL: one padwork_result, sent before the animation, valid; data-phase ${a.phase}; the card waits`);
+    let maxScroll = a.scroll; for (let i = 0; i < 12; i++) { await page.clock.runFor(400); maxScroll = Math.max(maxScroll, (await st(fr)).scroll); }
+    const e = await st(fr), n = (await page.evaluate(() => got.filter((m) => m.data?.type === 'padwork_result').length));
+    say(!e.busy && !e.anim && e.result && e.phase === 'result' && n === 1 && maxScroll <= 0, `FAIL ends on the result card, no second message, never scrolls (${maxScroll})`);
+  }
+  await page.context().close();
+}
+
+// 3. FAIL_CAMERA: the 3rd fail in a row, once a session; skip; Boxing never
+{ const { page, fr } = await open('muay-thai', { w: 360, h: 640, store: { 'tm-pad-starter-seen': '1', 'tm-pad-fails-in-row': '2' } });
+  await fr.evaluate(() => { TMIntro.cfg.CAMERA_CHANCE = 0; });
+  await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(100);
+  const a = await st(fr); await page.clock.runFor(1750); const c = await st(fr);
+  const thud = await fr.evaluate(() => __tones.some((t) => t[0] === 70 && t[3] === 'triangle') && __tones.some((t) => t[0] === 1800 && t[3] === 'square'));
+  say(a.anim === 'fail-camera' && c.crack && thud && c.scroll <= 0, `3rd fail in a row: FAIL_CAMERA, the glass cracks with the thud and tick, no scroll at 360x640`);
+  await page.clock.runFor(4000); const d = await st(fr); say(!d.busy && d.result && !d.crack, 'FAIL_CAMERA ends on the result card, the crack gone');
+  await fr.evaluate(() => { showSetup(); }); await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(100);
+  const e = await st(fr); say(e.anim === 'fail', 'FAIL_CAMERA only once a session: the next fail is a plain FAIL');
+  await fr.click('#tmIntroSkip'); await page.clock.runFor(50); const f = await st(fr);
+  say(!f.busy && f.result && !f.anim, 'tap skips the FAIL straight to the result card');
+  await page.context().close(); }
+{ const { page, fr } = await open('boxing', { store: { 'tm-pad-starter-seen': '1', 'tm-pad-fails-in-row': '2' } });
+  await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(100);
+  const a = await st(fr); await page.clock.runFor(1800); const c = await st(fr);
+  say(a.anim === 'fail' && !c.crack, 'Boxing: FAIL without a throw, never FAIL_CAMERA'); await page.context().close(); }
+{ const { page, fr } = await open('mma', { reduced: true, store: { 'tm-pad-starter-seen': '1', 'tm-pad-fails-in-row': '2' } });
+  await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(100);
+  const a = await st(fr); await page.clock.runFor(200); const c = await st(fr); await page.clock.runFor(2000); const d = await st(fr);
+  say(a.anim === 'fail-camera' && c.crack && d.result && !d.busy, 'reduced motion: FAIL_CAMERA as three still frames with the crack at once, then the card');
+  await page.context().close(); }
+say(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
+await b.close(); srv.close();
+console.log(bad ? `FAIL: ${bad} check(s)` : 'PASS - trainer STARTER / FAIL / FAIL_CAMERA');
+process.exit(bad ? 1 : 0);

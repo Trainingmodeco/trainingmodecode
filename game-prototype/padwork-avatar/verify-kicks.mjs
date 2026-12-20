@@ -26,13 +26,17 @@ const origin = `http://localhost:${srv.address().port}`;
 const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
 const errs = [];
 async function open(route, { w = 390, h = 844 } = {}) {
-  const page = await (await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true })).newPage();
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem('tm-pad-intro-off', '1'); } catch {} });  // no trainer STARTER / FAIL here (verify-intro.mjs)
+  const page = await ctx.newPage();
   page.on('pageerror', (e) => errs.push(route + ' ' + e.message));
   await page.clock.install({ time: new Date(2026, 11, 20, 12) });
   await page.goto(origin + route); await page.clock.runFor(1500); return page;
 }
 async function framed(src, { w = 390, h = 844 } = {}) {
-  const page = await (await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true })).newPage();
+  const ctx = await b.newContext({ viewport: { width: w, height: h }, isMobile: true, hasTouch: true });
+  await ctx.addInitScript(() => { try { sessionStorage.setItem('tm-pad-intro-off', '1'); } catch {} });  // no trainer STARTER / FAIL here (verify-intro.mjs)
+  const page = await ctx.newPage();
   page.on('pageerror', (e) => errs.push('framed ' + src + ' ' + e.message));
   await page.clock.install({ time: new Date(2026, 11, 20, 12) });
   await page.goto(`${origin}/__host.html?src=${encodeURIComponent(src)}`); await page.clock.runFor(1500);

@@ -79,3 +79,12 @@ Only the selected trainer's 9 strips in the selected colour load (about 2.3-3.2 
 A kick round never shows the red mitts or the old drawn kick shield. Boxing keeps its red-mitt strips. Build: `tools/discipline.py`, which runs
 `tools/thai_clips.py` (it rebuilds the strips only when the keyed clips change). Check: `node verify-kicks.mjs`. The cue-to-hold map
 and the clip notes are in `THAI-PAD-HOLDERS.md`.
+
+### Trainer STARTER and FAIL animations (2026-12-20)
+- **STARTER:** once per session, on START of a touch round, before the count-in. The male trainer cracks his neck and raises the pads; the female trainer hops and raises them.
+- **FAIL:** when a round ends badly (stopped after 5 to 30 s, or 6 or more calls under 40% accuracy). The trainer drops the guard, shakes his head, throws a pad and walks off.
+- **FAIL_CAMERA:** once per session, on the 3rd fail in a row or 1 in 5 fails. The pad hits the glass, which cracks with a thud.
+
+Both are built from the approved stills (no video yet) in the discipline's pad colour. The result message is sent unchanged before the animation; tap to skip.
+Build: `tools/intro_fail.py` (run by `tools/discipline.py`). Check: `node verify-intro.mjs`. Details, honest notes and the
+video quote: `INTRO-FAIL-ANIMATIONS.md`, section 6.

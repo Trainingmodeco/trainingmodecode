@@ -224,7 +224,7 @@ def wire_pages(dist, data):
     for rel in PAGES:
         f = dist / rel; t = f.read_text(encoding='utf8')
         for old, new in EDITS:
-            if new in t: continue
+            if new in t or new.lstrip('{') in t: continue   # (tools/intro_fail.py puts its own test in front of the draw call)
             if t.count(old) != 1: sys.exit(f'{rel}: anchor not found once: {old[:50]}')
             t = t.replace(old, new)
         t = re.sub(r'<script data-tm="thai">.*?</script>\n', '', t, flags=re.S)

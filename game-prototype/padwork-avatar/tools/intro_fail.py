@@ -1,0 +1,311 @@
+#!/usr/bin/env python3
+"""Trainer STARTER and FAIL / FAIL_CAMERA animations from the approved stills only (owner, 2026-12-20: "words and approved
+stills first, video only if that does not work"). Plan: INTRO-FAIL-ANIMATIONS.md. Called by tools/discipline.py (after
+tools/thai_clips.py); also runs on its own:
+
+  python3 -I tools/intro_fail.py [dist-dir]
+
+1. Assets (dist/moves/intro/, a few KB each): for each trainer, in each pad colour (Muay Thai gold, Kickboxing blue, MMA
+   black/white), the PADS_DOWN still with one pad cut out (`<t>-pads-down-one[-suf].webp`) and that pad on its
+   own (`<t>-pad[-suf].webp`): the screen-right pad, the one that shows its face, is the thrown one. Boxing has no
+   pads-down pose and its red mitts cover the hands and chest (cutting one out leaves a hole), so Boxing plays the
+   STARTER and the walk-off on its neutral still with no throw, and never FAIL_CAMERA.
+   The PADS_DOWN stills are copied to dist/moves/poses/. The neck line and head span of each still go into the module
+   (the head turns about the neck for the neck crack and the head shake).
+2. Page: the TM-INTRO module (end of <body>, after the embed and award modules, so its finish() wraps theirs) and one
+   one-token edit in the trainer draw call (the round's trainer is hidden while an animation draws its own).
+   Triggers and timings are in one CFG block at the top of the module.
+"""
+import json, pathlib, re, sys
+import numpy as np
+from PIL import Image
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / 'tools'))
+PAGES = ['index.html', 'boxing/index.html', 'combo/index.html', 'defense/index.html', 'kickboxing/index.html', 'technique/index.html']
+SUFS = ['', '-kickboxing', '-mma']
+
+
+def hsv(a):
+    from recolor_pads import hsv_arrays
+    return hsv_arrays(a.astype(int))
+
+
+def grow(m, n):
+    for _ in range(n):
+        m = m | np.roll(m, 1, 0) | np.roll(m, -1, 0) | np.roll(m, 1, 1) | np.roll(m, -1, 1)
+    return m
+
+
+def hull_mask(shape, ys, xs):
+    """Filled convex hull of the points (monotone chain), as a mask."""
+    from PIL import ImageDraw
+    pts = sorted(set(zip(xs.tolist(), ys.tolist())))
+    def half(ps):
+        h = []
+        for p in ps:
+            while len(h) >= 2 and (h[-1][0] - h[-2][0]) * (p[1] - h[-2][1]) - (h[-1][1] - h[-2][1]) * (p[0] - h[-2][0]) <= 0: h.pop()
+            h.append(p)
+        return h
+    hull = half(pts)[:-1] + half(pts[::-1])[:-1]
+    im = Image.new('L', (shape[1], shape[0]), 0); ImageDraw.Draw(im).polygon(hull, fill=255)
+    return np.asarray(im) > 0
+
+
+def cut(a, face):
+    """The prop: everything inside the convex hull of its coloured face (the straps across it too) plus the black outline
+    within 5 px, never skin (hue 5-24: the hand in the strap stays with the trainer)."""
+    h, s, v = hsv(a); al = a[..., 3] > 0
+    skin = (h >= 5) & (h <= 24) & (s >= 0.3) & (v >= 0.3)
+    ys, xs = np.where(face); inside = hull_mask(face.shape, ys, xs)
+    m = (inside & ~skin) | face
+    m = m | (grow(m, 5) & (v < 0.34) & ~skin)
+    return m & al
+
+
+def neck(a, axis):
+    """Neck line (y) and head span (x0, x1) in the 380x560 frame: the narrowest row of the silhouette in a band around the
+    axis between 10% and 22% of the figure height below the head top."""
+    al = a[..., 3] > 0; ys = np.where(al.any(1))[0]; top, bot = ys.min(), ys.max(); H = bot - top
+    band = al[:, max(0, int(axis - 0.16 * H)):int(axis + 0.16 * H)]
+    rows = range(int(top + 0.10 * H), int(top + 0.22 * H))
+    widths = [(band[y].sum(), y) for y in rows]
+    y = min(widths)[1]
+    cols = np.where(al[top:y].any(0))[0]
+    x0 = max(cols.min(), int(axis - 0.13 * H)); x1 = min(cols.max(), int(axis + 0.13 * H))
+    return [int(y), int(x0), int(x1)]
+
+
+def save(im, path):
+    im.save(path, 'WEBP', lossless=True, quality=100, method=6)
+
+
+def build_assets(dist):
+    from recolor_pads import pad_pixels
+    from pad_color import components
+    poses = ROOT / 'assets' / 'padwork-poses'; out = dist / 'moves' / 'intro'; out.mkdir(parents=True, exist_ok=True)
+    data = {}
+    for t in ('male', 'female'):
+        pj = json.load(open(poses / f'{t}-thai-pads.json')); axis = pj['axis']
+        down = np.asarray(Image.open(poses / f'{t}-thai-pads-down.webp').convert('RGBA'))
+        faces = pad_pixels(down, k=1.0); face = np.zeros(faces.shape, bool)
+        for n, ys, xs in components(faces):      # the screen-right pad shows its face; the other one hangs edge-on
+            if n >= 40 and xs.mean() > axis + 30: face[ys, xs] = True
+        m = cut(down, face); ys, xs = np.where(m); box = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
+        for suf in SUFS:
+            im = np.asarray(Image.open(poses / f'{t}-thai-pads-down{suf}.webp').convert('RGBA')).copy()
+            Image.fromarray(im).save(dist / 'moves' / 'poses' / f'{t}-thai-pads-down{suf}.webp', 'WEBP', quality=90, method=6)
+            pad = np.zeros_like(im); pad[m] = im[m]
+            save(Image.fromarray(pad).crop(box), out / f'{t}-pad{suf}.webp')
+            one = im.copy(); one[m] = 0; save(Image.fromarray(one), out / f'{t}-pads-down-one{suf}.webp')
+        ready = np.asarray(Image.open(poses / f'{t}-thai-ready.webp').convert('RGBA'))
+        # Boxing: no pads-down pose, and the red mitt covers the hand and chest, so cutting it out leaves a hole through the
+        # body: Boxing gets the neck crack / hops and the walk-off on its neutral still, with no throw (see the module).
+        neu = np.asarray(Image.open(dist / 'moves' / 'poses' / f'{t}.webp').convert('RGBA'))
+        nal = neu[..., 3] > 0; nax = float(np.where(nal[-12:].any(0))[0].mean())
+        data[t] = {'axis': axis, 'thai': {'pad': box, 'neck': {'down': neck(down, axis), 'ready': neck(ready, axis)}},
+                   'box': {'pad': None, 'axis': round(nax, 1), 'neck': {'down': neck(neu, nax), 'ready': neck(neu, nax)}}}
+        print(f'intro {t}: thrown pad {box}, neck {data[t]["thai"]["neck"]}')
+    (out / 'intro.json').write_text(json.dumps(data, indent=1))
+    return data
+
+
+CSS = """<style data-tm="intro">/* TM-INTRO v1 */
+#tmIntro{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+#tmIntro canvas{position:absolute;inset:0;width:100%;height:100%}
+#tmIntro svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#tmIntroFlash{position:absolute;inset:0;background:#fff;opacity:0}
+#tmIntroSkip{position:absolute;inset:0;z-index:31;margin:0;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;min-height:0;clip-path:none;box-shadow:none}
+#tmIntroCap{position:absolute;left:0;right:0;bottom:10px;z-index:32;text-align:center;pointer-events:none;font:600 12px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.08em;color:#8F96B8}
+html[data-tm-anim] #result{display:none!important}
+html[data-tm-anim] .arena{height:var(--tm-anim-h)!important}
+html[data-tm-anim] .arena canvas{display:block!important}
+html[data-tm-anim] .arena #cue,html[data-tm-anim] .arena #comboPhase,html[data-tm-anim] .arena #cueHand{visibility:hidden}
+#result.tmFadeIn{animation:tmFadeIn .25s ease-out}
+body:has(#tmIntro) #stop{z-index:40}
+@keyframes tmFadeIn{from{opacity:0}to{opacity:1}}
+</style>"""
+
+MODULE = r"""<script data-tm="intro">/* TM-INTRO v1: trainer STARTER / FAIL / FAIL_CAMERA from the approved stills (tools/intro_fail.py, INTRO-FAIL-ANIMATIONS.md) */
+(()=>{
+/* Triggers and timings: change them here. FAIL_SHORT_SEC stays equal to MIN_SECONDS in the app's padworkResult.js. */
+const CFG={offKey:'tm-pad-intro-off',starterKey:'tm-pad-starter-seen',failsKey:'tm-pad-fails-in-row',cameraKey:'tm-pad-fail-camera-seen',
+ FAIL_MIN_SEC:5,FAIL_SHORT_SEC:30,FAIL_MIN_CALLED:6,FAIL_ACCURACY:.40,CAMERA_AFTER_FAILS:3,CAMERA_CHANCE:.2,EMPTY_MS:900,STEP_MS:600};
+const D=__DATA__,SUF={kickboxing:'-kickboxing',mma:'-mma'},mem={},store={};
+const ss={get:k=>{try{return sessionStorage.getItem(k);}catch{return mem[k]??null;}},set:(k,v)=>{try{sessionStorage.setItem(k,v);}catch{mem[k]=v;}}};
+const off=()=>ss.get(CFG.offKey)==='1';   /* tests that time a round set this key: no STARTER, no FAIL */
+const kick=()=>!!(window.TMDisc&&TMDisc.kicks&&TMDisc.round());
+const dir=a=>(typeof ART!=='undefined'&&ART[a]?ART[a].url:'/moves/poses/'+a+'.webp').replace(/poses\/[^/]+$/,'');
+const img=src=>store[src]??=(()=>{const i=new Image();i.decoding='async';i.src=src;return i;})();
+const ok=i=>!!(i&&i.complete&&i.naturalWidth);
+function set(a){const k=kick(),s=k?(SUF[TMDisc.key]||''):'',d=dir(a),P=k?D[a].thai:D[a].box;
+ return {k,P,axis:k?D[a].axis:D[a].box.axis,down:img(k?d+'poses/'+a+'-thai-pads-down'+s+'.webp':ART[a].url),ready:img(k?d+'poses/'+a+'-thai-ready'+s+'.webp':ART[a].url),
+  one:k?img(d+'intro/'+a+'-pads-down-one'+s+'.webp'):img(ART[a].url),pad:k?img(d+'intro/'+a+'-pad'+s+'.webp'):null};}
+let run=null,layer=null;
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,inn=p=>p*p,clamp01=p=>Math.max(0,Math.min(1,p));
+const seg=(t,a,b)=>clamp01((t-a)/(b-a));
+function mount(skippable){
+ const arena=document.getElementById('arena');layer=document.createElement('div');layer.id='tmIntro';layer.setAttribute('aria-hidden','true');
+ const cv=document.createElement('canvas'),fl=document.createElement('div');fl.id='tmIntroFlash';layer.append(cv,fl);arena.append(layer);
+ let skip=null,cap=null;
+ if(skippable){skip=document.createElement('button');skip.id='tmIntroSkip';skip.type='button';skip.setAttribute('aria-label','Skip the trainer animation');skip.onclick=()=>run&&run.end(true);
+  cap=document.createElement('div');cap.id='tmIntroCap';cap.textContent='Tap to skip';arena.append(skip,cap);}
+ const r=arena.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
+ const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=false;
+ return {arena,cv,x,fl,W:r.width,H:r.height,rm(){layer.remove();skip?.remove();cap?.remove();layer=null;}};
+}
+/* A still in the trainer's box (the box the round draws the trainer in): dx/dy offset, flip (turned about the body axis),
+   sx/sy (squeeze about the feet), rot (the head turned about the neck, radians), alpha. */
+const parts=new Map();
+function split(im,nk){const key=im.src+nk.join(',');if(parts.has(key))return parts.get(key);
+ const body=document.createElement('canvas'),head=document.createElement('canvas');body.width=head.width=380;body.height=head.height=560;
+ const b=body.getContext('2d'),h=head.getContext('2d');b.drawImage(im,0,0);b.clearRect(nk[1],0,nk[2]-nk[1],nk[0]);
+ h.drawImage(im,0,0);h.globalCompositeOperation='destination-in';h.fillRect(nk[1],0,nk[2]-nk[1],nk[0]);
+ const r={body,head};parts.set(key,r);return r;}
+function headless(L,g,S,im,o={}){
+ if(!ok(im))return;const x=L.x;x.save();x.globalAlpha=o.alpha??1;
+ x.translate(g.x+(o.dx||0),g.y+(o.dy||0));x.scale(g.w/380,g.h/560);
+ const ax=S.axis;x.translate(ax,560);x.scale((o.flip?-1:1)*(o.sx??1),o.sy??1);x.translate(-ax,-560);
+ if(o.rot&&o.neck){const nk=o.neck,P=split(im,nk),cx=(nk[1]+nk[2])/2;x.drawImage(P.body,0,0);x.translate(cx,nk[0]);x.rotate(o.rot);x.translate(-cx,-nk[0]);x.drawImage(P.head,0,0);}
+ else x.drawImage(im,0,0,380,560);
+ x.restore();
+}
+const still=headless;
+function crack(L,px,py){
+ const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+L.W+' '+L.H);
+ let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};const paths=[],R=Math.max(L.W,L.H);
+ for(let i=0;i<12;i++){let a=i*Math.PI/6+(rnd()-.5)*.35,x=px,y=py,d='M'+x.toFixed(1)+' '+y.toFixed(1);const n=3+Math.floor(rnd()*2),len=R*(.35+rnd()*.4);
+  for(let j=0;j<n;j++){a+=(rnd()-.5)*.42;x+=Math.cos(a)*len/n;y+=Math.sin(a)*len/n;d+=' L'+x.toFixed(1)+' '+y.toFixed(1);}paths.push(d);}
+ for(const rr of [40,90]){let d='';const n=14;for(let j=0;j<n;j++){if(rnd()<.28)continue;const a0=j/n*2*Math.PI,a1=(j+.8)/n*2*Math.PI,q=rr*(.9+rnd()*.2);
+  d+='M'+(px+Math.cos(a0)*q).toFixed(1)+' '+(py+Math.sin(a0)*q).toFixed(1)+' L'+(px+Math.cos(a1)*q).toFixed(1)+' '+(py+Math.sin(a1)*q).toFixed(1)+' ';}paths.push(d);}
+ const poly=document.createElementNS(NS,'path');let pd='';for(let j=0;j<7;j++){const a=j/7*2*Math.PI,q=30+rnd()*14;pd+=(j?'L':'M')+(px+Math.cos(a)*q).toFixed(1)+' '+(py+Math.sin(a)*q).toFixed(1)+' ';}
+ poly.setAttribute('d',pd+'Z');poly.setAttribute('fill','rgba(255,255,255,.06)');svg.append(poly);
+ const els=[];for(const d of paths)for(const [w,c] of [[3,'rgba(8,0,18,.65)'],[2,'#fff']]){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');svg.append(p);els.push(p);}
+ L.arena.querySelector('#tmIntro').append(svg);
+ for(const p of els){const n=p.getTotalLength();p.style.strokeDasharray=n;p.style.strokeDashoffset=reduced?0:n;}
+ if(!reduced)requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const p of els){p.style.transition='stroke-dashoffset 180ms linear';p.style.strokeDashoffset=0;}}));
+ return svg;
+}
+/* --- the three animations: functions of t (ms) that draw one frame; each returns false when it is over --- */
+function starter(a){const S=set(a),N=S.P.neck,female=a==='female';
+ return {len:3300,frame(L,g,t,once){
+  const k=g.h/560,base=t<2400?S.down:S.ready;
+  if(female){
+   if(t<1500){const p=((t-300)%380)/380,hop=t>=300?Math.sin(Math.PI*clamp01(p))*16*k:0,land=t>=300&&p<.12?.96:1;headless(L,g,S,S.down,{dy:-hop,sy:land});once(380,()=>tone(330,.04,0,'triangle'));once(760,()=>tone(330,.04,0,'triangle'));once(1140,()=>tone(330,.04,0,'triangle'));}
+   else if(t<1800){const u=seg(t,1500,1700),p=seg(t,1700,1800);if(p<=0)headless(L,g,S,S.down,{dy:-6*ease(u)*k});else{headless(L,g,S,S.down,{alpha:1-p,dy:-6*k});headless(L,g,S,S.ready,{alpha:p,dy:-4*(1-p)*k});}}
+   else if(t<2800){const q=(t-1800)%300,sq=q<80?.95:1;headless(L,g,S,S.ready,{sx:sq});once(1810,()=>tone(1200,.03,0,'square'));once(2110,()=>tone(1200,.03,0,'square'));once(2410,()=>tone(1200,.03,0,'square'));}
+   else headless(L,g,S,S.ready,{});
+  }else{
+   if(t<2400){let rot=0;const R=.22;
+    if(t>=500&&t<850)rot=R*ease(seg(t,500,850));else if(t>=850&&t<1000)rot=R;else if(t>=1000&&t<1400)rot=R-2*R*ease(seg(t,1000,1400));else if(t>=1400&&t<1550)rot=-R;else if(t>=1550&&t<1800)rot=-R*(1-ease(seg(t,1550,1800)));
+    const dy=t>=1800?-3*k*Math.abs(Math.sin(Math.PI*(t-1800)/300)):Math.round(Math.sin(t/260))*k;
+    headless(L,g,S,S.down,{rot,neck:N.down,dy});once(830,()=>{tone(1800,.04,0,'square');tone(140,.05,0,'triangle');});once(1380,()=>{tone(1800,.04,0,'square');tone(140,.05,0,'triangle');});}
+   else if(t<2700){const u=seg(t,2400,2600),p=seg(t,2600,2700);if(p<=0)headless(L,g,S,S.down,{dy:-6*ease(u)*k});else{headless(L,g,S,S.down,{alpha:1-p,dy:-6*k});headless(L,g,S,S.ready,{alpha:p,dy:-4*(1-p)*k});}once(2650,()=>tone(520,.05,0,'triangle'));}
+   else headless(L,g,S,S.ready,{});
+  }
+  return t<this.len;}};}
+function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;
+ const REL=1200,FLY=cam?380:420,TURN=REL+500,WALK=TURN+250,GONE=WALK+1100,END=GONE+CFG.EMPTY_MS;
+ return {len:END,frame(L,g,t,once){
+  const k=g.h/560;
+  if(t<350){const u=seg(t,0,250),p=seg(t,250,350);if(p<=0)headless(L,g,S,S.ready,{dy:5*ease(u)*k});else{headless(L,g,S,S.ready,{alpha:1-p,dy:5*k});headless(L,g,S,S.down,{alpha:p,dy:4*k});}}
+  else if(t<950){const p=(t-350)/600,rot=.12*Math.sin(p*4*Math.PI)*(1-p*.4);headless(L,g,S,S.down,{rot,neck:N.down,dy:4*k});}
+  else if(t<REL){headless(L,g,S,S.down,{dy:(4-9*ease(seg(t,950,REL)))*k});}
+  else if(t<TURN)headless(L,g,S,S.one,{dy:-5*k*(1-ease(seg(t,REL,TURN)))});
+  else if(t<WALK){const p=seg(t,TURN,WALK),sx=Math.cos(Math.PI*p);headless(L,g,S,S.one,{sx:Math.max(.04,Math.abs(sx)),flip:sx<0});}
+  else if(t<GONE){const p=seg(t,WALK,GONE),dx=-p*(g.x+g.w*1.2),step=Math.abs(Math.sin(Math.PI*p*6));headless(L,g,S,S.one,{flip:true,dx,dy:-3*k*step});}
+  /* the pad: thrown with the screen-right hand, off the top-right corner (FAIL) or at the glass (FAIL_CAMERA); he walks off screen left */
+  if(t>=REL&&S.pad&&ok(S.pad)){const p=seg(t,REL,REL+FLY),e=inn(p),w=(box[2]-box[0])*k,h=(box[3]-box[1])*k;
+   const sx0=g.x+(box[0]+box[2])/2*k,sy0=g.y+(box[1]+box[3])/2*k-5*k;
+   let X,Y,sc,rot;
+   if(!cam||p<1){const ex=cam?L.W/2:L.W*1.25,ey=cam?L.H*.42:-L.H*.22,cx=cam?(sx0+ex)/2:sx0+L.W*.1,cy=cam?Math.min(sy0,ey)-L.H*.18:sy0-L.H*.55;
+    X=(1-e)*(1-e)*sx0+2*(1-e)*e*cx+e*e*ex;Y=(1-e)*(1-e)*sy0+2*(1-e)*e*cy+e*e*ey;sc=.9+(cam?2.3:1.7)*e;rot=(cam?540:420)*e*Math.PI/180;}
+   if(cam&&p>=1){const q=seg(t,REL+FLY+60,REL+FLY+560),ex=L.W/2,ey=L.H*.42;X=ex;Y=ey+inn(q)*(L.H*1.25);sc=3.2*(1-q*.15);rot=(540+40*q)*Math.PI/180;
+    once(REL+FLY,()=>impact(L,ex,ey));}
+   if(!cam&&p>=1){}else{const x=L.x,sq=cam&&t>=REL+FLY&&t<REL+FLY+60;x.save();x.translate(X,Y);x.rotate(rot);x.scale(sc*(sq?1.15:1),sc*(sq?.85:1));x.drawImage(S.pad,-w/2,-h/2,w,h);x.restore();}
+  }
+  return t<END;}};}
+function impact(L,px,py){
+ tone(70,.18,0,'triangle');tone(1800,.04,0,'square');
+ L.crack=crack(L,px,py);
+ if(reduced)return;
+ L.fl.style.transition='none';L.fl.style.opacity=.85;requestAnimationFrame(()=>{L.fl.style.transition='opacity 120ms linear';L.fl.style.opacity=0;});
+ const shake=[[8,4],[-7,-3.5],[5,2.5],[-4,-2],[2,1],[0,0]],canv=document.getElementById('canvas');
+ shake.forEach(([dx,dy],i)=>setTimeout(()=>{for(const e of [layer,canv])if(e)e.style.transform=dx||dy?'translate('+dx+'px,'+dy+'px)':'';},i*40));
+}
+/* Reduced motion: three still frames (pad raised, turned away, empty arena), 600 ms each; the crack at once. */
+function failStill(a,cam){const S=set(a),St=CFG.STEP_MS;
+ return {len:St*3,frame(L,g,t,once){if(t<St)still(L,g,S,S.ready,{});else if(t<2*St)still(L,g,S,S.one,{flip:true});
+  if(cam)once(0,()=>{tone(70,.18,0,'triangle');tone(1800,.04,0,'square');L.crack=crack(L,L.W/2,L.H*.42);});return t<this.len;}};}
+function play(anim,{skippable=true,onEnd=()=>{},keepState}={}){
+ if(run)run.end(true);
+ const L=mount(skippable),fired=new Set(),t0=performance.now();
+ const once=(at,fn)=>{if(!fired.has(at)&&performance.now()-t0>=at){fired.add(at);fn();}};
+ let done=false;
+ run={L,end(skip){if(done)return;done=true;run=null;const fin=()=>{L.rm();for(const e of [document.getElementById('canvas')])if(e)e.style.transform='';onEnd(!!skip);};
+   if(L.crack&&!skip&&!reduced){L.crack.style.transition='opacity 300ms';L.crack.style.opacity=0;setTimeout(fin,300);}else fin();}};
+ const step=now=>{if(done)return;if(keepState&&!keepState()){run.end(true);return;}
+  const t=now-t0,g=geometry();L.x.clearRect(0,0,L.W,L.H);const more=anim.frame(L,g,t,once);if(!more){run.end(false);return;}requestAnimationFrame(step);};
+ requestAnimationFrame(step);
+}
+/* STARTER: once per session, on START of a touch round, before the count-in; never under reduced motion. */
+const baseBegin=begin;
+begin=function(kind){
+ baseBegin(kind);
+ try{const a=avatar;for(const k of ['down','ready','one','pad'])set(a)[k];}catch{}
+ if(kind!=='touch'||reduced||off()||!(window.TMDisc&&TMDisc.round())||ss.get(CFG.starterKey)==='1')return;
+ ss.set(CFG.starterKey,'1');TMIntro.starter();
+};
+/* FAIL / FAIL_CAMERA: after the result is posted (the same padwork_result as before; the animation never changes it). */
+const baseFinish=finish;
+finish=function(early=false){
+ const was=state==='round'&&!warming&&!warmStep&&!off()&&!!(window.TMDisc&&TMDisc.round()),arena=document.getElementById('arena'),hgt=arena.clientHeight;
+ const now=performance.now(),total=Math.round(RULE.round/1000),left=early?Math.max(0,Math.min(total,Math.ceil((end-(pauseAt??now))/1000))):0,sec=early?total-left:total;
+ const called=(out?.hit||0)+(out?.miss||0),acc=called?out.hit/called:0;
+ const failed=was&&((early&&sec>=CFG.FAIL_MIN_SEC&&sec<CFG.FAIL_SHORT_SEC)||(called>=CFG.FAIL_MIN_CALLED&&acc<CFG.FAIL_ACCURACY));
+ if(was){const n=failed?(+ss.get(CFG.failsKey)||0)+1:0;ss.set(CFG.failsKey,String(n));
+  if(failed){const cam=kick()&&ss.get(CFG.cameraKey)!=='1'&&(n>=CFG.CAMERA_AFTER_FAILS||Math.random()<CFG.CAMERA_CHANCE);if(cam)ss.set(CFG.cameraKey,'1');
+   arena.style.setProperty('--tm-anim-h',hgt+'px');document.documentElement.setAttribute('data-tm-anim',cam?'fail-camera':'fail');lastFail=cam?'fail-camera':'fail';}}
+ baseFinish(early);
+ if(failed&&state==='result')TMIntro.fail(lastFail==='fail-camera');else document.documentElement.removeAttribute('data-tm-anim');
+};
+let lastFail=null;
+function showResult(){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim'))return;d.removeAttribute('data-tm-anim');document.getElementById('arena').style.removeProperty('--tm-anim-h');
+ const r=document.getElementById('result');r.classList.remove('tmFadeIn');void r.offsetWidth;r.classList.add('tmFadeIn');document.getElementById('again')?.focus();}
+window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||state==='intro',last:()=>lastFail,
+ starter(){if(state==='count'||state==='intro'){state='intro';setCue('');}
+  play(starter(avatar),{keepState:()=>state==='intro',onEnd:()=>{if(state==='intro'){state='count';stamp=performance.now();}}});},
+ fail(cam){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim')){document.getElementById('arena').style.setProperty('--tm-anim-h',document.getElementById('arena').clientHeight+'px');d.setAttribute('data-tm-anim',cam?'fail-camera':'fail');}
+  if(!kick())cam=false;   /* Boxing: no throw (see tools/intro_fail.py) */
+  play(reduced?failStill(avatar,cam):fail(avatar,cam),{keepState:()=>state==='result',onEnd:showResult});}};
+})();</script>
+"""
+
+EDITS = [
+    ("{if(!(window.TMThaiClips&&TMThaiClips.draw(ctx,g,avatar,now,idle+jolts))",
+     "{if(window.TMIntro&&TMIntro.hide());else if(!(window.TMThaiClips&&TMThaiClips.draw(ctx,g,avatar,now,idle+jolts))"),
+]
+
+
+def wire_pages(dist, data):
+    mod = MODULE.replace('__DATA__', json.dumps(data, separators=(',', ':')))
+    for rel in PAGES:
+        f = dist / rel; t = f.read_text(encoding='utf8')
+        for old, new in EDITS:
+            if new in t: continue
+            if t.count(old) != 1: sys.exit(f'{rel}: anchor not found once: {old[:50]} (run tools/thai_clips.py first)')
+            t = t.replace(old, new)
+        t = re.sub(r'<script data-tm="intro">.*?</script>\n?', '', t, flags=re.S)
+        t = re.sub(r'<style data-tm="intro">.*?</style>', '', t, flags=re.S)
+        if t.count('</body>') != 1 or t.count('</head>') != 1: sys.exit(f'{rel}: no </body> or </head>')
+        t = t.replace('</head>', CSS + '</head>').replace('</body>', mod + '</body>')
+        f.write_text(t, encoding='utf8'); print('intro', rel)
+
+
+def main(dist=None):
+    dist = pathlib.Path(dist) if dist else ROOT / 'dist'
+    wire_pages(dist, build_assets(dist))
+
+
+if __name__ == '__main__':
+    main(sys.argv[1] if len(sys.argv) > 1 else None)
