@@ -299,6 +299,23 @@ if(embed)d.setAttribute('data-phase','setup');}catch(x){}})();</script><style da
 #tmDisc button:focus-visible{outline:2px solid #F2BE45;outline-offset:-2px}
 html[data-disc-touch] .tmCta #touch{background:linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%);color:#1A1204;border-color:transparent}
 html[data-embed][data-disc-touch] .tmCta #touch{height:54px;min-height:54px;border:0;border-radius:0;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);font-size:15px}
+</style><style data-tm="intro">/* TM-INTRO v1 */
+#tmIntro{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
+#tmIntro canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#tmGlass{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}  /* the glass is between the viewer and the trainer: the crack over the body */
+#tmGlass svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#tmGlassSheen{position:absolute;top:-20%;bottom:-20%;left:-60%;width:220%;transform:translateX(-60%);background:linear-gradient(112deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.07) 44%,rgba(235,244,255,.34) 49%,rgba(255,255,255,.1) 52%,rgba(255,255,255,0) 58%)}
+#tmGlassGloss{position:absolute;inset:0;opacity:0;background:linear-gradient(128deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,.02) 30%,rgba(255,255,255,0) 46%,rgba(220,235,255,.09) 62%,rgba(255,255,255,0) 78%)}
+#tmIntroFlash{position:absolute;inset:0;z-index:4;background:#fff;opacity:0}
+#tmIntroSkip{position:absolute;inset:0;z-index:31;margin:0;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;min-height:0;clip-path:none;box-shadow:none}
+#tmIntroCap{position:absolute;left:0;right:0;bottom:10px;z-index:32;text-align:center;pointer-events:none;font:600 12px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.08em;color:#8F96B8}
+html[data-tm-anim] #result{display:none!important}
+html[data-tm-anim] .arena{height:var(--tm-anim-h)!important}
+html[data-tm-anim] .arena canvas{display:block!important}
+html[data-tm-anim] .arena #cue,html[data-tm-anim] .arena #comboPhase,html[data-tm-anim] .arena #cueHand{visibility:hidden}
+#result.tmFadeIn{animation:tmFadeIn .25s ease-out}
+body:has(#tmIntro) #stop{z-index:40}
+@keyframes tmFadeIn{from{opacity:0}to{opacity:1}}
 </style></head>
 <body><div id="tmLoad" role="status" aria-live="polite"><i aria-hidden="true"></i><span>LOADING</span></div><main><header><strong>TRAINING MODE</strong><button id="sound" type="button" aria-pressed="false">SOUND OFF</button></header>
 <div class="stats"><div><span id="roundPhase">TIME</span><strong id="time">60</strong></div><div><span id="hitsLabel">HITS</span><strong id="hits">00</strong></div><div>STREAK<strong id="streak">00</strong></div><div>SCORE<strong id="score">000</strong></div></div>
@@ -1226,7 +1243,7 @@ function draw(now,g){
  }
  else if((drill==='defense'||drill==='kickcheck')&&state==='round'&&pauseAt===null){drawDefense(g,now);}
  else if(drill==='combo'&&onDefense&&state==='round'&&pauseAt===null){drawDefense(g,now);}
- else if(has&&state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))){if(!(window.TMThaiClips&&TMThaiClips.draw(ctx,g,avatar,now,idle+jolts))&&!TMSprites.draw(ctx,g,avatar,now,idle+jolts,active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null)))ctx.drawImage((!active?.pad&&window.TMThai&&TMThai(avatar))||imgs[g.key],Math.round(g.x),Math.round(g.y+idle+jolts),Math.round(g.w),Math.round(g.h));}
+ else if(has&&state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))){if(window.TMIntro&&TMIntro.hide());else if(!(window.TMThaiClips&&TMThaiClips.draw(ctx,g,avatar,now,idle+jolts))&&!TMSprites.draw(ctx,g,avatar,now,idle+jolts,active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null)))ctx.drawImage((!active?.pad&&window.TMThai&&TMThai(avatar))||imgs[g.key],Math.round(g.x),Math.round(g.y+idle+jolts),Math.round(g.w),Math.round(g.h));}
  else if(state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))){ctx.fillStyle='#2a1238';ctx.fillRect(g.x+g.w*.21,g.y+g.h*.22,g.w*.58,g.h*.64);ctx.fillStyle='#a855f7';ctx.fillRect(g.x+g.w*.33,g.y,g.w*.34,g.h*.22);}
  if(state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))&&drill!=='defense'&&!onDefense&&!(window.TMThaiClips&&TMThaiClips.on())&&(!has||(active?.pad==='low'&&!g.key.endsWith('-low'))))for(const k of (!has?['left','right','low']:['low'])){let p=g.points[k];ctx.fillStyle='#ef4444';ctx.strokeStyle='#080012';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y,g.r*.54,g.r*.68,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
  const pad=active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null);
@@ -1507,7 +1524,14 @@ function cue(now){
 function point(g,a,i){const q=D.pts[a]?.[i.st];if(!q)return null;const ax=D.axis[a]/D.cell[0],x=i.mirror?2*ax-q[0]:q[0];
  return {x:g.x+g.w*x,y:g.y+g.h*q[1],r:g.r};}
 function target(g,pad){if(!on()||!pad||pad!==lastPad||!lastInfo)return null;return point(g,avatar,lastInfo);}
-function fit(g){return {...g,sprite:true,thai:true,points:{...g.points}};}
+/* The feet stand clear of the END ROUND row (owner, 2026-12-20: "both avatars are too low"): the foot line is kept at
+   least LIFT px above the bottom row of the arena (END ROUND is 44 px tall, 7 px from the bottom, plus an 8 px gap).
+   One baseline for the STARTER, the count-in, every cue and the FAIL. */
+const LIFT=59;
+function fit(g){const s=document.getElementById('stop'),r=s&&!s.hidden?s.getBoundingClientRect():null,a=document.getElementById('arena').getBoundingClientRect();
+ const foot=r&&r.height?Math.min(rect.h-LIFT,r.top-a.top-8):rect.h-LIFT,over=Math.max(0,g.y+g.h-foot),up=Math.min(over,Math.max(0,g.y-4));
+ const pts={};for(const [k,p] of Object.entries(g.points||{}))pts[k]={...p,y:p.y-up};
+ return {...g,y:g.y-up,sprite:true,thai:true,points:pts};}
 function frameOf(a,st,t){const n=D.n[a][st];return reduced?0:Math.floor(t/(1000/D.fps))%n;}
 function paint(c,g,a,st,mirror,t,off,alpha){
  let im=img(a,st,1),idx=frameOf(a,st,t),cell=true;
@@ -1610,4 +1634,202 @@ const tidyBlurb=()=>{if(!blurb)return;const t=blurb.textContent,s=t.replace(' Pi
 if(blurb)new MutationObserver(tidyBlurb).observe(blurb,{childList:true,characterData:true,subtree:true});tidyBlurb();
 sync();d.setAttribute('data-ready','1');
 window.__tmEmbed={v:1,next:go};
-})();</script></body></html>
+})();</script><script data-tm="intro">/* TM-INTRO v1: trainer STARTER / FAIL / FAIL_CAMERA from the approved stills (tools/intro_fail.py, INTRO-FAIL-ANIMATIONS.md) */
+(()=>{
+/* Triggers and timings: change them here. FAIL_SHORT_SEC stays equal to MIN_SECONDS in the app's padworkResult.js. */
+const CFG={offKey:'tm-pad-intro-off',starterKey:'tm-pad-starter-seen',failsKey:'tm-pad-fails-in-row',cameraKey:'tm-pad-fail-camera-seen',
+ FAIL_MIN_SEC:5,FAIL_SHORT_SEC:30,FAIL_MIN_CALLED:6,FAIL_ACCURACY:.40,CAMERA_AFTER_FAILS:3,CAMERA_CHANCE:.2,EMPTY_MS:900,STEP_MS:600};
+const D={"male":{"axis":192.5,"thai":{"pad":[255,225,335,369],"neck":{"down":[76,158,224],"ready":[76,157,224]}},"box":{"pad":null,"axis":193.3,"neck":{"down":[77,159,225],"ready":[77,159,225]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2100}},"fail-camera":{"n":41,"fps":8,"cell":[304,448],"ev":{"impact":2200}}}},"female":{"axis":189.6,"thai":{"pad":[244,224,314,355],"neck":{"down":[123,155,254],"ready":[76,156,242]}},"box":{"pad":null,"axis":190.3,"neck":{"down":[122,157,255],"ready":[122,157,255]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2200}},"fail-camera":{"n":38,"fps":8,"cell":[304,448],"ev":{"at":[0.544,0.063],"launch":2250}}}}},SUF={kickboxing:'-kickboxing',mma:'-mma'},mem={},store={};
+const ss={get:k=>{try{return sessionStorage.getItem(k);}catch{return mem[k]??null;}},set:(k,v)=>{try{sessionStorage.setItem(k,v);}catch{mem[k]=v;}}};
+const off=()=>ss.get(CFG.offKey)==='1';   /* tests that time a round set this key: no STARTER, no FAIL */
+const kick=()=>!!(window.TMDisc&&TMDisc.kicks&&TMDisc.round());
+const dir=a=>(typeof ART!=='undefined'&&ART[a]?ART[a].url:'/moves/poses/'+a+'.webp').replace(/poses\/[^/]+$/,'');
+const img=src=>store[src]??=(()=>{const i=new Image();i.decoding='async';i.src=src;return i;})();
+const ok=i=>!!(i&&i.complete&&i.naturalWidth);
+function set(a){const k=kick(),s=k?(SUF[TMDisc.key]||''):'',d=dir(a),P=k?D[a].thai:D[a].box;
+ return {k,P,axis:k?D[a].axis:D[a].box.axis,down:img(k?d+'poses/'+a+'-thai-pads-down'+s+'.webp':ART[a].url),ready:img(k?d+'poses/'+a+'-thai-ready'+s+'.webp':ART[a].url),
+  one:k?img(d+'intro/'+a+'-pads-down-one'+s+'.webp'):img(ART[a].url),pad:k?img(d+'intro/'+a+'-pad'+s+'.webp'):null};}
+let run=null,layer=null;
+const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,inn=p=>p*p,clamp01=p=>Math.max(0,Math.min(1,p));
+const seg=(t,a,b)=>clamp01((t-a)/(b-a));
+function mount(skippable){
+ const arena=document.getElementById('arena');layer=document.createElement('div');layer.id='tmIntro';layer.setAttribute('aria-hidden','true');
+ const cv=document.createElement('canvas'),fl=document.createElement('div');fl.id='tmIntroFlash';layer.append(cv,fl);arena.append(layer);
+ let skip=null,cap=null;
+ if(skippable){skip=document.createElement('button');skip.id='tmIntroSkip';skip.type='button';skip.setAttribute('aria-label','Skip the trainer animation');skip.onclick=()=>run&&run.end(true);
+  cap=document.createElement('div');cap.id='tmIntroCap';cap.textContent='Tap to skip';arena.append(skip,cap);}
+ const x=cv.getContext('2d');
+ /* The arena grows when the round's layout lands (setup -> intro), after the layer is mounted: size the canvas to the
+    arena every frame, or the first size is stretched and the trainer is drawn taller and lower than the round's box. */
+ const L={arena,cv,x,fl,W:0,H:0,fit(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+   if(cv.width===w&&cv.height===h&&L.W)return;cv.width=w;cv.height=h;x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=false;L.W=r.width;L.H=r.height;},
+  rm(){layer.remove();skip?.remove();cap?.remove();layer=null;}};
+ L.fit();return L;
+}
+/* A still in the trainer's box (the box the round draws the trainer in): dx/dy offset, flip (turned about the body axis),
+   sx/sy (squeeze about the feet), rot (the head turned about the neck, radians), alpha. */
+const parts=new Map();
+function split(im,nk){const key=im.src+nk.join(',');if(parts.has(key))return parts.get(key);
+ const body=document.createElement('canvas'),head=document.createElement('canvas');body.width=head.width=380;body.height=head.height=560;
+ const b=body.getContext('2d'),h=head.getContext('2d');b.drawImage(im,0,0);b.clearRect(nk[1],0,nk[2]-nk[1],nk[0]);
+ h.drawImage(im,0,0);h.globalCompositeOperation='destination-in';h.fillRect(nk[1],0,nk[2]-nk[1],nk[0]);
+ const r={body,head};parts.set(key,r);return r;}
+function headless(L,g,S,im,o={}){
+ if(!ok(im))return;const x=L.x;x.save();x.globalAlpha=o.alpha??1;
+ x.translate(g.x+(o.dx||0),g.y+(o.dy||0));x.scale(g.w/380,g.h/560);
+ const ax=S.axis;x.translate(ax,560);x.scale((o.flip?-1:1)*(o.sx??1),o.sy??1);x.translate(-ax,-560);
+ if(o.rot&&o.neck){const nk=o.neck,P=split(im,nk),cx=(nk[1]+nk[2])/2;x.drawImage(P.body,0,0);x.translate(cx,nk[0]);x.rotate(o.rot);x.translate(-cx,-nk[0]);x.drawImage(P.head,0,0);}
+ else x.drawImage(im,0,0,380,560);
+ x.restore();
+}
+const still=headless;
+/* The broken pane: everything in #tmGlass, a layer above the trainer's canvas (the glass is between the viewer and the
+   trainer, owner 2026-12-20): lit facets between the radial cracks (each its own tint and a small offset), the crack lines
+   (dark under-stroke, white line, a thin cold glint), a sheen that sweeps across once and a faint gloss that stays. */
+function crack(L,px,py){
+ const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+L.W+' '+L.H);
+ const glass=document.createElement('div');glass.id='tmGlass';
+ let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};const paths=[],rays=[],R=Math.max(L.W,L.H);
+ for(let i=0;i<12;i++){let a=i*Math.PI/6+(rnd()-.5)*.35,x=px,y=py,d='M'+x.toFixed(1)+' '+y.toFixed(1);const n=3+Math.floor(rnd()*2),len=R*(.35+rnd()*.4),pts=[];
+  for(let j=0;j<n;j++){a+=(rnd()-.5)*.42;x+=Math.cos(a)*len/n;y+=Math.sin(a)*len/n;d+=' L'+x.toFixed(1)+' '+y.toFixed(1);pts.push([x,y]);}paths.push(d);rays.push(pts);}
+ for(const rr of [40,90]){let d='';const n=14;for(let j=0;j<n;j++){if(rnd()<.28)continue;const a0=j/n*2*Math.PI,a1=(j+.8)/n*2*Math.PI,q=rr*(.9+rnd()*.2);
+  d+='M'+(px+Math.cos(a0)*q).toFixed(1)+' '+(py+Math.sin(a0)*q).toFixed(1)+' L'+(px+Math.cos(a1)*q).toFixed(1)+' '+(py+Math.sin(a1)*q).toFixed(1)+' ';}paths.push(d);}
+ const poly=document.createElementNS(NS,'path');let pd='';for(let j=0;j<7;j++){const a=j/7*2*Math.PI,q=30+rnd()*14;pd+=(j?'L':'M')+(px+Math.cos(a)*q).toFixed(1)+' '+(py+Math.sin(a)*q).toFixed(1)+' ';}
+ poly.setAttribute('d',pd+'Z');poly.setAttribute('fill','rgba(255,255,255,.06)');
+ const defs=document.createElementNS(NS,'defs'),gr=document.createElementNS(NS,'radialGradient');gr.id='tmShardLight';gr.setAttribute('gradientUnits','userSpaceOnUse');
+ gr.setAttribute('cx',px);gr.setAttribute('cy',py);gr.setAttribute('r',R*.55);
+ for(const [o,c,op] of [[0,'#fff',.42],[.4,'#dfe9ff',.12],[1,'#dfe9ff',0]]){const st=document.createElementNS(NS,'stop');st.setAttribute('offset',o);st.setAttribute('stop-color',c);st.setAttribute('stop-opacity',op);gr.append(st);}
+ defs.append(gr);svg.append(defs);
+ let f=11;const rf=()=>{f=(f*16807)%2147483647;return f/2147483647;};
+ for(let i=0;i<12;i++){const A=rays[i],B=rays[(i+1)%12],mid=(i+.5)*Math.PI/6,off=.8+rf()*2.2;   /* a facet: between two cracks */
+  const fp=document.createElementNS(NS,'path');let d='M'+px.toFixed(1)+' '+py.toFixed(1);for(const [x,y] of A)d+=' L'+x.toFixed(1)+' '+y.toFixed(1);for(const [x,y] of [...B].reverse())d+=' L'+x.toFixed(1)+' '+y.toFixed(1);
+  fp.setAttribute('d',d+'Z');fp.setAttribute('fill','url(#tmShardLight)');fp.setAttribute('opacity',(.12+rf()*.38).toFixed(2));fp.setAttribute('class','tmShard');
+  fp.setAttribute('transform','translate('+(Math.cos(mid)*off).toFixed(1)+' '+(Math.sin(mid)*off).toFixed(1)+')');svg.append(fp);}
+ svg.append(poly);
+ const els=[];for(const d of paths)for(const [w,c,t] of [[3,'rgba(8,0,18,.65)'],[2,'#fff'],[.8,'#cfe6ff','translate(-.9 -.9)']]){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);if(t)p.setAttribute('transform',t);p.setAttribute('fill','none');p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');svg.append(p);els.push(p);}
+ const sheen=document.createElement('div'),gloss=document.createElement('div');sheen.id='tmGlassSheen';gloss.id='tmGlassGloss';
+ glass.append(svg,gloss,sheen);L.arena.querySelector('#tmIntro').append(glass);
+ if(reduced){sheen.style.display='none';gloss.style.opacity=1;}
+ else requestAnimationFrame(()=>requestAnimationFrame(()=>{sheen.style.transition='transform 620ms cubic-bezier(.3,.1,.3,1)';sheen.style.transform='translateX(60%)';gloss.style.transition='opacity 700ms ease-out';gloss.style.opacity=1;}));
+ for(const p of els){const n=p.getTotalLength();p.style.strokeDasharray=n;p.style.strokeDashoffset=reduced?0:n;}
+ if(!reduced)requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const p of els){p.style.transition='stroke-dashoffset 180ms linear';p.style.strokeDashoffset=0;}}));
+ return glass;
+}
+/* --- the three animations: functions of t (ms) that draw one frame; each returns false when it is over --- */
+function starter(a){const S=set(a),N=S.P.neck,female=a==='female';
+ return {len:3300,frame(L,g,t,once){
+  const k=g.h/560,base=t<2400?S.down:S.ready;
+  if(female){
+   if(t<1500){const p=((t-300)%380)/380,hop=t>=300?Math.sin(Math.PI*clamp01(p))*16*k:0,land=t>=300&&p<.12?.96:1;headless(L,g,S,S.down,{dy:-hop,sy:land});once(380,()=>tone(330,.04,0,'triangle'));once(760,()=>tone(330,.04,0,'triangle'));once(1140,()=>tone(330,.04,0,'triangle'));}
+   else if(t<1800){const u=seg(t,1500,1700),p=seg(t,1700,1800);if(p<=0)headless(L,g,S,S.down,{dy:-6*ease(u)*k});else{headless(L,g,S,S.down,{alpha:1-p,dy:-6*k});headless(L,g,S,S.ready,{alpha:p,dy:-4*(1-p)*k});}}
+   else if(t<2800){const q=(t-1800)%300,sq=q<80?.95:1;headless(L,g,S,S.ready,{sx:sq});once(1810,()=>tone(1200,.03,0,'square'));once(2110,()=>tone(1200,.03,0,'square'));once(2410,()=>tone(1200,.03,0,'square'));}
+   else headless(L,g,S,S.ready,{});
+  }else{
+   if(t<2400){let rot=0;const R=.22;
+    if(t>=500&&t<850)rot=R*ease(seg(t,500,850));else if(t>=850&&t<1000)rot=R;else if(t>=1000&&t<1400)rot=R-2*R*ease(seg(t,1000,1400));else if(t>=1400&&t<1550)rot=-R;else if(t>=1550&&t<1800)rot=-R*(1-ease(seg(t,1550,1800)));
+    const dy=t>=1800?-3*k*Math.abs(Math.sin(Math.PI*(t-1800)/300)):Math.round(Math.sin(t/260))*k;
+    headless(L,g,S,S.down,{rot,neck:N.down,dy});once(830,()=>{tone(1800,.04,0,'square');tone(140,.05,0,'triangle');});once(1380,()=>{tone(1800,.04,0,'square');tone(140,.05,0,'triangle');});}
+   else if(t<2700){const u=seg(t,2400,2600),p=seg(t,2600,2700);if(p<=0)headless(L,g,S,S.down,{dy:-6*ease(u)*k});else{headless(L,g,S,S.down,{alpha:1-p,dy:-6*k});headless(L,g,S,S.ready,{alpha:p,dy:-4*(1-p)*k});}once(2650,()=>tone(520,.05,0,'triangle'));}
+   else headless(L,g,S,S.ready,{});
+  }
+  return t<this.len;}};}
+function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;
+ const REL=1200,FLY=cam?380:420,TURN=REL+500,WALK=TURN+250,GONE=WALK+1100,END=GONE+CFG.EMPTY_MS;
+ return {len:END,frame(L,g,t,once){
+  const k=g.h/560;
+  if(t<350){const u=seg(t,0,250),p=seg(t,250,350);if(p<=0)headless(L,g,S,S.ready,{dy:5*ease(u)*k});else{headless(L,g,S,S.ready,{alpha:1-p,dy:5*k});headless(L,g,S,S.down,{alpha:p,dy:4*k});}}
+  else if(t<950){const p=(t-350)/600,rot=.12*Math.sin(p*4*Math.PI)*(1-p*.4);headless(L,g,S,S.down,{rot,neck:N.down,dy:4*k});}
+  else if(t<REL){headless(L,g,S,S.down,{dy:(4-9*ease(seg(t,950,REL)))*k});}
+  else if(t<TURN)headless(L,g,S,S.one,{dy:-5*k*(1-ease(seg(t,REL,TURN)))});
+  else if(t<WALK){const p=seg(t,TURN,WALK),sx=Math.cos(Math.PI*p);headless(L,g,S,S.one,{sx:Math.max(.04,Math.abs(sx)),flip:sx<0});}
+  else if(t<GONE){const p=seg(t,WALK,GONE),dx=-p*(g.x+g.w*1.2),step=Math.abs(Math.sin(Math.PI*p*6));headless(L,g,S,S.one,{flip:true,dx,dy:-3*k*step});}
+  /* the pad: thrown with the screen-right hand, off the top-right corner (FAIL) or at the glass (FAIL_CAMERA); he walks off screen left */
+  if(t>=REL&&S.pad&&ok(S.pad)){const p=seg(t,REL,REL+FLY),e=inn(p),w=(box[2]-box[0])*k,h=(box[3]-box[1])*k;
+   const sx0=g.x+(box[0]+box[2])/2*k,sy0=g.y+(box[1]+box[3])/2*k-5*k;
+   let X,Y,sc,rot;
+   if(!cam||p<1){const ex=cam?L.W/2:L.W*1.25,ey=cam?L.H*.42:-L.H*.22,cx=cam?(sx0+ex)/2:sx0+L.W*.1,cy=cam?Math.min(sy0,ey)-L.H*.18:sy0-L.H*.55;
+    X=(1-e)*(1-e)*sx0+2*(1-e)*e*cx+e*e*ex;Y=(1-e)*(1-e)*sy0+2*(1-e)*e*cy+e*e*ey;sc=.9+(cam?2.3:1.7)*e;rot=(cam?540:420)*e*Math.PI/180;}
+   if(cam&&p>=1){const q=seg(t,REL+FLY+60,REL+FLY+560),ex=L.W/2,ey=L.H*.42;X=ex;Y=ey+inn(q)*(L.H*1.25);sc=3.2*(1-q*.15);rot=(540+40*q)*Math.PI/180;
+    once(REL+FLY,()=>impact(L,ex,ey));}
+   if(!cam&&p>=1){}else{const x=L.x,sq=cam&&t>=REL+FLY&&t<REL+FLY+60;x.save();x.translate(X,Y);x.rotate(rot);x.scale(sc*(sq?1.15:1),sc*(sq?.85:1));x.drawImage(S.pad,-w/2,-h/2,w,h);x.restore();}
+  }
+  return t<END;}};}
+/* The video-reference clips (kick disciplines): STARTER and FAIL from the owner's acting on our avatar. Each is drawn
+   frame by frame in the trainer's box at 8 fps; FAIL_CAMERA is the male clip thrown at the glass, or, for the female
+   trainer, her FAIL clip with the throw to the left cut out: from the pad held overhead the page's pad flies at the glass. The still versions above
+   stay as the fallback (a clip not loaded yet, Boxing, reduced motion). */
+function clipImg(a,an){if(!kick()||!D[a].clips||!D[a].clips[an])return null;return img(dir(a)+'intro/'+a+'-'+an+(SUF[TMDisc.key]||'')+'.webp');}
+function clipReady(a,an){return ok(clipImg(a,an));}
+function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[an],im=clipImg(a,an),S=set(a),box=S.P.pad,ms=1000/C.fps,len=C.n*ms;
+ const ev=C.ev||{};
+ return {len:len+empty,frame(L,g,t,once){
+  const k=g.h/560;
+  if(t<len){const i=Math.min(C.n-1,Math.floor(t/ms)),[cw,ch]=C.cell;L.x.drawImage(im,i*cw,0,cw,ch,Math.round(g.x),Math.round(g.y),Math.round(g.w),Math.round(g.h));}
+  if(cam&&ev.impact!=null)once(ev.impact,()=>impact(L,L.W/2,L.H*.42));
+  if(cam&&ev.launch!=null&&t>=ev.launch&&S.pad&&ok(S.pad)){   /* the spliced female clip: the pad flies at the glass from where it was in her raised hand */
+   const R=ev.launch,FLY=380,p=seg(t,R,R+FLY),e=inn(p),w=(box[2]-box[0])*k,h=(box[3]-box[1])*k,sx0=g.x+g.w*ev.at[0],sy0=g.y+g.h*ev.at[1],ex=L.W/2,ey=L.H*.42;
+   let X,Y,sc,rot;
+   if(p<1){const cx=(sx0+ex)/2,cy=Math.min(sy0,ey)-L.H*.12;X=(1-e)*(1-e)*sx0+2*(1-e)*e*cx+e*e*ex;Y=(1-e)*(1-e)*sy0+2*(1-e)*e*cy+e*e*ey;sc=1+2.2*e;rot=540*e*Math.PI/180;}
+   else{const q=seg(t,R+FLY+60,R+FLY+560);X=ex;Y=ey+inn(q)*(L.H*1.25);sc=3.2*(1-q*.15);rot=(540+40*q)*Math.PI/180;once(R+FLY,()=>impact(L,ex,ey));}
+   const x=L.x,sq=t>=R+FLY&&t<R+FLY+60;x.save();x.translate(X,Y);x.rotate(rot);x.scale(sc*(sq?1.15:1),sc*(sq?.85:1));x.drawImage(S.pad,-w/2,-h/2,w,h);x.restore();}
+  return t<len+empty;}};}
+function preload(a,names){for(const n of names)clipImg(a,n);}
+function impact(L,px,py){
+ tone(70,.18,0,'triangle');tone(1800,.04,0,'square');
+ L.crack=crack(L,px,py);
+ if(reduced)return;
+ L.fl.style.transition='none';L.fl.style.opacity=.85;requestAnimationFrame(()=>{L.fl.style.transition='opacity 120ms linear';L.fl.style.opacity=0;});
+ const shake=[[8,4],[-7,-3.5],[5,2.5],[-4,-2],[2,1],[0,0]],canv=document.getElementById('canvas');
+ shake.forEach(([dx,dy],i)=>setTimeout(()=>{for(const e of [layer,canv])if(e)e.style.transform=dx||dy?'translate('+dx+'px,'+dy+'px)':'';},i*40));
+}
+/* Reduced motion: three still frames (pad raised, turned away, empty arena), 600 ms each; the crack at once. */
+function failStill(a,cam){const S=set(a),St=CFG.STEP_MS;
+ return {len:St*3,frame(L,g,t,once){if(t<St)still(L,g,S,S.ready,{});else if(t<2*St)still(L,g,S,S.one,{flip:true});
+  if(cam)once(0,()=>{tone(70,.18,0,'triangle');tone(1800,.04,0,'square');L.crack=crack(L,L.W/2,L.H*.42);});return t<this.len;}};}
+function play(anim,{skippable=true,onEnd=()=>{},keepState}={}){
+ if(run)run.end(true);
+ const L=mount(skippable),fired=new Set(),t0=performance.now();
+ const once=(at,fn)=>{if(!fired.has(at)&&performance.now()-t0>=at){fired.add(at);fn();}};
+ let done=false;
+ run={L,end(skip){if(done)return;done=true;run=null;const fin=()=>{L.rm();for(const e of [document.getElementById('canvas')])if(e)e.style.transform='';onEnd(!!skip);};
+   if(L.crack&&!skip&&!reduced){L.crack.style.transition='opacity 300ms';L.crack.style.opacity=0;setTimeout(fin,300);}else fin();}};
+ const step=now=>{if(done)return;if(keepState&&!keepState()){run.end(true);return;}
+  L.fit();const t=now-t0,g=geometry();L.x.clearRect(0,0,L.W,L.H);const more=anim.frame(L,g,t,once);if(!more){run.end(false);return;}requestAnimationFrame(step);};
+ requestAnimationFrame(step);
+}
+/* STARTER: once per session, on START of a touch round, before the count-in; never under reduced motion. */
+const baseBegin=begin;
+begin=function(kind){
+ baseBegin(kind);
+ try{const a=avatar;for(const k of ['down','ready','one','pad'])set(a)[k];if(!reduced)preload(a,['fail','fail-camera']);}catch{}
+ if(kind!=='touch'||reduced||off()||!(window.TMDisc&&TMDisc.round())||ss.get(CFG.starterKey)==='1')return;
+ ss.set(CFG.starterKey,'1');TMIntro.starter();
+};
+/* FAIL / FAIL_CAMERA: after the result is posted (the same padwork_result as before; the animation never changes it). */
+const baseFinish=finish;
+finish=function(early=false){
+ const was=state==='round'&&!warming&&!warmStep&&!off()&&!!(window.TMDisc&&TMDisc.round()),arena=document.getElementById('arena'),hgt=arena.clientHeight;
+ const now=performance.now(),total=Math.round(RULE.round/1000),left=early?Math.max(0,Math.min(total,Math.ceil((end-(pauseAt??now))/1000))):0,sec=early?total-left:total;
+ const called=(out?.hit||0)+(out?.miss||0),acc=called?out.hit/called:0;
+ const failed=was&&((early&&sec>=CFG.FAIL_MIN_SEC&&sec<CFG.FAIL_SHORT_SEC)||(called>=CFG.FAIL_MIN_CALLED&&acc<CFG.FAIL_ACCURACY));
+ if(was){const n=failed?(+ss.get(CFG.failsKey)||0)+1:0;ss.set(CFG.failsKey,String(n));
+  if(failed){const cam=kick()&&ss.get(CFG.cameraKey)!=='1'&&(n>=CFG.CAMERA_AFTER_FAILS||Math.random()<CFG.CAMERA_CHANCE);if(cam)ss.set(CFG.cameraKey,'1');
+   arena.style.setProperty('--tm-anim-h',hgt+'px');document.documentElement.setAttribute('data-tm-anim',cam?'fail-camera':'fail');lastFail=cam?'fail-camera':'fail';}}
+ baseFinish(early);
+ if(failed&&state==='result')TMIntro.fail(lastFail==='fail-camera');else document.documentElement.removeAttribute('data-tm-anim');
+};
+let lastFail=null;
+function showResult(){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim'))return;d.removeAttribute('data-tm-anim');document.getElementById('arena').style.removeProperty('--tm-anim-h');
+ const r=document.getElementById('result');r.classList.remove('tmFadeIn');void r.offsetWidth;r.classList.add('tmFadeIn');document.getElementById('again')?.focus();}
+window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||state==='intro',last:()=>lastFail,
+ starter(){if(state==='count'||state==='intro'){state='intro';setCue('');}
+  play(clipReady(avatar,'starter')?clipAnim(avatar,'starter'):starter(avatar),{keepState:()=>state==='intro',onEnd:()=>{if(state==='intro'){state='count';stamp=performance.now();}}});},
+ fail(cam){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim')){document.getElementById('arena').style.setProperty('--tm-anim-h',document.getElementById('arena').clientHeight+'px');d.setAttribute('data-tm-anim',cam?'fail-camera':'fail');}
+  if(!kick())cam=false;   /* Boxing: no throw (see tools/intro_fail.py) */
+  const an=cam&&D[avatar].clips?.['fail-camera']?'fail-camera':'fail';
+  play(reduced?failStill(avatar,cam):clipReady(avatar,an)?clipAnim(avatar,an,{cam,empty:CFG.EMPTY_MS}):fail(avatar,cam),{keepState:()=>state==='result',onEnd:showResult});},
+ clip:clipReady};
+/* Preload: the STARTER clip with the page (it plays on START), the FAIL clips once a round starts. */
+try{if(kick()&&!reduced&&ss.get(CFG.starterKey)!=='1')preload(avatar,['starter']);}catch{}
+})();</script>
+</body></html>

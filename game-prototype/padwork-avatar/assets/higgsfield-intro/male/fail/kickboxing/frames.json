@@ -1,0 +1,21 @@
+{
+ "box": [
+  0,
+  178,
+  720,
+  1002
+ ],
+ "frames": 41,
+ "cell": [
+  391,
+  448
+ ],
+ "anchor": [
+  195,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-fail-kickboxing.mp4",
+ "every_nth_frame": 3
+}

@@ -28,6 +28,7 @@ ap.add_argument('--key', choices=['green', 'auto'], default='green',
                 help='green = clip was generated on flat #00FF00 (robust; REQUIRED for dark clothing). auto = background is whatever the corner colour is; fails on dark-on-dark')
 ap.add_argument('--crop', help='x0,top,x1,base in video pixels: force one shared box so several clips of the same trainer line up (see build_trainer_set.py)')
 ap.add_argument('--pingpong', action='store_true', help='append the frames in reverse so a one-way move becomes a loop')
+ap.add_argument('--no-align', action='store_true', help='keep each frame where it is (hops, a walk off the frame): no per-frame foot alignment; frames without the character stay empty')
 a = ap.parse_args()
 os.makedirs(a.out, exist_ok=True)
 
@@ -64,17 +65,18 @@ def despill(r):
     r = r.copy(); r[:, :, 1] = np.minimum(r[:, :, 1], np.maximum(r[:, :, 0], r[:, :, 2])); return r
 masks = [cutout(r) for r in raw]
 raw = [despill(r) for r in raw]
-box = [(np.where(m.any(1))[0][[0, -1]], np.where(m.any(0))[0][[0, -1]]) for m in masks]
-x0 = min(b[1][0] for b in box); x1 = max(b[1][1] for b in box) + 1          # one shared horizontal crop (keeps real sway)
-base = max(b[0][1] for b in box) + 1                                         # common foot baseline
-top = min(b[0][0] for b in box)
+box = [(np.where(m.any(1))[0][[0, -1]], np.where(m.any(0))[0][[0, -1]]) if m.any() else None for m in masks]
+bx = [b for b in box if b is not None]
+x0 = min(b[1][0] for b in bx); x1 = max(b[1][1] for b in bx) + 1          # one shared horizontal crop (keeps real sway)
+base = max(b[0][1] for b in bx) + 1                                         # common foot baseline
+top = min(b[0][0] for b in bx)
 if a.crop: x0, top, x1, base = map(int, a.crop.split(','))
 Hc, Wc = base - top, x1 - x0
 S = a.height / Hc; W = max(1, round(Wc * S)); H = a.height
 
 cut, kept = [], []
 for r, m, b in zip(raw, masks, box):
-    shift = base - (b[0][1] + 1)                                             # slide so this frame's feet sit on the baseline
+    shift = 0 if (a.no_align or b is None) else base - (b[0][1] + 1)        # slide so this frame's feet sit on the baseline
     canvas = np.zeros((Hc, Wc, 3), 'uint8'); alpha = np.zeros((Hc, Wc), 'uint8')
     ys, ye = max(0, top + shift), min(r.shape[0], base + shift)
     seg = r[ys:ye, x0:x1]; sm = m[ys:ye, x0:x1]
