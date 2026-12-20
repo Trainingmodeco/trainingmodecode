@@ -484,6 +484,7 @@ export const HOW_TO = {
   'name:dumbbell thruster': { setup: 'Hold the dumbbells at your shoulders, feet shoulder-width apart.', move: 'Squat down, then drive up and press the dumbbells overhead.', tips: 'Use the drive from the squat to start the press.' },
   'name:explosive front presse': { setup: 'Hold a light bar at your chest, elbows tucked.', move: 'Punch it straight out fast, then snap it back.', tips: 'Stagger your feet and do not lock the elbows hard.' },
   'name:dumbbell snatche': { setup: 'Dumbbell between your feet, hips back, back flat.', move: 'Drive the hips and pull it overhead in one move.', tips: 'Keep the dumbbell close; lock out over the shoulder.' },
+  'name:standing knee drive': { setup: 'Stand tall, hands up by your face, feet hip-width apart.', move: 'Drive one knee up to hip height, then switch legs.', tips: 'Stay tall and do not lean back as the knee rises.' },
 };
 
 // Moves no family's words fit and that have no words of their own yet: the how-to shows their name, kit and loop and no

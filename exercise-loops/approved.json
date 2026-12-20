@@ -1,15 +1,15 @@
 {
- "generatedAt": "2026-12-20T18:58:36.457Z",
+ "generatedAt": "2026-12-20T20:25:27.529Z",
  "board": "https://claude.ai/artifact/PyNEAD4AtbxzpoFu3S1Wst",
  "summary": {
-  "factorySaved": 569,
+  "factorySaved": 586,
   "loopsInLibrary": 45,
   "libraryApproved": 16,
   "libraryRenamed": 2,
-  "factoryApproved": 586,
+  "factoryApproved": 588,
   "factoryWaiting": 2,
-  "factoryRedo": 2,
-  "factoryRejected": 2,
+  "factoryRedo": 1,
+  "factoryRejected": 1,
   "factoryFailed": 10,
   "factoryMaking": 0,
   "stretchesTickedNotMade": 0,
@@ -568,7 +568,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:32:50.804Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/alternating-kettlebell-clean-and-press-2.mp4"
    },
    {
     "segId": "6fcf239a66-w05",
@@ -644,7 +644,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:32:45.715Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/alternating-medicine-ball-push-ups.mp4"
    },
    {
     "segId": "a7d60f8b6a-01",
@@ -1005,7 +1005,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:32:31.645Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/assisted-wall-handstand-push-up.mp4"
    },
    {
     "segId": "0b306c9abe-w06",
@@ -1651,7 +1651,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:33:57.261Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/battle-rope-burpee-slams.mp4"
    },
    {
     "segId": "a6058ba62e-01",
@@ -1670,7 +1670,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:33:44.912Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/battle-rope-lunges.mp4"
    },
    {
     "segId": "447ea5a48c-01",
@@ -1708,7 +1708,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:32:42.502Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/battle-rope-squats.mp4"
    },
    {
     "segId": "97e01c0e94-w01",
@@ -2278,7 +2278,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:34:39.802Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/bulgarian-jump-lunges-with-high-knee-3.mp4"
    },
    {
     "segId": "b1543dc0d1-02",
@@ -3286,7 +3286,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:32:56.446Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/deep-bar-row-machine.mp4"
    },
    {
     "segId": "d574f2701a-01",
@@ -4369,7 +4369,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:33:41.779Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/elevated-plank-hold.mp4"
    },
    {
     "segId": "7d5bf5b8fb-01",
@@ -5262,7 +5262,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:34:02.508Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/hip-adductor-machine.mp4"
    },
    {
     "segId": "70c05267cc-01",
@@ -5699,7 +5699,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:33:59.860Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/jumping-jacks-3.mp4"
    },
    {
     "segId": "155174e070-03",
@@ -5965,7 +5965,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:32:53.209Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/kettlebell-around-the-world-catch.mp4"
    },
    {
     "segId": "a0e18f55aa-01",
@@ -7087,7 +7087,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:32:59.026Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/medicine-ball-push-ups.mp4"
    },
    {
     "segId": "bb23dbbc61-01",
@@ -7182,7 +7182,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:33:01.165Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/medicine-ball-squeeze-twist.mp4"
    },
    {
     "segId": "97801a6d44-01",
@@ -8230,6 +8230,25 @@
     "savedAs": "factory-loops/reverse-axe-chops.mp4"
    },
    {
+    "segId": "be5f454a18-01",
+    "name": "Reverse Barbell Wrist Curls",
+    "boardName": "Reverse Barbell Wrist Curls",
+    "slug": "reverse-barbell-wrist-curls",
+    "folder": "Photos-1-001",
+    "video": "20261127_233128.mp4",
+    "from": 8.83,
+    "to": 13.08,
+    "cost": 16,
+    "loopAsset": "510e96ef79f9cb4b86fe9b4507956b3b",
+    "posterAsset": "26f5e05f37ee9158cacc2bc33425c0ad",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T19:27:13.201Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
+   },
+   {
     "segId": "4a7c6a5854-01",
     "name": "Reverse Calf Raises",
     "boardName": "Reverse Calf Raises",
@@ -8569,7 +8588,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:33:53.085Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/seated-row-machine.mp4"
    },
    {
     "segId": "07004150f7-01",
@@ -9675,6 +9694,25 @@
     "savedAs": "factory-loops/squats-tuck-jumps.mp4"
    },
    {
+    "segId": "91299942cf-01",
+    "name": "Standing Knee Drives",
+    "boardName": "Standing Knee Drives",
+    "slug": "standing-knee-drives",
+    "folder": "Photos-1-001",
+    "video": "20261127_221532.mp4",
+    "from": 0.42,
+    "to": 14.5,
+    "cost": 16,
+    "loopAsset": "d99f8ce1637865f62640946793f45888",
+    "posterAsset": "78e257f3294974544691a7b9872fb1ae",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "Start earlier not in the end",
+    "answeredAt": "2026-12-20T19:34:45.967Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
+   },
+   {
     "segId": "01ee1999d8-02",
     "name": "Star jacks",
     "boardName": "Star jacks",
@@ -9729,7 +9767,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:32:38.577Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/step-back-burpees.mp4"
    },
    {
     "segId": "eca26cf181-01",
@@ -10793,7 +10831,7 @@
     "note": "",
     "answeredAt": "2026-12-20T18:33:50.626Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/two-hand-kettlebell-bupree-swing.mp4"
    },
    {
     "segId": "8c2ab045fc-02",
@@ -11499,45 +11537,9 @@
     "note": "Teep to roundhouse. Just show the bag take out the T. Only film this from the back view.",
     "answeredAt": "2026-12-20T16:33:34.164Z",
     "loopIsTheOneAnswered": true
-   },
-   {
-    "segId": "91299942cf-01",
-    "name": "Standing Knee Drives",
-    "boardName": "Standing Knee Drives",
-    "slug": "standing-knee-drives",
-    "folder": "Photos-1-001",
-    "video": "20261127_221532.mp4",
-    "from": 0.42,
-    "to": 14.5,
-    "cost": 16,
-    "loopAsset": "aa045ab38512e09f9977d6c195b1e2d6",
-    "posterAsset": "f19accd1f61631c9bdc695b1a1824ae9",
-    "verdict": "redo",
-    "entryId": null,
-    "note": "Start earlier not in the end",
-    "answeredAt": "2026-12-20T18:33:35.793Z",
-    "loopIsTheOneAnswered": true
    }
   ],
   "rejected": [
-   {
-    "segId": "be5f454a18-01",
-    "name": "Reverse Barbell Wrist Curls",
-    "boardName": "Reverse Barbell Wrist Curls",
-    "slug": "reverse-barbell-wrist-curls",
-    "folder": "Photos-1-001",
-    "video": "20261127_233128.mp4",
-    "from": 8.83,
-    "to": 13.08,
-    "cost": 16,
-    "loopAsset": "510e96ef79f9cb4b86fe9b4507956b3b",
-    "posterAsset": "26f5e05f37ee9158cacc2bc33425c0ad",
-    "verdict": "rejected",
-    "entryId": null,
-    "note": "",
-    "answeredAt": "2026-12-20T16:31:53.599Z",
-    "loopIsTheOneAnswered": true
-   },
    {
     "segId": "e10a368810-01",
     "name": "Cable Woodchop",
