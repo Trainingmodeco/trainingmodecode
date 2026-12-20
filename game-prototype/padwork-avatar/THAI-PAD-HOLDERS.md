@@ -355,6 +355,8 @@ never shown: no glove, no fist, no arm, no foot, no leg and no other person ever
 sparks." The first male takes said "as if a <strike> lands on it": that drew a boxing glove and arm into the frame in
 JAB_CROSS and HOOK, so every later take uses the wording above.
 
+All 18 clips are in.
+
 **Checks, every clip** (`holdclips/review.py`, `extras.py` in the scratch folder; numbers in the PR): loop seam (mean
 difference of first and last frame over the figure, 0.014-0.030 of full scale), pad centroid drift (p90 under 2.2% of the
 figure height except HOOK, where the thin raised pad makes the centroid jump, checked by eye), pad area ratio, figure
@@ -371,10 +373,10 @@ finder's gold test (hue 29-55, sat >= 0.6, value >= 0.45), every Kickboxing and 
 | male JAB_CROSS | 2 (take 1: a glove flew in) | good, flipped to match the still |
 | male HOOK | 2 (take 1: a glove flew in, and it came out mirrored) | good |
 | male UPPERCUT | 1 | good, flipped to match the still |
-| **male LOW** | 1 | **rejected, not committed**: a third pad appears at the right thigh. Retake needs 28 credits (start image ready: our keyed LOW still on green, media `cc42d662`) |
+| male LOW | 2 (take 1: a third pad at the right thigh; take 2, approved by the owner, from our keyed LOW6-1 still on green, media `cc42d662`) | good: exactly two pads, the low pad against the outside of the thigh. The upper pad is held at shoulder height rather than across the chest as in the still. Flipped to match the still |
 | female READY, BODY, HIGH, TEEP, KNEE, JAB_CROSS, HOOK | 1 | good |
 | female UPPERCUT | 1 | usable: in the absorb the pad swings up to an upright hold beside the head for about 0.5 s, then returns |
-| female LOW | 3 (take 1: the low pad changed shape; take 2: a third pad; take 3 from our keyed LOW still on green, media `e0d42ff3`) | usable, the weakest: the low pad shows a gold edge piece behind it, which reads as a messy white outline in MMA; the pad hangs more upright than in the still. It came back mirrored and was flipped back. |
+| female LOW | 4 (take 1: the low pad changed shape; take 2: a third pad; take 3: a gold edge piece behind the low pad, pad too upright; take 4, the owner's extra try, from our keyed LOW-3 still on green, media `e0d42ff3`) | good: two pads, the low pad angled against the thigh as in the still (the closest match to its still of all four takes). Flipped to match the still. The pad's own back edge shows as a second outline in MMA |
 
 Female BODY and HIGH: a thin brown shade on the far pad's side is not recoloured (it is the pads' shadow, hue below the gold test), visible on close look.
 
@@ -383,7 +385,7 @@ Job ids (AI-use log), all `seedance_2_5`, 28 credits each:
 | Clip | Used job | Rejected takes |
 |---|---|---|
 | male READY | `615c3b52-0d5b-416b-8225-e4e9b0fef3c1` | |
-| male LOW | none | `615c5a29-64bd-4b46-80a3-b3df80ff1b1f` (third pad) |
+| male LOW | `c527dcbe-e187-46cc-88ef-012030b19bad` (flipped) | `615c5a29-64bd-4b46-80a3-b3df80ff1b1f` (third pad) |
 | male BODY | `0f7fc32b-beb6-41ce-9221-5b394d20b179` (Phase 3) | |
 | male HIGH | `2ed3b8ec-2433-4066-b624-5704e354238a` | |
 | male TEEP | `1aed821b-bf32-43b4-beae-536eb2fdc546` | |
@@ -392,7 +394,7 @@ Job ids (AI-use log), all `seedance_2_5`, 28 credits each:
 | male HOOK | `d6548071-786f-4ad0-9078-cb7c9cdd8b93` | `d0b8e177-56ce-4774-993a-802484790f2d` (glove) |
 | male UPPERCUT | `45fc8832-87a0-49c9-a991-6b7bef803c3c` (flipped) | |
 | female READY | `695c3dc8-f9b9-47ff-be72-31fb7648656d` | |
-| female LOW | `dd973fd3-292d-496d-899b-98cf7e820194` (flipped) | `9bf9a76b-ef9b-4d12-accb-1a1bdd87bbc2` (pad morph), `f4f40743-6028-4cff-99e9-28e15ca4c79e` (third pad) |
+| female LOW | `4035b4b0-73da-4ee8-932f-590d587ebfd8` (flipped) | `9bf9a76b-ef9b-4d12-accb-1a1bdd87bbc2` (pad morph), `f4f40743-6028-4cff-99e9-28e15ca4c79e` (third pad), `dd973fd3-292d-496d-899b-98cf7e820194` (gold behind the pad) |
 | female BODY | `8a4564ce-b118-4fbd-97ff-1e71de41caff` | |
 | female HIGH | `dfaccec0-21a0-48c5-898d-4ebe910594dc` | |
 | female TEEP | `94a582cf-1ab3-4807-9327-4d2334c3b8f5` | |
@@ -424,11 +426,13 @@ Job ids (AI-use log), all `seedance_2_5`, 28 credits each:
 | 2026-12-20 | Hold clips, male, 8 (BODY = the test clip) | 224 | 2,778.38 |
 | 2026-12-20 | Hold clips: male JAB_CROSS + HOOK retakes, female 9 | 308 | |
 | 2026-12-20 | Hold clips: female LOW retakes 1 and 2 | 56 | |
-| | **Total spent on this job (ceiling 810; hard stop 780)** | **712** | |
+| 2026-12-20 | Hold clips: male LOW retake + female LOW 4th take (owner approved, past the stop) | 56 | 2,262.38 (own spend; the account read 2,062.38 after 200 more credits of Genjutsu jobs at 04:28 UTC, not this job) |
+| | **Total spent on this job (ceiling 810)** | **768** | |
 
 Not this job: 96 credits of "Genjutsu Lite - Motion Transfer" (5 jobs at 03:47 UTC, 2026-12-20) came off the same
 account while the clips were running, so the account balance after the last clip is 2,318.38, not 2,414.38. Counting
-those, 808 is gone since the 3,126.38 start, so the male LOW retake was not made (hard stop 780).
+those, 808 was gone since the 3,126.38 start, so the male LOW retake waited; the owner then approved it and a last
+female LOW take (56), saying the Genjutsu jobs do not count against this job.
 
 ## New quote: 9 states x 2 trainers (2026-12-20)
 

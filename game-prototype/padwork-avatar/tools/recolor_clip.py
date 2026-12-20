@@ -36,21 +36,23 @@ def clip_mask(a, href, region, grow=3):
     for size, ys, xs in components(g & ~m):
         if region[ys, xs].mean() >= 0.5: m[ys, xs] = True
     # pads the finder never sees whole (an edge-on pad cut up by its straps, the far pad's rim in shade): a gold piece
-    # that is thick (area / longest side >= 6 px at 560 px, the trouser stripes are ~5) and not small (>= 150 px^2) and
+    # that is thick (area / longest side >= 5.5 px at 560 px, the trouser stripes are 4.6-5.1) and not small (>= 150 px^2) and
     # of the pads' hue (median >= 30; skin sits at 22)
     g2 = (h >= 28) & (h <= 56) & (s >= 0.60) & (v >= 0.40) & (a[..., 3] > 0) & ~m
     for size, ys, xs in components(g2):
         long = max(np.ptp(ys), np.ptp(xs)) + 1
-        if size >= 150 * k * k and size / long >= 6 * k and np.median(h[ys, xs]) >= 30: m[ys, xs] = True
-    # and a pad's side rim seen edge-on: a gold strip touching a pad (within 4 px at 560), no longer than a pad (150 px;
-    # the trouser stripes run ~210)
+        if size >= 150 * k * k and size / long >= 5.5 * k and np.median(h[ys, xs]) >= 30: m[ys, xs] = True
+    # and a pad's side rim seen edge-on: a gold strip lying mostly (>= 50 %) within 4 px of a pad (at 560), no longer
+    # than a pad (150 px; the trouser stripes run ~210), or a big one (>= 300 px^2) that touches a pad and has the pad's own saturated gold
+    # (sat >= 0.74, hue >= 33; a stripe is ~0.70 and hue ~30, so a stripe that only touches a pad stays gold)
     near = m.copy()
     for _ in range(max(2, round(4 * k))):
         near = near | np.roll(near, 1, 0) | np.roll(near, -1, 0) | np.roll(near, 1, 1) | np.roll(near, -1, 1)
     g3 = (h >= 28) & (h <= 56) & (s >= 0.50) & (v >= 0.40) & (a[..., 3] > 0) & ~m
     for size, ys, xs in components(g3):
         long = max(np.ptp(ys), np.ptp(xs)) + 1
-        if size >= 60 * k * k and long <= 150 * k and np.median(h[ys, xs]) >= 30 and near[ys, xs].any(): m[ys, xs] = True
+        if size >= 60 * k * k and long <= 150 * k and np.median(h[ys, xs]) >= 30 and (near[ys, xs].mean() >= 0.5 or (near[ys, xs].any() and size >= 300 * k * k
+                and np.median(s[ys, xs]) >= 0.74 and np.median(h[ys, xs]) >= 33)): m[ys, xs] = True
     warm = (h >= 26) & (h <= 62) & (s >= 0.35) & (v >= 0.25) & (a[..., 3] > 0)
     warm |= (h >= 30) & (h <= 70) & (s >= 0.12) & (v >= 0.85) & (a[..., 3] > 0)
     for _ in range(max(grow, round(grow * k))):
