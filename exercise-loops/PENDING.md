@@ -216,3 +216,5 @@ Check before approving: Tuck Jumps and Squat Jumps (the figure turns around in t
 Dropped as poor footage, not made: landmine rows, step-ups, and the boxing and heavy-bag clips (no bag drawn by the style). One Goblet Reverse Lunge take failed on Higgsfield and was refunded.
 
 Price: 4 credits a second of driving clip. 72 credits for the 4 kettlebell loops, 228 for the 12 San Pedro loops.
+
+Added later the same day: Plank to Bear Crawl (variant) and Switch Kick and Back Step Knee (new name; heavy-bag footage, the bag is not drawn and the figure is seen from behind, a test for bag work). 40 credits. The other heavy-bag clips were not made: the athlete is small and the bag cannot be drawn.
