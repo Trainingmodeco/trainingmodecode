@@ -1,173 +1,84 @@
-# Exercises still without an animated loop (2026-12-05)
+# Missing loops and redos (2026-12-20)
 
-Measured from the app's own lookup (`loopFor` over the active library): **383 of 474** exercises have a loop, **91** do not. A majority was passed long ago (the "276 of 552, majority 277" line in `PENDING.md` is out of date).
+Replaces the 2026-12-05 list (91 of 474 missing): that list is gone, most of it was made. Every loop that exists is in `LOOPS-DONE.md`.
 
-Regenerate with `node --no-warnings --import ./scripts/extensionless-loader-register.mjs <script>` over `FIT_MODE_EXERCISES` and `loopFor`; nothing here needs the board.
+## Where the app stands
 
-## The 91, by primary muscle
+Measured with the app's own lookup (`loopFor`) on the loop list in this branch (**624 loops**, `test:loops` ok, 76.7 MB):
 
-### Biceps (16)
+| Part of the app | Moves | With a loop | Missing |
+|---|---|---|---|
+| Fit Mode library, live (`active: true`) | 434 | 433 | **1** |
+| Quick workouts | 17 | 17 | 0 |
+| Programs | 60 | 56 | 4 |
+| Missions | 95 | 52 | **43** |
+| New moves | 16 | 15 | 1 |
+| Board's own list (library + quick + mission + program + new) | 552 | 492 (89 %) | **60** |
 
-| Exercise | Gear | Level |
+The 53 Fit Mode moves marked `active: false` are not in the app and are left out (generic headings such as Arms/Back and Agility/Balance, and held-back moves). They are not counted as missing.
+
+## Missing: a loop still has to be made (60)
+
+### Live Fit Mode library (1)
+
+- Triceps: Dumbbell Kickbacks. Needs footage or a new render (its light version is also still held back).
+
+### Library moves held back, no loop yet (11)
+
+Not in the app today. They need a loop only if the owner turns them back on: Back Lever Push-Up, Cable Front Raises, Bodyweight Curls, Chain Skull Crushers, Ab Rollouts, Glute-Ham Developer Raises, Light Dumbbell Kickbacks, Light Dumbbell Hip Thrust, Hamstring Walkouts, Sliding Leg Curls, Clamshells.
+
+### Missions (43)
+
+Dumbbell Swings, One-Arm Dumbbell Swings, Kettlebell Presses, Kettlebell Push Presses, Kettlebell Rows, Kettlebell Dead Bugs, Dumbbell Power Cleans, Dead-Stop Barbell Rows, Front-Rack Reverse Lunges, Front-Rack Good Mornings, Push Press, Push Jerks, Clean and Jerks, Power Cleans, Hang Power Cleans, Hang Muscle Cleans, Muscle Clean and Strict Press, Hang Power Clean + Push Press, Front Squat + Push Press, Ground-to-Overheads, Three-Step Ground-to-Overheads, Bar-Facing Burpees, Step-Over Burpees, Burpees Over the Bell, Weighted Turkish Get-Up, Backpack Deadlifts, Backpack Rows, Backpack Dead Bugs, Suitcase Deadlifts, Backpack Suitcase Deadlifts, Plank Pull-Throughs, Knee Plank Pull-Throughs, Backpack Pull-Throughs, Dumbbell Halos, Backpack Halos, Hip Thrusts, Devil Presses, Double Devil Presses, Backpack Devil Presses, Explosive Overhead Presses, Explosive Front Squats, Two-Hand Rows, Two-Hand Presses.
+
+### Programs (4) and new moves (1)
+
+Pseudo Planche Push-Ups, Lunge Hops (left out on purpose until the owner says it is the same move as Jumping Lunges), Torso Twists, Push Press (camp). New move: Seated Knee Tucks.
+
+## Redos needed
+
+### Failed render, can be redone (credits needed, cap is spent: 1,488 of 1,500)
+
+The render service refused these clips (content filter) or the check found the move wrong. Redo needs a cap raise; the clearer ones first.
+
+| Stretch | Move | Why it failed |
 |---|---|---|
-| Alternating Hammer Curl to Press | Weighted | Normal |
-| Bicep Curl 21s (Barbell) | Weighted | Normal |
-| Bicep Curl with Static Hold (using dumbbells) | Weighted | Normal |
-| Bodyweight curls | Bodyweight | Normal |
-| Cable Bicep Curl with Straight Bar | Cable | Normal |
-| Cable Bicep Curls | Cable | Normal |
-| Cable Concentration Curls | Cable | Normal |
-| Cable Curl Drop Set | Cable | Normal |
-| Isometric Towel Curls | Bodyweight | Easy |
-| Resistance Towel Curls | Bodyweight | Easy |
-| Light Dumbbell Curls | Weighted | Easy |
-| Dumbbell Curls | Weighted | Normal |
-| Reverse Curls | Weighted | Normal |
-| Concentration Curls | Weighted | Normal |
-| Incline Dumbbell Curls | Weighted | Normal |
-| Band Curls | Band | Easy |
+| 25c4c55473-02 | Hack Squat | filter refusal, twice |
+| 2e3c7a063c-01 | One-Arm High Pulls | filter refusal |
+| 2fdbe0d359-02 | Wrist assisted pull-up | filter refusal, twice (owner: redo) |
+| 41b8fb80d9-01 | Calf Raises | the render did not show the move (owner: redo) |
+| 44c6a39d18-01 | Explosive Medicine Ball Push-Ups | the render did not show the move (owner: redo) |
+| 46a6ebaf54-01 | Concentration Curls | filter refusal, twice |
+| edf98098bd-02 | Plyo Push-Ups | filter refusal, twice (owner: redo) |
+| 8ca063974e-01 | Medicine Ball Wall Throw | wall not drawn; a burpee version exists (Medicine Ball Wall Throws + Burpees) |
 
-### Hamstrings (15)
+### Skipped, needs better footage first
 
-| Exercise | Gear | Level |
-|---|---|---|
-| Barbell Good Mornings | Weighted | Normal |
-| Cable Pull Throughs | Cable | Normal |
-| Falling Tower | Bodyweight | Normal |
-| Fire Hydrants | Bodyweight | Normal |
-| Horse Stance | Bodyweight | Normal |
-| Sandbag Good Mornings | Weighted | Normal |
-| Lying Hamstring Bridge | Bodyweight | Easy |
-| Light Dumbbell Good Mornings | Weighted | Easy |
-| Single-Leg Romanian Deadlift | Bodyweight | Normal |
-| Nordic Curl Negatives | Bodyweight | Hard |
-| Hamstring Walkouts | Bodyweight | Normal |
-| Sliding Leg Curls | Bodyweight | Normal |
-| Romanian Deadlifts | Weighted | Normal |
-| Stiff-Leg Deadlifts | Weighted | Hard |
-| Sumo Deadlifts | Weighted | Normal |
+- 45f487f753-01 Dumbbell Bench Press Decline: poor crop, filter refusal twice (owner: redo).
+- 62cd1e6b60-01 Gorilla Squat Walks: poor crop, filter refusal twice (owner: redo).
 
-### Quads (11)
+### Redo asked by the owner on the board
 
-| Exercise | Gear | Level |
-|---|---|---|
-| Alt One Leg Wall Sit | Bodyweight | Easy |
-| Alternating Reverse Lunge with Hop | Bodyweight | Normal |
-| Barbell Forward Lunges | Weighted | Normal |
-| Barbell Overhead Lunges | Weighted | Normal |
-| Barbell Reverse Lunges | Weighted | Normal |
-| Barbell Walking Lunges | Weighted | Normal |
-| Battle Ropes x Jump Lunge | Cable | Normal |
-| Bike Sprints | Machine | Hard |
-| Light Goblet Squat | Weighted | Easy |
-| Supported Split Squat | Weighted | Easy |
-| Kettlebell Hold Static Lunges | Weighted | Normal |
+- 1b6d3dc2f8-01 Teep to Roundhouse: only the bag, take out the T; film from the back view only.
 
-### Glutes (11)
+### Rejected by the owner (no redo asked)
 
-| Exercise | Gear | Level |
-|---|---|---|
-| Glute-Ham Developer Raises | Weighted | Normal |
-| Weighted Hip Thrusts | Weighted | Normal |
-| Glute Bridge Hold | Bodyweight | Easy |
-| Standing Glute Kickbacks | Bodyweight | Easy |
-| Light Dumbbell Hip Thrust | Weighted | Easy |
-| Clamshells | Bodyweight | Easy |
-| Frog Pumps | Bodyweight | Easy |
-| Single-Leg Hip Thrusts | Bodyweight | Normal |
-| Dumbbell Hip Thrusts | Weighted | Normal |
-| Banded Glute Bridges | Band | Easy |
-| Band Lateral Walks | Band | Easy |
+Bulgarian Jump Lunges with High Knee (09459defcd-07), Reverse Barbell Wrist Curls (be5f454a18-01, redone once, rejected again), Cable Woodchop (e10a368810-01).
 
-### Core (8)
+## To film
 
-| Exercise | Gear | Level |
-|---|---|---|
-| Ab Rollouts | Weighted | Easy |
-| Adductor Plank | Bodyweight | Normal |
-| Barbell Landmine Rotations | Weighted | Easy |
-| Barbell Torque | Weighted | Hard |
-| Boat Pose | Bodyweight | Hard |
-| Cable Oblique Pushdown | Cable | Easy |
-| Knee Plank Hold | Bodyweight | Easy |
-| Weighted Plank | Weighted | Hard |
+- Teep to Roundhouse: back view, bag only, no T.
+- Teep to Knee: first 2 s were bad, the rest good (approved as is; retake only if wanted).
+- Typewriter pull-ups clip.
+- Shuttle Runs: the athlete leaves the frame in the footage.
+- Cleaner takes for the filter-refused moves above: shirt on, athlete centred, camera still, no travelling.
+- Dumbbell Kickbacks (the one live Fit Mode move without a loop).
+- The 40 stretches waiting for the owner to film or review (`PENDING.md`).
+- Coach clips for every new name (both voices) are listed in `PENDING.md`; not recorded now.
 
-### Back (7)
+## Also open
 
-| Exercise | Gear | Level |
-|---|---|---|
-| Archer Inverted Rows | Bodyweight | Normal |
-| Assisted Pull-Ups | Band | Normal |
-| Assisted Pull-Ups (using a band) | Band | Normal |
-| Light Dumbbell Row | Weighted | Easy |
-| Supported Dumbbell Row | Weighted | Easy |
-| Band Pull-Aparts | Band | Easy |
-| Band Lat Pulldown | Band | Normal |
-
-### Shoulders (7)
-
-| Exercise | Gear | Level |
-|---|---|---|
-| Cable Front Raises | Cable | Normal |
-| Cable Shrugs | Cable | Normal |
-| Wall Arm Raises | Bodyweight | Easy |
-| Seated Light Shoulder Press | Weighted | Easy |
-| Shoulder Taps | Bodyweight | Easy |
-| Handstand Hold | Bodyweight | Hard |
-| Front Raises | Weighted | Normal |
-
-### Triceps (6)
-
-| Exercise | Gear | Level |
-|---|---|---|
-| Barbell Overhead Triceps Extension | Weighted | Normal |
-| Bench or Step Triceps Dips | Bodyweight | Normal |
-| Cable Rope Overhead Triceps Extension | Cable | Normal |
-| Cable V-Bar Pushdown | Cable | Normal |
-| Light Dumbbell Kickbacks | Weighted | Easy |
-| Dumbbell Kickbacks | Weighted | Easy |
-
-### Chest (5)
-
-| Exercise | Gear | Level |
-|---|---|---|
-| Assisted Wall Handstand Push-Up | Band | Hard |
-| Band-Assisted Push-Ups | Band | Normal |
-| Barbell Bench Press (Flat/Incline/Decline) | Weighted | Normal |
-| Light Dumbbell Floor Press | Weighted | Easy |
-| Dumbbell Floor Press | Weighted | Easy |
-
-### Full Body (3)
-
-| Exercise | Gear | Level |
-|---|---|---|
-| Air Boxing Combos | Bodyweight | Normal |
-| Battle Bike | Machine | Normal |
-| Burpees | Bodyweight | Normal |
-
-### Calves (2)
-
-| Exercise | Gear | Level |
-|---|---|---|
-| Single Leg Calf Raises | Bodyweight | Normal |
-| Dumbbell Calf Raises | Weighted | Normal |
-
-## Moves that can probably share one loop
-
-- Curls: Dumbbell Curls, Light Dumbbell Curls (same move, lighter), Incline Dumbbell Curls (different bench angle, its own loop), Concentration Curls and Cable Concentration Curls.
-- Hip thrusts: Dumbbell Hip Thrusts, Light Dumbbell Hip Thrust, Weighted Hip Thrusts.
-- Rows and presses: Light Dumbbell Row and Supported Dumbbell Row; Dumbbell Floor Press and Light Dumbbell Floor Press; Seated Light Shoulder Press.
-- Kickbacks: Dumbbell Kickbacks and Light Dumbbell Kickbacks.
-- Assisted Pull-Ups and Assisted Pull-Ups (using a band) are the same move written twice.
-- Good mornings: Light Dumbbell Good Mornings, Barbell Good Mornings, Sandbag Good Mornings (same hinge, different load).
-- Barbell lunges: Forward, Reverse, Walking and Overhead are four different loops; Light Goblet Squat shares with the Goblet Squat family.
-
-Burpees is missing on purpose: the plain-Burpees match was removed by the 2026-11-30 name audit because the loop on the board was the eight-count burpee with a push-up. It needs its own loop.
-
-## Other things that wait on the owner (from `PENDING.md`)
-
-- Three moves held out of the library: Alternating Weighted Glute Bridges, Single-Arm Narrow Triceps Extensions, Single-Arm Suitcase Carries (the questions are in `PENDING.md` section 5).
-- Lunge Hops: left out on purpose; the owner can say it is the same move as Jumping Lunges.
-- Six stretches ticked on the board but never made: Calf Raises, Concentration Curls, Dumbbell Shrugs, Glute Bridges, Hack Squats, Kettlebell Presses (a Generate run).
-- Batch 2: 41 loops are prepared in `exercise-loops/factory/batch2/` (paid render still to do; the Higgsfield balance is about 0.02 now).
-- Filming: 233 moves still to film on the owner's doc (30 skipped from the first list, 203 for after the app is published); the 35 TRX base moves are not in the app yet. Reminders are set for 2027-02-01 and 2027-04-01.
+- 13 stretches ticked on the board but not made; 12 parked as several-workout stretches.
+- Owner's custom item "Alternate Kettlebell to press / Around the world catch" has no stretch behind it.
+- Three moves held out of the library, waiting for the owner: Alternating Weighted Glute Bridges, Single-Arm Narrow Triceps Extensions, Single-Arm Suitcase Carries.
+- `Run` (file `run-treadmill`) shares a name with a library move called Run; kept separate.
