@@ -954,7 +954,7 @@ section **Built**.
   finished and passed, with its own moves (no swap, no gear default, not SCALED), inside the cap; a for-time time adds
   back the paused seconds.
 - **The one-line reasons**, only on a finished session: "Board settings only: 3 × 3 or 5 × 3 min, 60 s rest." (Combo
-  Coach adds "the level's own cadence"; Just Train: "Board presets only: Bag, Pads, Spar or Tabata."), "Rush Mode and
+  Coach adds "the level's own cadence"; Just Train, since the preset chips went (2026-12-19): "Board settings only: 6 × 3 (60 s rest), 8 × 2 (45 s), 5 × 3 (60 s) or 8 × 0:20 (10 s)." built from the presets), "Rush Mode and
   ghost runs don't go on the board.", "Strike counting was off, so this one can't go on the board.", "Swapped or
   scaled moves don't go on the board.", "Sign in on Profile to put your scores on the world board.", "Started
   offline, so it can't go on the board.", "Join the world board on Profile to post your scores.", "Goes up when you

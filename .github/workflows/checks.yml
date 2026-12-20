@@ -126,6 +126,11 @@ jobs:
       - name: Account sync tests
         run: npm run -s test:sync
 
+      # Training Camp per discipline: each discipline its own level, title and S1/S2 state; the old single
+      # camp moves once to the discipline of the latest camp session (else the profile's, else Boxing).
+      - name: Training Camp per-discipline tests
+        run: npm run -s test:camp-disc
+
       # Home's shortcut row (switch favorites) follows what the athlete trained most last week, picked
       # once a week: the owner's examples, ties, week edges, a week off, a new athlete, switch off.
       - name: Home favourites tests
@@ -170,6 +175,10 @@ jobs:
 
       - name: Back guard and screen boundary tests
         run: npm run -s test:back-guard
+
+      # Pad Work (held, owner preview): the round result is validated and XP is recomputed by the app.
+      - name: Pad Work result + embed wiring
+        run: npm run -s test:padwork
 
       - name: Arcade END leaves without credit
         run: npm run -s test:arcade-end
@@ -260,6 +269,8 @@ jobs:
       # older checks drive the classic screens through the test hook tm_classic_ui.
       - name: Runtime smoke test (production build)
         run: npm run -s smoke:web
+      - name: Cardio run end leaves no paused copy (production build)
+        run: npm run -s e2e:cardio-reload
 
       # The round recap's "+N more" line on the session summary opens every round in a centered
       # card: present only when rounds are hidden, zooms from the button (a fade under reduced

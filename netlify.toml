@@ -86,3 +86,15 @@
   for = "/voice/*/manifest.json"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Pad Work (public/pad-work, Practice Mode's pad holder game, owner preview). Its pose tracker is a pinned
+# MediaPipe build (the version is in the path), so those files are cached for good; the two pose models keep
+# one name, so they are cached for a week. The app's service worker leaves this folder alone (public/sw.js).
+[[headers]]
+  for = "/pad-work/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+[[headers]]
+  for = "/pad-work/models/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

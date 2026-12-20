@@ -559,7 +559,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
     const cNearMiss = {
       key: campRetryKey(r.discipline, r.level, r.slot), token: r, outcome: r.cleared || missionDone ? 'pass' : cVerdict.outcome,
       unit: 'rounds', done: r.rounds, total: r.total, boss: r.level === 12 ? 'title' : false,
-      onRetry: () => { requestCampRetry(r.level); goCampMap(); }, onLeave: goHome,
+      onRetry: () => { requestCampRetry(r.level, r.discipline); goCampMap(); }, onLeave: goHome,
     };
     return (
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
@@ -626,7 +626,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
     const challenge = screen === 'setup' ? ghostLaunch : null;
     return (
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
-        <FightRoundsSetup key={`${screen}-${challenge?.id || 'plain'}`} entry={screen} discipline={disc} challenge={challenge} onBack={goFightHub} onStartTimer={c => goTimer(c)} onStartCombo={goComboActive} onPaywall={goPaywall} profile={profile}/>
+        <FightRoundsSetup key={`${screen}-${challenge?.id || 'plain'}`} entry={screen} discipline={disc} challenge={challenge} onBack={goFightHub} onStartTimer={(c, d) => goTimer(c, d)} onStartCombo={goComboActive} onPaywall={goPaywall} profile={profile}/>
       </WithNav>
     );
   }
@@ -767,7 +767,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
         {/* TM-16 census caught this: CardioMode only accepts onBack — the
             onHome prop was passed and silently dropped. */}
-        <CardioMode onBack={goFitHub} onFightMode={goFightHub} onSessionState={reportSessionState} onStarted={actions.rememberCardio} entry={cardioEntry} resumeData={resumeData}/>
+        <CardioMode onBack={goFitHub} onFightMode={goFightHub} onSessionState={reportSessionState} onRunEnded={actions.endCardioRun} onStarted={actions.rememberCardio} entry={cardioEntry} resumeData={resumeData}/>
       </WithNav>
     );
   }

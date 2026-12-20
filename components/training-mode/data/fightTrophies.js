@@ -5,7 +5,7 @@
 // match its art, and tiered so the set forms a progression. Tune freely.
 import { loadFightStats } from './fightStats';
 import { loadStats } from './userStats';
-import { loadCampProgress } from './campProgress';
+import { bestCamp } from './campProgress';
 import { ghostHunter, GHOST_HUNTER_TROPHY } from './ghostChallenges';
 
 const ART = (n) => `/static/trophies/fight/${n}.webp`;
@@ -87,7 +87,10 @@ export function fightTrophyContext() {
   const count = (type) => sessions.filter((s) => s.type === type).length;
   return {
     fight: loadFightStats(),
-    campLevel: loadCampProgress(),
+    // A trophy is the athlete's, not a tab's: the furthest of the four camps
+    // (data/campProgress keeps one per discipline), so switching discipline
+    // never takes it away. A won title fight reads 13, its 12 levels cleared.
+    campLevel: (() => { const b = bestCamp(); return b.done ? 13 : b.level; })(),
     lessons: count('Start Here'),
     ghostsBeaten: ghostHunter().beaten,
     comboSessions: count('Combo Coach'),

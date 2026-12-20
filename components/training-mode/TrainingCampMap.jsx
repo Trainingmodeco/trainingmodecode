@@ -1,12 +1,13 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import PhoneFrame from './PhoneFrame';
 import { ChevronLeft, Lock, Check, X } from 'lucide-react';
 import { campLevels, roundTemplate, archetypesFor, isSplitAvailable, campSubs, blockRoundsFor, titleFight, campRoundPlan, campSessionMinutes } from './protocol/content';
 import ArchetypePicker from './shared/ArchetypePicker';
 import OverlayPortal, { OVERLAY_Z } from './shared/OverlayPortal';
-import { loadProfile } from './data/userProfile';
+import { loadProfile, saveProfile } from './data/userProfile';
+import DisciplineTabs from './shared/DisciplineTabs';
 import { getArchetypeId, setArchetypeId } from './data/campArchetype';
-import { loadCampProgress, isCampComplete } from './data/campProgress';
+import { loadCampProgress, isCampComplete, campRowsFor } from './data/campProgress';
 import { loadCampSessions } from './data/campSessions';
 import { loadParq, saveParq, parqDue } from './data/parq';
 import { loadStats } from './data/userStats';
@@ -32,8 +33,8 @@ import ReplaySheet from './retention/ui/ReplaySheet';
 // {PHASE · TITLE} labels left, S1/S2 pips right. Header on top, the app's bottom
 // nav (footer) below (WithNav in ScreenRouter). Everything is sized to fit above
 // the nav with no scroll. Content is data-driven from protocol/content.ts;
-// current level is a placeholder (tm_camp_progress, default 1) until 2.4 wires
-// real session completion.
+// the current level is the picked tab's own (data/campProgress keeps one camp
+// per discipline), so each tab shows where the athlete is in that discipline.
 
 // Camp used to hard-code 'normal', so MID-ROUND ENCOURAGEMENT did nothing here.
 // Read it per session so a change in settings applies to the next camp block.
@@ -129,7 +130,19 @@ function NodePips({ level, state, sess }) {
   return null;
 }
 
-export default function TrainingCampMap({ discipline = 'Boxing', onBack, onStartSession, onPaywall }) {
+export default function TrainingCampMap({ discipline: openedWith = 'Boxing', onBack, onStartSession, onPaywall }) {
+  // The discipline tabs (owner, 2026-12-18): the Fight hub's own pick, changeable here too, so a change of mind is
+  // one tap. Opens on the stored pick (as the hub shows it), the opener's as the fallback; saved on the profile.
+  const [discipline, setDisc] = useState(() => loadProfile()?.discipline || openedWith);
+  // A switch of tab after the map opened: the road opens on the new tab's level
+  // without the climb (the climb is once per open).
+  const [switched, setSwitched] = useState(false);
+  const pickDisc = (id) => {
+    if (id === discipline) return;
+    setDisc(id); setSwitched(true);
+    setOpenLevel(null); setReplayLevel(null); setReadinessCtx(null); setGearCtx(null);
+    try { saveProfile({ ...loadProfile(), discipline: id }); } catch { /* storage is best-effort */ }
+  };
   const discKey = DISC_KEY[discipline] || 'boxing';
   // 2.6 (stage 1) — PAR-Q+ screening. If it was taken and flagged a "yes",
   // the camp softly defaults to Easy (never a hard block). Asked the first
@@ -153,9 +166,11 @@ export default function TrainingCampMap({ discipline = 'Boxing', onBack, onStart
   // The overlay fires when a Pro level is opened, in-place, so the map and
   // the level detail stay visible behind the ask.
   const [proGate, setProGate] = useState(null);   // { level } | null
-  const [current] = useState(loadCampProgress);
-  const [campDone] = useState(isCampComplete);   // item 13b — the title fight is won
-  const [sessAll] = useState(() => loadCampSessions());     // 2.4b — per-level S1/S2 state
+  // Per discipline (data/campProgress): the picked tab's level, title flag and
+  // S1/S2 state, read again when the tab changes.
+  const current = useMemo(() => loadCampProgress(discipline), [discipline]);
+  const campDone = useMemo(() => isCampComplete(discipline), [discipline]);   // item 13b — the title fight is won
+  const sessAll = useMemo(() => loadCampSessions(discipline), [discipline]);  // 2.4b — per-level S1/S2 state
   // Retention feature 2 (switch `path`): the path in place of the ladder. The
   // current level opens the level card (START → readiness → gear), a cleared
   // one its replay sheet (REPLAY opens the same card), a locked one the card's
@@ -163,8 +178,11 @@ export default function TrainingCampMap({ discipline = 'Boxing', onBack, onStart
   const [pathOn] = useState(() => retentionOn('path'));
   const [replayLevel, setReplayLevel] = useState(null);
   // The camp's stars (data/campStars), from the session rows as the map opens.
-  const [rows] = useState(() => (pathOn ? loadStats().sessions : []));
-  const [starsMap] = useState(() => (pathOn ? campStarsMap({ levels: campLevels, current, campDone, rows }) : null));
+  // Only the picked discipline's camp rows (rows from before per-discipline
+  // camps belong to the discipline the old camp moved to).
+  const [allRows] = useState(() => (pathOn ? loadStats().sessions : []));
+  const rows = useMemo(() => (pathOn ? campRowsFor(allRows, discipline) : []), [pathOn, allRows, discipline]);
+  const starsMap = useMemo(() => (pathOn ? campStarsMap({ levels: campLevels, current, campDone, rows }) : null), [pathOn, current, campDone, rows]);
   // The replay sheet's height: the level behind it stays whole above it.
   const [sheetH, setSheetH] = useState(0);
   // Home's NEXT UP opens the camp on the current level's card (once).
@@ -177,12 +195,14 @@ export default function TrainingCampMap({ discipline = 'Boxing', onBack, onStart
   // level it ran on its card (once), so START → readiness → gear runs as ever.
   // Taken when the map opens and kept until the PAR-Q sheet (if it is up) is
   // done, so the card still opens after it.
-  const [campRetryLevel, setCampRetryLevel] = useState(() => (retentionOn('nearMiss') ? takeCampRetry() : null));
+  // The retry carries its session's discipline: the map turns to that tab.
+  const [campRetry, setCampRetry] = useState(() => (retentionOn('nearMiss') ? takeCampRetry() : null));
   useEffect(() => {
-    if (!campRetryLevel || showParq) return undefined;
-    const level = campRetryLevel;
-    setCampRetryLevel(null);
-    if (level > current) return undefined;
+    if (!campRetry || showParq) return undefined;
+    const { level, disc: retryDisc } = campRetry;
+    setCampRetry(null);
+    if (retryDisc && retryDisc !== discipline) pickDisc(retryDisc);
+    if (level > loadCampProgress(retryDisc || discipline)) return undefined;
     const t = setTimeout(() => setOpenLevel(level), 320);
     return () => clearTimeout(t);
   }, [showParq]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -334,12 +354,16 @@ export default function TrainingCampMap({ discipline = 'Boxing', onBack, onStart
           </div>
           <HelpButton onClick={() => setHelpOpen(true)} />
         </div>
+        <div style={{ flexShrink: 0, padding: '0 14px 6px' }}>
+          <DisciplineTabs value={discipline} onChange={pickDisc} guide="tc-discipline" style={{ height: 32 }}/>
+        </div>
 
         {/* Ladder */}
         <div data-guide="tc-ladder" style={{ position: 'relative', flex: 1, minHeight: 0, padding: '2px 12px 4px' }}>
           {pathOn ? (
             <>
               <PathMap
+                key={discipline}
                 unit="LEVEL" bossLabel="TITLE"
                 nodes={campPath({ levels: campLevels, current, campDone, sessions: sessAll, stars: starsMap }).nodes.map((n) => ({
                   ...n,
@@ -351,7 +375,7 @@ export default function TrainingCampMap({ discipline = 'Boxing', onBack, onStart
                 // to the current level (once per open, never with reduced
                 // motion, not under the health check; silent until its file
                 // exists: audioEngine).
-                climb={!parqWhy} onClimb={() => { try { playCampClimb(); } catch { /* sound is a nicety */ } }}
+                climb={!parqWhy && !switched} onClimb={() => { try { playCampClimb(); } catch { /* sound is a nicety */ } }}
                 // The level being replayed stays whole above its sheet.
                 reveal={replayLevel != null && sheetH > 0 ? { index: replayLevel - 1, room: sheetH } : null}
               />

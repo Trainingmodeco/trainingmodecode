@@ -60,7 +60,9 @@ export const SYNC_KEYS = [
   'tm_user_stats', 'tm_user_profile', 'tm_achievements', 'tm_fight_stats',
   // arcade
   'tm_arcade_progress', 'tm_arcade_v2', 'tm_active_arcade_challenge', 'tm_arcade_intro_seen',
-  // training camp
+  // training camp: tm_camp_v2 holds each discipline's camp (data/campProgress);
+  // the old single-camp keys stay listed, read once by its migration
+  'tm_camp_v2',
   'tm_camp_progress', 'tm_camp_sessions', 'tm_camp_complete', 'tm_camp_archetype', 'tm_camp_parq',
   // fit / fight content the athlete created or earned
   'tm_benchmarks', 'tm_saved_routines', 'tm_custom_combos', 'tm_arsenal',
