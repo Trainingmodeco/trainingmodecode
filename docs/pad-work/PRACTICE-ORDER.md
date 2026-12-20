@@ -17,3 +17,18 @@ The LEARN | SHADOWBOX | PAD WORK switch already reads in this order and is not c
 The page's reserved `padwork_next` value `'shadowbox'` is not used: Shadowbox comes before Pad Work.
 
 When Pad Work is released (`PAD_WORK = true`), these hand-offs show for everyone with it.
+
+## Kickboxing: some knees (owner, 2026-12-20)
+
+Kickboxing teaches and calls straight knees, the kickboxing way: no clinch, no elbows, no flying knee.
+
+- **Learn / Drill**: Lead Knee and Rear Knee were already on Kickboxing's list (KNEES, `practiceData.js`). A knee lesson
+  (`kb_knee` in `data/practiceLessons.js`, mapped to Rear Knee in `data/practiceMoves.js`) gives the Rear Knee drill its
+  calls: REAR KNEE, LEAD KNEE, JAB → CROSS → KNEE, and the rear-knee tutorial video.
+- **Combo Coach**: six knee combos in the Kickboxing pool (`data/comboCoachData.js`, kb-70 to kb-75): Rear Knee,
+  Jab Cross Knee, Cross Knee (easy); Jab Lead Knee Hook, Teep Jab Cross Knee (normal); Jab Cross Hook Knee Low Kick
+  (hard). A knee is gated by the arsenal like any strike: a beginner is called it once a knee is learned in Practice.
+- **Move Lab and Pad Work** get their knee from PR #136 (`DISCIPLINE_STRIKES.kickboxing`).
+
+Every strike in these calls already has a plain clip in both voices; `test:combomix` (2g to 2j) and
+`test:practice-moves` hold the knees in and the clinch, elbows and flying knee out of Kickboxing's pool.
