@@ -118,5 +118,35 @@
     "height": 560,
     "mode": "RGBA",
     "sha256": "704f097a3d36046e0262b0c6c7c54739966639868e9c1e6f31e6c63a32d858b3"
+  },
+  "padwork-poses/male-thai-ready.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "638f473019d0a138d9568aa34a28607c7be3fc959964f4d9fe9ca35c54547f40"
+  },
+  "padwork-poses/male-thai-body.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "a353017f3b2c1e52fb7816409a7d5fa4c46ea8009acb82fe075c7131e4c0acf8"
+  },
+  "padwork-poses/male-thai-high.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "6f40bafd09e00df4893957683327a23a72081e52b5a0d19b45ba8da3e211317e"
+  },
+  "padwork-poses/male-thai-teep.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "5a6c590c5ca9c7f981728bed4b9bbe812d705d50e6fa86dc60932bb68be6a621"
+  },
+  "padwork-poses/male-thai-knee.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "08330ebe7b0e9f50cedbf2fb0228c0d3a5fb514560e0780401bd1afeecabec19"
   }
 }
