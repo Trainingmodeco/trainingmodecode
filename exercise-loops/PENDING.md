@@ -177,3 +177,11 @@ On the REVIEW tab with the twelve above, nothing in `public/`, nothing attached 
 - Library moves with no loop today: Fire Hydrants, Band Pull-Aparts, Front Raises (the Front Raises loop raises and curls, check it).
 - New names (need coach clips in both voices once approved, do not record yet): Plank Up-Downs, Plank Arm Shuffles.
 - Price this run: 16 credits for a 4 s driving clip, 24 for 6 s (96 credits for the five).
+
+### 10c. Twelve more loops on the board (2026-12-20, San Pedro, filmed 2026-12-12 and 13)
+
+On the REVIEW tab, nothing in `public/`, nothing attached until you say "push". Only 12 of the 50 asked for: the rest of the 158 clips repeat moves that already have loops, are bag work the Fit Mode library does not hold, or were filmed too far away.
+
+- New names (need coach clips in both voices once approved, do not record yet): Barbell Overhead Lunges, Single-Arm Dumbbell Devil Press, Single-Arm Kettlebell Overhead Squat, Double Kettlebell Overhead Press, Skater Hops, Plate Push Press, Plate Punch-Outs, Plate Uppercuts, Plate Ground to Overhead, Knee Strike Burpees, Explosive Front Presses, Front Squat to Push Press.
+- The barbell lunge and the kettlebell overhead squat play once and fade; the skater hop figure drifts toward the frame edge.
+- Price this run: 16 credits for a 4 s driving clip, 20 for 5 s (200 credits for the twelve).
