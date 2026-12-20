@@ -48,7 +48,7 @@ the same rule as `centerL`/`upperL` (one clip covers both sides).
 | State | Pose (stance, arms, pads, head) | Photo | Sides | Clips |
 |---|---|---|---|---|
 | **READY** (idle loop) | Soft guard stance, feet shoulder width, knees soft. Both pads upright and together in front of the chest, tops at the chin, hands in the straps, elbows bent and tucked. Eyes over the pads. A small breathing bob. | 86dbec89 | Centre | 1 (start = end = READY still, seamless loop) |
-| **LOW** (low / calf kick; lead and rear) | **v4, the owner's corrected demonstration (2026-12-20):** near-UPRIGHT, only a very small lean back, feet about shoulder width, the kick-side (screen-left) knee slightly bent and forward. The kick-side arm hangs straight down with the wrist turned OUTWARD, its pad hanging vertically BESIDE and OUTSIDE the thigh (not in front of the leg, not across it), the pad face pointing sideways toward the kicker. The other pad is held upright pressed against the cheek and ear, hugging the face. Eyes on the attacker. The rear-leg kick is the mirror. (v1 knee check, v2 horizontal pad at the hip, v3 strong lean: all replaced.) | owner's demonstration photos (2 sets) | Mirrored | 1 |
+| **LOW** (low / calf kick; lead and rear) | **v6, drawn by the owner over our own LOW-B-1 still (2026-12-20):** normal wide stance, no big lean. The kick-side (screen-left) arm reaches down and out with the forearm rotated fully outward (palm away from the leg); its pad sits right against the OUTSIDE of the thigh and knee, yellow face pointing OUTWARD toward the kick, tilted (top in toward the hip, bottom out by the knee). The other arm is bent up at the chest, its pad upright at chest/shoulder height on the same side, yellow face turned sideways toward the kick. Head turned toward the kick, looking at the low pad. The rear-leg kick is the mirror. (v1-v5 replaced; LOW-B-4, LOW-A-3 and LOW-21 kept as alternates.) | the owner's sketch | Mirrored | 1 |
 | **BODY** (body kick, switch kick, body shot) | Wide stance, slight lean toward the screen-left. Both pads stacked upright on the screen-left side at rib height (top at the armpit, bottom at the hip), the inner arm braced behind them, elbow tight to the ribs. Chin tucked, head turned slightly away. | 6fba2014 | Mirrored | 1 |
 | **HIGH** (high kick, hook kick, question mark kick) | As BODY but both pads raised to the side of the head: top above the head, bottom at the shoulder, both elbows up, head tucked behind the inner pad. | 6fba2014 | Mirrored | 1 |
 | **TEEP** (lead and rear teep) | **Final: the approved TEEP-3** (owner: "use the old teep"). Both pads side by side, faces forward, held over the belly, elbows bent, one foot back to brace. (A stacked-shield v2 was made and not used.) | 99c97499 | Centre | 1 |
@@ -172,7 +172,7 @@ clip, checked; (4) the other 11 clips; (5) pipeline, Aseprite, wiring, checks; (
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | Male stills, 6 kick states | **Approved** (owner, 2026-12-20): READY-3, BODY-2, HIGH-3, TEEP-3 (final, owner: "use the old teep"), KNEE-6; LOW: three candidates pending the owner's choice: LOW-21 (v4), LOW-A-3 and LOW-B-4 (v5) |
+| 1 | Male stills, 6 kick states | **Approved** (owner, 2026-12-20): READY-3, BODY-2, HIGH-3, TEEP-3 (final, owner: "use the old teep"), KNEE-6; LOW v6 from the owner's sketch, **pick pending** (LOW6-1 suggested; alternates LOW-B-4, LOW-A-3, LOW-21) |
 | 1b | Male keyed stills | **Done** for the 5 approved: `assets/padwork-poses/male-thai-{ready,body,high,teep,knee}.webp` |
 | 1c | Male stills, 3 punch states (JAB_CROSS, HOOK, UPPERCUT) | **Done, waiting for the owner's pick** |
 | 2 | Female stills | READY, BODY, HIGH, TEEP, KNEE **done, waiting for the owner's pick**; LOW waits for the male LOW v4 pick; punch states not started |
@@ -243,7 +243,8 @@ sideways, and fixed it.
 | LOW v3 round 2 | 17 `968d32ac`, 18 `d55ca9dc`, 19 `78197e5b`, 20 `914bd69c` | rejected by the owner (lean far too strong) |
 | LOW v4 | 21 `40fb64a5`, 22 `87812e63`, 23 `d59d1fc1`, 24 `e8695cde` | 21, 23 |
 | LOW v5 family A | A-1 `d31bff7a`, A-2 `c54489ca`, A-3 `9ac45d68`, A-4 `d5313cc2` | A-3, A-1 |
-| LOW v5 family B | B-1 `3161f086`, B-2 `cc833dba`, B-3 `8a5f788c`, B-4 `47aff9bf` | B-4, B-1 |
+| LOW v5 family B | B-1 `3161f086`, B-2 `cc833dba`, B-3 `8a5f788c`, B-4 `47aff9bf` | B-4, B-1 (alternate) |
+| LOW v6 (owner's sketch) | 6-1 `1b8e7e14`, 6-2 `4d9e6cc1`, 6-3 `4e3e9d7e`, 6-4 `2a79fcee` | 6-1, 6-3 |
 
 **TEEP is final as TEEP-3** (owner: "use the old teep"); the keyed `male-thai-teep.webp` stays, and no v2 file is made.
 **UPPERCUT is final as UPPER-6** (owner: "upper 6 is good").
@@ -273,6 +274,16 @@ Front view matters here: a pad that faces fully sideways is seen edge-on by the 
 strip, not a target. B-4 shows the biggest gold target exactly where a low kick lands and reads at once as "kick
 here"; A-3 and LOW-21 are closer to a real single-pad hold but their low target is small and edge-on. The rear kick
 is the mirror of whichever is chosen.
+
+**LOW v6** (the owner drew the hold over our own LOW-B-1 still: no real person, so the sketch was uploaded as a pose
+guide, media `6187df49-c954-45b0-9cdb-212c956ff3c5`, together with the male identity reference; the prompt told the
+model to copy the pose only, never the scribble lines). One call, all four follow the sketch: the low pad against the
+outside of the thigh and knee, yellow face turned out toward the kick and tilted; the upper pad upright at the chest
+on the same side, face turned to the side; the head turned toward the kick. Pick **LOW6-1** (the low pad lowest,
+closest to the knee and most tilted, as drawn), alt **LOW6-3** (yellow face most visible). LOW6-2 holds the low pad a
+little higher and more edge-on; LOW6-4 is like 6-3 with the pad nearer the hip. Note for keying: the model took the
+sketch's closer framing (the figure fills the frame), so the pick must be keyed at its own head-to-feet scale, not
+READY's (`key_still.py --ref` with the LOW6 still itself).
 
 **Keyed male stills.** `tools/key_still.py` keys each approved still with the clip pipeline's green key and despill,
 scales it so READY's head-to-feet height equals the neutral pose's, puts the feet on the neutral pose's baseline and the
@@ -317,12 +328,13 @@ model; a hold loop is only needed if the game must hold a pose for longer than t
 | 2026-12-20 | Male LOW v3, 2 rounds x 4 (owner's demonstration; rejected) | 6 | 3,032.38 |
 | 2026-12-20 | Male LOW v4, 1 call x 4 (owner's second demonstration) | 3 | 3,029.38 |
 | 2026-12-20 | Male LOW v5, families A and B, 2 calls x 4 | 6 | 3,023.38 |
-| | **Total spent of 520** | **103** | |
+| 2026-12-20 | Male LOW v6 from the owner's sketch, 1 call x 4 | 3 | 3,020.38 |
+| | **Total spent of 520** | **106** | |
 
 ## New quote: 9 states x 2 trainers (2026-12-20)
 
 Prices are the same as quoted (estimate tools, today): a 4-variant still call is 3 credits, a 4 s Seedance 2.5 clip is
-28. Spent so far: **103** (stills 75, the BODY test clip 28); balance **3,023.38**.
+28. Spent so far: **106** (stills 78, the BODY test clip 28); balance **3,020.38**.
 
 | Item | Count | Credits |
 |---|---|---|
@@ -331,7 +343,7 @@ Prices are the same as quoted (estimate tools, today): a 4-variant still call is
 | Clips, 1 take: 9 states x 2 trainers (the hold-loop test is not counted as a state clip) | 18 x 28 | 504 |
 | Clip retakes, about 30% | 6 x 28 | 168 |
 
-- **1 take:** 103 + 12 + 504 = **619**, which is **99 over** the 520 ceiling.
-- **With spare still rounds and 30% clip retakes:** 103 + 24 + 504 + 168 = **799**, which is **279 over**.
+- **1 take:** 106 + 12 + 504 = **622**, which is **102 over** the 520 ceiling.
+- **With spare still rounds and 30% clip retakes:** 106 + 24 + 504 + 168 = **802**, which is **282 over**.
 - **Recommended new ceiling: 810 credits** (balance after, at most about 2,316). If the BODY hold-loop test is accepted as
   the male BODY clip, one clip less: 750.
