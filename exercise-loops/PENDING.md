@@ -169,3 +169,11 @@ Twelve loops are on the Exercise Loop Board's REVIEW tab. Nothing is in `public/
 - Weighted Glute Kickbacks is not the triceps Dumbbell Kickbacks: that one still has no loop.
 
 Cost note: `hf_mult_motion_control_flash` charged 4 credits a second of driving clip in this run (196 credits for 12), not 2. Get a live price before the next batch.
+
+### 10b. Five more loops on the board (2026-12-20, filmed 2026-12-12 and 13 in San Pedro)
+
+On the REVIEW tab with the twelve above, nothing in `public/`, nothing attached until you say "push".
+
+- Library moves with no loop today: Fire Hydrants, Band Pull-Aparts, Front Raises (the Front Raises loop raises and curls, check it).
+- New names (need coach clips in both voices once approved, do not record yet): Plank Up-Downs, Plank Arm Shuffles.
+- Price this run: 16 credits for a 4 s driving clip, 24 for 6 s (96 credits for the five).
