@@ -51,11 +51,11 @@ the same rule as `centerL`/`upperL` (one clip covers both sides).
 | **LOW** (low / calf kick) | **v2 (owner, 2026-12-20, from a better photo):** wide stance, knees a little bent, weight low, no knee lift. The screen-left pad held HORIZONTALLY across the front of the thigh and hip, forearm through the straps along its top, face forward; the other pad upright at the other hip. Head up, looking at the attacker. (v1 was the knee check: pad along the outside of a lifted thigh.) | owner photo 11 | Mirrored | 1 |
 | **BODY** (body kick, switch kick, body shot) | Wide stance, slight lean toward the screen-left. Both pads stacked upright on the screen-left side at rib height (top at the armpit, bottom at the hip), the inner arm braced behind them, elbow tight to the ribs. Chin tucked, head turned slightly away. | 6fba2014 | Mirrored | 1 |
 | **HIGH** (high kick, hook kick, question mark kick) | As BODY but both pads raised to the side of the head: top above the head, bottom at the shoulder, both elbows up, head tucked behind the inner pad. | 6fba2014 | Mirrored | 1 |
-| **TEEP** (lead and rear teep) | One foot steps back to brace. Both pads stacked flat together, faces forward, held over the belly by the straps, elbows bent, slight forward lean. | 99c97499 (body-height hold) | Centre | 1 |
+| **TEEP** (lead and rear teep) | **v2 (owner, 2026-12-20, from a better photo):** upright and calm, chin level. Both pads held HORIZONTALLY, STACKED one above the other as one wide shield: the top pad across the lower chest and upper belly, the second directly below it across the belly, both faces straight forward, forearms folded behind them. (v1 held the two pads side by side and read as a lower READY.) | owner photo 16 | Centre | 1 |
 | **KNEE** (lead and rear knee; flying knee in Muay Thai) | One pad held flat and horizontal across the belly, face down and slightly forward, forearm on top of it; the other pad upright at the hip under it as a brace. Head down, eyes on the pad. | 99c97499 | Centre (one clip for lead and rear) | 1 |
 | **JAB_CROSS** (jab, cross, lead and rear elbow, superman punch; added 2026-12-20) | Upright, relaxed stance. ONE pad upright and vertical close in front of the screen-left shoulder at face height, top at the eyebrows, face pointing straight at the attacker, forearm strapped behind it, elbow down. The other pad hangs upright at the other hip. | owner photo 12 | Mirrored (jab and cross) | 1 |
 | **HOOK** (lead and rear hook, spinning backfist, spinning back elbow; added 2026-12-20) | ONE pad pressed against the side of the head over the ear and cheek, edge-on to us, its face turned out sideways toward the attacker's hook; forearm vertical along the side of the head, elbow down and tucked. The other pad low at the other hip. Not the HIGH kick hold: a single pad, elbow tucked, not a raised stack. | owner photos 13, 14 | Mirrored | 1 |
-| **UPPERCUT** (lead and rear uppercut; added 2026-12-20) | ONE pad held low and angled about 45 degrees across the belly and lower chest, face up and forward so a rising punch lands from below, forearm along its top. The other pad upright at the other hip. Face fully visible. | owner photo 14 | Mirrored | 1 |
+| **UPPERCUT** (lead and rear uppercut; added 2026-12-20, v2 after the owner's marked still) | ONE pad held HIGH: its upper end just under the nose, over the mouth and chin, sloping diagonally down to the screen-left shoulder, forearm strapped along it, elbow out; the uppercut rises into its lower edge and underside. The other pad upright at the other hip. Eyes over the pad. (v1, low and angled at the belly, was rejected by the owner.) | owner photo 14 + the owner's red line on UPPER-1 | Mirrored | 1 |
 
 **Per trainer: 9 unique clips. Both trainers: 18 clips.** LOW, BODY, HIGH, JAB_CROSS, HOOK and UPPERCUT are one clip
 each, mirrored for the other side; READY, TEEP and KNEE are centred and serve both sides as they are. (Mirroring flips the female trainer's ponytail to
@@ -172,7 +172,7 @@ clip, checked; (4) the other 11 clips; (5) pipeline, Aseprite, wiring, checks; (
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | Male stills, 6 kick states | **Approved** (owner, 2026-12-20): READY-3, BODY-2, HIGH-3, TEEP-3, KNEE-6; LOW redone as v2, **v2 pick pending** (LOW-9 suggested) |
+| 1 | Male stills, 6 kick states | **Approved** (owner, 2026-12-20): READY-3, BODY-2, HIGH-3, KNEE-6; LOW and TEEP redone as v2, **v2 picks pending** (LOW-9, TEEP-8 suggested) |
 | 1b | Male keyed stills | **Done** for the 5 approved: `assets/padwork-poses/male-thai-{ready,body,high,teep,knee}.webp` |
 | 1c | Male stills, 3 punch states (JAB_CROSS, HOOK, UPPERCUT) | **Done, waiting for the owner's pick** |
 | 2 | Female stills | READY, BODY, HIGH, TEEP, KNEE **done, waiting for the owner's pick**; LOW waits for the male LOW v2 pick; punch states not started |
@@ -236,7 +236,15 @@ sideways, and fixed it.
 | JAB_CROSS | 1 `f806e459`, 2 `32ed609e`, 3 `1f87e838`, 4 `7b55a827` | 3, 1 |
 | HOOK (round 1) | 1 `036d9ed0`, 2 `3926d3b7`, 3 `05d07700`, 4 `d74a3da7` | none (reads as a jab hold) |
 | HOOK (round 2) | 5 `100ee11f`, 6 `0aae8433`, 7 `c379a20a`, 8 `bcc81c96` | 5, 6 |
-| UPPERCUT | 1 `924613a8`, 2 `88e315c8`, 3 `667966b9`, 4 `2df56f83` | 1, 3 |
+| UPPERCUT v1 | 1 `924613a8`, 2 `88e315c8`, 3 `667966b9`, 4 `2df56f83` | rejected by the owner (pad too low) |
+| UPPERCUT v2 | 5 `721342b3`, 6 `2bcc7038`, 7 `eb75b1b2`, 8 `1595510e` | 6, 5 |
+| TEEP v2 | 5 `83ba2436`, 6 `c627dae2`, 7 `0fb8b92b`, 8 `2db58b7a` | 8, 6 |
+
+TEEP v2 replaces the approved TEEP-3 once the owner picks it: the keyed `male-thai-teep.webp` (from TEEP-3) stays as
+it is until then, and the new pick is keyed to a new file `male-thai-teep-v2.webp`. TEEP v2 is clearly different from
+KNEE-6 (two pads stacked flat and symmetric across the front vs one flat pad with the forearm on top and one upright
+brace pad at the hip). All four TEEP v2 variants keep the shoulder-width stance of the original pose: the photo's
+feet-together stance did not come through.
 
 **Keyed male stills.** `tools/key_still.py` keys each approved still with the clip pipeline's green key and despill,
 scales it so READY's head-to-feet height equals the neutral pose's, puts the feet on the neutral pose's baseline and the
@@ -276,12 +284,14 @@ model; a hold loop is only needed if the game must hold a pose for longer than t
 | 2026-12-20 | Male BODY test clip (`seedance_2_5`, 4 s, 720p) | 28 | |
 | 2026-12-20 | Male punch holds JAB_CROSS, HOOK, UPPERCUT: 3 calls x 4 | 9 | |
 | 2026-12-20 | Male HOOK round 2: 1 call x 4 | 3 | 3,044.38 |
-| | **Total spent of 520** | **82** | |
+| 2026-12-20 | Male UPPERCUT v2 (pad high under the chin): 1 call x 4 | 3 | |
+| 2026-12-20 | Male TEEP v2 (pads stacked as a shield): 1 call x 4 | 3 | 3,038.38 |
+| | **Total spent of 520** | **88** | |
 
 ## New quote: 9 states x 2 trainers (2026-12-20)
 
 Prices are the same as quoted (estimate tools, today): a 4-variant still call is 3 credits, a 4 s Seedance 2.5 clip is
-28. Spent so far: **82** (stills 54, the BODY test clip 28); balance **3,044.38**.
+28. Spent so far: **88** (stills 60, the BODY test clip 28); balance **3,038.38**.
 
 | Item | Count | Credits |
 |---|---|---|
@@ -290,7 +300,7 @@ Prices are the same as quoted (estimate tools, today): a 4-variant still call is
 | Clips, 1 take: 9 states x 2 trainers (the hold-loop test is not counted as a state clip) | 18 x 28 | 504 |
 | Clip retakes, about 30% | 6 x 28 | 168 |
 
-- **1 take:** 82 + 12 + 504 = **598**, which is **78 over** the 520 ceiling.
-- **With spare still rounds and 30% clip retakes:** 82 + 24 + 504 + 168 = **778**, which is **258 over**.
-- **Recommended new ceiling: 780 credits** (balance after, at most about 2,346). If the BODY hold-loop test is accepted as
+- **1 take:** 88 + 12 + 504 = **604**, which is **84 over** the 520 ceiling.
+- **With spare still rounds and 30% clip retakes:** 88 + 24 + 504 + 168 = **784**, which is **264 over**.
+- **Recommended new ceiling: 790 credits** (balance after, at most about 2,336). If the BODY hold-loop test is accepted as
   the male BODY clip, one clip less: 750.
