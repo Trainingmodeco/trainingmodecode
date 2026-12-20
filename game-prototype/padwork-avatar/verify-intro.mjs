@@ -102,8 +102,10 @@ for (const [sec, want] of [[3, false], [8, true]]) {
   say(a.anim === 'fail' && !c.crack, 'Boxing: FAIL without a throw, never FAIL_CAMERA'); await page.context().close(); }
 { const { page, fr } = await open('mma', { reduced: true, store: { 'tm-pad-starter-seen': '1', 'tm-pad-fails-in-row': '2' } });
   await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(100);
-  const a = await st(fr); await page.clock.runFor(200); const c = await st(fr); await page.clock.runFor(2000); const d = await st(fr);
-  say(a.anim === 'fail-camera' && c.crack && d.result && !d.busy, 'reduced motion: FAIL_CAMERA as three still frames with the crack at once, then the card');
+  const a = await st(fr); await page.clock.runFor(200); const c = await st(fr);
+  const rg = await fr.evaluate(() => { const sh = document.getElementById('tmGlassSheen'), gl = document.getElementById('tmGlassGloss'); return { sweep: !!sh && getComputedStyle(sh).display !== 'none', gloss: !!gl && +getComputedStyle(gl).opacity > 0.5 }; });
+  await page.clock.runFor(2000); const d = await st(fr);
+  say(a.anim === 'fail-camera' && c.crack && !rg.sweep && rg.gloss && d.result && !d.busy, 'reduced motion: FAIL_CAMERA as three still frames with the crack and a still gloss at once (no sheen sweep), then the card');
   await page.context().close(); }
 // 4. The trainer stands clear of END ROUND (owner: "too low for the get ready portions"): STARTER, count-in, a cue, FAIL,
 // one foot line, the head inside the arena, at 390x844, 360x640 and 412x915.
@@ -121,6 +123,28 @@ for (const [w, h] of [[390, 844], [360, 640], [412, 915]]) {
   await fr.evaluate(() => { TMIntro.cfg.CAMERA_CHANCE = 0; active = null; }); await page.clock.runFor(5000); await fr.click('#stop'); await page.clock.runFor(800); const s4 = await feet();
   const all = [s1, s2, s3, s4], same = new Set(all.map((x) => x.foot)).size === 1;
   say(same && s1.shown && s1.cap != null && s1.foot <= s1.cap - 4 && s1.drawn > 0 && s1.drawn <= s1.stopTop - 4 && all.every((x) => x.foot <= s1.stopTop - 4 && x.head >= 0), `${w}x${h}: one foot line ${s1.foot} px (STARTER pixels end at ${s1.drawn}) above END ROUND (top ${s1.stopTop}) and Tap to skip (top ${s1.cap}) in the STARTER, count-in, a cue and the FAIL (END ROUND hidden there); head at ${Math.min(...all.map((x) => x.head))} or lower down`);
+  await page.context().close();
+}
+// 5. The crack is on the glass, between the viewer and the trainer (owner: "the crack should be in front of the avatar"):
+// above the trainer's canvas in every kick discipline for both trainers, and the white lines show over the body.
+for (const trainer of ['male', 'female']) for (const disc of ['muay-thai', 'kickboxing', 'mma']) {
+  const { page, fr } = await open(disc, { trainer, store: { 'tm-pad-starter-seen': '1', 'tm-pad-fails-in-row': '2' } });
+  await fr.evaluate(() => { TMIntro.cfg.CAMERA_CHANCE = 0; });
+  await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(3000); await page.waitForTimeout(400);
+  const z = await fr.evaluate(() => { const L = document.getElementById('tmIntro'), c = L?.querySelector('canvas'), g = document.getElementById('tmGlass'), v = g?.querySelector('svg'), f = document.getElementById('tmIntroFlash');
+    if (!c || !v || g.parentElement !== L) return null; const sh = document.getElementById('tmGlassSheen'), gl = document.getElementById('tmGlassGloss'); const n = (e) => +getComputedStyle(e).zIndex || 0;
+    // white crack points that lie over the trainer's drawn pixels, in page coordinates
+    const r = c.getBoundingClientRect(), k = c.width / r.width, d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data, fe = window.frameElement?.getBoundingClientRect() || { left: 0, top: 0 };
+    const vr = v.getBoundingClientRect(), vb = v.viewBox.baseVal, pts = [];
+    for (const p of v.querySelectorAll('path[stroke="#fff"]')) { const len = p.getTotalLength(); for (let l = 0; l < len && pts.length < 40; l += 3) { const q = p.getPointAtLength(l), x = vr.left + (q.x - vb.x) * vr.width / vb.width, y = vr.top + (q.y - vb.y) * vr.height / vb.height;
+      const cx = Math.round((x - r.left) * k), cy = Math.round((y - r.top) * k); if (cx < 2 || cy < 2 || cx >= c.width - 2 || cy >= c.height - 2) continue;
+      let solid = true; for (let dy = -2; dy <= 2; dy++) for (let dx = -2; dx <= 2; dx++) if (d[((cy + dy) * c.width + cx + dx) * 4 + 3] < 250) solid = false; if (solid) pts.push([fe.left + x, fe.top + y]); } }
+    return { canvas: n(c), svg: n(g), flash: n(f), pts, sheen: !!sh && sh.parentElement === g && getComputedStyle(sh).display !== 'none', gloss: !!gl && +getComputedStyle(gl).opacity > 0.5, facets: v.querySelectorAll('.tmShard').length }; });
+  let white = 0, tested = 0;
+  if (z && z.pts.length) { const url = 'data:image/png;base64,' + (await page.screenshot()).toString('base64');
+    ({ white, tested } = await page.evaluate(async ([url, pts]) => { const im = new Image(); im.src = url; await im.decode(); const c = document.createElement('canvas'); c.width = im.width; c.height = im.height;
+      const x = c.getContext('2d'); x.drawImage(im, 0, 0); let white = 0; for (const [px, py] of pts) { const d = x.getImageData(Math.round(px), Math.round(py), 1, 1).data; if (d[0] > 200 && d[1] > 200 && d[2] > 200) white++; } return { white, tested: pts.length }; }, [url, z.pts])); }
+  say(z && z.svg > z.canvas && z.flash > z.svg && z.sheen && z.gloss && z.facets === 12 && tested >= 5 && white >= tested * 0.6, `${trainer} ${disc} FAIL_CAMERA: the glass (crack, ${z?.facets} lit facets, sheen ${z?.sheen}, gloss ${z?.gloss}) is in front of the trainer (z ${z?.canvas} < ${z?.svg} < flash ${z?.flash}); ${white}/${tested} crack points over the body show white`);
   await page.context().close();
 }
 say(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));

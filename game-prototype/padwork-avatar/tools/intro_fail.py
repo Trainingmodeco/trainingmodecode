@@ -120,7 +120,9 @@ def build_assets(dist):
 # from/keep/launch: a clip spliced from another one's frames; ev.launch (ms) and ev.at (the point in the trainer's box) start
 # the page's pad flight at the glass from where the pad was in frame `launch`.
 CLIPS = {'male': {'starter': {'still': 'pads-down'}, 'fail': {'still': 'ready', 'ev': {'release': 2100}},
-                  'fail-camera': {'still': 'ready', 'ev': {'impact': 2200}, 'hold': [18]}},
+                  # teeth: frames where he grits his teeth, which the video model drew in pad gold (owner: "teeth need to be
+                  # white"); they are painted off-white in all three pad colours (see whiten_teeth).
+                  'fail-camera': {'still': 'ready', 'ev': {'impact': 2200}, 'hold': [18], 'teeth': list(range(8, 19))}},
          'female': {'starter': {'still': 'pads-down'}, 'fail': {'still': 'ready', 'ev': {'release': 2200}},
                     # FAIL_CAMERA from her FAIL clip (her own camera takes failed): the owner cut the throw to the left
                     # (frames 18-20, her arm swinging out to the left after the pad leaves the frame): the pad held overhead
@@ -128,6 +130,50 @@ CLIPS = {'male': {'starter': {'still': 'pads-down'}, 'fail': {'still': 'ready', 
                     # flies from where the pad was in frame 17 to the glass.
                     'fail-camera': {'from': 'fail', 'still': 'ready', 'keep': list(range(0, 18)) + list(range(21, 41)), 'launch': 17}}}
 
+
+def _blobs(m):
+    from collections import deque
+    H, W = m.shape; seen = np.zeros((H, W), bool); out = []
+    for y, x in zip(*np.where(m)):
+        if seen[y, x]: continue
+        seen[y, x] = True; q = deque([(y, x)]); pts = []
+        while q:
+            a, b = q.popleft(); pts.append((a, b))
+            for c in (a - 1, a, a + 1):
+                for d in (b - 1, b, b + 1):
+                    if 0 <= c < H and 0 <= d < W and m[c, d] and not seen[c, d]: seen[c, d] = True; q.append((c, d))
+        out.append(np.array(pts))
+    return out
+
+def teeth_mask(gold_cell):
+    """The teeth in a frame of a gold clip that shows them: the clips are quantised to 32 colours and the model drew the
+    gritted teeth in the pads' gold (#DDA726). They are the small, wide gold blob most closed in by skin (a pad's edge,
+    a stud, a drawstring or a shoe sole is bigger, touches the background or sits in black). Checked frame by frame on
+    the male FAIL_CAMERA (frames 8-18): the female clips, the male STARTER and FAIL and the Thai kick strips show no teeth."""
+    a = np.asarray(gold_cell).astype(int); R, G, B, A = a[..., 0], a[..., 1], a[..., 2], a[..., 3]; op = A > 40
+    gold = op & (R > 175) & (G > 115) & (B < 120) & (R - B > 70)
+    skin = op & ~gold & (R > 70) & (R >= G) & (G >= B) & (R - B > 25)
+    best = None
+    for p in _blobs(gold):
+        n = len(p); y0, x0 = p.min(0); y1, x1 = p.max(0); w, h = x1 - x0 + 1, y1 - y0 + 1
+        if n < 4 or n > 60 or w < 4 or w < 1.6 * h: continue
+        ring = np.zeros_like(op); ring[max(0, y0 - 2):y1 + 3, max(0, x0 - 2):x1 + 3] = True; ring[p[:, 0], p[:, 1]] = False
+        if (~op & ring).any(): continue
+        sk = (skin & ring).sum() / ring.sum()
+        if best is None or sk > best[0]: best = (sk, p)
+    m = np.zeros_like(op)
+    if best: m[best[1][:, 0], best[1][:, 1]] = True
+    return m
+
+def whiten_teeth(cell, m):
+    """Off-white teeth (#E9E6EC) with a little shade on the lower row and the ends (#C4C0CB), in any pad colour."""
+    a = np.asarray(cell).copy()
+    if not m.any(): return cell
+    ys, xs = np.where(m); lo = ys.max()
+    for y, x in zip(ys, xs):
+        edge = y == lo or not m[y, max(0, x - 1)] or not m[y, min(m.shape[1] - 1, x + 1)]
+        a[y, x, :3] = (0xC4, 0xC0, 0xCB) if edge else (0xE9, 0xE6, 0xEC)
+    return Image.fromarray(a)
 
 def build_clips(dist):
     import thai_clips as tc
@@ -143,6 +189,9 @@ def build_clips(dist):
             f0 = Image.open(gdir / 'strip.png').convert('RGBA').crop((0, 0, cell[0], cell[1]))
             iou, sc, tx, ty = tc.fit(still, f0, fj['box'], cell)
             keep = c.get('keep', list(range(fj['frames']))); n = len(keep); ev = dict(c.get('ev', {}))
+            gsheet = Image.open(gdir / 'strip.png').convert('RGBA')
+            teeth = {j: teeth_mask(gsheet.crop((j * cell[0], 0, (j + 1) * cell[0], cell[1]))) for j in c.get('teeth', [])}
+            for j, m in teeth.items(): assert 6 <= m.sum() <= 60, f'{t} {an}: no teeth found in frame {j}'
             for th, suf in (('gold', ''), ('kickboxing', '-kickboxing'), ('mma', '-mma')):
                 d = src / t / base / th; fjt = json.load(open(d / 'frames.json')); ct = fjt['cell']
                 a, cc = tc.cell_to_frame(fjt['box'], ct, sc, tx, ty)
@@ -150,7 +199,9 @@ def build_clips(dist):
                 for i, j0 in enumerate(keep):
                     j = j0
                     while j in c.get('hold', []): j -= 1
-                    row.paste(tc.place(sheet.crop((j * ct[0], 0, (j + 1) * ct[0], ct[1])), a * tc.Q, (cc[0] * tc.Q, cc[1] * tc.Q), (tc.OW, tc.OH), Image.NEAREST), (i * tc.OW, 0))
+                    fr = sheet.crop((j * ct[0], 0, (j + 1) * ct[0], ct[1]))
+                    if j in teeth: fr = whiten_teeth(fr, teeth[j])   # the gold frame's teeth, in every colour (same keying box)
+                    row.paste(tc.place(fr, a * tc.Q, (cc[0] * tc.Q, cc[1] * tc.Q), (tc.OW, tc.OH), Image.NEAREST), (i * tc.OW, 0))
                 if th == 'gold' and 'launch' in c:   # where the pad is in frame `launch`: the gold faces in the top half
                     L = c['launch']; cell = np.asarray(row.crop((L * tc.OW, 0, (L + 1) * tc.OW, tc.OH)))
                     m = tc.pads(cell, tc.OH / 560)[0]; m[tc.OH // 2:] = False; ys, xs = np.where(m)
@@ -164,9 +215,12 @@ def build_clips(dist):
 
 CSS = """<style data-tm="intro">/* TM-INTRO v1 */
 #tmIntro{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
-#tmIntro canvas{position:absolute;inset:0;width:100%;height:100%}
-#tmIntro svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
-#tmIntroFlash{position:absolute;inset:0;background:#fff;opacity:0}
+#tmIntro canvas{position:absolute;inset:0;width:100%;height:100%;z-index:1}
+#tmGlass{position:absolute;inset:0;z-index:3;pointer-events:none;overflow:hidden}  /* the glass is between the viewer and the trainer: the crack over the body */
+#tmGlass svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+#tmGlassSheen{position:absolute;top:-20%;bottom:-20%;left:-60%;width:220%;transform:translateX(-60%);background:linear-gradient(112deg,rgba(255,255,255,0) 38%,rgba(255,255,255,.07) 44%,rgba(235,244,255,.34) 49%,rgba(255,255,255,.1) 52%,rgba(255,255,255,0) 58%)}
+#tmGlassGloss{position:absolute;inset:0;opacity:0;background:linear-gradient(128deg,rgba(255,255,255,.1) 0%,rgba(255,255,255,.02) 30%,rgba(255,255,255,0) 46%,rgba(220,235,255,.09) 62%,rgba(255,255,255,0) 78%)}
+#tmIntroFlash{position:absolute;inset:0;z-index:4;background:#fff;opacity:0}
 #tmIntroSkip{position:absolute;inset:0;z-index:31;margin:0;padding:0;border:0;background:transparent;pointer-events:auto;cursor:pointer;min-height:0;clip-path:none;box-shadow:none}
 #tmIntroCap{position:absolute;left:0;right:0;bottom:10px;z-index:32;text-align:center;pointer-events:none;font:600 12px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.08em;color:#8F96B8}
 html[data-tm-anim] #result{display:none!important}
@@ -227,20 +281,37 @@ function headless(L,g,S,im,o={}){
  x.restore();
 }
 const still=headless;
+/* The broken pane: everything in #tmGlass, a layer above the trainer's canvas (the glass is between the viewer and the
+   trainer, owner 2026-12-20): lit facets between the radial cracks (each its own tint and a small offset), the crack lines
+   (dark under-stroke, white line, a thin cold glint), a sheen that sweeps across once and a faint gloss that stays. */
 function crack(L,px,py){
  const NS='http://www.w3.org/2000/svg',svg=document.createElementNS(NS,'svg');svg.setAttribute('viewBox','0 0 '+L.W+' '+L.H);
- let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};const paths=[],R=Math.max(L.W,L.H);
- for(let i=0;i<12;i++){let a=i*Math.PI/6+(rnd()-.5)*.35,x=px,y=py,d='M'+x.toFixed(1)+' '+y.toFixed(1);const n=3+Math.floor(rnd()*2),len=R*(.35+rnd()*.4);
-  for(let j=0;j<n;j++){a+=(rnd()-.5)*.42;x+=Math.cos(a)*len/n;y+=Math.sin(a)*len/n;d+=' L'+x.toFixed(1)+' '+y.toFixed(1);}paths.push(d);}
+ const glass=document.createElement('div');glass.id='tmGlass';
+ let s=7;const rnd=()=>{s=(s*16807)%2147483647;return s/2147483647;};const paths=[],rays=[],R=Math.max(L.W,L.H);
+ for(let i=0;i<12;i++){let a=i*Math.PI/6+(rnd()-.5)*.35,x=px,y=py,d='M'+x.toFixed(1)+' '+y.toFixed(1);const n=3+Math.floor(rnd()*2),len=R*(.35+rnd()*.4),pts=[];
+  for(let j=0;j<n;j++){a+=(rnd()-.5)*.42;x+=Math.cos(a)*len/n;y+=Math.sin(a)*len/n;d+=' L'+x.toFixed(1)+' '+y.toFixed(1);pts.push([x,y]);}paths.push(d);rays.push(pts);}
  for(const rr of [40,90]){let d='';const n=14;for(let j=0;j<n;j++){if(rnd()<.28)continue;const a0=j/n*2*Math.PI,a1=(j+.8)/n*2*Math.PI,q=rr*(.9+rnd()*.2);
   d+='M'+(px+Math.cos(a0)*q).toFixed(1)+' '+(py+Math.sin(a0)*q).toFixed(1)+' L'+(px+Math.cos(a1)*q).toFixed(1)+' '+(py+Math.sin(a1)*q).toFixed(1)+' ';}paths.push(d);}
  const poly=document.createElementNS(NS,'path');let pd='';for(let j=0;j<7;j++){const a=j/7*2*Math.PI,q=30+rnd()*14;pd+=(j?'L':'M')+(px+Math.cos(a)*q).toFixed(1)+' '+(py+Math.sin(a)*q).toFixed(1)+' ';}
- poly.setAttribute('d',pd+'Z');poly.setAttribute('fill','rgba(255,255,255,.06)');svg.append(poly);
- const els=[];for(const d of paths)for(const [w,c] of [[3,'rgba(8,0,18,.65)'],[2,'#fff']]){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');svg.append(p);els.push(p);}
- L.arena.querySelector('#tmIntro').append(svg);
+ poly.setAttribute('d',pd+'Z');poly.setAttribute('fill','rgba(255,255,255,.06)');
+ const defs=document.createElementNS(NS,'defs'),gr=document.createElementNS(NS,'radialGradient');gr.id='tmShardLight';gr.setAttribute('gradientUnits','userSpaceOnUse');
+ gr.setAttribute('cx',px);gr.setAttribute('cy',py);gr.setAttribute('r',R*.55);
+ for(const [o,c,op] of [[0,'#fff',.42],[.4,'#dfe9ff',.12],[1,'#dfe9ff',0]]){const st=document.createElementNS(NS,'stop');st.setAttribute('offset',o);st.setAttribute('stop-color',c);st.setAttribute('stop-opacity',op);gr.append(st);}
+ defs.append(gr);svg.append(defs);
+ let f=11;const rf=()=>{f=(f*16807)%2147483647;return f/2147483647;};
+ for(let i=0;i<12;i++){const A=rays[i],B=rays[(i+1)%12],mid=(i+.5)*Math.PI/6,off=.8+rf()*2.2;   /* a facet: between two cracks */
+  const fp=document.createElementNS(NS,'path');let d='M'+px.toFixed(1)+' '+py.toFixed(1);for(const [x,y] of A)d+=' L'+x.toFixed(1)+' '+y.toFixed(1);for(const [x,y] of [...B].reverse())d+=' L'+x.toFixed(1)+' '+y.toFixed(1);
+  fp.setAttribute('d',d+'Z');fp.setAttribute('fill','url(#tmShardLight)');fp.setAttribute('opacity',(.12+rf()*.38).toFixed(2));fp.setAttribute('class','tmShard');
+  fp.setAttribute('transform','translate('+(Math.cos(mid)*off).toFixed(1)+' '+(Math.sin(mid)*off).toFixed(1)+')');svg.append(fp);}
+ svg.append(poly);
+ const els=[];for(const d of paths)for(const [w,c,t] of [[3,'rgba(8,0,18,.65)'],[2,'#fff'],[.8,'#cfe6ff','translate(-.9 -.9)']]){const p=document.createElementNS(NS,'path');p.setAttribute('d',d);if(t)p.setAttribute('transform',t);p.setAttribute('fill','none');p.setAttribute('stroke',c);p.setAttribute('stroke-width',w);p.setAttribute('stroke-linecap','round');p.setAttribute('stroke-linejoin','round');svg.append(p);els.push(p);}
+ const sheen=document.createElement('div'),gloss=document.createElement('div');sheen.id='tmGlassSheen';gloss.id='tmGlassGloss';
+ glass.append(svg,gloss,sheen);L.arena.querySelector('#tmIntro').append(glass);
+ if(reduced){sheen.style.display='none';gloss.style.opacity=1;}
+ else requestAnimationFrame(()=>requestAnimationFrame(()=>{sheen.style.transition='transform 620ms cubic-bezier(.3,.1,.3,1)';sheen.style.transform='translateX(60%)';gloss.style.transition='opacity 700ms ease-out';gloss.style.opacity=1;}));
  for(const p of els){const n=p.getTotalLength();p.style.strokeDasharray=n;p.style.strokeDashoffset=reduced?0:n;}
  if(!reduced)requestAnimationFrame(()=>requestAnimationFrame(()=>{for(const p of els){p.style.transition='stroke-dashoffset 180ms linear';p.style.strokeDashoffset=0;}}));
- return svg;
+ return glass;
 }
 /* --- the three animations: functions of t (ms) that draw one frame; each returns false when it is over --- */
 function starter(a){const S=set(a),N=S.P.neck,female=a==='female';

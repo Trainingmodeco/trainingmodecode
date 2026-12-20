@@ -377,3 +377,29 @@ Every kick-discipline state draws from that one fit, so the STARTER, the count-i
 Boxing (red mitts, `TMSprites.fit`) is unchanged.
 
 **The STARTER was also drawn too low and too big.** This was a second cause. The intro layer's canvas took its size once, at mount, while the arena was still in its setup size (532 px tall at 390x844). The arena then grew to 604 px, and the browser stretched that canvas 13% taller, so the clip landed lower and bigger than the round's box. The layer now sizes its canvas to its own box every frame (`mount().fit()` in `tools/intro_fail.py`). `verify-intro.mjs` reads the STARTER's drawn pixels, checks that the canvas is not stretched, and checks that the lowest pixel stays above END ROUND: 541, 338 and 574 px at the three sizes.
+
+## 9. Owner's edits, round 2 (2026-12-20, no credits)
+
+**White teeth.** Owner: "Teeth need to be white." In the male FAIL_CAMERA clip, the video model drew his gritted teeth in the pads' gold (#DDA726). The clips are quantised to 32 colours, so the teeth are exactly that colour.
+- `build_clips` finds the teeth in each listed frame of the gold strip (`CLIPS[...]['teeth']`, frames 8-18) with `teeth_mask`: the small, wide gold blob most closed in by skin.
+- `whiten_teeth` paints them off-white (#E9E6EC), with a little shade (#C4C0CB) on the lower row and the ends.
+- It does this in all three pad colours, using the gold frame's mask, because the three strips share one keying box. The pads, lips and skin are untouched.
+- Every frame was checked by eye. No teeth show in the female clips, in the male STARTER and FAIL, or in the Thai kick strips.
+
+**The glass is in front.** Owner: "the crack should be in front of the avatar, not behind." The crack SVG sat in the intro layer with no z-index. The page's `.arena canvas` rule gives the trainer canvas z-index 2, so the crack was painted behind the body.
+- Now everything about the glass lives in `#tmGlass` at z-index 3: the crack, the lit facets, the sheen and the gloss.
+- It sits above the trainer canvas (z-index 1) and below the flash (z-index 4).
+
+**Glass reflection.** Owner: "a glass reflection during the break." This is page-only.
+- **Facets:** the 12 shards between the radial cracks are lit by a radial light from the impact point. Each shard has its own opacity and a 1-3 px outward offset, so they read as broken facets.
+- **Crack lines:** a thin cold glint (#CFE6FF) runs along each crack line, over the white line and its dark under-stroke.
+- **Sheen:** a diagonal white band sweeps across once in 620 ms.
+- **Gloss:** a faint gloss (about 0.1 opacity) stays until the walk-off ends.
+- **Reduced motion:** the crack and the gloss appear at once, with no sweep.
+
+Boxing never breaks the glass, so it has nothing to change.
+
+`verify-intro.mjs` checks the following for both trainers in Muay Thai, Kickboxing and MMA:
+- the glass layer sits above the trainer canvas and below the flash;
+- the sheen and the gloss are there, with 12 facets;
+- most crack points that lie over the trainer's body show white on screen.
