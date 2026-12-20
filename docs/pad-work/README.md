@@ -8,7 +8,7 @@ Nobody sees it except the owner preview. To release it, flip that constant to `t
 
 | Piece | Where |
 |---|---|
-| The round itself (static page, sprites, MediaPipe model) | `public/pad-work/` (about 41 MB, only loaded when the screen opens) |
+| The round itself (static page, sprites, MediaPipe model) | `public/pad-work/` (about 69 MB, 201 files; only loaded when the screen opens, and inside it only the chosen trainer's and discipline's set, see below) |
 | The screen that frames it | `components/training-mode/PracticePadWork.jsx` |
 | Result check + XP rule | `components/training-mode/data/padworkResult.js` |
 | Entry button (LEARN / SHADOWBOX / PAD WORK) | `components/training-mode/PracticeMode.jsx` |
@@ -25,14 +25,48 @@ decides what the ONE round holds. No drill tabs in the frame.
 | Discipline | On the pads | When the trainer attacks | Then | Camera |
 |---|---|---|---|---|
 | Boxing | Jab, cross, both hooks, both uppercuts, body shot | Head movement: slips, duck, shell, covers | Counter punch | Camera round or touch |
-| Kickboxing | Punches + teeps, low (calf), body and high kicks, switch kick, hook kick (about 60% kicks) | Shell block or bent-knee check (no head movement) | Counter punch | Touch only |
-| Muay Thai | As Kickboxing + knees, elbows, flying knee | Shell block or check | Counter punch | Touch only |
-| MMA | As Kickboxing + knees, elbows, superman punch, spinning backfist, spinning back elbow, question mark kick. **Content not decided by the owner**: wired like Kickboxing for now | Shell block or check | Counter punch | Touch only |
+| Kickboxing | Punches + teeps, low (calf), body and high kicks, switch kick, hook kick, lead and rear knees (about 60% kicks and knees) | Shell block or bent-knee check (no head movement) | Counter punch | Touch only |
+| Muay Thai | As Kickboxing (knees included) + elbows, flying knee | Shell block or check | Counter punch | Touch only |
+| MMA | As Kickboxing (knees included) + elbows, superman punch, spinning backfist, spinning back elbow, question mark kick. **Content not decided by the owner**: wired like Kickboxing for now | Shell block or check | Counter punch | Touch only |
 
-The camera does not score kicks, so the kick disciplines hide the camera button. The trainer's arms do not hold a kick pad
-yet: existing holder poses stand in and the page draws the pad (kick-pad holder art is a paid step, not approved).
+The camera does not score kicks, so the kick disciplines hide the camera button. Knees are in Kickboxing since 2026-12-19
+(the owner wants knees in Kickboxing, Muay Thai and MMA); elbows stay Muay Thai and MMA only, the flying knee Muay Thai only.
+The app's Move Lab lists the knee for Kickboxing too (`DISCIPLINE_STRIKES.kickboxing` in `data/customCombos.js`).
+
+## What the trainer holds (2026-12-20)
+
+| Discipline | Pads | Art |
+|---|---|---|
+| Boxing | Red focus mitts | The holder strips (`moves/anim/`) |
+| Kickboxing | Thai pads, blue | Thai-pad stills (`moves/poses/`) and 9 hold-loop clips per trainer (`moves/thai/*-kickboxing.webp`) |
+| Muay Thai | Thai pads, gold | The same in gold (`moves/thai/*.webp`) |
+| MMA | Thai pads, black and white | The same in black and white (`moves/thai/*-mma.webp`) |
+
+The raised-feet fix is in (the trainer's feet stay on the ring floor in the Thai-pad clips).
+
+## Starter and fail animations (2026-12-20)
+
+From the owner's reference videos (prototype `INTRO-FAIL-ANIMATIONS.md`):
+- **STARTER**: the trainer walks in before the first touch round, once per session (`sessionStorage`), never under reduced
+  motion. Tap the arena to skip.
+- **FAIL**: when a round is stopped after 5 to 29 seconds, or 6 or more cues were called and under 40% landed: the trainer
+  waves it off and walks out, then the empty ring for 0.9 s, then the result card. **FAIL_CAMERA** (kick disciplines, at
+  most once per session: the 3rd fail in a row or 1 in 5): the pad is thrown at the camera, the glass cracks in front
+  with a reflection, white teeth. Tap to skip.
+- The `padwork_result` message is sent **before** the animation and is unchanged, so the app logs the round and shows its
+  line at once (checked: the app line about 80 ms after STOP, the page's result card about 6 s later). `<html data-phase>`
+  stays `result` during the animation, so the discipline tabs are not locked by it and the Back arrow asks nothing.
+- The animation is cosmetic: it never decides, delays or changes an award.
+
+## What loads when
+
+The page is not in the app's service-worker precache (`public/sw.js` lets `/pad-work/` go to the network). Opening a
+discipline fetches only the chosen trainer's set: Boxing about 4.2 MB (holder strips), a kick discipline about 6.3 to
+7.4 MB (that trainer's 9 Thai-pad clips in that discipline's colour, about 2.7 to 3.7 MB, its stills and its STARTER).
+The other trainer's and the other disciplines' sets are never fetched. The FAIL clips are fetched at START. The 34 MB
+pose tracker loads only for the camera round.
 Every round reports mode `pad_work` and its discipline; the XP rule below is unchanged. The line under the title follows
-the discipline (`padWorkHint`): punches for Boxing, punches and kicks (and knees and elbows) for the others.
+the discipline (`padWorkHint`): punches for Boxing, punches, kicks and knees for Kickboxing, and elbows too for Muay Thai and MMA.
 
 ## Rules the app enforces
 
@@ -79,7 +113,7 @@ The page's own prototype XP number is never shown inside the app.
 - The result card's COMBO COACH and BACK TO PRACTICE post `{ v: 1, type: 'padwork_next', to: 'combo' | 'back' }`.
   The app accepts it only from its own origin and its own frame (`readNext` in `data/padworkResult.js`), then opens
   Combo Coach or goes back to the Ladder. Anything else is ignored (`'shadowbox'` is reserved by the page and unused).
-- The line under the title follows the discipline: punches for Boxing, punches and kicks for the others.
+- The line under the title follows the discipline: punches for Boxing, punches, kicks and knees for Kickboxing, and knees and elbows too for Muay Thai and MMA.
 
 ## Leaving mid-round
 
@@ -93,8 +127,9 @@ other players do not guard it either). A reload on Pad Work returns to the Ladde
 ## Updating the page
 
 The page is built in the prototype branch (`game-prototype/padwork-avatar`). This copy was packaged from prototype commit
-`9c950f6c620c1946d37fb757cc81f9b2b417a58b` (branch `claude/padwork-discipline`: one round per discipline, `tools/discipline.py`,
-`DISCIPLINES.md`). To refresh this copy:
+`02b9121a` on `claude/training-game-design-concept-h7loec` (PRs #126 to #132: Kickboxing knees, Thai pads in the
+discipline colours, the STARTER / FAIL / FAIL_CAMERA animations; see `THAI-PAD-HOLDERS.md`, `INTRO-FAIL-ANIMATIONS.md`,
+`DISCIPLINES.md` there). Never edit `public/pad-work/` by hand. To refresh this copy:
 
 ```
 python3 tools/package_for_app.py --base /pad-work --no-compare --no-sw --no-trainer-picker --embed --out <app>/public/pad-work

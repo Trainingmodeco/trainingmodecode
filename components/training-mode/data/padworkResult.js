@@ -89,7 +89,7 @@ export function padWorkSrc(discipline, sex) {
 export const padWorkHint = (discipline) => {
   const d = padWorkDiscipline(discipline);
   if (d === 'boxing') return 'Tap the mitt, or use the camera and throw the punch.';
-  if (d === 'kickboxing') return 'Tap the lit pad for each punch and kick.';
+  if (d === 'kickboxing') return 'Tap the lit pad for each punch, kick and knee.';
   return 'Tap the lit pad for each punch, kick, knee and elbow.';
 };
 
