@@ -105,6 +105,24 @@ for (const [sec, want] of [[3, false], [8, true]]) {
   const a = await st(fr); await page.clock.runFor(200); const c = await st(fr); await page.clock.runFor(2000); const d = await st(fr);
   say(a.anim === 'fail-camera' && c.crack && d.result && !d.busy, 'reduced motion: FAIL_CAMERA as three still frames with the crack at once, then the card');
   await page.context().close(); }
+// 4. The trainer stands clear of END ROUND (owner: "too low for the get ready portions"): STARTER, count-in, a cue, FAIL,
+// one foot line, the head inside the arena, at 390x844, 360x640 and 412x915.
+for (const [w, h] of [[390, 844], [360, 640], [412, 915]]) {
+  const { page, fr } = await open('muay-thai', { w, h, store: { 'tm-pad-fails-in-row': '0' } });
+  const feet = () => fr.evaluate(() => { const g = geometry(), a = document.getElementById('arena').getBoundingClientRect(), s = document.getElementById('stop').getBoundingClientRect();
+    return { foot: Math.round(g.y + g.h * 554 / 560), head: Math.round(g.y), stopTop: Math.round(s.top - a.top), shown: !document.getElementById('stop').hidden,
+    drawn: (() => { const c = document.querySelector('#tmIntro canvas'); if (!c) return null; const r = c.getBoundingClientRect(), d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+      if (Math.abs(c.width / r.width - c.height / r.height) > 0.01) return -1; let lo = -1; for (let y = c.height - 1; y >= 0 && lo < 0; y--) for (let x = 0; x < c.width; x += 2) if (d[(y * c.width + x) * 4 + 3] > 40) { lo = y; break; }
+      return lo < 0 ? null : Math.round(r.top - a.top + (lo + 1) * r.height / c.height); })(), cap: (() => { const c = document.getElementById('tmIntroCap'); return c && c.isConnected && c.offsetParent ? Math.round(c.getBoundingClientRect().top - a.top) : null; })() }; });
+  await fr.click('#touch'); await page.clock.runFor(1000); const s1 = await feet();
+  for (let i = 0; i < 40 && (await st(fr)).state === 'intro'; i++) await page.clock.runFor(200);
+  const s2 = await feet(); await page.clock.runFor(3200);
+  await fr.evaluate(() => { active = null; reaction = null; group = null; newCall(performance.now(), 'REAR HIGH KICK'); next = Infinity; active.until = Infinity; }); await page.clock.runFor(300); const s3 = await feet();
+  await fr.evaluate(() => { TMIntro.cfg.CAMERA_CHANCE = 0; active = null; }); await page.clock.runFor(5000); await fr.click('#stop'); await page.clock.runFor(800); const s4 = await feet();
+  const all = [s1, s2, s3, s4], same = new Set(all.map((x) => x.foot)).size === 1;
+  say(same && s1.shown && s1.cap != null && s1.foot <= s1.cap - 4 && s1.drawn > 0 && s1.drawn <= s1.stopTop - 4 && all.every((x) => x.foot <= s1.stopTop - 4 && x.head >= 0), `${w}x${h}: one foot line ${s1.foot} px (STARTER pixels end at ${s1.drawn}) above END ROUND (top ${s1.stopTop}) and Tap to skip (top ${s1.cap}) in the STARTER, count-in, a cue and the FAIL (END ROUND hidden there); head at ${Math.min(...all.map((x) => x.head))} or lower down`);
+  await page.context().close();
+}
 say(!errs.length, 'no page errors' + (errs.length ? ': ' + errs.slice(0, 3).join(' | ') : ''));
 await b.close(); srv.close();
 console.log(bad ? `FAIL: ${bad} check(s)` : 'PASS - trainer STARTER / FAIL / FAIL_CAMERA');

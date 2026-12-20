@@ -180,7 +180,14 @@ function cue(now){
 function point(g,a,i){const q=D.pts[a]?.[i.st];if(!q)return null;const ax=D.axis[a]/D.cell[0],x=i.mirror?2*ax-q[0]:q[0];
  return {x:g.x+g.w*x,y:g.y+g.h*q[1],r:g.r};}
 function target(g,pad){if(!on()||!pad||pad!==lastPad||!lastInfo)return null;return point(g,avatar,lastInfo);}
-function fit(g){return {...g,sprite:true,thai:true,points:{...g.points}};}
+/* The feet stand clear of the END ROUND row (owner, 2026-12-20: "both avatars are too low"): the foot line is kept at
+   least LIFT px above the bottom row of the arena (END ROUND is 44 px tall, 7 px from the bottom, plus an 8 px gap).
+   One baseline for the STARTER, the count-in, every cue and the FAIL. */
+const LIFT=59;
+function fit(g){const s=document.getElementById('stop'),r=s&&!s.hidden?s.getBoundingClientRect():null,a=document.getElementById('arena').getBoundingClientRect();
+ const foot=r&&r.height?Math.min(rect.h-LIFT,r.top-a.top-8):rect.h-LIFT,over=Math.max(0,g.y+g.h-foot),up=Math.min(over,Math.max(0,g.y-4));
+ const pts={};for(const [k,p] of Object.entries(g.points||{}))pts[k]={...p,y:p.y-up};
+ return {...g,y:g.y-up,sprite:true,thai:true,points:pts};}
 function frameOf(a,st,t){const n=D.n[a][st];return reduced?0:Math.floor(t/(1000/D.fps))%n;}
 function paint(c,g,a,st,mirror,t,off,alpha){
  let im=img(a,st,1),idx=frameOf(a,st,t),cell=true;

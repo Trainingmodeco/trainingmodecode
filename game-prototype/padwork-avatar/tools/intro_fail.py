@@ -117,9 +117,16 @@ def build_assets(dist):
 # the Thai clips' fit (head-to-feet height, foot line, feet centre) and drawn into 304x448 cells like dist/moves/thai/.
 # ev: times in ms inside the clip: release (the pad leaves the hand), impact (FAIL_CAMERA: the pad reaches the glass).
 # hold: frame indices replaced by the previous frame (a smeared frame of the throw at the camera).
+# from/keep/launch: a clip spliced from another one's frames; ev.launch (ms) and ev.at (the point in the trainer's box) start
+# the page's pad flight at the glass from where the pad was in frame `launch`.
 CLIPS = {'male': {'starter': {'still': 'pads-down'}, 'fail': {'still': 'ready', 'ev': {'release': 2100}},
                   'fail-camera': {'still': 'ready', 'ev': {'impact': 2200}, 'hold': [18]}},
-         'female': {'starter': {'still': 'pads-down'}, 'fail': {'still': 'ready', 'ev': {'release': 2200}}}}
+         'female': {'starter': {'still': 'pads-down'}, 'fail': {'still': 'ready', 'ev': {'release': 2200}},
+                    # FAIL_CAMERA from her FAIL clip (her own camera takes failed): the owner cut the throw to the left
+                    # (frames 18-20, her arm swinging out to the left after the pad leaves the frame): the pad held overhead
+                    # (17) goes straight to her empty raised hand (21, the follow-through), and at that cut the page's pad
+                    # flies from where the pad was in frame 17 to the glass.
+                    'fail-camera': {'from': 'fail', 'still': 'ready', 'keep': list(range(0, 18)) + list(range(21, 41)), 'launch': 17}}}
 
 
 def build_clips(dist):
@@ -129,23 +136,28 @@ def build_clips(dist):
     for t, anims in CLIPS.items():
         data[t] = {}
         for an, c in anims.items():
-            gdir = src / t / an / 'gold'
+            base = c.get('from', an); gdir = src / t / base / 'gold'
             if not (gdir / 'strip.png').exists(): continue
             still = Image.open(poses / f'{t}-thai-{c["still"]}.webp').convert('RGBA')
             fj = json.load(open(gdir / 'frames.json')); cell = fj['cell']
             f0 = Image.open(gdir / 'strip.png').convert('RGBA').crop((0, 0, cell[0], cell[1]))
             iou, sc, tx, ty = tc.fit(still, f0, fj['box'], cell)
-            n = fj['frames']
+            keep = c.get('keep', list(range(fj['frames']))); n = len(keep); ev = dict(c.get('ev', {}))
             for th, suf in (('gold', ''), ('kickboxing', '-kickboxing'), ('mma', '-mma')):
-                d = src / t / an / th; fjt = json.load(open(d / 'frames.json')); ct = fjt['cell']
+                d = src / t / base / th; fjt = json.load(open(d / 'frames.json')); ct = fjt['cell']
                 a, cc = tc.cell_to_frame(fjt['box'], ct, sc, tx, ty)
                 sheet = Image.open(d / 'strip.png').convert('RGBA'); row = Image.new('RGBA', (tc.OW * n, tc.OH), (0, 0, 0, 0))
-                for i in range(n):
-                    j = i
+                for i, j0 in enumerate(keep):
+                    j = j0
                     while j in c.get('hold', []): j -= 1
                     row.paste(tc.place(sheet.crop((j * ct[0], 0, (j + 1) * ct[0], ct[1])), a * tc.Q, (cc[0] * tc.Q, cc[1] * tc.Q), (tc.OW, tc.OH), Image.NEAREST), (i * tc.OW, 0))
+                if th == 'gold' and 'launch' in c:   # where the pad is in frame `launch`: the gold faces in the top half
+                    L = c['launch']; cell = np.asarray(row.crop((L * tc.OW, 0, (L + 1) * tc.OW, tc.OH)))
+                    m = tc.pads(cell, tc.OH / 560)[0]; m[tc.OH // 2:] = False; ys, xs = np.where(m)
+                    ev['at'] = [round(float(xs.mean()) / tc.OW, 3), round(float(ys.mean()) / tc.OH, 3)]
+                    ev['launch'] = round((L + 1) * 1000 / fj['fps'])
                 row.save(out / f'{t}-{an}{suf}.webp', 'WEBP', lossless=True, quality=100, method=6)
-            data[t][an] = {'n': n, 'fps': fj['fps'], 'cell': [tc.OW, tc.OH], 'ev': c.get('ev', {})}
+            data[t][an] = {'n': n, 'fps': fj['fps'], 'cell': [tc.OW, tc.OH], 'ev': ev}
             print(f'intro clip {t} {an}: {n} frames, fit IoU {iou:.3f}')
     return data
 
@@ -190,9 +202,13 @@ function mount(skippable){
  let skip=null,cap=null;
  if(skippable){skip=document.createElement('button');skip.id='tmIntroSkip';skip.type='button';skip.setAttribute('aria-label','Skip the trainer animation');skip.onclick=()=>run&&run.end(true);
   cap=document.createElement('div');cap.id='tmIntroCap';cap.textContent='Tap to skip';arena.append(skip,cap);}
- const r=arena.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
- const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=false;
- return {arena,cv,x,fl,W:r.width,H:r.height,rm(){layer.remove();skip?.remove();cap?.remove();layer=null;}};
+ const x=cv.getContext('2d');
+ /* The arena grows when the round's layout lands (setup -> intro), after the layer is mounted: size the canvas to the
+    arena every frame, or the first size is stretched and the trainer is drawn taller and lower than the round's box. */
+ const L={arena,cv,x,fl,W:0,H:0,fit(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+   if(cv.width===w&&cv.height===h&&L.W)return;cv.width=w;cv.height=h;x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=false;L.W=r.width;L.H=r.height;},
+  rm(){layer.remove();skip?.remove();cap?.remove();layer=null;}};
+ L.fit();return L;
 }
 /* A still in the trainer's box (the box the round draws the trainer in): dx/dy offset, flip (turned about the body axis),
    sx/sy (squeeze about the feet), rot (the head turned about the neck, radians), alpha. */
@@ -267,7 +283,7 @@ function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;
   return t<END;}};}
 /* The video-reference clips (kick disciplines): STARTER and FAIL from the owner's acting on our avatar. Each is drawn
    frame by frame in the trainer's box at 8 fps; FAIL_CAMERA is the male clip thrown at the glass, or, for the female
-   trainer, her FAIL clip; once her pad has left the top of the frame it is drawn dropping back in at the glass. The still versions above
+   trainer, her FAIL clip with the throw to the left cut out: from the pad held overhead the page's pad flies at the glass. The still versions above
    stay as the fallback (a clip not loaded yet, Boxing, reduced motion). */
 function clipImg(a,an){if(!kick()||!D[a].clips||!D[a].clips[an])return null;return img(dir(a)+'intro/'+a+'-'+an+(SUF[TMDisc.key]||'')+'.webp');}
 function clipReady(a,an){return ok(clipImg(a,an));}
@@ -277,10 +293,10 @@ function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[an],im=clipImg
   const k=g.h/560;
   if(t<len){const i=Math.min(C.n-1,Math.floor(t/ms)),[cw,ch]=C.cell;L.x.drawImage(im,i*cw,0,cw,ch,Math.round(g.x),Math.round(g.y),Math.round(g.w),Math.round(g.h));}
   if(cam&&ev.impact!=null)once(ev.impact,()=>impact(L,L.W/2,L.H*.42));
-  if(cam&&ev.impact==null&&ev.release!=null&&t>=ev.release&&S.pad&&ok(S.pad)){   /* the female FAIL clip: the thrown pad drops back in from the top at the glass */
-   const R=ev.release+150,FLY=420,p=seg(t,R,R+FLY),e=inn(p),w=(box[2]-box[0])*k,h=(box[3]-box[1])*k,sx0=g.x+g.w*.15,sy0=-h,ex=L.W/2,ey=L.H*.42;   /* her pad has left the top of the frame: it comes back down at the glass */
+  if(cam&&ev.launch!=null&&t>=ev.launch&&S.pad&&ok(S.pad)){   /* the spliced female clip: the pad flies at the glass from where it was in her raised hand */
+   const R=ev.launch,FLY=380,p=seg(t,R,R+FLY),e=inn(p),w=(box[2]-box[0])*k,h=(box[3]-box[1])*k,sx0=g.x+g.w*ev.at[0],sy0=g.y+g.h*ev.at[1],ex=L.W/2,ey=L.H*.42;
    let X,Y,sc,rot;
-   if(p<1){const cx=(sx0+ex)/2,cy=Math.min(sy0,ey)-L.H*.12;X=(1-e)*(1-e)*sx0+2*(1-e)*e*cx+e*e*ex;Y=(1-e)*(1-e)*sy0+2*(1-e)*e*cy+e*e*ey;sc=.9+2.3*e;rot=540*e*Math.PI/180;}
+   if(p<1){const cx=(sx0+ex)/2,cy=Math.min(sy0,ey)-L.H*.12;X=(1-e)*(1-e)*sx0+2*(1-e)*e*cx+e*e*ex;Y=(1-e)*(1-e)*sy0+2*(1-e)*e*cy+e*e*ey;sc=1+2.2*e;rot=540*e*Math.PI/180;}
    else{const q=seg(t,R+FLY+60,R+FLY+560);X=ex;Y=ey+inn(q)*(L.H*1.25);sc=3.2*(1-q*.15);rot=(540+40*q)*Math.PI/180;once(R+FLY,()=>impact(L,ex,ey));}
    const x=L.x,sq=t>=R+FLY&&t<R+FLY+60;x.save();x.translate(X,Y);x.rotate(rot);x.scale(sc*(sq?1.15:1),sc*(sq?.85:1));x.drawImage(S.pad,-w/2,-h/2,w,h);x.restore();}
   return t<len+empty;}};}
@@ -305,7 +321,7 @@ function play(anim,{skippable=true,onEnd=()=>{},keepState}={}){
  run={L,end(skip){if(done)return;done=true;run=null;const fin=()=>{L.rm();for(const e of [document.getElementById('canvas')])if(e)e.style.transform='';onEnd(!!skip);};
    if(L.crack&&!skip&&!reduced){L.crack.style.transition='opacity 300ms';L.crack.style.opacity=0;setTimeout(fin,300);}else fin();}};
  const step=now=>{if(done)return;if(keepState&&!keepState()){run.end(true);return;}
-  const t=now-t0,g=geometry();L.x.clearRect(0,0,L.W,L.H);const more=anim.frame(L,g,t,once);if(!more){run.end(false);return;}requestAnimationFrame(step);};
+  L.fit();const t=now-t0,g=geometry();L.x.clearRect(0,0,L.W,L.H);const more=anim.frame(L,g,t,once);if(!more){run.end(false);return;}requestAnimationFrame(step);};
  requestAnimationFrame(step);
 }
 /* STARTER: once per session, on START of a touch round, before the count-in; never under reduced motion. */

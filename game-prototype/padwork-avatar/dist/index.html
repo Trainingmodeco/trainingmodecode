@@ -1521,7 +1521,14 @@ function cue(now){
 function point(g,a,i){const q=D.pts[a]?.[i.st];if(!q)return null;const ax=D.axis[a]/D.cell[0],x=i.mirror?2*ax-q[0]:q[0];
  return {x:g.x+g.w*x,y:g.y+g.h*q[1],r:g.r};}
 function target(g,pad){if(!on()||!pad||pad!==lastPad||!lastInfo)return null;return point(g,avatar,lastInfo);}
-function fit(g){return {...g,sprite:true,thai:true,points:{...g.points}};}
+/* The feet stand clear of the END ROUND row (owner, 2026-12-20: "both avatars are too low"): the foot line is kept at
+   least LIFT px above the bottom row of the arena (END ROUND is 44 px tall, 7 px from the bottom, plus an 8 px gap).
+   One baseline for the STARTER, the count-in, every cue and the FAIL. */
+const LIFT=59;
+function fit(g){const s=document.getElementById('stop'),r=s&&!s.hidden?s.getBoundingClientRect():null,a=document.getElementById('arena').getBoundingClientRect();
+ const foot=r&&r.height?Math.min(rect.h-LIFT,r.top-a.top-8):rect.h-LIFT,over=Math.max(0,g.y+g.h-foot),up=Math.min(over,Math.max(0,g.y-4));
+ const pts={};for(const [k,p] of Object.entries(g.points||{}))pts[k]={...p,y:p.y-up};
+ return {...g,y:g.y-up,sprite:true,thai:true,points:pts};}
 function frameOf(a,st,t){const n=D.n[a][st];return reduced?0:Math.floor(t/(1000/D.fps))%n;}
 function paint(c,g,a,st,mirror,t,off,alpha){
  let im=img(a,st,1),idx=frameOf(a,st,t),cell=true;
@@ -1629,7 +1636,7 @@ window.__tmEmbed={v:1,next:go};
 /* Triggers and timings: change them here. FAIL_SHORT_SEC stays equal to MIN_SECONDS in the app's padworkResult.js. */
 const CFG={offKey:'tm-pad-intro-off',starterKey:'tm-pad-starter-seen',failsKey:'tm-pad-fails-in-row',cameraKey:'tm-pad-fail-camera-seen',
  FAIL_MIN_SEC:5,FAIL_SHORT_SEC:30,FAIL_MIN_CALLED:6,FAIL_ACCURACY:.40,CAMERA_AFTER_FAILS:3,CAMERA_CHANCE:.2,EMPTY_MS:900,STEP_MS:600};
-const D={"male":{"axis":192.5,"thai":{"pad":[255,225,335,369],"neck":{"down":[76,158,224],"ready":[76,157,224]}},"box":{"pad":null,"axis":193.3,"neck":{"down":[77,159,225],"ready":[77,159,225]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2100}},"fail-camera":{"n":41,"fps":8,"cell":[304,448],"ev":{"impact":2200}}}},"female":{"axis":189.6,"thai":{"pad":[244,224,314,355],"neck":{"down":[123,155,254],"ready":[76,156,242]}},"box":{"pad":null,"axis":190.3,"neck":{"down":[122,157,255],"ready":[122,157,255]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2200}}}}},SUF={kickboxing:'-kickboxing',mma:'-mma'},mem={},store={};
+const D={"male":{"axis":192.5,"thai":{"pad":[255,225,335,369],"neck":{"down":[76,158,224],"ready":[76,157,224]}},"box":{"pad":null,"axis":193.3,"neck":{"down":[77,159,225],"ready":[77,159,225]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2100}},"fail-camera":{"n":41,"fps":8,"cell":[304,448],"ev":{"impact":2200}}}},"female":{"axis":189.6,"thai":{"pad":[244,224,314,355],"neck":{"down":[123,155,254],"ready":[76,156,242]}},"box":{"pad":null,"axis":190.3,"neck":{"down":[122,157,255],"ready":[122,157,255]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2200}},"fail-camera":{"n":38,"fps":8,"cell":[304,448],"ev":{"at":[0.544,0.063],"launch":2250}}}}},SUF={kickboxing:'-kickboxing',mma:'-mma'},mem={},store={};
 const ss={get:k=>{try{return sessionStorage.getItem(k);}catch{return mem[k]??null;}},set:(k,v)=>{try{sessionStorage.setItem(k,v);}catch{mem[k]=v;}}};
 const off=()=>ss.get(CFG.offKey)==='1';   /* tests that time a round set this key: no STARTER, no FAIL */
 const kick=()=>!!(window.TMDisc&&TMDisc.kicks&&TMDisc.round());
@@ -1648,9 +1655,13 @@ function mount(skippable){
  let skip=null,cap=null;
  if(skippable){skip=document.createElement('button');skip.id='tmIntroSkip';skip.type='button';skip.setAttribute('aria-label','Skip the trainer animation');skip.onclick=()=>run&&run.end(true);
   cap=document.createElement('div');cap.id='tmIntroCap';cap.textContent='Tap to skip';arena.append(skip,cap);}
- const r=arena.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1);cv.width=Math.round(r.width*dpr);cv.height=Math.round(r.height*dpr);
- const x=cv.getContext('2d');x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=false;
- return {arena,cv,x,fl,W:r.width,H:r.height,rm(){layer.remove();skip?.remove();cap?.remove();layer=null;}};
+ const x=cv.getContext('2d');
+ /* The arena grows when the round's layout lands (setup -> intro), after the layer is mounted: size the canvas to the
+    arena every frame, or the first size is stretched and the trainer is drawn taller and lower than the round's box. */
+ const L={arena,cv,x,fl,W:0,H:0,fit(){const r=cv.getBoundingClientRect(),dpr=Math.min(2,devicePixelRatio||1),w=Math.round(r.width*dpr),h=Math.round(r.height*dpr);
+   if(cv.width===w&&cv.height===h&&L.W)return;cv.width=w;cv.height=h;x.setTransform(dpr,0,0,dpr,0,0);x.imageSmoothingEnabled=false;L.W=r.width;L.H=r.height;},
+  rm(){layer.remove();skip?.remove();cap?.remove();layer=null;}};
+ L.fit();return L;
 }
 /* A still in the trainer's box (the box the round draws the trainer in): dx/dy offset, flip (turned about the body axis),
    sx/sy (squeeze about the feet), rot (the head turned about the neck, radians), alpha. */
@@ -1725,7 +1736,7 @@ function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;
   return t<END;}};}
 /* The video-reference clips (kick disciplines): STARTER and FAIL from the owner's acting on our avatar. Each is drawn
    frame by frame in the trainer's box at 8 fps; FAIL_CAMERA is the male clip thrown at the glass, or, for the female
-   trainer, her FAIL clip; once her pad has left the top of the frame it is drawn dropping back in at the glass. The still versions above
+   trainer, her FAIL clip with the throw to the left cut out: from the pad held overhead the page's pad flies at the glass. The still versions above
    stay as the fallback (a clip not loaded yet, Boxing, reduced motion). */
 function clipImg(a,an){if(!kick()||!D[a].clips||!D[a].clips[an])return null;return img(dir(a)+'intro/'+a+'-'+an+(SUF[TMDisc.key]||'')+'.webp');}
 function clipReady(a,an){return ok(clipImg(a,an));}
@@ -1735,10 +1746,10 @@ function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[an],im=clipImg
   const k=g.h/560;
   if(t<len){const i=Math.min(C.n-1,Math.floor(t/ms)),[cw,ch]=C.cell;L.x.drawImage(im,i*cw,0,cw,ch,Math.round(g.x),Math.round(g.y),Math.round(g.w),Math.round(g.h));}
   if(cam&&ev.impact!=null)once(ev.impact,()=>impact(L,L.W/2,L.H*.42));
-  if(cam&&ev.impact==null&&ev.release!=null&&t>=ev.release&&S.pad&&ok(S.pad)){   /* the female FAIL clip: the thrown pad drops back in from the top at the glass */
-   const R=ev.release+150,FLY=420,p=seg(t,R,R+FLY),e=inn(p),w=(box[2]-box[0])*k,h=(box[3]-box[1])*k,sx0=g.x+g.w*.15,sy0=-h,ex=L.W/2,ey=L.H*.42;   /* her pad has left the top of the frame: it comes back down at the glass */
+  if(cam&&ev.launch!=null&&t>=ev.launch&&S.pad&&ok(S.pad)){   /* the spliced female clip: the pad flies at the glass from where it was in her raised hand */
+   const R=ev.launch,FLY=380,p=seg(t,R,R+FLY),e=inn(p),w=(box[2]-box[0])*k,h=(box[3]-box[1])*k,sx0=g.x+g.w*ev.at[0],sy0=g.y+g.h*ev.at[1],ex=L.W/2,ey=L.H*.42;
    let X,Y,sc,rot;
-   if(p<1){const cx=(sx0+ex)/2,cy=Math.min(sy0,ey)-L.H*.12;X=(1-e)*(1-e)*sx0+2*(1-e)*e*cx+e*e*ex;Y=(1-e)*(1-e)*sy0+2*(1-e)*e*cy+e*e*ey;sc=.9+2.3*e;rot=540*e*Math.PI/180;}
+   if(p<1){const cx=(sx0+ex)/2,cy=Math.min(sy0,ey)-L.H*.12;X=(1-e)*(1-e)*sx0+2*(1-e)*e*cx+e*e*ex;Y=(1-e)*(1-e)*sy0+2*(1-e)*e*cy+e*e*ey;sc=1+2.2*e;rot=540*e*Math.PI/180;}
    else{const q=seg(t,R+FLY+60,R+FLY+560);X=ex;Y=ey+inn(q)*(L.H*1.25);sc=3.2*(1-q*.15);rot=(540+40*q)*Math.PI/180;once(R+FLY,()=>impact(L,ex,ey));}
    const x=L.x,sq=t>=R+FLY&&t<R+FLY+60;x.save();x.translate(X,Y);x.rotate(rot);x.scale(sc*(sq?1.15:1),sc*(sq?.85:1));x.drawImage(S.pad,-w/2,-h/2,w,h);x.restore();}
   return t<len+empty;}};}
@@ -1763,7 +1774,7 @@ function play(anim,{skippable=true,onEnd=()=>{},keepState}={}){
  run={L,end(skip){if(done)return;done=true;run=null;const fin=()=>{L.rm();for(const e of [document.getElementById('canvas')])if(e)e.style.transform='';onEnd(!!skip);};
    if(L.crack&&!skip&&!reduced){L.crack.style.transition='opacity 300ms';L.crack.style.opacity=0;setTimeout(fin,300);}else fin();}};
  const step=now=>{if(done)return;if(keepState&&!keepState()){run.end(true);return;}
-  const t=now-t0,g=geometry();L.x.clearRect(0,0,L.W,L.H);const more=anim.frame(L,g,t,once);if(!more){run.end(false);return;}requestAnimationFrame(step);};
+  L.fit();const t=now-t0,g=geometry();L.x.clearRect(0,0,L.W,L.H);const more=anim.frame(L,g,t,once);if(!more){run.end(false);return;}requestAnimationFrame(step);};
  requestAnimationFrame(step);
 }
 /* STARTER: once per session, on START of a touch round, before the count-in; never under reduced motion. */

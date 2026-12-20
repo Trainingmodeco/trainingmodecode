@@ -352,3 +352,28 @@ I picked **Seedance 2.5** because the owner pinned it, and it pins the first fra
 - **Fallback:** the still-based versions remain for a clip not loaded yet, for Boxing (gold Thai pads do not fit its red mitts) and for reduced motion.
 - **Unchanged:** triggers, the config block, the result message order, skip, no scroll and embed mode.
 - **Files:** sources are in `assets/higgsfield-intro/src/` (our avatar only); keyed strips are in `assets/higgsfield-intro/<trainer>/<anim>/<colour>/`.
+
+## 8. Owner's edits (2026-12-20, no credits)
+
+**Female FAIL_CAMERA: the throw to the left is cut.** The owner marked frames on screenshots: "the throw to the left doesn't make sense". Her FAIL_CAMERA was built from her FAIL clip, where the arm swings out to the left after the pad leaves. Now `tools/intro_fail.py` (`CLIPS['female']['fail-camera']`) builds it as a splice of that clip:
+- It keeps frames 0-17 (pad off, the pad raised overhead) and frames 21-40 (the empty hand coming down, the walk-off).
+- It drops frames 18-20 (the swing and release to the left).
+- The cut lands from the raised pad straight onto the raised empty hand, so there is no pop.
+
+The page then launches its own pad sprite at the viewer. It starts where the pad sits in frame 17, as measured by `build_clips` (`ev.at`, 54% across and 6% down the trainer box), at 2.25 s, and scales toward the glass. The thud, crack, flash and shake follow. This applies to all three pad colours. Before, the pad dropped in from the top of the screen.
+
+**Male FAIL_CAMERA is unchanged.** He throws forward at the viewer, so it does not have the left-throw problem.
+
+**The trainer stands higher in the kick disciplines.** The owner said: "both avatars are too low for the get ready portions". Before, the feet overlapped END ROUND and the "Tap to skip" line. Now `TMThaiClips.fit` (`tools/thai_clips.py`) lifts the trainer box so the feet stay at least 59 px above the arena's bottom, and at least 8 px above the END ROUND top when that button shows. The head stays inside the arena.
+
+Every kick-discipline state draws from that one fit, so the STARTER, the count-in READY, the cues, READY, FAIL/FAIL_CAMERA and the hand-off all share one foot line. `verify-intro.mjs` checks the following at 390x844, 360x640 and 412x915:
+
+| Viewport | Feet (px) | END ROUND top (px) | Tap to skip top (px) |
+|---|---|---|---|
+| 390x844 | 540 | 553 | 579 |
+| 360x640 | 338 | 349 | 375 |
+| 412x915 | 574 | 587 | 613 |
+
+Boxing (red mitts, `TMSprites.fit`) is unchanged.
+
+**The STARTER was also drawn too low and too big.** This was a second cause. The intro layer's canvas took its size once, at mount, while the arena was still in its setup size (532 px tall at 390x844). The arena then grew to 604 px, and the browser stretched that canvas 13% taller, so the clip landed lower and bigger than the round's box. The layer now sizes its canvas to its own box every frame (`mount().fit()` in `tools/intro_fail.py`). `verify-intro.mjs` reads the STARTER's drawn pixels, checks that the canvas is not stretched, and checks that the lowest pixel stays above END ROUND: 541, 338 and 574 px at the three sizes.
