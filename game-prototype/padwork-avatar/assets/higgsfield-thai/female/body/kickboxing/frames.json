@@ -1,0 +1,21 @@
+{
+ "box": [
+  158,
+  306,
+  490,
+  1016
+ ],
+ "frames": 33,
+ "cell": [
+  209,
+  448
+ ],
+ "anchor": [
+  104,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 31,
+ "source_video": "female-body-kickboxing.mp4",
+ "every_nth_frame": 3
+}

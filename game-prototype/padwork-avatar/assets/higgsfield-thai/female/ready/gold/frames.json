@@ -1,0 +1,21 @@
+{
+ "box": [
+  206,
+  301,
+  490,
+  1016
+ ],
+ "frames": 33,
+ "cell": [
+  178,
+  448
+ ],
+ "anchor": [
+  89,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-ready.mp4",
+ "every_nth_frame": 3
+}

@@ -1,0 +1,21 @@
+{
+ "box": [
+  162,
+  306,
+  520,
+  1016
+ ],
+ "frames": 33,
+ "cell": [
+  226,
+  448
+ ],
+ "anchor": [
+  113,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-jab-cross-kickboxing.mp4",
+ "every_nth_frame": 3
+}

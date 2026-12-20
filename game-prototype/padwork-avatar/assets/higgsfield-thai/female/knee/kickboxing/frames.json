@@ -1,0 +1,21 @@
+{
+ "box": [
+  180,
+  308,
+  490,
+  1014
+ ],
+ "frames": 33,
+ "cell": [
+  197,
+  448
+ ],
+ "anchor": [
+  98,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-knee-kickboxing.mp4",
+ "every_nth_frame": 3
+}

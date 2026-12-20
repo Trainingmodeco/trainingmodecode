@@ -1,0 +1,21 @@
+{
+ "box": [
+  164,
+  298,
+  532,
+  998
+ ],
+ "frames": 33,
+ "cell": [
+  236,
+  448
+ ],
+ "anchor": [
+  118,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-low-kickboxing.mp4",
+ "every_nth_frame": 3
+}

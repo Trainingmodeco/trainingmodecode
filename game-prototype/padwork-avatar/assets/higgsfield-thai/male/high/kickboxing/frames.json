@@ -1,0 +1,21 @@
+{
+ "box": [
+  158,
+  272,
+  528,
+  1016
+ ],
+ "frames": 33,
+ "cell": [
+  223,
+  448
+ ],
+ "anchor": [
+  111,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 31,
+ "source_video": "male-high-kickboxing.mp4",
+ "every_nth_frame": 3
+}

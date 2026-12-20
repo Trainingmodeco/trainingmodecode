@@ -1,0 +1,21 @@
+{
+ "box": [
+  212,
+  306,
+  564,
+  1018
+ ],
+ "frames": 33,
+ "cell": [
+  221,
+  448
+ ],
+ "anchor": [
+  110,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-uppercut-kickboxing.mp4",
+ "every_nth_frame": 3
+}

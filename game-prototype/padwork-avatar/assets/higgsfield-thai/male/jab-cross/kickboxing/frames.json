@@ -1,0 +1,21 @@
+{
+ "box": [
+  140,
+  302,
+  566,
+  1018
+ ],
+ "frames": 33,
+ "cell": [
+  267,
+  448
+ ],
+ "anchor": [
+  133,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-jab-cross-kickboxing.mp4",
+ "every_nth_frame": 3
+}
