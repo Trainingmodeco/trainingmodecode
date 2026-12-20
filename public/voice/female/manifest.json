@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 90,
+ "version": 92,
  "clips": {
   "0": {
    "file": "0.4aa4d511.mp3",
@@ -3111,8 +3111,8 @@
    "ms": 1416
   },
   "controlled to the end": {
-   "file": "controlled_to_the_end.203da656.mp3",
-   "ms": 1032
+   "file": "controlled_to_the_end.88d62bd6.mp3",
+   "ms": 1464
   },
   "corner time": {
    "file": "corner_time.499705b7.mp3",
@@ -3355,8 +3355,8 @@
    "ms": 1417
   },
   "2.25": {
-   "file": "2_25.81389af0.mp3",
-   "ms": 1056
+   "file": "2_25.5e8ed882.mp3",
+   "ms": 1800
   },
   "2.5": {
    "file": "2_5.fee1cfd4.mp3",
@@ -5275,8 +5275,8 @@
    "ms": 1056
   },
   "control the neck": {
-   "file": "control_the_neck.e1b42ed1.mp3",
-   "ms": 1392
+   "file": "control_the_neck.06ac6628.mp3",
+   "ms": 1320
   },
   "control the position first": {
    "file": "control_the_position_first.b36013cf.mp3",
@@ -8503,8 +8503,8 @@
    "ms": 2136
   },
   "stand with feet shoulder width": {
-   "file": "stand_with_feet_shoulder_width.d68e3afc.mp3",
-   "ms": 2088
+   "file": "stand_with_feet_shoulder_width.8de6dbaa.mp3",
+   "ms": 2016
   },
   "stand with feet shoulder width apart": {
    "file": "stand_with_feet_shoulder_width_apart.af1aa775.mp3",
@@ -8823,8 +8823,8 @@
    "ms": 648
   },
   "surge": {
-   "file": "surge.054124fd.mp3",
-   "ms": 768
+   "file": "surge.2963ce19.mp3",
+   "ms": 744
   },
   "surge over": {
    "file": "surge_over.9ecdf727.mp3",

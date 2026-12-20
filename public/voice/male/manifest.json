@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 96,
+ "version": 97,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -199,8 +199,8 @@
    "ms": 696
   },
   "49": {
-   "file": "49.71c9f209.mp3",
-   "ms": 1152
+   "file": "49.0950fbf3.mp3",
+   "ms": 960
   },
   "50": {
    "file": "50.e4e7d7db.mp3",
@@ -2527,8 +2527,8 @@
    "ms": 1297
   },
   "land the shin": {
-   "file": "land_the_shin.d20bd611.mp3",
-   "ms": 847
+   "file": "land_the_shin.b9e17e0f.mp3",
+   "ms": 1080
   },
   "last one": {
    "file": "last_one.222817fa.mp3",
@@ -6095,8 +6095,8 @@
    "ms": 2527
   },
   "goblet or front squat": {
-   "file": "goblet_or_front_squat.2eaee558.mp3",
-   "ms": 2136
+   "file": "goblet_or_front_squat.fd720e5e.mp3",
+   "ms": 1776
   },
   "goblet reverse lunges": {
    "file": "goblet_reverse_lunges.4c7e8080.mp3",
@@ -6987,8 +6987,8 @@
    "ms": 697
   },
   "low and hard": {
-   "file": "low_and_hard.3812142f.mp3",
-   "ms": 1027
+   "file": "low_and_hard.31a762ab.mp3",
+   "ms": 1488
   },
   "low box or tuck jumps": {
    "file": "low_box_or_tuck_jumps.bff8b54e.mp3",
@@ -7183,8 +7183,8 @@
    "ms": 1536
   },
   "neck isometric series": {
-   "file": "neck_isometric_series.47015562.mp3",
-   "ms": 1997
+   "file": "neck_isometric_series.f82695c6.mp3",
+   "ms": 1944
   },
   "neck isometrics": {
    "file": "neck_isometrics.74c7dd6a.mp3",
@@ -7195,8 +7195,8 @@
    "ms": 2808
   },
   "neuromuscular warm up gate": {
-   "file": "neuromuscular_warm_up_gate.bd7126a6.mp3",
-   "ms": 1524
+   "file": "neuromuscular_warm_up_gate.b3783243.mp3",
+   "ms": 2016
   },
   "never back straight in": {
    "file": "never_back_straight_in.871b5534.mp3",
@@ -9955,8 +9955,8 @@
    "ms": 1457
   },
   "body shot power": {
-   "file": "body_shot_power.1a6d0151.mp3",
-   "ms": 937
+   "file": "body_shot_power.7368f6a8.mp3",
+   "ms": 1176
   },
   "body shots": {
    "file": "body_shots.51e83fe0.mp3",
@@ -12719,8 +12719,8 @@
    "ms": 1286
   },
   "minute check and kick": {
-   "file": "minute_check_and_kick.1f7339ad.mp3",
-   "ms": 1977
+   "file": "minute_check_and_kick.1c77810f.mp3",
+   "ms": 1656
   },
   "minute clinch knees": {
    "file": "minute_clinch_knees.a2dd1e59.mp3",
@@ -13019,8 +13019,8 @@
    "ms": 967
   },
   "never stand in front": {
-   "file": "never_stand_in_front.856eb228.mp3",
-   "ms": 1167
+   "file": "never_stand_in_front.2ba74d38.mp3",
+   "ms": 1536
   },
   "never stand on the center line": {
    "file": "never_stand_on_the_center_line.c772b9f3.mp3",
@@ -16383,8 +16383,8 @@
    "ms": 1464
   },
   "a little slow": {
-   "file": "a_little_slow.5aacb151.mp3",
-   "ms": 867
+   "file": "a_little_slow.d79c7c45.mp3",
+   "ms": 1248
   },
   "find the target pace and hold it": {
    "file": "find_the_target_pace_and_hold_it.e386af5d.mp3",
@@ -22463,8 +22463,8 @@
    "ms": 1067
   },
   "every combination ends with the straight": {
-   "file": "every_combination_ends_with_the_straight.70ec3d9c.mp3",
-   "ms": 2297
+   "file": "every_combination_ends_with_the_straight.8be68a77.mp3",
+   "ms": 2184
   },
   "frame and pull": {
    "file": "frame_and_pull.0ad82c16.mp3",
@@ -26259,8 +26259,8 @@
    "ms": 2447
   },
   "light dumbbell good mornings complete": {
-   "file": "light_dumbbell_good_mornings_complete.431794f8.mp3",
-   "ms": 2040
+   "file": "light_dumbbell_good_mornings_complete.a1831b7b.mp3",
+   "ms": 2016
   },
   "straight into light romanian deadlift": {
    "file": "straight_into_light_romanian_deadlift.b3bacaf8.mp3",
