@@ -477,6 +477,9 @@ export default function CardioProtocolPlayer({
     onComplete({
       completedTimeSeconds: totalElapsed,
       completed: true,
+      // Ran to the end (the clock or the goal distance), not FINISH EARLY / END:
+      // the summary's cheer is for this only (CardioMode, CardioSummary).
+      finished: !!done,
       gaps: gpsRef.current.gaps.slice(),
       totalGapMs: gpsRef.current.totalGapMs,
       ...extra,
@@ -621,7 +624,7 @@ export default function CardioProtocolPlayer({
   const trackedDistance = usingRealGps ? gpsDistanceUnit : simDistance;
   useEffect(() => {
     if (distanceMode && running && !done && trackedDistance >= simGoal) {
-      finish({ completedDistance: usingRealGps ? +trackedDistance.toFixed(2) : simGoal, distanceUnit: initialDistanceUnit });
+      finish({ completedDistance: usingRealGps ? +trackedDistance.toFixed(2) : simGoal, distanceUnit: initialDistanceUnit, finished: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [totalElapsed, gpsMeters, distanceMode, running, done]);

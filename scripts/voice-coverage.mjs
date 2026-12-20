@@ -49,6 +49,7 @@ export async function gatherFeatures() {
     'Training Arcade': ['ArcadeBenchmarkPlayer.jsx', 'ArcadeCadenceRepPlayer.jsx', 'ArcadeCardioPlayer.jsx', 'ArcadeStageIntroOverlay.jsx'],
     'Warm-up and mobility': ['shared/WarmupTimer.jsx', 'shared/MobilityBlock.jsx'],
     'Voice check': ['shared/VoiceCheck.jsx'],
+    'End screens': ['shared/useEndScreenCheer.js'],
   };
   // Every file that imports a speaking call from voiceCoach must be in the list
   // above, so a new screen that talks cannot be left out. Files that only prime,

@@ -1,6 +1,6 @@
 {
  "voice": "male",
- "version": 97,
+ "version": 98,
  "clips": {
   "0": {
    "file": "0.9e00a2da.mp3",
@@ -29769,8 +29769,24 @@
   "10 meters bear crawl": {
    "file": "10_meters_bear_crawl.46338bf0.mp3",
    "ms": 1536
+  },
+  "good job": {
+   "file": "good_job.00e13e9c.mp3",
+   "ms": 648
+  },
+  "job well done": {
+   "file": "job_well_done.2e6306e1.mp3",
+   "ms": 1032
+  },
+  "solid session": {
+   "file": "solid_session.528053e7.mp3",
+   "ms": 1080
+  },
+  "strong finish": {
+   "file": "strong_finish.ed05e14b.mp3",
+   "ms": 1200
   }
  },
- "count": 7442,
+ "count": 7446,
  "builtAt": "2026-12-06T21:20:33.443Z"
 }
