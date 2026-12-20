@@ -1,0 +1,21 @@
+{
+ "box": [
+  158,
+  302,
+  498,
+  1016
+ ],
+ "frames": 33,
+ "cell": [
+  213,
+  448
+ ],
+ "anchor": [
+  106,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-high-kickboxing.mp4",
+ "every_nth_frame": 3
+}

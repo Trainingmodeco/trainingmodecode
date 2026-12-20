@@ -1,0 +1,21 @@
+{
+ "box": [
+  184,
+  303,
+  512,
+  1018
+ ],
+ "frames": 33,
+ "cell": [
+  206,
+  448
+ ],
+ "anchor": [
+  103,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-hook-mma.mp4",
+ "every_nth_frame": 3
+}

@@ -66,6 +66,16 @@ ONE Pad Work round, and `?discipline=boxing|kickboxing|muay-thai|mma` decides wh
 (punch pads, head movement, counters; camera and touch, unchanged); Kickboxing and Muay Thai mix punches with kicks and
 knees (Muay Thai also elbows and the flying knee; knees in Kickboxing are the owner's call of 2026-12-19), block or check the trainer's strikes, then counter (touch only, no head movement);
 MMA is wired like Kickboxing with the app's MMA list (content not decided by the owner). No drill tabs in the app's frame;
-standalone has a discipline picker and the old drills only by address (`?drill=pads|defense|kickcheck`). The trainer's arms do
-not hold a kick pad yet (existing holder poses stand in). Details and the credit estimate for real holder frames:
+standalone has a discipline picker and the old drills only by address (`?drill=pads|defense|kickcheck`). The trainer holds Thai pads
+in these rounds (see the Thai pads section below). Details and the credit estimate for real holder frames:
 `DISCIPLINES.md`. Build: `tools/discipline.py` (replaces `tools/kick_pads.py` and its `?kicks=1` flag). Check: `node verify-kicks.mjs`.
+
+### Thai pads in the kick disciplines (2026-12-20)
+In Kickboxing, Muay Thai and MMA rounds the trainer holds Thai pads for the whole round, in the colour of the discipline's tab:
+Kickboxing blue, Muay Thai gold, MMA black with white piping. READY (the neutral stance between cues) and the eight strike holds
+(LOW, BODY, HIGH, TEEP, KNEE, JAB_CROSS, HOOK, UPPERCUT) are hold-loop strips in `dist/moves/thai/` (8 fps). They are re-drawn
+into the frame of the approved stills, so the figure's head-to-feet height, foot baseline and axis match in every clip. The struck pad is the touch target.
+Only the selected trainer's 9 strips in the selected colour load (about 2.3-3.2 MB), READY first. Until a strip is in, the state's still stands in.
+A kick round never shows the red mitts or the old drawn kick shield. Boxing keeps its red-mitt strips. Build: `tools/discipline.py`, which runs
+`tools/thai_clips.py` (it rebuilds the strips only when the keyed clips change). Check: `node verify-kicks.mjs`. The cue-to-hold map
+and the clip notes are in `THAI-PAD-HOLDERS.md`.

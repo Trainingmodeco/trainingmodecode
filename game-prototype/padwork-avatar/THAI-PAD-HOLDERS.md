@@ -354,6 +354,108 @@ clip: 97 frames in about 25 s; the pad faces turn cleanly in every frame, includ
 pixels on the inner pad stay gold in some frames, small enough for the Aseprite pass). So the hold-loop clips need to be
 generated once, in gold, and recoloured for Kickboxing and MMA.
 
+### Phase 4: the braced hold-loop clips, 9 states x 2 trainers (2026-12-20)
+
+The owner approved the pad colours (Kickboxing blue, Muay Thai gold, MMA black with white piping) and said go ahead. Each
+state got one braced hold loop: generated once in gold (`seedance_2_5` pinned, `omni_reference`, 4 s, 720p, 9:16, no
+audio, start image = end image = the state's approved still), keyed, and recoloured for Kickboxing and MMA frame by frame.
+Prompts are in words only (no owner photo or video went to the generator). The male BODY test clip (Phase 3) is the male BODY clip.
+
+**Files** (`assets/higgsfield-thai/`): `src/<trainer>-<state>.mp4` is the gold green-screen source (720x1280, 24 fps, 97
+frames); `<trainer>/<state>/{gold,kickboxing,mma}/strip.png` + `frames.json` are the keyed strips (`video_to_sprites.py
+--height 448 --every 3 --fps 8 --colors 32`: 33 frames, cell height 448, as the mitt strips in `assets/higgsfield/`).
+Each clip crops to its own box, so cell widths differ (171-267 px) and the LOW states and the female UPPERCUT come from
+stills framed closer: normalise the scale per state when the strips are wired, as `key_still.py` does for the stills.
+
+**Prompt** (male; she/her for the female): the workflow's style line + "Muay Thai pad holder holding two gold Thai kick
+pads: <the state's pose sentence>. A calm holding loop: he stays braced in exactly this pose, with a small breathing sway
+of the shoulders and chest, the pads held steady in place. Near the end the <pad> gives a small, gentle absorbing push
+from an unseen strike, then settles straight back to exactly the starting pose for the last frames. ... The striker is
+never shown: no glove, no fist, no arm, no foot, no leg and no other person ever enters the frame, and no impact lines or
+sparks." The first male takes said "as if a <strike> lands on it": that drew a boxing glove and arm into the frame in
+JAB_CROSS and HOOK, so every later take uses the wording above.
+
+All 18 clips are in.
+
+**Checks, every clip** (`holdclips/review.py`, `extras.py` in the scratch folder; numbers in the PR): loop seam (mean
+difference of first and last frame over the figure, 0.014-0.030 of full scale), pad centroid drift (p90 under 2.2% of the
+figure height except HOOK, where the thin raised pad makes the centroid jump, checked by eye), pad area ratio, figure
+touching the frame edge, extra foreground blobs (an object apart from the figure), pad hue first vs last frame, mirror
+check against the approved still, and a 4-frame sheet by eye. Seedance treats the start image as a reference, not a
+fixed first frame: male JAB_CROSS, male UPPERCUT and the final female LOW came back mirrored and were flipped back
+(`ffmpeg hflip`) before keying. Recolours: `tools/recolor_clip.py` (new; needs `recolor_pads.py` from PR #128) keeps the
+pad region steady across frames, because the per-frame finder lost edge-on pads (the KNEE pads flickered gold). By the pad
+finder's gold test (hue 29-55, sat >= 0.6, value >= 0.45), every Kickboxing and MMA strip has 0 gold pixels.
+
+| Clip | Takes | Verdict |
+|---|---|---|
+| male READY, BODY, HIGH, TEEP, KNEE | 1 | good |
+| male JAB_CROSS | 2 (take 1: a glove flew in) | good, flipped to match the still |
+| male HOOK | 2 (take 1: a glove flew in, and it came out mirrored) | good |
+| male UPPERCUT | 1 | good, flipped to match the still |
+| male LOW | 2 (take 1: a third pad at the right thigh; take 2, approved by the owner, from our keyed LOW6-1 still on green, media `cc42d662`) | good: exactly two pads, the low pad against the outside of the thigh. The upper pad is held at shoulder height rather than across the chest as in the still. Flipped to match the still |
+| female READY, BODY, HIGH, TEEP, KNEE, JAB_CROSS, HOOK | 1 | good |
+| female UPPERCUT | 1 | usable: in the absorb the pad swings up to an upright hold beside the head for about 0.5 s, then returns |
+| female LOW | 4 (take 1: the low pad changed shape; take 2: a third pad; take 3: a gold edge piece behind the low pad, pad too upright; take 4, the owner's extra try, from our keyed LOW-3 still on green, media `e0d42ff3`) | good: two pads, the low pad angled against the thigh as in the still (the closest match to its still of all four takes). Flipped to match the still. The pad's own back edge shows as a second outline in MMA |
+
+Female BODY and HIGH: a thin brown shade on the far pad's side is not recoloured (it is the pads' shadow, hue below the gold test), visible on close look.
+
+Job ids (AI-use log), all `seedance_2_5`, 28 credits each:
+
+| Clip | Used job | Rejected takes |
+|---|---|---|
+| male READY | `615c3b52-0d5b-416b-8225-e4e9b0fef3c1` | |
+| male LOW | `c527dcbe-e187-46cc-88ef-012030b19bad` (flipped) | `615c5a29-64bd-4b46-80a3-b3df80ff1b1f` (third pad) |
+| male BODY | `0f7fc32b-beb6-41ce-9221-5b394d20b179` (Phase 3) | |
+| male HIGH | `2ed3b8ec-2433-4066-b624-5704e354238a` | |
+| male TEEP | `1aed821b-bf32-43b4-beae-536eb2fdc546` | |
+| male KNEE | `d3402caa-023e-46b6-9664-b5b1b3cc199d` | |
+| male JAB_CROSS | `c7807941-9552-45b5-8c3b-cc368e606dfa` (flipped) | `75dc45a0-19bf-4fa0-9bca-6ff557446778` (glove) |
+| male HOOK | `d6548071-786f-4ad0-9078-cb7c9cdd8b93` | `d0b8e177-56ce-4774-993a-802484790f2d` (glove) |
+| male UPPERCUT | `45fc8832-87a0-49c9-a991-6b7bef803c3c` (flipped) | |
+| female READY | `695c3dc8-f9b9-47ff-be72-31fb7648656d` | |
+| female LOW | `4035b4b0-73da-4ee8-932f-590d587ebfd8` (flipped) | `9bf9a76b-ef9b-4d12-accb-1a1bdd87bbc2` (pad morph), `f4f40743-6028-4cff-99e9-28e15ca4c79e` (third pad), `dd973fd3-292d-496d-899b-98cf7e820194` (gold behind the pad) |
+| female BODY | `8a4564ce-b118-4fbd-97ff-1e71de41caff` | |
+| female HIGH | `dfaccec0-21a0-48c5-898d-4ebe910594dc` | |
+| female TEEP | `94a582cf-1ab3-4807-9327-4d2334c3b8f5` | |
+| female KNEE | `5029a9a8-7b2e-4819-9899-2c75febd510d` | |
+| female JAB_CROSS | `be70e05c-6605-4a53-abaf-9a600cd278c8` | |
+| female HOOK | `28490eee-a918-4180-a472-ba22694dc853` | |
+| female UPPERCUT | `23375495-27a6-45c7-b087-7f2ec522bb0b` | |
+
+### Phase 5: wired into the Pad Work page (2026-12-20, no credits)
+
+The owner: "yes wire the clips into the Pad Work page". `tools/thai_clips.py` (run by `tools/discipline.py`) does three things:
+- It fits each clip's first frame to the state's approved still: the head-to-feet height, the foot baseline and the feet
+  centre. The fit's silhouette overlap with the still is 0.92-0.97. Male LOW is the exception at 0.61: the approved retake holds the low
+  pad nearer the middle and the upper pad at shoulder height, so the still and the clip differ in pose, not in scale.
+- It re-draws every frame into that 380x560 frame (strip cells of 304x448, about 1:1 with the keyed strips, 32 colours
+  kept, lossless WebP). It drops a last frame that repeats the first.
+- It measures the struck pad on the fitted gold frame. The page draws the strips in the still's box, flipped about the
+  still's body axis for the screen-right side of the mirrored holds.
+
+Cue to hold: the table above ("Every strike of the kick disciplines"). The JAB_CROSS hold takes the superman punch
+in front of the punching (rear) hand, so that pad sits on the side, not in the middle as the old face mitt did.
+
+Switching: a cue starts its loop at frame 0, which is fitted to the still. A 140 ms cross-fade covers the change of
+pose (READY to a hold and back). The scale and the foot line do not change between clips. Sizes: 54 strips, 16 MB in
+`dist/moves/thai/` (2.3-3.2 MB per trainer and colour, the only set a round loads), plus 48 small stills (1.0 MB) in
+`dist/moves/poses/`.
+
+**Female BODY and HIGH side face (owner, 2026-12-20: "fix the female thin brown shade first").** The far pad's thickness
+shows as a gold band beside its face, cut into short pieces by black stitches, so the finder dropped it and it stayed
+tan to brown in Kickboxing and MMA. `tools/recolor_clip.py --side-faces` adds every gold-to-tan piece (hue 27-62; skin
+is 13-22) lying mostly within 30 px (at 560) of a pad face; the Kickboxing and MMA strips of female BODY and HIGH were
+re-keyed with it (gold unchanged). Only those two clips use the option: next to the head (HOOK) the earrings would
+qualify too. Left: a few gold rivets on the HIGH wrist strap turn blue (MMA: white), and MMA draws piping around the
+stitch pieces of the side band.
+
+### Open items
+
+- **Male LOW hold clip** (owner, 2026-12-20: "the female low kick is better than the male low kick but can fix that
+  later just remind me"): the approved retake holds the upper pad at shoulder height, not across the chest as in the
+  LOW still; the female LOW matches its still. Remind the owner; a retake is 28 credits.
+
 ## Credit ledger (ceiling 520, raised to 810 on 2026-12-20)
 
 | Date | What | Credits | Balance after |
@@ -374,7 +476,16 @@ generated once, in gold, and recoloured for Kickboxing and MMA.
 | 2026-12-20 | Male LOW v6 from the owner's sketch, 1 call x 4 | 3 | 3,020.38 |
 | 2026-12-20 | Female LOW + 3 punch holds, 4 calls x 4 | 12 | |
 | 2026-12-20 | PADS_DOWN male + female, 2 calls x 4 | 6 | 3,002.38 |
-| | **Total spent (ceiling raised to 810 by the owner)** | **124** | |
+| 2026-12-20 | Hold clips, male, 8 (BODY = the test clip) | 224 | 2,778.38 |
+| 2026-12-20 | Hold clips: male JAB_CROSS + HOOK retakes, female 9 | 308 | |
+| 2026-12-20 | Hold clips: female LOW retakes 1 and 2 | 56 | |
+| 2026-12-20 | Hold clips: male LOW retake + female LOW 4th take (owner approved, past the stop) | 56 | 2,262.38 (own spend; the account read 2,062.38 after 200 more credits of Genjutsu jobs at 04:28 UTC, not this job) |
+| | **Total spent on this job (ceiling 810)** | **768** | |
+
+Not this job: 96 credits of "Genjutsu Lite - Motion Transfer" (5 jobs at 03:47 UTC, 2026-12-20) came off the same
+account while the clips were running, so the account balance after the last clip is 2,318.38, not 2,414.38. Counting
+those, 808 was gone since the 3,126.38 start, so the male LOW retake waited; the owner then approved it and a last
+female LOW take (56), saying the Genjutsu jobs do not count against this job.
 
 ## New quote: 9 states x 2 trainers (2026-12-20)
 

@@ -14,8 +14,9 @@ const dist = path.resolve(args[0] || new URL('./dist', import.meta.url).pathname
 let bad = 0; const say = (ok, m) => { if (!ok) bad++; console.log((ok ? 'OK   ' : 'FAIL ') + m); };
 const types = { '.html': 'text/html', '.webp': 'image/webp', '.png': 'image/png', '.woff2': 'font/woff2', '.js': 'text/javascript', '.json': 'application/json' };
 const HOST = (src) => `<!doctype html><meta name=viewport content="width=device-width"><body style="margin:0"><iframe id="f" src="${src}" style="width:100vw;height:100vh;border:0;display:block"></iframe><script>window.got=[];addEventListener("message",e=>got.push({origin:e.origin,data:e.data,fromFrame:e.source===document.getElementById("f").contentWindow}))</script>`;
+const fetched = [];
 const srv = http.createServer((q, r) => {
-  const u = new URL(q.url, 'http://x');
+  const u = new URL(q.url, 'http://x'); fetched.push(decodeURIComponent(u.pathname));
   if (u.pathname === '/__host.html') { r.writeHead(200, { 'content-type': 'text/html' }).end(HOST(u.searchParams.get('src'))); return; }
   let p = decodeURIComponent(u.pathname); if (p.endsWith('/')) p += 'index.html'; const f = path.join(dist, p);
   if (!f.startsWith(dist) || !fs.existsSync(f)) { r.writeHead(404).end(); return; }
@@ -99,7 +100,9 @@ for (const [key, label] of Object.entries(DISCS)) {
 // 2. Kick-side pads: side logic, heights and hit-testing, both trainers, both stances, both phone sizes.
 const ORTHO = { 'LEAD LOW KICK': 'L', 'REAR LOW KICK': 'R', 'LEAD BODY KICK': 'L', 'REAR BODY KICK': 'R', 'LEAD HIGH KICK': 'L', 'REAR HIGH KICK': 'R',
   'SWITCH KICK': 'L', 'HOOK KICK': 'R', 'QUESTION MARK KICK': 'L', 'LEAD ELBOW': 'L', 'REAR ELBOW': 'R', 'SPINNING BACKFIST': 'L', 'SPINNING BACK ELBOW': 'L',
-  'LEAD TEEP': 'C', 'REAR TEEP': 'C', 'LEAD KNEE': 'C', 'REAR KNEE': 'C', 'SUPERMAN PUNCH': 'C' };
+  'LEAD TEEP': 'C', 'REAR TEEP': 'C', 'LEAD KNEE': 'C', 'REAR KNEE': 'C', 'SUPERMAN PUNCH': 'R' };
+// SUPERMAN PUNCH: the Thai-pad holder takes it on the JAB_CROSS hold in front of the punching (rear) hand, so it sits on
+// that hand's side, not in the middle as the old face mitt did (tools/thai_clips.py).
 const NAMES = Object.keys(ORTHO);
 for (const who of ['male', 'female']) for (const stance of ['orthodox', 'southpaw']) for (const vp of [{ w: 360, h: 740 }, { w: 390, h: 844 }]) {
   const page = await open(`/?embed=app&discipline=mma&trainer=${who}`, vp);
@@ -115,7 +118,7 @@ for (const who of ['male', 'female']) for (const stance of ['orthodox', 'southpa
     if (!s.shown) { fails.push(name + ': no target'); continue; }
     if (s.w < 44) fails.push(name + ': target ' + Math.round(s.w) + ' px');
     let want = ORTHO[name]; if (stance === 'southpaw' && want !== 'C') want = want === 'L' ? 'R' : 'L';
-    const off = (s.x - s.axis) / s.h, got = Math.abs(off) < .06 ? 'C' : off < 0 ? 'L' : 'R';
+    const off = (s.x - s.axis) / s.h, got = Math.abs(off) < .07 ? 'C' : off < 0 ? 'L' : 'R';  // the Thai TEEP / KNEE pads sit up to .06 off the axis
     if (got !== want) fails.push(`${name}: side ${got}, want ${want} (off ${off.toFixed(2)})`);
     const leadLeg = stance === 'southpaw' ? 'RIGHT' : 'LEFT', rearLeg = leadLeg === 'LEFT' ? 'RIGHT' : 'LEFT';
     const limbSide = /^LEAD|SWITCH|HOOK KICK|QUESTION/.test(name) ? leadLeg : rearLeg;
@@ -131,11 +134,67 @@ for (const who of ['male', 'female']) for (const stance of ['orthodox', 'southpa
     if (after !== s.hitsBefore + 1) fails.push(name + ': tap did not score'); else hits++;
   }
   const low = ['LEAD LOW KICK', 'REAR LOW KICK'].map((n) => ys[n]), body = ['LEAD BODY KICK', 'REAR BODY KICK'].map((n) => ys[n]), high = ['LEAD HIGH KICK', 'REAR HIGH KICK'].map((n) => ys[n]);
-  const heights = Math.min(...low) > .62 && Math.max(...body) < .55 && Math.min(...body) > .35 && Math.max(...high) < .25 && Math.min(...low) > Math.max(...body) && Math.min(...body) > Math.max(...high);
+  // the Thai pads: LOW on the outside of the thigh (.55-.62 of the frame), BODY at the ribs (.30-.32), HIGH beside the head (.17-.20)
+  const heights = Math.min(...low) > .5 && Math.max(...body) < .45 && Math.min(...body) > .25 && Math.max(...high) < .25 && Math.min(...low) > Math.max(...body) && Math.min(...body) > Math.max(...high);
   if (!heights) fails.push('heights low ' + low.map((v) => v.toFixed(2)) + ' body ' + body.map((v) => v.toFixed(2)) + ' high ' + high.map((v) => v.toFixed(2)));
   say(!fails.length, `${who} ${stance} ${vp.w}x${vp.h}: ${hits}/${NAMES.length} pads on the right side, at the right height, 44 px or more, tap scores, far side misses${fails.length ? ' :: ' + fails.join('; ') : ''}`);
   await page.context().close();
 }
+
+// 2b. The holder in each kick discipline: the Thai-pad hold loops in the discipline's colour (Kickboxing blue, Muay Thai
+// gold, MMA black with white piping), only the selected trainer's set is fetched, never a red-mitt strip or a red frame;
+// every state's strip plays and its pad is under the touch target. Boxing keeps the red-mitt strips.
+const THEME = { kickboxing: ['-kickboxing', (r, g, b) => b > 120 && b > r + 50 && b > g + 20], 'muay-thai': ['', (r, g, b) => r > 160 && g > 95 && b < 90 && r > b + 80],
+  mma: ['-mma', (r, g, b) => (Math.max(r, g, b) - Math.min(r, g, b) < 30 && Math.max(r, g, b) < 110) || Math.min(r, g, b) > 195] };
+const STATE_OF = { 'REAR LOW KICK': 'low', 'LEAD BODY KICK': 'body', 'REAR HIGH KICK': 'high', 'LEAD TEEP': 'teep', 'REAR KNEE': 'knee', JAB: 'jab-cross', HOOK: 'hook', 'LEAD UPPERCUT': 'uppercut', 'FLYING KNEE': 'knee', 'SPINNING BACKFIST': 'hook', 'SUPERMAN PUNCH': 'jab-cross' };
+const sample = (fr, pt, frac) => fr.evaluate(([px, py, rr, f]) => { const g = geometry(), d = c.width / rect.w; const q = px === null ? null : { x: px, y: py, r: rr };
+  const box = q ? [q.x - q.r * f, q.y - q.r * f, q.x + q.r * f, q.y + q.r * f] : [g.x, g.y, g.x + g.w, g.y + g.h];
+  const [x0, y0, x1, y1] = box.map((v) => Math.round(v * d)), im = ctx.getImageData(Math.max(0, x0), Math.max(0, y0), Math.max(1, x1 - x0), Math.max(1, y1 - y0)).data, px2 = [];
+  for (let k = 0; k < im.length; k += 4) if (im[k + 3] > 0) px2.push([im[k], im[k + 1], im[k + 2]]); return px2; }, [pt?.x ?? null, pt?.y ?? null, pt?.r ?? null, frac]);
+for (const key of ['kickboxing', 'muay-thai', 'mma']) for (const who of ['male', 'female']) {
+  const [suf, isTheme] = THEME[key]; const from = fetched.length;
+  const page = await open(`/?embed=app&discipline=${key}&trainer=${who}`);
+  await page.click('#touch'); await page.clock.runFor(1200);
+  for (let i = 0; i < 40 && (await page.evaluate(() => TMThaiClips.loaded().length)) < 18; i++) { await page.waitForTimeout(100); await page.clock.runFor(100); }
+  await page.evaluate(() => { active = null; reaction = null; group = null; next = Infinity; }); await page.clock.runFor(300);
+  const fails = [];
+  // READY: the colour of the pads (no target ring over them)
+  const ready = await page.evaluate(() => { const g = geometry(), q = TMThaiClips.data.pts[avatar].ready; return { x: g.x + g.w * q[0], y: g.y + g.h * q[1], r: g.h * .06, st: TMThaiClips.state() }; });
+  const rp = await sample(page, ready, 1), share = rp.filter(([r, g, b]) => isTheme(r, g, b)).length / Math.max(1, rp.length);
+  const gold = rp.filter(([r, g, b]) => THEME['muay-thai'][1](r, g, b)).length / Math.max(1, rp.length);
+  if (ready.st !== 'ready' || share < .3 || (key !== 'muay-thai' && gold > .03)) fails.push(`READY pads ${Math.round(share * 100)}% ${key} colour, ${Math.round(gold * 100)}% gold, state ${ready.st}`);
+  const loops = new Set();
+  for (const [name, st] of Object.entries(STATE_OF)) {
+    if (!(await page.evaluate((n) => BOX_SEQUENCES.flat().includes(n) || ['JAB', 'HOOK', 'LEAD UPPERCUT'].includes(n), name))) continue;
+    await page.evaluate((n) => { active = null; reaction = null; group = null; newCall(performance.now(), n); next = Infinity; active.until = Infinity; }, name);  // held while it is measured
+    await page.clock.runFor(400);
+    const s = await page.evaluate(() => active && ({ st: TMThaiClips.state(), t: padTarget(geometry(), active.pad) }));
+    if (!s) { fails.push(name + ': the cue ended before it was checked'); continue; }
+    if (s.st.replace('~', '') !== st) fails.push(`${name}: state ${s.st}, want ${st}`);
+    // the pad's face under the ring (a forearm or strap can lie across the middle: KNEE, HOOK edge-on)
+    // the ring's fill (#a855f7 at 0x2d alpha) is taken off before the colour test
+    const untint = (v, k) => Math.max(0, Math.min(255, (v - 0.176 * [168, 85, 247][k]) / 0.824));
+    const tp = (await sample(page, s.t, .8)).map((p) => p.map(untint)), onPad = tp.filter(([r, g, b]) => isTheme(r, g, b)).length / Math.max(1, tp.length);
+    if (onPad < .12) fails.push(`${name}: the target is not on a ${key} pad (${Math.round(onPad * 100)}%)`);
+    const all = await sample(page, null, 1), red = all.filter(([r, g, b]) => r > 180 && g < 90 && b < 90).length;
+    if (red > 30) fails.push(`${name}: ${red} red px on the holder`);
+    const a = await page.evaluate(() => ctx.getImageData(0, 0, c.width, c.height).data.reduce((x, v, i) => (i % 97 ? x : x + v), 0)); await page.clock.runFor(250);
+    const b2 = await page.evaluate(() => ctx.getImageData(0, 0, c.width, c.height).data.reduce((x, v, i) => (i % 97 ? x : x + v), 0)); if (a !== b2) loops.add(st);
+  }
+  const got = fetched.slice(from).filter((p) => /\/moves\/(thai|anim)\//.test(p));
+  const want = (p) => new RegExp(`/moves/thai/${who}-[a-z-]+${suf.replace('-', '\\-')}\\.webp$`).test(p) && (suf || !/-(kickboxing|mma)\.webp$/.test(p));
+  const strays = got.filter((p) => !want(p));
+  if (strays.length) fails.push('fetched outside the selected set: ' + [...new Set(strays)].slice(0, 4).join(' '));
+  if (new Set(got).size !== 9) fails.push(`fetched ${new Set(got).size} Thai strips, want the 9 of ${who}${suf || ' (gold)'}`);
+  if (loops.size < 6) fails.push('strips that animate: ' + [...loops].join(','));
+  say(!fails.length, `${key} ${who}: Thai-pad hold loops in the ${key} colour, the 9 strips of this trainer only, no red, targets on the pads, ${loops.size} states animate${fails.length ? ' :: ' + fails.join('; ') : ''}`);
+  await page.context().close();
+}
+{ const from = fetched.length; const page = await open('/?embed=app&discipline=boxing'); await page.click('#touch'); await page.clock.runFor(4000);
+  for (let i = 0; i < 20; i++) { await page.waitForTimeout(50); await page.clock.runFor(100); }
+  const got = fetched.slice(from); const thai = await page.evaluate(() => TMThaiClips.on());
+  say(got.some((p) => p.includes('/moves/anim/')) && !got.some((p) => p.includes('/moves/thai/')) && !thai, 'boxing: the red-mitt strips as before, no Thai-pad strip fetched');
+  await page.context().close(); }
 
 // 3. A full touch round per discipline in the app's frame, at both phone sizes: cues seen, one result, fit, tap targets.
 const RESULT_KEYS = ['v', 'type', 'id', 'feature', 'mode', 'discipline', 'difficulty', 'input', 'roundsPlanned', 'roundsCompleted', 'activeSeconds', 'endedEarly', 'strikesCalled', 'strikesLanded', 'accuracy', 'cleanRounds', 'cameraVerified', 'prototypeXp', 'startedAt', 'endedAt'].sort().join();

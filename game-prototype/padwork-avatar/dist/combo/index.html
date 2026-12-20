@@ -1026,7 +1026,7 @@ document.querySelectorAll('[data-stance]').forEach(b=>b.onclick=()=>{setStance(b
 function resize(){const r={width:arena.clientWidth,height:arena.clientHeight},d=Math.min(2,devicePixelRatio||1);c.width=Math.round(r.width*d);c.height=Math.round(r.height*d);ctx.setTransform(d,0,0,d,0,0);rect={w:r.width,h:r.height};}
 new ResizeObserver(resize).observe(arena);resize();
 function padTarget(g,pad){const p=g.points[pad];return {...p,r:pad==='center'?g.r*(mode==='camera'?.94:.72):g.r};}
-function geometry(){return TMSprites.fit(geometryBase(),avatar);}
+function geometry(){return window.TMThaiClips&&TMThaiClips.on()?TMThaiClips.fit(geometryBase(),avatar):TMSprites.fit(geometryBase(),avatar);}
 function geometryBase(){
  const pose=active?.pad||(reaction?.kind==='hit'?reaction.pad:null), key=pose&&imgs[avatar+'-'+pose]?.naturalWidth?avatar+'-'+pose:avatar;
  const videoScale=mode==='camera'&&v.videoWidth&&v.videoHeight?Math.min(rect.w/v.videoWidth,rect.h/v.videoHeight):0;
@@ -1226,9 +1226,9 @@ function draw(now,g){
  }
  else if((drill==='defense'||drill==='kickcheck')&&state==='round'&&pauseAt===null){drawDefense(g,now);}
  else if(drill==='combo'&&onDefense&&state==='round'&&pauseAt===null){drawDefense(g,now);}
- else if(has&&state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))){if(!TMSprites.draw(ctx,g,avatar,now,idle+jolts,active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null)))ctx.drawImage((!active?.pad&&window.TMThai&&TMThai(avatar))||imgs[g.key],Math.round(g.x),Math.round(g.y+idle+jolts),Math.round(g.w),Math.round(g.h));}
+ else if(has&&state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))){if(!(window.TMThaiClips&&TMThaiClips.draw(ctx,g,avatar,now,idle+jolts))&&!TMSprites.draw(ctx,g,avatar,now,idle+jolts,active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null)))ctx.drawImage((!active?.pad&&window.TMThai&&TMThai(avatar))||imgs[g.key],Math.round(g.x),Math.round(g.y+idle+jolts),Math.round(g.w),Math.round(g.h));}
  else if(state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))){ctx.fillStyle='#2a1238';ctx.fillRect(g.x+g.w*.21,g.y+g.h*.22,g.w*.58,g.h*.64);ctx.fillStyle='#a855f7';ctx.fillRect(g.x+g.w*.33,g.y,g.w*.34,g.h*.22);}
- if(state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))&&drill!=='defense'&&!onDefense&&(!has||(active?.pad==='low'&&!g.key.endsWith('-low'))))for(const k of (!has?['left','right','low']:['low'])){let p=g.points[k];ctx.fillStyle='#ef4444';ctx.strokeStyle='#080012';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y,g.r*.54,g.r*.68,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
+ if(state!=='frame'&&!(mode==='camera'&&(state==='count'||pauseAt!==null))&&drill!=='defense'&&!onDefense&&!(window.TMThaiClips&&TMThaiClips.on())&&(!has||(active?.pad==='low'&&!g.key.endsWith('-low'))))for(const k of (!has?['left','right','low']:['low'])){let p=g.points[k];ctx.fillStyle='#ef4444';ctx.strokeStyle='#080012';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(p.x,p.y,g.r*.54,g.r*.68,0,0,Math.PI*2);ctx.fill();ctx.stroke();}
  const pad=active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null);
  if(pad){const p=padTarget(g,pad), r=p.r, n=active?clamp((active.until-now)/(active.window||padWindow()),0,1):0;
   ctx.fillStyle=active?'#a855f72d':now<fistFlashUntil?'#6ee7b788':TM_PAD[1];ctx.strokeStyle=active?'#a855f7':TM_PAD[0];ctx.lineWidth=3;
@@ -1457,7 +1457,7 @@ draw=function(now,g){
  baseDraw(now,g);
  if(state!=='round')return;
  const pad=active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null);
- if(kickPad(pad))shield(g,pad,now);
+ if(kickPad(pad)&&!(window.TMThaiClips&&TMThaiClips.on()))shield(g,pad,now);  /* the Thai-pad clips show the real pad */
  if(active?.strike&&S[active.name]&&mode==='touch')target.setAttribute('aria-label','Hit the '+S[active.name].label.toLowerCase()+' pad');
 };
 /* Standalone: a small discipline picker in place of the drill tabs. Embed: the app decides, no picker. */
@@ -1479,6 +1479,59 @@ window.TMDisc={get key(){return key;},get label(){return cfg.label;},get kicks()
 const demo=q.get('drill'),demoOk=!embed&&(['pads','defense','kickcheck'].includes(demo)||(!demo&&!q.has('discipline')&&/\/defense(\/|$)/.test(location.pathname)));
 if(demoOk){if(demo)setDrill(demo);}else setDisc(key);
 })();</script>
+<script data-tm="thai">/* TM-THAI v1: Thai-pad hold loops in the kick disciplines' round (tools/thai_clips.py, THAI-PAD-HOLDERS.md) */
+const TMThaiClips=window.TMThaiClips=(()=>{
+const D={"cell":[304,448],"fps":8,"n":{"male":{"ready":33,"low":32,"body":33,"high":33,"teep":33,"knee":33,"jab-cross":33,"hook":33,"uppercut":33},"female":{"ready":33,"low":33,"body":33,"high":33,"teep":33,"knee":32,"jab-cross":32,"hook":33,"uppercut":32}},"pts":{"male":{"ready":[0.5018,0.2641,0.108],"low":[0.3276,0.5893,0.0848],"body":[0.2697,0.3125,0.125],"high":[0.2674,0.1716,0.1107],"teep":[0.4605,0.37,0.0893],"knee":[0.5363,0.4045,0.1152],"jab-cross":[0.3226,0.1939,0.1786],"hook":[0.3742,0.155,0.1036],"uppercut":[0.4011,0.2271,0.0964]},"female":{"ready":[0.4937,0.3179,0.0884],"low":[0.1916,0.5787,0.083],"body":[0.2563,0.3098,0.0973],"high":[0.2784,0.1959,0.1009],"teep":[0.5871,0.3973,0.108],"knee":[0.4968,0.4327,0.1259],"jab-cross":[0.3261,0.215,0.1107],"hook":[0.375,0.1555,0.1027],"uppercut":[0.4345,0.2829,0.0973]}},"axis":{"male":154.0,"female":151.68}},MAP={},CENTRE=new Set(["knee", "ready", "teep"]),SUF={kickboxing:'-kickboxing',mma:'-mma'},FADE=140,store={};
+for(const [s,ns] of Object.entries({"ready":[],"teep":["LEAD TEEP","REAR TEEP"],"low":["LEAD LOW KICK","REAR LOW KICK"],"body":["LEAD BODY KICK","REAR BODY KICK","SWITCH KICK","BODY"],"high":["LEAD HIGH KICK","REAR HIGH KICK","HOOK KICK","QUESTION MARK KICK"],"knee":["LEAD KNEE","REAR KNEE","FLYING KNEE"],"jab-cross":["JAB","CROSS","LEAD ELBOW","REAR ELBOW","SUPERMAN PUNCH"],"hook":["HOOK","REAR HOOK","SPINNING BACKFIST","SPINNING BACK ELBOW"],"uppercut":["LEAD UPPERCUT","REAR UPPERCUT"]}))for(const n of ns)MAP[n]=s;
+let curKey='',since=0,prev=null,prevUntil=0,lastPad=null,lastInfo=null,set='';
+const on=()=>!!(window.TMDisc&&TMDisc.kicks&&TMDisc.round());
+const suf=()=>SUF[TMDisc.key]||'';
+const dir=a=>(typeof ART!=='undefined'&&ART[a]?ART[a].url:'/moves/poses/'+a+'.webp').replace(/poses\/[^/]+$/,'');
+const ok=im=>!!(im&&im.complete&&im.naturalWidth);
+function img(a,s,clip){const n=clip?dir(a)+'thai/'+a+'-'+s+suf()+'.webp':dir(a)+'poses/'+a+'-thai-'+s+suf()+'.webp';
+ return store[n]??=(()=>{const i=new Image();i.decoding='async';i.src=n;return i;})();}
+/* Only the selected trainer in the selected colour: READY first, the other eight once READY is in. */
+function want(a){const k=a+suf();if(set===k)return;if(!ok(img(a,'ready',1))){img(a,'ready',0);return;}set=k;for(const s of Object.keys(D.n[a]))img(a,s,1),img(a,s,0);}
+/* Which state, which side, for a strike cue (or the hit flash right after it). */
+function info(name,pad){
+ const st=MAP[name]||'jab-cross';let sc=null;
+ if(TMDisc.strikes[name]){const p=TMDisc.plan(name,stance);sc=p.screen==='C'?p.side:p.screen;}
+ else sc=pad==='left'?'L':pad==='right'?'R':active?.side||'L';
+ return {st,mirror:!CENTRE.has(st)&&sc==='R'};
+}
+function cue(now){
+ if(active?.pad&&!active.contacts){if(lastPad!==active.pad||!lastInfo||lastInfo.name!==active.name){lastPad=active.pad;lastInfo={...info(active.name,active.pad),name:active.name};}return lastInfo;}
+ if(reaction?.kind==='hit'&&now<reaction.until&&reaction.pad===lastPad&&lastInfo)return lastInfo;
+ return {st:'ready',mirror:false};
+}
+function point(g,a,i){const q=D.pts[a]?.[i.st];if(!q)return null;const ax=D.axis[a]/D.cell[0],x=i.mirror?2*ax-q[0]:q[0];
+ return {x:g.x+g.w*x,y:g.y+g.h*q[1],r:g.r};}
+function target(g,pad){if(!on()||!pad||pad!==lastPad||!lastInfo)return null;return point(g,avatar,lastInfo);}
+function fit(g){return {...g,sprite:true,thai:true,points:{...g.points}};}
+function frameOf(a,st,t){const n=D.n[a][st];return reduced?0:Math.floor(t/(1000/D.fps))%n;}
+function paint(c,g,a,st,mirror,t,off,alpha){
+ let im=img(a,st,1),idx=frameOf(a,st,t),cell=true;
+ if(!ok(im)){im=img(a,st,0);cell=false;if(!ok(im)){im=img(a,'ready',1);st='ready';mirror=false;idx=frameOf(a,'ready',t);cell=true;if(!ok(im)){im=img(a,'ready',0);cell=false;if(!ok(im))return;}}}
+ const [cw,ch]=D.cell,x=Math.round(g.x),y=Math.round(g.y+off),w=Math.round(g.w),h=Math.round(g.h);
+ c.save();c.globalAlpha=alpha;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ if(mirror){c.translate(x+Math.round(2*D.axis[a]/cw*w),y);c.scale(-1,1);}else c.translate(x,y);
+ if(cell)c.drawImage(im,idx*cw,0,cw,ch,0,0,w,h);else c.drawImage(im,0,0,w,h);
+ c.restore();
+}
+/* Draws the holder; true in a kick round (never a red-mitt frame there), false otherwise. */
+function draw(c,g,a,now,off){
+ if(!on()||!D.n[a])return false;
+ want(a);
+ const i=cue(now),key=i.st+(i.mirror?'~':'');
+ if(key!==curKey){prev=curKey?{st:curKey.replace('~',''),mirror:curKey.endsWith('~'),since}:null;prevUntil=now+FADE;curKey=key;since=now;}
+ if(prev&&now<prevUntil&&!reduced){paint(c,g,a,prev.st,prev.mirror,now-prev.since,off,1);paint(c,g,a,i.st,i.mirror,now-since,off,Math.min(1,(now-since)/FADE));}
+ else paint(c,g,a,i.st,i.mirror,now-since,off,1);
+ return true;
+}
+return {on,draw,fit,target,data:D,state:()=>curKey,loaded:()=>Object.keys(store).filter(k=>ok(store[k])),requested:()=>Object.keys(store)};
+})();
+{const basePad=padTarget;padTarget=function(g,pad){return TMThaiClips.target(g,pad)||basePad(g,pad);};}
+</script>
 <script data-tm="awake">/* TM-AWAKE v1 */(()=>{let lock=null,busy=false,tries=0,last='';
 const get=async()=>{if(lock||busy||document.visibilityState!=='visible'||!navigator.wakeLock)return;busy=true;tries++;
 try{const l=await navigator.wakeLock.request('screen');lock=l;last='held';l.addEventListener('release',()=>{if(lock===l)lock=null;});}catch(e){last=String(e&&e.name||e);}busy=false;};

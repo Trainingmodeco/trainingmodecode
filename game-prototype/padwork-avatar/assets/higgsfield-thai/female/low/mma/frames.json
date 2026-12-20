@@ -1,0 +1,21 @@
+{
+ "box": [
+  166,
+  296,
+  528,
+  998
+ ],
+ "frames": 33,
+ "cell": [
+  231,
+  448
+ ],
+ "anchor": [
+  115,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-low-mma.mp4",
+ "every_nth_frame": 3
+}

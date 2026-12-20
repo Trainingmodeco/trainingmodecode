@@ -1,0 +1,21 @@
+{
+ "box": [
+  194,
+  270,
+  534,
+  1016
+ ],
+ "frames": 33,
+ "cell": [
+  204,
+  448
+ ],
+ "anchor": [
+  102,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-uppercut.mp4",
+ "every_nth_frame": 3
+}

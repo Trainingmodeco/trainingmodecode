@@ -29,8 +29,12 @@ The trainer's arms do NOT hold a kick pad during a strike yet: the existing hold
 part D). The neutral stance of the three kick disciplines shows the Thai-pad READY still (owner, 2026-12-20) in the colour of the
 discipline's tab: Kickboxing blue, Muay Thai gold, MMA black with white piping (tools/recolor_pads.py makes the variants);
 this tool copies assets/padwork-poses/<trainer>-thai-ready[-kickboxing|-mma].webp to dist/moves/poses/.
+During a kick round's strikes the trainer holds the Thai pads too: the 18 keyed hold loops, in the same colours, drawn by
+the TM-THAI module that tools/thai_clips.py adds at the end of this run (it also builds dist/moves/thai/ when the clips
+changed). Boxing keeps the red mitts.
 """
 import pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'dist'
@@ -220,7 +224,7 @@ draw=function(now,g){
  baseDraw(now,g);
  if(state!=='round')return;
  const pad=active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null);
- if(kickPad(pad))shield(g,pad,now);
+ if(kickPad(pad)&&!(window.TMThaiClips&&TMThaiClips.on()))shield(g,pad,now);  /* the Thai-pad clips show the real pad */
  if(active?.strike&&S[active.name]&&mode==='touch')target.setAttribute('aria-label','Hit the '+S[active.name].label.toLowerCase()+' pad');
 };
 /* Standalone: a small discipline picker in place of the drill tabs. Embed: the app decides, no picker. */
@@ -275,6 +279,8 @@ def main():
         t = t.replace('</head>', HEAD + '</head>').replace(ANCHOR, MODULE + ANCHOR)
         f.write_text(t, encoding='utf8')
         print('discipline', rel)
+    import thai_clips   # the Thai-pad hold loops for the kick disciplines (assets when out of date, then the TM-THAI module)
+    thai_clips.main(DIST)
 
 
 if __name__ == '__main__':

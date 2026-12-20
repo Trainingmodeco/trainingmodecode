@@ -1,0 +1,21 @@
+{
+ "box": [
+  196,
+  302,
+  514,
+  1014
+ ],
+ "frames": 33,
+ "cell": [
+  200,
+  448
+ ],
+ "anchor": [
+  100,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-teep-kickboxing.mp4",
+ "every_nth_frame": 3
+}
