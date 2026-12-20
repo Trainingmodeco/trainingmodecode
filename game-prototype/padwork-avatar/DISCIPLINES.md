@@ -80,6 +80,13 @@ See it: serve `dist` (`python3 -m http.server 8000 --bind 127.0.0.1 --directory 
    pad is drawn beside the leg or the ribs, so it floats), the raised side mitt for high kicks and elbows, the low mitt for
    teeps and knees, the chin mitt for the flying knee, the face mitt for the superman punch. Real kick-pad holder frames
    are part D (paid, not approved).
+7. **Neutral stance: Thai pads in the discipline's colour (owner, 2026-12-20).** In Kickboxing, Muay Thai and MMA the
+   trainer's neutral stance (count-in, between cues, idle) is the approved Thai-pad READY still, its pads in the colour of
+   the discipline's tab: **Kickboxing royal blue** (`<trainer>-thai-ready-kickboxing.webp`), **Muay Thai gold**
+   (`<trainer>-thai-ready.webp`), **MMA black with white piping** (`<trainer>-thai-ready-mma.webp`), all in
+   `moves/poses/`, from `assets/padwork-poses/` (`tools/recolor_pads.py` makes the blue and black variants of every Thai
+   still). Boxing keeps the red boxing mitts. It is a held frame: a Thai idle clip does not exist yet. During a strike the
+   red mitt strip still plays until the Thai hold-loop clips are made, so the pads change colour for the length of a cue.
 
 ## Checks
 

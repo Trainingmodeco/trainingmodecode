@@ -334,6 +334,26 @@ Loop structure for the rest: the plan's clips go READY -> pose (start READY stil
 strip backwards to lower). This test was a hold loop on one still (start = end = BODY). Both structures work with the
 model; a hold loop is only needed if the game must hold a pose for longer than the strike's frames.
 
+### Discipline colours (owner, 2026-12-20, no credits)
+
+The owner: "turn the pads to the color of the discipline tabs but make the color noticeable"; for MMA "a shiny black or
+another color that stands out". Muay Thai keeps the gold; Boxing keeps its red mitts. `tools/recolor_pads.py` recolours
+the gold pads of a still, a sprite strip (frame by frame, `--cell`) or a green-screen clip (`--video`): only the pad
+pixels (saturated gold, hue 29-55, in thick blobs, plus the stitched rim next to them; skin, trim, straps untouched),
+each keeping its light and shade on the theme's ramp.
+
+| Discipline | Pad colour (median) | vs clothes | vs page bg #130624 | Note |
+|---|---|---|---|---|
+| Muay Thai | gold #D28907 | 6.3:1 | 6.8:1 | unchanged |
+| Kickboxing | royal blue #2C61DC (tab #2458E0) | 3.3:1 | 3.6:1 | light highlights kept |
+| MMA | black #37383D + white piping #ECEEF6 | 1.5:1 (body), 15.6:1 (piping) | 1.7:1 / 16.8:1 | the white ring just inside the black outline carries it; a silver variant (#C4C7D0, 10.7:1) is in the tool as `mma-silver` |
+
+Variants made for all 10 keyed stills of both trainers: `assets/padwork-poses/<trainer>-thai-<pose>-kickboxing.webp`
+and `-mma.webp` (40 files). Clips: the same tool recolours a green-screen clip frame by frame (tested on the BODY test
+clip: 97 frames in about 25 s; the pad faces turn cleanly in every frame, including the impact; a few stitched-rim
+pixels on the inner pad stay gold in some frames, small enough for the Aseprite pass). So the hold-loop clips need to be
+generated once, in gold, and recoloured for Kickboxing and MMA.
+
 ### Phase 4: the braced hold-loop clips, 9 states x 2 trainers (2026-12-20)
 
 The owner approved the pad colours (Kickboxing blue, Muay Thai gold, MMA black with white piping) and said go ahead. Each
