@@ -238,5 +238,245 @@
     "height": 560,
     "mode": "RGBA",
     "sha256": "2d6914d556e4bb26ddf2a3782bca3b85a661af1c6410f85a349d8850829c2a55"
+  },
+  "padwork-poses/female-thai-body-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "2eb8356c42f439fcee712a917d3de6ac6943a7a6865a88811e1555868297a64b"
+  },
+  "padwork-poses/female-thai-body-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "e87f27191810a589939e9eb8d99a523b9279ead08a825c2180da7446970f1dfb"
+  },
+  "padwork-poses/female-thai-high-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "2cb581dd890f198ed0bec5f7281265e37c414c3a9284d272a5e6e7f2531f6ecc"
+  },
+  "padwork-poses/female-thai-high-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "7e23da00706fa156bca56c77fa9d1078b7b605ce8c5aaf8b0804e213c22177bc"
+  },
+  "padwork-poses/female-thai-hook-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "999a58ece4dae4adb37437e0a4dabfa2b217baf874f7ffe8ecc175a57d16b021"
+  },
+  "padwork-poses/female-thai-hook-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "e9428e5557fa37a3ae3121679c6a9fe60c0133e7cd1fae69753b401b6940a64c"
+  },
+  "padwork-poses/female-thai-jab-cross-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "df27fa702b69665a57630edff4fc9e849b5261a23bffa0661a2eaafa048d40e5"
+  },
+  "padwork-poses/female-thai-jab-cross-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "535cfc666bb9a5d2ef7a13f671106174ec8edba4e79c084c68f881a7b43c1deb"
+  },
+  "padwork-poses/female-thai-knee-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "0a220def1932cf7d43a93fe62cf5ef08b43f65e235841b20f82ac5f2cc25ce29"
+  },
+  "padwork-poses/female-thai-knee-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "52d29bc930a23a2181d3bd4e92ccd640f07b2a49b02f9d4f689a5c2c21aade57"
+  },
+  "padwork-poses/female-thai-low-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "20f61b3939cd3a57c259ce7774e01e4b28de93a4a63021c473a29d25a724aa81"
+  },
+  "padwork-poses/female-thai-low-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "2647fcd883359987e519ab307cfbba5b24ddfb9eebaf4ea42f90163d2d76edf9"
+  },
+  "padwork-poses/female-thai-pads-down-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "6f626a32a222f1e7d7aab13c1236476a9d6ff540c102a2577d211f9a54e28f5f"
+  },
+  "padwork-poses/female-thai-pads-down-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "8a48c2c6ede597b831382ee6f18bf452cca52e6c68bc56ec1af44eddb294dc59"
+  },
+  "padwork-poses/female-thai-ready-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "b2321fac91a2f6e6e6c00a350e60319f427c776012abfeab13ec2f7eed702e1e"
+  },
+  "padwork-poses/female-thai-ready-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "6445e7c92550d92906de36e91451b9bcb46415029bd676e9dcda756f328824b3"
+  },
+  "padwork-poses/female-thai-teep-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "a6971a33720d283d21e313729fd2ddff20ee069403f2e69a45d00e07e96e6091"
+  },
+  "padwork-poses/female-thai-teep-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "50c3965659de823088f3126d940d935e32f6cf6084bc5ab936c671afefd3b67c"
+  },
+  "padwork-poses/female-thai-uppercut-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "acda5c0ece9b64cacc7f3225ce1cd6753e07502b6c0d10800c5a07a5192f9452"
+  },
+  "padwork-poses/female-thai-uppercut-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "70552d6c4790b8f23f596276f57dc494ac59ff28704efecb3c300cb3502814f2"
+  },
+  "padwork-poses/male-thai-body-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "00a013edac1c84a90e1103e259a578983b124704804d0e68a5941e9e2ad7bb1b"
+  },
+  "padwork-poses/male-thai-body-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "22ae9e0d9210c8bda2853531a62e8c063b60bbecf866b8ac7cc6c84333269998"
+  },
+  "padwork-poses/male-thai-high-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "b2ad2982aa63856ecdab45ba0c29dedcbb21d394bf9204f96565c7cf3fe5a9af"
+  },
+  "padwork-poses/male-thai-high-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "b5f9b432f8185271e84822a9560183a304e3ed466255cabda79300c212eba402"
+  },
+  "padwork-poses/male-thai-hook-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "c34414c67fb0810026d7ee612dc1fea01746578329ce8cd1c7f0816585282917"
+  },
+  "padwork-poses/male-thai-hook-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "6a50e6a75157f981e39f264891131fd6d538738a0c39ea729bf23755199a770b"
+  },
+  "padwork-poses/male-thai-jab-cross-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "b9c158046cbeb4bcd653c5eea05b2fdff9f854788cd07e4c40bc111dbd3a338f"
+  },
+  "padwork-poses/male-thai-jab-cross-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "800d7ea53c5a18787145d9e9dee3b3511a9dd7dae138d230cacac92f4de3822c"
+  },
+  "padwork-poses/male-thai-knee-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "ea20f50defb52f319b47163d997ecf5e7c79c2e217480acd1b923930486d7a2d"
+  },
+  "padwork-poses/male-thai-knee-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "961c6c3bf49944959f4d34974240a25f2e03d3a785c9ef9478b02ae6774c781b"
+  },
+  "padwork-poses/male-thai-low-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "0edb539b81a51027d5c15be0d41b9f4f92777eacd57badf20b2450316bcc0b66"
+  },
+  "padwork-poses/male-thai-low-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "4caf9b9adead97afcf28787b131a619f970a6ae7896771df938b73050d020911"
+  },
+  "padwork-poses/male-thai-pads-down-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "09f8d123e48d8e9cda0a50750b72236b65a1abdff02bd0218d195efd1c3b4850"
+  },
+  "padwork-poses/male-thai-pads-down-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "cb9c4ef1e85edd50950251f065e02f96280da9f9fd3af7cfcabb6142fe697da3"
+  },
+  "padwork-poses/male-thai-ready-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "b6c85172b70fbaae90919b76ff5081dd5bde241de30f3d617b5fb3c3b5dfd17f"
+  },
+  "padwork-poses/male-thai-ready-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "3fc0a4e58ca8b235cf69e59b7dfa075867d111f6f779baa44c0063b7a9e8465b"
+  },
+  "padwork-poses/male-thai-teep-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "28f45d3858c5ad8ce17692951f3f2b948c4cfdee2f4c6fc2f2d5e1b657d5179d"
+  },
+  "padwork-poses/male-thai-teep-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "1edcc67015c4ca61904797e80d92f116747905357bc63433d7de50bab88358b2"
+  },
+  "padwork-poses/male-thai-uppercut-kickboxing.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "04e463180fc01420286b7d8ebdb84878135b74d2b66a78c19df2fc50642a65a5"
+  },
+  "padwork-poses/male-thai-uppercut-mma.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "cce5867588dbeb55816db8fec01c258915b68716d8666fe9a5bb6a2ccee5a3b8"
   }
 }

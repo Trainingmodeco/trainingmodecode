@@ -26,8 +26,9 @@ Standalone: the drill tabs give way to a small discipline picker; the old single
 The round reports mode 'pad_work' (a mode the app already accepts) and the discipline (Boxing, Kickboxing, Muay Thai,
 MMA); the app works out XP itself, so the XP rule does not change. No spoken lines are added (a tone marks each call).
 The trainer's arms do NOT hold a kick pad during a strike yet: the existing holder strips stand in (see DISCIPLINES.md,
-part D). The neutral stance of the three kick disciplines shows the gold Thai-pad READY still (owner, 2026-12-20);
-copy assets/padwork-poses/<trainer>-thai-ready.webp to dist/moves/poses/ (done by this tool).
+part D). The neutral stance of the three kick disciplines shows the Thai-pad READY still (owner, 2026-12-20) in the colour of the
+discipline's tab: Kickboxing blue, Muay Thai gold, MMA black with white piping (tools/recolor_pads.py makes the variants);
+this tool copies assets/padwork-poses/<trainer>-thai-ready[-kickboxing|-mma].webp to dist/moves/poses/.
 """
 import pathlib, re, sys
 
@@ -231,9 +232,10 @@ if(!embed&&drillRow){
  for(const k of Object.keys(DISC)){const b=document.createElement('button');b.type='button';b.dataset.disc=k;b.textContent=DISC[k].label.toUpperCase();b.setAttribute('aria-pressed','false');b.onclick=()=>setDisc(k);row.append(b);}
  f.append(l,row);drillRow.before(f);
 }
-/* Gold Thai-pad READY still for the kick disciplines' neutral stance (same 380x560 frame as the poses, next to them). */
-const thai={};window.TMThai=a=>{if(!cfg.kicks||drill!=='combo'||typeof ART==='undefined'||!ART[a])return null;
- const im=thai[a]??=(()=>{const i=new Image();i.src=ART[a].url.replace(/[^/]+$/,a+'-thai-ready.webp');return i;})();return im.complete&&im.naturalWidth?im:null;};
+/* Thai-pad READY still for the kick disciplines' neutral stance, in the discipline's tab colour (Kickboxing blue, Muay Thai
+   gold, MMA black with white piping); same 380x560 frame as the poses, next to them. */
+const thai={},THAI_SUF={kickboxing:'-kickboxing',mma:'-mma'};window.TMThai=a=>{if(!cfg.kicks||drill!=='combo'||typeof ART==='undefined'||!ART[a])return null;
+ const n=a+'-thai-ready'+(THAI_SUF[key]||''),im=thai[n]??=(()=>{const i=new Image();i.src=ART[a].url.replace(/[^/]+$/,n+'.webp');return i;})();return im.complete&&im.naturalWidth?im:null;};
 window.TMDisc={get key(){return key;},get label(){return cfg.label;},get kicks(){return cfg.kicks;},get camera(){return cfg.camera;},round:()=>drill==='combo',
  set:setDisc,configs:DISC,strikes:S,pads:PADS,plan,padTarget:(pad)=>padTarget(geometry(),pad)};
 /* Standalone demos of the old single drills: ?drill=pads|defense|kickcheck, or the /defense/ route. */
@@ -248,8 +250,9 @@ ANCHOR = '<script data-tm="awake">'
 def copy_thai_ready():
     from PIL import Image
     for t in ('male', 'female'):
-        src = ROOT / 'assets' / 'padwork-poses' / f'{t}-thai-ready.webp'
-        Image.open(src).save(DIST / 'moves' / 'poses' / f'{t}-thai-ready.webp', 'WEBP', quality=90, method=6)
+        for suf in ('', '-kickboxing', '-mma'):
+            src = ROOT / 'assets' / 'padwork-poses' / f'{t}-thai-ready{suf}.webp'
+            Image.open(src).save(DIST / 'moves' / 'poses' / f'{t}-thai-ready{suf}.webp', 'WEBP', quality=90, method=6)
 
 
 def main():

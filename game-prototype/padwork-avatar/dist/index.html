@@ -1469,9 +1469,10 @@ if(!embed&&drillRow){
  for(const k of Object.keys(DISC)){const b=document.createElement('button');b.type='button';b.dataset.disc=k;b.textContent=DISC[k].label.toUpperCase();b.setAttribute('aria-pressed','false');b.onclick=()=>setDisc(k);row.append(b);}
  f.append(l,row);drillRow.before(f);
 }
-/* Gold Thai-pad READY still for the kick disciplines' neutral stance (same 380x560 frame as the poses, next to them). */
-const thai={};window.TMThai=a=>{if(!cfg.kicks||drill!=='combo'||typeof ART==='undefined'||!ART[a])return null;
- const im=thai[a]??=(()=>{const i=new Image();i.src=ART[a].url.replace(/[^/]+$/,a+'-thai-ready.webp');return i;})();return im.complete&&im.naturalWidth?im:null;};
+/* Thai-pad READY still for the kick disciplines' neutral stance, in the discipline's tab colour (Kickboxing blue, Muay Thai
+   gold, MMA black with white piping); same 380x560 frame as the poses, next to them. */
+const thai={},THAI_SUF={kickboxing:'-kickboxing',mma:'-mma'};window.TMThai=a=>{if(!cfg.kicks||drill!=='combo'||typeof ART==='undefined'||!ART[a])return null;
+ const n=a+'-thai-ready'+(THAI_SUF[key]||''),im=thai[n]??=(()=>{const i=new Image();i.src=ART[a].url.replace(/[^/]+$/,n+'.webp');return i;})();return im.complete&&im.naturalWidth?im:null;};
 window.TMDisc={get key(){return key;},get label(){return cfg.label;},get kicks(){return cfg.kicks;},get camera(){return cfg.camera;},round:()=>drill==='combo',
  set:setDisc,configs:DISC,strikes:S,pads:PADS,plan,padTarget:(pad)=>padTarget(geometry(),pad)};
 /* Standalone demos of the old single drills: ?drill=pads|defense|kickcheck, or the /defense/ route. */
