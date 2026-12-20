@@ -110,6 +110,46 @@ def build_assets(dist):
     return data
 
 
+# The video-reference clips (owner, 2026-12-20: "lets use my videos as reference"): Seedance 2.5 with the owner's three
+# phone videos as motion reference and our stills as first (and, for the starters, last) frame. Keyed once in gold,
+# Kickboxing and MMA by recolor_pads.py frame by frame, in assets/higgsfield-intro/<t>/<anim>/<theme>/ (no per-frame foot
+# alignment: the hops and the walk-off stay). Here each is fitted to its first still (STARTER: PADS_DOWN; FAIL: READY) with
+# the Thai clips' fit (head-to-feet height, foot line, feet centre) and drawn into 304x448 cells like dist/moves/thai/.
+# ev: times in ms inside the clip: release (the pad leaves the hand), impact (FAIL_CAMERA: the pad reaches the glass).
+# hold: frame indices replaced by the previous frame (a smeared frame of the throw at the camera).
+CLIPS = {'male': {'starter': {'still': 'pads-down'}, 'fail': {'still': 'ready', 'ev': {'release': 2100}},
+                  'fail-camera': {'still': 'ready', 'ev': {'impact': 2200}, 'hold': [18]}},
+         'female': {'starter': {'still': 'pads-down'}, 'fail': {'still': 'ready', 'ev': {'release': 2200}}}}
+
+
+def build_clips(dist):
+    import thai_clips as tc
+    src = ROOT / 'assets' / 'higgsfield-intro'; poses = ROOT / 'assets' / 'padwork-poses'; out = dist / 'moves' / 'intro'
+    data = {}
+    for t, anims in CLIPS.items():
+        data[t] = {}
+        for an, c in anims.items():
+            gdir = src / t / an / 'gold'
+            if not (gdir / 'strip.png').exists(): continue
+            still = Image.open(poses / f'{t}-thai-{c["still"]}.webp').convert('RGBA')
+            fj = json.load(open(gdir / 'frames.json')); cell = fj['cell']
+            f0 = Image.open(gdir / 'strip.png').convert('RGBA').crop((0, 0, cell[0], cell[1]))
+            iou, sc, tx, ty = tc.fit(still, f0, fj['box'], cell)
+            n = fj['frames']
+            for th, suf in (('gold', ''), ('kickboxing', '-kickboxing'), ('mma', '-mma')):
+                d = src / t / an / th; fjt = json.load(open(d / 'frames.json')); ct = fjt['cell']
+                a, cc = tc.cell_to_frame(fjt['box'], ct, sc, tx, ty)
+                sheet = Image.open(d / 'strip.png').convert('RGBA'); row = Image.new('RGBA', (tc.OW * n, tc.OH), (0, 0, 0, 0))
+                for i in range(n):
+                    j = i
+                    while j in c.get('hold', []): j -= 1
+                    row.paste(tc.place(sheet.crop((j * ct[0], 0, (j + 1) * ct[0], ct[1])), a * tc.Q, (cc[0] * tc.Q, cc[1] * tc.Q), (tc.OW, tc.OH), Image.NEAREST), (i * tc.OW, 0))
+                row.save(out / f'{t}-{an}{suf}.webp', 'WEBP', lossless=True, quality=100, method=6)
+            data[t][an] = {'n': n, 'fps': fj['fps'], 'cell': [tc.OW, tc.OH], 'ev': c.get('ev', {})}
+            print(f'intro clip {t} {an}: {n} frames, fit IoU {iou:.3f}')
+    return data
+
+
 CSS = """<style data-tm="intro">/* TM-INTRO v1 */
 #tmIntro{position:absolute;inset:0;z-index:30;pointer-events:none;overflow:hidden}
 #tmIntro canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -225,6 +265,26 @@ function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;
    if(!cam&&p>=1){}else{const x=L.x,sq=cam&&t>=REL+FLY&&t<REL+FLY+60;x.save();x.translate(X,Y);x.rotate(rot);x.scale(sc*(sq?1.15:1),sc*(sq?.85:1));x.drawImage(S.pad,-w/2,-h/2,w,h);x.restore();}
   }
   return t<END;}};}
+/* The video-reference clips (kick disciplines): STARTER and FAIL from the owner's acting on our avatar. Each is drawn
+   frame by frame in the trainer's box at 8 fps; FAIL_CAMERA is the male clip thrown at the glass, or, for the female
+   trainer, her FAIL clip; once her pad has left the top of the frame it is drawn dropping back in at the glass. The still versions above
+   stay as the fallback (a clip not loaded yet, Boxing, reduced motion). */
+function clipImg(a,an){if(!kick()||!D[a].clips||!D[a].clips[an])return null;return img(dir(a)+'intro/'+a+'-'+an+(SUF[TMDisc.key]||'')+'.webp');}
+function clipReady(a,an){return ok(clipImg(a,an));}
+function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[an],im=clipImg(a,an),S=set(a),box=S.P.pad,ms=1000/C.fps,len=C.n*ms;
+ const ev=C.ev||{};
+ return {len:len+empty,frame(L,g,t,once){
+  const k=g.h/560;
+  if(t<len){const i=Math.min(C.n-1,Math.floor(t/ms)),[cw,ch]=C.cell;L.x.drawImage(im,i*cw,0,cw,ch,Math.round(g.x),Math.round(g.y),Math.round(g.w),Math.round(g.h));}
+  if(cam&&ev.impact!=null)once(ev.impact,()=>impact(L,L.W/2,L.H*.42));
+  if(cam&&ev.impact==null&&ev.release!=null&&t>=ev.release&&S.pad&&ok(S.pad)){   /* the female FAIL clip: the thrown pad drops back in from the top at the glass */
+   const R=ev.release+150,FLY=420,p=seg(t,R,R+FLY),e=inn(p),w=(box[2]-box[0])*k,h=(box[3]-box[1])*k,sx0=g.x+g.w*.15,sy0=-h,ex=L.W/2,ey=L.H*.42;   /* her pad has left the top of the frame: it comes back down at the glass */
+   let X,Y,sc,rot;
+   if(p<1){const cx=(sx0+ex)/2,cy=Math.min(sy0,ey)-L.H*.12;X=(1-e)*(1-e)*sx0+2*(1-e)*e*cx+e*e*ex;Y=(1-e)*(1-e)*sy0+2*(1-e)*e*cy+e*e*ey;sc=.9+2.3*e;rot=540*e*Math.PI/180;}
+   else{const q=seg(t,R+FLY+60,R+FLY+560);X=ex;Y=ey+inn(q)*(L.H*1.25);sc=3.2*(1-q*.15);rot=(540+40*q)*Math.PI/180;once(R+FLY,()=>impact(L,ex,ey));}
+   const x=L.x,sq=t>=R+FLY&&t<R+FLY+60;x.save();x.translate(X,Y);x.rotate(rot);x.scale(sc*(sq?1.15:1),sc*(sq?.85:1));x.drawImage(S.pad,-w/2,-h/2,w,h);x.restore();}
+  return t<len+empty;}};}
+function preload(a,names){for(const n of names)clipImg(a,n);}
 function impact(L,px,py){
  tone(70,.18,0,'triangle');tone(1800,.04,0,'square');
  L.crack=crack(L,px,py);
@@ -252,7 +312,7 @@ function play(anim,{skippable=true,onEnd=()=>{},keepState}={}){
 const baseBegin=begin;
 begin=function(kind){
  baseBegin(kind);
- try{const a=avatar;for(const k of ['down','ready','one','pad'])set(a)[k];}catch{}
+ try{const a=avatar;for(const k of ['down','ready','one','pad'])set(a)[k];if(!reduced)preload(a,['fail','fail-camera']);}catch{}
  if(kind!=='touch'||reduced||off()||!(window.TMDisc&&TMDisc.round())||ss.get(CFG.starterKey)==='1')return;
  ss.set(CFG.starterKey,'1');TMIntro.starter();
 };
@@ -274,10 +334,14 @@ function showResult(){const d=document.documentElement;if(!d.hasAttribute('data-
  const r=document.getElementById('result');r.classList.remove('tmFadeIn');void r.offsetWidth;r.classList.add('tmFadeIn');document.getElementById('again')?.focus();}
 window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||state==='intro',last:()=>lastFail,
  starter(){if(state==='count'||state==='intro'){state='intro';setCue('');}
-  play(starter(avatar),{keepState:()=>state==='intro',onEnd:()=>{if(state==='intro'){state='count';stamp=performance.now();}}});},
+  play(clipReady(avatar,'starter')?clipAnim(avatar,'starter'):starter(avatar),{keepState:()=>state==='intro',onEnd:()=>{if(state==='intro'){state='count';stamp=performance.now();}}});},
  fail(cam){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim')){document.getElementById('arena').style.setProperty('--tm-anim-h',document.getElementById('arena').clientHeight+'px');d.setAttribute('data-tm-anim',cam?'fail-camera':'fail');}
   if(!kick())cam=false;   /* Boxing: no throw (see tools/intro_fail.py) */
-  play(reduced?failStill(avatar,cam):fail(avatar,cam),{keepState:()=>state==='result',onEnd:showResult});}};
+  const an=cam&&D[avatar].clips?.['fail-camera']?'fail-camera':'fail';
+  play(reduced?failStill(avatar,cam):clipReady(avatar,an)?clipAnim(avatar,an,{cam,empty:CFG.EMPTY_MS}):fail(avatar,cam),{keepState:()=>state==='result',onEnd:showResult});},
+ clip:clipReady};
+/* Preload: the STARTER clip with the page (it plays on START), the FAIL clips once a round starts. */
+try{if(kick()&&!reduced&&ss.get(CFG.starterKey)!=='1')preload(avatar,['starter']);}catch{}
 })();</script>
 """
 
@@ -304,7 +368,9 @@ def wire_pages(dist, data):
 
 def main(dist=None):
     dist = pathlib.Path(dist) if dist else ROOT / 'dist'
-    wire_pages(dist, build_assets(dist))
+    data = build_assets(dist); clips = build_clips(dist)
+    for t in data: data[t]['clips'] = clips.get(t, {})
+    wire_pages(dist, data)
 
 
 if __name__ == '__main__':

@@ -1,0 +1,21 @@
+{
+ "box": [
+  66,
+  238,
+  720,
+  1004
+ ],
+ "frames": 41,
+ "cell": [
+  382,
+  448
+ ],
+ "anchor": [
+  191,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-fail.mp4",
+ "every_nth_frame": 3
+}

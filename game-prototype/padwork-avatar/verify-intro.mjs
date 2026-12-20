@@ -40,9 +40,10 @@ const st = (fr) => fr.evaluate(() => ({ state, busy: TMIntro.busy(), anim: docum
 { const { page, fr } = await open('muay-thai');
   await fr.click('#touch'); await page.clock.runFor(200);
   const a = await st(fr); say(a.state === 'intro' && a.busy && a.skip && a.cap === 'Tap to skip', `STARTER plays on START before the count-in (state ${a.state}, "${a.cap}")`);
-  await page.clock.runFor(800); const crack = await fr.evaluate(() => __tones.some((t) => t[0] === 1800));
-  await page.clock.runFor(2600); const b2 = await st(fr);
-  say(crack && b2.state === 'count' && !b2.busy, `then the neck-crack tick and the count-in (state ${b2.state})`);
+  const clip = await fr.evaluate(() => TMIntro.clip(avatar, 'starter'));
+  for (let i = 0; i < 40 && (await st(fr)).state === 'intro'; i++) await page.clock.runFor(200);
+  const b2 = await st(fr);
+  say(clip && b2.state === 'count' && !b2.busy, `then the count-in (state ${b2.state}); the STARTER was the video-reference clip: ${clip}`);
   await page.clock.runFor(3200); say((await st(fr)).state === 'round', 'then the round');
   await fr.click('#stop'); await page.clock.runFor(300); await fr.evaluate(() => showSetup()); await page.clock.runFor(200);
   await fr.click('#touch'); await page.clock.runFor(200); const c = await st(fr);
@@ -75,7 +76,7 @@ for (const [sec, want] of [[3, false], [8, true]]) {
   if (want) {
     const v = msgs[0] && validateResult({ origin, source: 'f', data: msgs[0].data }, { expectedOrigin: origin, expectedSource: 'f', now: Date.parse(msgs[0].data.endedAt) + 1000 });
     say(msgs.length === 1 && v?.ok && a.phase === 'result' && !a.result, `FAIL: one padwork_result, sent before the animation, valid; data-phase ${a.phase}; the card waits`);
-    let maxScroll = a.scroll; for (let i = 0; i < 12; i++) { await page.clock.runFor(400); maxScroll = Math.max(maxScroll, (await st(fr)).scroll); }
+    let maxScroll = a.scroll; for (let i = 0; i < 20; i++) { await page.clock.runFor(400); maxScroll = Math.max(maxScroll, (await st(fr)).scroll); }
     const e = await st(fr), n = (await page.evaluate(() => got.filter((m) => m.data?.type === 'padwork_result').length));
     say(!e.busy && !e.anim && e.result && e.phase === 'result' && n === 1 && maxScroll <= 0, `FAIL ends on the result card, no second message, never scrolls (${maxScroll})`);
   }
@@ -86,10 +87,10 @@ for (const [sec, want] of [[3, false], [8, true]]) {
 { const { page, fr } = await open('muay-thai', { w: 360, h: 640, store: { 'tm-pad-starter-seen': '1', 'tm-pad-fails-in-row': '2' } });
   await fr.evaluate(() => { TMIntro.cfg.CAMERA_CHANCE = 0; });
   await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(100);
-  const a = await st(fr); await page.clock.runFor(1750); const c = await st(fr);
+  const a = await st(fr); await page.clock.runFor(2600); const c = await st(fr);
   const thud = await fr.evaluate(() => __tones.some((t) => t[0] === 70 && t[3] === 'triangle') && __tones.some((t) => t[0] === 1800 && t[3] === 'square'));
   say(a.anim === 'fail-camera' && c.crack && thud && c.scroll <= 0, `3rd fail in a row: FAIL_CAMERA, the glass cracks with the thud and tick, no scroll at 360x640`);
-  await page.clock.runFor(4000); const d = await st(fr); say(!d.busy && d.result && !d.crack, 'FAIL_CAMERA ends on the result card, the crack gone');
+  await page.clock.runFor(5000); const d = await st(fr); say(!d.busy && d.result && !d.crack, 'FAIL_CAMERA ends on the result card, the crack gone');
   await fr.evaluate(() => { showSetup(); }); await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(100);
   const e = await st(fr); say(e.anim === 'fail', 'FAIL_CAMERA only once a session: the next fail is a plain FAIL');
   await fr.click('#tmIntroSkip'); await page.clock.runFor(50); const f = await st(fr);

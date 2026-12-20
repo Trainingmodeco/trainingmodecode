@@ -305,3 +305,50 @@ hull of the pad's face (straps included) plus its outline, never the skin, so th
 - Gold only: the Kickboxing and MMA colours come free from `tools/recolor_clip.py`.
 - **Boxing:** a pads-down still with the red mitts (one still call, **3**) would allow the throw. Boxing clips with mitts would be 2 x 42 more per animation kind.
 - **Total for the four Thai clips, one take: 168.** With one retake each: 336.
+
+## 7. Video-reference clips (2026-12-20, 245 credits)
+
+The owner, after the still-based version: "I don't like these. Let's use my videos as reference and try this again."
+That allows the three phone videos as motion reference **for these animations only**. They were:
+- trimmed locally to the acting part;
+- rotated to portrait 720x1280, with no audio;
+- uploaded to Higgsfield as motion references only.
+
+They are **not** in the repository, and no frame of the real person is.
+
+**Which video is which** (checked on contact sheets against section 1):
+
+| Video | Beat | Trim |
+|---|---|---|
+| `684ff46b-1000070563.mp4` | male starter | 0.6-5.0 s |
+| `147056ea-1000070562.mp4` | female starter | 0.8-5.3 s |
+| `8a9ec8e0-1000070561.mp4` | fail | 0.6-4.6 s |
+
+There is no separate camera-throw video.
+
+**Tool.** I quoted three tools for a 5 s, 720p clip:
+- Seedance 2.5 `omni_reference`, with the video as `video_references`: 35 credits.
+- Genjutsu motion transfer: 28 credits.
+- Genjutsu Lite: 8 credits.
+
+I picked **Seedance 2.5** because the owner pinned it, and it pins the first frame (and for the starters the last frame) to our approved stills on flat green. The test kept our avatar on-model: pixel art, the outfit, gold pads with black straps, flat green, no real person. Genjutsu was not needed.
+
+| Clip | Start / end still | Job | Verdict |
+|---|---|---|---|
+| male STARTER (test) | PADS_DOWN / READY | `703f2606-b0e3-4f36-9ebb-7c072e72e396` | good: neck tilts both ways, a shoulder bounce, the pads come up into READY around 3.8 s (a fast raise) |
+| female STARTER | PADS_DOWN / READY | `ea5f4f19-4983-4678-ad30-338426ea3ba5` | good: hops with the ponytail swinging, pads up into READY; the slaps are brief |
+| FAIL male | READY / none | `2bfd736f-35b5-4d11-b815-09ee0d07c075` | good: pad off, overhand throw up and out, wave, turns and walks off right |
+| FAIL female | READY / none | `fb86bb70-6cc4-47ec-a31f-1e3ecbd9bb87` | good: same beats |
+| FAIL_CAMERA male | READY / none | `8b516bd1-d845-44b0-a1c1-2d0491e1ad5b` | good: he leans in and throws at the viewer, and the pad fills the frame. One smeared frame (2.25 s) is replaced by the one before it, and the page's flash and crack land on it (impact at 2.2 s) |
+| FAIL_CAMERA female | READY / none | `ec8f40bf-5556-49e2-96c0-4ab0a06e7784`, retake `4e1958f8-9e18-49d6-a41d-31891636fba8` | **not used**. Take 1 zoomed in and lost the feet. The retake kept the framing, but the thrown pad reappears in her hand. She plays her FAIL clip instead, and the page drops the pad back in from the top at the glass (crack, flash, thud) |
+
+**Credits: 245** (7 clips x 35) of the 350 the owner approved for these animations. It is counted from my own jobs only; the owner's own Genjutsu exercise-loop jobs draw on the same account.
+
+**Pipeline.**
+- **Keying:** each clip is keyed once in gold with `video_to_sprites.py --no-align` (new flag: no per-frame foot alignment, so the hops and the walk-off stay; frames without the trainer stay empty).
+- **Recolour:** Kickboxing and MMA are made by `recolor_pads.py --video`, frame by frame, because the pads move too much for `recolor_clip.py`'s steady region. 0 gold pixels in every recolour.
+- **Fitting:** `tools/intro_fail.py` fits each clip to its first still with the Thai clips' fit (overlap 0.95-0.96) and writes 304x448 cells to `dist/moves/intro/`: about 0.33-0.56 MB per clip per colour.
+- **Page:** the clips play in the trainer's box. The STARTER clip preloads with the page; the FAIL clips preload at START.
+- **Fallback:** the still-based versions remain for a clip not loaded yet, for Boxing (gold Thai pads do not fit its red mitts) and for reduced motion.
+- **Unchanged:** triggers, the config block, the result message order, skip, no scroll and embed mode.
+- **Files:** sources are in `assets/higgsfield-intro/src/` (our avatar only); keyed strips are in `assets/higgsfield-intro/<trainer>/<anim>/<colour>/`.
