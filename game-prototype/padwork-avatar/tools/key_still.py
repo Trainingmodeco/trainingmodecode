@@ -79,5 +79,10 @@ for spec in a.still:
             base_im.alpha_composite(out); tiles.append(base_im.convert('RGB'))
         sheet = Image.new('RGB', (CW * 3, CH)); [sheet.paste(t, (i * CW, 0)) for i, t in enumerate(tiles)]
         sheet.resize((CW * 3 * k // 2, CH * k // 2), Image.NEAREST).save(os.path.join(a.check, f'{a.trainer}-{name}-check.png'))
-json.dump({'trainer': a.trainer, 'scale': round(S, 5), 'cell': [CW, CH], 'baseline': int(N_BASE), 'axis': round(float(N_AXIS), 1), 'states': pads},
-          open(os.path.join(a.out, f'{a.trainer}-thai-pads.json'), 'w'), indent=1)
+jp = os.path.join(a.out, f'{a.trainer}-thai-pads.json')
+prev = json.load(open(jp)) if os.path.exists(jp) else {}
+states = prev.get('states', {})
+for name in pads: pads[name]['scale'] = round(S, 5); pads[name]['ref'] = os.path.basename(a.ref.split('=', 1)[1])
+states.update(pads)   # several runs (one per --ref scale) add to the same file
+json.dump({'trainer': a.trainer, 'cell': [CW, CH], 'baseline': int(N_BASE), 'axis': round(float(N_AXIS), 1), 'states': states},
+          open(jp, 'w'), indent=1)

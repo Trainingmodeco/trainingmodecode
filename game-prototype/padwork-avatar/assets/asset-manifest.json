@@ -148,5 +148,95 @@
     "height": 560,
     "mode": "RGBA",
     "sha256": "08330ebe7b0e9f50cedbf2fb0228c0d3a5fb514560e0780401bd1afeecabec19"
+  },
+  "padwork-poses/female-thai-body.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "976344a8a1a6379c508aa1abc9fae5ed3b254602cba077556b2daeb89e65a37a"
+  },
+  "padwork-poses/female-thai-high.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "6ac57bd0a637984525fdb3fc7c599e39dffc567555dfb827d60e7b09a9ebdabf"
+  },
+  "padwork-poses/female-thai-hook.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "fe7bc144d20bebf270de5d4e42b4b318608c4d4c707c445e4d83d9983054f9b6"
+  },
+  "padwork-poses/female-thai-jab-cross.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "44f68d42f0f50609001d7e995741632b08dbf148d20275f9a54edfdf8ded0a13"
+  },
+  "padwork-poses/female-thai-knee.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "1b8c11bcea73480f46ab71b73bcaf88fbab1f128a6b4bc28a38b531978d706f4"
+  },
+  "padwork-poses/female-thai-low.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "3823a99cc1fb5e94daa4d91507fa2a1d2f8ef2fecca744d2286bf37cc46a7cd6"
+  },
+  "padwork-poses/female-thai-pads-down.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "4ea1ac8871c99e43abad443b204b74af9e3a30be8bbcad991364fde98e586d44"
+  },
+  "padwork-poses/female-thai-ready.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "5a1d72d23f04d5cc9a99f81deafd5aa595caaa31b49bd7819d0e48d572e8d761"
+  },
+  "padwork-poses/female-thai-teep.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "338cacc5ddd7b5a4d9a69857fd9dfd69ddd0850afd1179271397e8329534aae4"
+  },
+  "padwork-poses/female-thai-uppercut.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "25beeb56d6886f0f646de60fe75bdec8c3968d30b987b41b11e86a912c4b5d44"
+  },
+  "padwork-poses/male-thai-hook.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "d333ac0d8d1167b9920aef688088d9ad5d8ab4108f124eb0d7dd7204d7e138d6"
+  },
+  "padwork-poses/male-thai-jab-cross.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "c092456b3c55b76646e3ad7a9d8211d641211c2f281ad680f6e3eb4d919a919b"
+  },
+  "padwork-poses/male-thai-low.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "c1cf08f49fa1d7bf99283f6c900085cc502d0ecdaa6a99cbc448fec76eb4428a"
+  },
+  "padwork-poses/male-thai-pads-down.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "e76217297827b95f366cba1e5c35c70846b15ab387aae084f18bbbc2582fc3d4"
+  },
+  "padwork-poses/male-thai-uppercut.webp": {
+    "width": 380,
+    "height": 560,
+    "mode": "RGBA",
+    "sha256": "2d6914d556e4bb26ddf2a3782bca3b85a661af1c6410f85a349d8850829c2a55"
   }
 }

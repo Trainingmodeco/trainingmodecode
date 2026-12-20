@@ -172,11 +172,13 @@ clip, checked; (4) the other 11 clips; (5) pipeline, Aseprite, wiring, checks; (
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | Male stills, 6 kick states | **Approved** (owner, 2026-12-20): READY-3, BODY-2, HIGH-3, TEEP-3 (final, owner: "use the old teep"), KNEE-6; LOW v6 from the owner's sketch, **pick pending** (LOW6-1 suggested; alternates LOW-B-4, LOW-A-3, LOW-21) |
+| 1 | Male stills, 6 kick states | **Approved** (owner, 2026-12-20): READY-3, BODY-2, HIGH-3, TEEP-3 (final, owner: "use the old teep"), KNEE-6; **Approved and keyed (2026-12-20):** READY-3, LOW6-1 (retouched), BODY-2, HIGH-3, TEEP-3, KNEE-6 |
 | 1b | Male keyed stills | **Done** for the 5 approved: `assets/padwork-poses/male-thai-{ready,body,high,teep,knee}.webp` |
-| 1c | Male stills, 3 punch states (JAB_CROSS, HOOK, UPPERCUT) | **Done, waiting for the owner's pick** |
-| 2 | Female stills | READY, BODY, HIGH, TEEP, KNEE **done, waiting for the owner's pick**; LOW waits for the male LOW v4 pick; punch states not started |
+| 1c | Male stills, 3 punch states (JAB_CROSS, HOOK, UPPERCUT) | **Approved and keyed:** JAB-3, HOOK-5, UPPER-6 |
+| 1d | PADS_DOWN (start/fail key pose), both trainers | Made and keyed (M-DOWN-2, F-DOWN-2), waiting for the owner's look |
+| 2 | Female stills | **All 9 holds + PADS_DOWN keyed (2026-12-20):** READY-2, BODY-2, HIGH-2, TEEP-3, KNEE-2 (the owner did not object), LOW-3, JAB-1, HOOK-2, UPPER-2 (Claude's picks, owner to confirm) |
 | 3 | One male BODY test clip (Seedance 2.5) | **Done**, verdict below: good enough to continue |
+| 3b | Clip style | **Owner: braced hold loop** (start = end = the pose still, like the BODY test), not start-in-READY. **Owner: stills first; video only if the stills do not work.** |
 | 4 | The other clips (17 more, 18 in all) | Not started: needs a new ceiling (see the new quote) |
 | 5 | Pipeline (gold pad finding done), Aseprite, wiring, checks | Gold pad finding done (`tools/pad_color.py`, `build_trainer_set.py --pad gold`); the rest not started |
 
@@ -285,6 +287,27 @@ little higher and more edge-on; LOW6-4 is like 6-3 with the pad nearer the hip. 
 sketch's closer framing (the figure fills the frame), so the pick must be keyed at its own head-to-feet scale, not
 READY's (`key_still.py --ref` with the LOW6 still itself).
 
+### Approved set, keyed (2026-12-20)
+
+The owner approved LOW6-1 ("new low kick is fine, but has some glitches in the bottom"), JAB_CROSS-3, HOOK-5 and
+UPPER-6, raised the ceiling to **810 credits**, chose the braced hold loop for clips, and asked for stills first.
+
+- **LOW6-1 retouch (no credits):** the owner marked a thin stray gold-and-black sliver between the low pad's
+  forearm and the thigh. `tools/retouch_low6.py` repaints every gold or bright pixel inside that marked strip with the
+  dark cloth colour (dark and green pixels kept, so the texture stays): the stray line is gone and the strip reads as
+  the shadow behind the arm. Checked at full size and at sprite size.
+- **Keyed files** (`tools/key_still.py`, gold pad finder; `key_still.py` now adds to `<trainer>-thai-pads.json` per run
+  and records each state's scale and reference): `assets/padwork-poses/{male,female}-thai-{ready,low,body,high,teep,
+  knee,jab-cross,hook,uppercut,pads-down}.webp`, 380x560. The LOW stills (male and female) and the female UPPERCUT were
+  generated at a closer framing, so they are scaled by their own head-to-feet height; the rest use READY's scale.
+- **Female LOW and punch holds:** the female reference plus the approved male still as a pose-only reference (our own
+  art, no real person). Picks LOW-3 (alt 2), JAB-1 (alt 3), HOOK-2 (alt 1), UPPER-2 (alt 4). F-LOW-1 put the upper pad
+  on the wrong side. Job ids: LOW `8fc2d2ef` `438dace2` `faa0cbe3` `f057ff43`; JAB `0039db46` `55801eea` `f3069bf9`
+  `b9d57864`; HOOK `2b98470d` `3d6dc41d` `0b8df44f` `bd277951`; UPPER `9c38d6f9` `b9fca004` `fd05b1a6` `3aa4b72e`.
+- **PADS_DOWN** (start / fail key pose, words only): both arms hanging, pads lowered beside the thighs, relaxed. Male
+  pick 2 (alt 3), jobs `a2bf9d96` `f62ee6e6` `d1326d1d` `f4a4e174`; female pick 2 (alt 3), jobs `71e36bc7` `cb95cb93`
+  `91d5e7af` `21b21e4d`.
+
 **Keyed male stills.** `tools/key_still.py` keys each approved still with the clip pipeline's green key and despill,
 scales it so READY's head-to-feet height equals the neutral pose's, puts the feet on the neutral pose's baseline and the
 body axis on its axis, and box-downscales for soft edges like the approved poses (380x560, lossless WebP, about 90-100
@@ -311,7 +334,7 @@ Loop structure for the rest: the plan's clips go READY -> pose (start READY stil
 strip backwards to lower). This test was a hold loop on one still (start = end = BODY). Both structures work with the
 model; a hold loop is only needed if the game must hold a pose for longer than the strike's frames.
 
-## Credit ledger (ceiling 520)
+## Credit ledger (ceiling 520, raised to 810 on 2026-12-20)
 
 | Date | What | Credits | Balance after |
 |---|---|---|---|
@@ -329,12 +352,14 @@ model; a hold loop is only needed if the game must hold a pose for longer than t
 | 2026-12-20 | Male LOW v4, 1 call x 4 (owner's second demonstration) | 3 | 3,029.38 |
 | 2026-12-20 | Male LOW v5, families A and B, 2 calls x 4 | 6 | 3,023.38 |
 | 2026-12-20 | Male LOW v6 from the owner's sketch, 1 call x 4 | 3 | 3,020.38 |
-| | **Total spent of 520** | **106** | |
+| 2026-12-20 | Female LOW + 3 punch holds, 4 calls x 4 | 12 | |
+| 2026-12-20 | PADS_DOWN male + female, 2 calls x 4 | 6 | 3,002.38 |
+| | **Total spent (ceiling raised to 810 by the owner)** | **124** | |
 
 ## New quote: 9 states x 2 trainers (2026-12-20)
 
 Prices are the same as quoted (estimate tools, today): a 4-variant still call is 3 credits, a 4 s Seedance 2.5 clip is
-28. Spent so far: **106** (stills 78, the BODY test clip 28); balance **3,020.38**.
+28. Spent so far: **124** (stills 96, the BODY test clip 28); balance **3,002.38**. All stills are now made.
 
 | Item | Count | Credits |
 |---|---|---|
@@ -343,7 +368,7 @@ Prices are the same as quoted (estimate tools, today): a 4-variant still call is
 | Clips, 1 take: 9 states x 2 trainers (the hold-loop test is not counted as a state clip) | 18 x 28 | 504 |
 | Clip retakes, about 30% | 6 x 28 | 168 |
 
-- **1 take:** 106 + 12 + 504 = **622**, which is **102 over** the 520 ceiling.
-- **With spare still rounds and 30% clip retakes:** 106 + 24 + 504 + 168 = **802**, which is **282 over**.
-- **Recommended new ceiling: 810 credits** (balance after, at most about 2,316). If the BODY hold-loop test is accepted as
-  the male BODY clip, one clip less: 750.
+- **Clips still to make:** 18 hold loops (9 states x 2 trainers) x 28 = 504; with about 30% retakes, 6 more = 168.
+- **1 take:** 124 + 504 = **628** of the approved **810**.
+- **With retakes:** 124 + 504 + 168 = **796**, inside 810 with 14 to spare. PADS_DOWN / start / fail clips are not in this sum; each would be 28 more (two would pass the ceiling with full retakes).
+- The BODY test clip already is a braced hold loop: if it is kept as the male BODY clip, one clip less (600 / 768).
