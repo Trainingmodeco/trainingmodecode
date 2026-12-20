@@ -423,6 +423,25 @@ Job ids (AI-use log), all `seedance_2_5`, 28 credits each:
 | female HOOK | `28490eee-a918-4180-a472-ba22694dc853` | |
 | female UPPERCUT | `23375495-27a6-45c7-b087-7f2ec522bb0b` | |
 
+### Phase 5: wired into the Pad Work page (2026-12-20, no credits)
+
+The owner: "yes wire the clips into the Pad Work page". `tools/thai_clips.py` (run by `tools/discipline.py`) does three things:
+- It fits each clip's first frame to the state's approved still: the head-to-feet height, the foot baseline and the feet
+  centre. The fit's silhouette overlap with the still is 0.92-0.97. Male LOW is the exception at 0.61: the approved retake holds the low
+  pad nearer the middle and the upper pad at shoulder height, so the still and the clip differ in pose, not in scale.
+- It re-draws every frame into that 380x560 frame (strip cells of 304x448, about 1:1 with the keyed strips, 32 colours
+  kept, lossless WebP). It drops a last frame that repeats the first.
+- It measures the struck pad on the fitted gold frame. The page draws the strips in the still's box, flipped about the
+  still's body axis for the screen-right side of the mirrored holds.
+
+Cue to hold: the table above ("Every strike of the kick disciplines"). The JAB_CROSS hold takes the superman punch
+in front of the punching (rear) hand, so that pad sits on the side, not in the middle as the old face mitt did.
+
+Switching: a cue starts its loop at frame 0, which is fitted to the still. A 140 ms cross-fade covers the change of
+pose (READY to a hold and back). The scale and the foot line do not change between clips. Sizes: 54 strips, 16 MB in
+`dist/moves/thai/` (2.3-3.2 MB per trainer and colour, the only set a round loads), plus 48 small stills (1.0 MB) in
+`dist/moves/poses/`.
+
 ## Credit ledger (ceiling 520, raised to 810 on 2026-12-20)
 
 | Date | What | Credits | Balance after |

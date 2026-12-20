@@ -76,7 +76,7 @@ See it: serve `dist` (`python3 -m http.server 8000 --bind 127.0.0.1 --directory 
    and a tap on the far side does not.
 5. **Drawing.** Navy `#0B0F22` fill, gold `#F2BE45` edge, clipped corners, two strap lines and a tag (LOW, BODY, HIGH,
    TEEP, KNEE); a gold flash on a hit. No new raster art.
-6. **The trainer's arms do not hold a kick pad.** The existing holder strips stand in: idle for low and body kicks (the
+6. **Done 2026-12-20: the trainer holds Thai pads** in Kickboxing, Muay Thai and MMA, in the tab's colour (the 18 hold loops, `tools/thai_clips.py`, README "Thai pads in the kick disciplines"). Before that, the old note read: the trainer's arms did not hold a kick pad. The existing holder strips stood in: idle for low and body kicks (the
    pad is drawn beside the leg or the ribs, so it floats), the raised side mitt for high kicks and elbows, the low mitt for
    teeps and knees, the chin mitt for the flying knee, the face mitt for the superman punch. Real kick-pad holder frames
    are part D (paid, not approved).
