@@ -193,3 +193,12 @@ On the REVIEW tab, nothing in `public/`, nothing attached until you say "push". 
 - New names (need coach clips in both voices once approved, do not record yet): Front Squat Hops, High Knee Skips, Front Kick to Knee Raise (clip list called it Lunge to Chamber, check the name), Teep to Knee (seen from behind).
 - High Knee Skips and Teep to Knee play once and fade.
 - Price this run: 16 credits for 4 s, 24 for 6 s, 32 for 8 s (88 credits for the four).
+
+### 10e. Twenty-one equipment versions on the board (2026-12-20, San Pedro plus the band pull-up)
+
+On the REVIEW tab, nothing in `public/`, nothing attached until you say "push". These are second loops of moves the library already has, drawn with the real equipment (barbell, dumbbell, kettlebell, plate, medicine ball), so no new names to record.
+
+- Barbell: Power Clean, Overhead Press, Clean and Push Press, Clean and Strict Press, Front Squats, Deadlifts, Romanian Deadlifts, Push Press, Seated Front Press, Close-Grip Rows. Dumbbell: Floor Press, Snatches (two takes), Hang Clean Press, Thrusters. Also Medicine Ball Dead Bug, Kettlebell Push Press, Archer Push-Ups on Bench, Sumo Squat Hold, Plate Goblet Squats.
+- Assisted Pull-Ups (band): made from the existing pull-up loop with a band drawn in, as asked. The figure turns around mid-rep, check it. Barbell Push Press looks see-through in the middle.
+- Still no footage for the open list items: Superman Pulls, Resistance Towel Curls, Sliding Leg Curls, Cable Oblique Pushdown, Clamshells, Glute-Ham Raises.
+- Price this run: 4 credits a second of driving clip, 392 credits for the 21.
