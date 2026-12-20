@@ -172,7 +172,7 @@ clip, checked; (4) the other 11 clips; (5) pipeline, Aseprite, wiring, checks; (
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | Male stills, 6 kick states | **Approved** (owner, 2026-12-20): READY-3, BODY-2, HIGH-3, TEEP-3 (final, owner: "use the old teep"), KNEE-6; LOW redone as v4 from the owner's corrected demonstration, **v4 pick pending** (LOW-21 suggested) |
+| 1 | Male stills, 6 kick states | **Approved** (owner, 2026-12-20): READY-3, BODY-2, HIGH-3, TEEP-3 (final, owner: "use the old teep"), KNEE-6; LOW: three candidates pending the owner's choice: LOW-21 (v4), LOW-A-3 and LOW-B-4 (v5) |
 | 1b | Male keyed stills | **Done** for the 5 approved: `assets/padwork-poses/male-thai-{ready,body,high,teep,knee}.webp` |
 | 1c | Male stills, 3 punch states (JAB_CROSS, HOOK, UPPERCUT) | **Done, waiting for the owner's pick** |
 | 2 | Female stills | READY, BODY, HIGH, TEEP, KNEE **done, waiting for the owner's pick**; LOW waits for the male LOW v4 pick; punch states not started |
@@ -242,6 +242,8 @@ sideways, and fixed it.
 | LOW v3 round 1 | 13 `e8bb0ee0`, 14 `cdacc74a`, 15 `f90beba7`, 16 `a87c5b65` | the lean is too small |
 | LOW v3 round 2 | 17 `968d32ac`, 18 `d55ca9dc`, 19 `78197e5b`, 20 `914bd69c` | rejected by the owner (lean far too strong) |
 | LOW v4 | 21 `40fb64a5`, 22 `87812e63`, 23 `d59d1fc1`, 24 `e8695cde` | 21, 23 |
+| LOW v5 family A | A-1 `d31bff7a`, A-2 `c54489ca`, A-3 `9ac45d68`, A-4 `d5313cc2` | A-3, A-1 |
+| LOW v5 family B | B-1 `3161f086`, B-2 `cc833dba`, B-3 `8a5f788c`, B-4 `47aff9bf` | B-4, B-1 |
 
 **TEEP is final as TEEP-3** (owner: "use the old teep"); the keyed `male-thai-teep.webp` stays, and no v2 file is made.
 **UPPERCUT is final as UPPER-6** (owner: "upper 6 is good").
@@ -253,6 +255,24 @@ kick; the top pad rests against the cheek and ear; a barely visible lean. Alt **
 a little more edge-on. LOW-22 and LOW-24 show more of the low pad's gold face toward us (less turned out). Honest
 gaps: none of the four shows the slight forward bend of the kick-side knee, and a "tiny lean back" is hard to read
 from the front (LOW-21 has the most). Not keyed until the owner approves.
+
+**LOW v5** (the owner's third demonstration, two photos: "both pads are facing the outside; the hands are turned out,
+away from the thigh"). One call per family:
+
+- **Family A** (photo A: near-upright staggered stance, the kick-side pad on the outside of the thigh with the wrist
+  turned out, the other pad held in front of the chest). All four keep the low pad outside the thigh with its back and
+  straps toward us (face turned out) and the second pad at the chest, face forward; all stand upright, and none shows
+  the forward weight. Pick **A-3** (the low pad most clearly turned out, the chest pad square), alt A-1.
+- **Family B** (photo B: bent a little forward, head down toward the kick, BOTH pads low together on the kick side,
+  wrists turned out). B-1 and B-4 hold both pads upright side by side at the kick-side thigh with a slight forward bend
+  and the head turned down; their faces point forward and out at an angle, not fully sideways, and they sit in front
+  of and beside the thigh rather than only outside it. B-2 holds them flat, faces down (wrong). B-3 has one pad out,
+  one angled. Pick **B-4**, alt B-1.
+
+Front view matters here: a pad that faces fully sideways is seen edge-on by the player, so it reads as a thin black
+strip, not a target. B-4 shows the biggest gold target exactly where a low kick lands and reads at once as "kick
+here"; A-3 and LOW-21 are closer to a real single-pad hold but their low target is small and edge-on. The rear kick
+is the mirror of whichever is chosen.
 
 **Keyed male stills.** `tools/key_still.py` keys each approved still with the clip pipeline's green key and despill,
 scales it so READY's head-to-feet height equals the neutral pose's, puts the feet on the neutral pose's baseline and the
@@ -296,12 +316,13 @@ model; a hold loop is only needed if the game must hold a pose for longer than t
 | 2026-12-20 | Male TEEP v2 (pads stacked as a shield; not used): 1 call x 4 | 3 | 3,038.38 |
 | 2026-12-20 | Male LOW v3, 2 rounds x 4 (owner's demonstration; rejected) | 6 | 3,032.38 |
 | 2026-12-20 | Male LOW v4, 1 call x 4 (owner's second demonstration) | 3 | 3,029.38 |
-| | **Total spent of 520** | **97** | |
+| 2026-12-20 | Male LOW v5, families A and B, 2 calls x 4 | 6 | 3,023.38 |
+| | **Total spent of 520** | **103** | |
 
 ## New quote: 9 states x 2 trainers (2026-12-20)
 
 Prices are the same as quoted (estimate tools, today): a 4-variant still call is 3 credits, a 4 s Seedance 2.5 clip is
-28. Spent so far: **97** (stills 69, the BODY test clip 28); balance **3,029.38**.
+28. Spent so far: **103** (stills 75, the BODY test clip 28); balance **3,023.38**.
 
 | Item | Count | Credits |
 |---|---|---|
@@ -310,7 +331,7 @@ Prices are the same as quoted (estimate tools, today): a 4-variant still call is
 | Clips, 1 take: 9 states x 2 trainers (the hold-loop test is not counted as a state clip) | 18 x 28 | 504 |
 | Clip retakes, about 30% | 6 x 28 | 168 |
 
-- **1 take:** 97 + 12 + 504 = **613**, which is **93 over** the 520 ceiling.
-- **With spare still rounds and 30% clip retakes:** 97 + 24 + 504 + 168 = **793**, which is **273 over**.
-- **Recommended new ceiling: 800 credits** (balance after, at most about 2,326). If the BODY hold-loop test is accepted as
+- **1 take:** 103 + 12 + 504 = **619**, which is **99 over** the 520 ceiling.
+- **With spare still rounds and 30% clip retakes:** 103 + 24 + 504 + 168 = **799**, which is **279 over**.
+- **Recommended new ceiling: 810 credits** (balance after, at most about 2,316). If the BODY hold-loop test is accepted as
   the male BODY clip, one clip less: 750.
