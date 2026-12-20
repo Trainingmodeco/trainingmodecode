@@ -1,11 +1,11 @@
-# Thai-pad holder art: plan and quote (2026-12-19, nothing generated)
+# Thai-pad holder art: plan, quote and progress (plan 2026-12-19; work started 2026-12-20)
 
 The owner sent four photos of a coach holding Thai pads (curved kick pads) and wrote: "needs kicks and knees. Sorry forgot
 knees", then confirmed knees for Kickboxing, Muay Thai and MMA. Today the trainer's arms do not hold a kick pad in those
 three disciplines: the mitt holder strips stand in and the page draws a navy pad that floats (`DISCIPLINES.md`, part D).
 This file says which holder states the trainers need, what each pose is, how to make them with the Higgsfield recipe
-already used for the mitt strips (`assets/higgsfield/HIGGSFIELD-WORKFLOW.md`), and what it costs. **No credits are spent
-until the owner approves a version and a ceiling.**
+already used for the mitt strips (`assets/higgsfield/HIGGSFIELD-WORKFLOW.md`), and what it costs. The owner approved option 2
+with a 520-credit ceiling on 2026-12-20 (see "Owner approval" and the credit ledger at the end).
 
 The photos are pose and pad-handling reference only. The trainers stay the app's own pixel-art pad holders (male and
 female, black and gold outfit, `assets/padwork-poses/`). The photos are never uploaded to a generator: they show real
@@ -20,13 +20,25 @@ people, and the prompts below describe the pose in words instead.
 | `99c97499-image.jpg` | Knee hold: one pad held flat and horizontal across the belly with the forearm on top, pad face down and forward; the other pad upright at the hip as a brace; the attacker's knee rises into the flat pad | KNEE |
 | `6fba2014-image.jpg` | Body/high kick hold: a big curved pad held upright at the ribs and up to the head on the kicked side, the other arm tight behind it, chin tucked, leaning into the kick | BODY and HIGH |
 
-## The pad itself
+## The pad itself (owner's choice, 2026-12-20: gold with black straps)
 
-Red curved Thai pads with black forearm straps and a thin gold trim: the same red as the mitts. Red keeps three things
-working that the mitt pipeline relies on: the tool finds the pad by its red mass (`moved_side`, orientation QA), the
-shared palette already holds the reds, and red reads against the black outfit. **Not black** (it merges into the hoodie
-and the pants, the first round's keying failure) and **not green** (it is keyed out with the #00FF00 background). Size:
-about forearm length and a bit more, roughly 0.33 of the trainer's height, curved toward the trainer.
+**Gold curved Thai pads with black forearm straps, a black handle and a thick black outline** (the owner: "thai pads
+gold with black straps"; this replaces the plan's red). The prompt asks for a bright, saturated golden yellow body and
+a thick black outline so the pad reads as one solid mass, clearly apart from the thin gold trim on the outfit. Size:
+about forearm length and a bit more, roughly 0.33 of the trainer's height, curved toward the trainer. **Not black** (it
+merges into the hoodie and the pants, the first round's keying failure) and **not green** (it is keyed out with the
+#00FF00 background).
+
+What gold changes in the pipeline (checked on the male stills, 2026-12-20):
+
+- **Chroma key: no risk.** Gold (hue about 40-50 degrees) is far from the #00FF00 background; the green mask of every
+  still is clean around the pads. Despill must not push the pad edges toward lime: check one keyed still by eye.
+- **Pad finding: needs a change.** `moved_side`, the orientation QA and `measure_points.py` look for the red mass. A
+  gold mask (hue 30-55, saturation and value above 0.6) catches the pads and not the skin, but it also catches the thin
+  gold lines (pants stripes, shoe trim, drawstrings, the T logo). Keep only the large connected gold blobs (the stripes
+  are a few pixels wide) before measuring; both tools need that switch before the clip step.
+- **Palette: the shared palette needs the pad golds.** Build it from the approved Thai-pad stills (already the plan);
+  watch the video's copper-for-gold shift on the pads too, not only on the stripes.
 
 ## Holder states (per trainer: male and female)
 
@@ -78,7 +90,7 @@ before any clip. Make them cheaply as image edits of the approved neutral pose:
 - Model `nano_banana_3` (what `auto` picks for pixel-art illustration), 2k, 9:16, **4 variants per call** (one call per
   pose and trainer), `medias: [{ value: <uploaded <trainer>-neutral.webp>, role: 'image_references' }]`. The upload is free.
 - Prompt: "Edit this exact pixel-art character: keep the same face, hair, outfit, colours, proportions and pixel size.
-  Replace the red focus mitts with a pair of red curved Thai kick pads with black forearm straps and a thin gold trim.
+  Replace the red focus mitts with a pair of Muay Thai kick pads (Thai pads): thick rectangular curved pads about as long as his forearm, the pad body bright saturated golden yellow, with two black forearm straps and a black handle on the back and a thick black outline around each pad, so the pads stand out clearly from the thin gold trim on his clothes.
   <pose sentence from the table above>. Full body, front view, centred, feet on the same baseline as the original. Flat
   pure bright green (#00FF00) background, no shadow, no floor, no text, no extra characters."
 - Key each chosen variant to a 380x560 transparent WebP like the approved poses (`tools/video_to_sprites.py` chroma key
@@ -92,8 +104,8 @@ same).
 
 **Step 3, the rest.** Same settings for every clip:
 
-- `generate_video`, model **`seedance_2_5`** (pin it: the mitt strips were made on Seedance 2.5; `auto` now resolves to
-  Seedance 2.6 at the same price, so use 2.6 only after a side-by-side test), `mode: 'omni_reference'`,
+- `generate_video`, model **`seedance_2_5`** (**pinned by the owner**, 2026-12-20: the mitt strips were made on Seedance 2.5;
+  `auto` now resolves to Seedance 2.6 at the same price, so never pass `auto`), `mode: 'omni_reference'`,
   `duration: 4`, `resolution: '720p'`, `aspect_ratio: '9:16'`, `generate_audio: false`,
   `medias: [{ value: <READY still>, role: 'start_image' }, { value: <target still>, role: 'end_image' }]`; READY loop uses the READY still as both.
 - Prompt: the workflow's style line ("Pixel art video game character sprite on a flat pure bright green (#00FF00)
@@ -141,8 +153,60 @@ still, and 30% clip retakes: 36 + 36 + 336 + 112). Balance after the ceiling: ab
 Order of work: (1) 6 male stills, contact sheet, owner picks; (2) female stills the same way; (3) one male BODY test
 clip, checked; (4) the other 11 clips; (5) pipeline, Aseprite, wiring, checks; (6) only then decide option 3's extras.
 
-## What the owner approves before anything is generated
+## Owner approval (2026-12-20)
 
-1. The version (recommended: option 2) and the credit ceiling (recommended: 520).
-2. Start with the stills (about 18 credits for the male set), and the red Thai pads with black straps and gold trim.
-3. Pinning Seedance 2.5 (matches the mitt strips) rather than the new default 2.6.
+"approve option 2 with a 520 credit ceiling.. yes male. thai pads gold with black staps. pin Seedance 2.5". So:
+
+1. **Option 2** (READY, LOW, BODY, HIGH, TEEP, KNEE for both trainers: 12 still sets, 12 clips), **hard ceiling 520
+   credits** for the whole art job (stills, clips and retakes). Stop and ask before anything would pass it.
+2. **Male stills first.** Pads **gold with black straps** (not red).
+3. **Seedance 2.5 pinned** for every clip (`model: 'seedance_2_5'`, never `auto`).
+
+## Progress
+
+| Phase | What | Status |
+|---|---|---|
+| 1 | Male stills, 6 states | **Done, waiting for the owner's pick** (contact sheet sent; see below) |
+| 2 | Female stills, 6 states | Not started (after the male picks, same prompts with she/her) |
+| 3 | One male BODY test clip (Seedance 2.5) | Not started |
+| 4 | The other 11 clips | Not started |
+| 5 | Pipeline (gold pad finding), Aseprite, wiring, checks | Not started |
+
+### Phase 1: male stills (2026-12-20)
+
+`nano_banana_3`, 2k (1530x2720), 9:16, 4 variants a call, reference = the male neutral pose on flat #00FF00 (media
+`b1b5bc23-2a8f-4d51-a9ec-6934f9fbc0c0`, the same upload as round 3), `use_case: illustration`. Prompt = the edit
+sentence above + the state's pose sentence from the holder table + "Full body, front view, centred, head to feet
+visible, feet on the same baseline as the original. Flat pure bright green (#00FF00) background, no shadow, no floor,
+no text, no extra characters, no other objects." 3 credits a call, as quoted.
+
+Round 1 was good for READY, BODY, HIGH and TEEP. LOW came back with both pads hanging at the hips and the knee barely
+turned; KNEE had the brace pad flat too. Round 2 for those two only: LOW asks for the knee LIFTED and turned out with the
+pad pressed flat on the outside of the thigh (a shin-check shape, the knee comes up higher than in the photo); KNEE asks
+for the flat pad "like a tabletop at belly height" and the brace pad "UPRIGHT and VERTICAL" at the hip. Both fixed it.
+
+| State | Variants (job ids) | Claude's pick, alt |
+|---|---|---|
+| READY | 1 `daf4b520`, 2 `1542628c`, 3 `cfdde841`, 4 `9b64038d` | 3, 2 |
+| LOW (round 1) | 1 `3d51d134`, 2 `e15b57de`, 3 `a905645c`, 4 `6ae06f38` | alt 1 |
+| LOW (round 2) | 5 `a58ea5e3`, 6 `8c6d318d`, 7 `6007ded1`, 8 `e15aad03` | pick 7 |
+| BODY | 1 `a4f389fd`, 2 `eb7fadc4`, 3 `0ba5fef3`, 4 `008010a6` | 2, 3 |
+| HIGH | 1 `967e7c40`, 2 `cdcc17fd`, 3 `89daf535`, 4 `ef01c873` | 3, 2 |
+| TEEP | 1 `69abcd5b`, 2 `5dcc2ce6`, 3 `4d75f432`, 4 `54f6d368` | 3, 2 |
+| KNEE (round 1) | 1 `0658b883`, 2 `ddbde5fa`, 3 `03ed0973`, 4 `22155c26` | none |
+| KNEE (round 2) | 5 `4d71d700`, 6 `9eb3899a`, 7 `5f8e783f`, 8 `86dff020` | 6, 5 |
+
+(First 8 hex of each job id; the full ids are in the session's `jobs.tsv`.) The stills are not in the repo until the
+owner picks; the chosen ones are then keyed to 380x560 WebP as `assets/padwork-poses/male-thai-<state>.webp`.
+
+Notes for the owner's eye: TEEP holds the two pads side by side, faces forward at the belly (not stacked); it reads as a
+lower READY. LOW-7 lifts the knee high (a check), LOW-1 is the subtle version (knee barely out, pads at the hips).
+
+## Credit ledger (ceiling 520)
+
+| Date | What | Credits | Balance after |
+|---|---|---|---|
+| 2026-12-19 | Quote only | 0 | 3,126.38 |
+| 2026-12-20 | Male stills round 1: 6 calls x 4 variants (`nano_banana_3`, 2k) | 18 | 3,108.38 |
+| 2026-12-20 | Male stills round 2: LOW and KNEE, 2 calls x 4 variants | 6 | 3,102.38 |
+| | **Total spent of 520** | **24** | |
