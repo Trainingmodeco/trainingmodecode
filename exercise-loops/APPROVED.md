@@ -43,7 +43,7 @@ Use the name in the Name column in the app: it is the one you gave the loop on t
 
 ## Made from your raw footage (the factory)
 
-- Approved: **586**. Waiting for your verdict: **2**. Redo asked: 2. Rejected: 2. Failed: 10. Being made now: 0.
+- Approved: **588**. Waiting for your verdict: **2**. Redo asked: 1. Rejected: 1. Failed: 10. Being made now: 0.
 - Stretches you ticked that are not made yet: **0**. Queue request on the board: 8 stretches, limit 150 credits, sent 2026-11-21.
 
 ### Parked: the video shows several workouts (12)
@@ -82,11 +82,11 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Alternating Dumbbell Punches to the Sky | 20220417_154939.mp4 | 0:29 to 0:31 | 72 | 2026-11-21 | factory-loops/alternating-dumbbell-punches-to-the-sky.mp4 | - |
 | Alternating foreward Lunges | 20230715_094405.mp4 | 0:07 to 0:17 | 4 | 2026-11-19 | factory-loops/alternating-foreward-lunges.mp4 | - |
 | Alternating Jumping Lunge Battle Rope | 20261213_123121.mp4 | 0:04 to 0:17 | 16 | 2026-12-20 | factory-loops/alternating-jumping-lunge-battle-rope.mp4 | - |
-| Alternating Kettlebell Clean and Press | 20230604_192615.mp4 | 0:02 to 0:28 | 32 | 2026-12-20 | - | - |
+| Alternating Kettlebell Clean and Press | 20230604_192615.mp4 | 0:02 to 0:28 | 32 | 2026-12-20 | factory-loops/alternating-kettlebell-clean-and-press-2.mp4 | - |
 | Alternating Kettlebell Clean and Press | 20230604_192615.mp4 | 0:54 to 1:03 | 5 | 2026-11-21 | factory-loops/alternating-kettlebell-clean-and-press.mp4 | - |
 | Alternating kettlebell swing to squat | 20210530_143836.mp4 | 0:05 to 0:42 | 6 | 2026-11-19 | factory-loops/alternating-kettlebell-swing-to-squat.mp4 | - |
 | Alternating Level-Change Push-Ups | 20230706_111047.mp4 | 0:14 to 0:25 | 4 | 2026-11-20 | factory-loops/alternating-level-change-push-ups.mp4 | - |
-| Alternating Medicine Ball Push-Ups | 20261127_230153.mp4 | 0:01 to 0:17 | 16 | 2026-12-20 | - | - |
+| Alternating Medicine Ball Push-Ups | 20261127_230153.mp4 | 0:01 to 0:17 | 16 | 2026-12-20 | factory-loops/alternating-medicine-ball-push-ups.mp4 | - |
 | Alternating Medicine Pivot Throws | 20261127_225738.mp4 | 0:05 to 0:24 | 8 | 2026-11-30 | factory-loops/alternating-medicine-pivot-throws.mp4 | - |
 | Alternating Roundhouse Kicks | 20230715_101400.mp4 | 0:59 to 1:21 | 4 | 2026-11-19 | factory-loops/alternating-roundhouse-kicks.mp4 | - |
 | Alternating Single-Leg Push-Ups | 20261127_190444.mp4 | 0:01 to 0:13 | 8 | 2026-11-30 | factory-loops/alternating-single-leg-push-ups.mp4 | - |
@@ -105,7 +105,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Around the World Push-Ups | 20261127_190144.mp4 | 0:00 to 0:20 | 16 | 2026-11-30 | factory-loops/around-the-world-push-ups.mp4 | - |
 | Assault Bike | 20261127_223745.mp4 | 0:00 to 0:14 | 8 | 2026-11-30 | factory-loops/assault-bike.mp4 | - |
 | Assisted Pull-Ups (band) | pull-ups.mp4 (existing loop, redone with a band) | 0:00 to 0:05 | 16 | 2026-12-20 | factory-loops/assisted-pull-ups-band.mp4 | Pick the normal pull up and add the band, this is typewriter pull ups |
-| Assisted Wall Handstand Push-Up | 20261127_203957.mp4 | 0:01 to 0:10 | 16 | 2026-12-20 | - | - |
+| Assisted Wall Handstand Push-Up | 20261127_203957.mp4 | 0:01 to 0:10 | 16 | 2026-12-20 | factory-loops/assisted-wall-handstand-push-up.mp4 | - |
 | Australian Inverted Rows | 20250822_085028.mp4 | 2:19 to 2:29 | 4 | 2026-11-20 | factory-loops/australian-inverted-rows.mp4 | - |
 | Aztec Push-Ups | 20230716_153024.mp4 | 0:05 to 0:29 | 4 | 2026-11-21 | factory-loops/aztec-push-ups.mp4 | - |
 | Band Pull-Aparts | 20261213_105436.mp4 | 0:04 to 0:15 | 16 | 2026-12-20 | factory-loops/band-pull-aparts.mp4 | - |
@@ -139,10 +139,10 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Barbell wide curls | 20240212_202336.mp4 | 0:05 to 0:24 | 4 | 2026-11-21 | factory-loops/barbell-wide-curls.mp4 | - |
 | Barbell Wrist Curls | 20261127_233105.mp4 | 0:00 to 0:14 | 16 | 2026-12-20 | factory-loops/barbell-wrist-curls.mp4 | - |
 | Barbell Zercher Squats | 20240212_192447.mp4 | 0:04 to 0:16 | 8 | 2026-11-30 | factory-loops/barbell-zercher-squats.mp4 | - |
-| Battle Rope Burpee Slams | 20261127_222914.mp4 | 0:05 to 0:14 | 16 | 2026-12-20 | - | - |
-| Battle Rope Lunges | 20261127_223307.mp4 | 0:02 to 0:20 | 20 | 2026-12-20 | - | - |
+| Battle Rope Burpee Slams | 20261127_222914.mp4 | 0:05 to 0:14 | 16 | 2026-12-20 | factory-loops/battle-rope-burpee-slams.mp4 | - |
+| Battle Rope Lunges | 20261127_223307.mp4 | 0:02 to 0:20 | 20 | 2026-12-20 | factory-loops/battle-rope-lunges.mp4 | - |
 | Battle Rope Plank Shakes | 20261213_123303.mp4 | 0:06 to 0:24 | 16 | 2026-12-20 | factory-loops/battle-rope-plank-shakes.mp4 | - |
-| Battle Rope Squats | 20261127_222940.mp4 | 0:04 to 0:13 | 16 | 2026-12-20 | - | - |
+| Battle Rope Squats | 20261127_222940.mp4 | 0:04 to 0:13 | 16 | 2026-12-20 | factory-loops/battle-rope-squats.mp4 | - |
 | Battle Rope to Slam | C0165.MP4 | 0:48 to 0:53 | 4 | 2026-11-21 | factory-loops/battle-rope-to-slam.mp4 | Battle rope to slam |
 | Battle Rope Transversal Slams | C0165.MP4 | 0:26 to 0:37 | 4 | 2026-11-20 | factory-loops/battle-rope-transversal-slams.mp4 | Change name to battle rope transversal slams |
 | Battle Rope with Lunges | 20261213_123057.mp4 | 0:04 to 0:16 | 16 | 2026-12-20 | factory-loops/battle-rope-with-lunges.mp4 | - |
@@ -172,7 +172,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Bridge Roll-Overs | 20261127_205522.mp4 | 0:03 to 0:16 | 8 | 2026-11-30 | factory-loops/bridge-roll-overs.mp4 | should a bridge to a move like a bjj shrimp move |
 | Bulgarian Jump Lunges with High Knee | 20220417_153301.mp4 | 0:07 to 0:19 | 8 | 2026-11-21 | factory-loops/bulgarian-jump-lunges-with-high-knee.mp4 | - |
 | Bulgarian Jump Lunges with High Knee | 20220417_153301.mp4 | 0:23 to 0:28 | 4 | 2026-11-21 | factory-loops/bulgarian-jump-lunges-with-high-knee-2.mp4 | - |
-| Bulgarian Jump Lunges with High Knee | 20220417_153301.mp4 | 0:32 to 0:36 | 4 | 2026-12-20 | - | - |
+| Bulgarian Jump Lunges with High Knee | 20220417_153301.mp4 | 0:32 to 0:36 | 4 | 2026-12-20 | factory-loops/bulgarian-jump-lunges-with-high-knee-3.mp4 | - |
 | Bulgarian Split Squats | 20250722_221427.mp4 | 0:27 to 0:38 | 5 | 2026-11-21 | factory-loops/bulgarian-split-squats.mp4 | - |
 | Bulgarian Split Squats | 20230715_094905.mp4 | 0:16 to 0:28 | 4 | 2026-11-19 | factory-loops/bulgarian-split-squats-2.mp4 | - |
 | Burpees to side Shuffle | C0219.MP4 | 0:17 to 0:21 | 4 | 2026-11-20 | factory-loops/burpees-to-side-shuffle.mp4 | - |
@@ -225,7 +225,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Decline Diamond Push-Ups | 20230716_153811.mp4 | 0:06 to 0:29 | 4 | 2026-11-19 | factory-loops/decline-diamond-push-ups.mp4 | - |
 | Decline Push-Ups | 20230715_091928.mp4 | 0:05 to 0:35 | 4 | 2026-11-19 | factory-loops/decline-push-ups.mp4 | - |
 | Deep Tricep extensions off bench | 20230716_154544.mp4 | 0:08 to 0:27 | 4 | 2026-11-19 | factory-loops/deep-tricep-extensions-off-bench.mp4 | - |
-| Deep-Bar Row Machine | 20261127_230659.mp4 | 0:03 to 0:13 | 16 | 2026-12-20 | - | - |
+| Deep-Bar Row Machine | 20261127_230659.mp4 | 0:03 to 0:13 | 16 | 2026-12-20 | factory-loops/deep-bar-row-machine.mp4 | - |
 | Depth Jumps | 20261127_214139.mp4 | 0:04 to 0:12 | 8 | 2026-11-30 | factory-loops/depth-jumps.mp4 | - |
 | Devil Burpees | 20261127_211759.mp4 | 0:02 to 0:27 | 24 | 2026-12-20 | factory-loops/devil-burpees.mp4 | - |
 | Diamond Push-Ups | 20230706_100802.mp4 | 0:00 to 0:53 | 8 | 2026-11-19 | factory-loops/diamond-push-ups.mp4 | - |
@@ -282,7 +282,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Elevated Inchworms | 20261127_200748.mp4 | 0:04 to 0:21 | 14 | 2026-11-30 | factory-loops/elevated-inchworms.mp4 | - |
 | Elevated Mountain Climbers | 20261127_201007.mp4 | 0:02 to 0:14 | 8 | 2026-11-30 | factory-loops/elevated-mountain-climbers.mp4 | - |
 | Elevated Pike Tuck-Ins | 20261127_200836.mp4 | 0:04 to 0:23 | 10 | 2026-11-30 | factory-loops/elevated-pike-tuck-ins.mp4 | - |
-| Elevated Plank Hold | 20261127_200917.mp4 | 0:03 to 0:16 | 16 | 2026-12-20 | - | - |
+| Elevated Plank Hold | 20261127_200917.mp4 | 0:03 to 0:16 | 16 | 2026-12-20 | factory-loops/elevated-plank-hold.mp4 | - |
 | Elevated Side Plank | 20261127_201140.mp4 | 0:00 to 0:06 | 8 | 2026-11-30 | factory-loops/elevated-side-plank.mp4 | - |
 | Elevated Side Tucks | 20261127_201039.mp4 | 0:03 to 0:15 | 8 | 2026-11-30 | factory-loops/elevated-side-tucks.mp4 | - |
 | Elevated Single Leg Hip Bridge | 20261127_205959.mp4 | 0:02 to 0:12 | 8 | 2026-11-30 | factory-loops/elevated-single-leg-hip-bridge.mp4 | - |
@@ -329,7 +329,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | High Pulls | 20261127_232858.mp4 | 0:01 to 0:15 | 8 | 2026-11-30 | factory-loops/high-pulls.mp4 | - |
 | High Push-Ups | 20230706_103131.mp4 | 0:05 to 0:35 | 4 | 2026-11-19 | factory-loops/high-push-ups.mp4 | - |
 | Hindu Push-Ups | 20230706_103704.mp4 | 0:32 to 0:56 | 4 | 2026-11-19 | factory-loops/hindu-push-ups.mp4 | - |
-| Hip Adductor Machine | 20261127_230902.mp4 | 0:00 to 0:10 | 20 | 2026-12-20 | - | - |
+| Hip Adductor Machine | 20261127_230902.mp4 | 0:00 to 0:10 | 20 | 2026-12-20 | factory-loops/hip-adductor-machine.mp4 | - |
 | Hollow Body Hold | 20261127_193717.mp4 | 0:00 to 0:14 | 8 | 2026-11-30 | factory-loops/hollow-body-hold.mp4 | - |
 | Inchworms | 20261127_185450.mp4 | 0:01 to 0:17 | 12 | 2026-11-30 | factory-loops/inchworms.mp4 | - |
 | Inchworms push ups | C0212.MP4 | 0:11 to 0:58 | 9 | 2026-11-19 | factory-loops/inchworms-push-ups.mp4 | - |
@@ -352,7 +352,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Jumping Jack Squats | 20230715_094326.mp4 | 0:15 to 0:34 | 4 | 2026-11-19 | factory-loops/jumping-jack-squats.mp4 | - |
 | Jumping Jacks | 20261127_185250.mp4 | 0:00 to 0:05 | 8 | 2026-11-30 | factory-loops/jumping-jacks-2.mp4 | - |
 | Jumping Jacks | C0217.MP4 | 0:00 to 1:03 | 4 | 2026-11-21 | factory-loops/jumping-jacks.mp4 | - |
-| Jumping Jacks | 20250822_084229.mp4 | 0:08 to 0:14 | 16 | 2026-12-20 | - | - |
+| Jumping Jacks | 20250822_084229.mp4 | 0:08 to 0:14 | 16 | 2026-12-20 | factory-loops/jumping-jacks-3.mp4 | - |
 | Jumping Lunges | 20220417_153429.mp4 | 0:06 to 0:16 | 10 | 2026-11-21 | factory-loops/jumping-lunges-2.mp4 | - |
 | Jumping Lunges | 20220417_153429.mp4 | 0:17 to 0:25 | 95 | 2026-11-21 | factory-loops/jumping-lunges-3.mp4 | - |
 | Jumping Lunges | 20230715_094537.mp4 | 0:10 to 0:25 | 5 | 2026-11-19 | factory-loops/jumping-lunges.mp4 | - |
@@ -366,7 +366,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Kettlebell | 20261029_063340.mp4 | 0:15 to 1:24 | 4 | 2026-11-19 | factory-loops/kettlebell.mp4 | - |
 | Kettlebell American Swing | 20250822_080223.mp4 | 0:04 to 0:33 | 4 | 2026-11-19 | factory-loops/kettlebell-american-swing.mp4 | - |
 | Kettlebell Around the World & Around the leg | 20230604_192615.mp4 | 0:46 to 0:54 | 4 | 2026-11-20 | factory-loops/kettlebell-around-the-world-around-the-leg.mp4 | - |
-| Kettlebell Around the World Catch | 20230604_192615.mp4 | 0:30 to 0:36 | 16 | 2026-12-20 | - | - |
+| Kettlebell Around the World Catch | 20230604_192615.mp4 | 0:30 to 0:36 | 16 | 2026-12-20 | factory-loops/kettlebell-around-the-world-catch.mp4 | - |
 | Kettlebell Around the World to Squat | 20210621_094955.mp4 | 0:03 to 2:10 | 7 | 2026-11-20 | factory-loops/kettlebell-around-the-world-to-squat.mp4 | Change name kettlebell around the world to squat |
 | Kettlebell around thr legs | 20250822_081920.mp4 | 0:02 to 0:34 | 7 | 2026-11-19 | factory-loops/kettlebell-around-thr-legs.mp4 | - |
 | Kettlebell clean press | 20220109_023615.mp4 | 0:07 to 1:31 | 8 | 2026-11-19 | factory-loops/kettlebell-clean-press.mp4 | - |
@@ -425,12 +425,12 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Martial Arts Warm-Up | 20261127_185059.mp4 | 0:03 to 0:33 | 40 | 2026-11-30 | factory-loops/martial-arts-warm-up.mp4 | do the whole video 30 seconds worth |
 | Medicine Ball Dead Bug | 20261212_125644.mp4 | 0:08 to 0:32 | 16 | 2026-12-20 | factory-loops/medicine-ball-dead-bug.mp4 | - |
 | Medicine Ball Halo Slam | 20261127_230050.mp4 | 0:01 to 0:16 | 10 | 2026-11-30 | factory-loops/medicine-ball-halo-slam.mp4 | - |
-| Medicine Ball Push-Ups | 20261127_230118.mp4 | 0:01 to 0:10 | 16 | 2026-12-20 | - | - |
+| Medicine Ball Push-Ups | 20261127_230118.mp4 | 0:01 to 0:10 | 16 | 2026-12-20 | factory-loops/medicine-ball-push-ups.mp4 | - |
 | Medicine Ball Side Throw | 20261127_225651.mp4 | 0:00 to 0:14 | 8 | 2026-11-30 | factory-loops/medicine-ball-side-throw.mp4 | should be a ball being slammed |
 | Medicine Ball Slam | 20261127_225924.mp4 | 0:01 to 0:14 | 8 | 2026-11-30 | factory-loops/medicine-ball-slam.mp4 | should be a ball being slammed |
 | Medicine Ball Slam Burpee | 20261127_225850.mp4 | 0:00 to 0:21 | 8 | 2026-11-30 | factory-loops/medicine-ball-slam-burpee.mp4 | should be a ball being slammed |
 | Medicine Ball Squat Throw | 20261127_225606.mp4 | 0:00 to 0:17 | 10 | 2026-11-30 | factory-loops/medicine-ball-squat-throw.mp4 | should be a ball being catched |
-| Medicine Ball Squeeze Twist | 20261127_230014.mp4 | 0:02 to 0:16 | 16 | 2026-12-20 | - | - |
+| Medicine Ball Squeeze Twist | 20261127_230014.mp4 | 0:02 to 0:16 | 16 | 2026-12-20 | factory-loops/medicine-ball-squeeze-twist.mp4 | - |
 | Medicine Ball Wall Throws + Burpees | 20261127_225538.mp4 | 0:01 to 0:25 | 16 | 2026-12-20 | factory-loops/medicine-ball-wall-throws-burpees.mp4 | - |
 | Medicine Halo Slams | 20261127_225813.mp4 | 0:00 to 0:20 | 8 | 2026-11-30 | factory-loops/medicine-halo-slams.mp4 | should be a ball being slammed |
 | MMA Wall Climb | 20261127_194552.mp4 | 0:03 to 0:18 | 10 | 2026-11-30 | factory-loops/mma-wall-climb.mp4 | - |
@@ -486,6 +486,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Renegade Rows | 20261127_192721.mp4 | 0:02 to 0:14 | 8 | 2026-11-30 | factory-loops/renegade-rows-2.mp4 | - |
 | Renegade Rows | 20240212_120958.mp4 | 0:00 to 0:30 | 4 | 2026-11-21 | factory-loops/renegade-rows.mp4 | - |
 | Reverse Axe Chops | 20261127_215244.mp4 | 0:03 to 0:17 | 10 | 2026-11-30 | factory-loops/reverse-axe-chops.mp4 | - |
+| Reverse Barbell Wrist Curls | 20261127_233128.mp4 | 0:09 to 0:13 | 16 | 2026-12-20 | - | - |
 | Reverse Calf Raises | 20261211_103114.mp4 | 0:01 to 0:09 | 16 | 2026-12-17 | factory-loops/reverse-calf-raises.mp4 | - |
 | Reverse grip Barbell Bench Press | 20240212_194313.mp4 | 0:05 to 0:29 | 8 | 2026-11-30 | factory-loops/reverse-grip-barbell-bench-press.mp4 | - |
 | Reverse Lunges | 20230715_094443.mp4 | 0:24 to 0:41 | 5 | 2026-11-19 | factory-loops/reverse-lunges.mp4 | - |
@@ -503,7 +504,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Seated Barbell Front Press | 20261212_115920.mp4 | 0:07 to 0:26 | 16 | 2026-12-20 | factory-loops/seated-barbell-front-press.mp4 | - |
 | Seated Dumbbell  Curls | 20240212_124416.mp4 | 0:00 to 0:19 | 4 | 2026-11-21 | factory-loops/seated-dumbbell-curls.mp4 | - |
 | Seated Leg Curl | 20261127_232338.mp4 | 0:02 to 0:13 | 8 | 2026-11-30 | factory-loops/seated-leg-curl.mp4 | - |
-| Seated Row Machine | 20261127_230628.mp4 | 0:01 to 0:12 | 16 | 2026-12-20 | - | - |
+| Seated Row Machine | 20261127_230628.mp4 | 0:01 to 0:12 | 16 | 2026-12-20 | factory-loops/seated-row-machine.mp4 | - |
 | Seated Uppercuts | 20261213_114128.mp4 | 0:01 to 0:06 | 16 | 2026-12-20 | factory-loops/seated-uppercuts.mp4 | - |
 | Seated wide cable row | 20250722_222802.mp4 | 0:10 to 0:17 | 4 | 2026-11-19 | factory-loops/seated-wide-cable-row.mp4 | - |
 | Shadowbox Rounds | 20261127_222528.mp4 | 0:00 to 0:21 | 16 | 2026-11-30 | factory-loops/shadowbox-rounds.mp4 | - |
@@ -562,9 +563,10 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Squats | 20230715_095644.mp4 | 0:35 to 0:51 | 14 | 2026-11-30 | factory-loops/squats-2.mp4 | Change to squat in to out shuffle |
 | Squats hold thrust jump | 20230716_143402.mp4 | 0:09 to 0:30 | 4 | 2026-11-19 | factory-loops/squats-hold-thrust-jump.mp4 | - |
 | Squats tuck jumps | 20230716_142750.mp4 | 0:10 to 0:19 | 4 | 2026-11-19 | factory-loops/squats-tuck-jumps.mp4 | - |
+| Standing Knee Drives | 20261127_221532.mp4 | 0:00 to 0:15 | 16 | 2026-12-20 | - | Start earlier not in the end |
 | Star jacks | 20230716_142520.mp4 | 0:13 to 0:36 | 4 | 2026-11-19 | factory-loops/star-jacks.mp4 | - |
 | Static Chamber Kick Hold | 20261127_221359.mp4 | 0:00 to 0:21 | 8 | 2026-11-30 | factory-loops/static-chamber-kick-hold.mp4 | - |
-| Step-Back Burpees | 20261127_214656.mp4 | 0:03 to 0:15 | 16 | 2026-12-20 | - | - |
+| Step-Back Burpees | 20261127_214656.mp4 | 0:03 to 0:15 | 16 | 2026-12-20 | factory-loops/step-back-burpees.mp4 | - |
 | Step-Back Sprawls | 20261127_214725.mp4 | 0:02 to 0:10 | 8 | 2026-11-30 | factory-loops/step-back-sprawls.mp4 | - |
 | Step-Ups | 20261127_195139.mp4 | 0:00 to 0:12 | 10 | 2026-11-30 | factory-loops/step-ups.mp4 | - |
 | Stienborn squat | 20250615_174138.mp4 | 0:22 to 0:43 | 15 | 2026-11-21 | factory-loops/stienborn-squat.mp4 | Have it start picking up the bar then squatting |
@@ -620,7 +622,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Turkish Get-Up | 20261127_205651.mp4 | 0:08 to 0:14 | 10 | 2026-11-30 | factory-loops/turkish-get-up.mp4 | - |
 | Twisting Scissor Kicks | C0162.MP4 | 0:35 to 0:39 | 4 | 2026-11-20 | factory-loops/twisting-scissor-kicks.mp4 | - |
 | Two-Hand High Pulls | 20261127_213420.mp4 | 0:03 to 0:19 | 8 | 2026-11-30 | factory-loops/two-hand-high-pulls.mp4 | - |
-| Two-Hand Kettlebell Bupree Swing | 20261127_213210.mp4 | 0:02 to 0:27 | 24 | 2026-12-20 | - | - |
+| Two-Hand Kettlebell Bupree Swing | 20261127_213210.mp4 | 0:02 to 0:27 | 24 | 2026-12-20 | factory-loops/two-hand-kettlebell-bupree-swing.mp4 | - |
 | Typewriter Pull-Ups | 20230715_144912.mp4 | 0:14 to 0:28 | 8 | 2026-11-30 | factory-loops/typewriter-pull-ups.mp4 | - |
 | Tyson Push-Ups | 20230706_104722.mp4 | 0:15 to 0:39 | 4 | 2026-11-19 | factory-loops/tyson-push-ups.mp4 | - |
 | Uneven one arm push up | 20230715_084536.mp4 | 0:02 to 0:35 | 4 | 2026-11-19 | factory-loops/uneven-one-arm-push-up.mp4 | - |
@@ -668,13 +670,11 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Name | Video | From to | Credits | Answered | Saved as | Note |
 | --- | --- | --- | --- | --- | --- | --- |
 | Dip to Roundhouse | 20261213_121340.mp4 | 0:07 to 0:19 | 28 | 2026-12-20 | - | Teep to roundhouse. Just show the bag take out the T. Only film this from the back view. |
-| Standing Knee Drives | 20261127_221532.mp4 | 0:00 to 0:15 | 16 | 2026-12-20 | - | Start earlier not in the end |
 
 ### Rejected
 
 | Name | Video | From to | Credits | Answered | Saved as | Note |
 | --- | --- | --- | --- | --- | --- | --- |
-| Reverse Barbell Wrist Curls | 20261127_233128.mp4 | 0:09 to 0:13 | 16 | 2026-12-20 | - | - |
 | Cable Woodchop | 20261127_231818.mp4 | 0:02 to 0:09 | 8 | 2026-11-30 | - | - |
 
 ### Failed

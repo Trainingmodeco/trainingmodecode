@@ -8446,6 +8446,26 @@
    "note": ""
   },
   {
+   "segId": "be5f454a18-01",
+   "name": "Reverse Barbell Wrist Curls",
+   "slug": "reverse-barbell-wrist-curls",
+   "file": "reverse-barbell-wrist-curls.mp4",
+   "poster": "reverse-barbell-wrist-curls.webp",
+   "loopAsset": "510e96ef79f9cb4b86fe9b4507956b3b",
+   "bytes": 377485,
+   "durationSec": 4.5,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Photos-1-001",
+   "video": "20261127_233128.mp4",
+   "from": 8.83,
+   "to": 13.08,
+   "entryId": null,
+   "approvedAt": "2026-12-20T19:27:13.201Z",
+   "note": ""
+  },
+  {
    "segId": "4a7c6a5854-01",
    "name": "Reverse Calf Raises",
    "slug": "reverse-calf-raises",
@@ -10069,6 +10089,26 @@
    "entryId": null,
    "approvedAt": "2026-11-19T18:00:24.015Z",
    "note": ""
+  },
+  {
+   "segId": "91299942cf-01",
+   "name": "Standing Knee Drives",
+   "slug": "standing-knee-drives",
+   "file": "standing-knee-drives.mp4",
+   "poster": "standing-knee-drives.webp",
+   "loopAsset": "d99f8ce1637865f62640946793f45888",
+   "bytes": 223703,
+   "durationSec": 0.9,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Photos-1-001",
+   "video": "20261127_221532.mp4",
+   "from": 0.42,
+   "to": 14.5,
+   "entryId": null,
+   "approvedAt": "2026-12-20T19:34:45.967Z",
+   "note": "Start earlier not in the end"
   },
   {
    "segId": "01ee1999d8-02",
@@ -11931,5 +11971,5 @@
    "note": ""
   }
  ],
- "updatedAt": "2026-12-20T18:59:03.335Z"
+ "updatedAt": "2026-12-20T20:25:46.397Z"
 }
