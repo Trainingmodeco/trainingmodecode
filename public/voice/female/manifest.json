@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 94,
+ "version": 95,
  "clips": {
   "0": {
    "file": "0.4aa4d511.mp3",
@@ -3727,8 +3727,8 @@
    "ms": 1896
   },
   "cable crunches": {
-   "file": "cable_crunches.2ab20c19.mp3",
-   "ms": 2832
+   "file": "cable_crunches.5d7e5c91.mp3",
+   "ms": 1080
   },
   "cable curl drop set": {
    "file": "cable_curl_drop_set.5ceb111e.mp3",
