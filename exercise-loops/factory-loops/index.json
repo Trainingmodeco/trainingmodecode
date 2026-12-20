@@ -81,6 +81,26 @@
    "note": ""
   },
   {
+   "segId": "13cc63a7cc-01",
+   "name": "Ab Wheel Rollouts",
+   "slug": "ab-wheel-rollouts",
+   "file": "ab-wheel-rollouts.mp4",
+   "poster": "ab-wheel-rollouts.webp",
+   "loopAsset": "0463624b90c564d72b37013292a79ad3",
+   "bytes": 283375,
+   "durationSec": 2.83,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Final Training Mode San Pedro Filming",
+   "video": "20261213_114653.mp4",
+   "from": 3,
+   "to": 14,
+   "entryId": null,
+   "approvedAt": "2026-12-20T10:20:00.001Z",
+   "note": ""
+  },
+  {
    "segId": "alt-one-leg-wall-sit",
    "name": "Alt One Leg Wall Sit",
    "slug": "alt-one-leg-wall-sit",
@@ -1701,6 +1721,26 @@
    "entryId": "triceps_bodyweight_skull_crushers_using__0535",
    "approvedAt": "2026-11-30T23:01:57.836Z",
    "note": ""
+  },
+  {
+   "segId": "767ab57994-01",
+   "name": "Bodyweight Squats hold",
+   "slug": "bodyweight-squats-hold",
+   "file": "bodyweight-squats-hold.mp4",
+   "poster": "bodyweight-squats-hold.webp",
+   "loopAsset": "14e80227d3d665ab97abd62eb3b96c2e",
+   "bytes": 315569,
+   "durationSec": 4.5,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Final Training Mode San Pedro Filming",
+   "video": "20261213_105559.mp4",
+   "from": 3,
+   "to": 10,
+   "entryId": null,
+   "approvedAt": "2026-12-20T10:10:07.345Z",
+   "note": "Its a squat hold. keep character in the squat position 90 degrees lower"
   },
   {
    "segId": "4841e6b5b0-01",
@@ -5266,6 +5306,26 @@
    "note": ""
   },
   {
+   "segId": "8185f1de1e-01",
+   "name": "Jab Cross Slip",
+   "slug": "jab-cross-slip",
+   "file": "jab-cross-slip.mp4",
+   "poster": "jab-cross-slip.webp",
+   "loopAsset": "ea9fca0bd9d4f7347de1c2cf553d1429",
+   "bytes": 274584,
+   "durationSec": 3.03,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Final Training Mode San Pedro Filming",
+   "video": "20261213_114023.mp4",
+   "from": 3,
+   "to": 17,
+   "entryId": null,
+   "approvedAt": "2026-12-20T10:20:00.001Z",
+   "note": ""
+  },
+  {
    "segId": "a1a9b0722f-01",
    "name": "Jab Cross Switch Kick",
    "slug": "jab-cross-switch-kick",
@@ -5846,6 +5906,26 @@
    "note": ""
   },
   {
+   "segId": "e9790ee07e-09",
+   "name": "Kettlebell Halos",
+   "slug": "kettlebell-halos",
+   "file": "kettlebell-halos.mp4",
+   "poster": "kettlebell-halos.webp",
+   "loopAsset": "4cc07bd2f87872367bd3404d50eeaa0d",
+   "bytes": 238225,
+   "durationSec": 3.1,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "kettlebell",
+   "video": "20210530_145926.mp4",
+   "from": 15,
+   "to": 22,
+   "entryId": "mission:kb-halo",
+   "approvedAt": "2026-12-20T10:10:12.864Z",
+   "note": "kettlebell goes around the head"
+  },
+  {
    "segId": "9dceab766c-02",
    "name": "Kettlebell Halos to Tranverse Swings",
    "slug": "kettlebell-halos-to-tranverse-swings",
@@ -5884,6 +5964,26 @@
    "entryId": null,
    "approvedAt": "2026-11-19T19:25:02.000Z",
    "note": ""
+  },
+  {
+   "segId": "f9f150753a-01",
+   "name": "Kettlebell Hang Cleans",
+   "slug": "kettlebell-hang-cleans",
+   "file": "kettlebell-hang-cleans.mp4",
+   "poster": "kettlebell-hang-cleans.webp",
+   "loopAsset": "ff36a188b36407230401493fc93affb3",
+   "bytes": 506369,
+   "durationSec": 4.93,
+   "width": 640,
+   "height": 640,
+   "cost": 24,
+   "folder": "Photos-1-001",
+   "video": "20261127_213334.mp4",
+   "from": 0,
+   "to": 21.08,
+   "entryId": "mission:kb-hang-clean",
+   "approvedAt": "2026-12-20T10:10:15.723Z",
+   "note": "althernating 2 kettlebell swings to clean"
   },
   {
    "segId": "733ac3425e-01",
@@ -7386,6 +7486,26 @@
    "note": ""
   },
   {
+   "segId": "67e09d8616-01",
+   "name": "Plank to Bear Crawl",
+   "slug": "plank-to-bear-crawl",
+   "file": "plank-to-bear-crawl.mp4",
+   "poster": "plank-to-bear-crawl.webp",
+   "loopAsset": "c1e5afe06e4889d58c89ab4ff9fcbe3f",
+   "bytes": 374627,
+   "durationSec": 4.5,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Final Training Mode San Pedro Filming",
+   "video": "20261213_112958.mp4",
+   "from": 7,
+   "to": 28,
+   "entryId": null,
+   "approvedAt": "2026-12-20T10:10:09.256Z",
+   "note": "bear crawl"
+  },
+  {
    "segId": "3fa3fb40f7-01",
    "name": "Plank to Down Dog",
    "slug": "plank-to-down-dog",
@@ -7966,6 +8086,26 @@
    "note": ""
   },
   {
+   "segId": "e08fa9272c-01",
+   "name": "Run",
+   "slug": "run-treadmill",
+   "file": "run-treadmill.mp4",
+   "poster": "run-treadmill.webp",
+   "loopAsset": "2cf489580544853463b9151d1158cb73",
+   "bytes": 194232,
+   "durationSec": 1.27,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Final Training Mode San Pedro Filming",
+   "video": "20261213_110628.mp4",
+   "from": 2,
+   "to": 9,
+   "entryId": null,
+   "approvedAt": "2026-12-20T10:20:00.001Z",
+   "note": ""
+  },
+  {
    "segId": "run",
    "name": "Run",
    "slug": "run",
@@ -8187,6 +8327,26 @@
    "note": ""
   },
   {
+   "segId": "07004150f7-01",
+   "name": "Seated Uppercuts",
+   "slug": "seated-uppercuts",
+   "file": "seated-uppercuts.mp4",
+   "poster": "seated-uppercuts.webp",
+   "loopAsset": "324ed09c86234c85741d25106736a3f9",
+   "bytes": 155979,
+   "durationSec": 1.23,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Final Training Mode San Pedro Filming",
+   "video": "20261213_114128.mp4",
+   "from": 1,
+   "to": 6,
+   "entryId": null,
+   "approvedAt": "2026-12-20T10:20:00.001Z",
+   "note": ""
+  },
+  {
    "segId": "8b23ef4478-02",
    "name": "Seated wide cable row",
    "slug": "seated-wide-cable-row",
@@ -8304,6 +8464,26 @@
    "to": 23.17,
    "entryId": null,
    "approvedAt": "2026-11-30T14:59:11.207Z",
+   "note": ""
+  },
+  {
+   "segId": "4dd1766a88-01",
+   "name": "Short Combo Burpees",
+   "slug": "short-combo-burpees",
+   "file": "short-combo-burpees.mp4",
+   "poster": "short-combo-burpees.webp",
+   "loopAsset": "7a748da7c4f186c6e24303d282729342",
+   "bytes": 186367,
+   "durationSec": 2.83,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Final Training Mode San Pedro Filming",
+   "video": "20261213_114513.mp4",
+   "from": 4,
+   "to": 20,
+   "entryId": null,
+   "approvedAt": "2026-12-20T10:20:00.001Z",
    "note": ""
   },
   {
@@ -9131,6 +9311,26 @@
    "note": ""
   },
   {
+   "segId": "d6c7fbfd55-01",
+   "name": "Sprint",
+   "slug": "sprint",
+   "file": "sprint.mp4",
+   "poster": "sprint.webp",
+   "loopAsset": "000a29d5064a9f1fb045b84163194fb3",
+   "bytes": 464099,
+   "durationSec": 3,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Final Training Mode San Pedro Filming",
+   "video": "20261213_110646.mp4",
+   "from": 2,
+   "to": 9,
+   "entryId": null,
+   "approvedAt": "2026-12-20T10:20:00.001Z",
+   "note": ""
+  },
+  {
    "segId": "26435b1bf4-01",
    "name": "Squat Knee Strikes",
    "slug": "squat-knee-strikes",
@@ -9931,6 +10131,26 @@
    "note": ""
   },
   {
+   "segId": "05d489cc4c-01",
+   "name": "Treadmill Running",
+   "slug": "treadmill-running",
+   "file": "treadmill-running.mp4",
+   "poster": "treadmill-running.webp",
+   "loopAsset": "bce2530cd9795264c47b4f31a32b3dbe",
+   "bytes": 164247,
+   "durationSec": 1.4,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Final Training Mode San Pedro Filming",
+   "video": "20261213_110605.mp4",
+   "from": 1,
+   "to": 8,
+   "entryId": null,
+   "approvedAt": "2026-12-20T10:20:00.001Z",
+   "note": ""
+  },
+  {
    "segId": "fe9072dd05-05",
    "name": "Treadmill sled hand on handles",
    "slug": "treadmill-sled-hand-on-handles",
@@ -10511,6 +10731,26 @@
    "note": ""
   },
   {
+   "segId": "29efbf4352-01",
+   "name": "V-Sit Punches",
+   "slug": "v-sit-punches",
+   "file": "v-sit-punches.mp4",
+   "poster": "v-sit-punches.webp",
+   "loopAsset": "31e66ab24f932cd48f20fc68a403f174",
+   "bytes": 120211,
+   "durationSec": 0.8,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Final Training Mode San Pedro Filming",
+   "video": "20261213_114423.mp4",
+   "from": 2,
+   "to": 10,
+   "entryId": null,
+   "approvedAt": "2026-12-20T10:20:00.001Z",
+   "note": ""
+  },
+  {
    "segId": "51073a1800-01",
    "name": "V-Ups",
    "slug": "v-ups",
@@ -11031,6 +11271,26 @@
    "note": "Owner said in chat: skip review, I trust you. Independent check passed."
   },
   {
+   "segId": "2a4bf382ad-01",
+   "name": "Windshield Wiper Punches",
+   "slug": "windshield-wiper-punches",
+   "file": "windshield-wiper-punches.mp4",
+   "poster": "windshield-wiper-punches.webp",
+   "loopAsset": "e1e4582923a325faab9ed7147d56bfc6",
+   "bytes": 109055,
+   "durationSec": 1.43,
+   "width": 640,
+   "height": 640,
+   "cost": 16,
+   "folder": "Final Training Mode San Pedro Filming",
+   "video": "20261213_114214.mp4",
+   "from": 2,
+   "to": 11,
+   "entryId": null,
+   "approvedAt": "2026-12-20T10:20:00.001Z",
+   "note": ""
+  },
+  {
    "segId": "427c69b0fb-01",
    "name": "Windshield Wipers",
    "slug": "windshield-wipers",
@@ -11071,5 +11331,5 @@
    "note": ""
   }
  ],
- "updatedAt": "2026-12-20T09:25:13.864Z"
+ "updatedAt": "2026-12-20T10:13:10.651Z"
 }
