@@ -1,8 +1,8 @@
 // Real Chromium: one Pad Work round per discipline (tools/discipline.py, DISCIPLINES.md).
 // Checks: ?discipline= picks boxing / kickboxing / muay-thai / mma; per-discipline pools (no kicks in boxing, no head
 // movement in the kick disciplines, counter punches in all four, every strike of the app's list in the kick decks, about
-// 60% kicks/knees/elbows); embed mode has no drill tabs and no picker, standalone has the picker; the camera button only
-// for boxing; side logic, heights and hit-testing of every kick-side pad in both stances, both trainers, 360x740 and
+// 60% kicks/knees/elbows); embed mode has no drill tabs and no picker, standalone has the picker; the camera button in
+// every discipline; side logic, heights and hit-testing of every kick-side pad in both stances, both trainers, 360x740 and
 // 390x844; a full touch round in the app's frame per discipline: one result, mode pad_work, the right discipline, the app's
 // validator accepts it, the same prototype XP rule; tap targets 44 px or more; menu and round fit 360x740 and 390x844
 // with no scroll. Usage: node verify-kicks.mjs [dist-dir] [--shots <dir>]   env: PW_MODULES, CHROME
@@ -57,7 +57,7 @@ const KB = ['LEAD TEEP', 'REAR TEEP', 'LEAD LOW KICK', 'REAR LOW KICK', 'LEAD BO
 const LISTS = { kickboxing: [...KB, 'LEAD KNEE', 'REAR KNEE'], 'muay-thai': [...KB, 'LEAD KNEE', 'REAR KNEE', 'LEAD ELBOW', 'REAR ELBOW', 'FLYING KNEE'],
   mma: [...KB, 'LEAD KNEE', 'REAR KNEE', 'LEAD ELBOW', 'REAR ELBOW', 'SUPERMAN PUNCH', 'SPINNING BACKFIST', 'SPINNING BACK ELBOW', 'QUESTION MARK KICK'] };
 
-// 1. Pools, defence and counters per discipline; embed: no tabs, no picker; camera only for boxing.
+// 1. Pools, defence and counters per discipline; embed: no tabs, no picker; a camera round in every discipline.
 for (const [key, label] of Object.entries(DISCS)) {
   const { page, fr } = await framed(`/?discipline=${key}`);
   const s = await fr.evaluate(() => ({ key: TMDisc.key, label: TMDisc.label, drill, seq: BOX_SEQUENCES.map((x) => x.slice()), def: DEF.map((x) => x.name), counters: DEF.map((x) => COUNTERS[x.name]),
@@ -74,7 +74,7 @@ for (const [key, label] of Object.entries(DISCS)) {
     say(!s.def.some((m) => HEAD_MOVES.includes(m)) && s.def.includes('block') && s.def.includes('check'), `${key}: no head movement; shell block and kick checks only: ${[...new Set(s.def)].join(',')}`);
   }
   say(s.counters.every((c) => PUNCHES.includes(c)), `${key}: every defensive exchange is followed by a counter punch (${[...new Set(s.counters)].join(', ')})`);
-  say(s.cam === (key === 'boxing') && (await shown(fr, '#camera')) === (key === 'boxing'), `${key}: camera button ${key === 'boxing' ? 'offered' : 'hidden (touch only: the camera does not score kicks)'}`);
+  say(s.cam && (await shown(fr, '#camera')), `${key}: camera button offered (every discipline has a camera round since 2026-12-21, CAMERA-TRACKING.md)`);
   say(!(await shown(fr, '[data-drill]')) && !(await shown(fr, '#tmDisc')), `${key} embed: no drill tab strip, no discipline picker`);
   await page.context().close();
 }
@@ -88,7 +88,7 @@ for (const [key, label] of Object.entries(DISCS)) {
   const page = await open('/');
   say(await shown(page.mainFrame(), '#tmDisc') && !(await shown(page.mainFrame(), '[data-drill]')), 'standalone: discipline picker shown, drill tabs gone');
   await page.click('[data-disc=muay-thai]');
-  say(await page.evaluate(() => TMDisc.key === 'muay-thai' && drill === 'combo' && document.getElementById('camera').hidden && BOX_SEQUENCES.flat().includes('FLYING KNEE')), 'standalone: the picker switches the round to Muay Thai (camera hidden)');
+  say(await page.evaluate(() => TMDisc.key === 'muay-thai' && drill === 'combo' && !document.getElementById('camera').hidden && BOX_SEQUENCES.flat().includes('FLYING KNEE')), 'standalone: the picker switches the round to Muay Thai (camera offered)');
   await page.click('[data-disc=boxing]');
   say(await page.evaluate(() => TMDisc.key === 'boxing' && !document.getElementById('camera').hidden && !BOX_SEQUENCES.flat().includes('FLYING KNEE') && DEF.some((x) => x.name === 'slip')), 'standalone: back to Boxing restores the boxing deck, head movement and the camera button');
   const pick = await page.evaluate(() => [...document.querySelectorAll('#tmDisc button')].map((e) => { const r = e.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; }));

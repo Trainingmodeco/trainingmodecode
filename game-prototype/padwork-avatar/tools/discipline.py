@@ -15,7 +15,8 @@ The owner's rule: "Don't separate between pad work. Just separate between boxing
     though the app's Kickboxing list has none; Muay Thai also elbows and the flying knee) on the pads in one round, about
     60% kicks/knees/elbows and 40% punches, with defensive exchanges that use only the blocks and checks the page already
     has (shell block against the jab-cross, bent-knee check against the trainer's lead/rear roundhouse), each followed by
-    a counter punch. No head movement. Touch only: the camera does not score kicks, so the camera button is hidden.
+    a counter punch. No head movement. Camera or touch: the camera round scores kicks, knees and elbows by their shape
+    (tools/camera_track.py, CAMERA-TRACKING.md, 2026-12-21); before that these rounds were touch only.
   - MMA: its own config, wired like Kickboxing for now, with the app's MMA strike list. Content not decided by the owner.
 
 Which discipline? ?discipline=boxing|kickboxing|muay-thai|mma (the app passes the profile's). Without it: kickboxing on
@@ -120,18 +121,18 @@ const BOX0=BOX_SEQUENCES.map(s=>s.slice()),DEF0=DEF.slice(),BLOCK=DEF0.find(s=>s
 const DISC={
  boxing:{label:'Boxing',kicks:false,camera:true,seq:BOX0,def:DEF0,
   blurb:'Boxing pad work: punch combos on the mitts, slip and duck when the trainer throws, then counter.'},
- kickboxing:{label:'Kickboxing',kicks:true,camera:false,pool:[...KB,'LEAD KNEE','REAR KNEE'],def:[BLOCK,...KICK_DEF],
-  blurb:'Kickboxing pad work: punches, kicks and knees on the pads, block or check when the trainer strikes, then counter. Touch only.',
+ kickboxing:{label:'Kickboxing',kicks:true,camera:true,pool:[...KB,'LEAD KNEE','REAR KNEE'],def:[BLOCK,...KICK_DEF],
+  blurb:'Kickboxing pad work: punches, kicks and knees on the pads, block or check when the trainer strikes, then counter. Camera or touch.',
   seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR HIGH KICK'],['SWITCH KICK','CROSS'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],
    ['HOOK KICK','CROSS'],['CROSS','LEAD HIGH KICK'],['LEAD BODY KICK','REAR LOW KICK'],['JAB','REAR BODY KICK'],['REAR LOW KICK','LEAD TEEP'],['LEAD TEEP','REAR HIGH KICK'],
    ['JAB','REAR KNEE'],['LEAD KNEE','CROSS']]},
- 'muay-thai':{label:'Muay Thai',kicks:true,camera:false,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','FLYING KNEE'],def:[BLOCK,...KICK_DEF],
-  blurb:'Muay Thai pad work: punches, kicks, knees and elbows on the pads, block or check when the trainer strikes, then counter. Touch only.',
+ 'muay-thai':{label:'Muay Thai',kicks:true,camera:true,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','FLYING KNEE'],def:[BLOCK,...KICK_DEF],
+  blurb:'Muay Thai pad work: punches, kicks, knees and elbows on the pads, block or check when the trainer strikes, then counter. Camera or touch.',
   seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR KNEE'],['LEAD ELBOW','REAR ELBOW'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],['JAB','FLYING KNEE'],
    ['CROSS','LEAD HIGH KICK'],['SWITCH KICK','REAR KNEE'],['JAB','REAR HIGH KICK'],['LEAD KNEE','CROSS'],['HOOK KICK','CROSS'],['LEAD BODY KICK','REAR ELBOW']]},
  /* MMA: content not decided by the owner. Wired like Kickboxing, with the app's MMA strike list. */
- mma:{label:'MMA',kicks:true,camera:false,undecided:true,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','SUPERMAN PUNCH','SPINNING BACKFIST','SPINNING BACK ELBOW','QUESTION MARK KICK'],def:[BLOCK,...KICK_DEF],
-  blurb:'MMA pad work: punches, kicks, knees, elbows and spinning strikes on the pads, block or check when the trainer strikes, then counter. Touch only.',
+ mma:{label:'MMA',kicks:true,camera:true,undecided:true,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','SUPERMAN PUNCH','SPINNING BACKFIST','SPINNING BACK ELBOW','QUESTION MARK KICK'],def:[BLOCK,...KICK_DEF],
+  blurb:'MMA pad work: punches, kicks, knees, elbows and spinning strikes on the pads, block or check when the trainer strikes, then counter. Camera or touch.',
   seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR KNEE'],['JAB','SUPERMAN PUNCH'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],['SPINNING BACKFIST','CROSS'],
    ['CROSS','LEAD HIGH KICK'],['SWITCH KICK','REAR KNEE'],['JAB','SPINNING BACK ELBOW'],['LEAD ELBOW','REAR ELBOW'],['HOOK KICK','CROSS'],['QUESTION MARK KICK','REAR HIGH KICK'],['LEAD KNEE','LEAD BODY KICK'],['REAR BODY KICK','LEAD TEEP']]}};
 COUNTERS.check='CROSS';  /* after a checked kick: the rear cross on the open mitt */

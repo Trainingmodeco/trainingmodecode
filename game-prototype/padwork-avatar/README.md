@@ -87,3 +87,12 @@ and the clip notes are in `THAI-PAD-HOLDERS.md`.
 
 In Kickboxing, Muay Thai and MMA they are short clips of our avatar acting out the owner's own phone videos, in the discipline's pad colour. The still-based version is the fallback (Boxing, reduced motion, or a clip still loading). The result message is sent unchanged before the animation; tap to skip.
 Build: `tools/intro_fail.py` (run by `tools/discipline.py`). Check: `node verify-intro.mjs`. Details: `INTRO-FAIL-ANIMATIONS.md`, sections 6 (stills) and 7 (video-reference clips).
+
+### Camera rounds in every discipline (2026-12-21)
+Kickboxing, Muay Thai and MMA now have a camera round next to the touch round, and every pad cue of a camera round (Boxing
+too) is scored by the shape of the strike the called limb throws (straight, hook, uppercut, body, elbow, knee, teep, kick and
+its height against the user's own hip and shoulder lines), with a One Euro filter and body-scale units, instead of the fist
+crossing the lit ring. Kick disciplines frame head to feet. Defence keeps its rules. The camera stays optional; touch is
+unchanged. Build: `tools/camera_track.py` (after `tools/discipline.py`). Harness and numbers: `CAMERA-TRACKING.md`,
+`harness/`. Check: `node verify-camera-rounds.mjs`. The numbers were measured in headless Chromium on the app's own clips,
+not on a phone: camera scoring accuracy on phones is unmeasured.
