@@ -86,7 +86,7 @@ No retake. **Part 1b: 70 credits.**
   frames each), `female-mitt.webp`; sources `assets/higgsfield-intro/src/female-boxing-*.mp4`, keyed strips in
   `assets/higgsfield-intro/female/boxing-*/red/`.
 
-## Part 2: new holder stills (male), not wired, waiting for the owner
+## Part 2: new holder stills (male); the owner approved OVERHAND-3, BODY-R3 and SWING-R2 (Part 3)
 
 `nano_banana_3`, 2k, 9:16, 4 variants a call (0.75 credit a variant), reference image = the green neutral start image
 (style and pose only). Pose words are our own description of how a holder holds focus mitts; the owner's two reference
@@ -103,10 +103,11 @@ there); the lead (left) hook to the body lands on the trainer's right = screen l
 the other side, as it does for `centerR` / `upperR`.
 
 Keyed with `tools/key_still.py --trainer male --ref OVERHAND-1=...` (OVERHAND-1 stands upright with nothing above the head;
-all the stills share the reference image's scale, head-to-feet 1,426-1,510 px), into the scratch folder only. **Part 2:
-12.75 credits** (5 calls, 17 variants charged, 3 refunded).
+all the stills share the reference image's scale, head-to-feet 1,426-1,510 px). **Part 2: 12.75 credits** (5 calls, 17
+variants charged, 3 refunded). The three approved ones are in `assets/padwork-poses/` as `male-box-overhand.webp`,
+`male-box-body.webp` and `male-box-swing.webp`.
 
-## Next steps and prices (not started: the owner approves the stills first)
+## Prices quoted before Part 3
 
 | Item | Clip | Credits (male) |
 |---|---|---|
@@ -116,9 +117,61 @@ all the stills share the reference image's scale, head-to-feet 1,426-1,510 px), 
 | **Male total, one take** | | **91** (182 with one retake each) |
 | Female: 3 still calls (9, up to 18 with retries) + the same 3 clips (91) | | about 100-110 |
 
-**Credits so far for this ledger: 152.75** (Part 1 male clips 70, Part 1b female clips 70, Part 2 stills 12.75).
+## Part 3: the holds and the swing (male), wired (2026-12-21)
 
-## How the new cues would fit the page (proposal, no code yet)
+The owner: "make the overhand, body hook and swing clips" (picks approved; male first, female after the male is OK).
+Seedance 2.5 `omni_reference`, 720p, 9:16, no audio; prompts in words only, the striker never shown.
+
+| Clip | Start / end image | Job | Credits | Verdict |
+|---|---|---|---|---|
+| OVERHAND hold loop, 4 s | OVERHAND-3 keyed, on green (`1aad7905`) both ends | `4ed76eb2-dda7-4574-84a1-c68062df5792` | 28 | **good**: braced, two mitts, raised mitt at ear height; seam 0.017, mitt drift p90 0.6% of the figure height, no edge contact, one blob, not mirrored |
+| BODY HOOK hold loop, 4 s | BODY-R3 keyed, on green (`12cccb4b`) both ends | `be0d8c8e-361d-48f2-a325-602126e0e769` | 28 | **good**: knees bent, low mitt at the belt, other mitt by the cheek; seam 0.020, drift 0.5%, no edge contact, not mirrored. The absorbing push the prompt asked for is barely visible (the hold looks still) |
+| HOOK SWING, 5 s | neutral (`3636a145`) both ends, SWING-R2 (`09492027`) as image reference | `0131ce38-35a3-4cd7-bed0-993708a3455e` | 35 | **usable, used**: guard, the arm swings out wide to screen left (1.3-2.2 s), then the mitt is in front of the camera, big, face-on with its strap showing (2.3-3.8 s), back to the guard by 4.3 s. Weak: the mitt arrives in one frame (a snap rather than a visible arc into the camera) and then stays frozen for 1.5 s; at the apex it hides his head and chest |
+| HOOK SWING retake | neutral both ends, words only | `c59edbd8-58af-4653-8624-8e4771ff5be5` | 35 | **rejected**: a smoother, shorter apex (0.6 s), but the thing at the camera is a **boxing glove** (thumb and cuff), much larger than the frame, and he turns side-on |
+
+**Part 3: 126 credits** (3 clips + 1 retake). Checks on every clip as for the Thai hold loops (`holds/tools/review.py` in
+the scratch folder: seam, mitt drift, mitt area, edge contact, extra blobs, mirror against the start still, 4-frame sheet).
+
+**Pipeline** (`tools/boxing_holds.py`, run by `tools/discipline.py` after `tools/intro_fail.py`):
+- Keyed with `video_to_sprites.py --height 448 --every 3 --fps 8 --colors 32` (the swing with `--no-align`) into
+  `assets/higgsfield-box/male/<state>/red/` (sources in `assets/higgsfield-box/src/`).
+- Fitted with the Thai clips' fit to the approved still (holds, IoU 0.956 / 0.952) or to the neutral still (swing,
+  0.864), so they share the Boxing scale and foot line; colours matched to the idle strip (`match_idle`).
+- The swing's cells are 72 cell px wider on each side and 72 px taller on top (the arm and the mitt leave the still's
+  box), and keep frames 4-36 (0.5-4.5 s; a 41-frame row of the wider cells is over WebP's 16,383 px limit).
+- Measured: the overhand mitt at (0.688, 0.132) of the still box, the body hook mitt at (0.407, 0.481); the swing's
+  apex is the first frame with the mitt at 80% or more of its largest size (frame 14 of the kept frames, 1.75 s),
+  arriving from screen left.
+- `dist/moves/box/male-overhand.webp`, `male-body.webp` (33 frames each), `male-swing.webp` (33 frames, wide cells).
+
+**Page** (the TM-BOXHOLD module; Boxing round, male trainer only, no line of the page edited):
+- **OVERHAND** (rear hand; pad `right`/`left` as the hooks) and **LEAD BODY HOOK** (lead hand; pad `low`) are new pad
+  cues, called only from four extra Boxing Combo sequences that are added at START for the male trainer and removed for
+  the female one (Jab → Overhand, Jab → Cross → Overhand, Lead body hook → Cross, Jab → Lead body hook → Lead hook). The
+  ten existing sequences, `calls` (the plain pad drill) and the female deck are unchanged.
+- While the cue is up (and the hit flash after it) the hold loop plays (a 140 ms fade from the idle strip), mirrored about
+  the body axis when the punch lands on the other side (southpaw). The touch target sits on the hold's mitt.
+- **Scoring:** a tap on the lit mitt in time = 100 + the streak bonus, as every pad cue. Camera rounds use the same
+  reach-to-mitt rule as the other pads, aimed at the hold's mitt; **not measured** for an overhand or a body hook.
+- **The swing** is the art of the existing `duck` and `cover` entries: its apex lands on the entry's contact time, from
+  screen left for `duck` and `cover` left, mirrored for `cover` right. DEF timing, `DEF_POINTS` (duck 100, cover 100),
+  counters (LEAD UPPERCUT, HOOK), the touch buttons, the camera checks and the result fields are unchanged. The slips
+  and the jab-cross block keep their old art.
+- Fallbacks: a strip not loaded yet draws the old red-mitt strips / defence art; reduced motion holds the first frame of a
+  hold and does not play the swing. The three strips (about 1 MB) are requested only in a male Boxing round.
+- `node verify-boxholds.mjs`: the deck per trainer and discipline, both cues in both stances (hold, side, mirror, the
+  target on the mitt, a tap scores), the swing on duck / cover left / cover right (apex on the contact, +100, counters),
+  reduced motion, one valid `padwork_result`.
+
+**Weak, for the owner's eye:** the swing's snap into the camera and its frozen apex (only about 0.45 s of the apex is shown
+before the next cue, then the trainer cuts back to the idle strip); the body hold barely moves.
+
+**Female set (not started):** the 3 stills (one call each, 3 credits, up to 6 with a retry: about 9-18) and the 3 clips
+(28 + 28 + 35 = 91 for one take, up to 182 with one retake each): about **100-110 credits** for one take.
+
+**Credits for this ledger: 278.75** (Part 1 male clips 70, Part 1b female clips 70, Part 2 stills 12.75, Part 3 clips 126).
+
+## How the new cues fit the page (the proposal Part 3 followed)
 
 - **Overhand (pad cue)**: the app's Boxing list already has Overhand, but the page has no pose or cue for it, so it is never
   called (DISCIPLINES.md). With the OVERHAND HOLD strip: a new pad cue "OVERHAND" (rear hand; screen right for orthodox,

@@ -180,13 +180,13 @@ def solo(cell):
     return Image.fromarray(a)
 
 
-def match_idle(row, t, dist):
+def match_idle(row, t, dist, w=None):
     """Palette pass for the Boxing clips (2026-12-21): the video clips come out a little darker and less saturated than the
     round's idle strip they hand over to. A per-channel histogram match of the clip's first frame (the neutral pose) onto
     the idle strip's first frame gives three 256-entry curves, applied to every frame of the clip."""
     idle = Image.open(dist / 'moves' / 'anim' / f'{t}-idle.png').convert('RGBA'); cw = idle.width // 33
     r = np.asarray(idle.crop((0, 0, cw, idle.height))).astype(float); r = r[r[..., 3] > 200][:, :3]
-    a = np.asarray(row).copy(); f0 = a[:, :tc_OW()]; s = f0[f0[..., 3] > 200][:, :3].astype(float)
+    a = np.asarray(row).copy(); f0 = a[:, :(w or tc_OW())]; s = f0[f0[..., 3] > 200][:, :3].astype(float)
     for c in range(3):
         sv = np.interp(np.arange(256), np.sort(s[:, c]), np.linspace(0, 1, len(s)))
         lut = np.clip(np.interp(sv, np.linspace(0, 1, len(r)), np.sort(r[:, c])), 0, 255).astype(np.uint8)

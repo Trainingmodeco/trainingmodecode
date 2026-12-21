@@ -1,0 +1,55 @@
+{
+ "cell": [
+  304,
+  448
+ ],
+ "fps": 8,
+ "n": {
+  "male": {
+   "overhand": 33,
+   "body": 33,
+   "swing": 33
+  }
+ },
+ "pts": {
+  "male": {
+   "overhand": [
+    0.6884,
+    0.1321
+   ],
+   "body": [
+    0.4069,
+    0.4806
+   ]
+  }
+ },
+ "side": {
+  "male": {
+   "overhand": "R",
+   "body": "L"
+  }
+ },
+ "axis": {
+  "male": 0.5027
+ },
+ "apex": {
+  "male": {
+   "frame": 14,
+   "ms": 1750,
+   "side": "L"
+  }
+ },
+ "fit": {
+  "male": {
+   "overhand": 0.956,
+   "body": 0.952,
+   "swing": 0.864
+  }
+ },
+ "margin": {
+  "male": [
+   72,
+   72
+  ]
+ }
+}

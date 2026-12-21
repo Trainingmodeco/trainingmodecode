@@ -32,7 +32,8 @@ this tool copies assets/padwork-poses/<trainer>-thai-ready[-kickboxing|-mma].web
 During a kick round's strikes the trainer holds the Thai pads too: the 18 keyed hold loops, in the same colours, drawn by
 the TM-THAI module that tools/thai_clips.py adds at the end of this run (it also builds dist/moves/thai/ when the clips
 changed). Boxing keeps the red mitts. Then tools/intro_fail.py adds the trainer STARTER and FAIL / FAIL_CAMERA
-animations (from the approved stills) to all four disciplines.
+animations (from the approved stills) to all four disciplines, and tools/boxing_holds.py the male Boxing overhand and
+body hook holds and the hook swing (BOXING-ART.md).
 """
 import pathlib, re, sys
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
@@ -284,6 +285,8 @@ def main():
     thai_clips.main(DIST)
     import intro_fail   # the trainer STARTER / FAIL / FAIL_CAMERA from the stills (INTRO-FAIL-ANIMATIONS.md)
     intro_fail.main(DIST)
+    import boxing_holds   # Boxing, male: overhand / body hook holds and the hook swing (BOXING-ART.md)
+    boxing_holds.main(DIST)
 
 
 if __name__ == '__main__':

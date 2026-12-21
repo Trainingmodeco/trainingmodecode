@@ -1847,4 +1847,68 @@ window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||fading||state==='i
 /* Preload: the STARTER clip with the page (it plays on START), the FAIL clips once a round starts. */
 try{if(!reduced&&ss.get(CFG.starterKey)!=='1')preload(avatar,['starter']);}catch{}
 })();</script>
+<script data-tm="boxhold">/* TM-BOXHOLD v1: Boxing overhand / body hook holds and the hook swing, male trainer (tools/boxing_holds.py, BOXING-ART.md) */
+const TMBoxHolds=window.TMBoxHolds=(()=>{
+const D={"cell":[304,448],"fps":8,"n":{"male":{"overhand":33,"body":33,"swing":33}},"pts":{"male":{"overhand":[0.6884,0.1321],"body":[0.4069,0.4806]}},"side":{"male":{"overhand":"R","body":"L"}},"axis":{"male":0.5027},"apex":{"male":{"frame":14,"ms":1750,"side":"L"}},"margin":{"male":[72,72]}},CUES={"OVERHAND": "overhand", "LEAD BODY HOOK": "body"},EXTRA=[["JAB", "OVERHAND"], ["JAB", "CROSS", "OVERHAND"], ["LEAD BODY HOOK", "CROSS"], ["JAB", "LEAD BODY HOOK", "HOOK"]],FADE=140,store={};
+let curKey='',since=0,lastPad=null,lastInfo=null,swingFrame=-1;
+const box=()=>!!(window.TMDisc&&TMDisc.round()&&!TMDisc.kicks);
+const has=a=>!!(D.n[a]&&Object.keys(D.n[a]).length);
+const on=()=>box()&&has(avatar);
+const dir=a=>(typeof ART!=='undefined'&&ART[a]?ART[a].url:'/moves/poses/'+a+'.webp').replace(/poses\/[^/]+$/,'');
+const ok=im=>!!(im&&im.complete&&im.naturalWidth);
+function img(a,s){const n=dir(a)+'box/'+a+'-'+s+'.webp';return store[n]??=(()=>{const i=new Image();i.decoding='async';i.src=n;return i;})();}
+function want(a){for(const s of Object.keys(D.n[a]))img(a,s);}
+/* The cue's hold and whether it is drawn mirrored: the scored mitt goes on the side the punch lands (screen side = the
+   punching hand, as for the hooks), the approved still has it on D.side. */
+function cue(now){
+ if(active?.pad&&!active.contacts&&CUES[active.name]){const st=CUES[active.name];lastPad=active.pad;lastInfo={st,mirror:active.side!==D.side[avatar][st]};return lastInfo;}
+ if(reaction?.kind==='hit'&&now<reaction.until&&reaction.pad===lastPad&&lastInfo)return lastInfo;
+ lastInfo=null;return null;
+}
+const mx=(a,x,mirror)=>mirror?2*D.axis[a]-x:x;
+function target(g,pad){if(!on()||!lastInfo||pad!==lastPad)return null;const q=D.pts[avatar][lastInfo.st];if(!q)return null;
+ return {x:g.x+g.w*mx(avatar,q[0],lastInfo.mirror),y:g.y+g.h*q[1],r:g.r};}
+/* A strip cell is the still's 380x560 box (304x448), the swing's with D.margin cell px more on the sides and on top. */
+function paint(c,g,a,st,idx,mirror,off,alpha){
+ const im=img(a,st);if(!ok(im))return false;const [cw0,ch0]=D.cell,[mx,my]=st==='swing'?D.margin[a]:[0,0],cw=cw0+2*mx,ch=ch0+my;
+ const k=g.w/cw0,x=g.x-mx*k,y=g.y+off-my*k,ax=g.x+D.axis[a]*g.w;
+ c.save();c.globalAlpha=alpha;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ if(mirror){c.translate(2*ax,0);c.scale(-1,1);}
+ c.drawImage(im,idx*cw,0,cw,ch,Math.round(x),Math.round(y),Math.round(cw*k),Math.round(ch*g.h/ch0));c.restore();return true;
+}
+/* The holder during OVERHAND / LEAD BODY HOOK (and the hit flash right after): true when drawn. */
+function draw(c,g,a,now,off,under){
+ if(!on())return false;want(a);
+ const i=cue(now);if(!i){curKey='';return false;}
+ if(!ok(img(a,i.st)))return false;
+ const key=i.st+(i.mirror?'~':'');if(key!==curKey){curKey=key;since=now;}
+ const n=D.n[a][i.st],idx=reduced?0:Math.floor((now-since)/(1000/D.fps))%n,fade=reduced?1:Math.min(1,(now-since)/FADE);
+ if(fade<1)under(c,g,a,now,off);
+ return paint(c,g,a,i.st,idx,i.mirror,off,fade);
+}
+/* The swing as the art of the duck and cover entries: its apex lands on the entry's contact. */
+function swing(g,now,clip){
+ swingFrame=-1;
+ if(!on()||reduced||!clip?.contacts||!(clip.name==='duck'||clip.name==='cover')||!D.n[avatar].swing)return false;
+ want(avatar);if(!ok(img(avatar,'swing')))return false;
+ const s=clip.stretch||1,el=(now-clip.at)/s,contact=clip.contacts[0]/s,A=D.apex[avatar],n=D.n[avatar].swing;
+ const idx=Math.max(0,Math.min(n-1,Math.floor((el-contact+A.ms)*D.fps/1000)));
+ const from=clip.name==='cover'&&clip.side>0?'R':'L',mirror=from!==A.side;
+ swingFrame=idx;return paint(ctx,g,avatar,'swing',idx,mirror,0,1);
+}
+/* Four extra Boxing Combo sequences with the new cues, for the male trainer only (added at START, removed otherwise). */
+function sync(){const has1=BOX_SEQUENCES.some(s=>s.some(n=>CUES[n])),want1=on()&&D.n[avatar].overhand&&D.n[avatar].body;
+ if(want1&&!has1)BOX_SEQUENCES.push(...EXTRA.map(s=>s.slice()));
+ else if(!want1&&has1)for(let i=BOX_SEQUENCES.length-1;i>=0;i--)if(BOX_SEQUENCES[i].some(n=>CUES[n]))BOX_SEQUENCES.splice(i,1);}
+return {on,draw,swing,target,sync,data:D,state:()=>curKey,swingFrame:()=>swingFrame,loaded:()=>Object.keys(store).filter(k=>ok(store[k])),requested:()=>Object.keys(store)};
+})();
+Object.assign(labels,{OVERHAND:'Overhand','LEAD BODY HOOK':'Lead body hook'});
+Object.assign(comboShort,{OVERHAND:'Overhand','LEAD BODY HOOK':'Body hook'});
+{const baseExpected=expected;expected=function(name,st){if(name==='LEAD BODY HOOK')return st==='southpaw'?'R':'L';return baseExpected(name,st);};}
+{const baseNewCall=newCall;newCall=function(now,forced,counter=false){baseNewCall(now,forced,counter);if(active?.name==='LEAD BODY HOOK')active.pad='low';};}
+{const baseDraw=TMSprites.draw;TMSprites.draw=function(c,g,a,now,off,...r){return TMBoxHolds.draw(c,g,a,now,off,baseDraw)||baseDraw(c,g,a,now,off,...r);};}
+{const basePad=padTarget;padTarget=function(g,pad){return TMBoxHolds.target(g,pad)||basePad(g,pad);};}
+{const baseDef=drawDefense;drawDefense=function(g,now,clip=active){if(TMBoxHolds.swing(g,now,clip))return;return baseDef(g,now,clip);};}
+{const baseBegin=begin;begin=function(kind){TMBoxHolds.sync();return baseBegin(kind);};}
+</script>
 </body></html>

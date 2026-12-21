@@ -86,4 +86,6 @@ and the clip notes are in `THAI-PAD-HOLDERS.md`.
 - **FAIL_CAMERA:** once per session, on the 3rd fail in a row or 1 in 5 fails. The pad hits the glass, which cracks with a thud.
 
 In Kickboxing, Muay Thai and MMA they are short clips of our avatar acting out the owner's own phone videos, in the discipline's pad colour; in Boxing both trainers have their own red-mitt clips (2026-12-21, `BOXING-ART.md`). The still-based version is the fallback (reduced motion, or a clip still loading). The result message is sent unchanged before the animation; tap to skip.
-Build: `tools/intro_fail.py` (run by `tools/discipline.py`). Check: `node verify-intro.mjs`. Details: `INTRO-FAIL-ANIMATIONS.md`, sections 6 (stills), 7 (video-reference clips) and 10 (Boxing).
+Build: `tools/intro_fail.py` (run by `tools/discipline.py`). Check: `node verify-intro.mjs`.
+
+Boxing, male trainer: the OVERHAND and LEAD BODY HOOK pad cues with their own hold loops, and his hook swing as the art of the duck and cover defence entries (2026-12-21). Build: `tools/boxing_holds.py` (run by `tools/discipline.py`). Check: `node verify-boxholds.mjs`. Details: `BOXING-ART.md`. Details: `INTRO-FAIL-ANIMATIONS.md`, sections 6 (stills), 7 (video-reference clips) and 10 (Boxing).
