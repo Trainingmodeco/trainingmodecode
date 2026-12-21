@@ -4,7 +4,8 @@
 //   - owner preview: the entry opens the pad holder page in a frame of the same origin; a TOUCH round is played by
 //     tapping the lit mitt, stopped after 30 seconds, and the app logs a Practice session with XP it worked out itself;
 //   - one page for every discipline: Kickboxing, Muay Thai and MMA open it with ?discipline=, a punches-and-kicks
-//     sub-line, no camera button, kick pads in the round; Back returns to the Ladder;
+//     sub-line, a camera button next to touch (camera rounds in every discipline since 2026-12-21), kick pads in the
+//     touch round; Back returns to the Ladder;
 //   - the result card's hand-offs (padwork_next): COMBO COACH opens Combo Coach, BACK TO PRACTICE the Ladder;
 //   - mid-round, the back arrow and the phone's Back ask "End this round?"; END ROUND ends it as the page's STOP does;
 //   - the discipline tabs (Practice Mode's own): each opens a fresh frame on its discipline, saves the pick, logs
@@ -163,7 +164,7 @@ await check('owner preview: PAD WORK opens the page, a touch round is played and
 });
 
 for (const [tab, key] of [['Kickboxing', 'kickboxing'], ['Muay Thai', 'muay-thai'], ['MMA', 'mma']]) {
-  await check(`owner preview: ${tab} opens the one Pad Work page with its discipline (punches and kicks, touch only), and the app shell is not replaced`, async () => {
+  await check(`owner preview: ${tab} opens the one Pad Work page with its discipline (punches and kicks, camera or touch), and the app shell is not replaced`, async () => {
     const { c, p, errors, outside, foreign } = await openPractice({ owner: true });
     try {
       await p.getByRole('tab', { name: new RegExp(`^${tab}$`, 'i') }).click({ timeout: 4000 });
@@ -174,10 +175,10 @@ for (const [tab, key] of [['Kickboxing', 'kickboxing'], ['Muay Thai', 'muay-thai
       const src = await frame.getAttribute('src');
       if (src !== `/pad-work/index.html?discipline=${key}&bottom=16`) throw new Error(`frame src ${src}`);
       const sub = await p.locator('[data-testid="pad-work-line"]').innerText();
-      if (!/punch/i.test(sub) || !/kick/i.test(sub) || /check|camera/i.test(sub)) throw new Error(`sub-line: "${sub}"`);
+      if (!/punch/i.test(sub) || !/kick/i.test(sub) || /check/i.test(sub)) throw new Error(`sub-line: "${sub}"`);
       const f = p.frameLocator('[data-testid="pad-work-frame"]');
       await f.locator('#touch').waitFor({ timeout: 10000 });
-      if (await f.locator('#camera').isVisible()) throw new Error('the camera button shows in a kick discipline');
+      if (!(await f.locator('#camera').isVisible())) throw new Error('no camera button in a kick discipline');
       if (await f.locator('[data-drill]').first().isVisible().catch(() => false)) throw new Error('drill tabs show in the app copy');
       const inside = await (await frame.elementHandle()).contentFrame();
       const s = await inside.evaluate('({ key: TMDisc.key, drill, kicks: BOX_SEQUENCES.flat().filter((n) => / KICK|TEEP|KNEE|ELBOW/.test(n)).length })');

@@ -332,7 +332,7 @@ body:has(#tmIntro) #stop{z-index:40}
 <option value="leadKnee">Lead Knee</option><option value="rearKnee">Rear Knee</option><option value="leadElbow">Lead Hook Elbow</option><option value="rearElbow">Rear Hook Elbow</option></select><button id="techniqueSpeed" aria-pressed="false">FULL SPEED</button><button id="techniqueBack">BACK</button></div></section>
 <section class="panel" id="result" hidden><div><div class="kicker" id="resultMode"></div><h2 id="resultTitle">ROUND COMPLETE</h2><div class="results" id="metrics"></div><details id="padReview" hidden><summary>Camera cue review</summary><p id="padReviewSummary"></p><ol id="padReviewList"></ol></details><div id="rom" hidden></div><p id="awardNote">Prototype XP only. Camera estimates are not a form grade.</p><div class="actions"><button id="again" class="primary">BACK TO DRILLS</button></div></div></section></div>
 <section id="poseHud" hidden aria-label="Pose coverage"><div id="trackSummary"></div><div id="trackingParts"></div><div id="trackingTrace" hidden></div></section><div class="status" id="status" role="status">TOUCH TEST WORKS WITHOUT A CAMERA.</div></main>
-<dialog id="privacy"><h2>CAMERA PRIVACY</h2><p>Pad Work processes camera frames on this device. This prototype does not record, store, or upload them. The tracking files load from this site.</p><p id="boxingFrameTip">Prop up your phone and start roughly 3–6 ft (1–2 m) back. Keep your head, shoulders, elbows, hands and torso in view, with room to move. Knees and feet are optional. Shadowbox in the air with enough clearance that you cannot reach the phone.</p><p id="kickFrameTip" hidden>Step back until your whole body is visible, head to feet. Kickboxing needs both knees and both feet in frame. Shadowbox in the air with room to move. Camera checks are experimental; Touch Test works without the camera.</p><p id="padCueTip">For pad cues, move the gold fist marker through the lit ring. The jab and cross use the head-level target. During the round your camera fades behind the trainer; Recenter brings the full preview back.</p><details id="trackOptions"><summary>Optional tracking aids</summary>
+<dialog id="privacy"><h2>CAMERA PRIVACY</h2><p>Pad Work processes camera frames on this device. This prototype does not record, store, or upload them. The tracking files load from this site.</p><p id="boxingFrameTip">Prop up your phone and start roughly 3–6 ft (1–2 m) back. Keep your head, shoulders, elbows, hands and torso in view, with room to move. Knees and feet are optional. Shadowbox in the air with enough clearance that you cannot reach the phone.</p><p id="kickFrameTip" hidden>Step back until your whole body is visible, head to feet. Kicks, knees and checks need both knees and both feet in frame. Strike in the air with room to move. Camera scoring is experimental; touch works without the camera.</p><p id="padCueTip">For pad cues, throw the called strike with the called hand: the camera reads the shape of the strike, not where it lands on screen. During the round your camera fades behind the trainer; Recenter brings the full preview back.</p><details id="trackOptions"><summary>Optional tracking aids</summary>
 <label><input id="motionAssist" type="checkbox"> Motion assist preview</label>
 <label><input id="wristbands" type="checkbox" disabled> Red left / blue right wristbands</label>
 <p>An outlined dot is an estimate. It doesn’t score until the hand is tracked again.</p></details><label id="coachOption"><input type="checkbox" id="coachAudio" checked> Spoken setup cues and ready chime</label><div class="actions"><button class="primary" id="accept">ACCEPT &amp; ENABLE</button><button id="cancel">CANCEL</button></div></dialog>
@@ -522,7 +522,7 @@ let avatar='male', mode='touch', state='setup', stamp=0, start=0, end=0, next=0,
 const PACES=[
  {label:'Slowest',defense:2.35,pad:1.75,counter:2.05,gap:1.30,hint:'Beginner pace. Extra time to defend and counter.'},
  {label:'Slow',defense:1.55,pad:1.30,counter:1.48,gap:1.15,hint:'More time to read the cue and reset.'},
- {label:'Normal',defense:1,pad:1,counter:1,gap:1,hint:'Regular boxing practice pace.'},
+ {label:'Normal',defense:1,pad:1,counter:1,gap:1,hint:'Regular practice pace.'},
  {label:'Fast',defense:.76,pad:.78,counter:.73,gap:.87,hint:'Quicker cues and tighter timing.'}
 ];
 let pace=PACES[0];
@@ -568,7 +568,7 @@ const OPTIONAL=[['KNEES',[25,26]],['FEET',[27,28,29,30,31,32]]];
 const GROUPS=[...REQUIRED,...OPTIONAL];
 /* TM-TRACK: kickboxing needs the legs. A foot counts when its ankle and its heel or toe are in frame. */
 const kneesIn=ok=>!!(ok[25]&&ok[26]),feetIn=ok=>[[27,29,31],[28,30,32]].every(([a,h,t])=>ok[a]&&(ok[h]||ok[t]));
-const legsNeeded=()=>drill==='kickcheck';
+const legsNeeded=()=>drill==='kickcheck'||!!(window.TMDisc&&TMDisc.round()&&TMDisc.kicks);
 const labels={JAB:'Jab',CROSS:'Cross',HOOK:'Lead hook','REAR HOOK':'Rear hook','LEAD UPPERCUT':'Lead uppercut','REAR UPPERCUT':'Rear uppercut',BODY:'Rear body shot'};
 function expected(name,stance){const lead=stance==='southpaw'?'R':'L';return ['JAB','HOOK','LEAD UPPERCUT'].includes(name)?lead:lead==='R'?'L':'R';}
 const isStraight=name=>name==='JAB'||name==='CROSS';
@@ -920,7 +920,7 @@ function framingAdvice(l,ok,hasPose){
  if(!head)return advise('Show your face','Face the camera and keep your face clear.');
  if(!arms)return advise('Bring both hands into view','Keep your shoulders, elbows and hands visible.');
  if(legsNeeded()&&!kneesIn(ok))return advise('Show both knees','Back up or tilt the phone down until your knees and feet are in the picture.');
- if(legsNeeded()&&!feetIn(ok))return advise('Show your feet','Back up or tilt the phone down. Kickboxing tracks you from head to feet.');
+ if(legsNeeded()&&!feetIn(ok))return advise('Show your feet','Step back until your whole body is in the frame, head to feet. Kicks and knees are read from your legs.');
  if(!hasPose)return advise('Hold your guard','Face the camera with your upper body in view.');
  return {level:'yellow',prompt:'Almost there',tip:'Hold your guard while the frame turns green.',aligned:true};
 }
@@ -1082,7 +1082,7 @@ $('accept').onclick=async()=>{
   v.srcObject=media;v.hidden=false;await v.play();if(my!==token)return;
   status('LOADING ON-DEVICE POSE TRACKING…');
   model??=(async()=>{const root='/pad-work/vendor/mediapipe/0.10.22-rc.20250304';const {FilesetResolver,PoseLandmarker}=await import(root+'/vision_bundle.mjs');const files=await FilesetResolver.forVisionTasks(root+'/wasm');const open=(tier,delegate)=>PoseLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'/pad-work/models/pose_landmarker_'+tier+'.task',delegate},runningMode:'VIDEO',numPoses:1,minPoseDetectionConfidence:.55,minPosePresenceConfidence:.5,minTrackingConfidence:.5,outputSegmentationMasks:false});try{return await open('full','GPU')}catch{try{return await open('full','CPU')}catch{return open('lite','CPU')}}})();tracker=await model;if(my!==token)return;
-  mode='camera';state='frame';resetPose();setup.hidden=true;$('stop').hidden=false;$('poseHud').hidden=false;if(legsNeeded()){guide('red','Camera setup','Step into view','Show your whole body, head to feet.',performance.now());status('FRAME HEAD TO FEET · KNEES AND FEET REQUIRED FOR KICKBOXING.');}else{guide('red','Camera setup','Step into view','Show your head, arms and torso. Knees and feet are optional.',performance.now());status('FRAME HEAD, ARMS AND TORSO · KNEES AND FEET OPTIONAL.');}
+  mode='camera';state='frame';resetPose();setup.hidden=true;$('stop').hidden=false;$('poseHud').hidden=false;if(legsNeeded()){guide('red','Camera setup','Step into view','Show your whole body, head to feet.',performance.now());status('FRAME HEAD TO FEET · KNEES AND FEET REQUIRED FOR KICKS.');}else{guide('red','Camera setup','Step into view','Show your head, arms and torso. Knees and feet are optional.',performance.now());status('FRAME HEAD, ARMS AND TORSO · KNEES AND FEET OPTIONAL.');}
  }catch(e){if(my===token){model=null;showSetup(e?.name==='NotAllowedError'?'CAMERA NOT ALLOWED. TOUCH TEST IS STILL AVAILABLE.':'CAMERA OR POSE MODEL COULD NOT LOAD. TRY TOUCH TEST.');}}
 };
 function newCall(now,forced,counter=false){
@@ -1149,6 +1149,7 @@ function detect(now){
  assistHints=state==='round'&&!defensiveCue()?sampleAssist(punchHands,dims,now):{};
  updateTrace(now);
  function scorePad(){
+  if(window.TMTrackScore&&TMTrackScore(now))return;
   if(!active||!active.pad||now>active.until||now-active.at<32)return;
   if(active.viewport&&active.viewport!==viewport){active.lastHand=null;active.fistBase=null;}
   active.viewport=viewport;
@@ -1174,7 +1175,7 @@ function detect(now){
   return;
  }
  poseGapAt=null;prior=dt<=220?pose:null;pose=framePose;poseTime=now;track=true;viewPose=defensePose(l,framePose,ok,(v.videoWidth||1)/(v.videoHeight||1));
- status(legsNeeded()&&!(kneesIn(ok)&&feetIn(ok))?'KEEP YOUR KNEES AND FEET IN FRAME.':(drill==='kickcheck'?'HEAD TO FEET TRACKING · ':'UPPER BODY TRACKING · ')+(stance==='southpaw'?'RIGHT LEAD / LEFT REAR':'LEFT LEAD / RIGHT REAR'));
+ status(legsNeeded()&&!(kneesIn(ok)&&feetIn(ok))?'KEEP YOUR KNEES AND FEET IN FRAME.':(legsNeeded()?'HEAD TO FEET TRACKING · ':'UPPER BODY TRACKING · ')+(stance==='southpaw'?'RIGHT LEAD / LEFT REAR':'LEFT LEAD / RIGHT REAR'));
  if(state==='frame'){
   if(cameraGuide(l,ok,true,now)){guard=pose;setHand('HOLD YOUR GUARD');begin('camera');}
   return;
@@ -1369,18 +1370,18 @@ const BOX0=BOX_SEQUENCES.map(s=>s.slice()),DEF0=DEF.slice(),BLOCK=DEF0.find(s=>s
 const DISC={
  boxing:{label:'Boxing',kicks:false,camera:true,seq:BOX0,def:DEF0,
   blurb:'Boxing pad work: punch combos on the mitts, slip and duck when the trainer throws, then counter.'},
- kickboxing:{label:'Kickboxing',kicks:true,camera:false,pool:[...KB,'LEAD KNEE','REAR KNEE'],def:[BLOCK,...KICK_DEF],
-  blurb:'Kickboxing pad work: punches, kicks and knees on the pads, block or check when the trainer strikes, then counter. Touch only.',
+ kickboxing:{label:'Kickboxing',kicks:true,camera:true,pool:[...KB,'LEAD KNEE','REAR KNEE'],def:[BLOCK,...KICK_DEF],
+  blurb:'Kickboxing pad work: punches, kicks and knees on the pads, block or check when the trainer strikes, then counter. Camera or touch.',
   seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR HIGH KICK'],['SWITCH KICK','CROSS'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],
    ['HOOK KICK','CROSS'],['CROSS','LEAD HIGH KICK'],['LEAD BODY KICK','REAR LOW KICK'],['JAB','REAR BODY KICK'],['REAR LOW KICK','LEAD TEEP'],['LEAD TEEP','REAR HIGH KICK'],
    ['JAB','REAR KNEE'],['LEAD KNEE','CROSS']]},
- 'muay-thai':{label:'Muay Thai',kicks:true,camera:false,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','FLYING KNEE'],def:[BLOCK,...KICK_DEF],
-  blurb:'Muay Thai pad work: punches, kicks, knees and elbows on the pads, block or check when the trainer strikes, then counter. Touch only.',
+ 'muay-thai':{label:'Muay Thai',kicks:true,camera:true,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','FLYING KNEE'],def:[BLOCK,...KICK_DEF],
+  blurb:'Muay Thai pad work: punches, kicks, knees and elbows on the pads, block or check when the trainer strikes, then counter. Camera or touch.',
   seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR KNEE'],['LEAD ELBOW','REAR ELBOW'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],['JAB','FLYING KNEE'],
    ['CROSS','LEAD HIGH KICK'],['SWITCH KICK','REAR KNEE'],['JAB','REAR HIGH KICK'],['LEAD KNEE','CROSS'],['HOOK KICK','CROSS'],['LEAD BODY KICK','REAR ELBOW']]},
  /* MMA: content not decided by the owner. Wired like Kickboxing, with the app's MMA strike list. */
- mma:{label:'MMA',kicks:true,camera:false,undecided:true,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','SUPERMAN PUNCH','SPINNING BACKFIST','SPINNING BACK ELBOW','QUESTION MARK KICK'],def:[BLOCK,...KICK_DEF],
-  blurb:'MMA pad work: punches, kicks, knees, elbows and spinning strikes on the pads, block or check when the trainer strikes, then counter. Touch only.',
+ mma:{label:'MMA',kicks:true,camera:true,undecided:true,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','SUPERMAN PUNCH','SPINNING BACKFIST','SPINNING BACK ELBOW','QUESTION MARK KICK'],def:[BLOCK,...KICK_DEF],
+  blurb:'MMA pad work: punches, kicks, knees, elbows and spinning strikes on the pads, block or check when the trainer strikes, then counter. Camera or touch.',
   seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR KNEE'],['JAB','SUPERMAN PUNCH'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],['SPINNING BACKFIST','CROSS'],
    ['CROSS','LEAD HIGH KICK'],['SWITCH KICK','REAR KNEE'],['JAB','SPINNING BACK ELBOW'],['LEAD ELBOW','REAR ELBOW'],['HOOK KICK','CROSS'],['QUESTION MARK KICK','REAR HIGH KICK'],['LEAD KNEE','LEAD BODY KICK'],['REAR BODY KICK','LEAD TEEP']]}};
 COUNTERS.check='CROSS';  /* after a checked kick: the rear cross on the open mitt */
@@ -1562,7 +1563,252 @@ try{const l=await navigator.wakeLock.request('screen');lock=l;last='held';l.addE
 addEventListener('pointerdown',get,{capture:true,passive:true});addEventListener('keydown',get,true);
 document.addEventListener('visibilitychange',get);addEventListener('pageshow',get);
 addEventListener('pagehide',()=>{try{lock&&lock.release();}catch(e){}lock=null;});
-window.__tmAwake=()=>({supported:!!navigator.wakeLock,held:!!lock,tries,last});get();})();</script><script data-tm="award">/* TM-AWARD v1 */(()=>{
+window.__tmAwake=()=>({supported:!!navigator.wakeLock,held:!!lock,tries,last});get();})();</script><script data-tm="track">/* TM-TRACK v2 core: strike and defence recognition from MediaPipe pose landmarks, for every discipline (CAMERA-TRACKING.md).
+   Pure code, no DOM: the page feeds it each pose result, the harness (harness/evaluate.mjs) feeds it recorded landmarks.
+   Units: image landmarks are put in a square space (x times the frame's aspect ratio) and divided by the user's own torso
+   length (shoulder centre to hip centre), so distance from the camera does not move a threshold. Anatomical left/right
+   come from the model (never mirrored); lead/rear follow the stance. A One Euro filter takes jitter out of a still pose
+   and lets a fast strike through with little lag. Every limb keeps a slow 'rest' position (its guard); a strike is an
+   excursion away from rest and back. It is reported at its peak with the shape it had there, and a cue accepts a
+   strike by limb, side and shape. Everything here is a heuristic tuned on a small set of clips (CAMERA-TRACKING.md). */
+var TMTrackCore=(()=>{
+'use strict';
+const P={ /* tuned with the harness; see CAMERA-TRACKING.md */
+ minCutoff:1.2,beta:.35,dCutoff:1.0,  /* One Euro filter (frequency in Hz, beta per unit of speed in torso lengths/s) */
+ vis:.5,                              /* a landmark under this visibility is not trusted */
+ armOn:.42,armPeak:.55,armSpeed:2.2,  /* arm excursion: start, minimum peak (torso lengths), minimum peak speed (torso/s) */
+ legOn:.30,legPeak:.42,legSpeed:1.6,
+ restRate:.9,                         /* rest follows a still limb at this rate (1/s) */
+ maxGap:180                           /* ms without the limb ends an excursion without an event */
+};
+const SIDE={L:{s:11,e:13,w:15,h:23,k:25,a:27,heel:29,toe:31,idx:19,pinky:17},R:{s:12,e:14,w:16,h:24,k:26,a:28,heel:30,toe:32,idx:20,pinky:18}};
+const other=s=>s==='L'?'R':'L';
+function oneEuro(){let x=null,dx=0,t=0;const a=(c,dt)=>{const r=2*Math.PI*c*dt;return r/(r+1);};
+ return {f(v,ts,scale){if(x===null||!(ts>t)){x=v;dx=0;t=ts;return v;}const dt=Math.min(.2,(ts-t)/1000);t=ts;
+  const d=(v-x)/dt,ad=a(P.dCutoff,dt);dx=dx+ad*(d-dx);const cut=P.minCutoff+P.beta*Math.abs(dx)/Math.max(1e-6,scale);
+  x=x+a(cut,dt)*(v-x);return x;},reset(){x=null;}};}
+const hyp=Math.hypot;
+function ang(a,b,c){const u=[a[0]-b[0],a[1]-b[1],a[2]-b[2]],v=[c[0]-b[0],c[1]-b[1],c[2]-b[2]],d=hyp(...u)*hyp(...v);
+ return d>1e-6?Math.acos(Math.max(-1,Math.min(1,(u[0]*v[0]+u[1]*v[1]+u[2]*v[2])/d)))*180/Math.PI:NaN;}
+function median(a){if(!a.length)return NaN;const b=[...a].sort((x,y)=>x-y);return b[b.length>>1];}
+
+/* One tracker per camera session. push() takes one frame: {t (ms), lm: 33 x [x,y,z,visibility] in 0..1 image units,
+   wl: 33 x [x,y,z] world metres (optional), aspect: width/height}. It returns the strikes that peaked on this frame. */
+function create(){
+ const filt=[],wfilt=[];let scaleHist=[],scale=NaN,wscale=NaN,last=null,lastT=-1,level=NaN;const limbs={};
+ for(let i=0;i<33;i++){filt.push([oneEuro(),oneEuro()]);wfilt.push([oneEuro(),oneEuro(),oneEuro()]);}
+ const state={frames:0,scale:NaN,ok:[],pts:null,world:null,events:[]};
+ function reset(){for(const f of filt)f.forEach(g=>g.reset());for(const f of wfilt)f.forEach(g=>g.reset());scaleHist=[];scale=wscale=NaN;last=null;lastT=-1;level=NaN;for(const k in limbs)delete limbs[k];}
+ function limb(key){return limbs[key]??={rest:null,ex:null,lastSeen:-1,prev:null,speed:0};}
+ function push(fr){
+  const t=fr.t,lm=fr.lm,asp=fr.aspect||1;
+  if(!lm){state.ok=[];state.pts=null;return [];}
+  if(lastT>=0&&t-lastT>400)reset();
+  /* 1) filter in square image units */
+  const ok=lm.map(p=>p&&(p[3]??1)>=P.vis&&p[0]>-.05&&p[0]<1.05&&p[1]>-.05&&p[1]<1.05);
+  const rawScale=hyp((lm[11][0]+lm[12][0]-lm[23][0]-lm[24][0])*asp/2,(lm[11][1]+lm[12][1]-lm[23][1]-lm[24][1])/2);
+  if(ok[11]&&ok[12]&&ok[23]&&ok[24]&&rawScale>.03){scaleHist.push(rawScale);if(scaleHist.length>45)scaleHist.shift();scale=median(scaleHist);}
+  else if(!(scale>0)&&ok[11]&&ok[12]){scale=hyp((lm[11][0]-lm[12][0])*asp,lm[11][1]-lm[12][1])*1.25;}
+  if(!(scale>0)){state.ok=ok;state.pts=null;return [];}
+  const pts=lm.map((p,i)=>[filt[i][0].f(p[0]*asp,t,scale),filt[i][1].f(p[1],t,scale),p[2]]);
+  let world=null;
+  if(fr.wl){world=fr.wl.map((p,i)=>[wfilt[i][0].f(p[0],t,1),wfilt[i][1].f(p[1],t,1),wfilt[i][2].f(p[2],t,1)]);
+   const ws=hyp((world[11][0]+world[12][0]-world[23][0]-world[24][0])/2,(world[11][1]+world[12][1]-world[23][1]-world[24][1])/2,(world[11][2]+world[12][2]-world[23][2]-world[24][2])/2);
+   if(ws>.15)wscale=Number.isFinite(wscale)?wscale*.95+ws*.05:ws;}
+  state.frames++;state.scale=scale;state.ok=ok;state.pts=pts;state.world=world;state.t=t;
+  const dt=lastT>=0?Math.max(1,t-lastT)/1000:1/30;lastT=t;
+  const sh=[(pts[11][0]+pts[12][0])/2,(pts[11][1]+pts[12][1])/2],hip=[(pts[23][0]+pts[24][0])/2,(pts[23][1]+pts[24][1])/2];
+  if(!(level>0))level=sh[1];level+=(sh[1]-level)*Math.min(1,.6*dt);const levelDrop=(sh[1]-level)/scale;
+  const evs=[];
+  /* 2) each limb: relative position, rest, excursion */
+  for(const side of ['L','R']){
+   const I=SIDE[side];
+   /* arm: the wrist (or the fist front) relative to the shoulder centre */
+   if(ok[I.w]&&ok[I.e]&&ok[I.s]){
+    const w=pts[I.w],e=pts[I.e],s=pts[I.s];
+    const rel=[(w[0]-sh[0])/scale,(w[1]-sh[1])/scale],erel=[(e[0]-sh[0])/scale,(e[1]-sh[1])/scale];
+    const wd=world?[(world[I.w][2]-(world[11][2]+world[12][2])/2)/(wscale||.5)]:[0];
+    const f={rel,erel,depth:wd[0],elbow:world?ang(world[I.s],world[I.e],world[I.w]):ang([s[0],s[1],0],[e[0],e[1],0],[w[0],w[1],0]),
+     elbow2d:ang([s[0],s[1],0],[e[0],e[1],0],[w[0],w[1],0]),reach:hyp(w[0]-s[0],w[1]-s[1])/scale,
+     wristH:(w[1]-sh[1])/scale,wristToHip:(w[1]-hip[1])/scale,levelDrop,inward:(side==='L'?-1:1)*0 /* set below */};
+    /* inward = toward the other shoulder, in image x (sign independent of mirroring) */
+    const os=pts[SIDE[other(side)].s];f.inward=((w[0]-s[0])*Math.sign(os[0]-s[0]))/scale;f.einward=((e[0]-s[0])*Math.sign(os[0]-s[0]))/scale;
+    f.nose=ok[0]?[(w[0]-pts[0][0])/scale,(w[1]-pts[0][1])/scale]:null;
+    step('arm'+side,'arm',side,[rel[0],rel[1],wd[0]*.8],[erel[0],erel[1]],f,t,dt,evs);
+   }else gap('arm'+side,t);
+   /* leg: knee and ankle relative to the hip centre */
+   if(ok[I.k]&&ok[I.h]){
+    const k=pts[I.k],a=ok[I.a]?pts[I.a]:null,h=pts[I.h];
+    const krel=[(k[0]-hip[0])/scale,(k[1]-hip[1])/scale],arel=a?[(a[0]-hip[0])/scale,(a[1]-hip[1])/scale]:null;
+    const f={krel,arel,knee:world&&a?ang(world[I.h],world[I.k],world[I.a]):a?ang([h[0],h[1],0],[k[0],k[1],0],[a[0],a[1],0]):NaN,
+     knee2d:a?ang([h[0],h[1],0],[k[0],k[1],0],[a[0],a[1],0]):NaN,
+     ankleDepth:world&&a?(world[I.a][2]-(world[23][2]+world[24][2])/2)/(wscale||.5):0,
+     kneeDepth:world?(world[I.k][2]-(world[23][2]+world[24][2])/2)/(wscale||.5):0,
+     shinMid:a?(((k[1]+a[1])/2)-hip[1])/scale:NaN,ankleH:a?(a[1]-hip[1])/scale:NaN,kneeH:(k[1]-hip[1])/scale,
+     shoulderLine:(sh[1]-hip[1])/scale,otherAnkle:ok[SIDE[other(side)].a]?(pts[SIDE[other(side)].a][1]-hip[1])/scale:NaN,
+     shoulderW:hyp(pts[11][0]-pts[12][0],pts[11][1]-pts[12][1])/scale};
+    const vec=arel?[krel[0]*.6,krel[1]*.6,arel[0],arel[1]]:[krel[0],krel[1]];
+    step('leg'+side,'leg',side,vec,null,f,t,dt,evs,!arel);
+   }else gap('leg'+side,t);
+  }
+  last={t,pts};
+  for(const e of evs)state.events.push(e);
+  if(state.events.length>40)state.events.splice(0,state.events.length-40);
+  return evs;
+ }
+ function gap(key,t){const L=limb(key);if(L.ex&&t-L.lastSeen>P.maxGap)L.ex=null;L.prev=null;}
+ function step(key,kind,side,vec,evec,f,t,dt,evs,partial){
+  const L=limb(key);L.lastSeen=t;
+  if(L.partial!==!!partial){L.rest=null;L.ex=null;L.prev=null;L.partial=!!partial;}
+  if(!L.rest||L.rest.length!==vec.length){L.rest=vec.slice();L.prev=vec;return;}
+  const speed=L.prev?hyp(...vec.map((v,i)=>v-L.prev[i]))/dt:0;L.prev=vec;L.speed=speed;
+  let d=hyp(...vec.map((v,i)=>v-L.rest[i]));
+  if(kind==='arm'&&evec&&L.erest){const de=hyp(evec[0]-L.erest[0],evec[1]-L.erest[1]);if(de>d){d=de;}}
+  const on=kind==='arm'?P.armOn:P.legOn,peak=kind==='arm'?P.armPeak:P.legPeak,vmin=kind==='arm'?P.armSpeed:P.legSpeed;
+  if(!L.ex){
+   /* rest follows a still limb; a moving one leaves it */
+   if(d<on){const k=Math.min(1,P.restRate*dt*(speed<1?1:.15));L.rest=L.rest.map((r,i)=>r+(vec[i]-r)*k);if(evec)L.erest=L.erest?L.erest.map((r,i)=>r+(evec[i]-r)*k):evec.slice();}
+   else L.ex={start:t,peakD:d,peakT:t,peakF:f,vmax:speed,restF:L.restF||null,startVec:vec,
+    /* hands that were down (below the chest) coming up to guard are not a strike */
+    mute:kind==='arm'&&!!L.restF&&L.restF.wristH>.45};
+   if(d<on*.6)L.restF=f;
+   return;
+  }
+  const ex=L.ex;ex.vmax=Math.max(ex.vmax,speed);
+  if(d>ex.peakD){ex.peakD=d;ex.peakT=t;ex.peakF=f;ex.fired=false;return;}
+  /* past the peak: report once when it has dropped back a little (or the limb is held out for 220 ms) */
+  if(!ex.fired&&!ex.mute&&ex.peakD>=peak&&ex.vmax>=vmin&&(d<ex.peakD*.9||(speed<ex.vmax*.3&&d>=ex.peakD*.9)||t-ex.peakT>=160)){
+   ex.fired=true;const e={t,peakT:ex.peakT,start:ex.start,kind,side,d:ex.peakD,v:ex.vmax,f:ex.peakF,rest:ex.restF};
+   e.type=kind==='arm'?armType(e):legType(e);evs.push(e);
+  }
+  if(d<on*.8||t-ex.start>2500){L.ex=null;}
+ }
+ return {push,reset,state,P};
+}
+/* The shape of an arm strike at its peak. */
+function armType(e){
+ const f=e.f,r=e.rest||{rel:[0,0],wristH:.3,erel:[0,0],depth:0,inward:0,levelDrop:0};
+ const dx=f.rel[0]-r.rel[0],dy=f.rel[1]-r.rel[1],lift=-dy,dIn=f.inward-(r.inward||0),dDepth=-(f.depth-(r.depth||0));
+ const eTravel=hyp(f.erel[0]-r.erel[0],f.erel[1]-r.erel[1]),wTravel=hyp(dx,dy);
+ const bent=f.elbow<105,folded=f.elbow<75;
+ const drop=(f.levelDrop||0)-(r.levelDrop||0);
+ e.shape={dx,dy,dIn,dDepth,eTravel,wTravel,elbow:Math.round(f.elbow),wristH:f.wristH,reach:f.reach,drop};
+ if(folded&&eTravel>wTravel*.8&&f.reach<.75)return 'elbow';
+ /* a body shot: the fist ends low on the user's own torso, or the user dropped their level to throw it */
+ if(f.wristH>.5||(drop>.18&&f.wristH>-.15))return 'body';
+ if(lift>.30&&lift>Math.abs(dx)*1.1&&f.elbow<140&&f.reach>.2)return 'uppercut';
+ if(f.elbow>=144)return 'straight';
+ return 'hook';
+}
+/* The shape of a leg strike at its peak, measured against the user's own knee, hip and shoulder lines. */
+function legType(e){
+ const f=e.f,r=e.rest||f;
+ const kLift=(r.kneeH??f.kneeH)-f.kneeH,aLift=f.ankleH!=null&&Number.isFinite(f.ankleH)&&r.ankleH!=null?r.ankleH-f.ankleH:NaN;
+ const lateral=f.arel&&r.arel?Math.abs(f.arel[0]-r.arel[0]):Math.abs(f.krel[0]-r.krel[0]);
+ const ext=Number.isFinite(f.knee)?f.knee:f.knee2d;
+ e.shape={kLift,aLift,lateral,knee:Math.round(ext),shinMid:f.shinMid,ankleH:f.ankleH,shoulderLine:f.shoulderLine,depth:f.ankleDepth};
+ /* the striking height: the ankle (shin) at its peak against the hip and shoulder lines */
+ const top=Number.isFinite(f.ankleH)?Math.min(f.ankleH,f.kneeH):f.kneeH;
+ const height=top<f.shoulderLine*.7?'high':top<.25?'body':'low';
+ e.height=height;
+ if(kLift>.45&&(ext<105||!(aLift>kLift+.3))&&lateral<.75)return 'knee';
+ if(Number.isFinite(aLift)&&aLift>.55&&ext>=115&&lateral<.45)return 'teep';
+ if(Number.isFinite(aLift)&&aLift>.45)return 'kick-'+height;
+ if(kLift>.25)return 'lift';
+ return 'step';
+}
+/* Which shapes a cue accepts. Families: a cue is scored when the right limb, on the right side, makes one of these. */
+const ACCEPT=[
+ [/^(JAB|CROSS|SUPERMAN PUNCH)$/,'arm',['straight']],
+ [/OVERHAND/,'arm',['overhand','straight','hook']],
+ /* body shots: the harness could not tell a body shot from a head-height punch on our footage (the fist stays at the
+    user's shoulder line; the drop is in the legs), so a body cue also takes a punch of the same kind with that hand */
+ [/BODY HOOK/,'arm',['body','hook']],
+ [/^BODY$|TO THE BODY/,'arm',['body','straight']],
+ [/^HOOK$|REAR HOOK/,'arm',['hook']],
+ [/UPPERCUT/,'arm',['uppercut']],
+ [/SPINNING BACKFIST/,'arm',['straight','hook','overhand']],
+ [/ELBOW/,'arm',['elbow','hook','uppercut']],
+ /* a teep and a knee look alike from the front (the foot comes at the camera): either one counts for the other */
+ [/FLYING KNEE|KNEE$/,'leg',['knee','teep']],
+ [/TEEP/,'leg',['teep','knee','kick-low','kick-body']],
+ /* kick heights are measured against the user's own hip and shoulder lines, but the harness has no labelled heights
+    yet: a call takes its own height and the next one */
+ [/LOW KICK/,'leg',['kick-low','kick-body']],
+ [/BODY KICK|SWITCH KICK/,'leg',['kick-body','kick-low','kick-high']],
+ [/HIGH KICK|HOOK KICK|QUESTION MARK KICK/,'leg',['kick-high','kick-body']]];
+function accepts(name,side,e){
+ if(!e||e.side!==side)return false;
+ for(const [re,kind,types] of ACCEPT)if(re.test(name))return e.kind===kind&&types.includes(e.type);
+ return false;
+}
+/* For the cue list in CAMERA-TRACKING.md: the family a cue belongs to. */
+function family(name){for(const [re,kind,types] of ACCEPT)if(re.test(name))return {kind,types};return null;}
+/* Defence readings from the tracker's latest filtered frame: a bent knee raised and held (a check), both forearms up (shell). */
+function checkReading(st){
+ const p=st.pts,ok=st.ok;if(!p||!(st.scale>0))return null;
+ const hipY=(p[23][1]+p[24][1])/2,out={};
+ for(const s of ['L','R']){const I=SIDE[s];if(!ok[I.k]||!ok[I.h]){out[s]=null;continue;}
+  out[s]={kneeH:(p[I.k][1]-hipY)/st.scale,knee:ok[I.a]?ang([p[I.h][0],p[I.h][1],0],[p[I.k][0],p[I.k][1],0],[p[I.a][0],p[I.a][1],0]):NaN};}
+ return out;
+}
+function classifyCheck(side,cur,base){
+ if(!cur||!base||!cur[side]||!base[side])return null;
+ const o=other(side),rise=base[side].kneeH-cur[side].kneeH,orise=cur[o]&&base[o]?base[o].kneeH-cur[o].kneeH:0;
+ const bend=cur[side].knee;
+ return rise>=.30&&rise-orise>=.20&&(!Number.isFinite(bend)||bend<150)?'check':null;
+}
+return {create,accepts,family,checkReading,classifyCheck,P,SIDE};
+})();
+/* TM-TRACK v2 page wiring (skipped outside the page): feed every pose result to the tracker, score pad cues of every
+   discipline from it, and open the camera round in Kickboxing, Muay Thai and MMA. */
+(()=>{
+if(typeof document==='undefined'||!document.getElementById('canvas')||typeof detect!=='function')return;
+const T=TMTrackCore;let tr=T.create(),fed=0;
+const kicky=()=>!!(window.TMDisc&&TMDisc.round()&&TMDisc.kicks);
+function feed(r,ts){
+ const l=r&&r.landmarks&&r.landmarks[0],w=r&&r.worldLandmarks&&r.worldLandmarks[0];
+ const asp=(v.videoWidth||1)/(v.videoHeight||1);fed++;
+ return tr.push({t:ts,lm:l?l.map(p=>[p.x,p.y,p.z,p.visibility??1]):null,wl:w?w.map(p=>[p.x,p.y,p.z]):null,aspect:asp});
+}
+/* 1) tap the page's own pose results: the same frames, nothing extra is run */
+const baseDetect=detect;
+detect=function(now){
+ if(tracker&&!tracker.__tmTrack){const f=tracker.detectForVideo.bind(tracker);tracker.detectForVideo=(vid,ts)=>{const r=f(vid,ts);try{feed(r,ts);}catch(e){}return r;};tracker.__tmTrack=1;}
+ return baseDetect(now);
+};
+const baseReset=resetPose;resetPose=function(){baseReset();tr.reset();};
+/* 2) pad cues: a strike of the called shape by the called limb, after the cue went up. The limb must be in view for the
+   cue to count as tracked; a cue whose limb was never seen is skipped, never a miss (the page's rule). */
+window.TMTrackScore=function(now){
+ if(!active||!active.pad||now>active.until||now-active.at<32)return true;
+ const fam=T.family(active.name);if(!fam)return false;   /* an unknown cue keeps the page's old rule */
+ const I=T.SIDE[active.side],ok=tr.state.ok||[];
+ const seen=fam.kind==='leg'?ok[I.k]&&ok[I.h]:ok[I.w]&&ok[I.e]&&ok[I.s];
+ if(seen){active.trackedFrames++;active.lastTrackedAt=now;}
+ const e=tr.state.events.find(e=>e.t>=active.at+60&&e.t<=now&&T.accepts(active.name,active.side,e));
+ if(e){recordPadCue('Hit',now);fistFlashUntil=now+240;hit(now);return true;}
+ const wrong=tr.state.events.find(e=>e.t>=active.at+60&&e.kind===fam.kind&&e.side===active.side);if(wrong)active.outside=true;
+ return true;
+};
+/* 3) defence: the page's own rules (slip, duck, shell, cover, check) are kept: the harness found no gain in replacing them
+   (CAMERA-TRACKING.md). A hook swing (PR #148, when it lands) is answered by a duck or a cover. */
+const baseClassify=classifyDefense;
+classifyDefense=function(kind,side,cur,base){
+ if(!/swing/i.test(kind||''))return baseClassify(kind,side,cur,base);
+ return baseClassify('duck',side,cur,base)||(cur&&cur.shell?'cover':null);
+};
+/* 4) the camera round for the kick disciplines: head-to-feet framing, the kick tips in the consent box */
+const cam=document.getElementById('camera');const baseCam=cam&&cam.onclick;
+if(cam&&baseCam)cam.onclick=function(){baseCam.call(this);const k=kicky()||drill==='kickcheck';$('boxingFrameTip').hidden=k;$('kickFrameTip').hidden=!k;};
+/* 5) the app's copy: during camera setup and a camera round the joint read-out and the status line sit under the ring; take
+   their height off the ring so the screen does not scroll (it ran 14 px over at 390x844 and 42 px at 360x640, Boxing too) */
+try{const st=document.createElement('style');st.dataset.tm='track';
+ st.textContent='html[data-embed] main:has(#poseHud:not([hidden])) .arena{height:clamp(260px,calc(100svh - 200px - var(--padwork-bottom)),640px)}';
+ document.head.append(st);}catch(e){}
+window.TMTrack={core:T,get tracker(){return tr;},get fed(){return fed;},kicky};
+})();
+</script><script data-tm="award">/* TM-AWARD v1 */(()=>{
 const framed=()=>{try{return !!window.parent&&window.parent!==window;}catch(e){return false;}};
 let rid=null,timer=0;
 const xpCell=()=>[...document.querySelectorAll('#metrics span')].find(s=>s.firstChild&&s.firstChild.textContent==='SESSION XP');
@@ -1639,7 +1885,7 @@ window.__tmEmbed={v:1,next:go};
 /* Triggers and timings: change them here. FAIL_SHORT_SEC stays equal to MIN_SECONDS in the app's padworkResult.js. */
 const CFG={offKey:'tm-pad-intro-off',starterKey:'tm-pad-starter-seen',failsKey:'tm-pad-fails-in-row',cameraKey:'tm-pad-fail-camera-seen',
  FAIL_MIN_SEC:5,FAIL_SHORT_SEC:30,FAIL_MIN_CALLED:6,FAIL_ACCURACY:.40,CAMERA_AFTER_FAILS:3,CAMERA_CHANCE:.2,EMPTY_MS:900,STEP_MS:600,STARTER_WAIT_MS:5000};
-const D={"male":{"axis":192.5,"thai":{"pad":[255,225,335,369],"neck":{"down":[76,158,224],"ready":[76,157,224]}},"box":{"pad":null,"axis":193.3,"neck":{"down":[77,159,225],"ready":[77,159,225]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2100}},"fail-camera":{"n":41,"fps":8,"cell":[304,448],"ev":{"impact":2200}}}},"female":{"axis":189.6,"thai":{"pad":[244,224,314,355],"neck":{"down":[123,155,254],"ready":[76,156,242]}},"box":{"pad":null,"axis":190.3,"neck":{"down":[122,157,255],"ready":[122,157,255]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2200}},"fail-camera":{"n":38,"fps":8,"cell":[304,448],"ev":{"at":[0.544,0.063],"launch":2250}}}}},SUF={kickboxing:'-kickboxing',mma:'-mma'},mem={},store={};
+const D={"male":{"axis":192.5,"thai":{"pad":[255,225,335,369],"neck":{"down":[76,158,224],"ready":[76,157,224]}},"box":{"pad":[209,150,286,241],"axis":193.3,"neck":{"down":[77,159,225],"ready":[77,159,225]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2100}},"fail-camera":{"n":41,"fps":8,"cell":[304,448],"ev":{"impact":2200}},"boxing-starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"boxing-fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2400}},"boxing-fail-camera":{"n":38,"fps":8,"cell":[304,448],"ev":{"at":[0.423,0.234],"launch":2250}}}},"female":{"axis":189.6,"thai":{"pad":[244,224,314,355],"neck":{"down":[123,155,254],"ready":[76,156,242]}},"box":{"pad":[205,161,264,243],"axis":190.3,"neck":{"down":[122,157,255],"ready":[122,157,255]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2200}},"fail-camera":{"n":38,"fps":8,"cell":[304,448],"ev":{"at":[0.544,0.063],"launch":2250}},"boxing-starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"boxing-fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2000}},"boxing-fail-camera":{"n":41,"fps":8,"cell":[304,448],"ev":{"at":[0.441,0.162],"launch":2000}}}}},SUF={kickboxing:'-kickboxing',mma:'-mma'},mem={},store={};
 const ss={get:k=>{try{return sessionStorage.getItem(k);}catch{return mem[k]??null;}},set:(k,v)=>{try{sessionStorage.setItem(k,v);}catch{mem[k]=v;}}};
 const off=()=>ss.get(CFG.offKey)==='1';   /* tests that time a round set this key: no STARTER, no FAIL */
 const kick=()=>!!(window.TMDisc&&TMDisc.kicks&&TMDisc.round());
@@ -1648,8 +1894,8 @@ const img=(src,hi)=>store[src]??=(()=>{const i=new Image();i.decoding='async';if
 const ok=i=>!!(i&&i.complete&&i.naturalWidth);
 function set(a){const k=kick(),s=k?(SUF[TMDisc.key]||''):'',d=dir(a),P=k?D[a].thai:D[a].box;
  return {k,P,axis:k?D[a].axis:D[a].box.axis,down:img(k?d+'poses/'+a+'-thai-pads-down'+s+'.webp':ART[a].url),ready:img(k?d+'poses/'+a+'-thai-ready'+s+'.webp':ART[a].url),
-  one:k?img(d+'intro/'+a+'-pads-down-one'+s+'.webp'):img(ART[a].url),pad:k?img(d+'intro/'+a+'-pad'+s+'.webp'):null};}
-let run=null,layer=null;
+  one:k?img(d+'intro/'+a+'-pads-down-one'+s+'.webp'):img(ART[a].url),pad:k?img(d+'intro/'+a+'-pad'+s+'.webp'):P.pad?img(d+'intro/'+a+'-mitt.webp'):null};}
+let run=null,layer=null,fading=false;   /* fading: the crack fades out after FAIL_CAMERA; the round's trainer stays hidden till it is gone */
 const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,inn=p=>p*p,clamp01=p=>Math.max(0,Math.min(1,p));
 const seg=(t,a,b)=>clamp01((t-a)/(b-a));
 function mount(skippable){
@@ -1733,7 +1979,7 @@ function starter(a){const S=set(a),N=S.P.neck,female=a==='female';
    else headless(L,g,S,S.ready,{});
   }
   return t<this.len;}};}
-function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;
+function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;if(!S.k){S.pad=null;cam=false;}   /* Boxing on the still: no throw (its still keeps both mitts) */
  const REL=1200,FLY=cam?380:420,TURN=REL+500,WALK=TURN+250,GONE=WALK+1100,END=GONE+CFG.EMPTY_MS;
  return {len:END,frame(L,g,t,once){
   const k=g.h/560;
@@ -1756,11 +2002,14 @@ function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;
   return t<END;}};}
 /* The video-reference clips (kick disciplines): STARTER and FAIL from the owner's acting on our avatar. Each is drawn
    frame by frame in the trainer's box at 8 fps; FAIL_CAMERA is the male clip thrown at the glass, or, for the female
-   trainer, her FAIL clip with the throw to the left cut out: from the pad held overhead the page's pad flies at the glass. The still versions above
-   stay as the fallback (a clip not loaded yet, Boxing, reduced motion). */
-function clipImg(a,an){if(!kick()||!D[a].clips||!D[a].clips[an])return null;return img(dir(a)+'intro/'+a+'-'+an+(SUF[TMDisc.key]||'')+'.webp',an==='starter');}
+   trainer, her FAIL clip with the throw to the left cut out: from the pad held overhead the page's pad flies at the glass.
+   Boxing (both trainers): their own red-mitt STARTER and FAIL, and FAIL_CAMERA with the red mitt flying at the glass.
+   The still versions above stay as the fallback (a clip not loaded yet, reduced motion). */
+/* Kick disciplines: <a>-<an>[-colour]; Boxing: <a>-boxing-<an> in red. */
+function clipName(a,an){const n=kick()?an:'boxing-'+an;return D[a].clips&&D[a].clips[n]?n:null;}
+function clipImg(a,an){const n=clipName(a,an);if(!n)return null;return img(dir(a)+'intro/'+a+'-'+n+(kick()?SUF[TMDisc.key]||'':'')+'.webp',an==='starter');}
 function clipReady(a,an){return ok(clipImg(a,an));}
-function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[an],im=clipImg(a,an),S=set(a),box=S.P.pad,ms=1000/C.fps,len=C.n*ms;
+function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[clipName(a,an)],im=clipImg(a,an),S=set(a),box=S.P.pad,ms=1000/C.fps,len=C.n*ms;
  const ev=C.ev||{};
  return {len:len+empty,frame(L,g,t,once){
   const k=g.h/560;
@@ -1774,11 +2023,12 @@ function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[an],im=clipImg
    const x=L.x,sq=t>=R+FLY&&t<R+FLY+60;x.save();x.translate(X,Y);x.rotate(rot);x.scale(sc*(sq?1.15:1),sc*(sq?.85:1));x.drawImage(S.pad,-w/2,-h/2,w,h);x.restore();}
   return t<len+empty;}};}
 function preload(a,names){for(const n of names)clipImg(a,n);}
-/* The STARTER for a kick discipline is the video clip. On a phone, START often comes before the clip has downloaded
+const camOk=a=>kick()||!!clipName(a,'fail-camera');   /* Boxing breaks the glass only with its own mitt-throw clip */
+/* The STARTER is the video clip (kick disciplines, and Boxing for the male trainer). On a phone, START often comes before the clip has downloaded
    (it loads with the trainer's Thai-pad clips): then the PADS_DOWN still (the clip's first pose; the READY still the menu
    shows if that is not in yet either) holds until the clip
    is in, up to STARTER_WAIT_MS, and the clip plays from its start. Only a clip that never arrives falls back to the
-   stills version. Boxing has no clip and plays the stills version at once. */
+   stills version. A trainer with no clip plays the stills version at once. */
 function starterAnim(a){const im=clipImg(a,'starter');if(!im)return starter(a);if(ok(im))return clipAnim(a,'starter');
  const S=set(a);let inner=null,t0=0;
  return {frame(L,g,t,once){
@@ -1801,8 +2051,8 @@ function play(anim,{skippable=true,onEnd=()=>{},keepState}={}){
  const L=mount(skippable),fired=new Set(),t0=performance.now();
  const once=(at,fn)=>{if(!fired.has(at)&&performance.now()-t0>=at){fired.add(at);fn();}};
  let done=false;
- run={L,end(skip){if(done)return;done=true;run=null;const fin=()=>{L.rm();for(const e of [document.getElementById('canvas')])if(e)e.style.transform='';onEnd(!!skip);};
-   if(L.crack&&!skip&&!reduced){L.crack.style.transition='opacity 300ms';L.crack.style.opacity=0;setTimeout(fin,300);}else fin();}};
+ run={L,end(skip){if(done)return;done=true;run=null;const fin=()=>{fading=false;L.rm();for(const e of [document.getElementById('canvas')])if(e)e.style.transform='';onEnd(!!skip);};
+   if(L.crack&&!skip&&!reduced){fading=true;L.crack.style.transition='opacity 300ms';L.crack.style.opacity=0;setTimeout(fin,300);}else fin();}};
  const step=now=>{if(done)return;if(keepState&&!keepState()){run.end(true);return;}
   L.fit();const t=now-t0,g=geometry();L.x.clearRect(0,0,L.W,L.H);const more=anim.frame(L,g,t,once);if(!more){run.end(false);return;}requestAnimationFrame(step);};
  requestAnimationFrame(step);
@@ -1823,7 +2073,7 @@ finish=function(early=false){
  const called=(out?.hit||0)+(out?.miss||0),acc=called?out.hit/called:0;
  const failed=was&&((early&&sec>=CFG.FAIL_MIN_SEC&&sec<CFG.FAIL_SHORT_SEC)||(called>=CFG.FAIL_MIN_CALLED&&acc<CFG.FAIL_ACCURACY));
  if(was){const n=failed?(+ss.get(CFG.failsKey)||0)+1:0;ss.set(CFG.failsKey,String(n));
-  if(failed){const cam=kick()&&ss.get(CFG.cameraKey)!=='1'&&(n>=CFG.CAMERA_AFTER_FAILS||Math.random()<CFG.CAMERA_CHANCE);if(cam)ss.set(CFG.cameraKey,'1');
+  if(failed){const cam=camOk(avatar)&&ss.get(CFG.cameraKey)!=='1'&&(n>=CFG.CAMERA_AFTER_FAILS||Math.random()<CFG.CAMERA_CHANCE);if(cam)ss.set(CFG.cameraKey,'1');
    arena.style.setProperty('--tm-anim-h',hgt+'px');document.documentElement.setAttribute('data-tm-anim',cam?'fail-camera':'fail');lastFail=cam?'fail-camera':'fail';}}
  baseFinish(early);
  if(failed&&state==='result')TMIntro.fail(lastFail==='fail-camera');else document.documentElement.removeAttribute('data-tm-anim');
@@ -1831,15 +2081,85 @@ finish=function(early=false){
 let lastFail=null;
 function showResult(){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim'))return;d.removeAttribute('data-tm-anim');document.getElementById('arena').style.removeProperty('--tm-anim-h');
  const r=document.getElementById('result');r.classList.remove('tmFadeIn');void r.offsetWidth;r.classList.add('tmFadeIn');document.getElementById('again')?.focus();}
-window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||state==='intro',last:()=>lastFail,
+window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||fading||state==='intro',last:()=>lastFail,
  starter(){if(state==='count'||state==='intro'){state='intro';setCue('');}
   play(starterAnim(avatar),{keepState:()=>state==='intro',onEnd:()=>{if(state==='intro'){state='count';stamp=performance.now();}}});},
  fail(cam){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim')){document.getElementById('arena').style.setProperty('--tm-anim-h',document.getElementById('arena').clientHeight+'px');d.setAttribute('data-tm-anim',cam?'fail-camera':'fail');}
-  if(!kick())cam=false;   /* Boxing: no throw (see tools/intro_fail.py) */
-  const an=cam&&D[avatar].clips?.['fail-camera']?'fail-camera':'fail';
+  if(!camOk(avatar))cam=false;   /* Boxing without its clips: no throw (see tools/intro_fail.py) */
+  const an=cam&&clipName(avatar,'fail-camera')?'fail-camera':'fail';
+  if(cam&&!kick()&&!reduced&&!clipReady(avatar,an))cam=false;   /* the still fallback cannot throw a mitt */
   play(reduced?failStill(avatar,cam):clipReady(avatar,an)?clipAnim(avatar,an,{cam,empty:CFG.EMPTY_MS}):fail(avatar,cam),{keepState:()=>state==='result',onEnd:showResult});},
  clip:clipReady};
 /* Preload: the STARTER clip with the page (it plays on START), the FAIL clips once a round starts. */
-try{if(kick()&&!reduced&&ss.get(CFG.starterKey)!=='1')preload(avatar,['starter']);}catch{}
+try{if(!reduced&&ss.get(CFG.starterKey)!=='1')preload(avatar,['starter']);}catch{}
 })();</script>
+<script data-tm="boxhold">/* TM-BOXHOLD v1: Boxing overhand / body hook holds and the hook swing (tools/boxing_holds.py, BOXING-ART.md) */
+const TMBoxHolds=window.TMBoxHolds=(()=>{
+const D={"cell":[304,448],"fps":8,"n":{"male":{"overhand":33,"body":33,"swing":33},"female":{"overhand":33,"body":33,"swing":33}},"pts":{"male":{"overhand":[0.6884,0.1321],"body":[0.4069,0.4806]},"female":{"overhand":[0.726,0.1167],"body":[0.3929,0.4865]}},"side":{"male":{"overhand":"R","body":"L"},"female":{"overhand":"R","body":"L"}},"axis":{"male":0.5027,"female":0.4948},"apex":{"male":{"frame":18,"ms":2250,"side":"L","back":27},"female":{"frame":14,"ms":1750,"side":"L","back":29}},"margin":{"male":[72,72],"female":[72,72]}},CUES={"OVERHAND": "overhand", "LEAD BODY HOOK": "body"},EXTRA=[["JAB", "OVERHAND"], ["JAB", "CROSS", "OVERHAND"], ["LEAD BODY HOOK", "CROSS"], ["JAB", "LEAD BODY HOOK", "HOOK"]],FADE=140,store={};
+let curKey='',since=0,lastPad=null,lastInfo=null,swingFrame=-1,tail=null;
+const box=()=>!!(window.TMDisc&&TMDisc.round()&&!TMDisc.kicks);
+const has=a=>!!(D.n[a]&&Object.keys(D.n[a]).length);
+const on=()=>box()&&has(avatar);
+const dir=a=>(typeof ART!=='undefined'&&ART[a]?ART[a].url:'/pad-work/moves/poses/'+a+'.webp').replace(/poses\/[^/]+$/,'');
+const ok=im=>!!(im&&im.complete&&im.naturalWidth);
+function img(a,s){const n=dir(a)+'box/'+a+'-'+s+'.webp';return store[n]??=(()=>{const i=new Image();i.decoding='async';i.src=n;return i;})();}
+function want(a){for(const s of Object.keys(D.n[a]))img(a,s);}
+/* The cue's hold and whether it is drawn mirrored: the scored mitt goes on the side the punch lands (screen side = the
+   punching hand, as for the hooks), the approved still has it on D.side. */
+function cue(now){
+ if(active?.pad&&!active.contacts&&CUES[active.name]){const st=CUES[active.name];lastPad=active.pad;lastInfo={st,mirror:active.side!==D.side[avatar][st]};return lastInfo;}
+ if(reaction?.kind==='hit'&&now<reaction.until&&reaction.pad===lastPad&&lastInfo)return lastInfo;
+ lastInfo=null;return null;
+}
+const mx=(a,x,mirror)=>mirror?2*D.axis[a]-x:x;
+function target(g,pad){if(!on()||!lastInfo||pad!==lastPad)return null;const q=D.pts[avatar][lastInfo.st];if(!q)return null;
+ return {x:g.x+g.w*mx(avatar,q[0],lastInfo.mirror),y:g.y+g.h*q[1],r:g.r};}
+/* A strip cell is the still's 380x560 box (304x448), the swing's with D.margin cell px more on the sides and on top. */
+function paint(c,g,a,st,idx,mirror,off,alpha){
+ const im=img(a,st);if(!ok(im))return false;const [cw0,ch0]=D.cell,[mx,my]=st==='swing'?D.margin[a]:[0,0],cw=cw0+2*mx,ch=ch0+my;
+ const k=g.w/cw0,x=g.x-mx*k,y=g.y+off-my*k,ax=g.x+D.axis[a]*g.w;
+ c.save();c.globalAlpha=alpha;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ if(mirror){c.translate(2*ax,0);c.scale(-1,1);}
+ c.drawImage(im,idx*cw,0,cw,ch,Math.round(x),Math.round(y),Math.round(cw*k),Math.round(ch*g.h/ch0));c.restore();return true;
+}
+/* The holder during OVERHAND / LEAD BODY HOOK (and the hit flash right after): true when drawn. */
+function draw(c,g,a,now,off,under){
+ if(!on())return false;want(a);
+ const i=cue(now);
+ if(tail&&(active||reduced)){tail=null;swingFrame=-1;}   /* the next cue (the counter) takes over */
+ if(!i&&tail){   /* after a duck / cover: the swing plays on until the mitt is back in the guard */
+  const idx=Math.floor(((now-tail.at)/tail.s-tail.contact+D.apex[a].ms)*D.fps/1000);if(tail.a===a&&idx<=D.apex[a].back){swingFrame=idx;return paint(c,g,a,'swing',idx,tail.mirror,off,1);}tail=null;swingFrame=-1;}
+ if(!i){curKey='';return false;}
+ if(!ok(img(a,i.st)))return false;
+ const key=i.st+(i.mirror?'~':'');if(key!==curKey){curKey=key;since=now;}
+ const n=D.n[a][i.st],idx=reduced?0:Math.floor((now-since)/(1000/D.fps))%n,fade=reduced?1:Math.min(1,(now-since)/FADE);
+ if(fade<1)under(c,g,a,now,off);
+ return paint(c,g,a,i.st,idx,i.mirror,off,fade);
+}
+/* The swing as the art of the duck and cover entries: its apex lands on the entry's contact. */
+function swing(g,now,clip){
+ swingFrame=-1;
+ if(!on()||reduced||!clip?.contacts||!(clip.name==='duck'||clip.name==='cover')||!D.n[avatar].swing)return false;
+ want(avatar);if(!ok(img(avatar,'swing')))return false;
+ const s=clip.stretch||1,el=(now-clip.at)/s,contact=clip.contacts[0]/s,A=D.apex[avatar],n=D.n[avatar].swing;
+ const idx=Math.max(0,Math.min(n-1,Math.floor((el-contact+A.ms)*D.fps/1000)));
+ const from=clip.name==='cover'&&clip.side>0?'R':'L',mirror=from!==A.side;
+ tail={a:avatar,mirror,at:clip.at,s,contact};
+ swingFrame=idx;return paint(ctx,g,avatar,'swing',idx,mirror,0,1);
+}
+/* Four extra Boxing Combo sequences with the new cues, for a trainer with the strips (added at START, removed otherwise). */
+function sync(){const has1=BOX_SEQUENCES.some(s=>s.some(n=>CUES[n])),want1=on()&&D.n[avatar].overhand&&D.n[avatar].body;
+ if(want1&&!has1)BOX_SEQUENCES.push(...EXTRA.map(s=>s.slice()));
+ else if(!want1&&has1)for(let i=BOX_SEQUENCES.length-1;i>=0;i--)if(BOX_SEQUENCES[i].some(n=>CUES[n]))BOX_SEQUENCES.splice(i,1);}
+return {on,draw,swing,target,sync,data:D,state:()=>curKey,swingFrame:()=>swingFrame,loaded:()=>Object.keys(store).filter(k=>ok(store[k])),requested:()=>Object.keys(store)};
+})();
+Object.assign(labels,{OVERHAND:'Overhand','LEAD BODY HOOK':'Lead body hook'});
+Object.assign(comboShort,{OVERHAND:'Overhand','LEAD BODY HOOK':'Body hook'});
+{const baseExpected=expected;expected=function(name,st){if(name==='LEAD BODY HOOK')return st==='southpaw'?'R':'L';return baseExpected(name,st);};}
+{const baseNewCall=newCall;newCall=function(now,forced,counter=false){baseNewCall(now,forced,counter);if(active?.name==='LEAD BODY HOOK')active.pad='low';};}
+{const baseDraw=TMSprites.draw;TMSprites.draw=function(c,g,a,now,off,...r){return TMBoxHolds.draw(c,g,a,now,off,baseDraw)||baseDraw(c,g,a,now,off,...r);};}
+{const basePad=padTarget;padTarget=function(g,pad){return TMBoxHolds.target(g,pad)||basePad(g,pad);};}
+{const baseDef=drawDefense;drawDefense=function(g,now,clip=active){if(TMBoxHolds.swing(g,now,clip))return;return baseDef(g,now,clip);};}
+{const baseBegin=begin;begin=function(kind){TMBoxHolds.sync();return baseBegin(kind);};}
+</script>
 </body></html>

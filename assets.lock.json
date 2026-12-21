@@ -347,6 +347,30 @@
     "size": 190176,
     "sha1": "e2efbb5cc8215c68f7c7edc4158e6b5649e5f8fd"
   },
+  "pad-work/moves/box/female-body.webp": {
+    "size": 313046,
+    "sha1": "5906f35e0bd80c3cc8657d1d72acd24b1aee8ff0"
+  },
+  "pad-work/moves/box/female-overhand.webp": {
+    "size": 269148,
+    "sha1": "f0e1f9c1290dce4e423da6800a7703ec45648573"
+  },
+  "pad-work/moves/box/female-swing.webp": {
+    "size": 353198,
+    "sha1": "b057009db9fbac88fc04e27b39cb8c422b9d9818"
+  },
+  "pad-work/moves/box/male-body.webp": {
+    "size": 319862,
+    "sha1": "6c38d6b949ec1dc724626150417be8e5accd4340"
+  },
+  "pad-work/moves/box/male-overhand.webp": {
+    "size": 305348,
+    "sha1": "139857a6e031b99616f0bdec543fef47cc183f83"
+  },
+  "pad-work/moves/box/male-swing.webp": {
+    "size": 363732,
+    "sha1": "b5dbcd3e00480549d3c7aec00494108f417a84da"
+  },
   "pad-work/moves/extra.webp": {
     "size": 275452,
     "sha1": "602d4621f94fb698af41bfdd37cdd5013af87af2"
@@ -362,6 +386,18 @@
   "pad-work/moves/female-kick-burgundy.webp": {
     "size": 733568,
     "sha1": "f2dbe24802f564888f3fa6118630b927c6887bab"
+  },
+  "pad-work/moves/intro/female-boxing-fail-camera.webp": {
+    "size": 242100,
+    "sha1": "b1d73171930285c88936e55945e56d316578fed1"
+  },
+  "pad-work/moves/intro/female-boxing-fail.webp": {
+    "size": 242100,
+    "sha1": "b1d73171930285c88936e55945e56d316578fed1"
+  },
+  "pad-work/moves/intro/female-boxing-starter.webp": {
+    "size": 298614,
+    "sha1": "36c710454d63f59c1b4efecf70f88c531ac023db"
   },
   "pad-work/moves/intro/female-fail-camera-kickboxing.webp": {
     "size": 322234,
@@ -386,6 +422,10 @@
   "pad-work/moves/intro/female-fail.webp": {
     "size": 374786,
     "sha1": "9770ea0fd3e49cf18370cccd4140bf8bb4ccb9b1"
+  },
+  "pad-work/moves/intro/female-mitt.webp": {
+    "size": 1488,
+    "sha1": "27e5cd2813645c86bf66a6f34176e9204d2178b9"
   },
   "pad-work/moves/intro/female-pad-kickboxing.webp": {
     "size": 9102,
@@ -423,6 +463,18 @@
     "size": 383802,
     "sha1": "3ad9da95293ccdd9ba491ac15e98d15923fbe1ed"
   },
+  "pad-work/moves/intro/male-boxing-fail-camera.webp": {
+    "size": 317226,
+    "sha1": "b3b193169739e68404a649a26f1e5f9a7fb7595b"
+  },
+  "pad-work/moves/intro/male-boxing-fail.webp": {
+    "size": 351622,
+    "sha1": "d700ec94dcc39a1d0af2161650760561a6cab74f"
+  },
+  "pad-work/moves/intro/male-boxing-starter.webp": {
+    "size": 541058,
+    "sha1": "feda552b0583669cd0c9012828b1ffaa8c45a4cf"
+  },
   "pad-work/moves/intro/male-fail-camera-kickboxing.webp": {
     "size": 317712,
     "sha1": "2c6fee2077c4adcc596ab04615b79f694915e833"
@@ -446,6 +498,10 @@
   "pad-work/moves/intro/male-fail.webp": {
     "size": 418026,
     "sha1": "cf5ff612e20d6ca709d8c9358532f5d817216401"
+  },
+  "pad-work/moves/intro/male-mitt.webp": {
+    "size": 1914,
+    "sha1": "69624eb60a0dd7a1a8366909f202b7712d9b3a7d"
   },
   "pad-work/moves/intro/male-pad-kickboxing.webp": {
     "size": 7892,
