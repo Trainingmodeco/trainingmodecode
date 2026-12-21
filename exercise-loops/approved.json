@@ -1,16 +1,16 @@
 {
- "generatedAt": "2026-12-20T20:25:27.529Z",
+ "generatedAt": "2026-12-20T22:40:56.413Z",
  "board": "https://claude.ai/artifact/PyNEAD4AtbxzpoFu3S1Wst",
  "summary": {
-  "factorySaved": 586,
+  "factorySaved": 588,
   "loopsInLibrary": 45,
   "libraryApproved": 16,
   "libraryRenamed": 2,
-  "factoryApproved": 588,
+  "factoryApproved": 600,
   "factoryWaiting": 2,
-  "factoryRedo": 1,
-  "factoryRejected": 1,
-  "factoryFailed": 10,
+  "factoryRedo": 0,
+  "factoryRejected": 2,
+  "factoryFailed": 9,
   "factoryMaking": 0,
   "stretchesTickedNotMade": 0,
   "parkedSeveralWorkouts": 12,
@@ -398,6 +398,25 @@
     "answeredAt": "2026-12-20T10:20:00.001Z",
     "loopIsTheOneAnswered": true,
     "savedAs": "factory-loops/ab-wheel-rollouts.mp4"
+   },
+   {
+    "segId": "034400eb59-01",
+    "name": "Alternate Kettlebell Presses",
+    "boardName": "Alternate Kettlebell Presses",
+    "slug": "alternate-kettlebell-presses",
+    "folder": "home workouts 12-20.2026",
+    "video": "20261220_120602.mp4",
+    "from": 5.42,
+    "to": 38.33,
+    "cost": 12,
+    "loopAsset": "3629471240d7cebd95dd7305b4f8f769",
+    "posterAsset": "96ed89758bdc4193e7823db2a18a5b93",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T22:36:24.357Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
    },
    {
     "segId": "27ffec4e70-03",
@@ -2985,6 +3004,25 @@
     "savedAs": "factory-loops/commando-pull-ups.mp4"
    },
    {
+    "segId": "4a0b359fd8-01",
+    "name": "Concentration Curls",
+    "boardName": "Concentration Curls",
+    "slug": "concentration-curls",
+    "folder": "home workouts 12-20.2026",
+    "video": "20261220_115045.mp4",
+    "from": 2.33,
+    "to": 13.08,
+    "cost": 10,
+    "loopAsset": "837fcd691747d5f5adc0216a2091c401",
+    "posterAsset": "224043f21b8af0825520949840ee4730",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T22:36:34.248Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
+   },
+   {
     "segId": "f571f666d1-01",
     "name": "Crab Walk",
     "boardName": "Crab Walk",
@@ -3232,6 +3270,25 @@
     "savedAs": "factory-loops/decline-diamond-push-ups.mp4"
    },
    {
+    "segId": "e852f5d8fb-01",
+    "name": "Decline Dumbbell Bench Press",
+    "boardName": "Decline Dumbbell Bench Press",
+    "slug": "decline-dumbbell-bench-press",
+    "folder": "home workouts 12-20.2026",
+    "video": "20261220_114848.mp4",
+    "from": 7.58,
+    "to": 34.25,
+    "cost": 8,
+    "loopAsset": "182bc14c65c652fa8d186241c1bcfd19",
+    "posterAsset": "8bc3c0de3f991f0e8b0358dcb2f3e993",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T22:37:53.925Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
+   },
+   {
     "segId": "b531e39d59-01",
     "name": "Decline Push-Ups",
     "boardName": "Decline Push-Ups",
@@ -3325,6 +3382,25 @@
     "answeredAt": "2026-12-20T16:25:20.793Z",
     "loopIsTheOneAnswered": true,
     "savedAs": "factory-loops/devil-burpees.mp4"
+   },
+   {
+    "segId": "649cb357e5-01",
+    "name": "Devil Presses",
+    "boardName": "Devil Presses",
+    "slug": "devil-presses",
+    "folder": "home workouts 12-20.2026",
+    "video": "20261220_121627.mp4",
+    "from": 2.25,
+    "to": 29.67,
+    "cost": 14,
+    "loopAsset": "c4c8a7d7361ff43b6f2a5e14d800fd34",
+    "posterAsset": "a4c242911f7e711b84df8d1936c7f36a",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T22:36:40.864Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
    },
    {
     "segId": "94eda955e3-01",
@@ -3876,6 +3952,25 @@
     "answeredAt": "2026-11-21T00:24:43.091Z",
     "loopIsTheOneAnswered": true,
     "savedAs": "factory-loops/dumbbell-hanging-row.mp4"
+   },
+   {
+    "segId": "9bec1ebf48-02",
+    "name": "Dumbbell Kickbacks",
+    "boardName": "Dumbbell Kickbacks",
+    "slug": "dumbbell-kickbacks",
+    "folder": "home workouts 12-20.2026",
+    "video": "20261220_121324.mp4",
+    "from": 13.67,
+    "to": 31.83,
+    "cost": 14,
+    "loopAsset": "55a8233816fb47e66319769f8b3cb12e",
+    "posterAsset": "12838974d206581061d0657e020e48b2",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T22:37:01.516Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
    },
    {
     "segId": "328a793462-01",
@@ -4486,6 +4581,25 @@
     "savedAs": "factory-loops/explosive-front-presses.mp4"
    },
    {
+    "segId": "f394fc9be7-01",
+    "name": "Explosive Medicine Ball Push-Ups",
+    "boardName": "Explosive Medicine Ball Push-Ups",
+    "slug": "explosive-medicine-ball-push-ups",
+    "folder": "home workouts 12-20.2026",
+    "video": "explosive med ball push ups use this.MP4",
+    "from": 3.5,
+    "to": 23,
+    "cost": 8,
+    "loopAsset": "641890d230745b09cb0c3075ca7a808f",
+    "posterAsset": "3682b64fdfdd67913c0df14e7817afa4",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T22:37:57.680Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
+   },
+   {
     "segId": "4cf296e00f-02",
     "name": "Explosive Push-Ups",
     "boardName": "Explosive Push-Ups",
@@ -4940,6 +5054,44 @@
     "answeredAt": "2026-11-20T06:40:31.601Z",
     "loopIsTheOneAnswered": true,
     "savedAs": "factory-loops/goblet-reverse-lunges.mp4"
+   },
+   {
+    "segId": "2c1fdcf2d2-02",
+    "name": "Gorilla Squat Walks",
+    "boardName": "Gorilla Squat Walks",
+    "slug": "gorilla-squat-walks",
+    "folder": "home workouts 12-20.2026",
+    "video": "20261220_115423.mp4",
+    "from": 11.5,
+    "to": 18.58,
+    "cost": 8,
+    "loopAsset": "006d55d2ea035e9bdd372b296b784a7e",
+    "posterAsset": "5533f20ed20ed1044e029711623d531e",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T22:36:29.637Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
+   },
+   {
+    "segId": "b4e4515f11-04",
+    "name": "Hack Squat",
+    "boardName": "Hack Squat",
+    "slug": "hack-squat",
+    "folder": "home workouts 12-20.2026",
+    "video": "hack squats.mp4",
+    "from": 40.42,
+    "to": 64,
+    "cost": 8,
+    "loopAsset": "69bfa7bed7750a551dbf4c211fefe3e3",
+    "posterAsset": "47342f3e560c5463028afd112ef8218c",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T22:37:05.283Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
    },
    {
     "segId": "49848f4c7f-03",
@@ -7223,6 +7375,25 @@
     "savedAs": "factory-loops/medicine-halo-slams.mp4"
    },
    {
+    "segId": "8ca063974e-01",
+    "name": "Medicine Wall Throw",
+    "boardName": "Medicine Wall Throw",
+    "slug": "medicine-wall-throw",
+    "folder": "Photos-1-001",
+    "video": "20261127_225628.mp4",
+    "from": 0.25,
+    "to": 14.25,
+    "cost": 12,
+    "loopAsset": "bb3374887af7afb799399ae0dea99728",
+    "posterAsset": "f854865c4acf996a7fdc1630cbabd575",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T22:36:56.633Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
+   },
+   {
     "segId": "8c2a11e158-01",
     "name": "MMA Wall Climb",
     "boardName": "MMA Wall Climb",
@@ -7964,6 +8135,25 @@
     "savedAs": "factory-loops/playing-kickouts-to-squat.mp4"
    },
    {
+    "segId": "b805383fc4-01",
+    "name": "Plyo Push-Ups",
+    "boardName": "Plyo Push-Ups",
+    "slug": "plyo-push-ups",
+    "folder": "home workouts 12-20.2026",
+    "video": "20261220_115234.mp4",
+    "from": 4.08,
+    "to": 23.92,
+    "cost": 8,
+    "loopAsset": "8886cdee2d03bfcc40a135c4ec270142",
+    "posterAsset": "17085703e0f075c7264e9c5b7e9132e3",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T22:37:15.796Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
+   },
+   {
     "segId": "69abb70946-01",
     "name": "Power Pull TRX",
     "boardName": "Power Pull TRX",
@@ -8246,7 +8436,7 @@
     "note": "",
     "answeredAt": "2026-12-20T19:27:13.201Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/reverse-barbell-wrist-curls.mp4"
    },
    {
     "segId": "4a7c6a5854-01",
@@ -9047,6 +9237,25 @@
     "savedAs": "factory-loops/single-arm-dumbbell-row.mp4"
    },
    {
+    "segId": "7719332130-01",
+    "name": "Single-Arm Dumbbell Shrugs",
+    "boardName": "Single-Arm Dumbbell Shrugs",
+    "slug": "single-arm-dumbbell-shrugs",
+    "folder": "home workouts 12-20.2026",
+    "video": "20261220_120831.mp4",
+    "from": 1.75,
+    "to": 7,
+    "cost": 8,
+    "loopAsset": "4393641a199fc7b3576ed78e107b4429",
+    "posterAsset": "0eb1be531c0fae1216f30576023165d1",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T22:36:43.629Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
+   },
+   {
     "segId": "6965533aab-01",
     "name": "Single-Arm Dumbbell tricep extension",
     "boardName": "Single-Arm Dumbbell tricep extension",
@@ -9710,7 +9919,7 @@
     "note": "Start earlier not in the end",
     "answeredAt": "2026-12-20T19:34:45.967Z",
     "loopIsTheOneAnswered": true,
-    "savedAs": null
+    "savedAs": "factory-loops/standing-knee-drives.mp4"
    },
    {
     "segId": "01ee1999d8-02",
@@ -10110,6 +10319,25 @@
     "answeredAt": "2026-12-20T09:30:00.000Z",
     "loopIsTheOneAnswered": true,
     "savedAs": "factory-loops/teep-to-knee-2.mp4"
+   },
+   {
+    "segId": "b6427d67d2-01",
+    "name": "Teep to Roundhouse",
+    "boardName": "Teep to Roundhouse",
+    "slug": "teep-to-roundhouse",
+    "folder": "home workouts 12-20.2026",
+    "video": "20261220_121019.mp4",
+    "from": 2.75,
+    "to": 21,
+    "cost": 14,
+    "loopAsset": "442973e7a74de498374c26668b7b8f22",
+    "posterAsset": "d21effc9171fc9e79d81666e0423c56a",
+    "verdict": "approved",
+    "entryId": null,
+    "note": "",
+    "answeredAt": "2026-12-20T22:37:12.522Z",
+    "loopIsTheOneAnswered": true,
+    "savedAs": null
    },
    {
     "segId": "1a55ffa42f-01",
@@ -11519,7 +11747,8 @@
     "loopIsTheOneAnswered": true
    }
   ],
-  "redo": [
+  "redo": [],
+  "rejected": [
    {
     "segId": "1b6d3dc2f8-01",
     "name": "Dip to Roundhouse",
@@ -11532,14 +11761,12 @@
     "cost": 28,
     "loopAsset": "28bfdd50f7f15613742447c9d8e7b606",
     "posterAsset": "9bbb5d4200ba20350b2b2b1961d82b53",
-    "verdict": "redo",
+    "verdict": "rejected",
     "entryId": null,
     "note": "Teep to roundhouse. Just show the bag take out the T. Only film this from the back view.",
-    "answeredAt": "2026-12-20T16:33:34.164Z",
+    "answeredAt": "2026-12-20T22:38:12.235Z",
     "loopIsTheOneAnswered": true
-   }
-  ],
-  "rejected": [
+   },
    {
     "segId": "e10a368810-01",
     "name": "Cable Woodchop",
@@ -11629,7 +11856,7 @@
     "verdict": "redo",
     "entryId": "calves_calf_raises_0888",
     "note": "",
-    "answeredAt": "2026-12-20T18:35:09.879Z",
+    "answeredAt": "2026-12-20T22:38:23.859Z",
     "loopIsTheOneAnswered": true
    },
    {
@@ -11662,10 +11889,10 @@
     "cost": null,
     "loopAsset": null,
     "posterAsset": null,
-    "verdict": "redo",
+    "verdict": null,
     "entryId": null,
     "note": "",
-    "answeredAt": "2026-12-01T14:30:33.077Z",
+    "answeredAt": "2026-12-20T22:38:34.784Z",
     "loopIsTheOneAnswered": true
    },
    {
@@ -11702,24 +11929,6 @@
     "entryId": null,
     "note": "",
     "answeredAt": "2026-12-20T10:17:45.252Z",
-    "loopIsTheOneAnswered": true
-   },
-   {
-    "segId": "8ca063974e-01",
-    "name": "Medicine Wall Throw",
-    "boardName": "Medicine Wall Throw",
-    "slug": "medicine-wall-throw",
-    "folder": "Photos-1-001",
-    "video": "20261127_225628.mp4",
-    "from": 0.25,
-    "to": 14.25,
-    "cost": null,
-    "loopAsset": null,
-    "posterAsset": null,
-    "verdict": null,
-    "entryId": null,
-    "note": "",
-    "answeredAt": "2026-12-20T10:18:02.981Z",
     "loopIsTheOneAnswered": true
    },
    {
