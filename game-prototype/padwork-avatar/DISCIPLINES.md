@@ -190,3 +190,8 @@ What re-uses existing frames today, no credits:
 3. Kick-pad holder art (part D): which version and the credit ceiling. Nothing is spent until then.
 4. Camera for the kick disciplines: hidden today. A punch-only camera round inside a kick discipline is possible later,
    but it would not score most of the round.
+
+## Camera rounds (2026-12-21)
+The kick disciplines are no longer touch only: `tools/discipline.py` sets `camera:true` for Kickboxing, Muay Thai and MMA and
+their blurbs say "Camera or touch.". The scoring is in `tools/camera_track.py` / `tools/camera_track.js`; see
+`CAMERA-TRACKING.md` for what each cue accepts and what was (and was not) measured.
