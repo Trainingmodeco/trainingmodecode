@@ -265,13 +265,13 @@ MODULE = r"""<script data-tm="intro">/* TM-INTRO v1: trainer STARTER / FAIL / FA
 (()=>{
 /* Triggers and timings: change them here. FAIL_SHORT_SEC stays equal to MIN_SECONDS in the app's padworkResult.js. */
 const CFG={offKey:'tm-pad-intro-off',starterKey:'tm-pad-starter-seen',failsKey:'tm-pad-fails-in-row',cameraKey:'tm-pad-fail-camera-seen',
- FAIL_MIN_SEC:5,FAIL_SHORT_SEC:30,FAIL_MIN_CALLED:6,FAIL_ACCURACY:.40,CAMERA_AFTER_FAILS:3,CAMERA_CHANCE:.2,EMPTY_MS:900,STEP_MS:600};
+ FAIL_MIN_SEC:5,FAIL_SHORT_SEC:30,FAIL_MIN_CALLED:6,FAIL_ACCURACY:.40,CAMERA_AFTER_FAILS:3,CAMERA_CHANCE:.2,EMPTY_MS:900,STEP_MS:600,STARTER_WAIT_MS:5000};
 const D=__DATA__,SUF={kickboxing:'-kickboxing',mma:'-mma'},mem={},store={};
 const ss={get:k=>{try{return sessionStorage.getItem(k);}catch{return mem[k]??null;}},set:(k,v)=>{try{sessionStorage.setItem(k,v);}catch{mem[k]=v;}}};
 const off=()=>ss.get(CFG.offKey)==='1';   /* tests that time a round set this key: no STARTER, no FAIL */
 const kick=()=>!!(window.TMDisc&&TMDisc.kicks&&TMDisc.round());
 const dir=a=>(typeof ART!=='undefined'&&ART[a]?ART[a].url:'/moves/poses/'+a+'.webp').replace(/poses\/[^/]+$/,'');
-const img=src=>store[src]??=(()=>{const i=new Image();i.decoding='async';i.src=src;return i;})();
+const img=(src,hi)=>store[src]??=(()=>{const i=new Image();i.decoding='async';if(hi)i.fetchPriority='high';i.src=src;return i;})();
 const ok=i=>!!(i&&i.complete&&i.naturalWidth);
 function set(a){const k=kick(),s=k?(SUF[TMDisc.key]||''):'',d=dir(a),P=k?D[a].thai:D[a].box;
  return {k,P,axis:k?D[a].axis:D[a].box.axis,down:img(k?d+'poses/'+a+'-thai-pads-down'+s+'.webp':ART[a].url),ready:img(k?d+'poses/'+a+'-thai-ready'+s+'.webp':ART[a].url),
@@ -389,7 +389,7 @@ function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;if(!S.k){S.pad=null;c
 /* Kick disciplines: <a>-<an>[-colour]; Boxing: <a>-boxing-<an> in red (the male trainer only so far: the female one keeps
    the still versions until the owner approves the male clips). */
 function clipName(a,an){const n=kick()?an:'boxing-'+an;return D[a].clips&&D[a].clips[n]?n:null;}
-function clipImg(a,an){const n=clipName(a,an);if(!n)return null;return img(dir(a)+'intro/'+a+'-'+n+(kick()?SUF[TMDisc.key]||'':'')+'.webp');}
+function clipImg(a,an){const n=clipName(a,an);if(!n)return null;return img(dir(a)+'intro/'+a+'-'+n+(kick()?SUF[TMDisc.key]||'':'')+'.webp',an==='starter');}
 function clipReady(a,an){return ok(clipImg(a,an));}
 function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[clipName(a,an)],im=clipImg(a,an),S=set(a),box=S.P.pad,ms=1000/C.fps,len=C.n*ms;
  const ev=C.ev||{};
@@ -406,6 +406,16 @@ function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[clipName(a,an)
   return t<len+empty;}};}
 function preload(a,names){for(const n of names)clipImg(a,n);}
 const camOk=a=>kick()||!!clipName(a,'fail-camera');   /* Boxing breaks the glass only with its own mitt-throw clip */
+/* The STARTER is the video clip (kick disciplines, and Boxing for the male trainer). On a phone, START often comes before the clip has downloaded
+   (it loads with the trainer's Thai-pad clips): then the PADS_DOWN still (the clip's first pose; the READY still the menu
+   shows if that is not in yet either) holds until the clip
+   is in, up to STARTER_WAIT_MS, and the clip plays from its start. Only a clip that never arrives falls back to the
+   stills version. A trainer with no clip (the female Boxing trainer) plays the stills version at once. */
+function starterAnim(a){const im=clipImg(a,'starter');if(!im)return starter(a);if(ok(im))return clipAnim(a,'starter');
+ const S=set(a);let inner=null,t0=0;
+ return {frame(L,g,t,once){
+  if(!inner){if(ok(im)){inner=clipAnim(a,'starter');t0=t;}else if(t>=CFG.STARTER_WAIT_MS){inner=starter(a);t0=t;}else{headless(L,g,S,ok(S.down)?S.down:S.ready,{});return true;}}
+  return inner.frame(L,g,t-t0,(at,fn)=>once(at+t0,fn));}};}
 function impact(L,px,py){
  tone(70,.18,0,'triangle');tone(1800,.04,0,'square');
  L.crack=crack(L,px,py);
@@ -455,7 +465,7 @@ function showResult(){const d=document.documentElement;if(!d.hasAttribute('data-
  const r=document.getElementById('result');r.classList.remove('tmFadeIn');void r.offsetWidth;r.classList.add('tmFadeIn');document.getElementById('again')?.focus();}
 window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||state==='intro',last:()=>lastFail,
  starter(){if(state==='count'||state==='intro'){state='intro';setCue('');}
-  play(clipReady(avatar,'starter')?clipAnim(avatar,'starter'):starter(avatar),{keepState:()=>state==='intro',onEnd:()=>{if(state==='intro'){state='count';stamp=performance.now();}}});},
+  play(starterAnim(avatar),{keepState:()=>state==='intro',onEnd:()=>{if(state==='intro'){state='count';stamp=performance.now();}}});},
  fail(cam){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim')){document.getElementById('arena').style.setProperty('--tm-anim-h',document.getElementById('arena').clientHeight+'px');d.setAttribute('data-tm-anim',cam?'fail-camera':'fail');}
   if(!camOk(avatar))cam=false;   /* Boxing without its clips: no throw (see tools/intro_fail.py) */
   const an=cam&&clipName(avatar,'fail-camera')?'fail-camera':'fail';

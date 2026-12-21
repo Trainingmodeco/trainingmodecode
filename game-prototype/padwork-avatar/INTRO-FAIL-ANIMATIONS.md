@@ -277,6 +277,14 @@ hull of the pad's face (straps included) plus its outline, never the skin, so th
 
 **Triggers and timings.** These are in one `CFG` block at the top of the TM-INTRO module:
 - STARTER: once per session, on START of a touch round, before the count-in. Never under reduced motion.
+- STARTER clip not downloaded yet at START (2026-12-21, the owner saw the old stills version on the phone): the kick
+  disciplines hold the PADS_DOWN still (or the READY still) until the clip is in, up to `STARTER_WAIT_MS` (5 s), then play
+  the clip from its start; only a clip that never arrives falls back to the stills version. The STARTER clip is fetched
+  with high priority. Measured in headless Chromium at 9 Mbit/s, START 2 s after opening: before, all 6 kick cases drew
+  the stills version; after, all 6 played the clip (0.1 to 1.1 s wait).
+- Not done yet: the camera round has no STARTER (the plan above says "before the camera framing guide"; the code only
+  wires touch rounds). In the app only Boxing has a camera round, and Boxing has no video clip (red mitts), so it would
+  add only the stills version there; left for the owner's call on Boxing.
 - FAIL: stopped early after 5 to 30 s, or 6 or more calls at under 40% accuracy.
 - FAIL_CAMERA: the 3rd fail in a row, or 1 in 5, once per session.
 - Tests set `sessionStorage['tm-pad-intro-off']` to skip both STARTER and FAIL.
