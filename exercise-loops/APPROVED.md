@@ -43,7 +43,7 @@ Use the name in the Name column in the app: it is the one you gave the loop on t
 
 ## Made from your raw footage (the factory)
 
-- Approved: **588**. Waiting for your verdict: **2**. Redo asked: 1. Rejected: 1. Failed: 10. Being made now: 0.
+- Approved: **600**. Waiting for your verdict: **2**. Redo asked: 0. Rejected: 2. Failed: 9. Being made now: 0.
 - Stretches you ticked that are not made yet: **0**. Queue request on the board: 8 stretches, limit 150 credits, sent 2026-11-21.
 
 ### Parked: the video shows several workouts (12)
@@ -74,6 +74,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | 3 Level Sit-Ups | 20230706_120531.mp4 | 0:15 to 0:52 | 7 | 2026-11-20 | factory-loops/3-level-sit-ups.mp4 | rename to 3 level sit ups |
 | 90 degree Chin-Ups | 20261127_192409.mp4 | 0:02 to 0:19 | 8 | 2026-11-30 | factory-loops/90-degree-chin-ups.mp4 | - |
 | Ab Wheel Rollouts | 20261213_114653.mp4 | 0:03 to 0:14 | 16 | 2026-12-20 | factory-loops/ab-wheel-rollouts.mp4 | - |
+| Alternate Kettlebell Presses | 20261220_120602.mp4 | 0:05 to 0:38 | 12 | 2026-12-20 | - | - |
 | Alternating Arm Level Push-Ups | 20230706_110902.mp4 | 0:32 to 0:47 | 4 | 2026-11-19 | factory-loops/alternating-arm-level-push-ups.mp4 | - |
 | Alternating Check + Roundhouse Kicks | 20261127_221707.mp4 | 0:00 to 0:19 | 8 | 2026-11-30 | factory-loops/alternating-check-roundhouse-kicks.mp4 | - |
 | Alternating Checks | 20261127_221252.mp4 | 0:00 to 0:14 | 8 | 2026-11-30 | factory-loops/alternating-checks.mp4 | - |
@@ -210,6 +211,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Close-Grip Lat Pulldowns | InShot_20261121_082914232.mp4 | 0:00 to 0:08 | 5 | 2026-11-21 | factory-loops/close-grip-lat-pulldowns.mp4 | - |
 | Close-Grip Push-Ups | 20230706_100409.mp4 | 0:48 to 1:17 | 8 | 2026-11-19 | factory-loops/close-grip-push-ups.mp4 | - |
 | Commando Pull-Ups | 20230715_144022.mp4 | 0:08 to 0:30 | 4 | 2026-11-21 | factory-loops/commando-pull-ups.mp4 | - |
+| Concentration Curls | 20261220_115045.mp4 | 0:02 to 0:13 | 10 | 2026-12-20 | - | - |
 | Crab Walk | 20261127_203710.mp4 | 0:00 to 0:22 | 16 | 2026-11-30 | factory-loops/crab-walk.mp4 | - |
 | Crab walk Squats | 20230716_142902.mp4 | 0:01 to 0:35 | 4 | 2026-11-21 | factory-loops/crab-walk-squats.mp4 | - |
 | Cross Arm Jacks | 20261127_185301.mp4 | 0:01 to 0:06 | 8 | 2026-11-30 | factory-loops/cross-arm-jacks.mp4 | - |
@@ -223,11 +225,13 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Dead Bugs | 20261127_193736.mp4 | 0:03 to 0:17 | 8 | 2026-11-30 | factory-loops/dead-bugs.mp4 | - |
 | Deadlifts | 20250722_220736.mp4 | 0:12 to 0:24 | 4 | 2026-11-21 | factory-loops/deadlifts.mp4 | - |
 | Decline Diamond Push-Ups | 20230716_153811.mp4 | 0:06 to 0:29 | 4 | 2026-11-19 | factory-loops/decline-diamond-push-ups.mp4 | - |
+| Decline Dumbbell Bench Press | 20261220_114848.mp4 | 0:08 to 0:34 | 8 | 2026-12-20 | - | - |
 | Decline Push-Ups | 20230715_091928.mp4 | 0:05 to 0:35 | 4 | 2026-11-19 | factory-loops/decline-push-ups.mp4 | - |
 | Deep Tricep extensions off bench | 20230716_154544.mp4 | 0:08 to 0:27 | 4 | 2026-11-19 | factory-loops/deep-tricep-extensions-off-bench.mp4 | - |
 | Deep-Bar Row Machine | 20261127_230659.mp4 | 0:03 to 0:13 | 16 | 2026-12-20 | factory-loops/deep-bar-row-machine.mp4 | - |
 | Depth Jumps | 20261127_214139.mp4 | 0:04 to 0:12 | 8 | 2026-11-30 | factory-loops/depth-jumps.mp4 | - |
 | Devil Burpees | 20261127_211759.mp4 | 0:02 to 0:27 | 24 | 2026-12-20 | factory-loops/devil-burpees.mp4 | - |
+| Devil Presses | 20261220_121627.mp4 | 0:02 to 0:30 | 14 | 2026-12-20 | - | - |
 | Diamond Push-Ups | 20230706_100802.mp4 | 0:00 to 0:53 | 8 | 2026-11-19 | factory-loops/diamond-push-ups.mp4 | - |
 | Dive Bomber Push-Ups | 20230706_094600.mp4 | 0:03 to 0:11 | 8 | 2026-11-30 | factory-loops/dive-bomber-push-ups-2.mp4 | - |
 | Dive Bomber Push-Ups | 20230706_094600.mp4 | 0:13 to 0:47 | 4 | 2026-11-21 | factory-loops/dive-bomber-push-ups.mp4 | - |
@@ -257,6 +261,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Dumbbell Hang Clean Press | 20261212_122240.mp4 | 0:08 to 0:34 | 24 | 2026-12-20 | factory-loops/dumbbell-hang-clean-press.mp4 | - |
 | Dumbbell Hang Cleans | 20261127_212256.mp4 | 0:03 to 0:17 | 8 | 2026-11-30 | factory-loops/dumbbell-hang-cleans.mp4 | - |
 | Dumbbell hanging Row | 20240212_121634.mp4 | 0:00 to 0:21 | 4 | 2026-11-21 | factory-loops/dumbbell-hanging-row.mp4 | - |
+| Dumbbell Kickbacks | 20261220_121324.mp4 | 0:14 to 0:32 | 14 | 2026-12-20 | - | - |
 | Dumbbell Lunges | 20240212_115713.mp4 | 0:01 to 0:18 | 4 | 2026-11-21 | factory-loops/dumbbell-lunges.mp4 | - |
 | Dumbbell Romanian Deadlifts | 20261127_203014.mp4 | 0:04 to 0:22 | 8 | 2026-11-30 | factory-loops/dumbbell-romanian-deadlifts-2.mp4 | - |
 | Dumbbell Romanian Deadlifts | 20240212_122031.mp4 | 0:03 to 0:31 | 4 | 2026-11-20 | factory-loops/dumbbell-romanian-deadlifts.mp4 | - |
@@ -289,6 +294,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Elevated Single Leg Hip Bridge | 20261127_210109.mp4 | 0:08 to 0:12 | 8 | 2026-11-30 | factory-loops/elevated-single-leg-hip-bridge-2.mp4 | - |
 | Elevator Kettlebell Swings | 20210621_092405.mp4 | 0:34 to 0:46 | 4 | 2026-11-21 | factory-loops/elevator-kettlebell-swings.mp4 | Change name to elevator kettlebell swings |
 | Explosive Front Presses | 20261212_115241.mp4 | 0:05 to 0:18 | 16 | 2026-12-20 | factory-loops/explosive-front-presses.mp4 | - |
+| Explosive Medicine Ball Push-Ups | explosive med ball push ups use this.MP4 | 0:04 to 0:23 | 8 | 2026-12-20 | - | - |
 | Explosive Push-Ups | 20230706_105833.mp4 | 0:12 to 0:27 | 4 | 2026-11-19 | factory-loops/explosive-push-ups.mp4 | - |
 | Explosive tricep extensions | 20230716_160252.mp4 | 0:04 to 0:19 | 4 | 2026-11-21 | factory-loops/explosive-tricep-extensions.mp4 | - |
 | Extended straight arm push up | 20230715_092448.mp4 | 0:24 to 0:35 | 4 | 2026-11-19 | factory-loops/extended-straight-arm-push-up.mp4 | - |
@@ -313,6 +319,8 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Goblet Lateral Lunges | 20261211_104802.mp4 | 0:11 to 0:22 | 20 | 2026-12-17 | factory-loops/goblet-lateral-lunges.mp4 | - |
 | Goblet Reverse Lunges | 20210530_150425.mp4 | 0:04 to 0:35 | 24 | 2026-12-20 | factory-loops/goblet-reverse-lunges-2.mp4 | - |
 | Goblet Reverse Lunges | 20210530_151657.mp4 | 0:09 to 0:20 | 4 | 2026-11-20 | factory-loops/goblet-reverse-lunges.mp4 | Change name to kettlebell hold static lunge |
+| Gorilla Squat Walks | 20261220_115423.mp4 | 0:12 to 0:19 | 8 | 2026-12-20 | - | - |
+| Hack Squat | hack squats.mp4 | 0:40 to 1:04 | 8 | 2026-12-20 | - | - |
 | Hack squat machine | 20250722_224120.mp4 | 0:52 to 1:05 | 4 | 2026-11-21 | factory-loops/hack-squat-machine.mp4 | - |
 | Half Archer Pull-Ups | 20230715_145141.mp4 | 0:02 to 0:25 | 8 | 2026-11-20 | factory-loops/half-archer-pull-ups.mp4 | Rename to half archer pull ups |
 | Hamstring Barbell Extension | Deadlift 2.mp4 | 0:01 to 0:24 | 4 | 2026-11-21 | factory-loops/hamstring-barbell-extension.mp4 | Chain's name to hamstring barbell extension |
@@ -433,6 +441,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Medicine Ball Squeeze Twist | 20261127_230014.mp4 | 0:02 to 0:16 | 16 | 2026-12-20 | factory-loops/medicine-ball-squeeze-twist.mp4 | - |
 | Medicine Ball Wall Throws + Burpees | 20261127_225538.mp4 | 0:01 to 0:25 | 16 | 2026-12-20 | factory-loops/medicine-ball-wall-throws-burpees.mp4 | - |
 | Medicine Halo Slams | 20261127_225813.mp4 | 0:00 to 0:20 | 8 | 2026-11-30 | factory-loops/medicine-halo-slams.mp4 | should be a ball being slammed |
+| Medicine Wall Throw | 20261127_225628.mp4 | 0:00 to 0:14 | 12 | 2026-12-20 | - | - |
 | MMA Wall Climb | 20261127_194552.mp4 | 0:03 to 0:18 | 10 | 2026-11-30 | factory-loops/mma-wall-climb.mp4 | - |
 | Mountain Climbers | 20261127_193431.mp4 | 0:01 to 0:07 | 8 | 2026-11-30 | factory-loops/mountain-climbers.mp4 | - |
 | Muscule ups | 20230715_150202.mp4 | 0:13 to 0:21 | 7 | 2026-11-21 | factory-loops/muscule-ups.mp4 | - |
@@ -472,6 +481,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Plate Push Press | 20261213_112920.mp4 | 0:02 to 0:18 | 16 | 2026-12-20 | factory-loops/plate-push-press.mp4 | - |
 | Plate Uppercuts | 20261213_113135.mp4 | 0:01 to 0:14 | 16 | 2026-12-20 | factory-loops/plate-uppercuts.mp4 | - |
 | Playing kickouts to squat | 20230716_162320.mp4 | 0:04 to 0:34 | 6 | 2026-11-21 | factory-loops/playing-kickouts-to-squat.mp4 | - |
+| Plyo Push-Ups | 20261220_115234.mp4 | 0:04 to 0:24 | 8 | 2026-12-20 | - | - |
 | Power Pull TRX | 20261127_193129.mp4 | 0:02 to 0:15 | 8 | 2026-11-30 | factory-loops/power-pull-trx.mp4 | - |
 | Power Squats | 20230715_094242.mp4 | 0:10 to 0:34 | 4 | 2026-11-20 | factory-loops/power-squats.mp4 | - |
 | Prison Squats | 20230716_144030.mp4 | 0:19 to 0:42 | 4 | 2026-11-19 | factory-loops/prison-squats.mp4 | - |
@@ -486,7 +496,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Renegade Rows | 20261127_192721.mp4 | 0:02 to 0:14 | 8 | 2026-11-30 | factory-loops/renegade-rows-2.mp4 | - |
 | Renegade Rows | 20240212_120958.mp4 | 0:00 to 0:30 | 4 | 2026-11-21 | factory-loops/renegade-rows.mp4 | - |
 | Reverse Axe Chops | 20261127_215244.mp4 | 0:03 to 0:17 | 10 | 2026-11-30 | factory-loops/reverse-axe-chops.mp4 | - |
-| Reverse Barbell Wrist Curls | 20261127_233128.mp4 | 0:09 to 0:13 | 16 | 2026-12-20 | - | - |
+| Reverse Barbell Wrist Curls | 20261127_233128.mp4 | 0:09 to 0:13 | 16 | 2026-12-20 | factory-loops/reverse-barbell-wrist-curls.mp4 | - |
 | Reverse Calf Raises | 20261211_103114.mp4 | 0:01 to 0:09 | 16 | 2026-12-17 | factory-loops/reverse-calf-raises.mp4 | - |
 | Reverse grip Barbell Bench Press | 20240212_194313.mp4 | 0:05 to 0:29 | 8 | 2026-11-30 | factory-loops/reverse-grip-barbell-bench-press.mp4 | - |
 | Reverse Lunges | 20230715_094443.mp4 | 0:24 to 0:41 | 5 | 2026-11-19 | factory-loops/reverse-lunges.mp4 | - |
@@ -529,6 +539,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Single-Arm Doorframe Rows | 20261211_095524.mp4 | 0:03 to 0:17 | 16 | 2026-12-17 | factory-loops/single-arm-doorframe-rows.mp4 | - |
 | Single-Arm Dumbbell Devil Press | 20261212_123321.mp4 | 0:04 to 0:22 | 20 | 2026-12-20 | factory-loops/single-arm-dumbbell-devil-press.mp4 | - |
 | Single-Arm Dumbbell Row | 20261127_192646.mp4 | 0:06 to 0:22 | 8 | 2026-11-30 | factory-loops/single-arm-dumbbell-row.mp4 | - |
+| Single-Arm Dumbbell Shrugs | 20261220_120831.mp4 | 0:02 to 0:07 | 8 | 2026-12-20 | - | - |
 | Single-Arm Dumbbell tricep extension | 20240212_203502.mp4 | 0:02 to 0:15 | 4 | 2026-11-21 | factory-loops/single-arm-dumbbell-tricep-extension.mp4 | - |
 | Single-Arm Kettlebell Overhead Squat | 20261212_130108.mp4 | 0:04 to 0:20 | 20 | 2026-12-20 | factory-loops/single-arm-kettlebell-overhead-squat.mp4 | - |
 | Single-Arm Lat Pulldowns | InShot_20261121_084813036.mp4 | 0:00 to 0:03 | 8 | 2026-11-21 | factory-loops/single-arm-lat-pulldowns.mp4 | - |
@@ -563,7 +574,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Squats | 20230715_095644.mp4 | 0:35 to 0:51 | 14 | 2026-11-30 | factory-loops/squats-2.mp4 | Change to squat in to out shuffle |
 | Squats hold thrust jump | 20230716_143402.mp4 | 0:09 to 0:30 | 4 | 2026-11-19 | factory-loops/squats-hold-thrust-jump.mp4 | - |
 | Squats tuck jumps | 20230716_142750.mp4 | 0:10 to 0:19 | 4 | 2026-11-19 | factory-loops/squats-tuck-jumps.mp4 | - |
-| Standing Knee Drives | 20261127_221532.mp4 | 0:00 to 0:15 | 16 | 2026-12-20 | - | Start earlier not in the end |
+| Standing Knee Drives | 20261127_221532.mp4 | 0:00 to 0:15 | 16 | 2026-12-20 | factory-loops/standing-knee-drives.mp4 | Start earlier not in the end |
 | Star jacks | 20230716_142520.mp4 | 0:13 to 0:36 | 4 | 2026-11-19 | factory-loops/star-jacks.mp4 | - |
 | Static Chamber Kick Hold | 20261127_221359.mp4 | 0:00 to 0:21 | 8 | 2026-11-30 | factory-loops/static-chamber-kick-hold.mp4 | - |
 | Step-Back Burpees | 20261127_214656.mp4 | 0:03 to 0:15 | 16 | 2026-12-20 | factory-loops/step-back-burpees.mp4 | - |
@@ -585,6 +596,7 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Teep to Knee | 20261213_121450.mp4 | 0:08 to 0:22 | 32 | 2026-12-20 | factory-loops/teep-to-knee-3.mp4 | Just show feom the back the first 2 secs bad the rest good |
 | Teep to Knee | 20261213_121450.mp4 | 0:04 to 0:24 | 32 | 2026-12-20 | factory-loops/teep-to-knee.mp4 | - |
 | Teep to Knee | 20261213_121523.mp4 | 0:05 to 0:16 | 28 | 2026-12-20 | factory-loops/teep-to-knee-2.mp4 | - |
+| Teep to Roundhouse | 20261220_121019.mp4 | 0:03 to 0:21 | 14 | 2026-12-20 | - | - |
 | Tell about clean to turn lunge | 20210530_150632.mp4 | 0:03 to 0:51 | 7 | 2026-11-19 | factory-loops/tell-about-clean-to-turn-lunge.mp4 | - |
 | Three-Level Wall Triceps Extensions | 20261127_202215.mp4 | 0:01 to 0:19 | 8 | 2026-11-30 | factory-loops/three-level-wall-triceps-extensions.mp4 | - |
 | Three-Position Push-Ups | 20230706_095738.mp4 | 0:06 to 0:37 | 4 | 2026-11-21 | factory-loops/three-position-push-ups.mp4 | - |
@@ -665,16 +677,11 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Farmer Carries | 20261127_185812.mp4 | 0:05 to 0:14 | 8 | 2026-11-30 | - | - |
 | Kettlebell Sumo Squats | 20250822_073744.mp4 | 0:08 to 0:31 | 16 | 2026-11-19 | - | - |
 
-### Redo asked
-
-| Name | Video | From to | Credits | Answered | Saved as | Note |
-| --- | --- | --- | --- | --- | --- | --- |
-| Dip to Roundhouse | 20261213_121340.mp4 | 0:07 to 0:19 | 28 | 2026-12-20 | - | Teep to roundhouse. Just show the bag take out the T. Only film this from the back view. |
-
 ### Rejected
 
 | Name | Video | From to | Credits | Answered | Saved as | Note |
 | --- | --- | --- | --- | --- | --- | --- |
+| Dip to Roundhouse | 20261213_121340.mp4 | 0:07 to 0:19 | 28 | 2026-12-20 | - | Teep to roundhouse. Just show the bag take out the T. Only film this from the back view. |
 | Cable Woodchop | 20261127_231818.mp4 | 0:02 to 0:09 | 8 | 2026-11-30 | - | - |
 
 ### Failed
@@ -686,10 +693,9 @@ Ticked "This video shows several workouts" on the board. Not made until each wor
 | Wrist assisted 1 AM, pull up. | 20230715_153237.mp4 | 0:09 to 0:24 | - | 2026-12-20 | - | - |
 | Calf Raises | 20261127_221036.mp4 | 0:00 to 0:13 | - | 2026-12-20 | - | - |
 | Explosive Medicine Ball Push-Ups | 20261127_230133.mp4 | 0:00 to 0:15 | - | 2026-12-20 | - | - |
-| Dumbbell Bench Press Decline | 20240212_112942.mp4 | 0:04 to 0:23 | - | 2026-12-01 | - | - |
+| Dumbbell Bench Press Decline | 20240212_112942.mp4 | 0:04 to 0:23 | - | 2026-12-20 | - | - |
 | Concentration Curls | 20240212_124452.mp4 | 0:01 to 0:18 | - | 2026-12-17 | - | - |
 | Gorilla squat walks | 20230716_161630.mp4 | 0:17 to 0:24 | - | 2026-12-20 | - | - |
-| Medicine Wall Throw | 20261127_225628.mp4 | 0:00 to 0:14 | - | 2026-12-20 | - | - |
 | Plyo Push-Ups | 20230706_105626.mp4 | 0:26 to 0:43 | - | 2026-12-20 | - | - |
 
 ## Notes

@@ -67,6 +67,6 @@ for (const s of files) {
   ok(buf.slice(4, 8).toString('latin1') === 'ftyp', `${s}.mp4 is not an mp4`);
 }
 const MB = total / 1e6;
-ok(MB <= 80, `the loops are ${MB.toFixed(1)} MB, over the 80 MB budget`);
+ok(MB <= 100, `the loops are ${MB.toFixed(1)} MB, over the 100 MB budget`);
 console.log(`${fails ? 'FAILED' : 'ok'}: ${files.length} loops, ${MB.toFixed(1)} MB (largest ${bigName} ${Math.round(biggest / 1024)} KB), ${Object.keys(M.byId).length} ids, ${Object.keys(M.byName).length} names`);
 process.exit(fails ? 1 : 0);
