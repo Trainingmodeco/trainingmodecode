@@ -158,6 +158,15 @@ console.log('the tabbed Practice Mode (owner preview) and the Combo Coach timer 
   check('the drill end and Shadowbox show Combo Coach only when handed it', (round.match(/\{onComboCoach && /g) || []).length === 2 && /\{onCombo && <button/.test(shadow)
     && /onCombo=\{onComboCoach \?/.test(shadow));
 }
+{
+  const G = await import('../components/training-mode/shared/screenGuides.js');
+  const app = read('components/training-mode/App.jsx');
+  const owner = G.hubGuide('fight', { fightHub: true, fightRounds: true, practiceTabs: true }).filter((s) => s.screen === 'practice');
+  const pub = G.hubGuide('fight', { fightHub: true, fightRounds: true }).filter((s) => s.screen === 'practice');
+  check('the guides light the PRACTICE | PAD WORK tabs, not the held COMBO COACH, in the tabbed layout', owner.some((s) => s.target === 'pm-section') && !owner.some((s) => s.target === 'pm-combo')
+    && /guide="pm-section"/.test(mode) && /practiceTabs: PAD_WORK \|\| isOwnerPreview\(\)/.test(app) && /withPracticeTabs\(tourCardioed\)/.test(app));
+  check('everyone else\'s guides keep the COMBO COACH step', pub.some((s) => s.target === 'pm-combo') && !pub.some((s) => s.target === 'pm-section'));
+}
 check('the screen checks who sent a result', screen.includes('expectedSource: frame.contentWindow') && screen.includes('expectedOrigin: window.location.origin'));
 
 // Kept off the public site until it ships (owner, 2026-12-21): Netlify's edge answers 404 for all of /pad-work/ unless

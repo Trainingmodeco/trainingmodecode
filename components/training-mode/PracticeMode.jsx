@@ -180,7 +180,7 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
   }, [drill, discipline, moves, beginner]);
 
   const sectionTabs = (
-    <FolderTabs label="Practice section" tone="blue" active={tab} onPick={setTab} style={{ height: 34 }} items={[
+    <FolderTabs label="Practice section" guide="pm-section" tone="blue" active={tab} onPick={setTab} style={{ height: 34 }} items={[
       { id: 'practice', label: 'PRACTICE', testid: 'practice-entry' }, { id: 'pad', label: 'PAD WORK', testid: 'pad-work-entry' },
     ]}/>
   );
