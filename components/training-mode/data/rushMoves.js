@@ -48,7 +48,7 @@ export const EXPLOSIVE_MOVES = [
   { call: 'Shadow sprint in place' },
   { call: 'Drop and pop' },
   { call: 'Switch knees', d: KICK_SPORTS },
-  { call: 'Flying knee bursts', d: KICK_SPORTS },
+  { call: 'Flying knee bursts', d: ['muay-thai', 'mma'] }, // no flying knee in Kickboxing (owner, 2026-12-21)
   { call: 'Sprawl to jump', d: ['mma'] },
 ];
 
