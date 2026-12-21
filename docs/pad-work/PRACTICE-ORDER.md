@@ -21,6 +21,34 @@ The page's reserved `padwork_next` value `'shadowbox'` is not used: Shadowbox co
 
 When Pad Work is released (`PAD_WORK = true`), these hand-offs show for everyone with it.
 
+## The tabbed Practice Mode (owner, 2026-12-21; owner preview only)
+
+The owner's words: "it has the 4 tabs on the top, and then 1 tab for practice, and another one for pad work ... the same
+kind of binder tab, like with fit mode and fight mode ... there will no longer be a timer where you just throw the
+combination ... having a camera is more beneficial."
+
+Where Pad Work shows (`PAD_WORK` or the owner preview, the same `padWork` check), Practice Mode is laid out as:
+
+1. The header (back, PRACTICE MODE, and on the PRACTICE tab SHADOWBOX › in the place COMBO COACH › had).
+2. The discipline tabs (`shared/DisciplineTabs`, the profile's pick, shared with the Fight hub).
+3. Two binder tabs (`shared/FolderTabs`, blue, the Fit / Fight Mode look): **PRACTICE | PAD WORK**.
+   - **PRACTICE**: the Ladder as before (progress, CONTINUE · UP NEXT with DRILL IT and CUES, the groups, TEST OUT).
+   - **PAD WORK**: the Pad Work page for the selected discipline, straight at its menu (`PracticePadWork.jsx`, its
+     `title` and `tabs` props). The same discipline tabs and binder tabs stay on top, and are locked while a round runs.
+     The page's BACK TO PRACTICE is the PRACTICE tab; the back arrow leaves Practice Mode (it asks first mid-round).
+
+Both tabs share one geometry (30 px discipline tabs, 34 px binder tabs; smaller under 700 px of height), so nothing
+moves when the athlete switches tabs. Everyone else keeps the LEARN | SHADOWBOX switch and every Combo Coach way out,
+exactly as before. On ship day `PAD_WORK = true` is the one change that gives everyone this layout.
+
+**On hold: the Combo Coach timer** (the coach calls a combination, the athlete throws it): `COMBO_TIMER_PRACTICE = false`
+in `PracticeMode.jsx`. In the tabbed layout there is no way into Combo Coach: not the header's COMBO COACH ›, the drill
+end's COMBO COACH / TAKE IT TO COMBO COACH (`PracticeRound.jsx`, shown only when handed `onComboCoach`), Shadowbox's
+DRILL A COMBO (`PracticeShadowboxing.jsx`, likewise), or the Pad Work result card's TAKE IT TO COMBO COACH (the page
+hides it on `combo=0`, `padWorkSrc(..., { combo: false })`). ALL LEARNED offers TAKE IT TO PAD WORK instead. The code is
+kept; Combo Coach itself (Fight Mode's FIGHT ROUNDS) is not touched. Set the flag to true to bring the ways back.
+The drill (DRILL IT, a timed round of the one move being learned) stays: it is how a move becomes learned.
+
 ## Kickboxing: some knees (owner, 2026-12-20)
 
 Kickboxing teaches and calls straight knees, the kickboxing way: no clinch, no elbows, no flying knee.

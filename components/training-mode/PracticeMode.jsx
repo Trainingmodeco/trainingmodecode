@@ -7,6 +7,7 @@ import PracticeRound, { primeDrill } from './PracticeRound';
 import PracticeMoveCard from './PracticeMoveCard';
 import PracticeShadowboxing from './PracticeShadowboxing';
 import PracticePadWork from './PracticePadWork';
+import FolderTabs from './shared/FolderTabs';
 import ScrollCue from './shared/ScrollCue';
 import { warmClips } from './PracticeDrillVideo';
 import { GOLD, SOFT, GREEN, GOLD_FILL, label, practiceCSS, moveLabel, LoopVideo, Thumb, Play } from './PracticeParts';
@@ -38,7 +39,27 @@ import { isOwnerPreview } from './data/concepts';
 export const PAD_WORK = false;
 // The Practice order the owner chose (docs/pad-work/PRACTICE-ORDER.md): Learn, Drill, Shadowbox, Pad Work, Combo Coach.
 // Its hand-offs (the drill's SHADOWBOX, Shadowbox's PAD WORK, Pad Work's COMBO COACH) show only where PAD WORK shows.
+// Where PAD WORK shows, the screen is laid out as two binder tabs under the discipline tabs (owner, 2026-12-21):
+// PRACTICE (the Ladder) | PAD WORK (the Pad Work page at its menu, the same discipline tabs on top). Everyone else
+// keeps the LEARN | SHADOWBOX switch. On ship day PAD_WORK = true is the one change that gives everyone the tabs.
 
+// The Combo Coach timer (the coach calls a combination and the athlete throws it) is ON HOLD inside the tabbed
+// Practice Mode (owner, 2026-12-21: "having a camera is more beneficial than just shouting out the technique"). While
+// false, the tabbed layout has no way into Combo Coach: not the header's COMBO COACH (SHADOWBOX takes its place), not
+// the drill end's, Shadowbox's DRILL A COMBO or Pad Work's result card. The code is kept; Combo Coach itself (Fight
+// Mode's FIGHT ROUNDS) is not touched, and the layout without the tabs keeps every Combo Coach way out.
+export const COMBO_TIMER_PRACTICE = false;
+
+const headBtn = {
+  height: 40, padding: '0 10px', borderRadius: 9, flexShrink: 0, cursor: 'pointer', background: 'transparent',
+  border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF',
+};
+// The tabbed layout on a short screen (360x640): the same sizes as the PAD WORK tab's (PracticePadWork's TABS_CSS).
+const TABBED_CSS = '@media (max-height: 699px){'
+  + '[data-testid="practice-ladder"][data-tabs]{padding-top:4px!important}'
+  + '[data-testid="practice-ladder"][data-tabs]>header,[data-testid="practice-ladder"][data-tabs]>header>button{height:38px!important}'
+  + '[data-testid="practice-ladder"][data-tabs] [role="tablist"][aria-label="Discipline"]{height:28px!important}'
+  + '[data-testid="practice-ladder"][data-tabs] .ftb{height:30px!important;margin-top:-5px!important}}';
 const small = { font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', whiteSpace: 'nowrap' };
 
 export default function PracticeMode({ openLesson = false, onBack, onComboCoach }) {
@@ -63,7 +84,11 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
   const [shadowClips, setShadowClips] = useState(cachedShadowClips);
   const [shadowOpen, setShadowOpen] = useState(false);
   const [padWork] = useState(() => PAD_WORK || isOwnerPreview());
-  const [padOpen, setPadOpen] = useState(false);
+  // The binder tab: 'practice' (the Ladder) or 'pad' (Pad Work). Only where padWork is true.
+  const [tab, setTab] = useState('practice');
+  // Combo Coach from here: always without the tabs, and with them only once COMBO_TIMER_PRACTICE is true.
+  const combo = !padWork || COMBO_TIMER_PRACTICE;
+  const toCombo = combo ? onComboCoach : undefined;
   useEffect(() => {
     let live = true;
     loadShadowClips().then((list) => { if (live) setShadowClips(list); });
@@ -154,11 +179,18 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
     };
   }, [drill, discipline, moves, beginner]);
 
-  if (padOpen && padWork) {
+  const sectionTabs = (
+    <FolderTabs label="Practice section" tone="blue" active={tab} onPick={setTab} style={{ height: 34 }} items={[
+      { id: 'practice', label: 'PRACTICE', testid: 'practice-entry' }, { id: 'pad', label: 'PAD WORK', testid: 'pad-work-entry' },
+    ]}/>
+  );
+
+  // PAD WORK: the page opens at its menu. Its BACK TO PRACTICE is the PRACTICE tab; the back arrow leaves Practice Mode.
+  if (padWork && tab === 'pad') {
     return (
       <PracticePadWork
-        discipline={discipline} tier={tierFor(done)} onBack={() => setPadOpen(false)} onDiscipline={pickDiscipline}
-        onComboCoach={onComboCoach ? () => { setPadOpen(false); onComboCoach(discipline); } : undefined}
+        discipline={discipline} tier={tierFor(done)} onBack={() => setTab('practice')} onLeave={onBack} onDiscipline={pickDiscipline}
+        onComboCoach={toCombo ? () => toCombo(discipline) : undefined} title="PRACTICE MODE" tabs={sectionTabs}
       />
     );
   }
@@ -166,9 +198,9 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
   if (shadowOpen && shadowClips.length) {
     return (
       <PracticeShadowboxing
-        clips={shadowClips} discipline={discipline} onBack={() => setShadowOpen(false)} onComboCoach={onComboCoach}
+        clips={shadowClips} discipline={discipline} onBack={() => setShadowOpen(false)} onComboCoach={toCombo}
         onDiscipline={pickDiscipline}
-        onPadWork={padWork ? () => { setShadowOpen(false); setPadOpen(true); } : undefined}
+        onPadWork={padWork ? () => { setShadowOpen(false); setTab('pad'); } : undefined}
       />
     );
   }
@@ -184,7 +216,8 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
       <FightBackdrop/>
       <style dangerouslySetInnerHTML={{ __html: practiceCSS }}/>
 
-      <div data-testid="practice-ladder" style={{
+      {padWork && <style>{TABBED_CSS}</style>}
+      <div data-testid="practice-ladder" data-tabs={padWork ? 'true' : undefined} style={{
         position: 'relative', zIndex: 10, display: 'flex', flexDirection: 'column', gap: 10,
         height: '100dvh', boxSizing: 'border-box', padding: '10px 16px 0',
         // Clears the tab bar and the BETA chip that floats just above it.
@@ -196,32 +229,27 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
             background: 'none', border: 'none', color: '#fff', cursor: 'pointer',
           }}><ChevronLeft size={22}/></button>
           <div style={{ flexGrow: 1, minWidth: 0, font: "700 clamp(15px, 4.8vw, 20px) 'Chakra Petch',sans-serif", letterSpacing: '0.06em', lineHeight: 1, whiteSpace: 'nowrap' }}>PRACTICE MODE</div>
-          <button type="button" className="pm-hit pm-txt" data-testid="pm-combo-coach" data-guide="pm-combo" onClick={() => onComboCoach?.(discipline)} style={{
-            height: 40, padding: '0 10px', borderRadius: 9, flexShrink: 0, cursor: 'pointer', background: 'transparent',
-            border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF', ...small, letterSpacing: '0.12em',
-          }}>COMBO COACH ›</button>
+          {combo ? (
+            <button type="button" className="pm-hit pm-txt" data-testid="pm-combo-coach" data-guide="pm-combo" onClick={() => onComboCoach?.(discipline)} style={{ ...headBtn, ...small, letterSpacing: '0.12em' }}>COMBO COACH ›</button>
+          ) : shadowClips.length > 0 && (
+            <button type="button" className="pm-hit pm-txt" data-testid="shadow-entry" onClick={() => setShadowOpen(true)} style={{ ...headBtn, ...small, letterSpacing: '0.12em' }}>SHADOWBOX ›</button>
+          )}
         </header>
 
-        <DisciplineTabs value={discipline} onChange={pickDiscipline}/>
+        {/* With the binder tabs, the top of the screen is laid out as on the PAD WORK tab (30 px discipline tabs under
+            the header), so nothing moves when the athlete switches between PRACTICE and PAD WORK. */}
+        <DisciplineTabs value={discipline} onChange={pickDiscipline} style={padWork ? { height: 30, marginTop: -10 } : undefined}/>
 
-        {(shadowClips.length > 0 || padWork) && (
+        {padWork ? sectionTabs : shadowClips.length > 0 && (
           <div role="group" aria-label="Practice section" style={{ display: 'flex', flexShrink: 0, padding: 3, gap: 3, borderRadius: 10, background: '#0B0F22', border: '1px solid rgba(143,180,255,.18)' }}>
             <button type="button" aria-pressed="true" style={{
               flex: 1, height: 34, borderRadius: 7, border: 0, cursor: 'default', background: GOLD_FILL, color: '#1A1204',
               font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
             }}>LEARN</button>
-            {shadowClips.length > 0 && (
-              <button type="button" className="pm-txt" aria-pressed="false" data-testid="shadow-entry" onClick={() => setShadowOpen(true)} style={{
-                flex: 1, height: 34, borderRadius: 7, border: 0, cursor: 'pointer', background: 'transparent', color: '#8E98BC',
-                font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
-              }}>SHADOWBOX</button>
-            )}
-            {padWork && (
-              <button type="button" className="pm-txt" aria-pressed="false" data-testid="pad-work-entry" onClick={() => setPadOpen(true)} style={{
-                flex: 1, height: 34, borderRadius: 7, border: 0, cursor: 'pointer', background: 'transparent', color: '#8E98BC',
-                font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
-              }}>PAD WORK</button>
-            )}
+            <button type="button" className="pm-txt" aria-pressed="false" data-testid="shadow-entry" onClick={() => setShadowOpen(true)} style={{
+              flex: 1, height: 34, borderRadius: 7, border: 0, cursor: 'pointer', background: 'transparent', color: '#8E98BC',
+              font: "700 11px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
+            }}>SHADOWBOX</button>
           </div>
         )}
 
@@ -268,11 +296,11 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
           ) : (
             <div data-testid="pm-all-learned" data-guide="pm-upnext" style={{ flexShrink: 0, borderRadius: 12, padding: '12px', background: '#0B0F22', border: `1px solid ${GREEN}`, display: 'flex', flexDirection: 'column', gap: 10, textAlign: 'center' }}>
               <span style={{ font: "700 17px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', color: GREEN }}>ALL {total} LEARNED</span>
-              <button type="button" className="pm-gold" onClick={() => onComboCoach?.(discipline)} style={{
+              <button type="button" className="pm-gold" onClick={() => (combo ? onComboCoach?.(discipline) : setTab('pad'))} style={{
                 height: 46, border: 0, cursor: 'pointer', color: '#1A1204', background: GOLD_FILL,
                 clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)',
                 font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
-              }}>TAKE IT TO COMBO COACH</button>
+              }}>{combo ? 'TAKE IT TO COMBO COACH' : 'TAKE IT TO PAD WORK'}</button>
             </div>
           )}
 
@@ -359,7 +387,7 @@ export default function PracticeMode({ openLesson = false, onBack, onComboCoach 
           onClose={() => setDrill(null)}
           onFinish={finishDrill}
           onNext={(m) => { setDrill(null); setCardId(m.id); }}
-          onComboCoach={() => { setDrill(null); onComboCoach?.(discipline); }}
+          onComboCoach={combo ? () => { setDrill(null); onComboCoach?.(discipline); } : undefined}
           onShadowbox={padWork && shadowClips.length > 0 ? () => { setDrill(null); setShadowOpen(true); } : undefined}
         />
       )}

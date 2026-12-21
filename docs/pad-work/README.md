@@ -11,7 +11,7 @@ Nobody sees it except the owner preview. To release it, flip that constant to `t
 | The round itself (static page, sprites, MediaPipe model) | `public/pad-work/` (about 69 MB, 201 files; only loaded when the screen opens, and inside it only the chosen trainer's and discipline's set, see below) |
 | The screen that frames it | `components/training-mode/PracticePadWork.jsx` |
 | Result check + XP rule | `components/training-mode/data/padworkResult.js` |
-| Entry button (LEARN / SHADOWBOX / PAD WORK) | `components/training-mode/PracticeMode.jsx` |
+| Entry: the PAD WORK binder tab (PRACTICE \| PAD WORK, owner preview) | `components/training-mode/PracticeMode.jsx` |
 | Practice order hand-offs | `docs/pad-work/PRACTICE-ORDER.md` |
 | Service worker bypass for `/pad-work/` | `public/sw.js` |
 | Cache headers for the model and runtime | `netlify.toml` |

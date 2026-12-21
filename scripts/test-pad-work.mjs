@@ -105,9 +105,9 @@ const mode = read('components/training-mode/PracticeMode.jsx');
 check('PAD WORK is held: off for everyone but the owner preview', /export const PAD_WORK = false;/.test(mode) && mode.includes('PAD_WORK || isOwnerPreview()'));
 const screen = read('components/training-mode/PracticePadWork.jsx');
 check('the frame may use the camera and keep the screen on, nothing else', /allow="camera; screen-wake-lock"/.test(screen) && !/allow="[^"]*(microphone|geolocation)/.test(screen));
-check('the screen reads the trainer from the profile, once', /const \[sex\] = useState\(\(\) => loadProfile\(\)\?\.sex\)/.test(screen) && /padWorkSrc\(discipline, sex\)/.test(screen));
+check('the screen reads the trainer from the profile, once', /const \[sex\] = useState\(\(\) => loadProfile\(\)\?\.sex\)/.test(screen) && /padWorkSrc\(discipline, sex, \{ combo: !!onComboCoach \}\)/.test(screen));
 check('the discipline tabs are Practice Mode\'s own, on the profile\'s pick', /import DisciplineTabs from '\.\/shared\/DisciplineTabs'/.test(screen)
-  && /<DisciplineTabs value=\{discipline\} onChange=\{pick\}/.test(screen) && /onDiscipline=\{pickDiscipline\}/.test(mode) && /<DisciplineTabs value=\{discipline\} onChange=\{pickDiscipline\}\/>/.test(mode));
+  && /<DisciplineTabs value=\{discipline\} onChange=\{pick\}/.test(screen) && /onDiscipline=\{pickDiscipline\}/.test(mode) && /<DisciplineTabs value=\{discipline\} onChange=\{pickDiscipline\}[ />]/.test(mode));
 check('a tab is ignored mid-round, and the tabs are locked while the page is in a round', /if \(running \|\| d === discipline \|\| !onDiscipline\) return;/.test(screen)
   && /data-testid="pad-work-tabs" aria-disabled=\{running \? 'true' : undefined\}/.test(screen) && /running \? \{ opacity: 0\.45, pointerEvents: 'none' \}/.test(screen));
 check('a tab starts the screen over on a new frame (no history entry, the round state reset, the phase watch re-attached)', /key=\{src\}/.test(screen)
@@ -138,6 +138,25 @@ check('the page copy is in embed mode and sends padwork_next to its own origin',
     /onShadowbox=\{padWork && shadowClips\.length > 0 \?/.test(mode) && /onPadWork=\{padWork \?/.test(mode) && /const \[padWork\] = useState\(\(\) => PAD_WORK \|\| isOwnerPreview\(\)\)/.test(mode));
   check('the drill end shows SHADOWBOX only when it is handed one (in one row with COMBO COACH and BACK)', /\{onShadowbox \? \(/.test(round) && /data-testid="drill-ways"/.test(round) && /data-testid="drill-shadowbox"/.test(round));
   check('Shadowbox shows PAD WORK only when it is handed one', /\{onPadWork && \(/.test(shadow) && /data-testid="shadow-pad-work"/.test(shadow));
+}
+console.log('the tabbed Practice Mode (owner preview) and the Combo Coach timer on hold');
+{
+  const round = read('components/training-mode/PracticeRound.jsx');
+  const shadow = read('components/training-mode/PracticeShadowboxing.jsx');
+  const page = read('public/pad-work/index.html');
+  check('combo=0 only when Combo Coach is held, and the default address is unchanged', P.padWorkSrc('Boxing', 'male', { combo: false }) === '/pad-work/index.html?discipline=boxing&bottom=16&combo=0'
+    && P.padWorkSrc('Boxing', 'male', { combo: true }) === P.padWorkSrc('Boxing', 'male') && !P.padWorkSrc('MMA').includes('combo'));
+  check('the page hides TAKE IT TO COMBO COACH on combo=0 (BACK TO PRACTICE stays)', page.includes("back.hidden=!f;combo.hidden=!f||/[?&]combo=0(&|$)/.test(location.search);"));
+  check('the hold is one named flag, off, and only the tabbed layout reads it', /export const COMBO_TIMER_PRACTICE = false;/.test(mode) && /const combo = !padWork \|\| COMBO_TIMER_PRACTICE;/.test(mode));
+  check('the PRACTICE | PAD WORK binder tabs show only where Pad Work shows; everyone else keeps LEARN | SHADOWBOX', /\{padWork \? sectionTabs : shadowClips\.length > 0 && \(/.test(mode)
+    && /<FolderTabs label="Practice section"/.test(mode) && /testid: 'pad-work-entry'/.test(mode) && /testid: 'practice-entry'/.test(mode));
+  check('PAD WORK opens the page at its menu inside Practice Mode, with the same tabs on top', /if \(padWork && tab === 'pad'\)/.test(mode) && /title="PRACTICE MODE" tabs=\{sectionTabs\}/.test(mode)
+    && /onBack=\{\(\) => setTab\('practice'\)\} onLeave=\{onBack\}/.test(mode) && /\{tabs && <div data-testid="pad-work-section"/.test(screen));
+  check('the section tabs sit inside the locked tab block, so a round cannot be left by a tab', screen.indexOf('data-testid="pad-work-tabs"') < screen.indexOf('data-testid="pad-work-section"'));
+  check('every Combo Coach way out in Practice goes through the hold', /onComboCoach=\{toCombo\}/.test(mode) && /onComboCoach=\{combo \?/.test(mode) && /onComboCoach=\{toCombo \?/.test(mode)
+    && /\{combo \? \(\s*<button[^\n]*data-testid="pm-combo-coach"/.test(mode) && /combo \? 'TAKE IT TO COMBO COACH' : 'TAKE IT TO PAD WORK'/.test(mode));
+  check('the drill end and Shadowbox show Combo Coach only when handed it', (round.match(/\{onComboCoach && /g) || []).length === 2 && /\{onCombo && <button/.test(shadow)
+    && /onCombo=\{onComboCoach \?/.test(shadow));
 }
 check('the screen checks who sent a result', screen.includes('expectedSource: frame.contentWindow') && screen.includes('expectedOrigin: window.location.origin'));
 

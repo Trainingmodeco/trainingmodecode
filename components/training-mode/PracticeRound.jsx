@@ -411,14 +411,16 @@ export default function PracticeRound({ discipline, drill, move, watch, points, 
           {onShadowbox ? (
             <div data-testid="drill-ways" style={{ display: 'flex', gap: 8, flexShrink: 0 }}>
               <button type="button" className="pr-hit" data-testid="drill-shadowbox" onClick={() => onShadowbox()} style={{ ...plainBtn, ...rowBtn }}>SHADOWBOX</button>
-              <button type="button" className={nextUp ? 'pr-hit' : 'pr-gold'} data-testid="drill-combo" onClick={() => onComboCoach?.()} style={nextUp ? { ...plainBtn, ...rowBtn } : { ...goldBtn, ...rowBtn, clipPath: 'polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px)', boxShadow: 'none' }}>COMBO COACH</button>
+              {onComboCoach && <button type="button" className={nextUp ? 'pr-hit' : 'pr-gold'} data-testid="drill-combo" onClick={() => onComboCoach()} style={nextUp ? { ...plainBtn, ...rowBtn } : { ...goldBtn, ...rowBtn, clipPath: 'polygon(8px 0, 100% 0, 100% calc(100% - 8px), calc(100% - 8px) 100%, 0 100%, 0 8px)', boxShadow: 'none' }}>COMBO COACH</button>}
               <button type="button" className="pr-hit" data-testid="drill-back" onClick={onClose} style={{ ...plainBtn, ...rowBtn, border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF' }}>BACK TO THE LIST</button>
             </div>
           ) : (
             <>
-              <button type="button" className={nextUp ? 'pr-hit' : 'pr-gold'} data-testid="drill-combo" onClick={() => onComboCoach?.()} style={nextUp ? plainBtn : goldBtn}>
-                {!nextUp && <Play size={14}/>}TAKE IT TO COMBO COACH
-              </button>
+              {onComboCoach && (
+                <button type="button" className={nextUp ? 'pr-hit' : 'pr-gold'} data-testid="drill-combo" onClick={() => onComboCoach()} style={nextUp ? plainBtn : goldBtn}>
+                  {!nextUp && <Play size={14}/>}TAKE IT TO COMBO COACH
+                </button>
+              )}
               <button type="button" className="pr-hit" data-testid="drill-back" onClick={onClose} style={{ ...plainBtn, border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF' }}>BACK TO THE LIST</button>
             </>
           )}

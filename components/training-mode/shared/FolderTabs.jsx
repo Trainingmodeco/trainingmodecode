@@ -40,11 +40,11 @@ ${tone('violet')}
 ${tone('blue')}
 `;
 
-// items: [{ id, label, tone?, disabled?, className? }]: a tab's own tone
+// items: [{ id, label, tone?, disabled?, className?, testid? }]: a tab's own tone
 // ('violet' or 'blue') wins over the strip's while it is the active one (FIT
 // violet, FIGHT blue). `label` may be a node (an icon and words). `disabled`
 // dims a tab and marks it aria-disabled (the pick is still passed on: the
-// screen decides). `className` is added to the tab's own.
+// screen decides). `className` is added to the tab's own; `testid` is its data-testid.
 // `kind="radio"`: a two-way setting rather than pages (Fight Rounds' COACH
 // OFF | COACH ON): a radiogroup of radios (aria-checked) under `label`.
 export default function FolderTabs({ items, active, onPick, label, guide, tone = 'violet', slant = false, style, kind = 'tabs' }) {
@@ -62,7 +62,7 @@ export default function FolderTabs({ items, active, onPick, label, guide, tone =
             <button
               key={it.id} type="button" role={radio ? 'radio' : 'tab'}
               {...(radio ? { 'aria-checked': sel ? 'true' : 'false' } : { 'aria-selected': sel ? 'true' : 'false' })}
-              aria-disabled={it.disabled || undefined}
+              aria-disabled={it.disabled || undefined} data-testid={it.testid}
               className={`ftb-tab${sel ? ' on' : ''}${pos}${it.className ? ` ${it.className}` : ''}`} data-guide={guide ? `${guide}-${it.id}` : undefined}
               style={it.disabled ? { opacity: 0.45, cursor: 'default' } : undefined}
               onClick={() => onPick(it.id)}
