@@ -98,7 +98,7 @@ const skipWarm = async (a) => { await btn(a, /SKIP/).click({ timeout: 4000 }).ca
 // practice_ladder_owner: the Ladder's list scrolls inside its own box when the group headings alone do not fit (360x640),
 // with the MORE / UP pills (PracticeMode.jsx). The ladder everyone sees does the same by the same +70 px there: the owner
 // preview adds nothing to its height (the LEARN | SHADOWBOX switch row is already shown to everyone).
-const INNER_OK = new Set(['builder_workout', 'camp_map', 'camp_muay_thai', 'camp_kickboxing', 'camp_mma', 'cc_workouts', 'cc_prison_workouts', 'practice_ladder_owner']);
+const INNER_OK = new Set(['practice_tabs_muay_thai', 'builder_workout', 'camp_map', 'camp_muay_thai', 'camp_kickboxing', 'camp_mma', 'cc_workouts', 'cc_prison_workouts', 'practice_ladder_owner']);
 
 const CLASSIC_SCREENS = {
   home: async () => {},
@@ -137,6 +137,9 @@ const CLASSIC_SCREENS = {
   practice_padwork_intro: async (a) => { await ownerOn(a); await practiceOwner(a); await padWork(a); },
   practice_padwork_round: async (a) => { await ownerOn(a); await practiceOwner(a); const f = await padWork(a); await f.locator('#touch').click({ timeout: 5000 }); await run(a, 8000); await a.wait(800); },
   practice_padwork_result: async (a) => { await ownerOn(a); await practiceOwner(a); const f = await padWork(a); await f.locator('#touch').click({ timeout: 5000 }); await run(a, 8000); await f.locator('#stop').click({ timeout: 5000 }); await run(a, 2000); await a.wait(800); },
+  // The tabbed Practice Mode (owner, 2026-12-21): PRACTICE | PAD WORK binder tabs under the discipline tabs, on a kick discipline.
+  practice_tabs_muay_thai: async (a) => { await ownerOn(a); await practiceOwner(a); await tap(a, discTab(a, 'MUAY THAI')); },
+  practice_padwork_tab_kickboxing: async (a) => { await ownerOn(a); await practiceOwner(a); await tap(a, discTab(a, 'KICKBOXING')); await padWork(a); },
   // end screens: the session played out on the page's clock
   just_train_end: async (a) => { await fight(a); await tap(a, a.page.locator('.fb', { hasText: 'JUST TRAIN' })); await tap(a, btn(a, /START TIMER|^START/)); await run(a, 60 * 60 * 1000); await a.wait(2500); },
   fight_focus_end: async (a) => { await fight(a); await tap(a, a.page.locator('.fb', { hasText: 'FIGHT FOCUS' })); await tap(a, btn(a, /START SESSION/)); await skipWarm(a); await run(a, 60 * 60 * 1000); await a.wait(2500); },
@@ -163,6 +166,7 @@ const ownerOn = async (a) => {
   await a.wait(300);
 };
 const practiceOwner = async (a) => { await fight(a); await tap(a, a.page.locator('[data-guide="fh-practice"]')); await a.page.locator('button[aria-label="Close"]').first().click({ timeout: 1500 }).catch(() => {}); };
+const discTab = (a, name) => a.page.getByRole('tab', { name, exact: true }).first();
 // PAD WORK from the Ladder: its page loads in a frame (the page's clock runs on the audit's fake clock too).
 const padWork = async (a) => {
   await tap(a, a.page.locator('[data-testid="pad-work-entry"]'));
@@ -280,6 +284,9 @@ const SCREENS = !CLASSIC ? {
   practice_padwork_intro: async (a) => { await ownerOn(a); await practiceOwner(a); await padWork(a); },
   practice_padwork_round: async (a) => { await ownerOn(a); await practiceOwner(a); const f = await padWork(a); await f.locator('#touch').click({ timeout: 5000 }); await run(a, 8000); await a.wait(800); },
   practice_padwork_result: async (a) => { await ownerOn(a); await practiceOwner(a); const f = await padWork(a); await f.locator('#touch').click({ timeout: 5000 }); await run(a, 8000); await f.locator('#stop').click({ timeout: 5000 }); await run(a, 2000); await a.wait(800); },
+  // The tabbed Practice Mode (owner, 2026-12-21): PRACTICE | PAD WORK binder tabs under the discipline tabs, on a kick discipline.
+  practice_tabs_muay_thai: async (a) => { await ownerOn(a); await practiceOwner(a); await tap(a, discTab(a, 'MUAY THAI')); },
+  practice_padwork_tab_kickboxing: async (a) => { await ownerOn(a); await practiceOwner(a); await tap(a, discTab(a, 'KICKBOXING')); await padWork(a); },
   // end screens: the session played out on the page's clock
   just_train_end: async (a) => { await rounds(a, 'off'); await tap(a, btn(a, /START TIMER/)); await run(a, 60 * 60 * 1000); await a.wait(2500); },
   fight_focus_end: async (a) => { await rounds(a, 'focus'); await tap(a, btn(a, /START SESSION/)); await skipWarm(a); await run(a, 60 * 60 * 1000); await a.wait(2500); },

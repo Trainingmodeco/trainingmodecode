@@ -124,12 +124,12 @@ function ClipCard({ clip, index, total, onPrev, onNext, onClose, onCombo }) {
             </span>
           </div>
           {clip.note && <span style={{ fontSize: 13, color: '#A9A3C4', lineHeight: 1.3, ...wrap }}>{clip.note}</span>}
-          <button type="button" className="sb-gold" onClick={onCombo} style={{
+          {onCombo && <button type="button" className="sb-gold" onClick={onCombo} style={{
             height: 46, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
             border: 0, cursor: 'pointer', color: '#1A1204', fontFamily: "'Chakra Petch',sans-serif", fontSize: 13, fontWeight: 700, letterSpacing: '0.14em',
             clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)',
             background: 'linear-gradient(180deg,#FFE9A8,#F2BE45 50%,#C98A1C)',
-          }}>🥊 DRILL A COMBO</button>
+          }}>🥊 DRILL A COMBO</button>}
         </div>
       </div>
     </div>,
@@ -245,7 +245,7 @@ export default function PracticeShadowboxing({ clips, discipline, onDiscipline, 
           onPrev={openIndex > 0 ? () => step(-1) : undefined}
           onNext={openIndex < list.length - 1 ? () => step(1) : undefined}
           onClose={closeCard}
-          onCombo={() => { setOpenId(null); onComboCoach?.(discipline); }}
+          onCombo={onComboCoach ? () => { setOpenId(null); onComboCoach(discipline); } : undefined}
         />
       )}
     </PhoneFrame>

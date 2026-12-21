@@ -38,16 +38,21 @@ const TABS_CSS = '@media (max-height: 699px){'
   + '[data-testid="pad-work-head"],[data-testid="pad-work-head"]>button{height:38px!important}'
   + '[data-testid="pad-work-tabs"]{padding-bottom:5px!important}'
   + '[data-testid="pad-work-tabs"] [role="tablist"]{height:28px!important}'
+  + '[data-testid="pad-work-section"]{margin-top:5px!important}[data-testid="pad-work-section"] .ftb{height:30px!important}'
   + '[data-testid="pad-work-line"]{padding-bottom:5px!important;font-size:11px!important;line-height:1.2!important}}';
 
-export default function PracticePadWork({ discipline, tier = 0, onBack, onComboCoach, onDiscipline }) {
+// In the tabbed Practice Mode (owner preview, see PracticeMode.jsx) the screen is its PAD WORK tab: `title` is
+// PRACTICE MODE, `tabs` (its PRACTICE | PAD WORK row) sits under the discipline tabs and is locked with them mid-round,
+// and the back arrow calls `onLeave` (out of Practice Mode) while the page's BACK TO PRACTICE still calls onBack.
+// Without `onComboCoach` the page hides its TAKE IT TO COMBO COACH (the Combo Coach timer is on hold there).
+export default function PracticePadWork({ discipline, tier = 0, onBack, onLeave, onComboCoach, onDiscipline, title = 'PAD WORK', tabs = null }) {
   // Nobody touches the screen during a camera round: keep the phone awake while this screen is open.
   // (The page asks for the lock too, so it also holds when it is opened on its own.)
   useWakeLock(true);
   // The trainer is read once: the frame must not reload (and lose a round) if the profile is saved again while it is
   // open. Only a discipline tab (locked mid-round) changes the address.
   const [sex] = useState(() => loadProfile()?.sex);
-  const src = padWorkSrc(discipline, sex);
+  const src = padWorkSrc(discipline, sex, { combo: !!onComboCoach });
   const frameRef = useRef(null);
   const seen = useRef(new Set());
   const [last, setLast] = useState(null);
@@ -84,7 +89,7 @@ export default function PracticePadWork({ discipline, tier = 0, onBack, onComboC
   // The phone's Back button mid-round opens the prompt (a second Back closes it), as in the app's players.
   useBackGuard(() => setConfirmEnd((c) => !c), running);
 
-  const leave = () => (running ? setConfirmEnd(true) : onBack?.());
+  const leave = () => (running ? setConfirmEnd(true) : (onLeave || onBack)?.());
   // A discipline tab: never mid-round. The screen starts over on the new round (the frame is a new one, see key).
   const pick = (d) => {
     if (running || d === discipline || !onDiscipline) return;
@@ -140,11 +145,11 @@ export default function PracticePadWork({ discipline, tier = 0, onBack, onComboC
         padding: '10px 0 0', paddingBottom: BOTTOM_LANE, color: '#fff', fontFamily: 'Barlow, system-ui, sans-serif',
       }}>
         <header data-testid="pad-work-head" style={{ display: 'flex', alignItems: 'center', gap: 8, height: 48, flexShrink: 0, padding: '0 16px' }}>
-          <button type="button" aria-label="Back to Practice Mode" onClick={leave} style={{
+          <button type="button" aria-label={onLeave ? 'Back to Fight Mode' : 'Back to Practice Mode'} onClick={leave} style={{
             width: 40, height: 44, marginLeft: -10, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center',
             background: 'none', border: 'none', color: '#fff', cursor: 'pointer',
           }}><ChevronLeft size={22}/></button>
-          <div style={{ flexGrow: 1, minWidth: 0, font: "700 clamp(15px, 4.8vw, 20px) 'Chakra Petch',sans-serif", letterSpacing: '0.06em', lineHeight: 1, whiteSpace: 'nowrap' }}>PAD WORK</div>
+          <div style={{ flexGrow: 1, minWidth: 0, font: "700 clamp(15px, 4.8vw, 20px) 'Chakra Petch',sans-serif", letterSpacing: '0.06em', lineHeight: 1, whiteSpace: 'nowrap' }}>{title}</div>
           <span style={{ font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.14em', color: GOLD, border: `1px solid ${GOLD}`, borderRadius: 6, padding: '4px 7px', flexShrink: 0 }}>PREVIEW</span>
         </header>
         <style>{TABS_CSS}</style>
@@ -153,6 +158,7 @@ export default function PracticePadWork({ discipline, tier = 0, onBack, onComboC
           ...(running ? { opacity: 0.45, pointerEvents: 'none' } : null),
         }}>
           <DisciplineTabs value={discipline} onChange={pick} style={{ height: 30 }}/>
+          {tabs && <div data-testid="pad-work-section" style={{ marginTop: 10 }}>{tabs}</div>}
         </div>
         <div role="status" data-testid="pad-work-line" style={{ flexShrink: 0, padding: '0 16px 8px', fontSize: 12, lineHeight: 1.3, color: last && last.xp > 0 ? GOLD : SOFT, overflowWrap: 'anywhere' }}>{line}</div>
         <iframe

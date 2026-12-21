@@ -80,9 +80,11 @@ export const hasKicks = (discipline) => padWorkDiscipline(discipline) !== 'boxin
 export const PAD_WORK_BOTTOM = 16;
 // The trainer follows the profile: a profile that says female gets the female trainer, everyone else the male one.
 export const padWorkTrainer = (sex) => (String(sex || 'male').toLowerCase() === 'female' ? 'female' : 'male');
-export function padWorkSrc(discipline, sex) {
+// `combo: false` (the Combo Coach timer on hold in the tabbed Practice Mode) adds combo=0: the page's result card then
+// has no TAKE IT TO COMBO COACH.
+export function padWorkSrc(discipline, sex, { combo = true } = {}) {
   const trainer = padWorkTrainer(sex) === 'female' ? 'trainer=female&' : '';
-  return `${PAD_WORK_BASE}/index.html?discipline=${padWorkDiscipline(discipline)}&${trainer}bottom=${PAD_WORK_BOTTOM}`;
+  return `${PAD_WORK_BASE}/index.html?discipline=${padWorkDiscipline(discipline)}&${trainer}bottom=${PAD_WORK_BOTTOM}${combo ? '' : '&combo=0'}`;
 }
 
 // The line under the screen's title before a round has been played: what the discipline's round asks for.
