@@ -19,7 +19,7 @@ Text lengths re-checked by script on this file: **title 29 (limit 30), short 79 
 | App category | Health & Fitness (Apps, not Games) |
 | Tags (pick from Play's list, to verify at upload) | Fitness, Workout, Boxing, Martial arts / MMA, Running, Exercise, Health & Fitness |
 | Release wording until launch | "Coming to Google Play, January 2027" |
-| Contact email (public on the listing) | [OWNER TO FILL: contact email] |
+| Contact email (public on the listing) | trainingmode.co@gmail.com |
 | Contact phone | [OWNER TO FILL: optional, may be left empty] |
 | Website | https://trainingmode.co (marketing site) and https://apptrainingmode.com (the app) |
 | Privacy policy URL | https://apptrainingmode.com/privacy (`netlify.toml` serves /privacy as privacy.html; `/privacy.html` also works) |
