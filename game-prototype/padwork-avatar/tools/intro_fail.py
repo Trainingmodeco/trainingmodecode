@@ -276,7 +276,7 @@ const ok=i=>!!(i&&i.complete&&i.naturalWidth);
 function set(a){const k=kick(),s=k?(SUF[TMDisc.key]||''):'',d=dir(a),P=k?D[a].thai:D[a].box;
  return {k,P,axis:k?D[a].axis:D[a].box.axis,down:img(k?d+'poses/'+a+'-thai-pads-down'+s+'.webp':ART[a].url),ready:img(k?d+'poses/'+a+'-thai-ready'+s+'.webp':ART[a].url),
   one:k?img(d+'intro/'+a+'-pads-down-one'+s+'.webp'):img(ART[a].url),pad:k?img(d+'intro/'+a+'-pad'+s+'.webp'):P.pad?img(d+'intro/'+a+'-mitt.webp'):null};}
-let run=null,layer=null;
+let run=null,layer=null,fading=false;   /* fading: the crack fades out after FAIL_CAMERA; the round's trainer stays hidden till it is gone */
 const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,inn=p=>p*p,clamp01=p=>Math.max(0,Math.min(1,p));
 const seg=(t,a,b)=>clamp01((t-a)/(b-a));
 function mount(skippable){
@@ -433,8 +433,8 @@ function play(anim,{skippable=true,onEnd=()=>{},keepState}={}){
  const L=mount(skippable),fired=new Set(),t0=performance.now();
  const once=(at,fn)=>{if(!fired.has(at)&&performance.now()-t0>=at){fired.add(at);fn();}};
  let done=false;
- run={L,end(skip){if(done)return;done=true;run=null;const fin=()=>{L.rm();for(const e of [document.getElementById('canvas')])if(e)e.style.transform='';onEnd(!!skip);};
-   if(L.crack&&!skip&&!reduced){L.crack.style.transition='opacity 300ms';L.crack.style.opacity=0;setTimeout(fin,300);}else fin();}};
+ run={L,end(skip){if(done)return;done=true;run=null;const fin=()=>{fading=false;L.rm();for(const e of [document.getElementById('canvas')])if(e)e.style.transform='';onEnd(!!skip);};
+   if(L.crack&&!skip&&!reduced){fading=true;L.crack.style.transition='opacity 300ms';L.crack.style.opacity=0;setTimeout(fin,300);}else fin();}};
  const step=now=>{if(done)return;if(keepState&&!keepState()){run.end(true);return;}
   L.fit();const t=now-t0,g=geometry();L.x.clearRect(0,0,L.W,L.H);const more=anim.frame(L,g,t,once);if(!more){run.end(false);return;}requestAnimationFrame(step);};
  requestAnimationFrame(step);
@@ -463,7 +463,7 @@ finish=function(early=false){
 let lastFail=null;
 function showResult(){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim'))return;d.removeAttribute('data-tm-anim');document.getElementById('arena').style.removeProperty('--tm-anim-h');
  const r=document.getElementById('result');r.classList.remove('tmFadeIn');void r.offsetWidth;r.classList.add('tmFadeIn');document.getElementById('again')?.focus();}
-window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||state==='intro',last:()=>lastFail,
+window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||fading||state==='intro',last:()=>lastFail,
  starter(){if(state==='count'||state==='intro'){state='intro';setCue('');}
   play(starterAnim(avatar),{keepState:()=>state==='intro',onEnd:()=>{if(state==='intro'){state='count';stamp=performance.now();}}});},
  fail(cam){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim')){document.getElementById('arena').style.setProperty('--tm-anim-h',document.getElementById('arena').clientHeight+'px');d.setAttribute('data-tm-anim',cam?'fail-camera':'fail');}

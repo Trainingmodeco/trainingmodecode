@@ -427,3 +427,6 @@ reference, the neutral still on flat green as the first frame, and the last fram
 - **Female Boxing** is unchanged (still-based, no throw, never FAIL_CAMERA) until the owner approves the male clips.
 - The still fallback in Boxing never throws a mitt; a Boxing FAIL_CAMERA whose clip has not loaded plays the still FAIL.
 - `verify-intro.mjs` checks the Boxing male clips, the crack in front of him, and the female Boxing path.
+- **Fix, all disciplines:** while the crack faded out (300 ms) at the end of a FAIL_CAMERA, the round's trainer was
+  drawn again behind it, often in the pose of the last cue (seen in the Boxing screen recording). The trainer now stays
+  hidden until the crack is gone (`fading` in the TM-INTRO module).
