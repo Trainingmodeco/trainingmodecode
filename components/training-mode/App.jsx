@@ -28,7 +28,7 @@ import { safeStorage, safeSetItem, runStorageCheck, markOnboarded } from './data
 import StorageNotice from './shared/StorageNotice';
 import { refreshEntitlement } from './data/entitlements';
 import ScreenGuide from './shared/ScreenGuide';
-import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, withFitTabs, withFightHub, withFightRounds, withCardio, withPracticeTabs, hubGuide, FIRST_TIPS, FIRST_INTRO } from './shared/screenGuides';
+import { SCREEN_GUIDES, withFavorites, withGhostStakes, withoutQuick, withFitTabs, withFightHub, withFightRounds, withCardio, hubGuide, FIRST_TIPS, FIRST_INTRO } from './shared/screenGuides';
 import { guidePageEntry, hubGuideCloseScreen } from './shared/guideFlow';
 import GuideDemo from './shared/GuideDemo';
 import { scrollGuideTarget } from './shared/hubScroll';
@@ -56,8 +56,7 @@ import { resolveQuickMissionRun, missionRunsAtYourPace, isGeneratedMission } fro
 import { loadShelfPrefs } from './data/loadoutMissions';
 import PracticeInvite from './PracticeInvite';
 import ConceptDropPopup from './shared/ConceptDropPopup';
-import { PAD_WORK } from './PracticeMode';
-import { duePopup as dueConceptPopup, markPopupSeen as markConceptPopupSeen, recordConceptSession, setOwnerPreview, entryFor as conceptEntryFor, stageCfg as conceptStageCfg, featuredEntry, isOwnerPreview } from './data/concepts';
+import { duePopup as dueConceptPopup, markPopupSeen as markConceptPopupSeen, recordConceptSession, setOwnerPreview, entryFor as conceptEntryFor, stageCfg as conceptStageCfg, featuredEntry } from './data/concepts';
 import { tapesEnabled, pendingTape } from './data/tapes';
 import { conceptSaga } from './data/concepts/saga';
 import HauntWelcome from './HauntWelcome';
@@ -815,10 +814,7 @@ export default function App() {
   const tourRounds = tourFightRounds && tourHub ? withFightRounds(tourHub) : tourHub;
   // The simplified Cardio (simplify.cardio): tabs, style, goal and ghost in place of EFFORT.
   const tourCardio = useMemo(() => pathTour === 'full_intro' && simplifyOn('cardio'), [pathTour]);
-  const tourCardioed = tourCardio && tourRounds ? withCardio(tourRounds) : tourRounds;
-  // The tabbed Practice Mode (where Pad Work shows): its tabs step in place of the held COMBO COACH button.
-  const tourPracticeTabs = useMemo(() => !!pathTour && (PAD_WORK || isOwnerPreview()), [pathTour]);
-  const tourSteps = tourPracticeTabs && tourCardioed ? withPracticeTabs(tourCardioed) : tourCardioed;
+  const tourSteps = tourCardio && tourRounds ? withCardio(tourRounds) : tourRounds;
   // The live example a tour step shows (shared/GuideDemo), cleared on close.
   const [tourDemo, setTourDemo] = useState(null);
   // The hubs' own "?" (hub_fit / hub_fight): both tabs and their pages, read
@@ -968,7 +964,7 @@ export default function App() {
     startArcadeGuide: () => setPathTour('arcade_saga_select'),
     startHubGuide: (start) => {
       const live = !!featuredEntry();
-      setHubTour({ key: `hub_${start}`, from: `${start}_hub`, steps: hubGuide(start, { fitConcept: live, fightConcept: live, fitTabs: simplifyOn('fitHub'), fightHub: simplifyOn('fightHub'), fightRounds: simplifyOn('fightRounds'), cardio: simplifyOn('cardio'), practiceTabs: PAD_WORK || isOwnerPreview() }) });
+      setHubTour({ key: `hub_${start}`, from: `${start}_hub`, steps: hubGuide(start, { fitConcept: live, fightConcept: live, fitTabs: simplifyOn('fitHub'), fightHub: simplifyOn('fightHub'), fightRounds: simplifyOn('fightRounds'), cardio: simplifyOn('cardio') }) });
       setPathTour(`hub_${start}`);
     },
     goFightHub:    () => setScreen('fight_hub'),
