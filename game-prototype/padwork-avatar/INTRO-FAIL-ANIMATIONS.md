@@ -397,9 +397,25 @@ Boxing (red mitts, `TMSprites.fit`) is unchanged.
 - **Gloss:** a faint gloss (about 0.1 opacity) stays until the walk-off ends.
 - **Reduced motion:** the crack and the gloss appear at once, with no sweep.
 
-Boxing never breaks the glass, so it has nothing to change.
+Boxing never breaks the glass, so it has nothing to change. (Changed 2026-12-21 for the male trainer: section 10.)
 
 `verify-intro.mjs` checks the following for both trainers in Muay Thai, Kickboxing and MMA:
 - the glass layer sits above the trainer canvas and below the flash;
 - the sheen and the gloss are there, with 12 facets;
 - most crack points that lie over the trainer's body show white on screen.
+
+## 10. Boxing clips, male (2026-12-21, 70 credits)
+
+The owner: Boxing still played the still-based STARTER; "option 2" = Boxing-specific clips from the Boxing neutral still
+with the red mitts. Made like section 7 (Seedance 2.5 `omni_reference`, the owner's male-starter and fail videos as motion
+reference, the neutral still on flat green as the first frame, and the last frame of the STARTER), keyed in one colour
+(red) and fitted to the neutral still. Jobs, verdicts and the pipeline: `BOXING-ART.md`.
+
+- **Boxing male** plays its own STARTER, FAIL and FAIL_CAMERA clips (`dist/moves/intro/male-boxing-*.webp`).
+- **FAIL_CAMERA in Boxing**: spliced from the FAIL clip like the female kick one (frames 18-20, the throw to the left,
+  cut); the page's red mitt (`male-mitt.webp`, cut from the neutral still) flies from the raised hand in frame 17 to the
+  glass, with the crack, flash, shake and thud of section 6-9. The triggers are the kick disciplines' (3rd fail in a row
+  or 1 in 5, once a session).
+- **Female Boxing** is unchanged (still-based, no throw, never FAIL_CAMERA) until the owner approves the male clips.
+- The still fallback in Boxing never throws a mitt; a Boxing FAIL_CAMERA whose clip has not loaded plays the still FAIL.
+- `verify-intro.mjs` checks the Boxing male clips, the crack in front of him, and the female Boxing path.

@@ -85,5 +85,5 @@ and the clip notes are in `THAI-PAD-HOLDERS.md`.
 - **FAIL:** when a round ends badly (stopped after 5 to 30 s, or 6 or more calls under 40% accuracy). The trainer drops the guard, shakes his head, throws a pad and walks off.
 - **FAIL_CAMERA:** once per session, on the 3rd fail in a row or 1 in 5 fails. The pad hits the glass, which cracks with a thud.
 
-In Kickboxing, Muay Thai and MMA they are short clips of our avatar acting out the owner's own phone videos, in the discipline's pad colour. The still-based version is the fallback (Boxing, reduced motion, or a clip still loading). The result message is sent unchanged before the animation; tap to skip.
-Build: `tools/intro_fail.py` (run by `tools/discipline.py`). Check: `node verify-intro.mjs`. Details: `INTRO-FAIL-ANIMATIONS.md`, sections 6 (stills) and 7 (video-reference clips).
+In Kickboxing, Muay Thai and MMA they are short clips of our avatar acting out the owner's own phone videos, in the discipline's pad colour; in Boxing the male trainer has his own red-mitt clips (2026-12-21, `BOXING-ART.md`). The still-based version is the fallback (the female Boxing trainer, reduced motion, or a clip still loading). The result message is sent unchanged before the animation; tap to skip.
+Build: `tools/intro_fail.py` (run by `tools/discipline.py`). Check: `node verify-intro.mjs`. Details: `INTRO-FAIL-ANIMATIONS.md`, sections 6 (stills), 7 (video-reference clips) and 10 (Boxing, male).
