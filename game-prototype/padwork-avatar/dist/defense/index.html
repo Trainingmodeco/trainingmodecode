@@ -1639,7 +1639,7 @@ window.__tmEmbed={v:1,next:go};
 /* Triggers and timings: change them here. FAIL_SHORT_SEC stays equal to MIN_SECONDS in the app's padworkResult.js. */
 const CFG={offKey:'tm-pad-intro-off',starterKey:'tm-pad-starter-seen',failsKey:'tm-pad-fails-in-row',cameraKey:'tm-pad-fail-camera-seen',
  FAIL_MIN_SEC:5,FAIL_SHORT_SEC:30,FAIL_MIN_CALLED:6,FAIL_ACCURACY:.40,CAMERA_AFTER_FAILS:3,CAMERA_CHANCE:.2,EMPTY_MS:900,STEP_MS:600,STARTER_WAIT_MS:5000};
-const D={"male":{"axis":192.5,"thai":{"pad":[255,225,335,369],"neck":{"down":[76,158,224],"ready":[76,157,224]}},"box":{"pad":[209,150,286,241],"axis":193.3,"neck":{"down":[77,159,225],"ready":[77,159,225]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2100}},"fail-camera":{"n":41,"fps":8,"cell":[304,448],"ev":{"impact":2200}},"boxing-starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"boxing-fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2400}},"boxing-fail-camera":{"n":38,"fps":8,"cell":[304,448],"ev":{"at":[0.423,0.234],"launch":2250}}}},"female":{"axis":189.6,"thai":{"pad":[244,224,314,355],"neck":{"down":[123,155,254],"ready":[76,156,242]}},"box":{"pad":[205,161,264,243],"axis":190.3,"neck":{"down":[122,157,255],"ready":[122,157,255]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2200}},"fail-camera":{"n":38,"fps":8,"cell":[304,448],"ev":{"at":[0.544,0.063],"launch":2250}}}}},SUF={kickboxing:'-kickboxing',mma:'-mma'},mem={},store={};
+const D={"male":{"axis":192.5,"thai":{"pad":[255,225,335,369],"neck":{"down":[76,158,224],"ready":[76,157,224]}},"box":{"pad":[209,150,286,241],"axis":193.3,"neck":{"down":[77,159,225],"ready":[77,159,225]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2100}},"fail-camera":{"n":41,"fps":8,"cell":[304,448],"ev":{"impact":2200}},"boxing-starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"boxing-fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2400}},"boxing-fail-camera":{"n":38,"fps":8,"cell":[304,448],"ev":{"at":[0.423,0.234],"launch":2250}}}},"female":{"axis":189.6,"thai":{"pad":[244,224,314,355],"neck":{"down":[123,155,254],"ready":[76,156,242]}},"box":{"pad":[205,161,264,243],"axis":190.3,"neck":{"down":[122,157,255],"ready":[122,157,255]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2200}},"fail-camera":{"n":38,"fps":8,"cell":[304,448],"ev":{"at":[0.544,0.063],"launch":2250}},"boxing-starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"boxing-fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2000}},"boxing-fail-camera":{"n":41,"fps":8,"cell":[304,448],"ev":{"at":[0.441,0.162],"launch":2000}}}}},SUF={kickboxing:'-kickboxing',mma:'-mma'},mem={},store={};
 const ss={get:k=>{try{return sessionStorage.getItem(k);}catch{return mem[k]??null;}},set:(k,v)=>{try{sessionStorage.setItem(k,v);}catch{mem[k]=v;}}};
 const off=()=>ss.get(CFG.offKey)==='1';   /* tests that time a round set this key: no STARTER, no FAIL */
 const kick=()=>!!(window.TMDisc&&TMDisc.kicks&&TMDisc.round());
@@ -1757,10 +1757,9 @@ function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;if(!S.k){S.pad=null;c
 /* The video-reference clips (kick disciplines): STARTER and FAIL from the owner's acting on our avatar. Each is drawn
    frame by frame in the trainer's box at 8 fps; FAIL_CAMERA is the male clip thrown at the glass, or, for the female
    trainer, her FAIL clip with the throw to the left cut out: from the pad held overhead the page's pad flies at the glass.
-   Boxing (male): its own red-mitt STARTER and FAIL, and FAIL_CAMERA spliced like the female one, the red mitt flying at
-   the glass. The still versions above stay as the fallback (a clip not loaded yet, the female Boxing trainer, reduced motion). */
-/* Kick disciplines: <a>-<an>[-colour]; Boxing: <a>-boxing-<an> in red (the male trainer only so far: the female one keeps
-   the still versions until the owner approves the male clips). */
+   Boxing (both trainers): their own red-mitt STARTER and FAIL, and FAIL_CAMERA with the red mitt flying at the glass.
+   The still versions above stay as the fallback (a clip not loaded yet, reduced motion). */
+/* Kick disciplines: <a>-<an>[-colour]; Boxing: <a>-boxing-<an> in red. */
 function clipName(a,an){const n=kick()?an:'boxing-'+an;return D[a].clips&&D[a].clips[n]?n:null;}
 function clipImg(a,an){const n=clipName(a,an);if(!n)return null;return img(dir(a)+'intro/'+a+'-'+n+(kick()?SUF[TMDisc.key]||'':'')+'.webp',an==='starter');}
 function clipReady(a,an){return ok(clipImg(a,an));}
@@ -1783,7 +1782,7 @@ const camOk=a=>kick()||!!clipName(a,'fail-camera');   /* Boxing breaks the glass
    (it loads with the trainer's Thai-pad clips): then the PADS_DOWN still (the clip's first pose; the READY still the menu
    shows if that is not in yet either) holds until the clip
    is in, up to STARTER_WAIT_MS, and the clip plays from its start. Only a clip that never arrives falls back to the
-   stills version. A trainer with no clip (the female Boxing trainer) plays the stills version at once. */
+   stills version. A trainer with no clip plays the stills version at once. */
 function starterAnim(a){const im=clipImg(a,'starter');if(!im)return starter(a);if(ok(im))return clipAnim(a,'starter');
  const S=set(a);let inner=null,t0=0;
  return {frame(L,g,t,once){

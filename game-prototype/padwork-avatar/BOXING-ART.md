@@ -5,7 +5,8 @@ clips. "Let's do option 2" = **Boxing-specific clips made from the Boxing neutra
 of the Thai-pad clips). "And let's add the avatar throwing hooks strike animation with the pads for the user to block or
 duck under. We start with male and if all is well do female. Overhand hold and body hooks holds with the pads."
 
-Male trainer only. The female Boxing trainer keeps the still-based STARTER / FAIL until the owner approves the male clips.
+Male first; the owner accepted the male set and asked for the female one (2026-12-21: "yes make the female Boxing starter
+and fail"), Part 1b. The hold and swing stills (Part 2) are still waiting for the owner's pick: no hold or swing clips.
 Nothing here measures or claims camera accuracy: it has not been measured on real phones.
 
 ## Part 1: Boxing STARTER and FAIL clips (male), wired
@@ -42,21 +43,48 @@ No retake was made. **Part 1: 70 credits.**
   in the kick disciplines. Before, Boxing never broke the glass because cutting a mitt out of the still left a hole; with
   its own clip the hole never shows (only the cut-out mitt is used).
 - Files in `dist/moves/intro/`: `male-boxing-starter.webp` (41 frames), `male-boxing-fail.webp` (41),
-  `male-boxing-fail-camera.webp` (38), `male-mitt.webp` (and `female-mitt.webp`, unused until the female clips exist).
+  `male-boxing-fail-camera.webp` (38), `male-mitt.webp`.
 
 **Page** (TM-INTRO module in `tools/intro_fail.py`): `clipName()` picks `<an>` in the kick disciplines and `boxing-<an>`
-in Boxing. Boxing male plays the STARTER, FAIL and FAIL_CAMERA clips; the STARTER preloads with the page in Boxing too.
-The still versions stay as the fallback (a clip not loaded yet, the female Boxing trainer, reduced motion), and the still
+in Boxing. Both Boxing trainers play the STARTER, FAIL and FAIL_CAMERA clips; the STARTER preloads with the page in Boxing too.
+The still versions stay as the fallback (a clip not loaded yet, reduced motion), and the still
 fallback in Boxing never throws a mitt (its still keeps both mitts), so a Boxing FAIL_CAMERA whose clip has not loaded
 plays the plain still FAIL. Triggers, the result message, skip and reduced motion are unchanged.
 
-**Checks**: `node verify-intro.mjs` (Boxing male STARTER clip, FAIL_CAMERA with the crack and thud, plain FAIL clip after,
-female Boxing without a throw, reduced motion, the glass in front of the trainer in Boxing male) and
-`node verify-kicks.mjs`: both PASS.
+**Checks**: `node verify-intro.mjs` (for both trainers in Boxing: the STARTER clip, FAIL_CAMERA with the crack and thud,
+the plain FAIL clip after it, the glass in front of the trainer; Boxing reduced motion) and `node verify-kicks.mjs`: both
+PASS.
 
-**Known look issue**: the clips are a little darker and less saturated than the approved still (video plus the 32-colour
-palette) and lose the purple rim outline, so the cut from the STARTER's last frame to the round's idle strip is a small
-colour pop. An Aseprite palette pass on the strip, or keying with the approved stills' palette, would close it.
+**Palette pass (2026-12-21)**: the clips came out a little darker and less saturated than the round's idle strip they hand
+over to. `match_idle()` in `tools/intro_fail.py` now matches each Boxing clip's first frame (the neutral pose) to the
+idle strip's first frame, channel by channel (histogram match), and applies those three curves to every frame. The
+hand-over to the idle strip no longer pops in colour (`palette-and-frames-check.png` in the scratch folder). The purple
+rim outline of the approved still is still missing from the clips (the idle strip has it only faintly).
+
+## Part 1b: female Boxing STARTER and FAIL (2026-12-21), wired
+
+Same recipe: her neutral still on flat #00FF00 (scale 1.3, feet at y = 1011, media `04f38d91-4082-48dc-baec-b65a8892c15a`),
+the owner's female-starter video (`0e426c23-2189-4487-b497-c27f84f2653c`, uploaded 2026-12-20) for the STARTER and the
+fail video (`6cab7aca-…`) for the FAIL. The FAIL prompt asked, after the male's merged mitts, for two separate mitts that
+both stay visible, one thrown, the other kept on her hand through the walk-off.
+
+| Clip | Job | Credits | Verdict |
+|---|---|---|---|
+| STARTER | `200bdaa7-f461-4773-8aeb-381402a0e3e5` | 35 | **good**: small hops with the ponytail swinging (0-1.2 s), mitts out and slapped together in front of the chest about four times (1.4-3.2 s), back into the guard and holds; two mitts throughout. She keeps the mitts up while hopping (does not lower them) |
+| FAIL | `3682230b-a433-45f7-8c4b-3eb32aa938ea` | 35 | **good**: works the right mitt off (the mitts touch for about 0.4 s but come apart again), raises it overhead and throws it up and out to the left (about 2.0 s), waves, turns and walks out right **still wearing the other mitt**. The thrown mitt falls back into the frame at 2.4-2.6 s (frames 19-20); the page clears it there (`solo`) |
+
+No retake. **Part 1b: 70 credits.**
+
+- Keyed like the male (`--crop 0,0,720,1000` for the FAIL: one frame had a stray blob at the bottom edge that would have
+  stretched the keying box to the full frame and halved the sprite resolution).
+- Fit to her neutral still: IoU 0.836-0.837 (the purple rim again); palette pass as above.
+- **FAIL_CAMERA**: her whole FAIL clip, with the mitt cleared from frames 16-20 (it flies up and falls back there); the
+  page's red mitt (`female-mitt.webp`, the screen-right mitt of her neutral still) launches from where the mitt is held
+  overhead in frame 15 (2.0 s) and hits the glass. Her raised arm carries on into the wave, so there is no cut in the
+  motion.
+- Files: `dist/moves/intro/female-boxing-starter.webp`, `female-boxing-fail.webp`, `female-boxing-fail-camera.webp` (41
+  frames each), `female-mitt.webp`; sources `assets/higgsfield-intro/src/female-boxing-*.mp4`, keyed strips in
+  `assets/higgsfield-intro/female/boxing-*/red/`.
 
 ## Part 2: new holder stills (male), not wired, waiting for the owner
 
@@ -87,6 +115,8 @@ all the stills share the reference image's scale, head-to-feet 1,426-1,510 px), 
 | HOOK SWING clip (neutral -> swing apex -> back to neutral, 5 s, start and end = neutral) | 1 | 35 |
 | **Male total, one take** | | **91** (182 with one retake each) |
 | Female: 3 still calls (9, up to 18 with retries) + the same 3 clips (91) | | about 100-110 |
+
+**Credits so far for this ledger: 152.75** (Part 1 male clips 70, Part 1b female clips 70, Part 2 stills 12.75).
 
 ## How the new cues would fit the page (proposal, no code yet)
 

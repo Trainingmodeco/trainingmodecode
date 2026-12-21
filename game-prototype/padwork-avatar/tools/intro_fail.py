@@ -9,9 +9,9 @@ tools/thai_clips.py); also runs on its own:
    black/white), the PADS_DOWN still with one pad cut out (`<t>-pads-down-one[-suf].webp`) and that pad on its
    own (`<t>-pad[-suf].webp`): the screen-right pad, the one that shows its face, is the thrown one. Boxing has no
    pads-down pose and its red mitts cover the hands and chest (cutting one out leaves a hole), so the still-based Boxing
-   STARTER and walk-off play on its neutral still with no throw, and never FAIL_CAMERA. The male trainer has Boxing
+   STARTER and walk-off play on its neutral still with no throw, and never FAIL_CAMERA. Both trainers have Boxing
    video clips (2026-12-21, BOXING-ART.md): they throw a real mitt, and the page flies `<t>-mitt.webp` (the screen-right
-   mitt of the neutral still, cut on its own) at the glass for his Boxing FAIL_CAMERA.
+   mitt of the neutral still, cut on its own) at the glass for their Boxing FAIL_CAMERA.
    The PADS_DOWN stills are copied to dist/moves/poses/. The neck line and head span of each still go into the module
    (the head turns about the neck for the neck crack and the head shake).
 2. Page: the TM-INTRO module (end of <body>, after the embed and award modules, so its finish() wraps theirs) and one
@@ -150,13 +150,53 @@ CLIPS = {'male': {'starter': {'still': 'pads-down'}, 'fail': {'still': 'ready', 
 # (red), keyed into assets/higgsfield-intro/male/boxing-<anim>/red/, fitted to the neutral still (the Boxing round draws
 # the trainer in the neutral still's box). FAIL_CAMERA is spliced from the FAIL clip like the female kick one: frames
 # 18-20 (the mitt swung out and released to the left) are cut, and the page's mitt flies at the glass from where the mitt
-# is held overhead in frame 17. The female trainer keeps the still-based Boxing STARTER / FAIL.
+# is held overhead in frame 17. The female trainer's Boxing clips follow below.
 CLIPS['male'].update({
     'boxing-starter': {'still': 'neutral', 'themes': [('red', '')]},
     'boxing-fail': {'still': 'neutral', 'themes': [('red', '')], 'ev': {'release': 2400}},
     'boxing-fail-camera': {'from': 'boxing-fail', 'still': 'neutral', 'themes': [('red', '')],
                            'keep': list(range(0, 18)) + list(range(21, 41)), 'launch': 17}})
+# Female Boxing (owner, 2026-12-21: "yes make the female Boxing starter and fail"): the same recipe on her neutral still. In
+# her FAIL the thrown mitt sails up out of the frame (16-18) and then falls back in (19-20): `solo` keeps only the trainer
+# in those frames (the largest blob and what touches its box). FAIL_CAMERA keeps her whole clip and cuts the mitt from
+# frames 16-20 instead; the page's mitt flies at the glass from where it is in frame 15 (held overhead).
+CLIPS['female'].update({
+    'boxing-starter': {'still': 'neutral', 'themes': [('red', '')]},
+    'boxing-fail': {'still': 'neutral', 'themes': [('red', '')], 'ev': {'release': 2000}, 'solo': [19, 20]},
+    'boxing-fail-camera': {'from': 'boxing-fail', 'still': 'neutral', 'themes': [('red', '')],
+                           'solo': [16, 17, 18, 19, 20], 'launch': 15}})
 THEMES = (('gold', ''), ('kickboxing', '-kickboxing'), ('mma', '-mma'))
+
+
+def solo(cell):
+    """Only the trainer: the largest opaque blob and any blob that touches its box (a strand of hair, a hand); a prop that
+    has left the hand (the thrown mitt, away from the body) is cleared."""
+    a = np.asarray(cell).copy(); bl = _blobs(a[..., 3] > 0)
+    if len(bl) < 2: return cell
+    big = max(bl, key=len); y0, x0 = big.min(0); y1, x1 = big.max(0)
+    for p in bl:
+        if p is big: continue
+        if p[:, 0].max() < y0 or p[:, 0].min() > y1 or p[:, 1].max() < x0 or p[:, 1].min() > x1: a[p[:, 0], p[:, 1]] = 0
+    return Image.fromarray(a)
+
+
+def match_idle(row, t, dist):
+    """Palette pass for the Boxing clips (2026-12-21): the video clips come out a little darker and less saturated than the
+    round's idle strip they hand over to. A per-channel histogram match of the clip's first frame (the neutral pose) onto
+    the idle strip's first frame gives three 256-entry curves, applied to every frame of the clip."""
+    idle = Image.open(dist / 'moves' / 'anim' / f'{t}-idle.png').convert('RGBA'); cw = idle.width // 33
+    r = np.asarray(idle.crop((0, 0, cw, idle.height))).astype(float); r = r[r[..., 3] > 200][:, :3]
+    a = np.asarray(row).copy(); f0 = a[:, :tc_OW()]; s = f0[f0[..., 3] > 200][:, :3].astype(float)
+    for c in range(3):
+        sv = np.interp(np.arange(256), np.sort(s[:, c]), np.linspace(0, 1, len(s)))
+        lut = np.clip(np.interp(sv, np.linspace(0, 1, len(r)), np.sort(r[:, c])), 0, 255).astype(np.uint8)
+        a[..., c] = lut[a[..., c]]
+    return Image.fromarray(a)
+
+
+def tc_OW():
+    import thai_clips as tc
+    return tc.OW
 
 
 def _blobs(m):
@@ -230,12 +270,14 @@ def build_clips(dist):
                     while j in c.get('hold', []): j -= 1
                     fr = sheet.crop((j * ct[0], 0, (j + 1) * ct[0], ct[1]))
                     if j in teeth: fr = whiten_teeth(fr, teeth[j])   # the gold frame's teeth, in every colour (same keying box)
+                    if j in c.get('solo', []): fr = solo(fr)
                     row.paste(tc.place(fr, a * tc.Q, (cc[0] * tc.Q, cc[1] * tc.Q), (tc.OW, tc.OH), Image.NEAREST), (i * tc.OW, 0))
                 if th == t0 and 'launch' in c:   # where the pad is in frame `launch`: the gold faces (red mitt) in the top half
                     L = c['launch']; cell = np.asarray(row.crop((L * tc.OW, 0, (L + 1) * tc.OW, tc.OH)))
                     m = red_mask(cell) if th == 'red' else tc.pads(cell, tc.OH / 560)[0]; m[tc.OH // 2:] = False; ys, xs = np.where(m)
                     ev['at'] = [round(float(xs.mean()) / tc.OW, 3), round(float(ys.mean()) / tc.OH, 3)]
                     ev['launch'] = round((L + 1) * 1000 / fj['fps'])
+                if th == 'red': row = match_idle(row, t, dist)   # Boxing: match the round's idle strip
                 row.save(out / f'{t}-{an}{suf}.webp', 'WEBP', lossless=True, quality=100, method=6)
             data[t][an] = {'n': n, 'fps': fj['fps'], 'cell': [tc.OW, tc.OH], 'ev': ev}
             print(f'intro clip {t} {an}: {n} frames, fit IoU {iou:.3f}')
@@ -384,10 +426,9 @@ function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;if(!S.k){S.pad=null;c
 /* The video-reference clips (kick disciplines): STARTER and FAIL from the owner's acting on our avatar. Each is drawn
    frame by frame in the trainer's box at 8 fps; FAIL_CAMERA is the male clip thrown at the glass, or, for the female
    trainer, her FAIL clip with the throw to the left cut out: from the pad held overhead the page's pad flies at the glass.
-   Boxing (male): its own red-mitt STARTER and FAIL, and FAIL_CAMERA spliced like the female one, the red mitt flying at
-   the glass. The still versions above stay as the fallback (a clip not loaded yet, the female Boxing trainer, reduced motion). */
-/* Kick disciplines: <a>-<an>[-colour]; Boxing: <a>-boxing-<an> in red (the male trainer only so far: the female one keeps
-   the still versions until the owner approves the male clips). */
+   Boxing (both trainers): their own red-mitt STARTER and FAIL, and FAIL_CAMERA with the red mitt flying at the glass.
+   The still versions above stay as the fallback (a clip not loaded yet, reduced motion). */
+/* Kick disciplines: <a>-<an>[-colour]; Boxing: <a>-boxing-<an> in red. */
 function clipName(a,an){const n=kick()?an:'boxing-'+an;return D[a].clips&&D[a].clips[n]?n:null;}
 function clipImg(a,an){const n=clipName(a,an);if(!n)return null;return img(dir(a)+'intro/'+a+'-'+n+(kick()?SUF[TMDisc.key]||'':'')+'.webp',an==='starter');}
 function clipReady(a,an){return ok(clipImg(a,an));}
@@ -410,7 +451,7 @@ const camOk=a=>kick()||!!clipName(a,'fail-camera');   /* Boxing breaks the glass
    (it loads with the trainer's Thai-pad clips): then the PADS_DOWN still (the clip's first pose; the READY still the menu
    shows if that is not in yet either) holds until the clip
    is in, up to STARTER_WAIT_MS, and the clip plays from its start. Only a clip that never arrives falls back to the
-   stills version. A trainer with no clip (the female Boxing trainer) plays the stills version at once. */
+   stills version. A trainer with no clip plays the stills version at once. */
 function starterAnim(a){const im=clipImg(a,'starter');if(!im)return starter(a);if(ok(im))return clipAnim(a,'starter');
  const S=set(a);let inner=null,t0=0;
  return {frame(L,g,t,once){

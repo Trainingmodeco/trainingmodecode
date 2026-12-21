@@ -23,8 +23,8 @@ not been measured on real phones.
 - **Boxing is the Boxing Combo round, unchanged**: same sequences, defence deck, timing, scoring, counters and camera path.
   Overhand is on the app's Boxing list but the page has no overhand pose or cue, so it is not called. Candidate male
   OVERHAND HOLD, BODY HOOK HOLD and HOOK SWING stills (2026-12-21) wait for the owner's pick; how they would map to the
-  cues, the defence deck (`duck`, `cover`) and scoring is proposed in `BOXING-ART.md`. The Boxing STARTER / FAIL of the
-  male trainer are now red-mitt clips (`INTRO-FAIL-ANIMATIONS.md` section 10).
+  cues, the defence deck (`duck`, `cover`) and scoring is proposed in `BOXING-ART.md`. The Boxing STARTER / FAIL of both
+  trainers are now red-mitt clips (`INTRO-FAIL-ANIMATIONS.md` section 10).
 - **The mix in the kick disciplines.** Each sequence is one to three strikes, punches between kicks, so a deck of
   sequences is about 60% kicks/knees/elbows and 40% punches on the pads (Kickboxing 60%, Muay Thai 61%, MMA 59%; the
   superman punch and the spinning backfist count as punches). Every strike of the app's list for the discipline appears
