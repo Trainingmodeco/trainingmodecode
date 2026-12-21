@@ -141,5 +141,69 @@ check('the page copy is in embed mode and sends padwork_next to its own origin',
 }
 check('the screen checks who sent a result', screen.includes('expectedSource: frame.contentWindow') && screen.includes('expectedOrigin: window.location.origin'));
 
+// Kept off the public site until it ships (owner, 2026-12-21): Netlify's edge answers 404 for all of /pad-work/ unless
+// the request carries the owner preview cookie, which the app sets whenever the owner preview is on.
+console.log('\npublic site gate (netlify/edge-functions/pad-work-gate.mjs)');
+{
+  const G = await import('../netlify/edge-functions/pad-work-gate.mjs');
+  const OC = await import('../components/training-mode/data/ownerCookie.js');
+  const re = new RegExp(G.config.pattern);
+  check('the gate is declared on the whole folder, runs before the cache and fails closed',
+    G.config.pattern === G.PAD_WORK_PATTERN && G.config.onError === 'fail' && !('cache' in G.config) && !('path' in G.config));
+  const gated = ['/pad-work', '/pad-work/', '/pad-work/index.html', '/pad-work/index.html?discipline=boxing', '/pad-work/vendor/x/vision_wasm_internal.wasm',
+    '/pad-work/models/pose_landmarker_lite.task', '/pad-work/moves/thai/a.webp', '/pad-work/.well-known/x', '/PAD-WORK/index.html', '/Pad-Work/', '/pad%2Dwork/index.html', '/pad%2dwork/', '//pad-work/index.html'];
+  const open = ['/', '/index.html', '/voice/female/manifest.json', '/pad-workout', '/pad-works/a', '/practice', '/sw.js', '/static/exercise-loops/a.mp4', '/x/pad-work/a'];
+  const miss = gated.filter((u) => !re.test(u.split('?')[0]));
+  const over = open.filter((u) => re.test(u));
+  check('every spelling of /pad-work/ is gated', miss.length === 0, miss.join(' '));
+  check('nothing else on the site is', over.length === 0, over.join(' '));
+  const walk = (d) => fs.readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? walk(`${d}/${e.name}`) : [`${d}/${e.name}`]));
+  const files = walk(new URL('../public/pad-work', import.meta.url).pathname).map((f) => f.slice(f.indexOf('/public/') + 7));
+  const loose = files.filter((f) => !re.test(f));
+  check(`every file in public/pad-work is under the gate (${files.length} files)`, files.length > 0 && loose.length === 0, loose.slice(0, 3).join(' '));
+
+  let nexts = 0;
+  const ctx = (headers = {}) => ({ next: async () => { nexts++; return new Response('PAGE', { status: 200, headers: { 'content-type': 'text/html', ...headers } }); } });
+  const req = (cookie) => new Request('https://apptrainingmode.com/pad-work/index.html', cookie ? { headers: { cookie } } : {});
+  const anon = await G.default(req(), ctx());
+  check('anonymous: 404, not stored by any cache, noindex, the file is never fetched',
+    anon.status === 404 && anon.headers.get('cache-control') === 'private, no-store' && /noindex/.test(anon.headers.get('x-robots-tag') || '') && nexts === 0);
+  for (const c of ['tm_owner_preview=0', 'tm_owner_preview=', 'xtm_owner_preview=1', 'tm_owner_preview_x=1', 'other=1; tm_owner_preview=yes']) {
+    const r = await G.default(req(c), ctx());
+    check(`a cookie that is not the owner's is refused (${c})`, r.status === 404 && nexts === 0);
+  }
+  const owner = await G.default(req('sb=abc; tm_owner_preview=1; other=2'), ctx({ 'cache-control': 'public, max-age=31536000, immutable' }));
+  check('owner cookie: the file comes through unchanged',
+    owner.status === 200 && nexts === 1 && (await owner.text()) === 'PAGE' && owner.headers.get('content-type') === 'text/html');
+  check('owner cookie: kept private (no shared cache can hand it to someone else), varies on Cookie, noindex',
+    owner.headers.get('cache-control') === 'private, max-age=31536000, immutable' && /cookie/i.test(owner.headers.get('vary') || '') && /noindex/.test(owner.headers.get('x-robots-tag') || ''));
+  check('a file with no cache rule is private too', G.privateCacheControl('') === 'private, no-cache' && G.privateCacheControl('public, s-maxage=60, max-age=60') === 'private, max-age=60');
+
+  const toml = read('netlify.toml');
+  check('netlify.toml keeps the default edge functions folder and does not route /pad-work/ around the gate',
+    !/^\s*edge_functions\s*=/m.test(toml) && !/from\s*=\s*"\/pad-work/i.test(toml));
+  const padHeaders = toml.split('[[headers]]').filter((b) => /for\s*=\s*"\/pad-work/.test(b));
+  check('netlify.toml never marks a /pad-work/ file public', padHeaders.length > 0 && padHeaders.every((b) => !/public/.test(b.replace(/^#.*$/gm, '')) && /private/.test(b)));
+
+  check('the app and the gate use the same cookie', OC.OWNER_COOKIE === G.OWNER_COOKIE);
+  const on = OC.ownerCookieString(true, true), off = OC.ownerCookieString(false, true);
+  check('the app\'s cookie: owner=1 for the whole site, a year, SameSite=Lax, Secure on https',
+    /^tm_owner_preview=1; /.test(on) && /Path=\//.test(on) && /Max-Age=31536000/.test(on) && /SameSite=Lax/.test(on) && /Secure/.test(on) && !/Secure/.test(OC.ownerCookieString(true, false)));
+  check('turning the preview off clears it', /^tm_owner_preview=; Max-Age=0; Path=\//.test(off));
+  check('the gate lets the app\'s own cookie through', G.hasOwnerCookie(on.split(';')[0]) && !G.hasOwnerCookie(off.split(';')[0]));
+  const jar = [];
+  globalThis.document = { set cookie(v) { jar.push(v); }, get cookie() { return ''; } };
+  const C = await import('../components/training-mode/data/concepts/index.js');
+  store.delete('tm_owner_preview');
+  C.isOwnerPreview(); C.isOwnerPreview();
+  check('on load the app writes the cookie once from the stored flag (off here)', jar.length === 1 && /Max-Age=0/.test(jar[0]));
+  C.setOwnerPreview(true);
+  check('turning the owner preview on sets the cookie', jar.length === 2 && /^tm_owner_preview=1;/.test(jar[1]) && C.isOwnerPreview());
+  C.setOwnerPreview(false);
+  check('turning it off clears the cookie', jar.length === 3 && /Max-Age=0/.test(jar[2]) && !C.isOwnerPreview());
+  delete globalThis.document;
+  check('no document (native app): nothing to write, no error', (() => { try { OC.syncOwnerCookie(true, null); return true; } catch { return false; } })());
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
