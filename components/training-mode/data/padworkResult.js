@@ -73,7 +73,8 @@ export function noteAward(now = Date.now()) {
 export const PAD_WORK_BASE = '/pad-work';
 export const PAD_WORK_DISCIPLINES = { Boxing: 'boxing', Kickboxing: 'kickboxing', 'Muay Thai': 'muay-thai', MMA: 'mma' };
 export const padWorkDiscipline = (discipline) => PAD_WORK_DISCIPLINES[discipline] || 'boxing';
-// The disciplines whose round has kicks (and so is touch only: the camera does not score kicks).
+// The disciplines whose round has kicks, knees (and in Muay Thai and MMA elbows). Since 2026-12-21 every discipline has a
+// camera round next to the touch round (the page scores the strike's shape; accuracy on phones is not measured yet).
 export const hasKicks = (discipline) => padWorkDiscipline(discipline) !== 'boxing';
 // The app ends the frame above its own tab bar, so the page needs only a little room of its own at the bottom
 // (the page keeps 88 px by default, for when the tab bar sits over it).
@@ -91,8 +92,8 @@ export function padWorkSrc(discipline, sex, { combo = true } = {}) {
 export const padWorkHint = (discipline) => {
   const d = padWorkDiscipline(discipline);
   if (d === 'boxing') return 'Tap the mitt, or use the camera and throw the punch.';
-  if (d === 'kickboxing') return 'Tap the lit pad for each punch, kick and knee.';
-  return 'Tap the lit pad for each punch, kick, knee and elbow.';
+  if (d === 'kickboxing') return 'Tap the lit pad, or use the camera: punch, kick, knee.';
+  return 'Tap the lit pad, or use the camera: punch, kick, knee, elbow.';
 };
 
 // The page's hand-off from its result card: { v: 1, type: 'padwork_next', to: 'combo' | 'back' }, posted to its own

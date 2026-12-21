@@ -35,7 +35,7 @@ to `true`, all in one PR. The cookie helper can stay (it is harmless) or go with
 
 | Piece | Where |
 |---|---|
-| The round itself (static page, sprites, MediaPipe model) | `public/pad-work/` (about 69 MB, 201 files; only loaded when the screen opens, and inside it only the chosen trainer's and discipline's set, see below) |
+| The round itself (static page, sprites, MediaPipe model) | `public/pad-work/` (about 73 MB, 215 files; only loaded when the screen opens, and inside it only the chosen trainer's and discipline's set, see below) |
 | The screen that frames it | `components/training-mode/PracticePadWork.jsx` |
 | Result check + XP rule | `components/training-mode/data/padworkResult.js` |
 | Entry: the PAD WORK binder tab (PRACTICE \| PAD WORK, owner preview) | `components/training-mode/PracticeMode.jsx` |
@@ -51,12 +51,12 @@ decides what the ONE round holds. No drill tabs in the frame.
 
 | Discipline | On the pads | When the trainer attacks | Then | Camera |
 |---|---|---|---|---|
-| Boxing | Jab, cross, both hooks, both uppercuts, body shot | Head movement: slips, duck, shell, covers | Counter punch | Camera round or touch |
-| Kickboxing | Punches + teeps, low (calf), body and high kicks, switch kick, hook kick, lead and rear knees (about 60% kicks and knees) | Shell block or bent-knee check (no head movement) | Counter punch | Touch only |
-| Muay Thai | As Kickboxing (knees included) + elbows, flying knee | Shell block or check | Counter punch | Touch only |
-| MMA | As Kickboxing (knees included) + elbows, superman punch, spinning backfist, spinning back elbow, question mark kick. **Content not decided by the owner**: wired like Kickboxing for now | Shell block or check | Counter punch | Touch only |
+| Boxing | Jab, cross, both hooks, both uppercuts, body shot, lead and rear overhand, lead body hook | Head movement: slips, duck, shell, covers (the trainer's hook swing for the duck and covers) | Counter punch | Camera round or touch |
+| Kickboxing | Punches + teeps, low (calf), body and high kicks, switch kick, hook kick, lead and rear knees (about 60% kicks and knees) | Shell block or bent-knee check (no head movement) | Counter punch | Camera round or touch |
+| Muay Thai | As Kickboxing (knees included) + elbows, flying knee | Shell block or check | Counter punch | Camera round or touch |
+| MMA | As Kickboxing (knees included) + elbows, superman punch, spinning backfist, spinning back elbow, question mark kick. **Content not decided by the owner**: wired like Kickboxing for now | Shell block or check | Counter punch | Camera round or touch |
 
-The camera does not score kicks, so the kick disciplines hide the camera button. Knees are in Kickboxing since 2026-12-19
+Every discipline has a camera round next to the touch round since 2026-12-21 (see Camera below). Knees are in Kickboxing since 2026-12-19
 (the owner wants knees in Kickboxing, Muay Thai and MMA); elbows stay Muay Thai and MMA only, the flying knee Muay Thai only.
 The app's Move Lab lists the knee for Kickboxing too (`DISCIPLINE_STRIKES.kickboxing` in `data/customCombos.js`).
 
@@ -64,7 +64,7 @@ The app's Move Lab lists the knee for Kickboxing too (`DISCIPLINE_STRIKES.kickbo
 
 | Discipline | Pads | Art |
 |---|---|---|
-| Boxing | Red focus mitts | The holder strips (`moves/anim/`) |
+| Boxing | Red focus mitts | The holder strips (`moves/anim/`), plus the overhand and lead body hook hold loops and the hook swing (`moves/box/`, 2026-12-21) |
 | Kickboxing | Thai pads, blue | Thai-pad stills (`moves/poses/`) and 9 hold-loop clips per trainer (`moves/thai/*-kickboxing.webp`) |
 | Muay Thai | Thai pads, gold | The same in gold (`moves/thai/*.webp`) |
 | MMA | Thai pads, black and white | The same in black and white (`moves/thai/*-mma.webp`) |
@@ -77,11 +77,11 @@ From the owner's reference videos (prototype `INTRO-FAIL-ANIMATIONS.md`):
 - **STARTER**: the trainer walks in before the first touch round, once per session (`sessionStorage`), never under reduced
   motion. Tap the arena to skip. Kickboxing, Muay Thai and MMA play the video clip (male neck crack, female hops and
   slaps); if START comes before the clip has downloaded, the trainer holds still until it is in (up to 5 s) instead of
-  playing the older stills version. Boxing has no clip: its STARTER is the red-mitt still with a head turn. The camera
-  round (Boxing only in the app) has no STARTER.
+  playing the older stills version. Boxing plays its own red-mitt clips for both trainers since 2026-12-21 (prototype
+  `BOXING-ART.md`). A camera round has no STARTER.
 - **FAIL**: when a round is stopped after 5 to 29 seconds, or 6 or more cues were called and under 40% landed: the trainer
-  waves it off and walks out, then the empty ring for 0.9 s, then the result card. **FAIL_CAMERA** (kick disciplines, at
-  most once per session: the 3rd fail in a row or 1 in 5): the pad is thrown at the camera, the glass cracks in front
+  waves it off and walks out, then the empty ring for 0.9 s, then the result card. **FAIL_CAMERA** (every discipline, Boxing
+  too since 2026-12-21; at most once per session: the 3rd fail in a row or 1 in 5): the pad is thrown at the camera, the glass cracks in front
   with a reflection, white teeth. Tap to skip.
 - The `padwork_result` message is sent **before** the animation and is unchanged, so the app logs the round and shows its
   line at once (checked: the app line about 80 ms after STOP, the page's result card about 6 s later). `<html data-phase>`
@@ -91,10 +91,12 @@ From the owner's reference videos (prototype `INTRO-FAIL-ANIMATIONS.md`):
 ## What loads when
 
 The page is not in the app's service-worker precache (`public/sw.js` lets `/pad-work/` go to the network). Opening a
-discipline fetches only the chosen trainer's set: Boxing about 4.2 MB (holder strips), a kick discipline about 6.3 to
+discipline fetches only the chosen trainer's set: Boxing about 5.7 MB (male) to 6.9 MB (female) on open and 6.5 to 7.5 MB
+after START (holder strips, the overhand / body hook holds and hook swing, the Boxing STARTER and FAIL clips; it was about
+4.2 to 5.7 MB before 2026-12-21), a kick discipline about 6.3 to
 7.4 MB (that trainer's 9 Thai-pad clips in that discipline's colour, about 2.7 to 3.7 MB, its stills and its STARTER).
 The other trainer's and the other disciplines' sets are never fetched. The FAIL clips are fetched at START. The 34 MB
-pose tracker loads only for the camera round.
+pose tracker loads only for a camera round, in any discipline, after START CAMERA ROUND and the consent box.
 Every round reports mode `pad_work` and its discipline; the XP rule below is unchanged. The line under the title follows
 the discipline (`padWorkHint`): punches for Boxing, punches, kicks and knees for Kickboxing, and elbows too for Muay Thai and MMA.
 
@@ -108,12 +110,25 @@ the discipline (`padWorkHint`): punches for Boxing, punches, kicks and knees for
 
 ## Camera
 
-- Touch play needs no camera permission.
-- The camera round asks for consent first. Video is processed on the phone. Nothing is recorded or uploaded.
-- Only Boxing offers the camera round. It needs head, arms and torso in frame; knees and feet are optional.
-- Kickboxing, Muay Thai and MMA are touch only (the camera does not score kicks).
-- Tracking has been run on test footage in desktop Chromium only.
-  **Accuracy on real phones is not measured yet.** Do not describe it as accurate until Android tests are done.
+- Touch play needs no camera permission. The camera round is optional, in every discipline (Boxing, Kickboxing, Muay
+  Thai, MMA since 2026-12-21): START CAMERA ROUND next to the touch button.
+- The camera round asks for consent first. Video is processed on the phone by the bundled pose model. No frame, picture
+  or landmark is recorded, stored or sent; only the round's counts reach the app (`padwork_result`, `input: 'camera'`).
+- Boxing needs head, arms and torso in frame; Kickboxing, Muay Thai and MMA frame head to feet (knees and feet in view).
+- Each pad cue is scored by the shape of the strike the called limb throws (straight, hook, uppercut, body, elbow, knee,
+  teep, kick and its height against the user's own hip and shoulder lines), with a One Euro filter on the landmarks and
+  distances in the user's torso lengths. Defence (slips, duck, shell, covers, the bent-knee check) keeps its old rules.
+  Code: prototype `tools/camera_track.js`; details and the harness: prototype `CAMERA-TRACKING.md`.
+- **Measured on recorded video only, not on a phone** (headless Chromium, 4 CPU cores, no GPU; 74 labelled reps on 23
+  clips cut from the app's own videos, mostly filmed side-on; rep labels by eye): 50 of 74 reps credited (68%; the old
+  ring rule 30 of 74, it had no camera in the kick disciplines); 172 of 1859 decoy cues (9%) would also have been
+  credited, most in the kick and overhand rows; 0 of 702 cues credited while a person stood or bounced in stance.
+  Weak or unmeasured: uppercuts (0 of 4), the lead body hook (0 of 3), elbows, spinning strikes, kick heights, slips
+  (0 of 2), punches thrown straight at the camera, southpaw, the female trainer's rounds. Full model 42-50 ms per frame
+  on that CPU. These numbers say the code does what it says on that footage, not how it scores on a phone.
+- **Accuracy on real phones is not measured.** Do not describe camera tracking as accurate until Android tests are done.
+- Downloads: the tracking code adds 17 KB (7 KB gzipped) to the page. The pose model and runtime load only after
+  START CAMERA ROUND and the consent box (Full model 9.4 MB, WASM 9.6 MB; the Lite model 5.8 MB only as a fallback).
 
 ## Screen stays on
 
@@ -157,7 +172,9 @@ other players do not guard it either). A reload on Pad Work returns to the Ladde
 ## Updating the page
 
 The page is built in the prototype branch (`game-prototype/padwork-avatar`). This copy was packaged from prototype commit
-`6fc89fab` (the STARTER waits for its clip; the combo=0 hand-off) on top of `02b9121a` on `claude/training-game-design-concept-h7loec` (PRs #126 to #132: Kickboxing knees, Thai pads in the
+`4e16d4a5` (PRs #146, #148 and #149: the STARTER waits for its clip, the Boxing clips, holds and hook swing, camera rounds in
+every discipline; its pages were rebuilt from source and matched the committed ones byte for byte), after `6fc89fab` (the
+combo=0 hand-off) on top of `02b9121a` on `claude/training-game-design-concept-h7loec` (PRs #126 to #132: Kickboxing knees, Thai pads in the
 discipline colours, the STARTER / FAIL / FAIL_CAMERA animations; see `THAI-PAD-HOLDERS.md`, `INTRO-FAIL-ANIMATIONS.md`,
 `DISCIPLINES.md` there). Never edit `public/pad-work/` by hand. To refresh this copy:
 
@@ -169,9 +186,10 @@ node scripts/lock-assets.mjs --write
 ## Checks
 
 - `npm run test:padwork` — result validation, XP rule, embed wiring, `padwork_next`, `?bottom`, the kick line, the Back prompt, held flag, gated hand-offs, the public site gate.
-- `CHROME_PATH=... node scripts/pad-work-live-check.mjs` — on the built `dist/`: hidden without owner preview,
+- `CHROME_PATH=... node scripts/pad-work-live-check.mjs` — on the built `dist/` (out of date since the tabbed Practice Mode
+  and combo=0 of 2026-12-21: 10 of its 13 checks fail the same way with or without this page; see the PR of 2026-12-21): hidden without owner preview,
   a touch round is played in the frame and logged with the app's XP, Kickboxing / Muay Thai / MMA open the same page with
-  their discipline (no camera button, kick pads called), the frame ends above
+  their discipline (camera button next to touch, kick pads called), the frame ends above
   the tab bar, the Back prompt, `padwork_next` combo/back, and the Practice order hand-offs only in the owner preview.
 
 ## Known gaps

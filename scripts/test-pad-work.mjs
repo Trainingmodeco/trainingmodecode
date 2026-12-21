@@ -70,7 +70,9 @@ check('only boxing is kick-free', !P.hasKicks('Boxing') && ['Kickboxing', 'Muay 
 
 console.log('the line under the title');
 check('boxing talks about punches', /punch/i.test(P.padWorkHint('Boxing')) && !/kick/i.test(P.padWorkHint('Boxing')));
-check('the kick disciplines talk about punches and kicks, not checks', ['Kickboxing', 'Muay Thai', 'MMA'].every((d) => /punch/i.test(P.padWorkHint(d)) && /kick/i.test(P.padWorkHint(d)) && !/check|camera/i.test(P.padWorkHint(d))));
+check('the kick disciplines talk about punches and kicks, not checks', ['Kickboxing', 'Muay Thai', 'MMA'].every((d) => /punch/i.test(P.padWorkHint(d)) && /kick/i.test(P.padWorkHint(d)) && !/check/i.test(P.padWorkHint(d))));
+check('every discipline offers the camera round (2026-12-21)', ['Boxing', 'Kickboxing', 'Muay Thai', 'MMA'].every((d) => /camera/i.test(P.padWorkHint(d))));
+check('a camera result from a kick discipline passes the check', ['Kickboxing', 'Muay Thai', 'MMA'].every((discipline) => P.validateResult(good({ id: 'pw-kick-camera-1', input: 'camera', discipline, cameraVerified: true }), opts()).ok));
 check('Muay Thai and MMA also name knees and elbows', ['Muay Thai', 'MMA'].every((d) => /knee/i.test(P.padWorkHint(d)) && /elbow/i.test(P.padWorkHint(d))));
 check('Kickboxing names knees but no elbows (its round has knees since 2026-12-19)', /knee/i.test(P.padWorkHint('Kickboxing')) && !/elbow/i.test(P.padWorkHint('Kickboxing')));
 check('Move Lab\'s Kickboxing strikes have the knee as Muay Thai lists it, no elbow or flying knee', DISCIPLINE_STRIKES.kickboxing.includes('Knee') && DISCIPLINE_STRIKES['muay-thai'].includes('Knee') && !DISCIPLINE_STRIKES.kickboxing.some((s) => /elbow|flying/i.test(s)));
