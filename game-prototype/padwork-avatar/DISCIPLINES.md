@@ -15,19 +15,19 @@ not been measured on real phones.
 
 | Discipline | On the pads | When the trainer attacks | Then | Camera |
 |---|---|---|---|---|
-| Boxing | Jab, cross, lead and rear hook, lead and rear uppercut, body shot (the ten Boxing Combo sequences); male trainer also overhand and lead body hook (four more sequences, 2026-12-21) | Head movement: slip left/right, duck under the hook, shell against the jab-cross, cover left/right (male trainer: his hook swing is the art of the duck and the covers) | Counter punch on the open mitt | Camera round and touch (as before) |
+| Boxing | Jab, cross, lead and rear hook, lead and rear uppercut, body shot (the ten Boxing Combo sequences); both trainers also overhand and lead body hook (four more sequences, 2026-12-21) | Head movement: slip left/right, duck under the hook, shell against the jab-cross, cover left/right (the trainer's hook swing is the art of the duck and the covers) | Counter punch on the open mitt | Camera round and touch (as before) |
 | Kickboxing | Punches + lead/rear teep, lead/rear low (calf) kick, lead/rear body kick, lead/rear high kick, switch kick, hook kick, lead/rear knee (14 sequences) | Shell block against the jab-cross, bent-knee check against the lead or rear roundhouse. No head movement | Counter punch (jab after the block, cross after a check) | Touch only |
 | Muay Thai | Kickboxing's list (knees included) + lead/rear elbow, flying knee (13 sequences) | Same as Kickboxing | Counter punch | Touch only |
 | MMA (content **not decided by the owner**) | Kickboxing's list (knees included) + lead/rear elbow, superman punch, spinning backfist, spinning back elbow, question mark kick (15 sequences) | Same as Kickboxing for now | Counter punch | Touch only |
 
 - **Boxing is the Boxing Combo round, unchanged**: same sequences, defence deck, timing, scoring, counters and camera path.
-  **Male trainer, 2026-12-21 (owner: "make the overhand, body hook and swing clips"):** two new pad cues, OVERHAND
+  **Both trainers, 2026-12-21 (owner: "make the overhand, body hook and swing clips", then "make female version"):** two new pad cues, OVERHAND
   (rear hand, the mitt raised beside his head) and LEAD BODY HOOK (lead hand, the mitt low at the belt; the `low` pad),
   in four extra sequences (Jab → Overhand, Jab → Cross → Overhand, Lead body hook → Cross, Jab → Lead body hook → Lead
-  hook) added at START for the male trainer only. Each plays its own hold loop; a tap on the lit mitt in time scores as
+  hook) added at START in a Boxing round. Each plays its own hold loop; a tap on the lit mitt in time scores as
   any pad cue (100 + the streak bonus). In a camera round they use the same reach-to-mitt rule as the other pads, which
-  nobody has measured for an overhand or a body hook. His hook swing is the art of the existing `duck` and `cover`
-  entries (same timing, DEF_POINTS 100 each, counters LEAD UPPERCUT and HOOK). The female trainer's round is unchanged.
+  nobody has measured for an overhand or a body hook. The trainer's hook swing is the art of the existing `duck` and `cover`
+  entries (same timing, DEF_POINTS 100 each, counters LEAD UPPERCUT and HOOK).
   `tools/boxing_holds.py`, `node verify-boxholds.mjs`, `BOXING-ART.md`. The Boxing STARTER / FAIL of both
   trainers are now red-mitt clips (`INTRO-FAIL-ANIMATIONS.md` section 10).
 - **The mix in the kick disciplines.** Each sequence is one to three strikes, punches between kicks, so a deck of

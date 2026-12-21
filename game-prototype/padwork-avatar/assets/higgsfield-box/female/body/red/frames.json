@@ -1,0 +1,21 @@
+{
+ "box": [
+  194,
+  318,
+  508,
+  995
+ ],
+ "frames": 33,
+ "cell": [
+  208,
+  448
+ ],
+ "anchor": [
+  104,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-body.mp4",
+ "every_nth_frame": 3
+}

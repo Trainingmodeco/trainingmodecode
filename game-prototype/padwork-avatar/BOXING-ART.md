@@ -126,7 +126,7 @@ Seedance 2.5 `omni_reference`, 720p, 9:16, no audio; prompts in words only, the 
 |---|---|---|---|---|
 | OVERHAND hold loop, 4 s | OVERHAND-3 keyed, on green (`1aad7905`) both ends | `4ed76eb2-dda7-4574-84a1-c68062df5792` | 28 | **good**: braced, two mitts, raised mitt at ear height; seam 0.017, mitt drift p90 0.6% of the figure height, no edge contact, one blob, not mirrored |
 | BODY HOOK hold loop, 4 s | BODY-R3 keyed, on green (`12cccb4b`) both ends | `be0d8c8e-361d-48f2-a325-602126e0e769` | 28 | **good**: knees bent, low mitt at the belt, other mitt by the cheek; seam 0.020, drift 0.5%, no edge contact, not mirrored. The absorbing push the prompt asked for is barely visible (the hold looks still) |
-| HOOK SWING, 5 s | neutral (`3636a145`) both ends, SWING-R2 (`09492027`) as image reference | `0131ce38-35a3-4cd7-bed0-993708a3455e` | 35 | **usable, used**: guard, the arm swings out wide to screen left (1.3-2.2 s), then the mitt is in front of the camera, big, face-on with its strap showing (2.3-3.8 s), back to the guard by 4.3 s. Weak: the mitt arrives in one frame (a snap rather than a visible arc into the camera) and then stays frozen for 1.5 s; at the apex it hides his head and chest |
+| HOOK SWING, 5 s | neutral (`3636a145`) both ends, SWING-R2 (`09492027`) as image reference | `0131ce38-35a3-4cd7-bed0-993708a3455e` | 35 | **usable; replaced by the arc take in Part 4**: guard, the arm swings out wide to screen left (1.3-2.2 s), then the mitt is in front of the camera, big, face-on with its strap showing (2.3-3.8 s), back to the guard by 4.3 s. Weak: the mitt arrives in one frame (a snap rather than a visible arc into the camera) and then stays frozen for 1.5 s; at the apex it hides his head and chest |
 | HOOK SWING retake | neutral both ends, words only | `c59edbd8-58af-4653-8624-8e4771ff5be5` | 35 | **rejected**: a smoother, shorter apex (0.6 s), but the thing at the camera is a **boxing glove** (thumb and cuff), much larger than the frame, and he turns side-on |
 
 **Part 3: 126 credits** (3 clips + 1 retake). Checks on every clip as for the Thai hold loops (`holds/tools/review.py` in
@@ -170,6 +170,49 @@ before the next cue, then the trainer cuts back to the idle strip); the body hol
 (28 + 28 + 35 = 91 for one take, up to 182 with one retake each): about **100-110 credits** for one take.
 
 **Credits for this ledger: 278.75** (Part 1 male clips 70, Part 1b female clips 70, Part 2 stills 12.75, Part 3 clips 126).
+
+## Part 4: the female holds and swing, and the male "real arc" swing (2026-12-21), wired
+
+The owner, on the male set: "Keep it for now, make female version", then "one more try for a real arc at 35 credits? Do
+it." Same pipeline as Part 3.
+
+**Female stills** (`nano_banana_3`, one 4-variant call each, her green neutral still `04f38d91` as the reference, 9
+credits, no retry; sheet `boxing-female-stills-sheet.png` in the scratch folder):
+
+| Pose | Calls (4 variants) | Pick / alternate |
+|---|---|---|
+| OVERHAND HOLD | `32014643`, `85a4da28`, `a90d0e72`, `47aeb336` | **OVERHAND-3** (raised mitt at the ear on screen right, low mitt at the waist, both clearly mitts) / OVERHAND-1 |
+| BODY HOOK HOLD | `1aba50ca`, `2070d804`, `ffd69bba`, `a51f9393` | **BODY-3** (knees bent, low mitt at the waistband on screen left, other mitt by the cheek) / BODY-1. Her low mitt sits a little higher than the male's (waistband rather than belt buckle) |
+| HOOK SWING | `420054d1`, `4a875958`, `eaf699d9`, `9e32fb44` | **SWING-3** (mitt big and face-on at head height on screen left, as the male) / SWING-2 |
+
+Keyed with `key_still.py --trainer female --ref OVERHAND-3=...`; in `assets/padwork-poses/female-box-*.webp`.
+
+**Clips** (Seedance 2.5, 720p):
+
+| Clip | Job | Credits | Verdict |
+|---|---|---|---|
+| female OVERHAND hold, 4 s | `011c237f-b59b-4eea-b046-78088edba15c` | 28 | **good**, with one fix: around 3.5 s a red shape flies in at the top right for one keyed frame; frame 28 is replaced by frame 27 (`hold`) and the keying box is fixed (`--crop 190,290,530,1000`) so the shape does not shrink the sprite. Seam 0.022, drift 0.5% |
+| female BODY HOOK hold, 4 s | `8e0f91d2-5d73-427e-9a5c-e295b6e5b377` | 28 | **rejected**: drifts out of the pose (the low mitt drops to the hip, seam 0.100, drift 5.9%) |
+| female BODY HOOK hold, retake | `adfe5560-c679-48b5-ad52-a39b98e84319` | 28 | **good**: still, seam 0.021, drift 0.2% |
+| female HOOK SWING, 5 s | `4c1e7826-7d01-448e-9b1f-ec98fbb6e847` | 35 | **usable, used** (no retake: no glove, no third mitt, she stays facing the athlete): a real arc, the mitt goes out wide to screen left and sweeps across in front of her face at head height (2.1-2.3 s), back to the guard, then a **second** swing (2.9-3.9 s) before the guard. The page plays the first swing; the second one only shows if no cue follows. It never comes big at the camera |
+| male HOOK SWING, "real arc", 4 s | `1166160a-3bfc-444b-9c81-bbf2683edd52` | 28 | **better than take 1, swapped in**: one smooth arc over about 1.5 s, the mitt visible on every frame (strap showing), out to screen left at head height, across in front of his face (apex 2.25 s), back into the guard by about 3.3 s; no freeze, no glove, two mitts, facing the athlete. It sweeps across rather than at the camera, so the mitt stays its normal size |
+
+**Credits: female 128** (stills 9, clips 119 with the body retake), **male arc try 28** (approved at 35; a 4 s clip
+costs 28). Balance after: 245.03.
+
+**Page changes:**
+- `tools/boxing_holds.py` builds and wires both trainers. The four extra sequences and the swing art now apply to the female
+  trainer too; a trainer's strips are requested only in a Boxing round with that trainer on screen.
+- The swing's apex is now found as the frame where the mitt, after swinging out wide, crosses the body axis at head
+  height (male frame 18 = 2.25 s; female 14 of the kept frames = 1.75 s, 2.25 s in the clip). `back` is the first frame
+  after the apex with the mitts in the guard again (male 27, female 29).
+- After a duck or cover the swing now plays on toward the guard instead of cutting to the idle strip, until the next cue
+  takes over. In a round the counter cue usually starts within about half a second, so most of the return is not seen.
+- `verify-boxholds.mjs` checks both trainers (deck, holds in both stances, target, scoring, the swing on duck / cover
+  left / cover right, the hand-over to the counter, reduced motion, the result message); `verify-kicks.mjs` allows the
+  two extra punches in the Boxing round for either trainer.
+
+**Credits for this ledger: 434.75** (Parts 1-3: 278.75; Part 4: female 128, male arc 28).
 
 ## How the new cues fit the page (the proposal Part 3 followed)
 

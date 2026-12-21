@@ -1847,10 +1847,10 @@ window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||fading||state==='i
 /* Preload: the STARTER clip with the page (it plays on START), the FAIL clips once a round starts. */
 try{if(!reduced&&ss.get(CFG.starterKey)!=='1')preload(avatar,['starter']);}catch{}
 })();</script>
-<script data-tm="boxhold">/* TM-BOXHOLD v1: Boxing overhand / body hook holds and the hook swing, male trainer (tools/boxing_holds.py, BOXING-ART.md) */
+<script data-tm="boxhold">/* TM-BOXHOLD v1: Boxing overhand / body hook holds and the hook swing (tools/boxing_holds.py, BOXING-ART.md) */
 const TMBoxHolds=window.TMBoxHolds=(()=>{
-const D={"cell":[304,448],"fps":8,"n":{"male":{"overhand":33,"body":33,"swing":33}},"pts":{"male":{"overhand":[0.6884,0.1321],"body":[0.4069,0.4806]}},"side":{"male":{"overhand":"R","body":"L"}},"axis":{"male":0.5027},"apex":{"male":{"frame":14,"ms":1750,"side":"L"}},"margin":{"male":[72,72]}},CUES={"OVERHAND": "overhand", "LEAD BODY HOOK": "body"},EXTRA=[["JAB", "OVERHAND"], ["JAB", "CROSS", "OVERHAND"], ["LEAD BODY HOOK", "CROSS"], ["JAB", "LEAD BODY HOOK", "HOOK"]],FADE=140,store={};
-let curKey='',since=0,lastPad=null,lastInfo=null,swingFrame=-1;
+const D={"cell":[304,448],"fps":8,"n":{"male":{"overhand":33,"body":33,"swing":33},"female":{"overhand":33,"body":33,"swing":33}},"pts":{"male":{"overhand":[0.6884,0.1321],"body":[0.4069,0.4806]},"female":{"overhand":[0.726,0.1167],"body":[0.3929,0.4865]}},"side":{"male":{"overhand":"R","body":"L"},"female":{"overhand":"R","body":"L"}},"axis":{"male":0.5027,"female":0.4948},"apex":{"male":{"frame":18,"ms":2250,"side":"L","back":27},"female":{"frame":14,"ms":1750,"side":"L","back":29}},"margin":{"male":[72,72],"female":[72,72]}},CUES={"OVERHAND": "overhand", "LEAD BODY HOOK": "body"},EXTRA=[["JAB", "OVERHAND"], ["JAB", "CROSS", "OVERHAND"], ["LEAD BODY HOOK", "CROSS"], ["JAB", "LEAD BODY HOOK", "HOOK"]],FADE=140,store={};
+let curKey='',since=0,lastPad=null,lastInfo=null,swingFrame=-1,tail=null;
 const box=()=>!!(window.TMDisc&&TMDisc.round()&&!TMDisc.kicks);
 const has=a=>!!(D.n[a]&&Object.keys(D.n[a]).length);
 const on=()=>box()&&has(avatar);
@@ -1879,7 +1879,11 @@ function paint(c,g,a,st,idx,mirror,off,alpha){
 /* The holder during OVERHAND / LEAD BODY HOOK (and the hit flash right after): true when drawn. */
 function draw(c,g,a,now,off,under){
  if(!on())return false;want(a);
- const i=cue(now);if(!i){curKey='';return false;}
+ const i=cue(now);
+ if(tail&&(active||reduced)){tail=null;swingFrame=-1;}   /* the next cue (the counter) takes over */
+ if(!i&&tail){   /* after a duck / cover: the swing plays on until the mitt is back in the guard */
+  const idx=Math.floor(((now-tail.at)/tail.s-tail.contact+D.apex[a].ms)*D.fps/1000);if(tail.a===a&&idx<=D.apex[a].back){swingFrame=idx;return paint(c,g,a,'swing',idx,tail.mirror,off,1);}tail=null;swingFrame=-1;}
+ if(!i){curKey='';return false;}
  if(!ok(img(a,i.st)))return false;
  const key=i.st+(i.mirror?'~':'');if(key!==curKey){curKey=key;since=now;}
  const n=D.n[a][i.st],idx=reduced?0:Math.floor((now-since)/(1000/D.fps))%n,fade=reduced?1:Math.min(1,(now-since)/FADE);
@@ -1894,9 +1898,10 @@ function swing(g,now,clip){
  const s=clip.stretch||1,el=(now-clip.at)/s,contact=clip.contacts[0]/s,A=D.apex[avatar],n=D.n[avatar].swing;
  const idx=Math.max(0,Math.min(n-1,Math.floor((el-contact+A.ms)*D.fps/1000)));
  const from=clip.name==='cover'&&clip.side>0?'R':'L',mirror=from!==A.side;
+ tail={a:avatar,mirror,at:clip.at,s,contact};
  swingFrame=idx;return paint(ctx,g,avatar,'swing',idx,mirror,0,1);
 }
-/* Four extra Boxing Combo sequences with the new cues, for the male trainer only (added at START, removed otherwise). */
+/* Four extra Boxing Combo sequences with the new cues, for a trainer with the strips (added at START, removed otherwise). */
 function sync(){const has1=BOX_SEQUENCES.some(s=>s.some(n=>CUES[n])),want1=on()&&D.n[avatar].overhand&&D.n[avatar].body;
  if(want1&&!has1)BOX_SEQUENCES.push(...EXTRA.map(s=>s.slice()));
  else if(!want1&&has1)for(let i=BOX_SEQUENCES.length-1;i>=0;i--)if(BOX_SEQUENCES[i].some(n=>CUES[n]))BOX_SEQUENCES.splice(i,1);}

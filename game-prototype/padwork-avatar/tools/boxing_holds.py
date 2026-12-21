@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Boxing holds and the hook swing for the male trainer (owner, 2026-12-21: "make the overhand, body hook and swing clips";
+"""Boxing holds and the hook swing, male and female trainers (owner, 2026-12-21: "make the overhand, body hook and swing clips";
 stills OVERHAND-3, BODY-R3 and SWING-R2 approved). Ledger and proposal: BOXING-ART.md. Run by tools/discipline.py after
 tools/intro_fail.py; also on its own:
 
@@ -10,18 +10,19 @@ tools/intro_fail.py; also on its own:
    cells, matched in colour to the round's idle strip (intro_fail.match_idle). A hold's last frame is dropped when it
    repeats the first. The mitt point of each hold (the scored pad) and the swing's apex (the frame where the mitt is
    largest) are measured on the fitted frames.
-2. Page: the TM-BOXHOLD module (end of <body>, after TM-INTRO). Boxing round, male trainer only:
+2. Page: the TM-BOXHOLD module (end of <body>, after TM-INTRO). Boxing round, for each trainer whose three strips exist:
    - two new pad cues, OVERHAND (rear hand, the raised mitt) and LEAD BODY HOOK (lead hand, the low mitt), in four extra
-     Boxing Combo sequences that are added at START for the male trainer and taken out for the female one; touch-scored
+     Boxing Combo sequences that are added at START (and taken out for a trainer without the strips); touch-scored
      like every pad cue (a tap on the lit mitt in time: 100 + the streak bonus). Camera rounds use the same reach-to-mitt
      rule as the other pads; nobody has measured how well the camera sees an overhand or a body hook.
    - the two hold loops play while those cues are up (frame 0 is the approved still; a 140 ms fade from the idle strip),
      mirrored about the body axis when the cue lands on the other side (southpaw).
    - the swing replaces the art of the existing `duck` and `cover` defence entries: its apex is timed to the entry's
-     contact, mirrored for `cover` right. Scoring, timing, counters and the result fields are the existing ones.
+     contact, mirrored for `cover` right. After the entry it plays on toward the guard (apex `back`) until the next cue (the
+     counter) takes over. Scoring, timing, counters and the result fields are the existing ones.
    The holds hook in by wrapping TMSprites.draw (the Boxing round's drawer); no line of the page is edited.
    Reduced motion: the holds show their first frame, the swing is not played (the old defence art stays). The strips are
-   requested only in a male Boxing round. Without them the old red-mitt strips draw as before.
+   requested only in a Boxing round, for the trainer on screen. Without them the old red-mitt strips draw as before.
 """
 import json, pathlib, re, sys
 import numpy as np
@@ -31,8 +32,14 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / 'tools'))
 PAGES = ['index.html', 'boxing/index.html', 'combo/index.html', 'defense/index.html', 'kickboxing/index.html', 'technique/index.html']
 # state: the still it is fitted to, and for the holds the screen side the scored mitt is on in that still
+# hold: frames replaced by the one before (female overhand frame 28: a red shape flies in at the top right).
+# keep: the frames kept (a row of the swing's wider cells must stay under WebP's 16,383 px).
+# The male swing is the "real arc" take (owner, 2026-12-21: "one more try for a real arc"): the mitt goes out to the side
+# and sweeps across in front of his face at head height; the apex is where it crosses the body axis (apex 'cross').
 STATES = {'male': {'overhand': {'still': 'box-overhand', 'side': 'R'}, 'body': {'still': 'box-body', 'side': 'L'},
-                   'swing': {'still': 'neutral', 'margin': [72, 72], 'keep': list(range(4, 37))}}}   # 0.5-4.5 s: a 41-frame row of the wider cells is over WebP's 16383 px   # cell px added left/right and on top: the arm and the mitt leave the still's box
+                   'swing': {'still': 'neutral', 'margin': [72, 72]}},
+          'female': {'overhand': {'still': 'box-overhand', 'side': 'R', 'hold': [28]}, 'body': {'still': 'box-body', 'side': 'L'},
+                     'swing': {'still': 'neutral', 'margin': [72, 72], 'keep': list(range(4, 37))}}}
 CUES = {'OVERHAND': 'overhand', 'LEAD BODY HOOK': 'body'}
 EXTRA = [['JAB', 'OVERHAND'], ['JAB', 'CROSS', 'OVERHAND'], ['LEAD BODY HOOK', 'CROSS'], ['JAB', 'LEAD BODY HOOK', 'HOOK']]
 
@@ -67,12 +74,26 @@ def build_assets(dist):
             keep = c.get('keep', list(range(n))); n = len(keep)
             row = Image.new('RGBA', (W * n, H), (0, 0, 0, 0))
             for i, j in enumerate(keep):
+                while j in c.get('hold', []): j -= 1
                 row.paste(tc.place(sheet.crop((j * cell[0], 0, (j + 1) * cell[0], cell[1])), a * tc.Q, (cc[0] * tc.Q + mx, cc[1] * tc.Q + my), (W, H), Image.NEAREST), (i * W, 0))
-            if st == 'swing':   # the apex: the first frame where the red mitt is near its largest (it arrives at the camera)
-                areas = [int(red_mask(np.asarray(row.crop((i * W, 0, (i + 1) * W, H)))).sum()) for i in range(n)]
-                k = next(i for i, v in enumerate(areas) if v >= 0.8 * max(areas)); m = red_mask(np.asarray(row.crop((k * W, 0, (k + 1) * W, H))))
-                big = blobs(m)[0]
-                data['apex'][t] = {'frame': k, 'ms': round(k * 1000 / fj['fps']), 'side': 'L' if big[2].mean() - mx < data['axis'][t] * tc.OW else 'R'}
+            if st == 'swing':   # the apex: the mitt, after it has swung out wide, crosses the body axis at head height
+                ax = data['axis'][t] * tc.OW + mx; k = side = None
+                for i in range(n):
+                    m = red_mask(np.asarray(row.crop((i * W, 0, (i + 1) * W, H))))
+                    for b in blobs(m):
+                        if b[0] < 150: continue
+                        cx, cy = float(b[2].mean()), float(b[1].mean())
+                        if cy > my + 0.30 * tc.OH: continue          # below the shoulders: a mitt in the guard
+                        if side is None and abs(cx - ax) > 0.22 * tc.OW: side = 'L' if cx < ax else 'R'
+                        elif side and abs(cx - ax) < 0.08 * tc.OW: k = i; break
+                    if k is not None: break
+                assert k is not None, f'{t} swing: no apex found'
+                # back: the first frame after the apex with the mitts in the guard again (their red overlaps frame 0's)
+                r0 = red_mask(np.asarray(row.crop((0, 0, W, H)))); back = n - 1
+                for i in range(k + 1, n):
+                    ri = red_mask(np.asarray(row.crop((i * W, 0, (i + 1) * W, H))))
+                    if (ri & r0).sum() / max(1, (ri | r0).sum()) > 0.6: back = i; break
+                data['apex'][t] = {'frame': k, 'ms': round(k * 1000 / fj['fps']), 'side': side, 'back': back}
                 data['margin'][t] = [mx, my]
             else:               # the scored mitt on the fitted first frame: the raised one (overhand) or the low one (body)
                 m = red_mask(np.asarray(row.crop((0, 0, tc.OW, tc.OH)))); bs = [b for b in blobs(m) if b[0] >= 150][:2]
@@ -87,10 +108,10 @@ def build_assets(dist):
     return data
 
 
-MODULE = r"""<script data-tm="boxhold">/* TM-BOXHOLD v1: Boxing overhand / body hook holds and the hook swing, male trainer (tools/boxing_holds.py, BOXING-ART.md) */
+MODULE = r"""<script data-tm="boxhold">/* TM-BOXHOLD v1: Boxing overhand / body hook holds and the hook swing (tools/boxing_holds.py, BOXING-ART.md) */
 const TMBoxHolds=window.TMBoxHolds=(()=>{
 const D=__DATA__,CUES=__CUES__,EXTRA=__EXTRA__,FADE=140,store={};
-let curKey='',since=0,lastPad=null,lastInfo=null,swingFrame=-1;
+let curKey='',since=0,lastPad=null,lastInfo=null,swingFrame=-1,tail=null;
 const box=()=>!!(window.TMDisc&&TMDisc.round()&&!TMDisc.kicks);
 const has=a=>!!(D.n[a]&&Object.keys(D.n[a]).length);
 const on=()=>box()&&has(avatar);
@@ -119,7 +140,11 @@ function paint(c,g,a,st,idx,mirror,off,alpha){
 /* The holder during OVERHAND / LEAD BODY HOOK (and the hit flash right after): true when drawn. */
 function draw(c,g,a,now,off,under){
  if(!on())return false;want(a);
- const i=cue(now);if(!i){curKey='';return false;}
+ const i=cue(now);
+ if(tail&&(active||reduced)){tail=null;swingFrame=-1;}   /* the next cue (the counter) takes over */
+ if(!i&&tail){   /* after a duck / cover: the swing plays on until the mitt is back in the guard */
+  const idx=Math.floor(((now-tail.at)/tail.s-tail.contact+D.apex[a].ms)*D.fps/1000);if(tail.a===a&&idx<=D.apex[a].back){swingFrame=idx;return paint(c,g,a,'swing',idx,tail.mirror,off,1);}tail=null;swingFrame=-1;}
+ if(!i){curKey='';return false;}
  if(!ok(img(a,i.st)))return false;
  const key=i.st+(i.mirror?'~':'');if(key!==curKey){curKey=key;since=now;}
  const n=D.n[a][i.st],idx=reduced?0:Math.floor((now-since)/(1000/D.fps))%n,fade=reduced?1:Math.min(1,(now-since)/FADE);
@@ -134,9 +159,10 @@ function swing(g,now,clip){
  const s=clip.stretch||1,el=(now-clip.at)/s,contact=clip.contacts[0]/s,A=D.apex[avatar],n=D.n[avatar].swing;
  const idx=Math.max(0,Math.min(n-1,Math.floor((el-contact+A.ms)*D.fps/1000)));
  const from=clip.name==='cover'&&clip.side>0?'R':'L',mirror=from!==A.side;
+ tail={a:avatar,mirror,at:clip.at,s,contact};
  swingFrame=idx;return paint(ctx,g,avatar,'swing',idx,mirror,0,1);
 }
-/* Four extra Boxing Combo sequences with the new cues, for the male trainer only (added at START, removed otherwise). */
+/* Four extra Boxing Combo sequences with the new cues, for a trainer with the strips (added at START, removed otherwise). */
 function sync(){const has1=BOX_SEQUENCES.some(s=>s.some(n=>CUES[n])),want1=on()&&D.n[avatar].overhand&&D.n[avatar].body;
  if(want1&&!has1)BOX_SEQUENCES.push(...EXTRA.map(s=>s.slice()));
  else if(!want1&&has1)for(let i=BOX_SEQUENCES.length-1;i>=0;i--)if(BOX_SEQUENCES[i].some(n=>CUES[n]))BOX_SEQUENCES.splice(i,1);}

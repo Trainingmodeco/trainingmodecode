@@ -1,9 +1,9 @@
-// Real Chromium: the male Boxing overhand / body hook holds and the hook swing (tools/boxing_holds.py, BOXING-ART.md).
-// Checks: the four extra sequences are in the Boxing deck for the male trainer only; OVERHAND (rear hand) and LEAD BODY
+// Real Chromium: the Boxing overhand / body hook holds and the hook swing, male and female trainers (tools/boxing_holds.py, BOXING-ART.md).
+// Checks: the four extra sequences are in the Boxing deck for both trainers (never in a kick discipline); OVERHAND (rear hand) and LEAD BODY
 // HOOK (lead hand, low mitt) draw their hold loop, the touch target sits on the hold's mitt and mirrors for southpaw, and a
 // tap scores as any pad cue (100 + streak); the swing is the art of `duck` and `cover` (left as generated, right mirrored),
 // timed so its apex is on the contact, with the existing scoring (DUCK +100, COVER +100) and counters; reduced motion
-// keeps the old defence art; the female trainer and the kick disciplines load none of it; one valid padwork_result.
+// keeps the old defence art; the kick disciplines load none of it; one valid padwork_result.
 // Usage: node verify-boxholds.mjs [dist-dir] [--shots <dir>]   env: PW_MODULES, CHROME
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
 import { validateResult } from './app-integration/padwork-result.js';
@@ -38,15 +38,15 @@ const freeze = (fr) => fr.evaluate(() => { group = null; pendingCounter = null; 
 const shot = async (page, name) => { if (shots) { fs.mkdirSync(shots, { recursive: true }); await page.screenshot({ path: path.join(shots, name + '.png') }); } };
 
 // 1. Deck: four extra sequences for the male trainer, none for the female one or in Kickboxing
-for (const [disc, trainer, want] of [['boxing', 'male', true], ['boxing', 'female', false], ['kickboxing', 'male', false]]) {
+for (const [disc, trainer, want] of [['boxing', 'male', true], ['boxing', 'female', true], ['kickboxing', 'male', false], ['kickboxing', 'female', false]]) {
   const { page, fr } = await open(disc, { trainer }); await start(page, fr);
   const d = await fr.evaluate(() => ({ seq: BOX_SEQUENCES.length, extra: BOX_SEQUENCES.filter((s) => s.includes('OVERHAND') || s.includes('LEAD BODY HOOK')).length, on: TMBoxHolds.on(), req: TMBoxHolds.requested().length }));
   say(want ? d.extra === 4 && d.on : d.extra === 0 && !d.on && d.req === 0, `${disc} ${trainer}: ${d.extra} extra sequences (of ${d.seq}), holds ${d.on ? 'on' : 'off'}, ${d.req} hold strips requested`);
   await page.context().close();
 }
 // 2. The holds: art, target on the hold's mitt (mirrored for southpaw), a tap scores
-for (const stance of ['orthodox', 'southpaw']) {
-  const { page, fr } = await open('boxing', { stance }); await start(page, fr);
+for (const trainer of ['male', 'female']) for (const stance of ['orthodox', 'southpaw']) {
+  const { page, fr } = await open('boxing', { stance, trainer }); await start(page, fr);
   for (const [name, st, side] of [['OVERHAND', 'overhand', stance === 'orthodox' ? 'R' : 'L'], ['LEAD BODY HOOK', 'body', stance === 'orthodox' ? 'L' : 'R']]) {
     await freeze(fr);
     await fr.evaluate((n) => { newCall(performance.now(), n); active.until = Infinity; }, name); await page.clock.runFor(400); await page.waitForTimeout(250); await page.clock.runFor(50);
@@ -55,16 +55,16 @@ for (const stance of ['orthodox', 'southpaw']) {
       return { state: TMBoxHolds.state(), side: active.side, pad: active.pad, cue: document.getElementById('cue')?.textContent, dx: Math.round(t.left + t.width / 2 - ar.left - x), dy: Math.round(t.top + t.height / 2 - ar.top - y), screenX: x / rect.w, hits: out.hit, score: out.score }; });
     const wantState = st + (side === (st === 'overhand' ? 'R' : 'L') ? '' : '~');   // the approved stills: overhand mitt on the right, body mitt on the left
     say(a.state === wantState && a.side === side && (name === 'LEAD BODY HOOK' ? a.pad === 'low' : true) && Math.abs(a.dx) <= 2 && Math.abs(a.dy) <= 2 && ((side === 'R') === (a.screenX > 0.5)),
-      `${stance} ${name}: hold "${a.state}", ${a.side === 'L' ? 'left' : 'right'} hand, pad ${a.pad}, the target on the hold's mitt (${a.dx},${a.dy}) on the ${a.screenX > .5 ? 'right' : 'left'} of the screen, cue "${a.cue}"`);
-    await shot(page, `hold-${st}-${stance}`);
+      `${trainer} ${stance} ${name}: hold "${a.state}", ${a.side === 'L' ? 'left' : 'right'} hand, pad ${a.pad}, the target on the hold's mitt (${a.dx},${a.dy}) on the ${a.screenX > .5 ? 'right' : 'left'} of the screen, cue "${a.cue}"`);
+    await shot(page, `${trainer}-hold-${st}-${stance}`);
     await fr.click('#target'); await page.clock.runFor(50);
     const h = await fr.evaluate(() => ({ hits: out.hit, score: out.score }));
-    say(h.hits === a.hits + 1 && h.score >= a.score + 100, `${stance} ${name}: a tap on the mitt scores (hits ${a.hits} -> ${h.hits}, score ${a.score} -> ${h.score})`);
+    say(h.hits === a.hits + 1 && h.score >= a.score + 100, `${trainer} ${stance} ${name}: a tap on the mitt scores (hits ${a.hits} -> ${h.hits}, score ${a.score} -> ${h.score})`);
   }
   await page.context().close();
 }
 // 3. The swing as the art of duck and cover: apex on the contact, DUCK and COVER score as before, counters unchanged
-{ const { page, fr } = await open('boxing'); await start(page, fr);
+for (const trainer of ['male', 'female']) { const { page, fr } = await open('boxing', { trainer }); await start(page, fr);
   for (const [i, btn, pts, counter] of [[2, 'duck', 100, 'LEAD UPPERCUT'], [4, 'cover-left', 100, 'HOOK'], [5, 'cover-right', 100, 'HOOK']]) {
     await freeze(fr);
     const before = await fr.evaluate(() => out.score);
@@ -72,16 +72,20 @@ for (const stance of ['orthodox', 'southpaw']) {
     const c = await fr.evaluate(() => Math.round(active.contacts[0]));
     await page.clock.runFor(c - 350); await page.waitForTimeout(200); await page.clock.runFor(50);
     const pre = await fr.evaluate(() => TMBoxHolds.swingFrame());
-    await fr.click(`[data-move="${btn}"]`); await page.clock.runFor(290); await page.waitForTimeout(200); await page.clock.runFor(20);
+    const shown = await fr.evaluate((b) => { const e = document.querySelector(`[data-move="${b}"]`); if (!e || e.hidden) return false; e.click(); return true; }, btn); await page.clock.runFor(290);   // a direct click: no actionability retries while the clock is paused await page.waitForTimeout(200); await page.clock.runFor(20);
     const at = await fr.evaluate(() => ({ f: TMBoxHolds.swingFrame(), apex: TMBoxHolds.data.apex[avatar].frame }));
-    await shot(page, `swing-${btn}`);
-    await page.clock.runFor(1500);
+    await shot(page, `${trainer}-swing-${btn}`);
+    await page.clock.runFor(600); await page.waitForTimeout(150); await page.clock.runFor(20);
+    const tl = await fr.evaluate(() => ({ f: TMBoxHolds.swingFrame(), def: !!active?.contacts, cue: active && !active.contacts ? active.name : '', back: TMBoxHolds.data.apex[avatar].back }));
+    await page.clock.runFor(1500); await page.waitForTimeout(150); await page.clock.runFor(20);
+    const tl2 = await fr.evaluate(() => [TMBoxHolds.swingFrame(), !!active, active?.name, state, TMBoxHolds.state()].join('|'));
+    say(((tl.f > at.apex && tl.f <= tl.back) || (tl.f === -1 && tl.cue)) && tl2.startsWith('-1|'), `${trainer} ${btn}: after the contact the swing plays on toward the guard (frame ${tl.f}, guard at ${tl.back}) until the next cue takes over (${tl.cue || tl2.split('|')[2] || 'idle'}); no stale swing frame after`);
     const r = await fr.evaluate(() => ({ score: out.score, def: { ...out.defense }, counter: pendingCounter || active?.name || null }));
-    say(pre >= 0 && pre < at.apex && Math.abs(at.f - at.apex) <= 1 && r.score - before >= pts, `${btn}: the swing plays (frame ${pre} before, ${at.f} at the contact, apex ${at.apex}), +${r.score - before} points (${JSON.stringify(r.def)}), counter ${r.counter}`);
+    say(shown && pre >= 0 && pre < at.apex && Math.abs(at.f - at.apex) <= 1 && r.score - before >= pts, `${trainer} ${btn}: the swing plays (frame ${pre} before, ${at.f} at the contact, apex ${at.apex}), +${r.score - before} points (${JSON.stringify(r.def)}), counter ${r.counter}`);
   }
   const msgs = await (async () => { await fr.click('#stop'); await page.clock.runFor(300); return page.evaluate(() => got.filter((m) => m.data?.type === 'padwork_result')); })();
   const v = msgs[0] && validateResult({ origin, source: 'f', data: msgs[0].data }, { expectedOrigin: origin, expectedSource: 'f', now: Date.parse(msgs[0].data.endedAt) + 1000 });
-  say(msgs.length === 1 && v?.ok && msgs[0].data.discipline === 'Boxing', `one padwork_result, Boxing, the app's validator accepts it${v?.ok ? '' : ': ' + JSON.stringify(v)}`);
+  say(msgs.length === 1 && v?.ok && msgs[0].data.discipline === 'Boxing', `${trainer}: one padwork_result, Boxing, the app's validator accepts it${v?.ok ? '' : ': ' + JSON.stringify(v)}`);
   await page.context().close(); }
 // 4. Reduced motion: no swing (the old defence art), the holds hold their first frame
 { const { page, fr } = await open('boxing', { reduced: true }); await start(page, fr); await freeze(fr);

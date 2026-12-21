@@ -227,9 +227,9 @@ for (const [key, label] of Object.entries(DISCS)) for (const vp of [{ w: 360, h:
   say(!!v?.ok && Object.keys(m).sort().join() === RESULT_KEYS, `${tag}: the app's validator accepts it, same fields as before ${v?.ok ? '' : JSON.stringify(v?.reasons)}`);
   const xp = await fr.evaluate(() => ({ hit: out.hit, best: out.best }));
   say(m && m.strikesLanded === xp.hit && m.prototypeXp === xp.hit * 5 + xp.best * 2 && m.strikesLanded > 10, `${tag}: ${m?.strikesLanded}/${m?.strikesCalled} landed, prototype XP ${m?.prototypeXp} by the old rule (hits*5 + best streak*2)`);
-  const BOX_MALE = ['OVERHAND', 'LEAD BODY HOOK'];   // the male Boxing trainer's extra punches (tools/boxing_holds.py)
+  const BOX_MALE = ['OVERHAND', 'LEAD BODY HOOK'];   // the Boxing trainers' extra punches (tools/boxing_holds.py)
   const pads = [...seen.pads], kickCues = pads.filter((n) => !PUNCHES.includes(n) && !(key === 'boxing' && BOX_MALE.includes(n))), headCue = [...seen.cues].some((c) => /SLIP|DUCK|COVER/.test(c));
-  if (key === 'boxing') say(!kickCues.length && [...seen.def].some((d) => HEAD_MOVES.includes(d)) && headCue, `${tag}: punches only (${pads.length} kinds${pads.some((x) => BOX_MALE.includes(x)) ? ', with the male overhand / lead body hook' : ''}), head movement seen (${[...seen.def].join(',')})`);
+  if (key === 'boxing') say(!kickCues.length && [...seen.def].some((d) => HEAD_MOVES.includes(d)) && headCue, `${tag}: punches only (${pads.length} kinds${pads.some((x) => BOX_MALE.includes(x)) ? ', with the overhand / lead body hook' : ''}), head movement seen (${[...seen.def].join(',')})`);
   else say(kickCues.length >= 5 && pads.some((n) => PUNCHES.includes(n)) && ![...seen.def].some((d) => HEAD_MOVES.includes(d)) && !headCue, `${tag}: punches and ${kickCues.length} kinds of kick-side strikes, defence ${[...seen.def].join(',')}, no head movement cue`);
   say(seen.counters > 0, `${tag}: counter punches called (${seen.counters} samples)`);
   say(menu.sh <= menu.ih && menu.sw <= menu.iw && roundScroll.sh <= roundScroll.ih && roundScroll.sw <= roundScroll.iw, `${tag}: menu and round fit with no scroll (menu ${menu.sh}/${menu.ih}, round ${roundScroll.sh}/${roundScroll.ih})`);
