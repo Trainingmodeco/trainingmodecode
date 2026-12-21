@@ -2,7 +2,34 @@
 
 Pad Work is the pad-holder round from the game prototype, embedded in Practice Mode.
 It is **held**: `PAD_WORK = false` in `components/training-mode/PracticeMode.jsx`.
-Nobody sees it except the owner preview. To release it, flip that constant to `true`.
+Nobody sees it except the owner preview. To release it, flip that constant to `true` **and** remove the site gate
+below, in the same update.
+
+## Off the public site until it ships (owner, 2026-12-21)
+
+"Keep Pad Work off the public site until it ships." The files in `public/pad-work/` are deployed with the app, but
+Netlify's edge answers **404** for every address under `/pad-work/` (page, scripts, sprites, strips, clips, models, any
+letter case or an encoded hyphen) unless the request carries the cookie `tm_owner_preview=1`. Google's reviewers and
+anyone who guesses the address get the 404; the response is `private, no-store` and `noindex`.
+
+| Piece | Where |
+|---|---|
+| The gate (edge function, declares its own path pattern, fails closed) | `netlify/edge-functions/pad-work-gate.mjs` |
+| The cookie the app sets when the owner preview turns on or off, and once on each app load | `components/training-mode/data/ownerCookie.js`, called from `data/concepts` (`setOwnerPreview`, `isOwnerPreview`) |
+| Cache headers kept `private` while held | `netlify.toml` |
+| The checks (gate logic with fake requests, every file under the gate, nothing else gated, the app's cookie) | `npm run test:padwork`, "public site gate" |
+
+**How the owner opens it:** with the owner preview on (the Strike Lab switch, or `?owner=1` on a deploy preview), open
+the app once on that phone after the deploy: the app writes the cookie, and Practice Mode's PAD WORK loads in its frame
+as before. Turning the owner preview off clears the cookie. A phone or browser that never had the owner preview on
+gets the 404. The cookie is a switch, not a password: someone who knows its name could set it by hand.
+
+Local dev (`npm run web`), the CI static servers and `scripts/pad-work-live-check.mjs` have no Netlify edge, so the
+gate does nothing there.
+
+**Ship day:** delete `netlify/edge-functions/pad-work-gate.mjs` and the "public site gate" block of
+`scripts/test-pad-work.mjs`, set the two `/pad-work/` cache headers in `netlify.toml` back to `public`, flip `PAD_WORK`
+to `true`, all in one PR. The cookie helper can stay (it is harmless) or go with the gate.
 
 ## What is in the app
 
@@ -138,7 +165,7 @@ node scripts/lock-assets.mjs --write
 
 ## Checks
 
-- `npm run test:padwork` — result validation, XP rule, embed wiring, `padwork_next`, `?bottom`, the kick line, the Back prompt, held flag, gated hand-offs.
+- `npm run test:padwork` — result validation, XP rule, embed wiring, `padwork_next`, `?bottom`, the kick line, the Back prompt, held flag, gated hand-offs, the public site gate.
 - `CHROME_PATH=... node scripts/pad-work-live-check.mjs` — on the built `dist/`: hidden without owner preview,
   a touch round is played in the frame and logged with the app's XP, Kickboxing / Muay Thai / MMA open the same page with
   their discipline (no camera button, kick pads called), the frame ends above
