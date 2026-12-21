@@ -10,7 +10,10 @@ const srv=http.createServer((q,r)=>{let p=q.url.split('?')[0];if(p==='/__host.ht
 const base=`http://localhost:${srv.address().port}`;
 const b=await chromium.launch({executablePath:process.env.CHROME||undefined,args:['--no-sandbox']});
 async function round(early){
-  const page=await (await b.newContext({viewport:{width:420,height:820},hasTouch:true})).newPage(); await page.clock.install({time:new Date(2026,11,20,12)});
+  // No trainer STARTER here (verify-intro.mjs checks it): since the Boxing clips (#148) the STARTER may wait up to 5 s for
+  // its clip, which the fake clock below runs through before the image is in, so the early round would be too short.
+  const ctx=await b.newContext({viewport:{width:420,height:820},hasTouch:true}); await ctx.addInitScript(()=>{try{sessionStorage.setItem('tm-pad-intro-off','1');}catch{}});
+  const page=await ctx.newPage(); await page.clock.install({time:new Date(2026,11,20,12)});
   await page.goto(base+'/__host.html'); await page.clock.runFor(1500); const fr=page.frames().find(f=>f!==page.mainFrame());
   await fr.click('#touch'); await page.clock.runFor(early?16000:70000);
   if(early){await fr.click('#stop');await page.clock.runFor(500);}
