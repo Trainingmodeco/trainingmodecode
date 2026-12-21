@@ -64,3 +64,11 @@ held features not mentioned, counts verified: 434 active exercises, 430 animated
 `docs/store/screenshots/` holds 8 phone shots at 1080x2160; `docs/store/feature-graphic-1024x500.png` (RGB, no alpha); `docs/store/ART-REVIEW.md`
 lists the art files for the owner's look-alike review. Still open: `public/support.html` and `public/terms.html` still talk about Pro and
 subscriptions; contact email and Play Console fields are the owner's.
+
+## Play prep pass (2026-12-20, branch `claude/play-prep-20261221`, PR into `app`, not merged)
+Privacy page: the backup paragraph now names the profile details, weight log, device code and device kind it holds (`public/privacy.html`, dated 2026-12-20).
+`docs/store/LISTING.md`: counts re-checked (434 active exercises, 433 animated; title 29, short 79, full 1,759) and the age-rating line about ghosts corrected;
+Pro is not decided, so a FREE-ONLY (recommended) and a WITH PRO variant are written out at the end. `docs/store/DATA-SAFETY.md`: two rows added (Other info, Device IDs) and an open question on run map tiles.
+New: `docs/store/PLAY-FORMS-DRAFT.md` (Console App content answers, each with its file), `docs/store/CLOSED-TEST-KIT.md` (tester message, checklist, form).
+Web manifest: `id`, `scope`, `categories`, four `screenshots` (`public/static/store/`). The 512 px Play icon was already a 32-bit RGBA PNG (checked, unchanged).
+Still open for the owner: the package name, the contact email on the listing, the Pro decision, a report-a-name button, the map tiles variable, `l6-dormant`, `l5-web`.
