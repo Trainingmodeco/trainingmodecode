@@ -13,6 +13,14 @@
   # Expo/Metro can be memory-hungry on CI.
   NODE_OPTIONS = "--max-old-space-size=4096"
 
+# Pull-request previews are not built. Every push to an open PR used to cost a full
+# build, and the Netlify plan caps build minutes per month (hit 125% on 2026-12-21,
+# which paused every build). CI runs on GitHub Actions, never on a preview, so nothing
+# is lost. Exit 0 from `ignore` means "skip this build". The production branch (app)
+# is untouched and still builds on every push.
+[context.deploy-preview]
+  ignore = "exit 0"
+
 # Bundle files must 404 when missing — NEVER fall through to the SPA rewrite.
 # Serving index.html (200) for a chunk that a newer deploy replaced feeds HTML
 # to the module loader and mixes builds ("Requiring unknown module N"). A clean
