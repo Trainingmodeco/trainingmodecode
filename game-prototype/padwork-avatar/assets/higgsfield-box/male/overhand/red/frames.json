@@ -1,0 +1,21 @@
+{
+ "box": [
+  196,
+  304,
+  568,
+  995
+ ],
+ "frames": 33,
+ "cell": [
+  241,
+  448
+ ],
+ "anchor": [
+  120,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-overhand.mp4",
+ "every_nth_frame": 3
+}

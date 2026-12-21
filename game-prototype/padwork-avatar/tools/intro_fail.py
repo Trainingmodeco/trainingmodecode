@@ -8,8 +8,10 @@ tools/thai_clips.py); also runs on its own:
 1. Assets (dist/moves/intro/, a few KB each): for each trainer, in each pad colour (Muay Thai gold, Kickboxing blue, MMA
    black/white), the PADS_DOWN still with one pad cut out (`<t>-pads-down-one[-suf].webp`) and that pad on its
    own (`<t>-pad[-suf].webp`): the screen-right pad, the one that shows its face, is the thrown one. Boxing has no
-   pads-down pose and its red mitts cover the hands and chest (cutting one out leaves a hole), so Boxing plays the
-   STARTER and the walk-off on its neutral still with no throw, and never FAIL_CAMERA.
+   pads-down pose and its red mitts cover the hands and chest (cutting one out leaves a hole), so the still-based Boxing
+   STARTER and walk-off play on its neutral still with no throw, and never FAIL_CAMERA. Both trainers have Boxing
+   video clips (2026-12-21, BOXING-ART.md): they throw a real mitt, and the page flies `<t>-mitt.webp` (the screen-right
+   mitt of the neutral still, cut on its own) at the glass for their Boxing FAIL_CAMERA.
    The PADS_DOWN stills are copied to dist/moves/poses/. The neck line and head span of each still go into the module
    (the head turns about the neck for the neck crack and the head shake).
 2. Page: the TM-INTRO module (end of <body>, after the embed and award modules, so its finish() wraps theirs) and one
@@ -76,6 +78,12 @@ def neck(a, axis):
     return [int(y), int(x0), int(x1)]
 
 
+def red_mask(a):
+    """The red boxing mitts (the stills' #C0262B family and the 32-colour strips' darker reds): red hue, saturated."""
+    h, s, v = hsv(a)
+    return ((h <= 8) | (h >= 345)) & (s >= 0.5) & (v >= 0.3) & (a[..., 3] > 0)
+
+
 def save(im, path):
     im.save(path, 'WEBP', lossless=True, quality=100, method=6)
 
@@ -103,8 +111,15 @@ def build_assets(dist):
         # body: Boxing gets the neck crack / hops and the walk-off on its neutral still, with no throw (see the module).
         neu = np.asarray(Image.open(dist / 'moves' / 'poses' / f'{t}.webp').convert('RGBA'))
         nal = neu[..., 3] > 0; nax = float(np.where(nal[-12:].any(0))[0].mean())
+        # The Boxing video clips (male, 2026-12-21) throw a real mitt, so the page needs a red mitt to fly at the glass: the
+        # screen-right mitt of the neutral still, cut on its own (only the sprite is used; the holed still never is).
+        mf = np.zeros(nal.shape, bool)
+        for n, ys, xs in components(red_mask(neu)):
+            if n >= 200 and xs.mean() > nax: mf[ys, xs] = True
+        mm = cut(neu, mf); ys, xs = np.where(mm); mbox = [int(xs.min()), int(ys.min()), int(xs.max()) + 1, int(ys.max()) + 1]
+        mitt = np.zeros_like(neu); mitt[mm] = neu[mm]; save(Image.fromarray(mitt).crop(mbox), out / f'{t}-mitt.webp')
         data[t] = {'axis': axis, 'thai': {'pad': box, 'neck': {'down': neck(down, axis), 'ready': neck(ready, axis)}},
-                   'box': {'pad': None, 'axis': round(nax, 1), 'neck': {'down': neck(neu, nax), 'ready': neck(neu, nax)}}}
+                   'box': {'pad': mbox, 'axis': round(nax, 1), 'neck': {'down': neck(neu, nax), 'ready': neck(neu, nax)}}}
         print(f'intro {t}: thrown pad {box}, neck {data[t]["thai"]["neck"]}')
     (out / 'intro.json').write_text(json.dumps(data, indent=1))
     return data
@@ -129,6 +144,59 @@ CLIPS = {'male': {'starter': {'still': 'pads-down'}, 'fail': {'still': 'ready', 
                     # (17) goes straight to her empty raised hand (21, the follow-through), and at that cut the page's pad
                     # flies from where the pad was in frame 17 to the glass.
                     'fail-camera': {'from': 'fail', 'still': 'ready', 'keep': list(range(0, 18)) + list(range(21, 41)), 'launch': 17}}}
+# Boxing, male only until the owner approves (owner, 2026-12-21: "option 2", Boxing-specific clips from the neutral still with
+# the red mitts, not a recolour of the Thai-pad clips). Same recipe: Seedance 2.5 omni_reference, the owner's starter and
+# fail videos as motion reference, the green neutral still as the first (and for the STARTER the last) frame. One colour
+# (red), keyed into assets/higgsfield-intro/male/boxing-<anim>/red/, fitted to the neutral still (the Boxing round draws
+# the trainer in the neutral still's box). FAIL_CAMERA is spliced from the FAIL clip like the female kick one: frames
+# 18-20 (the mitt swung out and released to the left) are cut, and the page's mitt flies at the glass from where the mitt
+# is held overhead in frame 17. The female trainer's Boxing clips follow below.
+CLIPS['male'].update({
+    'boxing-starter': {'still': 'neutral', 'themes': [('red', '')]},
+    'boxing-fail': {'still': 'neutral', 'themes': [('red', '')], 'ev': {'release': 2400}},
+    'boxing-fail-camera': {'from': 'boxing-fail', 'still': 'neutral', 'themes': [('red', '')],
+                           'keep': list(range(0, 18)) + list(range(21, 41)), 'launch': 17}})
+# Female Boxing (owner, 2026-12-21: "yes make the female Boxing starter and fail"): the same recipe on her neutral still. In
+# her FAIL the thrown mitt sails up out of the frame (16-18) and then falls back in (19-20): `solo` keeps only the trainer
+# in those frames (the largest blob and what touches its box). FAIL_CAMERA keeps her whole clip and cuts the mitt from
+# frames 16-20 instead; the page's mitt flies at the glass from where it is in frame 15 (held overhead).
+CLIPS['female'].update({
+    'boxing-starter': {'still': 'neutral', 'themes': [('red', '')]},
+    'boxing-fail': {'still': 'neutral', 'themes': [('red', '')], 'ev': {'release': 2000}, 'solo': [19, 20]},
+    'boxing-fail-camera': {'from': 'boxing-fail', 'still': 'neutral', 'themes': [('red', '')],
+                           'solo': [16, 17, 18, 19, 20], 'launch': 15}})
+THEMES = (('gold', ''), ('kickboxing', '-kickboxing'), ('mma', '-mma'))
+
+
+def solo(cell):
+    """Only the trainer: the largest opaque blob and any blob that touches its box (a strand of hair, a hand); a prop that
+    has left the hand (the thrown mitt, away from the body) is cleared."""
+    a = np.asarray(cell).copy(); bl = _blobs(a[..., 3] > 0)
+    if len(bl) < 2: return cell
+    big = max(bl, key=len); y0, x0 = big.min(0); y1, x1 = big.max(0)
+    for p in bl:
+        if p is big: continue
+        if p[:, 0].max() < y0 or p[:, 0].min() > y1 or p[:, 1].max() < x0 or p[:, 1].min() > x1: a[p[:, 0], p[:, 1]] = 0
+    return Image.fromarray(a)
+
+
+def match_idle(row, t, dist, w=None):
+    """Palette pass for the Boxing clips (2026-12-21): the video clips come out a little darker and less saturated than the
+    round's idle strip they hand over to. A per-channel histogram match of the clip's first frame (the neutral pose) onto
+    the idle strip's first frame gives three 256-entry curves, applied to every frame of the clip."""
+    idle = Image.open(dist / 'moves' / 'anim' / f'{t}-idle.png').convert('RGBA'); cw = idle.width // 33
+    r = np.asarray(idle.crop((0, 0, cw, idle.height))).astype(float); r = r[r[..., 3] > 200][:, :3]
+    a = np.asarray(row).copy(); f0 = a[:, :(w or tc_OW())]; s = f0[f0[..., 3] > 200][:, :3].astype(float)
+    for c in range(3):
+        sv = np.interp(np.arange(256), np.sort(s[:, c]), np.linspace(0, 1, len(s)))
+        lut = np.clip(np.interp(sv, np.linspace(0, 1, len(r)), np.sort(r[:, c])), 0, 255).astype(np.uint8)
+        a[..., c] = lut[a[..., c]]
+    return Image.fromarray(a)
+
+
+def tc_OW():
+    import thai_clips as tc
+    return tc.OW
 
 
 def _blobs(m):
@@ -182,9 +250,10 @@ def build_clips(dist):
     for t, anims in CLIPS.items():
         data[t] = {}
         for an, c in anims.items():
-            base = c.get('from', an); gdir = src / t / base / 'gold'
-            if not (gdir / 'strip.png').exists(): continue
-            still = Image.open(poses / f'{t}-thai-{c["still"]}.webp').convert('RGBA')
+            base = c.get('from', an)
+            if not any((src / t / base / th / 'strip.png').exists() for th in ('gold', 'red')): continue
+            still = Image.open(poses / (f'{t}-neutral.webp' if c['still'] == 'neutral' else f'{t}-thai-{c["still"]}.webp')).convert('RGBA')
+            themes = c.get('themes', THEMES); t0 = themes[0][0]; gdir = src / t / base / t0
             fj = json.load(open(gdir / 'frames.json')); cell = fj['cell']
             f0 = Image.open(gdir / 'strip.png').convert('RGBA').crop((0, 0, cell[0], cell[1]))
             iou, sc, tx, ty = tc.fit(still, f0, fj['box'], cell)
@@ -192,7 +261,7 @@ def build_clips(dist):
             gsheet = Image.open(gdir / 'strip.png').convert('RGBA')
             teeth = {j: teeth_mask(gsheet.crop((j * cell[0], 0, (j + 1) * cell[0], cell[1]))) for j in c.get('teeth', [])}
             for j, m in teeth.items(): assert 6 <= m.sum() <= 60, f'{t} {an}: no teeth found in frame {j}'
-            for th, suf in (('gold', ''), ('kickboxing', '-kickboxing'), ('mma', '-mma')):
+            for th, suf in themes:
                 d = src / t / base / th; fjt = json.load(open(d / 'frames.json')); ct = fjt['cell']
                 a, cc = tc.cell_to_frame(fjt['box'], ct, sc, tx, ty)
                 sheet = Image.open(d / 'strip.png').convert('RGBA'); row = Image.new('RGBA', (tc.OW * n, tc.OH), (0, 0, 0, 0))
@@ -201,12 +270,14 @@ def build_clips(dist):
                     while j in c.get('hold', []): j -= 1
                     fr = sheet.crop((j * ct[0], 0, (j + 1) * ct[0], ct[1]))
                     if j in teeth: fr = whiten_teeth(fr, teeth[j])   # the gold frame's teeth, in every colour (same keying box)
+                    if j in c.get('solo', []): fr = solo(fr)
                     row.paste(tc.place(fr, a * tc.Q, (cc[0] * tc.Q, cc[1] * tc.Q), (tc.OW, tc.OH), Image.NEAREST), (i * tc.OW, 0))
-                if th == 'gold' and 'launch' in c:   # where the pad is in frame `launch`: the gold faces in the top half
+                if th == t0 and 'launch' in c:   # where the pad is in frame `launch`: the gold faces (red mitt) in the top half
                     L = c['launch']; cell = np.asarray(row.crop((L * tc.OW, 0, (L + 1) * tc.OW, tc.OH)))
-                    m = tc.pads(cell, tc.OH / 560)[0]; m[tc.OH // 2:] = False; ys, xs = np.where(m)
+                    m = red_mask(cell) if th == 'red' else tc.pads(cell, tc.OH / 560)[0]; m[tc.OH // 2:] = False; ys, xs = np.where(m)
                     ev['at'] = [round(float(xs.mean()) / tc.OW, 3), round(float(ys.mean()) / tc.OH, 3)]
                     ev['launch'] = round((L + 1) * 1000 / fj['fps'])
+                if th == 'red': row = match_idle(row, t, dist)   # Boxing: match the round's idle strip
                 row.save(out / f'{t}-{an}{suf}.webp', 'WEBP', lossless=True, quality=100, method=6)
             data[t][an] = {'n': n, 'fps': fj['fps'], 'cell': [tc.OW, tc.OH], 'ev': ev}
             print(f'intro clip {t} {an}: {n} frames, fit IoU {iou:.3f}')
@@ -246,8 +317,8 @@ const img=(src,hi)=>store[src]??=(()=>{const i=new Image();i.decoding='async';if
 const ok=i=>!!(i&&i.complete&&i.naturalWidth);
 function set(a){const k=kick(),s=k?(SUF[TMDisc.key]||''):'',d=dir(a),P=k?D[a].thai:D[a].box;
  return {k,P,axis:k?D[a].axis:D[a].box.axis,down:img(k?d+'poses/'+a+'-thai-pads-down'+s+'.webp':ART[a].url),ready:img(k?d+'poses/'+a+'-thai-ready'+s+'.webp':ART[a].url),
-  one:k?img(d+'intro/'+a+'-pads-down-one'+s+'.webp'):img(ART[a].url),pad:k?img(d+'intro/'+a+'-pad'+s+'.webp'):null};}
-let run=null,layer=null;
+  one:k?img(d+'intro/'+a+'-pads-down-one'+s+'.webp'):img(ART[a].url),pad:k?img(d+'intro/'+a+'-pad'+s+'.webp'):P.pad?img(d+'intro/'+a+'-mitt.webp'):null};}
+let run=null,layer=null,fading=false;   /* fading: the crack fades out after FAIL_CAMERA; the round's trainer stays hidden till it is gone */
 const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,inn=p=>p*p,clamp01=p=>Math.max(0,Math.min(1,p));
 const seg=(t,a,b)=>clamp01((t-a)/(b-a));
 function mount(skippable){
@@ -331,7 +402,7 @@ function starter(a){const S=set(a),N=S.P.neck,female=a==='female';
    else headless(L,g,S,S.ready,{});
   }
   return t<this.len;}};}
-function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;
+function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;if(!S.k){S.pad=null;cam=false;}   /* Boxing on the still: no throw (its still keeps both mitts) */
  const REL=1200,FLY=cam?380:420,TURN=REL+500,WALK=TURN+250,GONE=WALK+1100,END=GONE+CFG.EMPTY_MS;
  return {len:END,frame(L,g,t,once){
   const k=g.h/560;
@@ -354,11 +425,14 @@ function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;
   return t<END;}};}
 /* The video-reference clips (kick disciplines): STARTER and FAIL from the owner's acting on our avatar. Each is drawn
    frame by frame in the trainer's box at 8 fps; FAIL_CAMERA is the male clip thrown at the glass, or, for the female
-   trainer, her FAIL clip with the throw to the left cut out: from the pad held overhead the page's pad flies at the glass. The still versions above
-   stay as the fallback (a clip not loaded yet, Boxing, reduced motion). */
-function clipImg(a,an){if(!kick()||!D[a].clips||!D[a].clips[an])return null;return img(dir(a)+'intro/'+a+'-'+an+(SUF[TMDisc.key]||'')+'.webp',an==='starter');}
+   trainer, her FAIL clip with the throw to the left cut out: from the pad held overhead the page's pad flies at the glass.
+   Boxing (both trainers): their own red-mitt STARTER and FAIL, and FAIL_CAMERA with the red mitt flying at the glass.
+   The still versions above stay as the fallback (a clip not loaded yet, reduced motion). */
+/* Kick disciplines: <a>-<an>[-colour]; Boxing: <a>-boxing-<an> in red. */
+function clipName(a,an){const n=kick()?an:'boxing-'+an;return D[a].clips&&D[a].clips[n]?n:null;}
+function clipImg(a,an){const n=clipName(a,an);if(!n)return null;return img(dir(a)+'intro/'+a+'-'+n+(kick()?SUF[TMDisc.key]||'':'')+'.webp',an==='starter');}
 function clipReady(a,an){return ok(clipImg(a,an));}
-function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[an],im=clipImg(a,an),S=set(a),box=S.P.pad,ms=1000/C.fps,len=C.n*ms;
+function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[clipName(a,an)],im=clipImg(a,an),S=set(a),box=S.P.pad,ms=1000/C.fps,len=C.n*ms;
  const ev=C.ev||{};
  return {len:len+empty,frame(L,g,t,once){
   const k=g.h/560;
@@ -372,11 +446,12 @@ function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[an],im=clipImg
    const x=L.x,sq=t>=R+FLY&&t<R+FLY+60;x.save();x.translate(X,Y);x.rotate(rot);x.scale(sc*(sq?1.15:1),sc*(sq?.85:1));x.drawImage(S.pad,-w/2,-h/2,w,h);x.restore();}
   return t<len+empty;}};}
 function preload(a,names){for(const n of names)clipImg(a,n);}
-/* The STARTER for a kick discipline is the video clip. On a phone, START often comes before the clip has downloaded
+const camOk=a=>kick()||!!clipName(a,'fail-camera');   /* Boxing breaks the glass only with its own mitt-throw clip */
+/* The STARTER is the video clip (kick disciplines, and Boxing for the male trainer). On a phone, START often comes before the clip has downloaded
    (it loads with the trainer's Thai-pad clips): then the PADS_DOWN still (the clip's first pose; the READY still the menu
    shows if that is not in yet either) holds until the clip
    is in, up to STARTER_WAIT_MS, and the clip plays from its start. Only a clip that never arrives falls back to the
-   stills version. Boxing has no clip and plays the stills version at once. */
+   stills version. A trainer with no clip plays the stills version at once. */
 function starterAnim(a){const im=clipImg(a,'starter');if(!im)return starter(a);if(ok(im))return clipAnim(a,'starter');
  const S=set(a);let inner=null,t0=0;
  return {frame(L,g,t,once){
@@ -399,8 +474,8 @@ function play(anim,{skippable=true,onEnd=()=>{},keepState}={}){
  const L=mount(skippable),fired=new Set(),t0=performance.now();
  const once=(at,fn)=>{if(!fired.has(at)&&performance.now()-t0>=at){fired.add(at);fn();}};
  let done=false;
- run={L,end(skip){if(done)return;done=true;run=null;const fin=()=>{L.rm();for(const e of [document.getElementById('canvas')])if(e)e.style.transform='';onEnd(!!skip);};
-   if(L.crack&&!skip&&!reduced){L.crack.style.transition='opacity 300ms';L.crack.style.opacity=0;setTimeout(fin,300);}else fin();}};
+ run={L,end(skip){if(done)return;done=true;run=null;const fin=()=>{fading=false;L.rm();for(const e of [document.getElementById('canvas')])if(e)e.style.transform='';onEnd(!!skip);};
+   if(L.crack&&!skip&&!reduced){fading=true;L.crack.style.transition='opacity 300ms';L.crack.style.opacity=0;setTimeout(fin,300);}else fin();}};
  const step=now=>{if(done)return;if(keepState&&!keepState()){run.end(true);return;}
   L.fit();const t=now-t0,g=geometry();L.x.clearRect(0,0,L.W,L.H);const more=anim.frame(L,g,t,once);if(!more){run.end(false);return;}requestAnimationFrame(step);};
  requestAnimationFrame(step);
@@ -421,7 +496,7 @@ finish=function(early=false){
  const called=(out?.hit||0)+(out?.miss||0),acc=called?out.hit/called:0;
  const failed=was&&((early&&sec>=CFG.FAIL_MIN_SEC&&sec<CFG.FAIL_SHORT_SEC)||(called>=CFG.FAIL_MIN_CALLED&&acc<CFG.FAIL_ACCURACY));
  if(was){const n=failed?(+ss.get(CFG.failsKey)||0)+1:0;ss.set(CFG.failsKey,String(n));
-  if(failed){const cam=kick()&&ss.get(CFG.cameraKey)!=='1'&&(n>=CFG.CAMERA_AFTER_FAILS||Math.random()<CFG.CAMERA_CHANCE);if(cam)ss.set(CFG.cameraKey,'1');
+  if(failed){const cam=camOk(avatar)&&ss.get(CFG.cameraKey)!=='1'&&(n>=CFG.CAMERA_AFTER_FAILS||Math.random()<CFG.CAMERA_CHANCE);if(cam)ss.set(CFG.cameraKey,'1');
    arena.style.setProperty('--tm-anim-h',hgt+'px');document.documentElement.setAttribute('data-tm-anim',cam?'fail-camera':'fail');lastFail=cam?'fail-camera':'fail';}}
  baseFinish(early);
  if(failed&&state==='result')TMIntro.fail(lastFail==='fail-camera');else document.documentElement.removeAttribute('data-tm-anim');
@@ -429,16 +504,17 @@ finish=function(early=false){
 let lastFail=null;
 function showResult(){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim'))return;d.removeAttribute('data-tm-anim');document.getElementById('arena').style.removeProperty('--tm-anim-h');
  const r=document.getElementById('result');r.classList.remove('tmFadeIn');void r.offsetWidth;r.classList.add('tmFadeIn');document.getElementById('again')?.focus();}
-window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||state==='intro',last:()=>lastFail,
+window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||fading||state==='intro',last:()=>lastFail,
  starter(){if(state==='count'||state==='intro'){state='intro';setCue('');}
   play(starterAnim(avatar),{keepState:()=>state==='intro',onEnd:()=>{if(state==='intro'){state='count';stamp=performance.now();}}});},
  fail(cam){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim')){document.getElementById('arena').style.setProperty('--tm-anim-h',document.getElementById('arena').clientHeight+'px');d.setAttribute('data-tm-anim',cam?'fail-camera':'fail');}
-  if(!kick())cam=false;   /* Boxing: no throw (see tools/intro_fail.py) */
-  const an=cam&&D[avatar].clips?.['fail-camera']?'fail-camera':'fail';
+  if(!camOk(avatar))cam=false;   /* Boxing without its clips: no throw (see tools/intro_fail.py) */
+  const an=cam&&clipName(avatar,'fail-camera')?'fail-camera':'fail';
+  if(cam&&!kick()&&!reduced&&!clipReady(avatar,an))cam=false;   /* the still fallback cannot throw a mitt */
   play(reduced?failStill(avatar,cam):clipReady(avatar,an)?clipAnim(avatar,an,{cam,empty:CFG.EMPTY_MS}):fail(avatar,cam),{keepState:()=>state==='result',onEnd:showResult});},
  clip:clipReady};
 /* Preload: the STARTER clip with the page (it plays on START), the FAIL clips once a round starts. */
-try{if(kick()&&!reduced&&ss.get(CFG.starterKey)!=='1')preload(avatar,['starter']);}catch{}
+try{if(!reduced&&ss.get(CFG.starterKey)!=='1')preload(avatar,['starter']);}catch{}
 })();</script>
 """
 

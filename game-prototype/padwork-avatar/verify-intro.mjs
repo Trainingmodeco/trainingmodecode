@@ -1,8 +1,8 @@
 // Real Chromium: the trainer STARTER / FAIL / FAIL_CAMERA animations (tools/intro_fail.py, INTRO-FAIL-ANIMATIONS.md).
 // Checks: STARTER once per session on START of a touch round, before the count-in, skippable, never under reduced motion;
 // FAIL on the plan's rules (stopped early after 5-30 s, or 6+ calls under 40% accuracy) and not otherwise; FAIL_CAMERA on
-// the 3rd fail in a row, once per session, with the crack, flash and thud; Boxing walks off without a throw and never
-// cracks the glass; the padwork_result message goes out once, before the animation, and the app's validator accepts it;
+// the 3rd fail in a row, once per session, with the crack, flash and thud; Boxing: both trainers' red-mitt clips
+// (STARTER, FAIL, FAIL_CAMERA with the mitt at the glass); the still fallback in Boxing never throws a mitt; the padwork_result message goes out once, before the animation, and the app's validator accepts it;
 // <html data-phase> stays "result"; the page never scrolls at 360x640; skip ends the fail at once; the result card comes
 // back. Usage: node verify-intro.mjs [dist-dir]   env: PW_MODULES, CHROME
 import http from 'node:http'; import fs from 'node:fs'; import path from 'node:path'; import { createRequire } from 'node:module';
@@ -96,10 +96,29 @@ for (const [sec, want] of [[3, false], [8, true]]) {
   await fr.click('#tmIntroSkip'); await page.clock.runFor(50); const f = await st(fr);
   say(!f.busy && f.result && !f.anim, 'tap skips the FAIL straight to the result card');
   await page.context().close(); }
-{ const { page, fr } = await open('boxing', { store: { 'tm-pad-starter-seen': '1', 'tm-pad-fails-in-row': '2' } });
+// Boxing (2026-12-21): both trainers have their own red-mitt STARTER / FAIL clips and break the glass with a thrown mitt.
+for (const trainer of ['male', 'female']) {
+{ const { page, fr } = await open('boxing', { trainer });
+  await fr.click('#touch'); await page.clock.runFor(200);
+  const clip = await fr.evaluate(() => TMIntro.clip(avatar, 'starter')), a = await st(fr);
+  for (let i = 0; i < 40 && (await st(fr)).state === 'intro'; i++) await page.clock.runFor(200);
+  const b2 = await st(fr);
+  say(a.state === 'intro' && clip && b2.state === 'count', `Boxing ${trainer}: STARTER is the red-mitt video clip (${clip}), then the count-in (${b2.state})`);
+  await page.context().close(); }
+{ const { page, fr } = await open('boxing', { trainer, store: { 'tm-pad-starter-seen': '1', 'tm-pad-fails-in-row': '2' } });
+  await fr.evaluate(() => { TMIntro.cfg.CAMERA_CHANCE = 0; });
   await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(100);
-  const a = await st(fr); await page.clock.runFor(1800); const c = await st(fr);
-  say(a.anim === 'fail' && !c.crack, 'Boxing: FAIL without a throw, never FAIL_CAMERA'); await page.context().close(); }
+  const a = await st(fr), clip = await fr.evaluate(() => TMIntro.clip(avatar, 'fail-camera')); await page.clock.runFor(2600); const c = await st(fr);
+  const thud = await fr.evaluate(() => __tones.some((t) => t[0] === 70 && t[3] === 'triangle'));
+  say(a.anim === 'fail-camera' && clip && c.crack && thud && c.scroll <= 0, `Boxing ${trainer}: 3rd fail in a row is FAIL_CAMERA from the red-mitt clip (${clip}): the mitt cracks the glass with the thud`);
+  await page.clock.runFor(5000); const d = await st(fr); say(!d.busy && d.result && !d.crack, `Boxing ${trainer} FAIL_CAMERA ends on the result card, the crack gone`);
+  await fr.evaluate(() => { showSetup(); }); await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(100);
+  const e = await st(fr), fc = await fr.evaluate(() => TMIntro.clip(avatar, 'fail')); say(e.anim === 'fail' && fc, `Boxing ${trainer}: the next fail is the plain FAIL clip (${fc})`);
+  await page.context().close(); }
+}
+{ const { page, fr } = await open('boxing', { reduced: true });
+  await fr.click('#touch'); await page.clock.runFor(200); const a = await st(fr);
+  say(a.state === 'count' && !a.busy, 'Boxing, reduced motion: no STARTER'); await page.context().close(); }
 { const { page, fr } = await open('mma', { reduced: true, store: { 'tm-pad-starter-seen': '1', 'tm-pad-fails-in-row': '2' } });
   await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(100);
   const a = await st(fr); await page.clock.runFor(200); const c = await st(fr);
@@ -126,11 +145,11 @@ for (const [w, h] of [[390, 844], [360, 640], [412, 915]]) {
   await page.context().close();
 }
 // 5. The crack is on the glass, between the viewer and the trainer (owner: "the crack should be in front of the avatar"):
-// above the trainer's canvas in every kick discipline for both trainers, and the white lines show over the body.
-for (const trainer of ['male', 'female']) for (const disc of ['muay-thai', 'kickboxing', 'mma']) {
+// above the trainer's canvas in every discipline for both trainers, and the white lines show over the body.
+for (const [trainer, disc] of [...['male', 'female'].flatMap((tr) => ['muay-thai', 'kickboxing', 'mma', 'boxing'].map((d) => [tr, d]))]) {
   const { page, fr } = await open(disc, { trainer, store: { 'tm-pad-starter-seen': '1', 'tm-pad-fails-in-row': '2' } });
   await fr.evaluate(() => { TMIntro.cfg.CAMERA_CHANCE = 0; });
-  await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(3000); await page.waitForTimeout(400);
+  await fr.click('#touch'); await page.clock.runFor(3300 + 8000); await fr.click('#stop'); await page.clock.runFor(disc === 'boxing' && trainer === 'male' ? 2800 : 3000); await page.waitForTimeout(400);   // the male Boxing clip walks off sooner
   const z = await fr.evaluate(() => { const L = document.getElementById('tmIntro'), c = L?.querySelector('canvas'), g = document.getElementById('tmGlass'), v = g?.querySelector('svg'), f = document.getElementById('tmIntroFlash');
     if (!c || !v || g.parentElement !== L) return null; const sh = document.getElementById('tmGlassSheen'), gl = document.getElementById('tmGlassGloss'); const n = (e) => +getComputedStyle(e).zIndex || 0;
     // white crack points that lie over the trainer's drawn pixels, in page coordinates

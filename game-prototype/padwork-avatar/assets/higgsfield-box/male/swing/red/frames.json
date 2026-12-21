@@ -1,0 +1,21 @@
+{
+ "box": [
+  60,
+  304,
+  506,
+  995
+ ],
+ "frames": 33,
+ "cell": [
+  289,
+  448
+ ],
+ "anchor": [
+  144,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-swing.mp4",
+ "every_nth_frame": 3
+}

@@ -1,0 +1,21 @@
+{
+ "box": [
+  11,
+  304,
+  532,
+  995
+ ],
+ "frames": 41,
+ "cell": [
+  338,
+  448
+ ],
+ "anchor": [
+  169,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-swing.mp4",
+ "every_nth_frame": 3
+}

@@ -1639,7 +1639,7 @@ window.__tmEmbed={v:1,next:go};
 /* Triggers and timings: change them here. FAIL_SHORT_SEC stays equal to MIN_SECONDS in the app's padworkResult.js. */
 const CFG={offKey:'tm-pad-intro-off',starterKey:'tm-pad-starter-seen',failsKey:'tm-pad-fails-in-row',cameraKey:'tm-pad-fail-camera-seen',
  FAIL_MIN_SEC:5,FAIL_SHORT_SEC:30,FAIL_MIN_CALLED:6,FAIL_ACCURACY:.40,CAMERA_AFTER_FAILS:3,CAMERA_CHANCE:.2,EMPTY_MS:900,STEP_MS:600,STARTER_WAIT_MS:5000};
-const D={"male":{"axis":192.5,"thai":{"pad":[255,225,335,369],"neck":{"down":[76,158,224],"ready":[76,157,224]}},"box":{"pad":null,"axis":193.3,"neck":{"down":[77,159,225],"ready":[77,159,225]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2100}},"fail-camera":{"n":41,"fps":8,"cell":[304,448],"ev":{"impact":2200}}}},"female":{"axis":189.6,"thai":{"pad":[244,224,314,355],"neck":{"down":[123,155,254],"ready":[76,156,242]}},"box":{"pad":null,"axis":190.3,"neck":{"down":[122,157,255],"ready":[122,157,255]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2200}},"fail-camera":{"n":38,"fps":8,"cell":[304,448],"ev":{"at":[0.544,0.063],"launch":2250}}}}},SUF={kickboxing:'-kickboxing',mma:'-mma'},mem={},store={};
+const D={"male":{"axis":192.5,"thai":{"pad":[255,225,335,369],"neck":{"down":[76,158,224],"ready":[76,157,224]}},"box":{"pad":[209,150,286,241],"axis":193.3,"neck":{"down":[77,159,225],"ready":[77,159,225]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2100}},"fail-camera":{"n":41,"fps":8,"cell":[304,448],"ev":{"impact":2200}},"boxing-starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"boxing-fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2400}},"boxing-fail-camera":{"n":38,"fps":8,"cell":[304,448],"ev":{"at":[0.423,0.234],"launch":2250}}}},"female":{"axis":189.6,"thai":{"pad":[244,224,314,355],"neck":{"down":[123,155,254],"ready":[76,156,242]}},"box":{"pad":[205,161,264,243],"axis":190.3,"neck":{"down":[122,157,255],"ready":[122,157,255]}},"clips":{"starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2200}},"fail-camera":{"n":38,"fps":8,"cell":[304,448],"ev":{"at":[0.544,0.063],"launch":2250}},"boxing-starter":{"n":41,"fps":8,"cell":[304,448],"ev":{}},"boxing-fail":{"n":41,"fps":8,"cell":[304,448],"ev":{"release":2000}},"boxing-fail-camera":{"n":41,"fps":8,"cell":[304,448],"ev":{"at":[0.441,0.162],"launch":2000}}}}},SUF={kickboxing:'-kickboxing',mma:'-mma'},mem={},store={};
 const ss={get:k=>{try{return sessionStorage.getItem(k);}catch{return mem[k]??null;}},set:(k,v)=>{try{sessionStorage.setItem(k,v);}catch{mem[k]=v;}}};
 const off=()=>ss.get(CFG.offKey)==='1';   /* tests that time a round set this key: no STARTER, no FAIL */
 const kick=()=>!!(window.TMDisc&&TMDisc.kicks&&TMDisc.round());
@@ -1648,8 +1648,8 @@ const img=(src,hi)=>store[src]??=(()=>{const i=new Image();i.decoding='async';if
 const ok=i=>!!(i&&i.complete&&i.naturalWidth);
 function set(a){const k=kick(),s=k?(SUF[TMDisc.key]||''):'',d=dir(a),P=k?D[a].thai:D[a].box;
  return {k,P,axis:k?D[a].axis:D[a].box.axis,down:img(k?d+'poses/'+a+'-thai-pads-down'+s+'.webp':ART[a].url),ready:img(k?d+'poses/'+a+'-thai-ready'+s+'.webp':ART[a].url),
-  one:k?img(d+'intro/'+a+'-pads-down-one'+s+'.webp'):img(ART[a].url),pad:k?img(d+'intro/'+a+'-pad'+s+'.webp'):null};}
-let run=null,layer=null;
+  one:k?img(d+'intro/'+a+'-pads-down-one'+s+'.webp'):img(ART[a].url),pad:k?img(d+'intro/'+a+'-pad'+s+'.webp'):P.pad?img(d+'intro/'+a+'-mitt.webp'):null};}
+let run=null,layer=null,fading=false;   /* fading: the crack fades out after FAIL_CAMERA; the round's trainer stays hidden till it is gone */
 const ease=p=>p<.5?2*p*p:1-Math.pow(-2*p+2,2)/2,inn=p=>p*p,clamp01=p=>Math.max(0,Math.min(1,p));
 const seg=(t,a,b)=>clamp01((t-a)/(b-a));
 function mount(skippable){
@@ -1733,7 +1733,7 @@ function starter(a){const S=set(a),N=S.P.neck,female=a==='female';
    else headless(L,g,S,S.ready,{});
   }
   return t<this.len;}};}
-function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;
+function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;if(!S.k){S.pad=null;cam=false;}   /* Boxing on the still: no throw (its still keeps both mitts) */
  const REL=1200,FLY=cam?380:420,TURN=REL+500,WALK=TURN+250,GONE=WALK+1100,END=GONE+CFG.EMPTY_MS;
  return {len:END,frame(L,g,t,once){
   const k=g.h/560;
@@ -1756,11 +1756,14 @@ function fail(a,cam){const S=set(a),N=S.P.neck,box=S.P.pad;
   return t<END;}};}
 /* The video-reference clips (kick disciplines): STARTER and FAIL from the owner's acting on our avatar. Each is drawn
    frame by frame in the trainer's box at 8 fps; FAIL_CAMERA is the male clip thrown at the glass, or, for the female
-   trainer, her FAIL clip with the throw to the left cut out: from the pad held overhead the page's pad flies at the glass. The still versions above
-   stay as the fallback (a clip not loaded yet, Boxing, reduced motion). */
-function clipImg(a,an){if(!kick()||!D[a].clips||!D[a].clips[an])return null;return img(dir(a)+'intro/'+a+'-'+an+(SUF[TMDisc.key]||'')+'.webp',an==='starter');}
+   trainer, her FAIL clip with the throw to the left cut out: from the pad held overhead the page's pad flies at the glass.
+   Boxing (both trainers): their own red-mitt STARTER and FAIL, and FAIL_CAMERA with the red mitt flying at the glass.
+   The still versions above stay as the fallback (a clip not loaded yet, reduced motion). */
+/* Kick disciplines: <a>-<an>[-colour]; Boxing: <a>-boxing-<an> in red. */
+function clipName(a,an){const n=kick()?an:'boxing-'+an;return D[a].clips&&D[a].clips[n]?n:null;}
+function clipImg(a,an){const n=clipName(a,an);if(!n)return null;return img(dir(a)+'intro/'+a+'-'+n+(kick()?SUF[TMDisc.key]||'':'')+'.webp',an==='starter');}
 function clipReady(a,an){return ok(clipImg(a,an));}
-function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[an],im=clipImg(a,an),S=set(a),box=S.P.pad,ms=1000/C.fps,len=C.n*ms;
+function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[clipName(a,an)],im=clipImg(a,an),S=set(a),box=S.P.pad,ms=1000/C.fps,len=C.n*ms;
  const ev=C.ev||{};
  return {len:len+empty,frame(L,g,t,once){
   const k=g.h/560;
@@ -1774,11 +1777,12 @@ function clipAnim(a,an,{cam=false,empty=0}={}){const C=D[a].clips[an],im=clipImg
    const x=L.x,sq=t>=R+FLY&&t<R+FLY+60;x.save();x.translate(X,Y);x.rotate(rot);x.scale(sc*(sq?1.15:1),sc*(sq?.85:1));x.drawImage(S.pad,-w/2,-h/2,w,h);x.restore();}
   return t<len+empty;}};}
 function preload(a,names){for(const n of names)clipImg(a,n);}
-/* The STARTER for a kick discipline is the video clip. On a phone, START often comes before the clip has downloaded
+const camOk=a=>kick()||!!clipName(a,'fail-camera');   /* Boxing breaks the glass only with its own mitt-throw clip */
+/* The STARTER is the video clip (kick disciplines, and Boxing for the male trainer). On a phone, START often comes before the clip has downloaded
    (it loads with the trainer's Thai-pad clips): then the PADS_DOWN still (the clip's first pose; the READY still the menu
    shows if that is not in yet either) holds until the clip
    is in, up to STARTER_WAIT_MS, and the clip plays from its start. Only a clip that never arrives falls back to the
-   stills version. Boxing has no clip and plays the stills version at once. */
+   stills version. A trainer with no clip plays the stills version at once. */
 function starterAnim(a){const im=clipImg(a,'starter');if(!im)return starter(a);if(ok(im))return clipAnim(a,'starter');
  const S=set(a);let inner=null,t0=0;
  return {frame(L,g,t,once){
@@ -1801,8 +1805,8 @@ function play(anim,{skippable=true,onEnd=()=>{},keepState}={}){
  const L=mount(skippable),fired=new Set(),t0=performance.now();
  const once=(at,fn)=>{if(!fired.has(at)&&performance.now()-t0>=at){fired.add(at);fn();}};
  let done=false;
- run={L,end(skip){if(done)return;done=true;run=null;const fin=()=>{L.rm();for(const e of [document.getElementById('canvas')])if(e)e.style.transform='';onEnd(!!skip);};
-   if(L.crack&&!skip&&!reduced){L.crack.style.transition='opacity 300ms';L.crack.style.opacity=0;setTimeout(fin,300);}else fin();}};
+ run={L,end(skip){if(done)return;done=true;run=null;const fin=()=>{fading=false;L.rm();for(const e of [document.getElementById('canvas')])if(e)e.style.transform='';onEnd(!!skip);};
+   if(L.crack&&!skip&&!reduced){fading=true;L.crack.style.transition='opacity 300ms';L.crack.style.opacity=0;setTimeout(fin,300);}else fin();}};
  const step=now=>{if(done)return;if(keepState&&!keepState()){run.end(true);return;}
   L.fit();const t=now-t0,g=geometry();L.x.clearRect(0,0,L.W,L.H);const more=anim.frame(L,g,t,once);if(!more){run.end(false);return;}requestAnimationFrame(step);};
  requestAnimationFrame(step);
@@ -1823,7 +1827,7 @@ finish=function(early=false){
  const called=(out?.hit||0)+(out?.miss||0),acc=called?out.hit/called:0;
  const failed=was&&((early&&sec>=CFG.FAIL_MIN_SEC&&sec<CFG.FAIL_SHORT_SEC)||(called>=CFG.FAIL_MIN_CALLED&&acc<CFG.FAIL_ACCURACY));
  if(was){const n=failed?(+ss.get(CFG.failsKey)||0)+1:0;ss.set(CFG.failsKey,String(n));
-  if(failed){const cam=kick()&&ss.get(CFG.cameraKey)!=='1'&&(n>=CFG.CAMERA_AFTER_FAILS||Math.random()<CFG.CAMERA_CHANCE);if(cam)ss.set(CFG.cameraKey,'1');
+  if(failed){const cam=camOk(avatar)&&ss.get(CFG.cameraKey)!=='1'&&(n>=CFG.CAMERA_AFTER_FAILS||Math.random()<CFG.CAMERA_CHANCE);if(cam)ss.set(CFG.cameraKey,'1');
    arena.style.setProperty('--tm-anim-h',hgt+'px');document.documentElement.setAttribute('data-tm-anim',cam?'fail-camera':'fail');lastFail=cam?'fail-camera':'fail';}}
  baseFinish(early);
  if(failed&&state==='result')TMIntro.fail(lastFail==='fail-camera');else document.documentElement.removeAttribute('data-tm-anim');
@@ -1831,15 +1835,85 @@ finish=function(early=false){
 let lastFail=null;
 function showResult(){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim'))return;d.removeAttribute('data-tm-anim');document.getElementById('arena').style.removeProperty('--tm-anim-h');
  const r=document.getElementById('result');r.classList.remove('tmFadeIn');void r.offsetWidth;r.classList.add('tmFadeIn');document.getElementById('again')?.focus();}
-window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||state==='intro',last:()=>lastFail,
+window.TMIntro={cfg:CFG,data:D,busy:()=>!!run,hide:()=>!!run||fading||state==='intro',last:()=>lastFail,
  starter(){if(state==='count'||state==='intro'){state='intro';setCue('');}
   play(starterAnim(avatar),{keepState:()=>state==='intro',onEnd:()=>{if(state==='intro'){state='count';stamp=performance.now();}}});},
  fail(cam){const d=document.documentElement;if(!d.hasAttribute('data-tm-anim')){document.getElementById('arena').style.setProperty('--tm-anim-h',document.getElementById('arena').clientHeight+'px');d.setAttribute('data-tm-anim',cam?'fail-camera':'fail');}
-  if(!kick())cam=false;   /* Boxing: no throw (see tools/intro_fail.py) */
-  const an=cam&&D[avatar].clips?.['fail-camera']?'fail-camera':'fail';
+  if(!camOk(avatar))cam=false;   /* Boxing without its clips: no throw (see tools/intro_fail.py) */
+  const an=cam&&clipName(avatar,'fail-camera')?'fail-camera':'fail';
+  if(cam&&!kick()&&!reduced&&!clipReady(avatar,an))cam=false;   /* the still fallback cannot throw a mitt */
   play(reduced?failStill(avatar,cam):clipReady(avatar,an)?clipAnim(avatar,an,{cam,empty:CFG.EMPTY_MS}):fail(avatar,cam),{keepState:()=>state==='result',onEnd:showResult});},
  clip:clipReady};
 /* Preload: the STARTER clip with the page (it plays on START), the FAIL clips once a round starts. */
-try{if(kick()&&!reduced&&ss.get(CFG.starterKey)!=='1')preload(avatar,['starter']);}catch{}
+try{if(!reduced&&ss.get(CFG.starterKey)!=='1')preload(avatar,['starter']);}catch{}
 })();</script>
+<script data-tm="boxhold">/* TM-BOXHOLD v1: Boxing overhand / body hook holds and the hook swing (tools/boxing_holds.py, BOXING-ART.md) */
+const TMBoxHolds=window.TMBoxHolds=(()=>{
+const D={"cell":[304,448],"fps":8,"n":{"male":{"overhand":33,"body":33,"swing":33},"female":{"overhand":33,"body":33,"swing":33}},"pts":{"male":{"overhand":[0.6884,0.1321],"body":[0.4069,0.4806]},"female":{"overhand":[0.726,0.1167],"body":[0.3929,0.4865]}},"side":{"male":{"overhand":"R","body":"L"},"female":{"overhand":"R","body":"L"}},"axis":{"male":0.5027,"female":0.4948},"apex":{"male":{"frame":18,"ms":2250,"side":"L","back":27},"female":{"frame":14,"ms":1750,"side":"L","back":29}},"margin":{"male":[72,72],"female":[72,72]}},CUES={"OVERHAND": "overhand", "LEAD BODY HOOK": "body"},EXTRA=[["JAB", "OVERHAND"], ["JAB", "CROSS", "OVERHAND"], ["LEAD BODY HOOK", "CROSS"], ["JAB", "LEAD BODY HOOK", "HOOK"]],FADE=140,store={};
+let curKey='',since=0,lastPad=null,lastInfo=null,swingFrame=-1,tail=null;
+const box=()=>!!(window.TMDisc&&TMDisc.round()&&!TMDisc.kicks);
+const has=a=>!!(D.n[a]&&Object.keys(D.n[a]).length);
+const on=()=>box()&&has(avatar);
+const dir=a=>(typeof ART!=='undefined'&&ART[a]?ART[a].url:'/moves/poses/'+a+'.webp').replace(/poses\/[^/]+$/,'');
+const ok=im=>!!(im&&im.complete&&im.naturalWidth);
+function img(a,s){const n=dir(a)+'box/'+a+'-'+s+'.webp';return store[n]??=(()=>{const i=new Image();i.decoding='async';i.src=n;return i;})();}
+function want(a){for(const s of Object.keys(D.n[a]))img(a,s);}
+/* The cue's hold and whether it is drawn mirrored: the scored mitt goes on the side the punch lands (screen side = the
+   punching hand, as for the hooks), the approved still has it on D.side. */
+function cue(now){
+ if(active?.pad&&!active.contacts&&CUES[active.name]){const st=CUES[active.name];lastPad=active.pad;lastInfo={st,mirror:active.side!==D.side[avatar][st]};return lastInfo;}
+ if(reaction?.kind==='hit'&&now<reaction.until&&reaction.pad===lastPad&&lastInfo)return lastInfo;
+ lastInfo=null;return null;
+}
+const mx=(a,x,mirror)=>mirror?2*D.axis[a]-x:x;
+function target(g,pad){if(!on()||!lastInfo||pad!==lastPad)return null;const q=D.pts[avatar][lastInfo.st];if(!q)return null;
+ return {x:g.x+g.w*mx(avatar,q[0],lastInfo.mirror),y:g.y+g.h*q[1],r:g.r};}
+/* A strip cell is the still's 380x560 box (304x448), the swing's with D.margin cell px more on the sides and on top. */
+function paint(c,g,a,st,idx,mirror,off,alpha){
+ const im=img(a,st);if(!ok(im))return false;const [cw0,ch0]=D.cell,[mx,my]=st==='swing'?D.margin[a]:[0,0],cw=cw0+2*mx,ch=ch0+my;
+ const k=g.w/cw0,x=g.x-mx*k,y=g.y+off-my*k,ax=g.x+D.axis[a]*g.w;
+ c.save();c.globalAlpha=alpha;c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';
+ if(mirror){c.translate(2*ax,0);c.scale(-1,1);}
+ c.drawImage(im,idx*cw,0,cw,ch,Math.round(x),Math.round(y),Math.round(cw*k),Math.round(ch*g.h/ch0));c.restore();return true;
+}
+/* The holder during OVERHAND / LEAD BODY HOOK (and the hit flash right after): true when drawn. */
+function draw(c,g,a,now,off,under){
+ if(!on())return false;want(a);
+ const i=cue(now);
+ if(tail&&(active||reduced)){tail=null;swingFrame=-1;}   /* the next cue (the counter) takes over */
+ if(!i&&tail){   /* after a duck / cover: the swing plays on until the mitt is back in the guard */
+  const idx=Math.floor(((now-tail.at)/tail.s-tail.contact+D.apex[a].ms)*D.fps/1000);if(tail.a===a&&idx<=D.apex[a].back){swingFrame=idx;return paint(c,g,a,'swing',idx,tail.mirror,off,1);}tail=null;swingFrame=-1;}
+ if(!i){curKey='';return false;}
+ if(!ok(img(a,i.st)))return false;
+ const key=i.st+(i.mirror?'~':'');if(key!==curKey){curKey=key;since=now;}
+ const n=D.n[a][i.st],idx=reduced?0:Math.floor((now-since)/(1000/D.fps))%n,fade=reduced?1:Math.min(1,(now-since)/FADE);
+ if(fade<1)under(c,g,a,now,off);
+ return paint(c,g,a,i.st,idx,i.mirror,off,fade);
+}
+/* The swing as the art of the duck and cover entries: its apex lands on the entry's contact. */
+function swing(g,now,clip){
+ swingFrame=-1;
+ if(!on()||reduced||!clip?.contacts||!(clip.name==='duck'||clip.name==='cover')||!D.n[avatar].swing)return false;
+ want(avatar);if(!ok(img(avatar,'swing')))return false;
+ const s=clip.stretch||1,el=(now-clip.at)/s,contact=clip.contacts[0]/s,A=D.apex[avatar],n=D.n[avatar].swing;
+ const idx=Math.max(0,Math.min(n-1,Math.floor((el-contact+A.ms)*D.fps/1000)));
+ const from=clip.name==='cover'&&clip.side>0?'R':'L',mirror=from!==A.side;
+ tail={a:avatar,mirror,at:clip.at,s,contact};
+ swingFrame=idx;return paint(ctx,g,avatar,'swing',idx,mirror,0,1);
+}
+/* Four extra Boxing Combo sequences with the new cues, for a trainer with the strips (added at START, removed otherwise). */
+function sync(){const has1=BOX_SEQUENCES.some(s=>s.some(n=>CUES[n])),want1=on()&&D.n[avatar].overhand&&D.n[avatar].body;
+ if(want1&&!has1)BOX_SEQUENCES.push(...EXTRA.map(s=>s.slice()));
+ else if(!want1&&has1)for(let i=BOX_SEQUENCES.length-1;i>=0;i--)if(BOX_SEQUENCES[i].some(n=>CUES[n]))BOX_SEQUENCES.splice(i,1);}
+return {on,draw,swing,target,sync,data:D,state:()=>curKey,swingFrame:()=>swingFrame,loaded:()=>Object.keys(store).filter(k=>ok(store[k])),requested:()=>Object.keys(store)};
+})();
+Object.assign(labels,{OVERHAND:'Overhand','LEAD BODY HOOK':'Lead body hook'});
+Object.assign(comboShort,{OVERHAND:'Overhand','LEAD BODY HOOK':'Body hook'});
+{const baseExpected=expected;expected=function(name,st){if(name==='LEAD BODY HOOK')return st==='southpaw'?'R':'L';return baseExpected(name,st);};}
+{const baseNewCall=newCall;newCall=function(now,forced,counter=false){baseNewCall(now,forced,counter);if(active?.name==='LEAD BODY HOOK')active.pad='low';};}
+{const baseDraw=TMSprites.draw;TMSprites.draw=function(c,g,a,now,off,...r){return TMBoxHolds.draw(c,g,a,now,off,baseDraw)||baseDraw(c,g,a,now,off,...r);};}
+{const basePad=padTarget;padTarget=function(g,pad){return TMBoxHolds.target(g,pad)||basePad(g,pad);};}
+{const baseDef=drawDefense;drawDefense=function(g,now,clip=active){if(TMBoxHolds.swing(g,now,clip))return;return baseDef(g,now,clip);};}
+{const baseBegin=begin;begin=function(kind){TMBoxHolds.sync();return baseBegin(kind);};}
+</script>
 </body></html>
