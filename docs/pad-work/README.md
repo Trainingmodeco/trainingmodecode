@@ -48,7 +48,10 @@ The raised-feet fix is in (the trainer's feet stay on the ring floor in the Thai
 
 From the owner's reference videos (prototype `INTRO-FAIL-ANIMATIONS.md`):
 - **STARTER**: the trainer walks in before the first touch round, once per session (`sessionStorage`), never under reduced
-  motion. Tap the arena to skip.
+  motion. Tap the arena to skip. Kickboxing, Muay Thai and MMA play the video clip (male neck crack, female hops and
+  slaps); if START comes before the clip has downloaded, the trainer holds still until it is in (up to 5 s) instead of
+  playing the older stills version. Boxing has no clip: its STARTER is the red-mitt still with a head turn. The camera
+  round (Boxing only in the app) has no STARTER.
 - **FAIL**: when a round is stopped after 5 to 29 seconds, or 6 or more cues were called and under 40% landed: the trainer
   waves it off and walks out, then the empty ring for 0.9 s, then the result card. **FAIL_CAMERA** (kick disciplines, at
   most once per session: the 3rd fail in a row or 1 in 5): the pad is thrown at the camera, the glass cracks in front
@@ -127,7 +130,7 @@ other players do not guard it either). A reload on Pad Work returns to the Ladde
 ## Updating the page
 
 The page is built in the prototype branch (`game-prototype/padwork-avatar`). This copy was packaged from prototype commit
-`02b9121a` on `claude/training-game-design-concept-h7loec` (PRs #126 to #132: Kickboxing knees, Thai pads in the
+`6fc89fab` (the STARTER waits for its clip; the combo=0 hand-off) on top of `02b9121a` on `claude/training-game-design-concept-h7loec` (PRs #126 to #132: Kickboxing knees, Thai pads in the
 discipline colours, the STARTER / FAIL / FAIL_CAMERA animations; see `THAI-PAD-HOLDERS.md`, `INTRO-FAIL-ANIMATIONS.md`,
 `DISCIPLINES.md` there). Never edit `public/pad-work/` by hand. To refresh this copy:
 
