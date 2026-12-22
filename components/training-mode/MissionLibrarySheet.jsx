@@ -9,6 +9,7 @@ import { QmGold, QmGhost, QmStyle, qmChip } from './shared/QmButtons';
 import { useOneOpen, DropButton, WorkoutDrop } from './shared/WorkoutDrop';
 import { libraryDrop } from './data/libraryDrop';
 import ScrollCue from './shared/ScrollCue';
+import { proShown } from './data/entitlements';
 import { QM_LEVEL_WORD } from './data/quickMissionConfig';
 import { namedWorkoutById } from './data/namedWorkouts';
 import {
@@ -88,7 +89,7 @@ function previewOf(entry, { gear, level }) {
   const meta = classicMeta(w);
   return {
     eyebrow: `Classic · ${w.tag}`, title: w.title,
-    tags: [{ t: `~${w.estMin} min` }, { t: w.focus, accent: true }, meta.accentTag && { t: meta.accentTag, accent: true }, w.needs && { t: w.needs }, w.pro && { t: 'PRO' }].filter(Boolean),
+    tags: [{ t: `~${w.estMin} min` }, { t: w.focus, accent: true }, meta.accentTag && { t: meta.accentTag, accent: true }, w.needs && { t: w.needs }, w.pro && proShown() && { t: 'PRO' }].filter(Boolean),
     lines: [['LOADOUT', meta.loadoutLabel]],
     // "+ 3 more" / "× 2 rounds" are notes on the whiteboard, not moves.
     moves: w.lines.filter(([a]) => !/^[+×]\s/.test(a)),
@@ -129,7 +130,7 @@ function ChipRow({ label, children }) {
 // One mission: number, title (+ YOUR PACE / PRO), "~16 MIN · BARBELL · EMOM".
 // The accessible name is the title, as the old shelf chips had it.
 function MissionRow({ entry, index, on, line, onPick, rowRef, open, onToggle, wrapRef, model }) {
-  const name = [entry.title, entry.soloOnly && 'YOUR PACE ONLY', entry.pro && 'PRO'].filter(Boolean).join(' ');
+  const name = [entry.title, entry.soloOnly && 'YOUR PACE ONLY', entry.pro && proShown() && 'PRO'].filter(Boolean).join(' ');
   const titleId = `ml-title-${keyOf(entry)}`;
   const panelId = `ml-drop-${keyOf(entry)}`;
   return (
@@ -152,7 +153,7 @@ function MissionRow({ entry, index, on, line, onPick, rowRef, open, onToggle, wr
               <span id={titleId} style={{ minWidth: 0, font: `700 13px ${HEAD}`, letterSpacing: '0.1em', color: on ? GOLD : '#fff', overflowWrap: 'anywhere' }}>{entry.title}</span>
               {/* PACE ONLY is as wide as the old YOUR PACE, so no title is cut on a 360px phone; the row's name and the card tag say YOUR PACE ONLY. */}
               {entry.soloOnly && pill('PACE ONLY', '#9D6CFF', '#0D0A18')}
-              {entry.pro && pill('PRO', GOLD, '#1A1204')}
+              {entry.pro && proShown() && pill('PRO', GOLD, '#1A1204')}
               {/* ON TOP rides the title line, so the line under it keeps its
                   format word on a narrow phone. */}
               {on && (

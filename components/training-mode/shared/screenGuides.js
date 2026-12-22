@@ -23,6 +23,9 @@
 //   detour   a page step reached only by tapping in
 //   back     the hub a page step belongs to: closing the guide there goes back
 
+
+import { SHOW_PRO } from '../data/proSwitch.js';
+
 const GAME_LINK_STEP = { target: 'pr-gamelink', title: '🎮 GAME LINK', body: 'Your rank and XP power your fighter in our coming game. Open it after this.' };
 // The ghost challenge, shown for real (shared/guideDemos.js, GuideDemo.jsx):
 // the classic reveal, or with the `ghostStakes` switch on, the stakes modal
@@ -374,7 +377,7 @@ export const SCREEN_GUIDES = {
     { target: 'pg-equipment', title: 'TRAIN WITH', body: 'Bodyweight, weights or both. It picks the exercises to match.' },
     { target: 'pg-continue', title: 'YOUR NEXT DAY', body: 'Your program and its next day. RESUME builds that day. You can edit it first.' },
     { target: 'pg-library', title: 'PROGRAM LIBRARY', body: 'Every plan, with its next day. Tap one to switch to it.' },
-    { target: 'pg-more', title: 'MORE PROGRAMS', body: 'Full plans with their own exercises, for Fit and Fight. PRO plans are part of Pro.' },
+    { target: 'pg-more', title: 'MORE PROGRAMS', body: `Full plans with their own exercises, for Fit and Fight.${SHOW_PRO ? ' PRO plans are part of Pro.' : ''}` },
   ],
 
   // Crosses into the stage ladder for the last three steps (hosted by

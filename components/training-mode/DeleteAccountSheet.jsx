@@ -2,7 +2,7 @@ import { useState } from 'react';
 import BottomSheet from './shared/BottomSheet';
 import { C } from './Styles';
 import { deleteMyAccount } from './data/accountDeletion';
-import { getCachedEntitlement } from './data/entitlements';
+import { getCachedEntitlement, hasProEntitlement, proShown } from './data/entitlements';
 import { STRIPE_PORTAL_URL } from './data/stripe';
 import { openExternalUrl } from './data/links';
 
@@ -63,7 +63,7 @@ export default function DeleteAccountSheet({ onClose, onDeleted, onFinished }) {
         </div>
       )}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-        <p style={body}>This permanently deletes your Training Mode account and everything we keep for it: your cloud backup, your Pro record, the ghosts you shared and your world score board entries. It cannot be undone.</p>
+        <p style={body}>This permanently deletes your Training Mode account and everything we keep for it: your cloud backup,{proShown() || hasProEntitlement() ? ' your Pro record,' : ''} the ghosts you shared and your world score board entries. It cannot be undone.</p>
         <p style={{ ...body, color: C.muted }}>Your training history on this phone is erased too: XP, sessions, runs and settings. The app starts fresh.</p>
         {founder && <p style={{ ...body, color: C.gold }}>You are a Founder member. Your lifetime access ends with the account.</p>}
         {error && (

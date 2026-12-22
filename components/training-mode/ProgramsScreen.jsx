@@ -10,7 +10,7 @@ import { ChevronLeft, ChevronRight, Home, Play } from 'lucide-react';
 import { PROGRAMS, programDayIndex, loadCurrentProgram, startProgramDay, programMinutes, saveCurrentProgram, loadProgramEquipment, PROGRAM_EQUIP_KEY } from './data/workoutPrograms';
 import { PLAN_PROGRAMS, planDayIndex, planDayMinutes, startPlanDay } from './data/workoutLibrary';
 import { quickMissionConfig } from './data/quickMissionConfig';
-import { isPro } from './data/entitlements';
+import { isPro, proShown } from './data/entitlements';
 import BottomSheet from './shared/BottomSheet';
 import { retentionOn, simplifyOn } from './data/retentionFlags';
 import FolderTabs from './shared/FolderTabs';
@@ -320,7 +320,7 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
                   <span style={{ flex: 1, minWidth: 0 }}>
                     <span style={{ display: 'flex', alignItems: 'center', gap: 6 }}>
                       <span style={{ minWidth: 0, font: "700 13px 'Chakra Petch',sans-serif", letterSpacing: '0.04em', lineHeight: 1.2, color: '#fff' }}>{p.title}</span>
-                      {p.pro && <span style={{ flexShrink: 0, font: "800 8px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', color: '#1A1204', background: GOLD, borderRadius: 3, padding: '2px 4px' }}>PRO</span>}
+                      {p.pro && proShown() && <span style={{ flexShrink: 0, font: "800 8px 'Chakra Petch',sans-serif", letterSpacing: '0.1em', color: '#1A1204', background: GOLD, borderRadius: 3, padding: '2px 4px' }}>PRO</span>}
                     </span>
                     <span style={{ display: 'block', fontSize: 12, color: '#8E88A8', marginTop: 2 }}>{p.meta}</span>
                     <span style={{ display: 'block', fontSize: 12, color: VIOLET, marginTop: 2 }}>

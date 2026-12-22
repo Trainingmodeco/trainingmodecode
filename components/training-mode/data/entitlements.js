@@ -12,6 +12,7 @@
 //   · Workout Builder: 1 saved routine slot free
 //   · Everything else (daily bout, XP, streaks, Fight Focus, Quick Mission) free
 import { fetchEntitlement } from './authClient';
+import { SHOW_PRO } from './proSwitch';
 
 const KEY = 'tm_entitlements';        // legacy/dev manual plan ('pro'|'founder')
 const CACHE_KEY = 'tm_entitlement_cache';  // { plan, is_pro } synced from Supabase
@@ -60,10 +61,17 @@ export function setPaywallPreview(on) {
   } catch { /* quota */ }
 }
 
-// Gates are enforced when the launch switch is on OR this browser opted into
-// preview. Everything below reads this instead of PAYWALL_ENABLED directly.
+// Gates are enforced when the launch switch is on (and Pro is shown at all) OR
+// this browser opted into preview. Everything below reads this instead of
+// PAYWALL_ENABLED directly.
 export function paywallActive() {
-  return PAYWALL_ENABLED || isPaywallPreview();
+  return (SHOW_PRO && PAYWALL_ENABLED) || isPaywallPreview();
+}
+
+// May the screen say anything about Pro (badge, lock note, upsell)? Off while
+// SHOW_PRO is off (data/proSwitch), except on a paywall-preview device.
+export function proShown() {
+  return SHOW_PRO || isPaywallPreview();
 }
 
 function readJSON(key) {

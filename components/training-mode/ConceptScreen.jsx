@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import SafeImage from './SafeImage';
 import ProGateOverlay from './shared/ProGateOverlay';
+import { proShown } from './data/entitlements';
 import {
   featuredEntry, catchUpEntries, isFeatured, entryFor, vaultEntries, setPrefs, status, canPlay, rewardState, claimReward,
   fitTrainingDays, fitTotal, fightTotal, fitDayCfg, fightDayCfg, fmtEnd, daysLeft, windowState, fitDayExercises,
@@ -314,7 +315,7 @@ export default function ConceptScreen({ conceptId, initialTab = 'fit', onBack, o
         )}
         {vault.length > 0 && (
           <div style={{ marginTop: 16 }}>
-            <div style={{ font: `800 8.5px ${H}`, letterSpacing: '0.16em', color: MUTED, marginBottom: 6 }}>CONCEPT VAULT · PRO</div>
+            <div style={{ font: `800 8.5px ${H}`, letterSpacing: '0.16em', color: MUTED, marginBottom: 6 }}>CONCEPT VAULT{proShown() ? ' · PRO' : ''}</div>
             {vault.map(v => (
               <div key={v.concept.id} style={{ padding: '9px 12px', borderRadius: 10, border: '1px solid rgba(168,85,247,0.25)', marginBottom: 6, font: `900 11px ${H}`, color: '#e9d5ff' }}>{v.concept.title}</div>
             ))}
