@@ -230,6 +230,11 @@
   .bhero--art .hero-txt .dossier__h2{font-size:clamp(26px,2.8vw,34px)}
 }
 @media (max-width:899px){ .hero-dim{display:none} }
+/* tablet: the banner is shorter, so keep the Conditioning fade in proportion to it, clear of the art's lettering */
+@media (min-width:900px) and (max-width:1279px){
+  #combat .hero-dim{top:32.3%}
+  #combat .bhero--art .hero-txt::before{inset:0 -36px -20px;filter:blur(5px)}
+}
 @media (max-width:1023px){ .sec__grid{grid-template-columns:minmax(0,1fr)} }
 @media (max-width:768px){
   .page-features .dossier__banner.bhero{min-height:250px}
