@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Training Mode — Gym Workouts, Fight Rounds and a Training Arcade, Scored Like a Game</title>
 <meta name="description" content="Fit Mode for the gym, Fight Mode for the bag, a Training Arcade of five sagas with a boss at stage 10, and a voice coach in a female or male voice. Free to start. Installs from your browser, no app store.">
-<meta name="keywords" content="gamified workout app, fight training app, shadowboxing app, round timer, combo coach, workout builder, training arcade, boxing kickboxing muay thai mma training, fitness RPG">
+<meta name="keywords" content="gamified workout app, fight training app, shadowboxing app, round timer, combo calls, workout builder, training arcade, boxing kickboxing muay thai mma training, fitness RPG">
 <meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="theme-color" content="#05040A">
 <meta property="og:type" content="website">
@@ -44,7 +44,7 @@
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/site.css">
 <link rel="stylesheet" href="/css/concept-shared.css">
-<link rel="stylesheet" href="/css/concept-home.css?v=2027-01-02">
+<link rel="stylesheet" href="/css/concept-home.css?v=2027-01-10">
 <link rel="preload" as="image" href="/assets/hero-avatar.webp" fetchpriority="high">
 <link rel="preload" as="image" href="/assets/hero-bg.webp" fetchpriority="high">
 <link rel="prefetch" href="/features">
@@ -115,10 +115,10 @@
       <div class="hero__phonesCol">
         <div class="phones">
           <div class="phone phone--1"><img src="/assets/app/app-fit-hub-2026-12-390.webp" alt="Fit Mode hub in the Training Mode app" loading="lazy" decoding="async"></div>
-          <div class="phone phone--2"><img src="/assets/app/app-arcade-2026-12-390.webp" alt="Training Arcade: swipe to choose your saga" loading="lazy" decoding="async"></div>
-          <div class="phone phone--4"><img src="/assets/app/app-home-2026-12-390.webp" alt="Home screen with Fit Mode, Fight Mode and the Training Arcade" loading="lazy" decoding="async"></div>
+          <div class="phone phone--2"><img src="/assets/app/app-arcade-2026-12b-390.webp" alt="Training Arcade: swipe to choose your saga" loading="lazy" decoding="async"></div>
+          <div class="phone phone--4"><img src="/assets/app/app-fight-rounds-2026-12-390.webp" alt="Fight Rounds: the round timer, with the coach on or off" loading="lazy" decoding="async"></div>
           <div class="phone phone--3"><img src="/assets/app/app-fight-hub-2026-12-390.webp" alt="Fight Mode hub in the Training Mode app" loading="lazy" decoding="async"></div>
-          <div class="phone phone--5"><img src="/assets/app/app-fight-rounds-2026-12-390.webp" alt="Fight Rounds: the round timer, with the coach on or off" loading="lazy" decoding="async"></div>
+          <div class="phone phone--5"><img src="/assets/app/app-home-2026-12-390.webp" alt="Home screen with Fit Mode, Fight Mode and the Training Arcade" loading="lazy" decoding="async"></div>
         </div>
       </div>
     </div>
@@ -148,10 +148,13 @@
           <!-- FIT hub -->
           <div class="tm-panel hub" id="hubFit" role="tabpanel" aria-labelledby="tabFit">
             <div class="tm-bands">
-              <a class="tm-band tm-band--fit" href="/features#fit" data-px><span class="tm-band__num">01</span><span class="tm-band__body"><span class="tm-band__title">QUICK MISSION</span><span class="tm-band__sub">Ready-made workout</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-              <a class="tm-band tm-band--fit" href="/features#fit" data-px><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">BUILD WORKOUT</span><span class="tm-band__sub">Customize everything</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-              <a class="tm-band tm-band--fit" href="/features#fit" data-px><span class="tm-band__num">03</span><span class="tm-band__body"><span class="tm-band__title">PROGRAMS</span><span class="tm-band__sub">Follow a plan</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-              <a class="tm-band tm-band--fit" href="/features#fit" data-px><span class="tm-band__num">04</span><span class="tm-band__body"><span class="tm-band__title">CARDIO</span><span class="tm-band__sub">Run · Jog · Machine · GPS</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+              <a class="tm-band tm-band--top" href="/features#fit" data-px><img class="tm-band__art" src="/assets/app/banners/banner-gym-quick.webp" alt="" loading="lazy"><span class="tm-band__body"><span class="tm-band__eye">YOUR TOP CARD</span><span class="tm-band__title">QUICK MISSION</span><span class="tm-band__sub">Today’s workout, built for you</span></span><span class="tm-band__start">▶ START</span></a>
+            </div>
+            <div class="tm-divider"><span>OR START SOMETHING ELSE</span><i></i></div>
+            <div class="tm-bands">
+              <a class="tm-band " href="/features#fit" data-px><img class="tm-band__art" src="/assets/app/banners/banner-gym-builder.webp" alt="" loading="lazy"><span class="tm-band__body"><span class="tm-band__title">BUILD WORKOUT</span><span class="tm-band__sub">Customize everything</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+              <a class="tm-band " href="/features#fit" data-px><img class="tm-band__art" src="/assets/app/banners/banner-gym-programs.webp" alt="" loading="lazy"><span class="tm-band__body"><span class="tm-band__title">PROGRAMS</span><span class="tm-band__sub">Follow a plan</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+              <a class="tm-band " href="/features#fit" data-px><img class="tm-band__art" src="/assets/app/banners/banner-gym-mission.webp" alt="" loading="lazy"><span class="tm-band__body"><span class="tm-band__title">CARDIO</span><span class="tm-band__sub">Run · Jog · Machine · GPS</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
             </div>
           </div>
 
@@ -164,15 +167,13 @@
               <button class="tm-disc__tab is-mma" role="tab" aria-selected="false" type="button"><b>MMA</b><i class="tm-disc__bar"></i></button>
             </div>
             <div class="tm-bands">
-              <a class="tm-band tm-band--noshift" href="/features#fight" data-px><img class="tm-band__art" src="/assets/app/banners/just-train.webp" alt="" width="880" height="293" loading="lazy"><span class="tm-band__num">01</span><span class="tm-band__body"><span class="tm-band__title">FIGHT ROUNDS</span><span class="tm-band__sub">Round timer · Coach on or off · Ghost battle</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-              <a class="tm-band tm-band--noshift" href="/features#fight" data-px><img class="tm-band__art" src="/assets/app/banners/combo-coach.webp" alt="" width="760" height="190" loading="lazy"><span class="tm-band__num">02</span><span class="tm-band__body"><span class="tm-band__title">COMBO COACH</span><span class="tm-band__sub">Coach on · Called combos</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-              <a class="tm-band" href="/features#fight" data-px><img class="tm-band__art" src="/assets/app/banners/fight-focus.webp" alt="" width="760" height="190" loading="lazy"><span class="tm-band__num">03</span><span class="tm-band__body"><span class="tm-band__title">FIGHT FOCUS</span><span class="tm-band__sub">Coach on · A focus each round</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
-              <a class="tm-band" href="/features#camp" data-px><img class="tm-band__art" src="/assets/app/banners/training-camp.webp" alt="" width="760" height="190" loading="lazy"><span class="tm-band__num">04</span><span class="tm-band__body"><span class="tm-band__title">TRAINING CAMP</span><span class="tm-band__sub">Twelve stages · Title path</span><span class="tm-band__prog" style="--pct:8%"><i><b></b></i>Stage 1 / 12</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+              <a class="tm-band tm-band--top" href="/features#fight" data-px><img class="tm-band__art" src="/assets/app/banners/just-train.webp" alt="" loading="lazy"><span class="tm-band__body"><span class="tm-band__eye">YOUR TOP CARD</span><span class="tm-band__title">FIGHT ROUNDS</span><span class="tm-band__sub">Timer · Coach on or off · Ghost</span></span><span class="tm-band__start">▶ START</span></a>
             </div>
-            <div class="tm-divider"><span>SKILLS &amp; CONDITIONING</span><i></i></div>
-            <div class="tm-tiles">
-              <a class="tm-tile" href="/features#fight" data-px><img class="tm-tile__art" src="/assets/app/banners/practice.webp" alt="" width="760" height="190" loading="lazy"><img class="tm-tile__book" src="/assets/app/banners/practice-book.webp" alt="" width="256" height="256" loading="lazy"><span class="tm-tile__txt"><span class="tm-tile__row"><span class="tm-tile__title">PRACTICE</span><svg class="tm-tile__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span><span class="tm-tile__sub">Learn &amp; drill techniques</span></span></a>
-              <a class="tm-tile tm-tile--cond" href="/features#combat" data-px><img class="tm-tile__art" src="/assets/app/banners/combat-hero.webp" alt="" width="880" height="293" loading="lazy"><span class="tm-tile__txt"><span class="tm-tile__row"><span class="tm-tile__title">CONDITIONING</span><svg class="tm-tile__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></span><span class="tm-tile__sub">Fit × fight circuits</span></span></a>
+            <div class="tm-divider"><span>OR START SOMETHING ELSE</span><i></i></div>
+            <div class="tm-bands">
+              <a class="tm-band " href="/features#camp" data-px><img class="tm-band__art" src="/assets/app/banners/training-camp.webp" alt="" loading="lazy"><span class="tm-band__body"><span class="tm-band__title">TRAINING CAMP</span><span class="tm-band__sub">Twelve stages · Title path</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+              <a class="tm-band tm-band--cond" href="/features#combat" data-px><img class="tm-band__art" src="/assets/app/banners/combat-hero.webp" alt="" loading="lazy"><span class="tm-band__body"><span class="tm-band__title">FIGHT CONDITIONING</span><span class="tm-band__sub">Fit × fight circuits</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
+              <a class="tm-band " href="/features#fight" data-px><img class="tm-band__art" src="/assets/app/banners/practice.webp" alt="" loading="lazy"><span class="tm-band__body"><span class="tm-band__title">PRACTICE</span><span class="tm-band__sub">Learn &amp; drill techniques</span></span><svg class="tm-band__go" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></a>
             </div>
           </div>
 
@@ -189,7 +190,7 @@
                 <span class="tm-eyebrow mcard__eye">FIT MODE · WHAT YOU GET</span>
                 <h3>Get stronger. Skip the planning.</h3>
                 <p>Pick your time and gear. It builds the workout and coaches you through it.</p>
-                <ul class="mcard__wins"><li><i>01</i><span><b>NO PLANNING</b>One tap builds today’s workout.</span></li><li><i>02</i><span><b>HANDS-FREE</b>A female or male voice counts every rep.</span></li><li><i>03</i><span><b>A PLAN TO FOLLOW</b>20 programs, day by day.</span></li><li><i>04</i><span><b>CARDIO BUILT IN</b>GPS runs with a ghost to race.</span></li></ul>
+                <ul class="mcard__wins"><li><i>01</i><span><b>NO PLANNING</b>One tap builds today’s workout.</span></li><li><i>02</i><span><b>HANDS-FREE</b>A female or male voice counts every rep.</span></li><li><i>03</i><span><b>A PLAN TO FOLLOW</b>8 programs, day by day.</span></li><li><i>04</i><span><b>CARDIO BUILT IN</b>GPS runs with a ghost to race.</span></li></ul>
                 <div class="mcard__first"><span class="tm-eyebrow">FIRST SESSION</span><b>Quick Mission · 20 min</b></div>
                 <div class="mcard__cta"><span class="tm-cta-glow"><a class="tm-cta" href="https://apptrainingmode.com/" data-install>START FREE</a></span><a class="tm-link" href="/features#fit" data-px>ALL FIT MODE FEATURES ›</a></div>
               </div>
@@ -221,7 +222,7 @@
                 <div class="mcard__first"><span class="tm-eyebrow">FIRST SESSION</span><b>One Hundred · Stage 1</b></div>
                 <div class="mcard__cta"><span class="tm-cta-glow"><a class="tm-cta" href="https://apptrainingmode.com/" data-install>START FREE</a></span><a class="tm-link" href="#arcade" data-px>HOW IT WORKS ↓</a></div>
               </div>
-              <figure class="tm-phone mcard__phone"><img src="/assets/app/app-arcade-2026-12.webp" srcset="/assets/app/app-arcade-2026-12-390.webp 390w, /assets/app/app-arcade-2026-12.webp 780w" sizes="(max-width:640px) 50vw, 200px" width="780" height="1688" alt="The Training Arcade in the Training Mode app: swipe to choose your saga, Gravity Chamber up front" loading="lazy" decoding="async"></figure>
+              <figure class="tm-phone mcard__phone"><img src="/assets/app/app-arcade-2026-12b.webp" srcset="/assets/app/app-arcade-2026-12b-390.webp 390w, /assets/app/app-arcade-2026-12b.webp 780w" sizes="(max-width:640px) 50vw, 200px" width="780" height="1688" alt="The Training Arcade in the Training Mode app: swipe to choose your saga, Gravity Chamber up front" loading="lazy" decoding="async"></figure>
             </article>
           </div>
           <article class="mcard mcard--preview" id="mcPreview" hidden>
@@ -419,7 +420,7 @@
 </div>
 
 <script src="/js/main.js"></script>
-<script src="/js/home.js?v=2026-12-22"></script>
+<script src="/js/home.js?v=2027-01-10"></script>
 <script src="/js/install-modal.js"></script>
 <script src="/js/metricool.js" defer></script>
 </body>

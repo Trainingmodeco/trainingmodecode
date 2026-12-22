@@ -46,6 +46,39 @@
     onScroll();
   }
 
+  /* ---------- saga shelf: endless roll to the left ---------- */
+  var shelf = document.querySelector('.tm-shelf');
+  if (shelf && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+    var originals = Array.prototype.slice.call(shelf.children);
+    var copies = originals.map(function (el) {
+      var c = el.cloneNode(true);
+      c.setAttribute('aria-hidden', 'true');
+      c.tabIndex = -1;
+      shelf.appendChild(c);
+      return c;
+    });
+    shelf.classList.add('is-rolling');
+    var pos = 0, last = 0, hover = false, touch = false, resume = 0;
+    shelf.addEventListener('pointerenter', function (e) { if (e.pointerType === 'mouse') hover = true; });
+    shelf.addEventListener('pointerleave', function () { hover = false; });
+    shelf.addEventListener('touchstart', function () { touch = true; clearTimeout(resume); }, { passive: true });
+    var release = function () { clearTimeout(resume); resume = setTimeout(function () { touch = false; }, 1500); };
+    shelf.addEventListener('touchend', release);
+    shelf.addEventListener('touchcancel', release);
+    var roll = function (now) {
+      var dt = last ? Math.min(now - last, 50) : 0;
+      last = now;
+      var loop = copies[0].offsetLeft - originals[0].offsetLeft;
+      if (hover || touch || shelf.querySelector(':focus-visible')) pos = shelf.scrollLeft;
+      else if (loop > 0) {
+        pos = (pos + dt * 0.04) % loop;
+        shelf.scrollLeft = pos;
+      }
+      requestAnimationFrame(roll);
+    };
+    requestAnimationFrame(roll);
+  }
+
   /* ---------- gender toggle (#gtoggle → #tiers img / #secrets img via data-male / data-female) ---------- */
   var gtoggle = document.getElementById('gtoggle');
   if (gtoggle) {
