@@ -70,7 +70,7 @@ const start = () => new Promise((res) => {
     await click(p, '.hub-goal', 'GET STRONGER'); await click(p, '#hubFit .tm-band', 'CARDIO'); s = await state(p);
     ok(s.preview && s.title === 'Run, ride, row.' && s.backTo === 'FIT MODE', `${tag} tap cardio ${JSON.stringify(s)}`);
     const img = await p.evaluate(() => document.getElementById('mcImg').getAttribute('src'));
-    ok(/cardio-2026-10(-480)?\.webp$/.test(img), `${tag} preview image ${img}`);
+    ok(/app-cardio-2026-12(-390)?\.webp$/.test(img), `${tag} preview image ${img}`);
 
     // keyboard on the tabs still works
     await p.focus('#tabFit'); await p.keyboard.press('ArrowRight'); s = await state(p);
