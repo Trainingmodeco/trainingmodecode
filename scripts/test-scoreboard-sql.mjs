@@ -1,7 +1,7 @@
 // The score board's migration, applied for real to a local Postgres (PGlite,
 // Postgres 17 in WebAssembly, in memory) and checked as each client role
-// would meet it, then …_free_first_day_rename.sql on top (section 11). Never
-// the live database.
+// would meet it, then …_free_first_day_rename.sql on top (section 11) and
+// …_name_filter_and_reports.sql on top of both (section 12). Never the live database.
 //
 //   PGLITE_DIR=<dir with node_modules/@electric-sql/pglite> npm run -s test:scoreboard-sql
 //
@@ -577,6 +577,125 @@ await as('anon');
 check('anon still cannot join, rename or read a profile', await denied("select public.join_boards('Anon1', null)") && await denied("select public.set_board_profile('Anon1', null)") && await denied('select public.get_board_profile()'));
 const freeDefs = await admin(() => q("select p.proname, p.prosecdef, p.proconfig from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('join_boards', 'set_board_profile', 'get_board_profile', 'board_free_rename')"));
 check('the three client functions stay security definer; every one has an empty search_path', freeDefs.length === 4 && freeDefs.filter((d) => d.proname !== 'board_free_rename').every((d) => d.prosecdef) && freeDefs.every((d) => String(d.proconfig).includes('search_path=""')), JSON.stringify(freeDefs));
+
+// ── 12. the stronger name filter and REPORT A NAME (…_name_filter_and_reports.sql) ──
+const repFile = fs.readdirSync(path.join(root, 'supabase/migrations')).find((n) => /_name_filter_and_reports\.sql$/.test(n));
+const repSql = fs.readFileSync(path.join(root, 'supabase/migrations', repFile), 'utf8');
+await as('admin');
+await db.exec(repSql);
+await db.exec(repSql);
+check(`${repFile} applies on top, twice`, true);
+const NAMES = JSON.parse(fs.readFileSync(path.join(root, 'scripts/board-names.json'), 'utf8'));
+const NOBODY = '00000000-0000-4000-8000-0000000000fe';
+const problem = (n) => one('select public.board_name_problem($1, $2)', [n, NOBODY]);
+const t0 = Date.now();
+const wrongly = [], missed = [];
+for (const n of NAMES.allowed) { const r = await problem(n); if (r && r !== 'name_taken') wrongly.push(`${n}:${r}`); }
+for (const n of NAMES.refused) { const r = await problem(n); if (r !== 'name_refused') missed.push(`${n}:${r}`); }
+const each = Math.round((Date.now() - t0) / (NAMES.allowed.length + NAMES.refused.length));
+check(`${NAMES.allowed.length} ordinary names pass the filter`, !wrongly.length, wrongly.join(', '));
+check(`${NAMES.refused.length} offensive names and spellings are refused`, !missed.length, missed.join(', '));
+check(`one name is checked quickly (${each} ms here)`, each < 500);
+const houseThrough = [];
+for (const n of Object.values(HOUSE_NAMES).flat()) if (n.length >= 3 && (await problem(n)) !== 'name_refused') houseThrough.push(n);
+check('every house name is still reserved', !houseThrough.length, houseThrough.join(', '));
+check('a word added from the dashboard without a match still works (within; exact: whole name)', await (async () => {
+  await q("insert into public.board_name_blocklist (word, exact) values ('zorbo', false), ('quixo', true)");
+  return (await problem('MrZorb0x')) === 'name_refused' && (await problem('Quixo')) === 'name_refused' && (await problem('Quixote')) === null;
+})());
+
+for (const role of ['anon', 'A']) {
+  await as(role);
+  const w = role === 'A' ? 'a signed-in user' : 'anon';
+  for (const t of ['board_name_reports', 'board_name_allow']) check(`${w} cannot read ${t}`, await denied(`select * from public.${t}`));
+  check(`${w} cannot write a report row`, await denied('insert into public.board_name_reports (reported_user, reporter, name) values ($1, $2, $3)', [U.F, U.A, 'x']));
+  check(`${w} cannot review, or call the filter's helpers`, await denied("select public.review_board_name('x', true)") && await denied("select public.board_name_offends('x')") && await denied("select public.board_word_pattern('x', '', true)") && await denied('select public.purge_board_runs()') && await denied("select public.board_name_problem('x', null)"));
+  check(`${w} cannot draw from the reports' sequence`, await denied("select nextval('public.board_name_reports_id_seq')"));
+}
+await as('anon');
+check('anon cannot report', await denied("select public.report_board_name('Rook')"));
+
+// Fresh athletes: R1 to R9 report, T1 and T2 are reported.
+const R = {};
+for (let i = 1; i <= 12; i++) {
+  const k = `R${i}`;
+  U[k] = `00000000-0000-4000-8000-${String(100 + i).padStart(12, '0')}`;
+  R[k] = U[k];
+  await admin(() => q('insert into auth.users (id, email) values ($1, $2)', [U[k], `${k.toLowerCase()}@example.com`]));
+}
+const report = (user, name) => as(user).then(() => rpc('public.report_board_name($1)', [name]));
+const hiddenOf = (user) => admin(() => one('select hidden from public.board_players where user_id = $1', [U[user]]));
+const onBoards = async (user, name) => { const r = await join(user, name); await ageFirstJoin(user, 48); return r; };
+for (const [k, n] of [['R1', 'Repo.One'], ['R2', 'Repo.Two'], ['R3', 'Repo.Three'], ['R4', 'Repo.Four'], ['R10', 'Target.A'], ['R11', 'Target.B']]) check(`${n} joins`, (await onBoards(k, n)).ok === true);
+await post('R10', FF, 640);
+const seen = async () => { await as('anon'); return (await rpc('public.get_board($1)', [FF])).rows.some((r) => r.name === 'Target.A'); };
+const visibleBefore = await admin(() => one('select count(*)::int from public.board_players where not hidden'));
+check('a report of a name nobody has: not_found', (await report('R1', 'Nobody.Here')).reason === 'not_found');
+check('my own name: own_name', (await report('R1', 'Repo.One')).reason === 'own_name');
+res = await report('R1', 'target.a');
+check('a report (any capitals) is taken, and says only ok', eq(res, { ok: true }), JSON.stringify(res));
+for (let i = 0; i < 4; i++) res = await report('R1', 'Target.A');
+check('the same athlete again: ok, but still one report', eq(res, { ok: true }) && (await countOr('select count(*)::int from public.board_name_reports where reported_user = $1', [U.R10])) === 1);
+check('…and one athlete cannot hide a name', (await hiddenOf('R10')) === false);
+await report('R2', 'Target.A');
+// New accounts, never on a board or joined today, are recorded but do not count.
+await report('R5', 'Target.A'); await report('R6', 'Target.A');
+await join('R7', 'NewToday'); await report('R7', 'Target.A');
+check('two reports that count, and three from new accounts: still shown', (await hiddenOf('R10')) === false);
+res = await report('R3', 'Target.A');
+check('the third athlete who has been on the boards a day: hidden for review; the answer does not say so', eq(res, { ok: true }) && (await hiddenOf('R10')) === true && !(await seen()));
+check('…and nobody else was', (await admin(() => one('select count(*)::int from public.board_players where not hidden'))) === visibleBefore); // R7 joined, Target.A went
+await as('R10');
+check('…the reported athlete still sees their own row', (await rpc('public.get_board($1)', [FF])).rows.some((r) => r.you));
+res = await admin(() => one("select public.review_board_name('target.a', true)"));
+check('KEEP: shown again, the reports settled', res.players === 1 && res.reports === 6 && (await hiddenOf('R10')) === false && (await seen()), JSON.stringify(res));
+await report('R4', 'Target.A');
+check('a kept name is not hidden by a later report', (await hiddenOf('R10')) === false);
+await admin(() => q("update public.board_first_joins set first_joined_at = now() - interval '3 days' where user_id = $1", [U.R7]));
+for (const k of ['R1', 'R2', 'R7']) await report(k, 'Target.A');
+check('…nor by the same athletes reporting again', (await hiddenOf('R10')) === false);
+
+// A player a person hid (cheating) is not shown again by KEEP.
+await admin(() => q('update public.board_players set hidden = true where user_id = $1', [U.R11]));
+for (const k of ['R1', 'R2', 'R3']) await report(k, 'Target.B');
+await admin(() => one("select public.review_board_name('Target.B', true)"));
+check('KEEP leaves a player a person had hidden for something else hidden', (await hiddenOf('R11')) === true);
+
+// Take it off, and it lasts through LEAVE and JOIN.
+await admin(() => q('update public.board_players set hidden = false where user_id = $1', [U.R11]));
+await as('R11');
+await rpc('public.set_board_profile($1, $2)', ['Target.C', null]);
+await report('R1', 'Target.C');
+await as('R11');
+await rpc('public.leave_boards()');
+res = await admin(() => one("select public.review_board_name('Target.C', false)"));
+check('TAKE OFF works on a player who left (a hold, hidden)', res.players === 1 && (await admin(() => one('select hidden from public.board_holds where user_id = $1', [U.R11]))) === true);
+await admin(() => q('update public.board_holds set name_changed_at = null where user_id = $1', [U.R11]));
+await join('R11', 'Target.D');
+check('…and they come back hidden', (await hiddenOf('R11')) === true);
+
+// A name from before a word was blocked: the first report hides it.
+await admin(() => q("insert into public.board_players (user_id, display_name) values ($1, 'zorbo')", [U.R12]));
+await report('R5', 'zorbo');
+check("a name today's filter refuses is hidden at the first report", (await hiddenOf('R12')) === true);
+
+// Ten a day.
+await admin(() => q("insert into public.board_name_reports (reported_user, reporter, name) select $1, $2, 'n' || g from generate_series(1, 10) g", [U.R12, U.R8]));
+check('the 11th report in a day is refused', (await report('R8', 'Target.A')).reason === 'rate_limited');
+await admin(() => q("update public.board_name_reports set created_at = now() - interval '25 hours' where reporter = $1", [U.R8]));
+check('…and taken the next day', (await report('R8', 'Target.A')).ok === true);
+const kReport = await locksDuring('R9', 'select public.report_board_name($1)', ['Target.A']);
+check('report_board_name holds the reporter lock and a lock of its own on the name', kReport.length === 2, JSON.stringify(kReport));
+
+// Retention and account deletion.
+await admin(() => q("update public.board_name_reports set status = 'removed', reviewed_at = now() - interval '181 days' where reporter = $1", [U.R8]));
+const openBefore = await countOr("select count(*)::int from public.board_name_reports where status = 'open'");
+await admin(() => one('select public.purge_board_runs()'));
+check('the purge drops a report 180 days after its review, never an open one', (await countOr('select count(*)::int from public.board_name_reports where reporter = $1', [U.R8])) === 0 && (await countOr("select count(*)::int from public.board_name_reports where status = 'open'")) === openBefore);
+await admin(() => q('delete from auth.users where id in ($1, $2)', [U.R1, U.R10]));
+check('deleting an account deletes the reports it made and the reports about it', (await countOr('select count(*)::int from public.board_name_reports where reporter in ($1, $2) or reported_user in ($1, $2)', [U.R1, U.R10])) === 0);
+const repDefs = await admin(() => q("select p.proname, p.prosecdef, p.proconfig from pg_proc p join pg_namespace n on n.oid = p.pronamespace where n.nspname = 'public' and p.proname in ('board_word_pattern', 'board_name_offends', 'board_name_problem', 'report_board_name', 'review_board_name', 'purge_board_runs')"));
+check('every new function has an empty search_path', repDefs.length === 6 && repDefs.every((d) => String(d.proconfig).includes('search_path=""')), JSON.stringify(repDefs));
 
 console.log(`\n${pass} passed, ${fail} failed`);
 await db.close();

@@ -162,6 +162,20 @@ export async function setBoardProfile(name, country) {
   saveBoardState({ optIn: 'joined', name: r.data.name, country: r.data.country || null });
   return { ok: true, name: r.data.name, country: r.data.country || null };
 }
+// REPORT A NAME (…_name_filter_and_reports.sql): the public name on the row, never
+// an id. → { ok: true } | { ok: false, line }. A server that does not have the
+// function yet answers 404, and the line says to try later; the board is untouched.
+export const REPORT_LINES = {
+  rate_limited: 'That is ten reports today. Try again tomorrow.',
+  own_name: 'That is your own name. CHANGE NAME changes it.',
+  not_found: 'That name is not on the board any more.',
+};
+export async function reportBoardName(name) {
+  const r = await call('report_board_name', { p_name: name });
+  if (r.ok && r.data?.ok) return { ok: true };
+  if (r.ok && r.data) return { ok: false, line: REPORT_LINES[r.data.reason] || NAME_LINES.error };
+  return { ok: false, line: r.signedOut || r.offline ? failLine(r) : 'The report did not send. Try again later.' };
+}
 // LEAVE BOARDS: every score of mine comes off on the server; the phone forgets
 // its copies and this account's waiting scores, and asks no tickets until a new JOIN.
 export async function leaveBoards() {

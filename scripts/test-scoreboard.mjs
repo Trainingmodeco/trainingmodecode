@@ -278,6 +278,31 @@ check('every box name fits the server\'s name shape (3 to 12 of A-Z a-z 0-9 spac
   check('the board screen never scrolls (its list scrolls inside its own box)', /overflow: 'hidden', background: '#080012'/.test(ab) && /height: '100dvh'/.test(ab) && /minHeight: 0, overflowY: 'auto'/.test(ab));
 }
 
+// ── REPORT A NAME (…_name_filter_and_reports.sql) ────────────────────────────
+{
+  replies.report_board_name = { ok: true };
+  let r = await C.reportBoardName('Mina');
+  check('REPORT A NAME sends the public name only, signed in', r.ok && calls.at(-1).name === 'report_board_name' && JSON.stringify(calls.at(-1).body) === '{"p_name":"Mina"}' && !!calls.at(-1).auth);
+  for (const reason of ['rate_limited', 'own_name', 'not_found']) {
+    replies.report_board_name = { ok: false, reason };
+    r = await C.reportBoardName('Mina');
+    check(`…${reason}: its line`, !r.ok && r.line === C.REPORT_LINES[reason] && !!r.line);
+  }
+  replies.report_board_name = { __status: 404 };
+  const state = ls.getItem('tm_score_board_v1');
+  r = await C.reportBoardName('Mina');
+  check('…a server without the function yet (404): a line to try later, nothing else changes', !r.ok && r.line === 'The report did not send. Try again later.' && ls.getItem('tm_score_board_v1') === state);
+  signIn(false);
+  const n = calls.length;
+  r = await C.reportBoardName('Mina');
+  check('…signed out: no call', !r.ok && calls.length === n && r.line === C.NAME_LINES.signedOut);
+  signIn(true);
+  const dir = path.join(root, 'supabase/migrations');
+  const file = fs.readdirSync(dir).find((f) => /_name_filter_and_reports\.sql$/.test(f));
+  const sql = fs.readFileSync(path.join(dir, file), 'utf8');
+  check('the reports migration: RLS on, privileges revoked, only report_board_name is granted, to signed-in athletes', /alter table public\.board_name_reports enable row level security/.test(sql) && /revoke all on table public\.board_name_allow, public\.board_name_reports from public, anon, authenticated/.test(sql) && (sql.match(/^grant /gm) || []).length === 1 && /grant execute on function public\.report_board_name\(text\) to authenticated;/.test(sql));
+}
+
 // ── the free first day (supabase/migrations/…_free_first_day_rename.sql) ─────
 {
   const dir = path.join(root, 'supabase/migrations');
