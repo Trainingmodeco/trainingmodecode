@@ -35,7 +35,9 @@ Fallback if Netlify can't build from git: run `powershell -NoProfile -ExecutionP
 ## Rules that bite
 
 - **Cache:** `_headers` caches `/css/*` and `/js/*` for 7 days and `/assets/*` for 30 days. When you edit an existing CSS or JS file, bump its `?v=` in the HTML that loads it. When you change an image, give it a new filename rather than overwriting it.
-- **Saga names and art follow the app.** The carousel (`#sagaCar` in `index.html`) and the features shelf list the 13 sagas from the app's `VISIBLE_SERIES_IDS` (`components/training-mode/data/trainingArcadeData.js`). Posters are the app's titleless art, saved under `assets/arcade/sagas/<title-slug>.webp` (560 px wide) and `-sm.webp` (380 px wide). When the app renames a saga, update both places.
+- **Saga names and art follow the app.** The carousel (`#sagaCar` in `index.html`) and the features shelf list only the sagas an athlete can play: the five open ones in the app's `VISIBLE_SERIES_IDS` (`components/training-mode/data/trainingArcadeData.js`). Locked and coming-soon sagas are not shown.
+- **Only what a normal athlete gets.** No held or owner-preview features, and no Pro or price wording. App screenshots are `assets/app/app-<screen>-<year-month>.webp` (780 px) and `-390.webp`, taken from the web build at 390 x 844, device scale 2.
+- **Saga posters.** Posters are the app's titleless art, saved under `assets/arcade/sagas/<title-slug>.webp` (560 px wide) and `-sm.webp` (380 px wide). When the app renames a saga, update both places.
 - **Wording:** "Free to start" everywhere, never "free during beta". Every CTA is START FREE, which opens the install sheet.
 
 ## Checks

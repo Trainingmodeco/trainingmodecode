@@ -48,7 +48,7 @@ const start = () => new Promise((res) => {
   ok(s.loaded, 'desktop visible posters not loaded');
   await shot(p, '#arcade', 'arcade-desktop');
   await p.waitForTimeout(4200); s = await state(p);
-  ok(s.idx === 1 && s.title === 'The Gravity Chamber', 'desktop autoplay did not advance ' + JSON.stringify(s));
+  ok(s.idx === 1 && s.title === 'Gravity Chamber', 'desktop autoplay did not advance ' + JSON.stringify(s));
   const box = await (await p.$('.saga-car__view')).boundingBox();
   await p.mouse.move(box.x + box.width / 2, box.y + 60); await p.waitForTimeout(4500); s = await state(p);
   ok(s.idx === 1, 'desktop hover did not pause ' + JSON.stringify(s));
@@ -57,24 +57,20 @@ const start = () => new Promise((res) => {
   await p.click('.saga-car__pause'); await p.mouse.move(2, 2); await p.waitForTimeout(4300); s = await state(p);
   ok(s.idx === 2 && s.paused === 'true', 'desktop pause button ' + JSON.stringify(s));
   await p.click('.saga-car__dot:nth-child(1)'); await p.click('.saga-car__arrow--prev'); s = await state(p);
-  ok(s.idx === 12 && s.title === 'The Dragon', 'desktop prev wrap ' + JSON.stringify(s));
+  ok(s.idx === 4 && s.title === 'The Grappler', 'desktop prev wrap ' + JSON.stringify(s));
   await p.click('.saga-car__arrow--next'); await p.click('.saga-car__arrow--next'); s = await state(p);
   ok(s.idx === 1, 'desktop next wrap ' + JSON.stringify(s));
-  // locked centre card → toast, no install sheet
-  await p.click('.saga-car__dot:nth-child(6)'); await p.waitForTimeout(700);
-  await p.click('#sagaCar .saga.is-on .saga__card'); s = await state(p);
-  ok(s.title === 'The Struggler' && s.toast === 'UNDER CONSTRUCTION' && !s.modal, 'desktop locked tap ' + JSON.stringify(s));
-  await shot(p, '.stage__grid:has(#sagaCar)', 'locked-desktop');
-  // a side card → slides to centre, no sheet
-  const side = await p.evaluate(() => { const sl = [...document.querySelectorAll('#sagaCar .saga')]; const r = sl[6].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
+  // a side card → slides to centre, no sheet (after the last slide has settled)
+  await p.waitForTimeout(700);
+  const side = await p.evaluate(() => { const sl = [...document.querySelectorAll('#sagaCar .saga')]; const r = sl[2].getBoundingClientRect(); return { x: r.x + r.width / 2, y: r.y + r.height / 2 }; });
   await p.mouse.click(side.x, side.y); await p.waitForTimeout(700); s = await state(p);
-  ok(s.idx === 6 && !s.modal, 'desktop side card ' + JSON.stringify(s));
+  ok(s.idx === 2 && !s.modal, 'desktop side card ' + JSON.stringify(s));
   // drag to the next saga
   await p.mouse.move(box.x + box.width / 2 + 80, box.y + 200); await p.mouse.down(); await p.mouse.move(box.x + box.width / 2 - 60, box.y + 205, { steps: 6 }); await p.mouse.up(); await p.waitForTimeout(300); s = await state(p);
-  ok(s.idx === 7 && !s.modal, 'desktop drag ' + JSON.stringify(s));
+  ok(s.idx === 3 && !s.modal, 'desktop drag ' + JSON.stringify(s));
   // keyboard
   await p.focus('.saga-car__arrow--next'); await p.keyboard.press('ArrowLeft'); s = await state(p);
-  ok(s.idx === 6, 'desktop keyboard ' + JSON.stringify(s));
+  ok(s.idx === 2, 'desktop keyboard ' + JSON.stringify(s));
   // live centre card → install sheet
   await p.click('.saga-car__dot:nth-child(4)'); await p.waitForTimeout(700);
   await p.click('#sagaCar .saga.is-on .saga__card'); await p.waitForTimeout(400); s = await state(p);

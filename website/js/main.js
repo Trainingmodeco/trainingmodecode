@@ -37,6 +37,7 @@
     var a = e.target.closest('a[data-px]');
     if (!a) return;
     if (e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+    if (a.getAttribute('href').charAt(0) === '#') return; // same-page jump: no fade, or the overlay never clears
     e.preventDefault();
     window.tmNav(a.getAttribute('href'));
   });
