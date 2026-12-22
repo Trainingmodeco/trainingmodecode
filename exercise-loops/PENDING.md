@@ -159,3 +159,73 @@ rounds, length and gear above are all the app says, so the coach chooses the mov
 
 Also still without a video (short technique tutorials, not tapes): Practice mode techniques; the list is `MISSING-VIDEOS.md` section 2.
 When the owner talks about filming, YouTube or the tapes, remind them of this section in one line.
+
+## 10. Loops waiting for your approval (2026-12-16, filmed 2026-12-10 and 11)
+
+Twelve loops are on the Exercise Loop Board's REVIEW tab. Nothing is in `public/` and nothing is attached to a library entry until you say "push".
+
+- Moves the app already has, with no loop: Jump Rope, Goblet Bulgarian Split Squats, Goblet Lateral Lunges, Reverse Calf Raises, Scissor Tricep Kickbacks, Bent-Knee Bench Dips.
+- New names (not in the app; they need coach clips in both voices once you approve them, do not record yet): Weighted Glute Kickbacks, Push-Up Kickouts, Doorframe Rows, Single-Arm Doorframe Rows, Squat Knee Strikes, Alternating Cherry Pickers.
+- Weighted Glute Kickbacks is not the triceps Dumbbell Kickbacks: that one still has no loop.
+
+Cost note: `hf_mult_motion_control_flash` charged 4 credits a second of driving clip in this run (196 credits for 12), not 2. Get a live price before the next batch.
+
+### 10b. Five more loops on the board (2026-12-20, filmed 2026-12-12 and 13 in San Pedro)
+
+On the REVIEW tab with the twelve above, nothing in `public/`, nothing attached until you say "push".
+
+- Library moves with no loop today: Fire Hydrants, Band Pull-Aparts, Front Raises (the Front Raises loop raises and curls, check it).
+- New names (need coach clips in both voices once approved, do not record yet): Plank Up-Downs, Plank Arm Shuffles.
+- Price this run: 16 credits for a 4 s driving clip, 24 for 6 s (96 credits for the five).
+
+### 10c. Twelve more loops on the board (2026-12-20, San Pedro, filmed 2026-12-12 and 13)
+
+On the REVIEW tab, nothing in `public/`, nothing attached until you say "push". Only 12 of the 50 asked for: the rest of the 158 clips repeat moves that already have loops, are bag work the Fit Mode library does not hold, or were filmed too far away.
+
+- New names (need coach clips in both voices once approved, do not record yet): Barbell Overhead Lunges, Single-Arm Dumbbell Devil Press, Single-Arm Kettlebell Overhead Squat, Double Kettlebell Overhead Press, Skater Hops, Plate Push Press, Plate Punch-Outs, Plate Uppercuts, Plate Ground to Overhead, Knee Strike Burpees, Explosive Front Presses, Front Squat to Push Press.
+- The barbell lunge and the kettlebell overhead squat play once and fade; the skater hop figure drifts toward the frame edge.
+- Price this run: 16 credits for a 4 s driving clip, 20 for 5 s (200 credits for the twelve).
+
+### 10d. Four more loops on the board (2026-12-20, San Pedro)
+
+On the REVIEW tab, nothing in `public/`, nothing attached until you say "push". Asked for 20: only four more clips were new moves and filmed close enough (the rest repeat moves with loops, or the athlete is a few pixels tall).
+
+- New names (need coach clips in both voices once approved, do not record yet): Front Squat Hops, High Knee Skips, Front Kick to Knee Raise (clip list called it Lunge to Chamber, check the name), Teep to Knee (seen from behind).
+- High Knee Skips and Teep to Knee play once and fade.
+- Price this run: 16 credits for 4 s, 24 for 6 s, 32 for 8 s (88 credits for the four).
+
+### 10e. Twenty-one equipment versions on the board (2026-12-20, San Pedro plus the band pull-up)
+
+On the REVIEW tab, nothing in `public/`, nothing attached until you say "push". These are second loops of moves the library already has, drawn with the real equipment (barbell, dumbbell, kettlebell, plate, medicine ball), so no new names to record.
+
+- Barbell: Power Clean, Overhead Press, Clean and Push Press, Clean and Strict Press, Front Squats, Deadlifts, Romanian Deadlifts, Push Press, Seated Front Press, Close-Grip Rows. Dumbbell: Floor Press, Snatches (two takes), Hang Clean Press, Thrusters. Also Medicine Ball Dead Bug, Kettlebell Push Press, Archer Push-Ups on Bench, Sumo Squat Hold, Plate Goblet Squats.
+- Assisted Pull-Ups (band): made from the existing pull-up loop with a band drawn in, as asked. The figure turns around mid-rep, check it. Barbell Push Press looks see-through in the middle.
+- Still no footage for the open list items: Superman Pulls, Resistance Towel Curls, Sliding Leg Curls, Cable Oblique Pushdown, Clamshells, Glute-Ham Raises.
+- Price this run: 4 credits a second of driving clip, 392 credits for the 21.
+
+## 10f. Kettlebell variants and San Pedro movement loops (2026-12-20)
+
+On the Exercise Loop Board for approval. Nothing is attached to the library yet.
+
+New names (not in the app; each needs a coach clip in both voices later, do not record now): Goblet Reverse Lunges, Kettlebell Side Lunge, Sandbag Carries, Sandbag Lift to Shoulder, Jump Rope, Battle Ropes to Burpee, Battle Rope Plank Shakes.
+
+Variants of moves the library already has: Kettlebell Sumo Squats, Kettlebell Halos (second loop of that clip), Bodyweight Squats (side view), Squat Jumps, Tuck Jumps, Bear Crawl, Ladder Drill High Knees, Battle Rope Waves, Alternating Battle Rope Waves.
+
+Check before approving: Tuck Jumps and Squat Jumps (the figure turns around in the air), Ladder Drill High Knees (the figure changes size). Plays once and fades: Kettlebell Side Lunge, Bodyweight Squats, Tuck Jumps, Sandbag Lift to Shoulder, Battle Ropes to Burpee.
+
+Dropped as poor footage, not made: landmine rows, step-ups, and the boxing and heavy-bag clips (no bag drawn by the style). One Goblet Reverse Lunge take failed on Higgsfield and was refunded.
+
+Price: 4 credits a second of driving clip. 72 credits for the 4 kettlebell loops, 228 for the 12 San Pedro loops.
+
+Added later the same day: Plank to Bear Crawl (variant) and Switch Kick and Back Step Knee (new name; heavy-bag footage, the bag is not drawn and the figure is seen from behind, a test for bag work). 40 credits. The other heavy-bag clips were not made: the athlete is small and the bag cannot be drawn.
+
+10g (2026-12-20): 13 more San Pedro bag-work and combo loops on the board, 288 credits. New names needing coach clips later: Standing Knee Drives, Heavy Bag Power Punches, Heavy Bag Back Kicks, Heavy Bag Speed Punches, Switch Kick, Check Roundhouse, Blitz Combo One Two Switch Roundhouse, Blitz Combo with Switch, Dip to Roundhouse, Teep to Knee, Knee Strikes, One Two Three Low Kick Sprawl, Low Kick Sprawl Clinch Lift. Check before approving: the two punch loops draw a heavy bag; Dip to Roundhouse and Teep to Knee turn to show the back; Low Kick Sprawl Clinch Lift does not show the clinch and lift.
+
+10h (2026-12-20): redo and new loops on the board, 260 credits. Redone: Teep to Roundhouse (replaces Dip to Roundhouse), Incline Push-Ups, Bear Crawl, Bodyweight Squat Hold, Kettlebell Halos, Alternating Kettlebell Hang Cleans; Teep to Knee trimmed (first 2 s cut). New names needing coach clips later: Teep to Roundhouse, Incline Push-Ups, Bodyweight Squat Hold, Alternating Kettlebell Hang Cleans, Seated Uppercuts, Double Uppercut, V-Sit Punches, Short Combo Burpees, Ab Wheel Rollouts, Treadmill Sprints, Treadmill Jog, Jab Cross Slip. Check before approving: Seated Uppercuts (source is a seated athlete), V-Sit Punches and Ab Wheel Rollouts (renamed from the filed names), the treadmill loops (no treadmill drawn). Not redone: Assisted Pull-Ups (band) typewriter version (no footage of the move); Shuttle Runs (athlete leaves the frame).
+
+## 10i. Redo of failed attempts (2026-12-20, 208 credits)
+
+12 more loops are on the board for review (Kettlebell Cleans x2, Shoulder Taps, Devil Burpees, Kettlebell Snatches, Dumbbell Snatch, Sumo Deadlifts, Reverse Barbell Wrist Curls, Barbell Wrist Curls, Dumbbell Cleans, band Assisted Pull-Ups, Medicine Ball Wall Throws + Burpees).
+New name needing coach clips later (both voices): **Medicine Ball Wall Throws + Burpees**.
+Check before approving: the two wrist-curl loops (wrists small), the wall-throw burpee (no wall drawn), the band pull-up (small pull).
+Still failed (filter refusals or unusable crops; need re-filming): Hack Squat, One-Arm High Pulls, Wrist assisted pull-up, Calf Raises, Explosive Medicine Ball Push-Ups, Concentration Curls, Plyo Push-Ups, Dumbbell Bench Press Decline, Gorilla Squat Walks.
