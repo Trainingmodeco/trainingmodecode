@@ -353,7 +353,7 @@ export const SINGLE_STRIKES = {
 // Hard and Advanced difficulties (spinning kicks, bolo punch, flying knees, …).
 export const ADVANCED_STRIKES = {
   boxing: ['Bolo Punch', 'Check Hook', 'Shovel Hook', 'Overhand'],
-  kickboxing: ['Spinning Back Kick', 'Tornado Kick', 'Question Mark Kick', 'Axe Kick', 'Superman Punch', 'Spinning Backfist', 'Flying Knee', 'Hook Kick'],
+  kickboxing: ['Spinning Back Kick', 'Tornado Kick', 'Question Mark Kick', 'Axe Kick', 'Superman Punch', 'Spinning Backfist', 'Hook Kick'],
   'muay-thai': ['Spinning Back Elbow', 'Spinning Back Kick', 'Question Mark Kick', 'Flying Knee', 'Jumping Elbow', 'Axe Kick', 'Spinning Heel Kick'],
   mma: ['Spinning Back Kick', 'Spinning Backfist', 'Spinning Back Elbow', 'Superman Punch', 'Flying Knee', 'Question Mark Kick', 'Wheel Kick', 'Oblique Kick'],
 };
