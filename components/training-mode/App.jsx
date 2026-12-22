@@ -5,6 +5,7 @@ import { addFightFocusSession, addComboCoachSession, addFitModeSession, addQuick
 import { suggestCardOn, noteFinishedSession, clearFinishedSession, setSuggestStarter, rowStamp, fightSession, comboSession, fitSession, questSession, conditioningSession, justTrainCfg, cardioEntry as suggestCardioEntry } from './data/suggestCard';
 import { quickMissionConfig } from './data/quickMissionConfig';
 import { buildNamedMission } from './data/namedWorkouts';
+import { withoutGameLink } from './data/holdBacks';
 import { stakesFor } from './data/xpStakes';
 import { pickXpBanner } from './data/xpBanners';
 import { settleFightXp } from './data/fightSessionXp';
@@ -795,7 +796,7 @@ export default function App() {
   const endTipTour = () => { setTipTour(null); setScreen('profile'); };
   const startFullIntro = () => { setScreen('home'); setPathTour('full_intro'); };
   // With the week streak on, the tour's Home steps name TODAY'S BOUT and the week streak.
-  const tourBase = pathTour === 'full_intro' && weeksOn ? SCREEN_GUIDES.full_intro_weeks : SCREEN_GUIDES[pathTour];
+  const tourBase = withoutGameLink(pathTour === 'full_intro' && weeksOn ? SCREEN_GUIDES.full_intro_weeks : SCREEN_GUIDES[pathTour]);
   // With Home's favourites on, the shortcut step says the row follows what you train.
   const tourFav = pathTour === 'full_intro' && favoritesOn && tourBase ? withFavorites(tourBase) : tourBase;
   const tourGhost = pathTour === 'full_intro' && ghostStakesOn && tourFav ? withGhostStakes(tourFav) : tourFav;

@@ -102,7 +102,7 @@ export const TARGETS = {
     with: { entry: { setup: { categoryId: 'rounds', roundFormat: 'custom', style: 'intervals', intervalMode: 'target', cfgByStyle: { intervals: circuitCfg(min) } } } },
     label: `Cardio Mode · Rounds · ${min} min`,
   }),
-  burpeeHell: { action: 'goQuickMissionActive', screen: 'qm_active', with: { classic: 'burpee_hell' }, label: 'Quick Mission classic · BURPEE HELL', pro: true },
+  burpeeHell: { action: 'goQuickMissionActive', screen: 'qm_active', with: { classic: 'burpee_hell' }, label: 'Quick Mission classic · BURPEE HELL' },
   // Stand-ins, until the filmed routines exist (2027). Wired (data/suggestCard,
   // App startSuggested): the jog is Cardio Mode's RUNNING on JOG / EASY, a free
   // run the athlete ends (GPS has no time limit); the mobility block is
@@ -169,7 +169,7 @@ function burpeeHell() {
   return {
     id: 'burpee-hell', title: 'BURPEE HELL', minutes: 9, rule: 'short-pro',
     why: 'A short one today. Nine minutes of burpees to finish it.',
-    target: TARGETS.burpeeHell, needsNewRoutine: false, standIn: null, pro: true, say: [SAY.burpeeHell, SAY.minutes(9)],
+    target: TARGETS.burpeeHell, needsNewRoutine: false, standIn: null, pro: false, say: [SAY.burpeeHell, SAY.minutes(9)],
   };
 }
 

@@ -11,7 +11,8 @@ import { C } from './Styles';
 import { ENCOURAGEMENT_FREQUENCIES, encouragementFrequency, describeEncouragement } from './data/coachEncouragement';
 import { CALL_STYLES, callStyleOf, formatCall } from './data/strikeNumbering';
 import AccountCard from './AccountCard';
-import { hasProEntitlement, paywallActive } from './data/entitlements';
+import { hasProEntitlement, paywallActive, proShown } from './data/entitlements';
+import { withoutGameLink } from './data/holdBacks';
 import { loadStats, getLevel, getStreak, getLevelProgress } from './data/userStats';
 import { getCurrentTier, tierImage, tierIndexForLevel, trainingSessionCount } from './data/tiers';
 import { getAudioSettings, saveAudioSettings } from './data/audioEngine';
@@ -40,7 +41,7 @@ import ScrollCue from './shared/ScrollCue';
 const EDIT_STEPS = [
   { id: 'you', label: 'YOU', sub: 'Avatar · body' },
   { id: 'training', label: 'TRAINING', sub: 'Goal · game plan' },
-  { id: 'settings', label: 'SETTINGS', sub: 'Sound · alerts · PRO' },
+  { id: 'settings', label: 'SETTINGS', sub: proShown() ? 'Sound · alerts · PRO' : 'Sound · alerts' },
 ];
 
 const stepTabsCSS = `
@@ -503,9 +504,11 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
   // Retention feature 1 (week streak switch): "Days per week" is the weekly
   // target, 2 to 6, and a change starts next Monday.
   const [weeksOn] = useState(() => retentionOn('weeks'));
-  // Simplified app (switch simplify.home): no GO PRO row while there is nothing
-  // to buy (paywall off). With the paywall on it shows exactly as before.
-  const [proHidden] = useState(() => simplifyOn('home') && !paywallActive() && !hasProEntitlement());
+  // No Pro rows while Pro is hidden (data/proSwitch). Simplified app (switch
+  // simplify.home): no GO PRO row either while there is nothing to buy (paywall
+  // off). Someone who holds Pro keeps their rows, to manage or cancel it.
+  const [proHidden] = useState(() => !hasProEntitlement() && (!proShown() || (simplifyOn('home') && !paywallActive())));
+  const [proRowsShown] = useState(() => proShown() || hasProEntitlement());
   const [gamePlan, setGamePlanState] = useState(loadGamePlan);
   const updateGamePlan = (key, val) => {
     setGamePlanState(weeksOn ? saveGamePlanKeepingTarget({ [key]: val }) : saveGamePlan({ [key]: val }));
@@ -677,9 +680,10 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
                   { key: 'settings', guide: 'pr-settings', icon: '⚙', label: 'SETTINGS', sub: 'Audio · units · privacy', go: () => setProfileView('audio') },
                   onNotifications && { key: 'notifs', guide: 'pr-notifs', icon: '🔔', label: 'NOTIFICATIONS', sub: 'Streak reminders', go: onNotifications },
                   onReplayTour && { key: 'replay', guide: 'pr-replay', icon: '🔁', label: 'INTRO GUIDE', sub: simplifyOn('onboarding') ? 'Replay the tips' : 'Take the tour again', go: onReplayTour },
-                ].filter(Boolean).map(t => (
+                ].filter(Boolean).map((t, i, all) => (
                   <button key={t.key} data-tour={t.tour} data-guide={t.guide} onClick={t.go} style={{
                     minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 11, cursor: 'pointer', textAlign: 'left',
+                    gridColumn: i === all.length - 1 && all.length % 2 ? '1 / -1' : undefined, // no half-empty last row
                     background: t.bg || 'rgba(8,2,18,0.8)', border: `1px solid ${t.border || 'rgba(168,85,247,0.25)'}`,
                   }}>
                     <span style={{ fontSize: 15, flexShrink: 0 }}>{t.icon}</span>
@@ -716,7 +720,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
           </div>
         </div>
 
-        {helpOpen && <ScreenGuide steps={(simplifyOn('onboarding') ? withOnboarding : (x) => x)(proHidden ? SCREEN_GUIDES.profile.filter(s => s.target !== 'pr-pro') : SCREEN_GUIDES.profile)} onClose={() => setHelpOpen(false)}/>}
+        {helpOpen && <ScreenGuide steps={(simplifyOn('onboarding') ? withOnboarding : (x) => x)(withoutGameLink(proHidden ? SCREEN_GUIDES.profile.filter(s => s.target !== 'pr-pro') : SCREEN_GUIDES.profile))} onClose={() => setHelpOpen(false)}/>}
       </PhoneFrame>
     );
   }
@@ -1007,13 +1011,13 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
         {/* Account & PRO */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: 8 }}>
           {[
-            { emoji: '👑', title: 'TRAINING MODE PRO', sub: 'Unlock Arcade, Camp levels 4-12 & unlimited routines.', onClick: onPaywall },
+            proRowsShown && { emoji: '👑', title: 'TRAINING MODE PRO', sub: 'Unlock Arcade, Camp levels 4-12 & unlimited routines.', onClick: onPaywall },
             // Game Link is future work — the companion game does not exist yet.
             // "IN THE WORKS" matches how GameLink.jsx itself frames it and drops
             // the 2026 date so we are not selling a launch we cannot commit to.
             { emoji: '🎮', title: 'GAME LINK', sub: 'Connect your fighter — in the works.', onClick: onGameLink },
-            { emoji: '💳', title: 'MANAGE SUBSCRIPTION', sub: 'Plan, billing & renewals.', onClick: onSubscription },
-          ].filter(r => r.onClick).map(r => (
+            proRowsShown && { emoji: '💳', title: 'MANAGE SUBSCRIPTION', sub: 'Plan, billing & renewals.', onClick: onSubscription },
+          ].filter(r => r && r.onClick).map(r => (
             <button key={r.title} onClick={r.onClick} style={{
               width: '100%', padding: '11px 14px', borderRadius: 12, borderWidth: 1, borderStyle: 'solid', borderColor: 'rgba(168,85,247,0.2)', cursor: 'pointer',
               background: 'rgba(12,2,24,0.85)', display: 'flex', alignItems: 'center', gap: 12,

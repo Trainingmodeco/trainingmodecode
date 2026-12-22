@@ -18,7 +18,7 @@ import { loadStats } from './data/userStats';
 import { athleteTier, rollSurpriseTier } from './data/athleteLevel';
 import AddCardioSheet from './AddCardioSheet';
 import { namedWorkoutById, buildNamedMission } from './data/namedWorkouts';
-import { isPro } from './data/entitlements';
+import { isPro, proShown } from './data/entitlements';
 import { summarizeCardioAddon } from './data/cardioAddon';
 import { qmV2Enabled } from './data/qmV2';
 import {
@@ -814,7 +814,7 @@ export default function QuickMissionSetup({ entry, onBack, onHome, onFightMode, 
       <Tag accent>{named.focus}</Tag>
       {classic?.accentTag && <Tag accent>{classic.accentTag}</Tag>}
       {named.needs && <Tag>{named.needs}</Tag>}
-      {named.pro && <Tag>PRO</Tag>}
+      {named.pro && proShown() && <Tag>PRO</Tag>}
     </>
   ) : (
     <>
