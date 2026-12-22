@@ -6,7 +6,7 @@ path and stars, near-miss retry, POWER/RUSTY/REVIVE, ghost stakes and sounds, Ru
 Anything about Google's rules below is "to verify at upload"; the Play pages could not be opened from the build environment.
 Counts below were checked with `scripts` against the data: **434 active exercises, 430 with an animated loop** (2026-12-14).
 
-PRO workouts and Game Link are hidden from users (`docs/PRO-RETURN.md`): do not list, count or screenshot them.
+Every workout is free at launch. Game Link is hidden from users (`docs/PRO-RETURN.md`): do not mention or screenshot it.
 
 ## Fields
 

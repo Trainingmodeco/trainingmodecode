@@ -102,7 +102,7 @@ export const TARGETS = {
     with: { entry: { setup: { categoryId: 'rounds', roundFormat: 'custom', style: 'intervals', intervalMode: 'target', cfgByStyle: { intervals: circuitCfg(min) } } } },
     label: `Cardio Mode · Rounds · ${min} min`,
   }),
-  burpeeHell: { action: 'goQuickMissionActive', screen: 'qm_active', with: { classic: 'burpee_hell' }, label: 'Quick Mission classic · BURPEE HELL', pro: true },
+  burpeeHell: { action: 'goQuickMissionActive', screen: 'qm_active', with: { classic: 'burpee_hell' }, label: 'Quick Mission classic · BURPEE HELL' },
   // Stand-ins, until the filmed routines exist (2027). Wired (data/suggestCard,
   // App startSuggested): the jog is Cardio Mode's RUNNING on JOG / EASY, a free
   // run the athlete ends (GPS has no time limit); the mobility block is
@@ -169,7 +169,7 @@ function burpeeHell() {
   return {
     id: 'burpee-hell', title: 'BURPEE HELL', minutes: 9, rule: 'short-pro',
     why: 'A short one today. Nine minutes of burpees to finish it.',
-    target: TARGETS.burpeeHell, needsNewRoutine: false, standIn: null, pro: true, say: [SAY.burpeeHell, SAY.minutes(9)],
+    target: TARGETS.burpeeHell, needsNewRoutine: false, standIn: null, pro: false, say: [SAY.burpeeHell, SAY.minutes(9)],
   };
 }
 
@@ -186,7 +186,7 @@ export function recoveryOnly(session, { sessionsToday = 0 } = {}) {
   return !!(session.boss || session.maxEffort || (Number(session.minutes) || 0) >= RECOVERY_ONLY_MINUTES || sessionsToday >= SESSIONS_A_DAY);
 }
 
-export function suggestNext(session, { history = [], pro = false, proWorkouts = true, sessionsToday = 0, now = Date.now(), limit = LIMIT } = {}) {
+export function suggestNext(session, { history = [], pro = false, sessionsToday = 0, now = Date.now(), limit = LIMIT } = {}) {
   const gate = gateFor(session);
   if (gate) return { show: false, gate, intro: null, items: [], say: [] };
   const s = session;
@@ -212,7 +212,7 @@ export function suggestNext(session, { history = [], pro = false, proWorkouts = 
     if (!cardioDone && !restOnly) c.push([circuit(s), 45 + (min < CIRCUIT_LONG ? 20 : 0)]);
   }
   if (needAbs && !restOnly) c.push([abs(), 40 + (min < LONG_MINUTES ? 25 : 0) + (isFit(s) && !isFullBody(s) ? 10 : 0)]);
-  if (short && !restOnly && pro && proWorkouts) c.push([burpeeHell(), 30]);
+  if (short && !restOnly && pro) c.push([burpeeHell(), 30]);
 
   const items = c
     .map(([it, score], i) => ({ it, score, i }))
@@ -510,11 +510,11 @@ export const SAY_PRO = {
   streak: 'Keep the streak alive.',
 };
 
-export function suggestPro(session, facts, { sessionsToday = 0, now = facts?.now ?? Date.now(), limit = PRO_LIMIT, proWorkouts = true } = {}) {
+export function suggestPro(session, facts, { sessionsToday = 0, now = facts?.now ?? Date.now(), limit = PRO_LIMIT } = {}) {
   const gate = gateFor(session);
   if (gate) return { show: false, gate, pro: true, mode: null, intro: null, items: [], say: [], chips: [], tomorrow: null };
   const f = facts || athleteFacts({ session, now });
-  const base = suggestNext(session, { history: f.history, pro: true, proWorkouts, sessionsToday, now, limit: 9 });
+  const base = suggestNext(session, { history: f.history, pro: true, sessionsToday, now, limit: 9 });
   const keepBase = (it) => ({ ...it, because: it.why, tag: null });
   const chips = proChips(f);
 

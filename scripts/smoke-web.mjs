@@ -1911,8 +1911,7 @@ await check('quick mission: a 5 minute guided mission really runs 5 minutes (fak
     if (Math.abs(took - 300) > 30) throw new Error(`a 5 minute mission took ${Math.round(took)} s, not 300 (within 30)`);
   } finally { await ctx3.close(); }
 }, /./);
-// CHAOS ENGINE is a PRO classic: hidden from everyone but the owner (data/holdBacks).
-await check('quick mission: weighted classic starts weighted', async () => { await ownerQuick(); await pickRow(/^CHAOS ENGINE/); await sheet().getByRole('button', { name: /^START$/ }).click({ timeout: 4000 }); await S(4000); }, /WEIGHTED/);
+await check('quick mission: weighted classic starts weighted', async () => { await quick(); await pickRow(/^CHAOS ENGINE/); await sheet().getByRole('button', { name: /^START$/ }).click({ timeout: 4000 }); await S(4000); }, /WEIGHTED/);
 await check('quick mission: murph starts', async () => { await quick(); await putOnCard(/^MURPH$/); await btn(/^START$/).click({ timeout: 4000 }); await S(4000); }, /ROUND|EXERCISE|MILE/);
 await check('quick mission: library pick + START', async () => {
   await quick(); await pickRow(V2_PUBLIC ? /^BEST OF 3/ : /^HALF MURPH/);

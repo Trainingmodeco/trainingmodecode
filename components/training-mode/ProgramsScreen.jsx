@@ -8,10 +8,9 @@ import ScreenGuide from './shared/ScreenGuide';
 import { SCREEN_GUIDES } from './shared/screenGuides';
 import { ChevronLeft, ChevronRight, Home, Play } from 'lucide-react';
 import { PROGRAMS, programDayIndex, loadCurrentProgram, startProgramDay, programMinutes, saveCurrentProgram, loadProgramEquipment, PROGRAM_EQUIP_KEY } from './data/workoutPrograms';
-import { planDayIndex, planDayMinutes, startPlanDay } from './data/workoutLibrary';
+import { PLAN_PROGRAMS, planDayIndex, planDayMinutes, startPlanDay } from './data/workoutLibrary';
 import { quickMissionConfig } from './data/quickMissionConfig';
 import { isPro, proShown } from './data/entitlements';
-import { visiblePlans } from './data/holdBacks';
 import BottomSheet from './shared/BottomSheet';
 import { retentionOn, simplifyOn } from './data/retentionFlags';
 import FolderTabs from './shared/FolderTabs';
@@ -105,8 +104,7 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
   const [query, setQuery] = useState('');
   const [level, setLevel] = useState('All');
   const q = query.trim().toLowerCase();
-  const [allPlans] = useState(visiblePlans);
-  const plans = allPlans.filter(p => p.category === moreCat && (!simple || (
+  const plans = PLAN_PROGRAMS.filter(p => p.category === moreCat && (!simple || (
     (level === 'All' || !planLevel(p) || planLevel(p) === level)
     && (!q || `${p.title} ${p.meta}`.toLowerCase().includes(q)))));
   const scrollRef = useRef(null);
@@ -255,7 +253,7 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
               height: 48, borderRadius: 12, cursor: 'pointer', display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
               background: 'transparent', border: '1px dashed rgba(196,168,255,0.5)', color: VIOLET,
               font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
-            }}>MORE PROGRAMS · {allPlans.length}<ChevronRight size={16}/></button>
+            }}>MORE PROGRAMS · {PLAN_PROGRAMS.length}<ChevronRight size={16}/></button>
           </div>
         </div>
         <ScrollCue scrollRef={scrollRef} watch={`${equipment}${fitCard ? 1 : 0}`} itemSelector={null}/>
@@ -277,7 +275,7 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
               />
               <FolderTabs
                 label="Program type" active={moreCat} onPick={setMoreCat}
-                items={[['fit', 'FIT'], ['fight', 'FIGHT']].map(([id, label]) => ({ id, label: `${label} · ${allPlans.filter(p => p.category === id).length}`, tone: id === 'fight' ? 'blue' : 'violet' }))}
+                items={[['fit', 'FIT'], ['fight', 'FIGHT']].map(([id, label]) => ({ id, label: `${label} · ${PLAN_PROGRAMS.filter(p => p.category === id).length}`, tone: id === 'fight' ? 'blue' : 'violet' }))}
               />
               <div role="group" aria-label="Level" style={{ display: 'flex', gap: 6 }}>
                 {['All', ...LEVELS].map((l) => {
@@ -303,7 +301,7 @@ export default function ProgramsScreen({ onBack, onHome, onFightMode, onStart, o
                     font: "600 12px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
                     color: on ? '#fff' : MUTED, background: on ? (id === 'fight' ? 'rgba(61,123,255,0.28)' : 'rgba(157,108,255,0.22)') : 'transparent',
                     boxShadow: on ? `inset 0 0 0 1px ${id === 'fight' ? '#3D7BFF' : '#9D6CFF'}` : 'none',
-                  }}>{label} · {allPlans.filter(p => p.category === id).length}</button>
+                  }}>{label} · {PLAN_PROGRAMS.filter(p => p.category === id).length}</button>
                 );
               })}
             </div>

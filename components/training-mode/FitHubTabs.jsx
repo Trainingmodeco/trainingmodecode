@@ -3,7 +3,7 @@ import SafeImage from './SafeImage';
 import FolderTabs from './shared/FolderTabs';
 import { ChevronRight, Heart, Play } from 'lucide-react';
 import { PROGRAMS, programDayIndex, loadCurrentProgram, startProgramDay, programMinutes, loadProgramEquipment } from './data/workoutPrograms';
-import { visiblePlans } from './data/holdBacks';
+import { PLAN_PROGRAMS } from './data/workoutLibrary';
 import { goShineCss } from './shared/goShine';
 import { loadLastSession, describeSession } from './data/lastSession';
 
@@ -113,7 +113,7 @@ export default function FitHubTabs({ top, quickHero, concept, ghostPill, fx, onQ
             <Play size={14} fill="currentColor" strokeWidth={0}/>START
           </button>
         </div>
-        <button type="button" className="fh-out" onClick={fx.wrap('fit', onPrograms)} style={{ ...outBtn, marginTop: 'auto' }}>SEE ALL PROGRAMS · {PROGRAMS.length + visiblePlans().length}<ChevronRight size={16}/></button>
+        <button type="button" className="fh-out" onClick={fx.wrap('fit', onPrograms)} style={{ ...outBtn, marginTop: 'auto' }}>SEE ALL PROGRAMS · {PROGRAMS.length + PLAN_PROGRAMS.length}<ChevronRight size={16}/></button>
       </>
     );
     return (

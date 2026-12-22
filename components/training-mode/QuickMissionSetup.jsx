@@ -18,7 +18,6 @@ import { loadStats } from './data/userStats';
 import { athleteTier, rollSurpriseTier } from './data/athleteLevel';
 import AddCardioSheet from './AddCardioSheet';
 import { namedWorkoutById, buildNamedMission } from './data/namedWorkouts';
-import { visibleWorkouts } from './data/holdBacks';
 import { isPro, proShown } from './data/entitlements';
 import { summarizeCardioAddon } from './data/cardioAddon';
 import { qmV2Enabled } from './data/qmV2';
@@ -510,7 +509,7 @@ export default function QuickMissionSetup({ entry, onBack, onHome, onFightMode, 
   // Captured once, so the card, its rows, the swap sheet and the library all
   // filter alike.
   const gear = useState(() => (v2 ? gearProfile() : null))[0];
-  const [shelf] = useState(() => visibleWorkouts(shelfEntries()).filter(e => v2 || e.kind === 'classic'));
+  const [shelf] = useState(() => shelfEntries().filter(e => v2 || e.kind === 'classic'));
 
   // The mission on the card. Regenerated whenever a choice changes, or when
   // SURPRISE bumps the seed. The cardio add-on is not one of them: it runs

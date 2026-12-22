@@ -21,7 +21,6 @@
 
 import { isOwnerPreview, isTestHost } from './concepts';
 import { isPro } from './entitlements';
-import { proWorkoutsVisible } from './holdBacks';
 import { suggestNext, suggestPro, athleteFacts, proHintDue, rowFacts, LIMIT } from './suggestions';
 import { localIso } from './weekStreak';
 
@@ -141,7 +140,7 @@ export function proSuggestion(session, { rows = [], profile = {}, gamePlan = {},
   if (features.weeks === false) facts.week = null;
   const today = localIso(now);
   const sessionsToday = before.map(rowFacts).filter((r) => r && r.day === today).length + 1;
-  const r = suggestPro(session, facts, { sessionsToday, now, proWorkouts: proWorkoutsVisible() });
+  const r = suggestPro(session, facts, { sessionsToday, now });
   const chips = (r.chips || []).filter((c) => features.power !== false || !/^POWER/.test(c));
   return { ...r, chips, facts };
 }

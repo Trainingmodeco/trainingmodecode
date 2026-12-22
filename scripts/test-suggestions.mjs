@@ -101,12 +101,11 @@ section('short session');
 const shortFree = run({ kind: 'quick', outcome: 'pass', minutes: 8, focus: 'Upper' }, { pro: false });
 check('8 min upper, free: more work first (abs, cardio), stretch last', ids(shortFree) === 'abs,circuit,stretch', ids(shortFree));
 const shortPro = run({ kind: 'quick', outcome: 'pass', minutes: 8, focus: 'Upper' }, { pro: true, limit: 4 });
-check('8 min upper, Pro: also BURPEE HELL (a Pro classic)', shortPro.items.some((x) => x.id === 'burpee-hell' && x.pro));
+check('8 min upper, Pro card: also BURPEE HELL (a free classic)', shortPro.items.some((x) => x.id === 'burpee-hell' && !x.pro));
 
 section('free vs Pro');
 check('a free athlete never sees a Pro target', [3, 8, 12, 14].every((m) => !run({ kind: 'quick', outcome: 'pass', minutes: m, focus: 'Lower' }, { pro: false, limit: 9 }).items.some((x) => x.pro)));
-check('BURPEE HELL target is marked Pro', S.TARGETS.burpeeHell.pro === true);
-check('every other target is free', ['abs', 'walkOff', 'mobility'].every((k) => !S.TARGETS[k].pro) && !S.TARGETS.circuit(15).pro);
+check('every target is free', ['burpeeHell', 'abs', 'walkOff', 'mobility'].every((k) => !S.TARGETS[k].pro) && !S.TARGETS.circuit(15).pro);
 
 section('shape');
 for (const [name, smp] of Object.entries(SAMPLES)) {

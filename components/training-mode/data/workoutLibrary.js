@@ -23,8 +23,9 @@
 //     (Shoryuken → rising uppercut, Hadoken → palm push, Tatsumaki →
 //     spinning kick, Raging Demon → demon rush).
 //
-// `pro: true` marks Pro-tier content. It is only ENFORCED when the paywall
-// is on (data/entitlements PAYWALL_ENABLED); until then everyone trains it.
+// Everything here is free (owner, 2026-12-22). `pro: true` is for workouts added
+// when Pro launches (docs/PRO-RETURN.md): a PRO badge (data/proSwitch) and a
+// lock when the paywall is on (data/entitlements PAYWALL_ENABLED).
 
 // ── builders ───────────────────────────────────────────────────────────────
 // r: a rep move · t: a timed move · both default to a 15 s transition.
@@ -109,7 +110,7 @@ export const LIBRARY_CLASSICS = [
       t('Crunches · Max Reps', 60, 120), t('Pull-Ups or Inverted Rows · Max Reps', 60, 120), t('Burpees · Max Reps', 60, 5)],
   },
   {
-    id: 'burpee_hell', title: 'BURPEE HELL', tag: 'Training Mode', focus: 'Full Body', pro: true,
+    id: 'burpee_hell', title: 'BURPEE HELL', tag: 'Training Mode', focus: 'Full Body',
     note: 'A new burpee every 40 seconds, with 20 seconds of jumping jacks as your only rest.',
     build: () => ['Standard Burpees', 'Burpees with a Push-Up', 'Burpees with a Tuck Jump', 'Burpees with a Single-Leg Hop',
       'Burpees with a Frog Jump', 'Burpees with a Star Jump', 'Burpees with a Double Push-Up', 'Burpees with a Bear Crawl',
@@ -123,7 +124,7 @@ export const LIBRARY_CLASSICS = [
       r('Single-Leg Box Jumps', 10, 60), r('Depth Landings', 10, 60)],
   },
   {
-    id: 'hero_training', title: 'HERO TRAINING', tag: 'Training Mode', focus: 'Full Body', pro: true, needs: 'Pull-up bar',
+    id: 'hero_training', title: 'HERO TRAINING', tag: 'Training Mode', focus: 'Full Body', needs: 'Pull-up bar',
     note: 'A pull-up pyramid, pike push-ups, split squats and wall walks, finished with plank strikes and sprints.',
     build: () => [
       ...[5, 7, 9, 7, 5].map(n => r('Pull-Ups', n, 60)),
@@ -135,7 +136,7 @@ export const LIBRARY_CLASSICS = [
     ],
   },
   {
-    id: 'chaos_engine', title: 'CHAOS ENGINE CIRCUIT', tag: 'Training Mode', focus: 'Full Body', pro: true, rounds: 4,
+    id: 'chaos_engine', title: 'CHAOS ENGINE CIRCUIT', tag: 'Training Mode', focus: 'Full Body', rounds: 4,
     workoutType: 'Weighted', needs: 'Barbell · dumbbells · kettlebell',
     note: 'Strength, hypertrophy and cardio in one circuit. Deadlifts at 50–60%. Four rounds; the rope is your rest.',
     build: () => [r('Barbell Deadlifts', 8, 20), r('Dumbbell Clean and Press', 12, 20), r('Kettlebell Goblet Squats', 15, 20),
@@ -264,7 +265,7 @@ export const PLAN_PROGRAMS = [
   ...['BEGINNER', 'INTERMEDIATE', 'ADVANCED'].map((level) => {
     const L = BW_CIRCUIT[level];
     return {
-      id: `bw_circuit_${level.toLowerCase()}`, title: `BODYWEIGHT CIRCUIT · ${level}`, category: 'fit', pro: level !== 'BEGINNER',
+      id: `bw_circuit_${level.toLowerCase()}`, title: `BODYWEIGHT CIRCUIT · ${level}`, category: 'fit',
       meta: `${level.charAt(0) + level.slice(1).toLowerCase()} · 4 days · 40s on / 20s off`,
       blurb: 'Compound circuits by muscle group — six moves per group, a transition move to finish each block — plus Burpee Hell on day four.',
       days: [
@@ -287,13 +288,12 @@ export const PLAN_PROGRAMS = [
       ['Defense · Blocks, Movement, Sprawls', 'Warm-Up Shadowboxing', 'Feints', 'Shootboxing', 'Ground Defense · Sprawls and Solo Movement', 'Simple Combos', 'Interval Calisthenics', 'Super Defense · Slips, Pull-Backs, Sprawls', 'Simple and Fast', 'Hyper Defense · Counters', 'All Round', '20 · 40 · 60 Percent Striking']],
   ].map(([disc, v1, v2]) => ({
     id: `shadowbox_${disc.toLowerCase().replace(/\s+/g, '_')}`, title: `SHADOWBOX ROUTINE · ${disc.toUpperCase()}`, category: 'fight', discipline: disc,
-    pro: disc !== 'Boxing',
     meta: `${disc} · 2 days · 2:00 rounds`,
     blurb: 'Two full shadowboxing sessions: version one works each weapon and range, version two builds defense, feints and pace.',
     days: [{ label: 'VERSION I', build: () => shadowboxRoutine(disc, v1) }, { label: 'VERSION II', build: () => shadowboxRoutine(disc, v2) }],
   })),
   {
-    id: 'gravity_chamber', title: 'THE GRAVITY CHAMBER', category: 'fit', pro: true,
+    id: 'gravity_chamber', title: 'THE GRAVITY CHAMBER', category: 'fit',
     meta: 'Intermediate · 4 days · slow tempo',
     blurb: 'Every set gets slower: one second up and down, then two, then three, until you can’t control it. Push, legs, core and pull days.',
     days: [
@@ -307,7 +307,7 @@ export const PLAN_PROGRAMS = [
     })),
   },
   {
-    id: 'the_destroyer', title: 'THE DESTROYER', category: 'fit', pro: true,
+    id: 'the_destroyer', title: 'THE DESTROYER', category: 'fit',
     meta: 'Advanced · 5 days · gym or bodyweight',
     blurb: 'Weighted strength, bodyweight density and fight-ready calisthenics. Every weighted day lists its bodyweight swap.',
     days: [
@@ -319,7 +319,7 @@ export const PLAN_PROGRAMS = [
     ],
   },
   {
-    id: 'flow_state', title: 'FLOW STATE', category: 'fit', pro: true,
+    id: 'flow_state', title: 'FLOW STATE', category: 'fit',
     meta: 'Advanced · 4 days · strength, plyo, footwork',
     blurb: 'Build the body that reacts before it thinks: strength and control, explosive plyometrics, footwork and reflexes, then a high-volume hybrid.',
     days: [
@@ -330,7 +330,7 @@ export const PLAN_PROGRAMS = [
     ],
   },
   {
-    id: 'the_mercenary', title: 'THE MERCENARY', category: 'fit', pro: true,
+    id: 'the_mercenary', title: 'THE MERCENARY', category: 'fit',
     meta: 'Advanced · 4 days · high rep, heavy, explosive',
     blurb: 'Train like you’re swinging a greatsword: high-rep calisthenics, heavy lifts, a kettlebell circuit and explosive jumps.',
     days: [
@@ -341,7 +341,7 @@ export const PLAN_PROGRAMS = [
     ],
   },
   {
-    id: 'the_hawk', title: 'THE HAWK', category: 'fit', pro: true,
+    id: 'the_hawk', title: 'THE HAWK', category: 'fit',
     meta: 'Intermediate · 3 days · high rep, kettlebell, upper body',
     blurb: 'Warrior conditioning built on volume: high-rep legs, a kettlebell cycle and an upper-body day with a full-body complex to finish.',
     days: [
@@ -351,7 +351,7 @@ export const PLAN_PROGRAMS = [
     ],
   },
   {
-    id: 'dark_fist', title: 'DARK FIST', category: 'fight', pro: true, discipline: 'MMA',
+    id: 'dark_fist', title: 'DARK FIST', category: 'fight', discipline: 'MMA',
     meta: 'Advanced · 2 days · shadow + bag',
     blurb: 'A fighting-game-inspired striking session: spinning kicks, jumping knees and demon-rush chains in the air, then on the bag, then a slam circuit.',
     days: [
@@ -363,7 +363,7 @@ export const PLAN_PROGRAMS = [
     ],
   },
   {
-    id: 'the_wanderer', title: 'THE WANDERER', category: 'fight', pro: true, discipline: 'Kickboxing',
+    id: 'the_wanderer', title: 'THE WANDERER', category: 'fight', discipline: 'Kickboxing',
     meta: 'Advanced · 2 days · shadow + bag',
     blurb: 'A classic martial artist’s session: rising uppercuts, spinning heel kicks and chain combos, shadowboxed, then on the bag, then speed knees and sprints.',
     days: [
