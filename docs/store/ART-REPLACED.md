@@ -23,7 +23,7 @@ formats, so no code changed; `assets.lock.json` was refreshed with `npm run lock
 | `static/series/{one-punch,ultra-instinct,demon-back}` | 760x332, 760x428, 760x332 | the OLD artwork with the lettering fixed (ONE HUNDRED, FLOW STATE, DEMON'S HEIR) |
 | `static/series/dark-knight` | 760x332 | THE VIGILANTE (new art, same as the banner) |
 | `static/series/posters/blue-blur` | 768x1152 | a sprinter in speed rings (the Speed campaign) |
-| `static/series/posters/hyperbolic-gravity` | 768x1152 | an athlete squatting under a gravity beam and floating plates |
+| `static/series/posters/hyperbolic-gravity` | 768x1152 | the titleless silhouette again (see the 2026-12-22 note below) |
 | `static/series/posters/dark-knight` | 407x760 | THE VIGILANTE |
 | `static/series/posters/struggler-protocol` | 768x1152 | a lone warrior dragging an iron slab-sword |
 
@@ -34,6 +34,8 @@ Demon's Heir: the old banner and series image are back, with the lettering swapp
 **Risk, said once:** those old designs still look like Saitama, Vegeta, Goku (Ultra Instinct) and Ryu / Ken / Akuma. An app-store reviewer or the rights holders can still object to them; removing the
 baked-in franchise words only removes the most obvious part. My original versions of these sets stay in git history (commit `df9b7063`) and in Higgsfield (job ids in `docs/store/ART-NEXT-CHAT.md`),
 so they can be swapped in any time: `git checkout df9b7063 -- public/static/concepts/one-hundred` (and the same for the others).
+
+Owner's decision, 2026-12-22: the Gravity Chamber poster is the earlier silhouette art again (from commit `32f98a68`), in the app and on the website, after being told once that it resembles a franchise character.
 
 Not replaced yet: see `docs/store/LAUNCH-ROADMAP.md`, Tier 1 item 3 ("Still open").
 The owner listens and looks before this ships: it goes to `app` only by PR with green CI.
