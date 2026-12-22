@@ -1,0 +1,21 @@
+{
+ "box": [
+  201,
+  306,
+  542,
+  1015
+ ],
+ "frames": 33,
+ "cell": [
+  215,
+  448
+ ],
+ "anchor": [
+  107,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-hook.mp4",
+ "every_nth_frame": 3
+}

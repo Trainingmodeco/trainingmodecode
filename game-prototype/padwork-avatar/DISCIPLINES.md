@@ -15,13 +15,21 @@ not been measured on real phones.
 
 | Discipline | On the pads | When the trainer attacks | Then | Camera |
 |---|---|---|---|---|
-| Boxing | Jab, cross, lead and rear hook, lead and rear uppercut, body shot (the ten Boxing Combo sequences) | Head movement: slip left/right, duck under the hook, shell against the jab-cross, cover left/right | Counter punch on the open mitt | Camera round and touch (as before) |
+| Boxing | Jab, cross, lead and rear hook, lead and rear uppercut, body shot (the ten Boxing Combo sequences); both trainers also overhand and lead body hook (four more sequences, 2026-12-21) | Head movement: slip left/right, duck under the hook, shell against the jab-cross, cover left/right (the trainer's hook swing is the art of the duck and the covers) | Counter punch on the open mitt | Camera round and touch (as before) |
 | Kickboxing | Punches + lead/rear teep, lead/rear low (calf) kick, lead/rear body kick, lead/rear high kick, switch kick, hook kick, lead/rear knee (14 sequences) | Shell block against the jab-cross, bent-knee check against the lead or rear roundhouse. No head movement | Counter punch (jab after the block, cross after a check) | Touch only |
 | Muay Thai | Kickboxing's list (knees included) + lead/rear elbow, flying knee (13 sequences) | Same as Kickboxing | Counter punch | Touch only |
 | MMA (content **not decided by the owner**) | Kickboxing's list (knees included) + lead/rear elbow, superman punch, spinning backfist, spinning back elbow, question mark kick (15 sequences) | Same as Kickboxing for now | Counter punch | Touch only |
 
 - **Boxing is the Boxing Combo round, unchanged**: same sequences, defence deck, timing, scoring, counters and camera path.
-  Overhand is on the app's Boxing list but the page has no overhand pose or cue, so it is not called.
+  **Both trainers, 2026-12-21 (owner: "make the overhand, body hook and swing clips", then "make female version"):** two new pad cues, OVERHAND
+  (rear hand, the mitt raised beside his head) and LEAD BODY HOOK (lead hand, the mitt low at the belt; the `low` pad),
+  in four extra sequences (Jab → Overhand, Jab → Cross → Overhand, Lead body hook → Cross, Jab → Lead body hook → Lead
+  hook) added at START in a Boxing round. Each plays its own hold loop; a tap on the lit mitt in time scores as
+  any pad cue (100 + the streak bonus). In a camera round they use the same reach-to-mitt rule as the other pads, which
+  nobody has measured for an overhand or a body hook. The trainer's hook swing is the art of the existing `duck` and `cover`
+  entries (same timing, DEF_POINTS 100 each, counters LEAD UPPERCUT and HOOK).
+  `tools/boxing_holds.py`, `node verify-boxholds.mjs`, `BOXING-ART.md`. The Boxing STARTER / FAIL of both
+  trainers are now red-mitt clips (`INTRO-FAIL-ANIMATIONS.md` section 10).
 - **The mix in the kick disciplines.** Each sequence is one to three strikes, punches between kicks, so a deck of
   sequences is about 60% kicks/knees/elbows and 40% punches on the pads (Kickboxing 60%, Muay Thai 61%, MMA 59%; the
   superman punch and the spinning backfist count as punches). Every strike of the app's list for the discipline appears
@@ -76,10 +84,17 @@ See it: serve `dist` (`python3 -m http.server 8000 --bind 127.0.0.1 --directory 
    and a tap on the far side does not.
 5. **Drawing.** Navy `#0B0F22` fill, gold `#F2BE45` edge, clipped corners, two strap lines and a tag (LOW, BODY, HIGH,
    TEEP, KNEE); a gold flash on a hit. No new raster art.
-6. **The trainer's arms do not hold a kick pad.** The existing holder strips stand in: idle for low and body kicks (the
+6. **Done 2026-12-20: the trainer holds Thai pads** in Kickboxing, Muay Thai and MMA, in the tab's colour (the 18 hold loops, `tools/thai_clips.py`, README "Thai pads in the kick disciplines"). Before that, the old note read: the trainer's arms did not hold a kick pad. The existing holder strips stood in: idle for low and body kicks (the
    pad is drawn beside the leg or the ribs, so it floats), the raised side mitt for high kicks and elbows, the low mitt for
    teeps and knees, the chin mitt for the flying knee, the face mitt for the superman punch. Real kick-pad holder frames
    are part D (paid, not approved).
+7. **Neutral stance: Thai pads in the discipline's colour (owner, 2026-12-20).** In Kickboxing, Muay Thai and MMA the
+   trainer's neutral stance (count-in, between cues, idle) is the approved Thai-pad READY still, its pads in the colour of
+   the discipline's tab: **Kickboxing royal blue** (`<trainer>-thai-ready-kickboxing.webp`), **Muay Thai gold**
+   (`<trainer>-thai-ready.webp`), **MMA black with white piping** (`<trainer>-thai-ready-mma.webp`), all in
+   `moves/poses/`, from `assets/padwork-poses/` (`tools/recolor_pads.py` makes the blue and black variants of every Thai
+   still). Boxing keeps the red boxing mitts. It is a held frame: a Thai idle clip does not exist yet. During a strike the
+   red mitt strip still plays until the Thai hold-loop clips are made, so the pads change colour for the length of a cue.
 
 ## Checks
 
@@ -175,3 +190,8 @@ What re-uses existing frames today, no credits:
 3. Kick-pad holder art (part D): which version and the credit ceiling. Nothing is spent until then.
 4. Camera for the kick disciplines: hidden today. A punch-only camera round inside a kick discipline is possible later,
    but it would not score most of the round.
+
+## Camera rounds (2026-12-21)
+The kick disciplines are no longer touch only: `tools/discipline.py` sets `camera:true` for Kickboxing, Muay Thai and MMA and
+their blurbs say "Camera or touch.". The scoring is in `tools/camera_track.py` / `tools/camera_track.js`; see
+`CAMERA-TRACKING.md` for what each cue accepts and what was (and was not) measured.

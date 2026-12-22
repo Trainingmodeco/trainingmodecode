@@ -1,0 +1,21 @@
+{
+ "box": [
+  0,
+  184,
+  720,
+  1280
+ ],
+ "frames": 41,
+ "cell": [
+  294,
+  448
+ ],
+ "anchor": [
+  147,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-fail-camera.mp4",
+ "every_nth_frame": 3
+}

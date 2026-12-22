@@ -232,7 +232,7 @@ function dress(){const r=$('result'),title=$('resultTitle'),again=$('again');if(
   again.addEventListener('click',()=>{clearTimeout(timer);try{scrollTo(0,0);}catch(e){}});
   new MutationObserver(()=>{tagMetrics();syncXp();tidyNote();}).observe(r,{subtree:true,childList:true,characterData:true});
  }
- const f=framed();combo.hidden=back.hidden=!f;d.toggleAttribute('data-handoff',f);
+ const f=framed();back.hidden=!f;combo.hidden=!f||/[?&]combo=0(&|$)/.test(location.search);d.toggleAttribute('data-handoff',f);
  again.textContent='GO AGAIN';
  const early=/ENDED/.test(title.textContent);if(!early&&title.textContent!=='ROUND DONE')title.textContent='ROUND DONE';
  sub.textContent=(NAMES[g(()=>drill,'pads')]||'Pad Work')+' \u00b7 '+(g(()=>mode,'touch')==='camera'?'camera round':'touch round');

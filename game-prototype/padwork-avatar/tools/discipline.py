@@ -15,7 +15,8 @@ The owner's rule: "Don't separate between pad work. Just separate between boxing
     though the app's Kickboxing list has none; Muay Thai also elbows and the flying knee) on the pads in one round, about
     60% kicks/knees/elbows and 40% punches, with defensive exchanges that use only the blocks and checks the page already
     has (shell block against the jab-cross, bent-knee check against the trainer's lead/rear roundhouse), each followed by
-    a counter punch. No head movement. Touch only: the camera does not score kicks, so the camera button is hidden.
+    a counter punch. No head movement. Camera or touch: the camera round scores kicks, knees and elbows by their shape
+    (tools/camera_track.py, CAMERA-TRACKING.md, 2026-12-21); before that these rounds were touch only.
   - MMA: its own config, wired like Kickboxing for now, with the app's MMA strike list. Content not decided by the owner.
 
 Which discipline? ?discipline=boxing|kickboxing|muay-thai|mma (the app passes the profile's). Without it: kickboxing on
@@ -25,9 +26,18 @@ Standalone: the drill tabs give way to a small discipline picker; the old single
 
 The round reports mode 'pad_work' (a mode the app already accepts) and the discipline (Boxing, Kickboxing, Muay Thai,
 MMA); the app works out XP itself, so the XP rule does not change. No spoken lines are added (a tone marks each call).
-The trainer's arms do NOT hold a kick pad: the existing holder strips stand in (see DISCIPLINES.md, part D).
+The trainer's arms do NOT hold a kick pad during a strike yet: the existing holder strips stand in (see DISCIPLINES.md,
+part D). The neutral stance of the three kick disciplines shows the Thai-pad READY still (owner, 2026-12-20) in the colour of the
+discipline's tab: Kickboxing blue, Muay Thai gold, MMA black with white piping (tools/recolor_pads.py makes the variants);
+this tool copies assets/padwork-poses/<trainer>-thai-ready[-kickboxing|-mma].webp to dist/moves/poses/.
+During a kick round's strikes the trainer holds the Thai pads too: the 18 keyed hold loops, in the same colours, drawn by
+the TM-THAI module that tools/thai_clips.py adds at the end of this run (it also builds dist/moves/thai/ when the clips
+changed). Boxing keeps the red mitts. Then tools/intro_fail.py adds the trainer STARTER and FAIL / FAIL_CAMERA
+animations (from the approved stills) to all four disciplines, and tools/boxing_holds.py the male Boxing overhand and
+body hook holds and the hook swing (BOXING-ART.md).
 """
 import pathlib, re, sys
+sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 DIST = pathlib.Path(sys.argv[1]) if len(sys.argv) > 1 else ROOT / 'dist'
@@ -41,6 +51,11 @@ EDITS = [
      "mode:window.TMDisc&&TMDisc.round()?'pad_work':MODE[drill]||'pad_work',discipline:window.TMDisc&&TMDisc.round()?TMDisc.label:drill==='kickcheck'?'Kickboxing':'Boxing'"),
     (["'ATTACK · PUNCH '+active.comboStep"], "'ATTACK · '+(window.TMDisc&&TMDisc.kicks?'STRIKE ':'PUNCH ')+active.comboStep"),
     # embed result card: "Pad Work · Kickboxing · touch round"
+    # Kickboxing / Muay Thai / MMA: the neutral stance shows the gold Thai-pad READY still, not the red boxing mitts
+    # (owner, 2026-12-20). Only while no strike strip is up; a Thai idle clip does not exist yet (held frame).
+    (["const strip=cur?get(a,cur):get(a,'idle'),idx="],
+     "if(!cur&&window.TMThai){const th=TMThai(a);if(th){c.drawImage(th,Math.round(g.x),Math.round(g.y+off),Math.round(g.w),Math.round(g.h));return true;}}const strip=cur?get(a,cur):get(a,'idle'),idx="),
+    (["ctx.drawImage(imgs[g.key],Math.round(g.x)"], "ctx.drawImage((!active?.pad&&window.TMThai&&TMThai(avatar))||imgs[g.key],Math.round(g.x)"),
     (["sub.textContent=(NAMES[g(()=>drill,'pads')]||'Pad Work')"],
      "sub.textContent=(window.TMDisc&&TMDisc.round()?'Pad Work \\u00b7 '+TMDisc.label:NAMES[g(()=>drill,'pads')]||'Pad Work')"),
 ]
@@ -107,18 +122,18 @@ const BOX0=BOX_SEQUENCES.map(s=>s.slice()),DEF0=DEF.slice(),BLOCK=DEF0.find(s=>s
 const DISC={
  boxing:{label:'Boxing',kicks:false,camera:true,seq:BOX0,def:DEF0,
   blurb:'Boxing pad work: punch combos on the mitts, slip and duck when the trainer throws, then counter.'},
- kickboxing:{label:'Kickboxing',kicks:true,camera:false,pool:[...KB,'LEAD KNEE','REAR KNEE'],def:[BLOCK,...KICK_DEF],
-  blurb:'Kickboxing pad work: punches, kicks and knees on the pads, block or check when the trainer strikes, then counter. Touch only.',
+ kickboxing:{label:'Kickboxing',kicks:true,camera:true,pool:[...KB,'LEAD KNEE','REAR KNEE'],def:[BLOCK,...KICK_DEF],
+  blurb:'Kickboxing pad work: punches, kicks and knees on the pads, block or check when the trainer strikes, then counter. Camera or touch.',
   seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR HIGH KICK'],['SWITCH KICK','CROSS'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],
    ['HOOK KICK','CROSS'],['CROSS','LEAD HIGH KICK'],['LEAD BODY KICK','REAR LOW KICK'],['JAB','REAR BODY KICK'],['REAR LOW KICK','LEAD TEEP'],['LEAD TEEP','REAR HIGH KICK'],
    ['JAB','REAR KNEE'],['LEAD KNEE','CROSS']]},
- 'muay-thai':{label:'Muay Thai',kicks:true,camera:false,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','FLYING KNEE'],def:[BLOCK,...KICK_DEF],
-  blurb:'Muay Thai pad work: punches, kicks, knees and elbows on the pads, block or check when the trainer strikes, then counter. Touch only.',
+ 'muay-thai':{label:'Muay Thai',kicks:true,camera:true,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','FLYING KNEE'],def:[BLOCK,...KICK_DEF],
+  blurb:'Muay Thai pad work: punches, kicks, knees and elbows on the pads, block or check when the trainer strikes, then counter. Camera or touch.',
   seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR KNEE'],['LEAD ELBOW','REAR ELBOW'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],['JAB','FLYING KNEE'],
    ['CROSS','LEAD HIGH KICK'],['SWITCH KICK','REAR KNEE'],['JAB','REAR HIGH KICK'],['LEAD KNEE','CROSS'],['HOOK KICK','CROSS'],['LEAD BODY KICK','REAR ELBOW']]},
  /* MMA: content not decided by the owner. Wired like Kickboxing, with the app's MMA strike list. */
- mma:{label:'MMA',kicks:true,camera:false,undecided:true,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','SUPERMAN PUNCH','SPINNING BACKFIST','SPINNING BACK ELBOW','QUESTION MARK KICK'],def:[BLOCK,...KICK_DEF],
-  blurb:'MMA pad work: punches, kicks, knees, elbows and spinning strikes on the pads, block or check when the trainer strikes, then counter. Touch only.',
+ mma:{label:'MMA',kicks:true,camera:true,undecided:true,pool:[...KB,'LEAD KNEE','REAR KNEE','LEAD ELBOW','REAR ELBOW','SUPERMAN PUNCH','SPINNING BACKFIST','SPINNING BACK ELBOW','QUESTION MARK KICK'],def:[BLOCK,...KICK_DEF],
+  blurb:'MMA pad work: punches, kicks, knees, elbows and spinning strikes on the pads, block or check when the trainer strikes, then counter. Camera or touch.',
   seq:[['JAB','CROSS','REAR LOW KICK'],['LEAD TEEP','REAR BODY KICK'],['JAB','REAR KNEE'],['JAB','SUPERMAN PUNCH'],['CROSS','HOOK','LEAD LOW KICK'],['REAR TEEP','CROSS'],['SPINNING BACKFIST','CROSS'],
    ['CROSS','LEAD HIGH KICK'],['SWITCH KICK','REAR KNEE'],['JAB','SPINNING BACK ELBOW'],['LEAD ELBOW','REAR ELBOW'],['HOOK KICK','CROSS'],['QUESTION MARK KICK','REAR HIGH KICK'],['LEAD KNEE','LEAD BODY KICK'],['REAR BODY KICK','LEAD TEEP']]}};
 COUNTERS.check='CROSS';  /* after a checked kick: the rear cross on the open mitt */
@@ -212,7 +227,7 @@ draw=function(now,g){
  baseDraw(now,g);
  if(state!=='round')return;
  const pad=active?.pad||(reaction?.kind==='hit'&&now<reaction.until?reaction.pad:null);
- if(kickPad(pad))shield(g,pad,now);
+ if(kickPad(pad)&&!(window.TMThaiClips&&TMThaiClips.on()))shield(g,pad,now);  /* the Thai-pad clips show the real pad */
  if(active?.strike&&S[active.name]&&mode==='touch')target.setAttribute('aria-label','Hit the '+S[active.name].label.toLowerCase()+' pad');
 };
 /* Standalone: a small discipline picker in place of the drill tabs. Embed: the app decides, no picker. */
@@ -224,6 +239,10 @@ if(!embed&&drillRow){
  for(const k of Object.keys(DISC)){const b=document.createElement('button');b.type='button';b.dataset.disc=k;b.textContent=DISC[k].label.toUpperCase();b.setAttribute('aria-pressed','false');b.onclick=()=>setDisc(k);row.append(b);}
  f.append(l,row);drillRow.before(f);
 }
+/* Thai-pad READY still for the kick disciplines' neutral stance, in the discipline's tab colour (Kickboxing blue, Muay Thai
+   gold, MMA black with white piping); same 380x560 frame as the poses, next to them. */
+const thai={},THAI_SUF={kickboxing:'-kickboxing',mma:'-mma'};window.TMThai=a=>{if(!cfg.kicks||drill!=='combo'||typeof ART==='undefined'||!ART[a])return null;
+ const n=a+'-thai-ready'+(THAI_SUF[key]||''),im=thai[n]??=(()=>{const i=new Image();i.src=ART[a].url.replace(/[^/]+$/,n+'.webp');return i;})();return im.complete&&im.naturalWidth?im:null;};
 window.TMDisc={get key(){return key;},get label(){return cfg.label;},get kicks(){return cfg.kicks;},get camera(){return cfg.camera;},round:()=>drill==='combo',
  set:setDisc,configs:DISC,strikes:S,pads:PADS,plan,padTarget:(pad)=>padTarget(geometry(),pad)};
 /* Standalone demos of the old single drills: ?drill=pads|defense|kickcheck, or the /defense/ route. */
@@ -235,7 +254,16 @@ if(demoOk){if(demo)setDrill(demo);}else setDisc(key);
 ANCHOR = '<script data-tm="awake">'
 
 
+def copy_thai_ready():
+    from PIL import Image
+    for t in ('male', 'female'):
+        for suf in ('', '-kickboxing', '-mma'):
+            src = ROOT / 'assets' / 'padwork-poses' / f'{t}-thai-ready{suf}.webp'
+            Image.open(src).save(DIST / 'moves' / 'poses' / f'{t}-thai-ready{suf}.webp', 'WEBP', quality=90, method=6)
+
+
 def main():
+    copy_thai_ready()
     for rel in PAGES:
         f = DIST / rel
         t = f.read_text(encoding='utf8')
@@ -254,6 +282,12 @@ def main():
         t = t.replace('</head>', HEAD + '</head>').replace(ANCHOR, MODULE + ANCHOR)
         f.write_text(t, encoding='utf8')
         print('discipline', rel)
+    import thai_clips   # the Thai-pad hold loops for the kick disciplines (assets when out of date, then the TM-THAI module)
+    thai_clips.main(DIST)
+    import intro_fail   # the trainer STARTER / FAIL / FAIL_CAMERA from the stills (INTRO-FAIL-ANIMATIONS.md)
+    intro_fail.main(DIST)
+    import boxing_holds   # Boxing, male: overhand / body hook holds and the hook swing (BOXING-ART.md)
+    boxing_holds.main(DIST)
 
 
 if __name__ == '__main__':

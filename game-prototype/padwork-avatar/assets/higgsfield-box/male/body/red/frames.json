@@ -1,0 +1,21 @@
+{
+ "box": [
+  179,
+  332,
+  512,
+  995
+ ],
+ "frames": 33,
+ "cell": [
+  225,
+  448
+ ],
+ "anchor": [
+  112,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-body.mp4",
+ "every_nth_frame": 3
+}

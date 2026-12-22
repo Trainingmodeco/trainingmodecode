@@ -20,7 +20,9 @@ const srv = http.createServer((q, r) => {
 }).listen(0);
 const origin = `http://localhost:${srv.address().port}`;
 const b = await chromium.launch({ executablePath: process.env.CHROME || undefined, args: ['--no-sandbox'] });
-const ctx = (w = 360, h = 652) => b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+const ctx = async (w = 360, h = 652) => { const c = await b.newContext({ viewport: { width: w, height: h }, hasTouch: true, isMobile: true });
+  await c.addInitScript(() => { try { sessionStorage.setItem('tm-pad-intro-off', '1'); } catch {} });  // no trainer STARTER / FAIL here (verify-intro.mjs)
+  return c; };
 const S = (ms) => new Promise((res) => setTimeout(res, ms));
 const route = (r) => `${BASE}${r}`;
 async function framed(r = '/', { w, h, clock = false } = {}) {

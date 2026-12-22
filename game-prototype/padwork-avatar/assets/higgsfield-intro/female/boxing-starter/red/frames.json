@@ -1,0 +1,21 @@
+{
+ "box": [
+  176,
+  272,
+  514,
+  994
+ ],
+ "frames": 41,
+ "cell": [
+  210,
+  448
+ ],
+ "anchor": [
+  105,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-boxing-starter.mp4",
+ "every_nth_frame": 3
+}

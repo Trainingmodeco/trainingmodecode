@@ -66,6 +66,35 @@ ONE Pad Work round, and `?discipline=boxing|kickboxing|muay-thai|mma` decides wh
 (punch pads, head movement, counters; camera and touch, unchanged); Kickboxing and Muay Thai mix punches with kicks and
 knees (Muay Thai also elbows and the flying knee; knees in Kickboxing are the owner's call of 2026-12-19), block or check the trainer's strikes, then counter (touch only, no head movement);
 MMA is wired like Kickboxing with the app's MMA list (content not decided by the owner). No drill tabs in the app's frame;
-standalone has a discipline picker and the old drills only by address (`?drill=pads|defense|kickcheck`). The trainer's arms do
-not hold a kick pad yet (existing holder poses stand in). Details and the credit estimate for real holder frames:
+standalone has a discipline picker and the old drills only by address (`?drill=pads|defense|kickcheck`). The trainer holds Thai pads
+in these rounds (see the Thai pads section below). Details and the credit estimate for real holder frames:
 `DISCIPLINES.md`. Build: `tools/discipline.py` (replaces `tools/kick_pads.py` and its `?kicks=1` flag). Check: `node verify-kicks.mjs`.
+
+### Camera rounds in every discipline (2026-12-21)
+Kickboxing, Muay Thai and MMA now have a camera round next to the touch round, and every pad cue of a camera round (Boxing
+too) is scored by the shape of the strike the called limb throws (straight, hook, uppercut, body, elbow, knee, teep, kick and
+its height against the user's own hip and shoulder lines), with a One Euro filter and body-scale units, instead of the fist
+crossing the lit ring. Kick disciplines frame head to feet. Defence keeps its rules. The camera stays optional; touch is
+unchanged. Build: `tools/camera_track.py` (after `tools/discipline.py`). Harness and numbers: `CAMERA-TRACKING.md`,
+`harness/`. Check: `node verify-camera-rounds.mjs`. The numbers were measured in headless Chromium on the app's own clips,
+not on a phone: camera scoring accuracy on phones is unmeasured.
+
+### Thai pads in the kick disciplines (2026-12-20)
+In Kickboxing, Muay Thai and MMA rounds the trainer holds Thai pads for the whole round, in the colour of the discipline's tab:
+Kickboxing blue, Muay Thai gold, MMA black with white piping. READY (the neutral stance between cues) and the eight strike holds
+(LOW, BODY, HIGH, TEEP, KNEE, JAB_CROSS, HOOK, UPPERCUT) are hold-loop strips in `dist/moves/thai/` (8 fps). They are re-drawn
+into the frame of the approved stills, so the figure's head-to-feet height, foot baseline and axis match in every clip. The struck pad is the touch target.
+Only the selected trainer's 9 strips in the selected colour load (about 2.3-3.2 MB), READY first. Until a strip is in, the state's still stands in.
+A kick round never shows the red mitts or the old drawn kick shield. Boxing keeps its red-mitt strips. Build: `tools/discipline.py`, which runs
+`tools/thai_clips.py` (it rebuilds the strips only when the keyed clips change). Check: `node verify-kicks.mjs`. The cue-to-hold map
+and the clip notes are in `THAI-PAD-HOLDERS.md`.
+
+### Trainer STARTER and FAIL animations (2026-12-20)
+- **STARTER:** once per session, on START of a touch round, before the count-in. The male trainer cracks his neck and raises the pads; the female trainer hops and raises them.
+- **FAIL:** when a round ends badly (stopped after 5 to 30 s, or 6 or more calls under 40% accuracy). The trainer drops the guard, shakes his head, throws a pad and walks off.
+- **FAIL_CAMERA:** once per session, on the 3rd fail in a row or 1 in 5 fails. The pad hits the glass, which cracks with a thud.
+
+In Kickboxing, Muay Thai and MMA they are short clips of our avatar acting out the owner's own phone videos, in the discipline's pad colour; in Boxing both trainers have their own red-mitt clips (2026-12-21, `BOXING-ART.md`). The still-based version is the fallback (reduced motion, or a clip still loading). The result message is sent unchanged before the animation; tap to skip.
+Build: `tools/intro_fail.py` (run by `tools/discipline.py`). Check: `node verify-intro.mjs`. Details: `INTRO-FAIL-ANIMATIONS.md`, sections 6 (stills), 7 (video-reference clips) and 10 (Boxing).
+
+Boxing, both trainers: the OVERHAND and LEAD BODY HOOK pad cues with their own hold loops, and the trainer's hook swing as the art of the duck and cover defence entries (2026-12-21). Build: `tools/boxing_holds.py` (run by `tools/discipline.py`). Check: `node verify-boxholds.mjs`. Details: `BOXING-ART.md`.

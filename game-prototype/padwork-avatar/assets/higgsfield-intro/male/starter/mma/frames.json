@@ -1,0 +1,21 @@
+{
+ "box": [
+  148,
+  284,
+  548,
+  1000
+ ],
+ "frames": 41,
+ "cell": [
+  250,
+  448
+ ],
+ "anchor": [
+  125,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-starter-mma.mp4",
+ "every_nth_frame": 3
+}

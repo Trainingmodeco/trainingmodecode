@@ -1,0 +1,21 @@
+{
+ "box": [
+  0,
+  0,
+  720,
+  1000
+ ],
+ "frames": 41,
+ "cell": [
+  323,
+  448
+ ],
+ "anchor": [
+  161,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-boxing-fail.mp4",
+ "every_nth_frame": 3
+}

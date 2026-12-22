@@ -1,0 +1,21 @@
+{
+ "box": [
+  0,
+  32,
+  720,
+  996
+ ],
+ "frames": 41,
+ "cell": [
+  335,
+  448
+ ],
+ "anchor": [
+  167,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-boxing-fail.mp4",
+ "every_nth_frame": 3
+}

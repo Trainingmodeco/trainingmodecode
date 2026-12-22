@@ -1,0 +1,21 @@
+{
+ "box": [
+  211,
+  306,
+  564,
+  1018
+ ],
+ "frames": 33,
+ "cell": [
+  222,
+  448
+ ],
+ "anchor": [
+  111,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-uppercut.mp4",
+ "every_nth_frame": 3
+}

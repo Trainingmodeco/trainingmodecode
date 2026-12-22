@@ -1,0 +1,21 @@
+{
+ "box": [
+  178,
+  250,
+  526,
+  1000
+ ],
+ "frames": 41,
+ "cell": [
+  208,
+  448
+ ],
+ "anchor": [
+  104,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "female-starter-kickboxing.mp4",
+ "every_nth_frame": 3
+}

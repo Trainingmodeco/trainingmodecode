@@ -1,0 +1,21 @@
+{
+ "box": [
+  170,
+  270,
+  544,
+  996
+ ],
+ "frames": 41,
+ "cell": [
+  231,
+  448
+ ],
+ "anchor": [
+  115,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-boxing-starter.mp4",
+ "every_nth_frame": 3
+}

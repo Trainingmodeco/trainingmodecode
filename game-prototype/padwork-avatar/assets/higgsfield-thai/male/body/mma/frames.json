@@ -1,0 +1,21 @@
+{
+ "box": [
+  138,
+  306,
+  542,
+  1018
+ ],
+ "frames": 33,
+ "cell": [
+  254,
+  448
+ ],
+ "anchor": [
+  127,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-body-mma.mp4",
+ "every_nth_frame": 3
+}

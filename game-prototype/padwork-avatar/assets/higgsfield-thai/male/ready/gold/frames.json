@@ -1,0 +1,21 @@
+{
+ "box": [
+  202,
+  302,
+  499,
+  1016
+ ],
+ "frames": 33,
+ "cell": [
+  186,
+  448
+ ],
+ "anchor": [
+  93,
+  448
+ ],
+ "fps": 8,
+ "palette_colors": 32,
+ "source_video": "male-ready.mp4",
+ "every_nth_frame": 3
+}
