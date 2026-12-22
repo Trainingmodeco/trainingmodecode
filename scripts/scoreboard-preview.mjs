@@ -57,6 +57,7 @@ const seed = ({ preview = true, signedIn = true, joined = false, optIn = null, u
   trainingModeOnboardingComplete: 'true',
   trainingModeTourComplete: 'true',
   ...(preview ? { tm_owner_preview: '1' } : {}),
+  tm_classic_ui: '1', // the screens the flows below tap through (before the simplified update)
   tm_arcade_intro_seen: '{}',
   tm_practice_invite_v1: JSON.stringify({ introShownAt: NOW.toISOString() }),
   tm_tapfx_off: '1',
@@ -124,6 +125,7 @@ function stub(state) {
       const plan = state.server ? state.server(v) : null;
       if (name === 'start_board_run') return json('5b0c1f3e-2d4a-4c6b-9e8f-0a1b2c3d4e5f');
       if (name === 'get_board_profile') return json(plan?.profile ? { name: 'Rafa_K', country: 'US', level: 14, joined_at: NOW.toISOString(), rename_at: null } : state.joinedProfile ? { name: 'Rafa_K', country: 'US', level: 14, joined_at: NOW.toISOString(), rename_at: null } : null);
+      if (name === 'report_board_name') return json({ ok: body.p_name === 'Noor' });
       if (name === 'join_boards') { joins.push(body); return json({ ok: true, name: body.p_name, country: body.p_country || null }); }
       if (name === 'set_board_profile' && state.renameSoon && body.p_name !== 'Rafa_K') return json({ ok: false, reason: 'too_soon', rename_at: new Date(NOW_MS + 7 * DAY).toISOString() });
       if (name === 'set_board_profile') return json({ ok: true, name: body.p_name, country: body.p_country || null });
@@ -255,6 +257,17 @@ const STATES = [
     seed: seed({ joined: true }), server: SERVER.newBest, overlay: true, ownRow: true, renameSoon: true,
     open: async (page, w) => { await playSession(page, w); await page.locator('[data-ab-change]').click({ timeout: 4000 }); await wait(page, 400); await page.locator('[data-ab-boxes] input').fill('ACE'); await clickOk(page); },
     check: AB, expect: /You can change your name again on Thursday, Nov 26\./,
+  },
+  {
+    name: 'report-name', note: 'REPORT A NAME on the board: the other players\' rows become buttons, one confirm, and the thanks.',
+    seed: seed({ joined: true }), server: SERVER.newBest, overlay: true, ownRow: true,
+    open: async (page, w) => {
+      await playSession(page, w);
+      await page.locator('[data-ab-report]').click({ timeout: 4000 }); await wait(page, 300);
+      await page.locator('[data-sb-report="Noor"]').click({ timeout: 4000 }); await wait(page, 300);
+      await page.locator('[data-ab-report-send]').click({ timeout: 4000 }); await wait(page, 900);
+    },
+    check: AB, expect: /◈ GAME OVER ◈[\s\S]*Reported\. Thank you, we will look at that name\.[\s\S]*REPORT A NAME[\s\S]*CONTINUE/,
   },
   {
     name: 'end-card', note: 'Joined; not a new best: the board glides in (YOUR BEST stays); CONTINUE goes back to the end screen and its HIGH SCORES card (top 3, your row, VIEW BOARD).',

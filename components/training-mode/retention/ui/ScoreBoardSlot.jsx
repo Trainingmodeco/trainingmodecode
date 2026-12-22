@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import HighScoresCard from './HighScoresCard';
 import ArcadeBoard from './ArcadeBoard';
 import { ARC } from './tokens';
-import { finishBoardRun, postAfterJoin, skipAfterAsk, joinBoards, setBoardProfile, loadBoardState, dayOf, previewView } from '../../data/scoreBoardCloud';
+import { finishBoardRun, postAfterJoin, skipAfterAsk, joinBoards, setBoardProfile, reportBoardName, loadBoardState, dayOf, previewView } from '../../data/scoreBoardCloud';
 import { startBoxName } from '../../data/boardName';
 import { loadProfile } from '../../data/userProfile';
 
@@ -125,7 +125,7 @@ export default function ScoreBoardSlot({ finish }) {
       <HighScoresCard board={res.board} onView={() => setOpen(true)}/>
       {res.line && <BoardLine line={res.line}/>}
       {open && (
-        <ArcadeBoard key="saved" board={res.board} mode="saved" savedName={savedName} onRename={onRename} onContinue={() => { setOpen(false); setJoined(null); }}
+        <ArcadeBoard key="saved" board={res.board} mode="saved" savedName={savedName} onRename={onRename} onReport={reportBoardName} onContinue={() => { setOpen(false); setJoined(null); }}
           note={joined || res.line || null} noteTone={joined ? 'ok' : 'info'} glide={!joined}/>
       )}
     </div>

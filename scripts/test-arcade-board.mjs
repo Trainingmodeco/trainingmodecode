@@ -8,6 +8,7 @@
 //   - next sessions: the saved name on the row and CHANGE NAME at its right
 //     (CHANGE on a 360 phone, aria-label "Change name" on both), which turns the
 //     name back into the boxes; a refused rename's line under the board;
+//   - REPORT A NAME: the other players' rows become buttons, one confirm, thanks;
 //   - the athlete's row blinks, and does not under reduced motion;
 //   - at 360 x 640, 390 x 844, 394 x 716 and 430 x 932: the screen never scrolls,
 //     nothing passes the sides, the athlete's row is on screen when it parks;
@@ -167,6 +168,32 @@ for (const size of SIZES) {
   await page.waitForTimeout(600);
   s = await page.evaluate(read);
   check(`${tag} …a refused rename: its line under the board, still editing`, s.mode === 'edit' && s.msg === 'You can change your name again on Monday, Dec 14.', JSON.stringify(s));
+  // REPORT A NAME: choose a row, confirm, thanked; CONTINUE is back.
+  await page.getByRole('button', { name: 'CANCEL' }).click();
+  await page.waitForTimeout(150);
+  await page.locator('[data-ab-report]').click();
+  await page.waitForTimeout(250);
+  const rep = () => page.evaluate(() => ({ rows: document.querySelectorAll('[data-sb-row="player"]').length, buttons: [...document.querySelectorAll('[data-sb-report]')].map((b) => b.dataset.sbReport), send: !!document.querySelector('[data-ab-report-send]'), reported: [...document.querySelectorAll('[data-sb-row="player"] .sb-score')].filter((e) => e.textContent === 'REPORTED').length }));
+  s = await page.evaluate(read);
+  let p = await rep();
+  await photo(page, `report-pick-${tag}`);
+  check(`${tag} REPORT A NAME: every other player's row is a button, no CPU row, not mine; nothing to send yet`, s.mode === 'report' && p.rows > 0 && p.buttons.length === p.rows && !p.send && s.msg === 'Tap the name to report.', JSON.stringify({ s, p }));
+  check(`${tag} …no page scroll, nothing past the sides`, s.scrolls === false && !s.sideways && !s.past.length, JSON.stringify(s.past));
+  const target = p.buttons[0];
+  await page.locator('[data-sb-report]').first().click();
+  await page.waitForTimeout(150);
+  s = await page.evaluate(read);
+  await photo(page, `report-ask-${tag}`);
+  check(`${tag} …a tap asks once, with the name`, s.msg.includes(target) && (await rep()).send, s.msg);
+  await page.locator('[data-ab-report-send]').click();
+  await page.waitForTimeout(600);
+  s = await page.evaluate(read);
+  await photo(page, `report-done-${tag}`);
+  check(`${tag} …sent: thanked, back on the board with CHANGE NAME`, s.mode === 'saved' && /^Reported\./.test(s.msg) && !!s.change && s.scrolls === false, JSON.stringify(s));
+  await page.locator('[data-ab-report]').click();
+  await page.waitForTimeout(150);
+  p = await rep();
+  check(`${tag} …that name reads REPORTED and is no button`, p.reported === 1 && !p.buttons.includes(target), JSON.stringify(p));
   check(`${tag} next session: no page or console errors`, !errors.length, errors.join(' | '));
   await ctx.close();
 }
