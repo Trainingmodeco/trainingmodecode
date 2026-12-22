@@ -124,12 +124,12 @@ function ClipCard({ clip, index, total, onPrev, onNext, onClose, onCombo }) {
             </span>
           </div>
           {clip.note && <span style={{ fontSize: 13, color: '#A9A3C4', lineHeight: 1.3, ...wrap }}>{clip.note}</span>}
-          {onCombo && <button type="button" className="sb-gold" onClick={onCombo} style={{
+          <button type="button" className="sb-gold" onClick={onCombo} style={{
             height: 46, flexShrink: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8,
             border: 0, cursor: 'pointer', color: '#1A1204', fontFamily: "'Chakra Petch',sans-serif", fontSize: 13, fontWeight: 700, letterSpacing: '0.14em',
             clipPath: 'polygon(10px 0, 100% 0, 100% calc(100% - 10px), calc(100% - 10px) 100%, 0 100%, 0 10px)',
             background: 'linear-gradient(180deg,#FFE9A8,#F2BE45 50%,#C98A1C)',
-          }}>🥊 DRILL A COMBO</button>}
+          }}>🥊 DRILL A COMBO</button>
         </div>
       </div>
     </div>,
@@ -137,7 +137,7 @@ function ClipCard({ clip, index, total, onPrev, onNext, onClose, onCombo }) {
   );
 }
 
-export default function PracticeShadowboxing({ clips, discipline, onDiscipline, onBack, onComboCoach, onPadWork }) {
+export default function PracticeShadowboxing({ clips, discipline, onDiscipline, onBack, onComboCoach }) {
   const [openId, setOpenId] = useState(null);
 
   const filtered = useMemo(() => shadowClipsFor(clips, discipline), [clips, discipline]);
@@ -229,14 +229,6 @@ export default function PracticeShadowboxing({ clips, discipline, onDiscipline, 
             <div style={{ padding: '24px 0', textAlign: 'center', fontSize: 13, color: SOFT }}>No shadowboxing clips for {discipline} yet — try another discipline.</div>
           )}
         </div>
-
-        {/* The next step of the Practice order (Learn, Drill, Shadowbox, Pad Work, Combo Coach): only where Pad Work shows. */}
-        {onPadWork && (
-          <button type="button" className="sb-hit sb-txt" data-testid="shadow-pad-work" onClick={onPadWork} style={{
-            height: 44, flexShrink: 0, borderRadius: 9, background: 'transparent', cursor: 'pointer',
-            border: '1px solid rgba(143,180,255,.3)', color: '#8FB4FF', font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
-          }}>NEXT: PAD WORK ›</button>
-        )}
       </div>
 
       {open && (
@@ -245,7 +237,7 @@ export default function PracticeShadowboxing({ clips, discipline, onDiscipline, 
           onPrev={openIndex > 0 ? () => step(-1) : undefined}
           onNext={openIndex < list.length - 1 ? () => step(1) : undefined}
           onClose={closeCard}
-          onCombo={onComboCoach ? () => { setOpenId(null); onComboCoach(discipline); } : undefined}
+          onCombo={() => { setOpenId(null); onComboCoach?.(discipline); }}
         />
       )}
     </PhoneFrame>

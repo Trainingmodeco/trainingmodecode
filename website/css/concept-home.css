@@ -275,3 +275,10 @@
 .follow__links{display:flex;flex-wrap:wrap;gap:4px 24px;align-items:center;margin-top:4px}
 .follow__link{padding:6px 0;font:700 12px var(--tm-head);letter-spacing:.14em;text-transform:uppercase;text-decoration:none;color:#E6E2F5;transition:color .2s}
 .follow__link:hover,.follow__link:focus-visible{color:var(--tm-gold)}
+
+/* Stage 02 hubs as the app draws them: one top card with START, then the rest (owner comments, 2026-12-14) */
+.hub .tm-band--top{min-height:132px;align-items:flex-end;padding:14px 12px 12px 16px}
+.hub .tm-band__eye{font:700 10px var(--tm-head);letter-spacing:.2em;color:var(--tm-gold)}
+.hub .tm-band--top .tm-band__sub{white-space:normal}
+.tm-band__start{position:relative;flex-shrink:0;padding:10px 16px;border-radius:8px;background:var(--tm-gold-fill);color:var(--tm-gold-ink);font:700 12px var(--tm-head);letter-spacing:.14em}
+#paths .tm-band.is-picked.tm-band--top{border-color:rgba(var(--tm-gold-rgb),.75)}

@@ -95,7 +95,7 @@ health disclaimer. Voice coaching plays recorded audio clips.
 
 ## Screenshots and graphics (files in this folder)
 
-- Phone screenshots: `docs/store/screenshots/` (1080x2160, 2:1, PNG; Google's limit is, to verify at upload, a longest side no more than twice the shortest).
+- Phone screenshots: `docs/store/screenshots/` (1080x2160, 2:1, JPEG, retaken 2026-12-22; Google's limit is, to verify at upload, a longest side no more than twice the shortest).
 - Feature graphic: `docs/store/feature-graphic-1024x500.png` (24-bit PNG, no alpha).
 - Store icon: `docs/store/icon-512.png` (512x512, 32-bit RGBA PNG, under 1 MB). The artwork is the app's own `public/static/brand/icon-512.png`, format only.
 - **Art review [l3-art] for the owner:** see `docs/store/ART-REVIEW.md` for the exact image files used in these store assets.
