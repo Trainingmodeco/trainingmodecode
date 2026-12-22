@@ -18,7 +18,6 @@
 import { FIT_MODE_EXERCISES } from '../../fit-mode/fitModeExerciseData';
 import { isPro } from '../entitlements';
 import { trackEvent } from '../analytics';
-import { syncOwnerCookie } from '../ownerCookie';
 import { loadRuns, runMeters } from '../runLog';
 import { ULTRA_EGO, ULTRA_EGO_EXERCISES } from './ultraEgo';
 import { SHOTO, SHOTO_EXERCISES } from './shoto';
@@ -91,19 +90,12 @@ function applyOwnerUrl() {
   try { const v = typeof window === 'undefined' ? null : ownerUrlSwitch(window.location.href); if (v !== null) setOwnerPreview(v); } catch { /* no window */ }
 }
 
-// The site lets /pad-work/ through only with the owner preview cookie (data/ownerCookie.js): mirror the flag into
-// it once per load, and on every change.
-let ownerCookieSynced = false;
 function ownerPreview() {
   applyOwnerUrl();
-  let on = false;
-  try { on = localStorage.getItem(OWNER_PREVIEW_KEY) === '1'; } catch { on = false; }
-  if (!ownerCookieSynced) { ownerCookieSynced = true; syncOwnerCookie(on); }
-  return on;
+  try { return localStorage.getItem(OWNER_PREVIEW_KEY) === '1'; } catch { return false; }
 }
 export function setOwnerPreview(on) {
   try { if (on) localStorage.setItem(OWNER_PREVIEW_KEY, '1'); else localStorage.removeItem(OWNER_PREVIEW_KEY); } catch { /* storage */ }
-  syncOwnerCookie(on);
 }
 export function isOwnerPreview() { return ownerPreview(); }
 

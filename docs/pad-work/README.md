@@ -1,5 +1,7 @@
 # Pad Work (camera pad round) — held, owner preview only
 
+> Not in the app: removed on 2026-12-21 (`../PAD-WORK-RETURN.md`). The files named below are the code before removal.
+
 Pad Work is the pad-holder round from the game prototype, embedded in Practice Mode.
 It is **held**: `PAD_WORK = false` in `components/training-mode/PracticeMode.jsx`.
 Nobody sees it except the owner preview. To release it, flip that constant to `true` **and** remove the site gate
