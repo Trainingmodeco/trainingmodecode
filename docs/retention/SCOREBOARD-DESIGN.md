@@ -1,12 +1,11 @@
 # The game-over score board: server design (approved 2026-11-23, built 2026-11-24)
 
-Status: **built, owner-only, the migration not yet applied.** The owner approved this design on 2026-11-23. It is
-built for real behind its own switch, `scores` (`data/retentionFlags.js`), off in `FOR_EVERYONE` and on only with the
-owner preview, so only the owner's phone sees it until January. The migration is in the repo
-(`supabase/migrations/20261123120000_create_score_boards.sql`) and has been run only on a local test database
-(PGlite); the live database has not been touched. Until it is applied, the switch on asks for a ticket, gets no
-answer it can use and shows no board (only the one-line reasons that need no server, such as a setting off the board). What was built, which boards, how to apply and roll back: **Built** at the end
-of this file. The looks are still at `/score-looks` and in the retention gallery, section 4.
+Status: **live.** Checked read-only on 2026-12-21: `create_score_boards` and `free_first_day_rename` are applied on the
+live database (recorded there as versions `20261124142342` and `20261214035658`, not the file names' timestamps, so do
+not use `supabase db push`: it would try to apply them again). The switch `scores` is on for everyone
+(`data/retentionFlags.js`). **Not applied yet:** `20261221120000_name_filter_and_reports.sql` (**Names: the filter and
+reports**, at the end). The looks are still at `/score-looks` and in the retention gallery, section 4. The text below is
+the design as approved on 2026-11-23.
 
 ## What it is
 
@@ -211,7 +210,7 @@ too.
   (0 to o, 1 to i, 3 to e, 4 to a, 5 to s, 7 to t, @ to a, $ to s), the rest of the punctuation is dropped, and it
   must not contain a word on `board_name_blocklist`. Reserved too: every house name, CPU, YOU, Training Mode, coach,
   admin, official, support. A refused name gets one plain line: "Pick another name."
-- Later, if needed: REPORT on a name; three reports hide it until someone looks.
+- REPORT A NAME and a stronger filter: built 2026-12-21, **Names: the filter and reports** at the end.
 
 ## Removing a player
 
@@ -387,6 +386,9 @@ Nothing outside the score board depends on it. In the SQL editor:
 
 ```sql
 select cron.unschedule('purge-board-runs');
+drop function if exists public.report_board_name(text), public.review_board_name(text, boolean),   -- reports, if applied
+  public.board_name_offends(text), public.board_word_pattern(text, text, boolean);
+drop table if exists public.board_name_reports, public.board_name_allow;
 drop function if exists public.board_free_rename(uuid);   -- the free first day, if applied
 drop table if exists public.board_first_joins;
 drop function if exists
@@ -423,3 +425,74 @@ and every score while the day's tickets and the flags stay; LEAVE then JOIN keep
 limits and the rename week, a plain LEAVE keeping no hold, and the purge dropping a hold once nothing is in force; an
 account deletion taking every row. PGlite is 27 MB, so it is not a dependency: install it once anywhere and run
 `PGLITE_DIR=<that folder> npm run -s test:scoreboard-sql` (the script's header says how). It is not in `check:all`.
+
+## Names: the filter and reports (built 2026-12-21)
+
+`supabase/migrations/20261221120000_name_filter_and_reports.sql`, on top of the two applied migrations.
+
+### The filter
+
+A blocked word (`board_name_blocklist`) now says how it matches, in `match`: `reserved` (the whole name, plain: CPU, the
+house names), `alone` (the whole name, any spelling), `word` (a whole word of the name, also split at a capital, next to
+digits, or spelled out with a gap between every letter) or `within` (anywhere inside a word of the name, or split by
+spaces and punctuation). With `match` null the old `exact` column decides, as before. Spellings: digits for letters,
+repeated letters, ph for f, z for s, v for u, vv for w, y or l for i. `board_name_allow` holds ordinary names that
+are taken out before the words are looked for (Scunthorpe, Van Dyke, therapist, and the many Indian and Japanese names
+that contain a curse word). `scripts/board-names.json` is the test list: ordinary names that must pass and offensive ones
+that must not.
+
+Trade-offs, on purpose:
+
+- A refused name costs a player one more try ("Pick another name."), so where one spelling is both a slur and a rare
+  surname or nickname used **alone or as a whole word**, it is refused (Dyke, Coon, Kike, Dick or Cock as the whole
+  name). The longer surnames pass (Van Dyke, Dickson, Dick Smith, Hancock, Raccoon).
+- Words for who people are (gay, queer) are allowed, and so are names that are also something else (Osama, Isis, Jihad,
+  Aryan, Lynch, Phuc). A report catches one that is used as an insult.
+- No list catches everything: a new spelling, another language or an insult made of ordinary words gets through. That is
+  what reports are for.
+- The new filter does not touch names already on the board. After applying, look for any:
+  `select display_name from public.board_players where public.board_name_offends(display_name);`
+
+### REPORT A NAME
+
+On the full board (after a session, or VIEW BOARD), when another player is on it: REPORT A NAME, tap the row, REPORT.
+CPU rows and the athlete's own row cannot be reported. `report_board_name(name)` needs a sign-in, as every way to that
+screen does. One report per athlete per name, ten a day. It takes the public name and never answers with an id, nor
+says whether the name was hidden.
+
+A name is hidden (`board_players.hidden`, so with every score, and through LEAVE and JOIN) until a person looks when:
+
+- three athletes reported it, counting only those whose first join is a day old or more, so one person or a few
+  fresh accounts cannot take a name off; or
+- it is reported once and today's filter refuses it (a name from before a word was added).
+
+A name a person kept is not hidden by reports again. The hidden player is not told and still sees their own row.
+
+**Looking at reports** (service role: the dashboard's SQL editor; nothing sends an alert, so look at least weekly):
+
+```sql
+select name, count(*) as reports, bool_or(auto_hid) as hidden_by_reports, min(created_at) as first
+  from public.board_name_reports where status = 'open' group by name order by reports desc;
+select public.review_board_name('The Name', true);   -- fine: shown again if reports hid it
+select public.review_board_name('The Name', false);  -- not fine: off every board
+```
+
+A player taken off stays off after a rename too; to let them back: `update public.board_players set hidden = false where
+display_name = '...';`. Add a word:
+`insert into public.board_name_blocklist (word, exact, match) values ('word', false, 'word');`, an ordinary name to let
+through: `insert into public.board_name_allow (phrase) values ('name');`. Reviewed reports go after 180 days (the hourly
+purge); an account's reports, made and received, go with the account.
+
+### Applying it
+
+The database first, then the app, though either order is safe: the shipped app calls nothing that changed shape, and an app
+with the button on a database without the function gets a 404 and says "The report did not send. Try again later." while
+the board works as before.
+
+1. Apply the file's whole text (the SQL editor, or `apply_migration`; not `supabase db push`, see the status at the top).
+   It is safe to run twice.
+2. Check: `select public.board_name_problem('Harshit', null), public.board_name_problem('Admin 1', null);` → null,
+   `name_refused`; `select has_function_privilege('anon', 'public.report_board_name(text)', 'execute');` → false, and for
+   `authenticated` → true; the same for `public.review_board_name(text, boolean)` → false for both.
+3. Run the query above for names already on the board.
+4. Release the app.

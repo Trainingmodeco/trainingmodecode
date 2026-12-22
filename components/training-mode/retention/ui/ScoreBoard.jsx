@@ -30,6 +30,9 @@ export { ORD, formatScore };
 //          what stands in place of YOU (the saved name, or the letter boxes),
 //          what sits at the far right of the row (CHANGE NAME), and a class
 //          for the row (the blink). Left out, the row reads YOU as before.
+//   report: { onPick(name), picked, done: [names] }: REPORT A NAME is choosing a row. Every
+//          other player's row is one button, with REPORT where the score stands;
+//          a name already reported reads REPORTED and is no button.
 // Rows whose places are not next to each other get a ··· between them.
 //
 // A real player shows their display name as they typed it, a two-letter
@@ -81,10 +84,12 @@ function Gap() {
   return <div aria-hidden style={{ textAlign: 'center', color: '#6f6790', font: `900 10px ${ARC.head}`, letterSpacing: '0.4em', lineHeight: 1, padding: '3px 0 4px' }}>···</div>;
 }
 
-function Row({ r, kind, i, pinnedPlace, youCell = null, youEnd = null, youClass = '' }) {
+function Row({ r, kind, i, pinnedPlace, youCell = null, youEnd = null, youClass = '', report = null }) {
   const tier = levelTier(r.level);
   const place = pinnedPlace || ORD(r.place);
   const you = !!r.you, cpu = !!r.cpu;
+  const canReport = !!report && !cpu && !you;
+  const reported = canReport && report.done.includes(r.name);
   const placeColor = you ? ARC.gold : cpu ? 'rgba(169,163,196,0.75)' : PLACE_COLOR[r.place] || '#cbc6e0';
   return (
     <div
@@ -92,6 +97,7 @@ function Row({ r, kind, i, pinnedPlace, youCell = null, youEnd = null, youClass 
       aria-label={`${place}: ${you ? 'you' : r.name}${cpu ? ' (CPU house score)' : ''}, level ${r.level}, ${formatScore(kind, r.value)}`}
       className={`rt-anim sb-row${you && youClass ? ` ${youClass}` : ''}`}
       style={{
+        position: 'relative',
         display: 'flex', alignItems: 'center', gap: 6, height: 32, padding: '0 8px', borderRadius: 8, boxSizing: 'border-box',
         background: you ? 'rgba(253,224,71,0.13)' : cpu ? 'transparent' : 'rgba(255,255,255,0.035)',
         border: you ? '1.5px solid rgba(253,224,71,0.85)' : '1px solid transparent',
@@ -115,13 +121,20 @@ function Row({ r, kind, i, pinnedPlace, youCell = null, youEnd = null, youClass 
       <span className="sb-score" style={{
         width: 66, flexShrink: 0, textAlign: 'right', whiteSpace: 'nowrap', fontVariantNumeric: 'tabular-nums',
         font: `900 13px ${ARC.head}`, letterSpacing: '0.01em', color: you ? ARC.gold : cpu ? '#9d96ba' : '#fff',
-      }}>{formatScore(kind, r.value)}</span>
+        ...(canReport ? { font: `800 8px ${ARC.head}`, letterSpacing: '0.06em', color: reported ? '#a9a3c4' : '#ff9a9a' } : {}),
+      }}>{canReport ? (reported ? 'REPORTED' : 'REPORT') : formatScore(kind, r.value)}</span>
+      {canReport && !reported && (
+        <button type="button" data-sb-report={r.name} aria-label={`Report the name ${r.name}`} aria-pressed={report.picked === r.name} onClick={() => report.onPick(r.name)} style={{
+          position: 'absolute', inset: 0, borderRadius: 8, cursor: 'pointer', padding: 0,
+          ...(report.picked === r.name ? { border: '1.5px solid #ff9a9a', background: 'rgba(255,122,122,0.24)' } : { border: '1px solid rgba(255,122,122,0.55)', background: 'rgba(255,122,122,0.07)' }),
+        }}/>
+      )}
       {you && youEnd}
     </div>
   );
 }
 
-export default function ScoreBoard({ rows = [], kind = 'count', unit = 'SCORE', you = null, legend = true, bare = false, style, youCell = null, youEnd = null, youClass = '' }) {
+export default function ScoreBoard({ rows = [], kind = 'count', unit = 'SCORE', you = null, legend = true, bare = false, style, youCell = null, youEnd = null, youClass = '', report = null }) {
   const hasCpu = rows.some((r) => r.cpu);
   const head = { font: `700 8px ${ARC.head}`, letterSpacing: '0.14em', color: '#9a90b8' };
   return (
@@ -139,14 +152,14 @@ export default function ScoreBoard({ rows = [], kind = 'count', unit = 'SCORE', 
         {rows.map((r, i) => (
           <Fragment key={`${r.place}-${r.name}`}>
             {i > 0 && r.place > rows[i - 1].place + 1 && <Gap/>}
-            <Row r={r} kind={kind} i={i} youCell={youCell} youEnd={youEnd} youClass={youClass}/>
+            <Row r={r} kind={kind} i={i} youCell={youCell} youEnd={youEnd} youClass={youClass} report={report}/>
           </Fragment>
         ))}
       </div>
       {you && (
         <div data-sb-pinned style={{ marginTop: 2 }}>
           <Gap/>
-          <Row r={{ ...you, you: true }} kind={kind} i={rows.length} pinnedPlace={`#${you.place.toLocaleString('en-US')}`} youCell={youCell} youEnd={youEnd} youClass={youClass}/>
+          <Row r={{ ...you, you: true }} kind={kind} i={rows.length} pinnedPlace={`#${you.place.toLocaleString('en-US')}`} youCell={youCell} youEnd={youEnd} youClass={youClass} report={report}/>
           <div style={{ display: 'flex', justifyContent: 'space-between', gap: 8, flexWrap: 'wrap', padding: '5px 8px 0', font: `600 12px ${ARC.body}`, color: '#cbc6e0', lineHeight: 1.3 }}>
             <span>{you.ofLine || `of ${you.of.toLocaleString('en-US')} players`}</span>
             {you.next && <span style={{ color: ARC.gold }}>{you.next}</span>}

@@ -70,6 +70,7 @@ const wait = (ms) => new Promise((res) => { setTimeout(res, ms); });
 const arcade = (props) => (
   <ArcadeBoard board={FIGHT_TOP10} onLater={() => go('endcard')} onContinue={() => go('endcard')}
     onJoin={async (name) => { await wait(400); return { ok: true, name }; }}
+    onReport={async () => { await wait(300); return { ok: true }; }}
     onRename={async () => { await wait(300); return { ok: false, line: 'You can change your name again on Monday, Dec 14.' }; }}
     {...props}/>
 );
