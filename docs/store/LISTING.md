@@ -7,7 +7,7 @@ Anything about Google's rules below is "to verify at upload"; the Play pages cou
 Counts re-checked 2026-12-20 from the data (the same loader as `npm run check:exercises`, then the app's own `hasLoop`):
 **434 active exercises, 433 with an animated loop** (487 entries in the file, 53 retired). So "430+" is true; "480+" would not be.
 Text lengths re-checked by script on this file: **title 29 (limit 30), short 79 (limit 80), full 1,759 (limit 4,000)**.
-**Pro is NOT decided.** The text below is the FREE-ONLY version (recommended). A WITH PRO version is in "Pro decision: two variants" at the end.
+**Launch is free (owner, 2026-12-22): every workout is free, Pro ones included.** The text below is that version. The WITH PRO text at the end is for a later update.
 
 ## Fields
 
@@ -26,7 +26,7 @@ Text lengths re-checked by script on this file: **title 29 (limit 30), short 79 
 | Privacy policy URL | https://apptrainingmode.com/privacy (`netlify.toml` serves /privacy as privacy.html; `/privacy.html` also works) |
 | Account deletion URL | https://apptrainingmode.com/support.html#delete (the "Delete my account" section of `public/support.html`; `/support#delete` also works) |
 | In-app deletion | Profile > account card > DELETE ACCOUNT. Score board only: Profile > SCORE BOARD > LEAVE BOARDS |
-| Price | FREE-ONLY (recommended): Free. No in-app purchases, no ads (Play "contains ads": No; "In-app purchases": No). WITH PRO: see the last section |
+| Price | Free. No in-app purchases, no ads (Play "contains ads": No; "In-app purchases": No) |
 
 ## Short description
 
@@ -104,19 +104,19 @@ health disclaimer. Voice coaching plays recorded audio clips.
 - Store icon: `docs/store/icon-512.png` (512x512, 32-bit RGBA PNG, under 1 MB). The artwork is the app's own `public/static/brand/icon-512.png`, format only.
 - **Art review [l3-art] for the owner:** see `docs/store/ART-REVIEW.md` for the exact image files used in these store assets.
 
-## Pro decision: two variants (owner has NOT decided; pick ONE before the Console form)
+## Pro: launch is free-only (decided 2026-12-22)
 
 Facts from the code: the Pro paywall is switched off (`PAYWALL_ENABLED = false` in `data/entitlements.js`), so every athlete gets everything today.
 The planned free limits in that file (`GATES`: 3 free arcade stages per saga, 3 free camp levels, 1 saved routine, 3 rounds per session) are a plan,
-not a decision. Stripe is the only payment code. `public/terms.html` and `public/support.html` still talk about Pro and subscriptions.
+not a decision. Stripe is the only payment code. When Pro launches, new workouts will be the Pro ones (`docs/PRO-RETURN.md`).
 
-### FREE-ONLY (recommended)
+### FREE-ONLY (the launch)
 
 Use the listing above as it is. Nothing about Pro or price. Play answers: contains ads No, in-app purchases No, Data safety "Financial info" No.
-Then clean `public/terms.html` and `public/support.html` of Pro/subscription wording (a lawyer should read the Terms), so the pages match the listing.
+`public/terms.html` and `public/support.html` are cleaned of Pro wording in PR #158 (a lawyer should read the Terms).
 Add Pro later as its own update, with its own listing change and Data safety change.
 
-### WITH PRO (only if the owner decides to launch with Pro)
+### WITH PRO (a later update, not the launch)
 
 Replace the line "Training Mode is free and works without an account. ..." in the full description with this (placeholders are the owner's):
 

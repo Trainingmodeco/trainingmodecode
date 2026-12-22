@@ -72,4 +72,4 @@ Pro is not decided, so a FREE-ONLY (recommended) and a WITH PRO variant are writ
 New: `docs/store/PLAY-FORMS-DRAFT.md` (Console App content answers, each with its file), `docs/store/CLOSED-TEST-KIT.md` (tester message, checklist, form).
 Web manifest: `id`, `scope`, `categories`, four `screenshots` (`public/static/store/`). The 512 px Play icon was already a 32-bit RGBA PNG (checked, unchanged).
 Package name decided (2026-12-22): `trainingmodeco.app`.
-Still open for the owner: the contact email on the listing, the Pro decision, a report-a-name button, the map tiles variable, `l6-dormant`, `l5-web`.
+Still open for the owner: the contact email on the listing, a report-a-name button, the map tiles variable, `l6-dormant`, `l5-web`.
