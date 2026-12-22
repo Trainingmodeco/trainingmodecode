@@ -71,4 +71,5 @@ Privacy page: the backup paragraph now names the profile details, weight log, de
 Pro is not decided, so a FREE-ONLY (recommended) and a WITH PRO variant are written out at the end. `docs/store/DATA-SAFETY.md`: two rows added (Other info, Device IDs) and an open question on run map tiles.
 New: `docs/store/PLAY-FORMS-DRAFT.md` (Console App content answers, each with its file), `docs/store/CLOSED-TEST-KIT.md` (tester message, checklist, form).
 Web manifest: `id`, `scope`, `categories`, four `screenshots` (`public/static/store/`). The 512 px Play icon was already a 32-bit RGBA PNG (checked, unchanged).
-Still open for the owner: the package name, the contact email on the listing, the Pro decision, a report-a-name button, the map tiles variable, `l6-dormant`, `l5-web`.
+Package name decided (2026-12-22): `trainingmodeco.app`.
+Still open for the owner: the contact email on the listing, the Pro decision, a report-a-name button, the map tiles variable, `l6-dormant`, `l5-web`.

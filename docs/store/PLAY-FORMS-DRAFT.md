@@ -11,7 +11,7 @@ Other pages that must match this one: `public/privacy.html` (the policy), `docs/
 
 ## Questions for you (short)
 
-1. **Package name** (for the Android build and the Console): [OWNER TO FILL]. Nothing in the repo has one yet (`app.json` has `"android": {}`).
+1. **Package name: DECIDED (owner, 2026-12-22): `trainingmodeco.app`.** It is permanent once uploaded. Use it in the Console and the Android build (`app.json` `android.package`). The signing fingerprint for `assetlinks.json` is not known yet: take it from the Play Console after the first upload.
 2. **Run map tiles.** Is `EXPO_PUBLIC_MAP_TILES_URL` set in Netlify? If yes, the run map asks a map company (Geoapify) for squares of map, and the policy and Data safety must say so. If no, nothing to do. (`data/mapTiles.js`)
 3. **Reporting names.** The score board shows other players' names. Google's rules for user content ask, as far as I know (to verify), for a way to report it inside the app. The app has none, only the support email. Do you want a report button before launch?
 4. **Pro.** Free-only or with Pro? This page is written for FREE-ONLY (see `LISTING.md`, last section). With Pro, Ads/Data safety/in-app purchase answers change.

@@ -16,6 +16,7 @@ Text lengths re-checked by script on this file: **title 29 (limit 30), short 79 
 | App name (max 30) | `Training Mode: Combat Fitness` (29) |
 | Short description (max 80) | see below (79 characters, limit 80) |
 | Full description (max 4000) | see below (1759 characters, limit 4000) |
+| Package name (permanent) | `trainingmodeco.app` |
 | App category | Health & Fitness (Apps, not Games) |
 | Tags (pick from Play's list, to verify at upload) | Fitness, Workout, Boxing, Martial arts / MMA, Running, Exercise, Health & Fitness |
 | Release wording until launch | "Coming to Google Play, January 2027" |
