@@ -1,5 +1,6 @@
 import { PROGRAMS, programDayIndex } from './workoutPrograms';
 import { QUICK_MISSION_WORD } from './athleteLevel';
+import { isHiddenMission } from './holdBacks';
 
 // "Continue" on Home: the last session the athlete actually started, kept with
 // the settings it ran with, so Home can offer it again in one tap.
@@ -31,7 +32,7 @@ export function rememberSession(kind, cfg, disc) {
 export function loadLastSession() {
   try {
     const v = JSON.parse(localStorage.getItem(KEY) || 'null');
-    return v && v.kind && v.cfg ? v : null;
+    return v && v.kind && v.cfg && !isHiddenMission(v.cfg.mission) ? v : null;
   } catch { return null; }
 }
 

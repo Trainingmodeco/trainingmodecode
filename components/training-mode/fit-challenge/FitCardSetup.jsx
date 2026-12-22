@@ -17,6 +17,7 @@ import {
 import { loadStats } from '../data/userStats';
 import { athleteTier, rollSurpriseTier } from '../data/athleteLevel';
 import { namedWorkoutById, buildNamedMission } from '../data/namedWorkouts';
+import { visibleWorkouts } from '../data/holdBacks';
 import { isPro } from '../data/entitlements';
 import {
   GUIDED_HELP, SOLO_ONLY_HELP, CLASSIC_HELP, missionDefById, levelsOf, gearProfile, buildLoadoutMission, missionCardModel,
@@ -185,7 +186,7 @@ export default function FitCardSetup({ entry, onBack, onFightMode, onStart, onPa
   const [prefs, setPrefs] = useState(() => loadShelfPrefs());
   const [mode, setMode] = useState(() => (reopen ? 'solo' : prefs.mode || 'guided'));
   const gear = useState(() => gearProfile())[0];
-  const [shelf] = useState(() => shelfEntries());
+  const [shelf] = useState(() => visibleWorkouts(shelfEntries()));
   const [saved] = useState(() => loadSavedWorkouts());
   const historyRows = useWorkoutRows();
   // A library mission on the card: its level and its own swaps.

@@ -12,6 +12,7 @@ import { ENCOURAGEMENT_FREQUENCIES, encouragementFrequency, describeEncouragemen
 import { CALL_STYLES, callStyleOf, formatCall } from './data/strikeNumbering';
 import AccountCard from './AccountCard';
 import { hasProEntitlement, paywallActive, proShown } from './data/entitlements';
+import { withoutGameLink } from './data/holdBacks';
 import { loadStats, getLevel, getStreak, getLevelProgress } from './data/userStats';
 import { getCurrentTier, tierImage, tierIndexForLevel, trainingSessionCount } from './data/tiers';
 import { getAudioSettings, saveAudioSettings } from './data/audioEngine';
@@ -679,9 +680,10 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
                   { key: 'settings', guide: 'pr-settings', icon: '⚙', label: 'SETTINGS', sub: 'Audio · units · privacy', go: () => setProfileView('audio') },
                   onNotifications && { key: 'notifs', guide: 'pr-notifs', icon: '🔔', label: 'NOTIFICATIONS', sub: 'Streak reminders', go: onNotifications },
                   onReplayTour && { key: 'replay', guide: 'pr-replay', icon: '🔁', label: 'INTRO GUIDE', sub: simplifyOn('onboarding') ? 'Replay the tips' : 'Take the tour again', go: onReplayTour },
-                ].filter(Boolean).map(t => (
+                ].filter(Boolean).map((t, i, all) => (
                   <button key={t.key} data-tour={t.tour} data-guide={t.guide} onClick={t.go} style={{
                     minWidth: 0, display: 'flex', alignItems: 'center', gap: 8, padding: '8px 10px', borderRadius: 11, cursor: 'pointer', textAlign: 'left',
+                    gridColumn: i === all.length - 1 && all.length % 2 ? '1 / -1' : undefined, // no half-empty last row
                     background: t.bg || 'rgba(8,2,18,0.8)', border: `1px solid ${t.border || 'rgba(168,85,247,0.25)'}`,
                   }}>
                     <span style={{ fontSize: 15, flexShrink: 0 }}>{t.icon}</span>
@@ -718,7 +720,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
           </div>
         </div>
 
-        {helpOpen && <ScreenGuide steps={(simplifyOn('onboarding') ? withOnboarding : (x) => x)(proHidden ? SCREEN_GUIDES.profile.filter(s => s.target !== 'pr-pro') : SCREEN_GUIDES.profile)} onClose={() => setHelpOpen(false)}/>}
+        {helpOpen && <ScreenGuide steps={(simplifyOn('onboarding') ? withOnboarding : (x) => x)(withoutGameLink(proHidden ? SCREEN_GUIDES.profile.filter(s => s.target !== 'pr-pro') : SCREEN_GUIDES.profile))} onClose={() => setHelpOpen(false)}/>}
       </PhoneFrame>
     );
   }

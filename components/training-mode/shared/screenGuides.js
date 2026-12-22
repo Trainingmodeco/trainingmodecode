@@ -698,7 +698,7 @@ export const FIRST_TIPS = {
   fight_hub: { title: '🥊 FIGHT MODE', body: 'Fight Rounds is your timer. Camp and Practice teach you, step by step.' },
   arcade: { title: '🕹 TRAINING ARCADE', body: 'Each card is a saga with 10 stages and a boss.' },
   progress: { title: '📈 YOUR PROGRESS', body: 'Workouts earn XP and raise your level. Stats, trophies and run maps live here.' },
-  profile: { title: '👤 YOUR PROFILE', body: 'Add your name, age and weight when you like. Game Link and settings live here.' },
+  profile: { title: '👤 YOUR PROFILE', body: 'Add your name, age and weight when you like. Settings live here too.' },
   // Setup pages: the card sits at the top (`top`), clear of START. One `id`
   // shared by screens that are one feature, so it shows once for all of them.
   qm_setup: { top: true, title: '⚡ QUICK MISSION', body: 'Slide your time and level. START runs the mission shown.' },

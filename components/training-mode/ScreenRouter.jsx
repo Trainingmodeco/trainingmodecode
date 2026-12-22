@@ -6,6 +6,7 @@ import XpVerdictPlate, { useVerdictFlash } from './shared/XpVerdictPlate';
 import Onboarding, { FirstRun } from './Onboarding';
 import Paywall from './Paywall';
 import GameLink from './GameLink';
+import { gameLinkShown } from './data/holdBacks';
 import ManageSubscription from './ManageSubscription';
 import Notifications from './Notifications';
 import HomeDashboard from './HomeDashboard';
@@ -894,7 +895,7 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
       // lock: the overview fits one screen now. The edit and settings views
       // are longer and still scroll — lock falls back to scrolling on overflow.
       <WithNav activeTab="profile" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
-        <Profile onHome={goHome} onBack={goHome} onSave={goHome} profile={profile} updateProfile={updateProfile} onBetaFeedback={goBetaFeedback} onPaywall={goPaywall} onGameLink={goGameLink} onSubscription={goSubscription} onNotifications={goNotifications} onReplayTour={startFeatureTour}/>
+        <Profile onHome={goHome} onBack={goHome} onSave={goHome} profile={profile} updateProfile={updateProfile} onBetaFeedback={goBetaFeedback} onPaywall={goPaywall} onGameLink={gameLinkShown() ? goGameLink : undefined} onSubscription={goSubscription} onNotifications={goNotifications} onReplayTour={startFeatureTour}/>
       </WithNav>
     );
   }

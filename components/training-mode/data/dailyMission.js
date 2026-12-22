@@ -46,6 +46,7 @@
 //
 // The pick (pickTodaysBout, freshBout, turnOf, surpriseBout, boutMeta, ranToEnd, boutRowCounts)
 // is pure; the rest reads and writes storage.
+import { isHiddenMission } from './holdBacks';
 import { addDailyMissionBonus, XP_DAILY_MISSION_BONUS, loadStats } from './userStats';
 import { safeSetItem, safeStorage } from './storageHealth';
 import { trackEvent } from './analytics';
@@ -269,6 +270,9 @@ function readBox() {
 }
 const writeBox = (box) => safeSetItem(DAILY_MISSION_KEY, JSON.stringify({ v: 3, ...box }));
 
+// A held pick of a PRO workout this viewer may not see counts as not held.
+const isHiddenBout = (bout) => isHiddenMission(bout?.run?.last?.cfg?.mission);
+
 // A bonus row for `date` in the (synced) session rows.
 export function boutPaidInRows(stats, date) {
   return (Array.isArray(stats?.sessions) ? stats.sessions : []).some((s) => s && s.type === BONUS_ROW && s.bout === date);
@@ -284,7 +288,8 @@ export function todaysBout({ now = Date.now(), stats } = {}) {
   const same = !!(box && box.date === today);
   const paidRow = stats ? boutPaidInRows(stats, today) : false;
   const prevTurn = box && box.date < today ? box.turn : null;
-  return { date: today, bout: same ? box.bout : null, done: (same && box.done) || paidRow, saved: !!(same && box.bout), prevTurn };
+  const offer = same && !isHiddenBout(box.bout);
+  return { date: today, bout: offer ? box.bout : null, done: (same && box.done) || paidRow, saved: !!(offer && box.bout), prevTurn };
 }
 
 // Hold `bout` as its day's bout. A bout already held for that day stays (only
@@ -295,7 +300,7 @@ export function holdBout(bout, { replace = false } = {}) {
   if (!bout?.date) return false;
   const box = readBox();
   const same = !!(box && box.date === bout.date);
-  if (same && box.bout && !replace) return false;
+  if (same && box.bout && !replace && !isHiddenBout(box.bout)) return false;
   const held = same && box.bout && !bout.turn ? { ...bout, turn: turnOf(box.bout) } : bout;
   return writeBox({ date: bout.date, bout: held, done: same && box.done, doneAt: same ? box.doneAt : null, xp: same ? box.xp : 0 });
 }
