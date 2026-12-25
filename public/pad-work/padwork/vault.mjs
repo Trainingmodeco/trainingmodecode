@@ -7,12 +7,12 @@ import {gymMotion} from './gym.mjs'
 import './stage.mjs?v=15'
 import {portrait} from '../night/coach.mjs?v=3'
 const atlas=new Image()
-atlas.src='/pad-work/padwork/vault.png'
+atlas.src='/pad-work/padwork/vault.webp'
 const colors={boxing:'#ff435d',kickboxing:'#419eff','muay-thai':'#ffc34d',mma:'#e5e8ff'}
 const preview=document.querySelector('#venuePreview'),stage=document.querySelector('#venueStage')
 const picker=document.querySelector('#venueChoice')
 let last='',frame=-1
-const hall=new Image();hall.src='/pad-work/padwork/merged.png'
+const hall=new Image();hall.src='/pad-work/padwork/merged.webp'
 function glow(c,x,y,r,color,intensity){
  c.save();c.globalCompositeOperation='lighter';c.globalAlpha=intensity
  const fade=c.createRadialGradient(x,y,0,x,y,r)

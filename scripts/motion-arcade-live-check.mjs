@@ -256,6 +256,56 @@ await check('owner preview, Night Shift: the chip opens the game with the profil
   } finally { await a.c.close(); }
 });
 
+// The offline copy, through the games' own downloader: it asks first on mobile data, saves only the open game, and both
+// games then PLAY with the network off (a menu that merely appears is not enough: a missing file leaves it loading).
+await check('offline: asks on mobile data, saves one game at a time, and both games play with no network', async () => {
+  const c = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await c.addInitScript(() => { const n = new EventTarget(); n.type = 'cellular'; n.effectiveType = '4g'; n.saveData = false; Object.defineProperty(Navigator.prototype, 'connection', { get: () => n, configurable: true }); });
+  const p = await c.newPage();
+  const errors = [];
+  p.on('pageerror', (e) => errors.push(String(e.message).slice(0, 160)));
+  const saved = () => p.evaluate(async () => {
+    const names = []; let ready = false;
+    for (const k of await caches.keys()) for (const r of await (await caches.open(k)).keys()) { const u = new URL(r.url).pathname; if (u === '/__tm_pack_ready__') ready = true; else names.push(u); }
+    return { ready, names, label: document.querySelector('.offlinePack summary')?.innerText || '' };
+  });
+  const download = async (done) => {
+    await p.locator('.offlinePack summary').evaluate((el) => el.click());
+    await p.locator('.offlinePack .now').click({ timeout: 8000 });
+    for (let i = 0; i < 60; i++) { await S(1000); if (done(await saved())) return; }
+    throw new Error('the download did not finish');
+  };
+  const phase = () => p.evaluate(() => document.documentElement.dataset.phase);
+  try {
+    await p.goto(`${ORIGIN}/pad-work/padwork/index.html?embed=app&discipline=boxing`);
+    await S(4000);
+    let s = await saved();
+    if (s.names.length || !/Not saved for offline \(\d+ MB\)/.test(s.label)) throw new Error(`before asking: ${s.names.length} files, "${s.label}"`);
+    const asked = s.label;
+    await download((x) => x.ready);
+    s = await saved();
+    if (s.names.filter((n) => n.endsWith('.task')).length !== 1 || s.names.filter((n) => n.endsWith('.wasm')).length !== 1 || s.names.some((n) => /poses\/(punch|thai|check)\./.test(n))) throw new Error('saved more than boxing needs');
+    await c.setOffline(true);
+    await p.reload({ waitUntil: 'load' });
+    await p.waitForFunction(() => document.getElementById('touch') && !document.getElementById('touch').disabled, null, { timeout: 15000 });
+    await p.locator('#touch').evaluate((el) => el.click());
+    await S(6000);
+    if ((await phase()) !== 'round') throw new Error(`offline touch round: phase ${await phase()}`);
+    await c.setOffline(false);
+    await p.goto(`${ORIGIN}/pad-work/night/index.html?embed=app&coach=f`);
+    await S(3000);
+    await download((x) => x.ready && /Offline ready/.test(x.label));
+    await c.setOffline(true);
+    await p.reload({ waitUntil: 'load' });
+    await S(2500);
+    await p.locator('#demo').evaluate((el) => el.click());
+    await S(3000);
+    if ((await phase()) !== 'round' || !(await p.evaluate(() => document.getElementById('person').naturalWidth))) throw new Error('offline Night Shift preview did not run with its coach');
+    if (errors.length) throw new Error(errors.join(' | '));
+    return asked;
+  } finally { await c.close(); }
+});
+
 await browser.close();
 server.close();
 console.log(`\n${pass} passed, ${fail} failed`);

@@ -122,14 +122,15 @@ async function firstFrame(video,signal){
 }
 // Use the full model while the phone sustains the frame budget. If
 // inference alone consumes >58 ms, switch once without stopping video.
+const phoneTier=()=>{try{const [t,at]=String(localStorage.getItem('tm-pose-tier')).split(':');return t==='lite'&&Date.now()-at<2592e6?'lite':'full'}catch{return 'full'}}
 export async function liveDetector(signal,phase,make=openModel){
  let size,closed=false,count=0,total=0
  const open=async(s,t,d)=>{size=t;return make(s,t,d)}
- let pose=await loadDetector(signal,phase,open,'full')
+ let pose=await loadDetector(signal,phase,open,phoneTier())
  function faster(){
   bounded(make(signal,'lite','CPU'),35000,'tracker',signal,dispose).then(next=>{
    if(closed||signal.aborted){dispose(next);return}
-   const old=pose;pose=next;dispose(old)
+   const old=pose;pose=next;dispose(old);try{localStorage.setItem('tm-pose-tier','lite:'+Date.now())}catch{}
   }).catch(()=>{}) // The full tracker remains usable if lite fails.
  }
  return {
@@ -234,7 +235,7 @@ export function createCamera({video,onPhase=()=>{},onFailure=()=>{},env=globalTh
 // camera, and there is no sample feed or simulated score in either game.
 async function testTracker(signal){
   const sample=new Image()
-  sample.src='/pad-work/padwork/holders.png'
+  sample.src='/pad-work/padwork/holders.webp'
   await bounded(sample.decode(),12000,'tracker',signal)
   const canvas=document.createElement('canvas')
   canvas.width=480;canvas.height=640

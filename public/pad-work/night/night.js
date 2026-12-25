@@ -36,7 +36,7 @@ level.onchange=()=>{director=null;i=0;plan();ui.phaseFeedback.hidden=true};plan(
 coach.onchange=()=>{
  lastPose='';blinkState='';ui.idle.hidden=true
  person.hidden=!coach.value
- if(coach.value)person.src=coach.value+'.png'
+ if(coach.value)person.src=coach.value+'.webp'
  else closeStudio()
  ui.studio.hidden=!coach.value
  if(studio)previewScene()
@@ -295,7 +295,7 @@ let lastPose='',reward=0
 for(const id of ['m','f']){
  const img=new Image()
  img.onload=()=>{atlas[id]=img}
- img.src=id+'-poses.png'
+ img.src=id+'-poses.webp'
 }
 function animateCoach(now){
  const id=coach.value,exercise=move.value,push=exercise==='PUSHUP',low=push?0:exercise==='LUNGE'?3:2

@@ -98,8 +98,8 @@ check('the page asks for nothing at the site root', !/["'(]\/(moves|models|vendo
   // Since the Motion Arcade (V17) the games save themselves for offline play with a worker of their own. It must stay
   // inside /pad-work/ and never touch the app's worker at the root.
   const off = read('public/pad-work/offline.mjs'), gsw = read('public/pad-work/sw.js');
-  check('the games\' offline worker is registered for /pad-work/ only', off.includes("register('/pad-work/sw.js',{scope:'/pad-work/',updateViaCache:'none'})") && !/scope:'\/'/.test(off)
-    && off.includes("getRegistration('/pad-work/')"));
+  check('the games\' offline worker is registered for /pad-work/ only', off.includes("register(base+'/sw.js',{scope:base+'/',updateViaCache:'none'})") && !/scope:'\/'/.test(off)
+    && off.includes("getRegistration(base+'/')"));
   check('that worker answers only its own two pages and its own files', gsw.includes("new Set(['/pad-work/padwork/','/pad-work/night/'])") && gsw.includes('/^\\/pad-work\\/(?:vendor')
     && gsw.includes("u.origin!==self.location.origin||r.method!=='GET'"));
 }

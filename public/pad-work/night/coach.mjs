@@ -23,7 +23,7 @@ export function verdict(feedback,streak,count){
 }
 export function portrait(canvas){
  const sheet=new Image(),ctx=canvas.getContext('2d')
- sheet.src=new URL('./reactions.png',import.meta.url).href
+ sheet.src=new URL('./reactions.webp',import.meta.url).href
  let last=''
  return (id,key,age,reduced)=>{
   if(!id||!sheet.naturalWidth||!cues[key])return

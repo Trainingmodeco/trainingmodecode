@@ -11,7 +11,10 @@
 //   2. rewrites root addresses in the text files ("/moves/x" -> "/pad-work/moves/x"); pictures, fonts, models and the
 //      pinned MediaPipe build are copied byte for byte;
 //   3. re-scopes the arcade's offline worker to BASE/ (the app's own worker at "/" is left alone, public/sw.js skips
-//      BASE/);
+//      BASE/), and replaces its downloader with the app's (scripts/motion-arcade/offline-app.mjs): only the open game,
+//      one runtime, one pose model, asking first on mobile data;
+//   3b. turns the games' PNG art into lossless WebP (every pixel checked), and has the camera start on the light model
+//      on a phone that already proved too slow for the full one;
 //   4. adds the app's bridge to Night Shift (scripts/motion-arcade/night-host.mjs): result out, award back.
 // Every patch asserts that the text it changes is there, so a newer arcade that moved something fails here, loudly,
 // instead of shipping half-patched. --check rebuilds into memory and compares with what is on disk.
@@ -20,6 +23,7 @@ import path from 'node:path';
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { fileURLToPath, pathToFileURL } from 'node:url';
+import sharp from 'sharp';
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const arg = (name, fallback) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : fallback; };
@@ -39,6 +43,11 @@ const ROOTS = ['brand', 'moves', 'vendor', 'models', 'padwork', 'night', 'camera
   'offline.css', 'offline.mjs', 'offline.assets.mjs', 'sw.js'];
 const rootRe = new RegExp('(?<=["\'`(=,\\s])/(' + ROOTS.map((r) => r.replace(/\./g, '\\.')).join('|') + ')(?=[/"\'`?)\\s]|$)', 'gm');
 const TEXT = /\.(html|mjs|js|css|json)$/;
+// V17 files this script patches or replaces wholesale. A newer arcade that changed one stops here to be re-read.
+const REPLACED = { '/offline.mjs': '405f79159861358d8c0d30babb51b29113a1791d61829a952583e0165bc9538d' };
+// Art turned into WebP: the games' PNGs. The brand icons stay PNG (apple-touch-icon and friends).
+const toWebp = (rel) => /^\/(padwork|night)\/.+\.png$/.test(rel);
+const webpName = (rel) => (toWebp(rel) ? rel.replace(/\.png$/, '.webp') : rel);
 // Never rewritten: the pinned MediaPipe build (its hashes are in INTEGRITY.json) and the motion models.
 const VERBATIM = /^\/vendor\/mediapipe\/|^\/vendor\/tm-motion\/[^/]+\/models\//;
 
@@ -58,6 +67,19 @@ let rewrites = 0;
 for (const k of keys) {
   const rel = disk(k);
   let buf = fs.readFileSync(path.join(SRC, rel));
+  if (REPLACED[rel]) {
+    const got = crypto.createHash('sha256').update(buf).digest('hex');
+    if (got !== REPLACED[rel]) throw new Error(`${rel} changed in the arcade: compare it with scripts/motion-arcade/offline-app.mjs, then update REPLACED`);
+    out.set(rel, fs.readFileSync(path.join(here, 'motion-arcade', 'offline-app.mjs')));
+    continue;
+  }
+  if (toWebp(rel)) {
+    const webp = await sharp(buf).webp({ lossless: true, exact: true, effort: 6 }).toBuffer();
+    const [a, b] = await Promise.all([buf, webp].map((x) => sharp(x).ensureAlpha().raw().toBuffer()));
+    if (!a.equals(b)) throw new Error(`${rel}: the WebP does not decode to the same pixels`);
+    out.set(webpName(rel), webp);
+    continue;
+  }
   if (TEXT.test(rel) && !VERBATIM.test(rel)) {
     let s = buf.toString('utf8');
     s = s.replace(rootRe, (m, name) => { rewrites++; return `${BASE}/${name}`; });
@@ -65,15 +87,6 @@ for (const k of keys) {
       s = must(s, "const routes=new Set(['/','/pad-work/padwork/','/pad-work/night/'])", "const routes=new Set(['/pad-work/padwork/','/pad-work/night/'])", rel);
       s = must(s, 'if(nav?!routes.has(p):!/^\\/(?:vendor\\/|models\\/|brand\\/|night\\/|moves\\/|padwork\\/|(?:camera|tracking|motion|offline|manifest)\\.)/.test(p))return',
         'if(nav?!routes.has(p):!/^\\/pad-work\\/(?:vendor\\/|models\\/|brand\\/|night\\/|moves\\/|padwork\\/|(?:camera|tracking|motion|offline)\\.)/.test(p))return', rel);
-    }
-    if (rel === '/offline.mjs') {
-      s = must(s, "navigator.serviceWorker.getRegistration('/')", `navigator.serviceWorker.getRegistration('${BASE}/')`, rel);
-      s = must(s, `navigator.serviceWorker.register('${BASE}/sw.js',{scope:'/',updateViaCache:'none'})`, `navigator.serviceWorker.register('${BASE}/sw.js',{scope:'${BASE}/',updateViaCache:'none'})`, rel);
-      // Inside the app there is no "install the arcade": the app is the installed thing.
-      s = must(s, "window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();prompt=e;install.hidden=false})", "/* app: no separate install */", rel);
-      s = must(s, 'Open the arcade from your home screen to use it there. ', '', rel);
-      s = must(s, "'Free up device space and reopen the arcade.'", "'Free up device space and open this screen again.'", rel);
-      s = must(s, "'Open the arcade in a browser with offline storage support.'", "'This browser cannot save the games for offline play.'", rel);
     }
     if (rel === '/offline.assets.mjs') {
       // The hub and the manifest are not part of the app's copy, the bridge is.
@@ -84,6 +97,34 @@ for (const k of keys) {
       // The app's bridge runs before the game (module scripts run in document order).
       s = must(s, '<script type=module src="night.js?v=17">', `<script type="module" src="host.mjs?v=${VERSION}"></script><script type=module src="night.js?v=17">`, rel);
     }
+    if (rel === '/camera.mjs') {
+      // One pose model per phone: V17 starts on the full model and drops to the light one when the phone cannot keep
+      // up. Remember that, so the next round starts on the light one and the offline copy holds only that one.
+      s = must(s, "export async function liveDetector(signal,phase,make=openModel){",
+        "const phoneTier=()=>{try{const [t,at]=String(localStorage.getItem('tm-pose-tier')).split(':');return t==='lite'&&Date.now()-at<2592e6?'lite':'full'}catch{return 'full'}}\nexport async function liveDetector(signal,phase,make=openModel){", rel);
+      s = must(s, "let pose=await loadDetector(signal,phase,open,'full')", "let pose=await loadDetector(signal,phase,open,phoneTier())", rel);
+      s = must(s, 'const old=pose;pose=next;dispose(old)', "const old=pose;pose=next;dispose(old);try{localStorage.setItem('tm-pose-tier','lite:'+Date.now())}catch{}", rel);
+      s = must(s, "sample.src='/pad-work/padwork/holders.png'", "sample.src='/pad-work/padwork/holders.webp'", rel);
+    }
+    if (rel === '/padwork/stage.mjs') {
+      s = must(s, "'/pad-work/padwork/holders.png':'/pad-work/padwork/poses/'+sheet+'.png'", "'/pad-work/padwork/holders.webp':'/pad-work/padwork/poses/'+sheet+'.webp'", rel);
+    }
+    if (rel === '/padwork/vault.mjs') {
+      s = must(s, '/padwork/vault.png', '/padwork/vault.webp', rel);
+      s = must(s, '/padwork/merged.png', '/padwork/merged.webp', rel);
+    }
+    if (rel === '/night/coach.mjs') s = must(s, './reactions.png', './reactions.webp', rel);
+    if (rel === '/night/index.html') {
+      s = must(s, 'url(gym.png)', 'url(gym.webp)', rel);
+      s = must(s, '<img id=person src=m.png ', '<img id=person src=m.webp ', rel);
+      // Pad Work ships with a content policy that keeps it to its own site; Night Shift had none. Camera pictures are
+      // processed on the phone, and this makes the page unable to send anything anywhere else.
+      s = must(s, '<meta name="theme-color"', `<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob:; form-action 'none'; base-uri 'none'"><meta name="theme-color"`, rel);
+    }
+    if (rel === '/night/night.js') {
+      s = must(s, "coach.value+'.png'", "coach.value+'.webp'", rel);
+      s = must(s, "id+'-poses.png'", "id+'-poses.webp'", rel);
+    }
     if (rel === '/night/night.js') {
       s = must(s, "if(msg==='COMPLETE')showResult(round,false);",
         "if(msg==='COMPLETE'){showResult(round,false);try{window.TMNightHost&&window.TMNightHost.result({game,move:firstMove||move.value,level:level.selectedIndex,mode,reps:round.slice(),partials,ending})}catch{}}", rel);
@@ -91,6 +132,8 @@ for (const k of keys) {
     }
     if (rel === '/padwork/index.html') {
       // The side-by-side comparison page is a developer preview and is not part of the app's copy.
+      s = must(s, 'url(/pad-work/padwork/vault.png)', 'url(/pad-work/padwork/vault.webp)', rel);
+      s = must(s, 'url(/pad-work/padwork/merged.png)', 'url(/pad-work/padwork/merged.webp)', rel);
       s = must(s, '<a class="compare-link" href="/compare/">COMPARE TECHNIQUE DEMOS</a>', '', rel);
       s = must(s, '<a class="compare-link" href="/compare/">SIDE BY SIDE</a>', '', rel);
       s = must(s, ', or the /defense/ route. */', '. */', rel);
@@ -112,9 +155,10 @@ out.set('/night/host.mjs', host);
 {
   let s = out.get('/offline.assets.mjs').toString('utf8');
   s = s.replace(/^ "([^"]+)": \d+(,?)$/gm, (m, key, comma) => {
-    const rel = disk(key.slice(BASE.length));
+    const name = BASE + webpName(key.slice(BASE.length));
+    const rel = disk(name.slice(BASE.length));
     if (!key.startsWith(BASE + '/') || !out.has(rel)) throw new Error('offline list names a file that was not packaged: ' + key);
-    return ` "${key}": ${out.get(rel).length}${comma}`;
+    return ` "${name}": ${out.get(rel).length}${comma}`;
   });
   s = must(s, `\n "${BASE}/night/games.mjs":`, `\n "${BASE}/night/host.mjs": ${host.length},\n "${BASE}/night/games.mjs":`, '/offline.assets.mjs');
   out.set('/offline.assets.mjs', Buffer.from(s, 'utf8'));
@@ -124,8 +168,11 @@ out.set('/night/host.mjs', host);
 const problems = [];
 const leftover = /(?<=["'`(=,\s])\/(brand|moves|vendor|models|padwork|night|lab|compare|combat-arcade|technique|fitness|fitness-rush|arcade|boxing|combo|defense|kickboxing)\//g;
 for (const [rel, buf] of out) {
-  if (!TEXT.test(rel) || VERBATIM.test(rel)) continue;
+  // offline.mjs is the app's own file: it works out BASE itself and names paths relative to it.
+  if (!TEXT.test(rel) || VERBATIM.test(rel) || REPLACED[rel]) continue;
   const s = buf.toString('utf8');
+  // Art that became WebP must not be asked for by its old name, in a page's own relative addresses either.
+  if (/^\/(padwork|night|camera)/.test(rel)) for (const m of s.matchAll(/[\w/-]*\.png\b/g)) if (!/(^|\/)brand\//.test(m[0])) problems.push(`${rel}: still asks for ${m[0]}`);
   for (const m of s.matchAll(leftover)) problems.push(`${rel}: still points at ${m[0]}`);
   for (const m of s.matchAll(/["'`(]\/pad-work\/([A-Za-z0-9_./-]+\.(?:png|webp|woff2|mjs|json|js|css|task|wasm))(?![A-Za-z0-9])/g)) {
     if (!out.has('/' + m[1])) problems.push(`${rel}: ${m[0].slice(1)} is not in the package`);

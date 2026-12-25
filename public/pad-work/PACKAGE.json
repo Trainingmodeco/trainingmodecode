@@ -61,8 +61,8 @@
    "size": 1717
   },
   "/camera.mjs": {
-   "sha256": "86a5aee1223f4d2456a9da26652e1eb36a6454929898386ced5735915f13ad03",
-   "size": 15625
+   "sha256": "eedba449166db5c9df573d43dd9cfce78d76f2b0510f803c93076d0d31c70ea4",
+   "size": 15869
   },
   "/models/pose_landmarker_full.task": {
    "sha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
@@ -201,44 +201,44 @@
    "size": 1855
   },
   "/night/coach.mjs": {
-   "sha256": "26e9fd8b974bd1850d4a478fcff67bf5abbfecccac1d6745fa56bbe09ed00e2e",
-   "size": 2835
+   "sha256": "7fda474974c0a6c06715b48062432fb943d00c6accb96f6943fc8e80eee38ff0",
+   "size": 2836
   },
-  "/night/f-poses.png": {
-   "sha256": "8f8a6e2066da8e5a817d54609f3ee68a7dc9d76cef1097b19f2c116355e79a61",
-   "size": 2100517
+  "/night/f-poses.webp": {
+   "sha256": "e0114b70a8d50e5d40893420f9967d9371dfb165b219fd0e1bb43fd788f63774",
+   "size": 1447952
   },
-  "/night/f.png": {
-   "sha256": "9facc3b2cd5b0176441b1f1159472ef0ee1d5c7287e724d4b91b8cabd37ebf09",
-   "size": 793965
+  "/night/f.webp": {
+   "sha256": "606f3fb299bbc2ea61fa442e2eeab40cc4f4d24199dfdc7304fa027ba062c061",
+   "size": 546502
   },
   "/night/games.mjs": {
    "sha256": "cb29c8fe1e40d7c4c71582f0d3e71421deb08296724f7718704f6bfb42238ebf",
    "size": 1375
   },
-  "/night/gym.png": {
-   "sha256": "76c1cd73f321ad5c4ad3341d333c88875868d09aee2fa3607236265dd48bf518",
-   "size": 2478491
+  "/night/gym.webp": {
+   "sha256": "4e640df964132672a8af85fdaf06147dbd29bec375a36cc95da1f17314bd26a7",
+   "size": 1959858
   },
   "/night/host.mjs": {
    "sha256": "dc719a50434ef281cfecd4a2dd5947ab23690cf6dd80a6faff8a0d30ed5f1197",
    "size": 5924
   },
   "/night/index.html": {
-   "sha256": "92df0bc7cbc17cc711d7c34e9c40da3ea0812c715801386e3907bd011be3e42e",
-   "size": 15858
+   "sha256": "f31e9297a47e6ddce300b5803923dcd7f795a7569732d2870f6f036f46f3afae",
+   "size": 15975
   },
-  "/night/m-poses.png": {
-   "sha256": "c1512d3cce5c6f164c2a00fdc3b76fc59caf091d02a94882cdd24a5cae5e4c59",
-   "size": 2431440
+  "/night/m-poses.webp": {
+   "sha256": "2c2b17a2143ae0470bbe0f95040b72f74e2b94749176879d0d015433bfb7728c",
+   "size": 1707928
   },
-  "/night/m.png": {
-   "sha256": "176a60704effbd15abcf53019a2d874b8150b03f6b254b34cd927b5e9b5f264e",
-   "size": 782732
+  "/night/m.webp": {
+   "sha256": "a8a8e62737be78d466592d7e6b535beb00db99faa24dffd80021ecad296b6be5",
+   "size": 542228
   },
   "/night/night.js": {
-   "sha256": "d804cebcac3cc62576654cb14b9eed12dc73b95ca02c2ddc5ae6a840c05f4be2",
-   "size": 29324
+   "sha256": "bc19a9dc653a12696efb037c070aedb904db67f1c7b19fca3ad6c723cf05b7ff",
+   "size": 29326
   },
   "/night/phase.mjs": {
    "sha256": "98c39e57206bc42a6e06724916b027faa395402571a560c33499f4c350603597",
@@ -252,25 +252,25 @@
    "sha256": "7c3c0158874bb6029a833a588bc129a9f5aa1305b8b3320857314766abc96e16",
    "size": 287
   },
-  "/night/reactions.png": {
-   "sha256": "b9222a2dcdfeeb42908596ce303448f4f8b955e2a01b906ca8da496972ac21f9",
-   "size": 2009242
+  "/night/reactions.webp": {
+   "sha256": "de7d5435628240e307a7ffc51e13c454f8116ca85f55baa418caae59ef6e4343",
+   "size": 1444630
   },
   "/night/tempo.mjs": {
    "sha256": "32df7b1f0431d149a1c25120a6f1e362eeaf42f6c2fe156888ad14b3313d28c6",
    "size": 1037
   },
   "/offline.assets.mjs": {
-   "sha256": "9b19ec2e835179acedd8c760cd7439d704050c35cb3a6222cbf18304a44dfb39",
-   "size": 5029
+   "sha256": "ed3400574c5e332162fa3341f2c2e1361900f4d8abeb794328f7e09e49b8e213",
+   "size": 5039
   },
   "/offline.css": {
    "sha256": "adfb02a28735aeda7ee2883df30ddea7616483abaeb138df643bb12bc38e0934",
    "size": 1347
   },
   "/offline.mjs": {
-   "sha256": "5573036b0139332f422915022c7a7bc2c66bd9cfc483728bf9181407145cabb8",
-   "size": 8915
+   "sha256": "50e00697076ea5565ccf1494bb14059aecaa65b0f17151cb20d9eec35c8e1e96",
+   "size": 12451
   },
   "/padwork/choreography.mjs": {
    "sha256": "2b7a3ae12635f5c73f20c3179fef8e302d0f5d9438734527a0c9ab112a4d1513",
@@ -284,61 +284,61 @@
    "sha256": "3ee504f02425f392eb34d77b13aa554f0d5c3220a794165dcfc2a5e23e1237dc",
    "size": 6375
   },
-  "/padwork/holders.png": {
-   "sha256": "2bc99af70e19df60190443db51c7d90f8bbafdd8ef8b9d6a86a82a252ec37e3a",
-   "size": 1107209
+  "/padwork/holders.webp": {
+   "sha256": "1ba7a5a64b2abe15df1ba65121fee3fdc44978aee35c972a720142c320379863",
+   "size": 813232
   },
   "/padwork/impact.mjs": {
    "sha256": "1fec723f915105d2603e15fc3a0fdb9e7d99ad0cb7587b4df692b52f34592b83",
    "size": 3184
   },
   "/padwork/index.html": {
-   "sha256": "c907bfbacf0d96bfb503d58269e06a92143e9a9a5c9688db1b8e00225640f0d5",
-   "size": 213628
+   "sha256": "8e92d8a43544ed277d1f38ef521da9f9406facbc9516d87feec6084f7daa8ccd",
+   "size": 213630
   },
-  "/padwork/merged.png": {
-   "sha256": "3d28a51610317e8bb1971342a60c518659eda9f1524e48667691216af24fb71b",
-   "size": 2969090
+  "/padwork/merged.webp": {
+   "sha256": "a251ee15a0f96bea8d5eb96ce0c2ab62a3303c67fe9b46bf26aa8c75b36ca71a",
+   "size": 2269908
   },
-  "/padwork/poses/boxing.png": {
-   "sha256": "2d32c197d6d856b8c6d5b0c26f380fa70bd53ea717335add542804b52807989b",
-   "size": 1140404
+  "/padwork/poses/boxing.webp": {
+   "sha256": "ab07e9c4b1a8762861b0c648f891a8110df01e506ea5be24d5ebbd193e250044",
+   "size": 845336
   },
-  "/padwork/poses/check.png": {
-   "sha256": "47d9b258594d1dad765dbd966ecb91cc2fed805068b7bd2083bdcebb397ffc05",
-   "size": 1070757
+  "/padwork/poses/check.webp": {
+   "sha256": "73db00937d0c750336bab9350b8f33fb81eeee69aad45efb32c8de6e4c688ccf",
+   "size": 795558
   },
-  "/padwork/poses/endings.png": {
-   "sha256": "9c8d5233171cd0d06f41f9790014863268fd7f9aab6657463056cbf1548feecc",
-   "size": 2103177
+  "/padwork/poses/endings.webp": {
+   "sha256": "b5172fe1615c54a85d0c0c9a8936be9ed6c6fe8b70d6b8f07524055515a56553",
+   "size": 1490468
   },
-  "/padwork/poses/punch.png": {
-   "sha256": "2842504e76aa999e8d4277dfba6064e25456bfadc0f3b230fcf43d3dca26115f",
-   "size": 1145419
+  "/padwork/poses/punch.webp": {
+   "sha256": "d577e39941e6c1ab95db8c132bf8c40e698615671542a798274972aa50380b5f",
+   "size": 848316
   },
-  "/padwork/poses/spar.png": {
-   "sha256": "47ff4ced6a8178bc94c36d2554c18296318e938f0f1fe66d2bf3dde79eaddbc2",
-   "size": 1195312
+  "/padwork/poses/spar.webp": {
+   "sha256": "700bb18e658418062633eef06333bea7152302f7aa607e5c23f9d5d686f88248",
+   "size": 894124
   },
-  "/padwork/poses/thai.png": {
-   "sha256": "f0e41b7795cedb7d1128871de0507ccbd5b940a80708737d4cf4f27e7d24b3e9",
-   "size": 1137039
+  "/padwork/poses/thai.webp": {
+   "sha256": "60d8abc1924976c45e1e87cbe9a7e0fec3ddac03ee1fae077c8cb01e315a7f9c",
+   "size": 845458
   },
   "/padwork/scoring.mjs": {
    "sha256": "74dbd2a001e68bfd9c941cac13694ebee9efec553c1cba4c78c76af1eaa405be",
    "size": 4776
   },
   "/padwork/stage.mjs": {
-   "sha256": "510c6146be47e0fc86ee5323cdde523fe35c749868a986daac2d690d3dd7c05b",
-   "size": 10559
+   "sha256": "30019140c564d3f0874895ef89a750758a7dcdfb333f8f55ee1159b9d296df51",
+   "size": 10561
   },
   "/padwork/vault.mjs": {
-   "sha256": "73fd9740736f04bc4fba3550dd88ce592a1eea84587c8b91585b0d463626cefd",
-   "size": 4201
+   "sha256": "71c278c315aa29c74ec8b94c2c42310b2d82b59d1520ba92c0656811e0a02a89",
+   "size": 4203
   },
-  "/padwork/vault.png": {
-   "sha256": "f696ffd32b9b03a600a2382316ce93839c3a3121a0eb5c3229841961ef2d6460",
-   "size": 2816160
+  "/padwork/vault.webp": {
+   "sha256": "4368436b0ae8b359243274c99bdc82600d627519d6adbe37da91bb2841286131",
+   "size": 2140374
   },
   "/sw.js": {
    "sha256": "9cb6eeedb758dd32c3db098fcfdecc24e4a5c261ee1fd675373ab1d74a1ac4dc",

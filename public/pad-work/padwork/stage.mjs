@@ -4,7 +4,7 @@ import {palette,cell,attack,defense,neutral,place,layout,sequence,durations} fro
 window.TMCombos=routines
 const el=id=>document.getElementById(id)
 const assets=new Map(), cels=new Map()
-const file=sheet=>sheet==='holders'?'/pad-work/padwork/holders.png':'/pad-work/padwork/poses/'+sheet+'.png'
+const file=sheet=>sheet==='holders'?'/pad-work/padwork/holders.webp':'/pad-work/padwork/poses/'+sheet+'.webp'
 const needed=disc=>disc==='boxing'?['holders','boxing','spar','endings']:['holders','punch','thai','check','endings']
 const discNow=()=>window.padSettings().disc
 function request(key,url=file(key)){
