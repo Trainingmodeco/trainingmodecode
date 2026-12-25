@@ -157,7 +157,7 @@ check('7h5 the modal\'s rows are Quick Mission\'s compact controls (CompactChips
   check('7h6 MORE OPTIONS opens as the compact capsule card: GrowModal split, size="card"',
     /<GrowModal title="MORE OPTIONS" variant="split" size="card"/.test(src));
   check('7h7 the card variant: GrowModal passes size="card" to OpenCapsule as `card`; other callers keep the full panel (no size = card false)',
-    /const card = size === 'card';/.test(gm) && /onClosed=\{onClose\} card=\{card\}/.test(gm) && /card = false, children/.test(oc)
+    /const card = size === 'card';/.test(gm) && /onClosed=\{onClose\} card=\{card\}/.test(gm) && /export default function OpenCapsule\(\{[^}]*\bcard = false\b/.test(oc)
     && /export const CARD_W = 340;/.test(oc) && /export const CARD_MAX_VH = 0\.7;/.test(oc)
     && /maxHeight: `\$\{Math\.round\(CARD_MAX_VH \* 100\)\}vh`/.test(oc) && /if \(e\.target === e\.currentTarget\) close\(\)/.test(oc));
 }
