@@ -1,0 +1,7 @@
+{
+ "id":"/","name":"Training Mode Motion Arcade","short_name":"Motion Arcade",
+ "start_url":"/","scope":"/","display":"standalone","orientation":"any",
+ "background_color":"#090710","theme_color":"#130e22",
+ "icons":[{"src":"/brand/app192.png","sizes":"192x192","type":"image/png"},{"src":"/brand/icon.png","sizes":"512x512","type":"image/png"}],
+ "shortcuts":[{"name":"Pad Work","url":"/padwork/"},{"name":"Night Shift","url":"/night/"}]
+}
