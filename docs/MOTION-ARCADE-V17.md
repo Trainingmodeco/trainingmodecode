@@ -46,7 +46,7 @@ remembered for 30 days), and then it is the light one only. V17 already picked o
   (Night Shift calls the three Foundation, Intermediate and Advanced). The screen says the level and what opens next.
 - **Gone from the screen:** move and tempo previews, sample results, the gym picker (a gym is drawn at random), the
   sound and storm switches, and camera help unless something is wrong with the camera.
-- **Kept:** drill and game choice, stance, the camera options under MORE OPTIONS, and the start buttons.
+- **Kept:** Night Shift's game and movement choice, stance, the camera options under MORE OPTIONS, and the start buttons.
 - **Sound** starts with the round. Night Shift's spoken voice stays off: it is the phone's speech engine, and coach
   lines in this app play from recorded clips. Pad Work's spoken cues still use the phone's voice, as V17 shipped them.
 - Pad Work's cut is `scripts/motion-arcade/pad-tailor.mjs`; Night Shift's is in `night-host.mjs`.
