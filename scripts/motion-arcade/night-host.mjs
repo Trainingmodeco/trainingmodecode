@@ -26,6 +26,11 @@ if (embed) {
   css.textContent = 'html[data-embed] a[href="/"],html[data-embed] .tmHubBack,html[data-embed] .offlinePack .install{display:none!important}'
     + 'html[data-embed][data-coach-set] label:has(#coach){display:none!important}'
     + '#tmAward{margin:10px 0 0;font:600 14px/1.4 system-ui,sans-serif;color:#ffd15f;text-align:center;min-height:1.4em}'
+    // The owner's cut (2026-12-25): no preview, sample result, tempo pick or sound switches. The level comes from the
+    // app (?level=, data/gameLevel.js), sound is on from the first tap, camera help shows only on trouble.
+    + ['#demo', '#studio', '#sample', '#sound', '#fx', '#voice', 'label:has(#level)', '#autoOption', '#cameraHelp:not([open]):not([data-issue])']
+      .map((s) => `html[data-embed] ${s}`).join(',') + '{display:none!important}'
+    + '#tmLevel{margin:6px 0;font:600 15px/1.45 system-ui,sans-serif;color:#faf6ff}'
     + (q.has('bottom') && Number.isFinite(bottom) && bottom >= 0 && bottom <= 240 ? `html[data-embed] body{padding-bottom:${bottom}px}` : '')
   document.head.append(css)
   if (['m', 'f'].includes(q.get('coach'))) d.setAttribute('data-coach-set', '1')
@@ -49,7 +54,31 @@ addEventListener('DOMContentLoaded', () => {
     dlg.append(line)
   }
   phase()
+  if (!embed) return
+  // Which tempo level is being played, and what opens next.
+  const index = ['0', '1', '2'].includes(q.get('level')) ? Number(q.get('level')) : 0
+  const pick = $('level')
+  if (pick) {
+    pick.selectedIndex = index
+    pick.dispatchEvent(new Event('change'))
+    const line = document.createElement('p')
+    line.id = 'tmLevel'
+    const name = ['Foundation', 'Intermediate', 'Advanced']
+    const nextAt = Number(q.get('next'))
+    line.textContent = `Your level: ${name[index]}. ` + (index === 2 ? 'Top level.' : nextAt > 1 ? `${name[index + 1]} unlocks at athlete level ${nextAt}.` : '')
+    pick.closest('nav')?.after(line)
+  }
 })
+
+// Sound on with the tap that starts a round (a browser only lets audio start from a tap). The button is the game's own
+// switch, pressed only while it still reads "off". The spoken voice stays off: it is the phone's speech engine, and the
+// app's coach lines play from recorded clips (CLAUDE.md), which Night Shift does not have yet.
+if (embed) {
+  addEventListener('click', (e) => {
+    if (!e.target.closest?.('#start')) return
+    if (/ off$/i.test($('sound')?.textContent || '')) $('sound').click()
+  }, true)
+}
 
 // Nobody touches the screen during a camera round: keep it awake while this page is visible.
 let lock = null

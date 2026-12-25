@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
-import { addNightShiftSession } from './data/userStats';
+import { addNightShiftSession, loadStats } from './data/userStats';
+import { gameLevel } from './data/gameLevel';
 import { recordKind } from './data/lastKind';
 import { validateNightResult, computeNightAward, nightAwardsToday, noteNightAward, nightSrc } from './data/nightShiftResult';
 import useWakeLock from './hooks/useWakeLock';
@@ -29,7 +30,7 @@ export default function FitNightShift({ onBack }) {
   // Nobody touches the screen during a camera round: keep the phone awake while this screen is open.
   useWakeLock(true);
   // Read once: the frame must not reload (and lose a round) if the profile is saved again while it is open.
-  const [src] = useState(() => nightSrc(loadProfile()?.sex));
+  const [src] = useState(() => nightSrc(loadProfile()?.sex, gameLevel(loadStats(), 'fit')));
   const frameRef = useRef(null);
   const seen = useRef(new Set());
   const [last, setLast] = useState(null);

@@ -208,6 +208,22 @@ console.log('offline download: only what this phone needs');
       run('/pad-work/night/', '', 'POST'), run('/pad-work/camera.mjs?tm_download=15')].every((r) => r === undefined));
 }
 
+console.log('difficulty follows the athlete\'s XP');
+const { gameLevel } = await import('../components/training-mode/data/gameLevel.js');
+const P = await import('../components/training-mode/data/padworkResult.js');
+const { XP_PER_LEVEL } = await import('../components/training-mode/data/athleteLevel.js');
+const at = (level, type) => ({ xp: (level - 1) * XP_PER_LEVEL, sessions: [{ type, xpEarned: (level - 1) * XP_PER_LEVEL }] });
+const steps = [1, 2, 3, 5, 6, 10, 40].map((n) => gameLevel(at(n, 'Practice'), 'fight').difficulty);
+check('easy until level 3, normal until 6, then hard', steps.join() === 'easy,easy,normal,normal,hard,hard,hard', steps.join());
+check('a new athlete starts on easy and is told what opens next', [null, {}, at(1, 'Fit Mode')].every((s) => { const g = gameLevel(s, 'fit'); return g.index === 0 && g.difficulty === 'easy' && g.nextAt === 3; })
+  && gameLevel(at(3, 'Fit Mode'), 'fit').nextAt === 6 && gameLevel(at(9, 'Fit Mode'), 'fit').nextAt === null);
+check('both games get it in their address', N.nightSrc('male', gameLevel(at(3, 'Fit Mode'), 'fit')).endsWith('&level=1&next=6')
+  && P.padWorkSrc('Boxing', 'male', { level: gameLevel(at(1, 'Practice'), 'fight') }).endsWith('&difficulty=easy&next=3')
+  && P.padWorkSrc('MMA', 'male', { level: gameLevel(at(8, 'Practice'), 'fight') }).endsWith('&difficulty=hard'));
+check('the screens ask for it', read('components/training-mode/FitNightShift.jsx').includes("gameLevel(loadStats(), 'fit')") && read('components/training-mode/PracticePadWork.jsx').includes("gameLevel(loadStats(), 'fight')"));
+check('the game pages apply it', read('public/pad-work/padwork/index.html').includes('src="tailor.mjs?v=17"') && read('public/pad-work/padwork/tailor.mjs').includes('window.setComboTier?.(difficulty)')
+  && read('public/pad-work/night/host.mjs').includes('pick.selectedIndex = index'));
+
 console.log('camera wording and the start buttons');
 const packed = ['camera.mjs', 'camera.css', 'night/index.html', 'night/night.js', 'padwork/index.html', 'padwork/vault.mjs'].map((f) => read(`public/pad-work/${f}`)).join('\n');
 check('nothing sends the athlete out of the app to use the camera', !/device browser|in your browser|Open in new tab|Open in browser|Copy game link|Paste the game link|intent:\/\//i.test(packed));

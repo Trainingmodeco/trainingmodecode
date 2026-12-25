@@ -74,4 +74,6 @@ export function noteNightAward(now = Date.now()) {
 // The coach follows the profile: a profile that says female gets the female coach, everyone else the male one.
 export const nightCoach = (sex) => (String(sex || 'male').toLowerCase() === 'female' ? 'f' : 'm');
 export const NIGHT_BOTTOM = 16;
-export const nightSrc = (sex) => `${NIGHT_BASE}/index.html?embed=app&coach=${nightCoach(sex)}&bottom=${NIGHT_BOTTOM}`;
+// `level` is data/gameLevel's answer for the Fit side: the tempo level, and the athlete level that opens the next one.
+export const nightSrc = (sex, level) => `${NIGHT_BASE}/index.html?embed=app&coach=${nightCoach(sex)}&bottom=${NIGHT_BOTTOM}`
+  + (level ? `&level=${level.index}${level.nextAt ? `&next=${level.nextAt}` : ''}` : '');

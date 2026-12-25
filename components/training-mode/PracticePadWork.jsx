@@ -2,7 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { ChevronLeft } from 'lucide-react';
 import PhoneFrame from './PhoneFrame';
 import { xpFor } from './data/practiceRound';
-import { addPracticeSession } from './data/userStats';
+import { addPracticeSession, loadStats } from './data/userStats';
+import { gameLevel } from './data/gameLevel';
 import { notePracticed } from './data/practiceInvite';
 import { recordKind } from './data/lastKind';
 import { validateResult, computeAward, awardsToday, noteAward, padWorkSrc, padWorkHint, readNext } from './data/padworkResult';
@@ -52,7 +53,9 @@ export default function PracticePadWork({ discipline, tier = 0, onBack, onLeave,
   // The trainer is read once: the frame must not reload (and lose a round) if the profile is saved again while it is
   // open. Only a discipline tab (locked mid-round) changes the address.
   const [sex] = useState(() => loadProfile()?.sex);
-  const src = padWorkSrc(discipline, sex, { combo: !!onComboCoach });
+  // Read once, like the trainer: a level earned mid-visit applies the next time the screen opens.
+  const [level] = useState(() => gameLevel(loadStats(), 'fight'));
+  const src = padWorkSrc(discipline, sex, { combo: !!onComboCoach, level });
   const frameRef = useRef(null);
   const seen = useRef(new Set());
   const [last, setLast] = useState(null);

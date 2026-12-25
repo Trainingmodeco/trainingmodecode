@@ -141,6 +141,7 @@ for (const k of keys) {
     if (rel === '/night/coach.mjs') s = must(s, './reactions.png', './reactions.webp', rel);
     if (rel === '/night/index.html') {
       s = must(s, 'url(gym.png)', 'url(gym.webp)', rel);
+      s = must(s, ' Preview plays cues without scoring.', '', rel);
       // Start camera sat below the fold on a phone: keep the start row on screen until a round begins.
       s = must(s, '<main><header>', '<style>body:not(.training) nav:has(#start){position:sticky;bottom:0;z-index:30;justify-content:center;background:#0e0818f7;border-top:1px solid #4b365e;margin:8px 0;padding:10px 0}</style><main><header>', rel);
       s = must(s, '<img id=person src=m.png ', '<img id=person src=m.webp ', rel);
@@ -160,6 +161,7 @@ for (const k of keys) {
     if (rel === '/padwork/index.html') {
       // The side-by-side comparison page is a developer preview and is not part of the app's copy.
       // Same for Pad Work's two start buttons: side by side, on screen while the menu is open.
+      s = must(s, '</body>', `<script type="module" src="tailor.mjs?v=${VERSION}"></script></body>`, rel);
       s = must(s, '<body><div id="tmLoad"', '<style>html #setup .tmCta.tmCta{position:sticky;bottom:0;z-index:30;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;padding:10px 0;background:#0e0818f7;border-top:1px solid #4b365e}html #setup .tmCta.tmCta button{height:auto;min-height:52px;padding:6px 8px;font-size:12px;letter-spacing:.08em;line-height:1.3}</style><body><div id="tmLoad"', rel);
       s = must(s, "||'Reopen the game in your device browser.')", "||'Camera unavailable. Try again.')", rel);
       s = must(s, 'url(/pad-work/padwork/vault.png)', 'url(/pad-work/padwork/vault.webp)', rel);
@@ -179,6 +181,9 @@ for (const k of keys) {
 // The Night Shift bridge.
 const host = fs.readFileSync(path.join(here, 'motion-arcade', 'night-host.mjs'));
 out.set('/night/host.mjs', host);
+// Pad Work's app cut (which controls show, sound, gym, level).
+const tailor = fs.readFileSync(path.join(here, 'motion-arcade', 'pad-tailor.mjs'));
+out.set('/padwork/tailor.mjs', tailor);
 
 // The offline pack must list what was packaged, with the sizes it now has (the worker checks .wasm and .task sizes
 // only, the panel shows the total).
@@ -191,6 +196,7 @@ out.set('/night/host.mjs', host);
     return ` "${name}": ${out.get(rel).length}${comma}`;
   });
   s = must(s, `\n "${BASE}/night/games.mjs":`, `\n "${BASE}/night/host.mjs": ${host.length},\n "${BASE}/night/games.mjs":`, '/offline.assets.mjs');
+  s = must(s, `\n "${BASE}/padwork/stage.mjs":`, `\n "${BASE}/padwork/tailor.mjs": ${tailor.length},\n "${BASE}/padwork/stage.mjs":`, '/offline.assets.mjs');
   out.set('/offline.assets.mjs', Buffer.from(s, 'utf8'));
 }
 

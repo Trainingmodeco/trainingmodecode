@@ -221,12 +221,12 @@
    "size": 1959858
   },
   "/night/host.mjs": {
-   "sha256": "dc719a50434ef281cfecd4a2dd5947ab23690cf6dd80a6faff8a0d30ed5f1197",
-   "size": 5924
+   "sha256": "733f2ec826738be27efdd53f5ed2d4f6d9cd1c46d9154d18753e5f177e82cbae",
+   "size": 7640
   },
   "/night/index.html": {
-   "sha256": "6927d552c1d5c8bec54a056619d718133ceb891ed54e8409fce51d3dfb9634cc",
-   "size": 16163
+   "sha256": "b6c2fa6d6c3478e416fc4a165caa0a085613cc197ecd54ae12fdb833f00ffce3",
+   "size": 16127
   },
   "/night/m-poses.webp": {
    "sha256": "2c2b17a2143ae0470bbe0f95040b72f74e2b94749176879d0d015433bfb7728c",
@@ -261,8 +261,8 @@
    "size": 1037
   },
   "/offline.assets.mjs": {
-   "sha256": "9ff821bde5467efa027ccffacf49ee2ecbb3b391a62e0468b34bfc02a8c06aea",
-   "size": 5039
+   "sha256": "da287ddc4fc386c9236dc21b953f884ed7ce00636053ca8c867cea204f2fa536",
+   "size": 5078
   },
   "/offline.css": {
    "sha256": "adfb02a28735aeda7ee2883df30ddea7616483abaeb138df643bb12bc38e0934",
@@ -293,8 +293,8 @@
    "size": 3184
   },
   "/padwork/index.html": {
-   "sha256": "560efe09b968504b37e66cbf0edf1731c7cc9ebe90418cdf12ce7e06db1cb253",
-   "size": 213942
+   "sha256": "df36243fceb2ec226f62e6ba7df1ff2abd80589c6f5e3153a686f2dd2c251e58",
+   "size": 213995
   },
   "/padwork/merged.webp": {
    "sha256": "a251ee15a0f96bea8d5eb96ce0c2ab62a3303c67fe9b46bf26aa8c75b36ca71a",
@@ -331,6 +331,10 @@
   "/padwork/stage.mjs": {
    "sha256": "30019140c564d3f0874895ef89a750758a7dcdfb333f8f55ee1159b9d296df51",
    "size": 10561
+  },
+  "/padwork/tailor.mjs": {
+   "sha256": "e292c3f2adb9280ad1ef2872cd8f3a442b8186d37fb269932d65c8bd08a96468",
+   "size": 2949
   },
   "/padwork/vault.mjs": {
    "sha256": "71c278c315aa29c74ec8b94c2c42310b2d82b59d1520ba92c0656811e0a02a89",

@@ -39,6 +39,18 @@ what it is on (iPhone), nothing is fetched until the athlete taps **Download now
 by itself. The pose model is the full one unless the phone proved too slow for it (V17's own measurement, now
 remembered for 30 days), and then it is the light one only. V17 already picked one runtime per phone.
 
+## What the athlete can change (owner, 2026-12-25: keep only what matters)
+
+- **Difficulty is not picked.** It unlocks from the athlete's XP, by the app's own level rule (`data/gameLevel.js`): easy
+  from the start, normal at athlete level 3, hard at level 6. Pad Work reads the Fight side, Night Shift the Fit side
+  (Night Shift calls the three Foundation, Intermediate and Advanced). The screen says the level and what opens next.
+- **Gone from the screen:** move and tempo previews, sample results, the gym picker (a gym is drawn at random), the
+  sound and storm switches, and camera help unless something is wrong with the camera.
+- **Kept:** drill and game choice, stance, the camera options under MORE OPTIONS, and the start buttons.
+- **Sound** starts with the round. Night Shift's spoken voice stays off: it is the phone's speech engine, and coach
+  lines in this app play from recorded clips. Pad Work's spoken cues still use the phone's voice, as V17 shipped them.
+- Pad Work's cut is `scripts/motion-arcade/pad-tailor.mjs`; Night Shift's is in `night-host.mjs`.
+
 ## Repackaging
 
 The V17 hand-off, trimmed to what the app uses plus its tests, is on branch `claude/training-game-design-concept-h7loec`

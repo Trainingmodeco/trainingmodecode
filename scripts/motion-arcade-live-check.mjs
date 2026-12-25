@@ -133,11 +133,15 @@ await check('owner preview, Pad Work: a touch round is played, the app logs it w
     const frame = p.locator('[data-testid="pad-work-frame"]');
     await frame.waitFor({ timeout: 6000 });
     const src = await frame.getAttribute('src');
-    if (!/^\/pad-work\/padwork\/index\.html\?discipline=boxing&bottom=16(&combo=0)?$/.test(src)) throw new Error(`frame src ${src}`);
+    if (!/^\/pad-work\/padwork\/index\.html\?discipline=boxing&bottom=16(&combo=0)?&difficulty=easy&next=3$/.test(src)) throw new Error(`frame src ${src}`);
     const f = p.frameLocator('[data-testid="pad-work-frame"]');
     await f.locator('#touch').waitFor({ timeout: 15000 });
     await S(1500);
     if (!(await onScreen(p, 'pad-work-frame', '#camera'))) throw new Error('START CAMERA ROUND is off screen when the menu opens');
+    const pad = await (await p.locator('[data-testid="pad-work-frame"]').elementHandle()).contentFrame();
+    const left = await pad.evaluate((list) => list.filter((s) => document.querySelector(s)?.getClientRects().length), ['#poseMenu', 'label.gymPick', '#sound', '#comboControls .tmSeg', '#cameraHelp']);
+    if (left.length) throw new Error('Pad Work still shows ' + left.join(' '));
+    if (!/Easy .* Normal unlocks at athlete level 3\./.test(await f.locator('#tmLevel').innerText())) throw new Error('Pad Work does not say the level');
     await S(1500);
     await shot(p, 'pad-1-menu');
     if (await f.locator('#trainerSelect').isVisible()) throw new Error('the trainer picker shows in the app');
@@ -205,7 +209,7 @@ await check('owner preview, Night Shift: the chip opens the game with the profil
     const frame = p.locator('[data-testid="night-shift-frame"]');
     await frame.waitFor({ timeout: 6000 });
     const src = await frame.getAttribute('src');
-    if (src !== '/pad-work/night/index.html?embed=app&coach=f&bottom=16') throw new Error(`frame src ${src}`);
+    if (src !== '/pad-work/night/index.html?embed=app&coach=f&bottom=16&level=0&next=3') throw new Error(`frame src ${src}`);
     const f = p.frameLocator('[data-testid="night-shift-frame"]');
     await f.locator('#start').waitFor({ timeout: 15000 });
     await S(1500);
@@ -216,8 +220,13 @@ await check('owner preview, Night Shift: the chip opens the game with the profil
     if ((await f.locator('#coach').inputValue()) !== 'f') throw new Error('the coach does not follow the profile');
     const before = await stats(p);
     // A preview plays by itself: nothing is sent and nothing is logged.
-    await f.locator('#demo').scrollIntoViewIfNeeded();
-    await f.locator('#demo').click({ timeout: 4000 });
+    // The owner's cut: no preview, sample or switches on screen, and the level comes from the athlete's XP.
+    const night = await (await p.locator('[data-testid="night-shift-frame"]').elementHandle()).contentFrame();
+    const cut = await night.evaluate((list) => list.filter((s) => document.querySelector(s)?.getClientRects().length), ['#demo', '#studio', '#sample', '#sound', '#fx', '#voice', '#level', '#autoOption']);
+    if (cut.length) throw new Error('Night Shift still shows ' + cut.join(' '));
+    if (!/Your level: Foundation\. Intermediate unlocks at athlete level 3\./.test(await f.locator('#tmLevel').innerText())) throw new Error('Night Shift does not say the level');
+    // The preview button is hidden, not removed: it still proves a preview logs nothing.
+    await f.locator('#demo').evaluate((el) => el.click());
     await S(2500);
     if ((await f.locator('html').getAttribute('data-phase')) !== 'round') throw new Error('the page does not report a running round');
     await shot(p, 'night-2-preview');
