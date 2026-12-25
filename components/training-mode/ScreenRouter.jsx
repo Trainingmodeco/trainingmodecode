@@ -35,6 +35,7 @@ import ComboCoachSetup from './ComboCoachSetup';
 import FightRoundsSetup from './FightRoundsSetup';
 import ComboCoachActive from './ComboCoachActive';
 import FitModeHub from './FitModeHub';
+import FitNightShift from './FitNightShift';
 import ProgramsScreen from './ProgramsScreen';
 import TapesScreen from './TapesScreen';
 import { tapesEnabled } from './data/tapes';
@@ -754,7 +755,15 @@ function ScreenRouterInner({ conceptView, tapesFrom, screen, disc, cfg, session,
     // whole page drag up and leave a gap under it.
     return (
       <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
-        <FitModeHub onGuide={() => actions.startHubGuide('fit')} onTapes={tapesEnabled() ? () => goTapes('fit') : undefined} onOpenConcept={(tab) => goConcept(tab, null, 'fit')} onHome={goHome} onBack={goHome} onFightMode={goFightHub} onWorkoutBuilder={goFitSetup} onQuickMission={goQuickMissionSetup} onPrograms={goPrograms} onStartProgramDay={goFitWorkout} onCombatConditioning={goCombatCondSetup} onCardioMode={() => goCardioMode()} onGhostMode={() => goCardioMode({ ghost: 'best' })}/>
+        <FitModeHub onGuide={() => actions.startHubGuide('fit')} onTapes={tapesEnabled() ? () => goTapes('fit') : undefined} onOpenConcept={(tab) => goConcept(tab, null, 'fit')} onHome={goHome} onBack={goHome} onFightMode={goFightHub} onWorkoutBuilder={goFitSetup} onQuickMission={goQuickMissionSetup} onPrograms={goPrograms} onStartProgramDay={goFitWorkout} onCombatConditioning={goCombatCondSetup} onCardioMode={() => goCardioMode()} onGhostMode={() => goCardioMode({ ghost: 'best' })} onNightShift={actions.goNightShift}/>
+      </WithNav>
+    );
+  }
+  if (screen === 'fit_night') {
+    // Fit Mode's camera rep game (held, owner preview): one screen tall, the game scrolls inside its own frame.
+    return (
+      <WithNav activeTab="train" onNavigate={handleNavigate} pausedSession={pausedSession} onResume={onResume} onDiscardPaused={onDiscardPaused} lock>
+        <FitNightShift onBack={goFitHub}/>
       </WithNav>
     );
   }

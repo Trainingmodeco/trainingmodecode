@@ -13,13 +13,14 @@ import { hasAnyRunGhost } from './data/runGhosts';
 import { qmV2Enabled } from './data/qmV2';
 import { loadShelfPrefs } from './data/loadoutMissions';
 import ConceptFeatureCard from './shared/ConceptFeatureCard';
-import { featuredEntry } from './data/concepts';
+import { featuredEntry, isOwnerPreview } from './data/concepts';
 import { useScrollFade } from './shared/hubScroll';
 import QuickBolt from './shared/QuickBolt';
 import { useTapFx } from './shared/TapFx';
 import { simplifyOn } from './data/retentionFlags';
 import { topCardFor } from './data/lastKind';
 import FitHubTabs from './FitHubTabs';
+import { NIGHT_SHIFT } from './FitNightShift';
 
 // Fit Mode — the Simplify revamp layout.
 //
@@ -86,8 +87,10 @@ const hubCSS = `
 
 export default function FitModeHub({
   onGuide, onHome, onBack, onFightMode, onWorkoutBuilder, onQuickMission,
-  onCombatConditioning, onCardioMode, onGhostMode, onPrograms, onOpenConcept, onTapes, onStartProgramDay,
+  onCombatConditioning, onCardioMode, onGhostMode, onPrograms, onOpenConcept, onTapes, onStartProgramDay, onNightShift,
 }) {
+  // NIGHT SHIFT (FitNightShift.jsx, the camera rep game) is held for everyone: only the owner preview sees its chip.
+  const [night] = useState(() => !!onNightShift && (NIGHT_SHIFT || isOwnerPreview()));
   // The simplified hub (switch simplify.fitHub, on for everyone since 2026-12-13):
   // the top card follows the kind of session done last (data/lastKind), then
   // QUICK | BUILD | PROGRAMS tabs and Cardio (FitHubTabs). Off: as before.
@@ -269,6 +272,12 @@ export default function FitModeHub({
               further from "?" so the two taps do not overlap. */}
           <button onClick={onBack} aria-label="Back" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#c4a4d8', display: 'flex', padding: 11, margin: -11 }}><ChevronLeft size={22}/></button>
           <div style={{ flex: 1 }}><SafeImage src="/static/title-fit.png" alt="Fit Mode" style={{ height: 30, width: 'auto', maxWidth: '100%', display: 'block' }}/></div>
+          {night && (
+            <button type="button" data-testid="night-shift-entry" onClick={onNightShift} style={{
+              height: 28, flexShrink: 0, padding: '0 10px', borderRadius: 14, cursor: 'pointer', background: 'rgba(242,190,69,0.12)',
+              border: '1px solid rgba(242,190,69,0.7)', color: '#F2BE45', font: "700 10px 'Chakra Petch',sans-serif", letterSpacing: '0.14em', whiteSpace: 'nowrap',
+            }}>NIGHT SHIFT</button>
+          )}
           {/* The "?" walks both tabs, so App.jsx hosts it (a tab step switches the screen). */}
           <HelpButton dataGuide="help-icon" hitSlop={6} onClick={() => onGuide?.()}/>
           <button onClick={onHome} aria-label="Home" style={{ background: 'none', border: 'none', cursor: 'pointer', color: '#c4a4d8', display: 'flex', padding: '13px 16px 13px 10px', margin: '-13px -16px -13px -6px' }}><Home size={18}/></button>

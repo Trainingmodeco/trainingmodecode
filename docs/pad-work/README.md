@@ -1,6 +1,10 @@
 # Pad Work (camera pad round) — held, owner preview only
 
-> Not in the app: removed on 2026-12-21 (`../PAD-WORK-RETURN.md`). The files named below are the code before removal.
+> **Since the Motion Arcade V17 staging branch** the folder `public/pad-work/` is generated from the V17 hand-off and
+> holds two games: Pad Work at `/pad-work/padwork/index.html` and Fit Mode's Night Shift at `/pad-work/night/`.
+> Packaging, Night Shift's result contract and the open decisions are in `docs/MOTION-ARCADE-V17.md`. The gate, the
+> cookie and the Pad Work result contract below are unchanged. Where this file says `scripts/pad-work-live-check.mjs`
+> or `tools/package_for_app.py`, read `scripts/motion-arcade-live-check.mjs` and `scripts/package-motion-arcade.mjs`.
 
 Pad Work is the pad-holder round from the game prototype, embedded in Practice Mode.
 It is **held**: `PAD_WORK = false` in `components/training-mode/PracticeMode.jsx`.

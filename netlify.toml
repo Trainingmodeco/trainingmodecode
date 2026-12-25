@@ -94,3 +94,29 @@
   for = "/voice/*/manifest.json"
   [headers.values]
     Cache-Control = "public, max-age=0, must-revalidate"
+
+# Pad Work (public/pad-work, Practice Mode's pad holder game, owner preview). HELD: the edge function
+# netlify/edge-functions/pad-work-gate.mjs answers 404 for all of /pad-work/ unless the request carries the owner
+# preview cookie (tm_owner_preview=1); it declares its own paths, no entry is needed here. Its pose tracker is a
+# pinned MediaPipe build (the version is in the path), so those files are cached for good; the two pose models keep
+# one name, so they are cached for a week. Private while held, so only the owner's own browser keeps a copy (the
+# gate marks every response it lets through private too). Ship day: delete the gate and make these two public again.
+# The app's service worker leaves this folder alone (public/sw.js).
+[[headers]]
+  for = "/pad-work/vendor/*"
+  [headers.values]
+    Cache-Control = "private, max-age=31536000, immutable"
+[[headers]]
+  for = "/pad-work/models/*"
+  [headers.values]
+    Cache-Control = "private, max-age=604800"
+# Since the Motion Arcade (V17) the folder holds two camera games (padwork/ and night/) and their own offline
+# worker, scoped to /pad-work/ only. The worker file and its file list must always be re-checked.
+[[headers]]
+  for = "/pad-work/sw.js"
+  [headers.values]
+    Cache-Control = "private, no-cache"
+[[headers]]
+  for = "/pad-work/offline.assets.mjs"
+  [headers.values]
+    Cache-Control = "private, no-cache"

@@ -1,7 +1,5 @@
 # Practice order (owner, 2026-12-19)
 
-> Not in the app: removed on 2026-12-21 (`../PAD-WORK-RETURN.md`). The files named below are the code before removal.
-
 **Learn → Drill → Shadowbox → Pad Work → Combo Coach.**
 
 The steps are joined by hand-offs. Every hand-off below shows only where Pad Work shows: `PAD_WORK` in

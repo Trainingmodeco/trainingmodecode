@@ -141,7 +141,18 @@ const TAB_GO = {
 
 // The hub's own "?": the open tab and what is under it, then the other tab
 // and what is under that, ending on the "?" of the hub it ended on.
-export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitTabs = false, fightHub = false, fightRounds = false, cardio = false } = {}) => {
+// The tabbed Practice Mode (PracticeMode.jsx: where Pad Work shows, PAD_WORK or the owner preview): PRACTICE | PAD WORK
+// binder tabs, and the Combo Coach timer on hold there (COMBO_TIMER_PRACTICE), so no COMBO COACH button to light. Its
+// step goes to the tabs, and UP NEXT's "all learned" points to Pad Work.
+const PRACTICE_TABS_STEP = { target: 'pm-section', title: 'PRACTICE OR PAD WORK', body: 'PRACTICE: learn each move. PAD WORK: hit the pads, by touch or camera.' };
+export const withPracticeTabs = (steps) => steps.map((s) => {
+  if (s.screen !== PAGE_TOURS.practice.screen) return s;
+  if (s.target === 'pm-combo') return { ...s, ...PRACTICE_TABS_STEP };
+  if (s.target === 'pm-upnext') return { ...s, body: 'Your next move, with DRILL IT and CUES. All learned? It points to Pad Work.' };
+  return s;
+});
+
+export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitTabs = false, fightHub = false, fightRounds = false, cardio = false, practiceTabs = false } = {}) => {
   const other = start === 'fit' ? 'fight' : 'fit';
   const side = (k) => (k === 'fit' ? fitSide({ concept: fitConcept }) : fightSide({ concept: fightConcept }));
   const steps = [
@@ -154,7 +165,8 @@ export const hubGuide = (start, { fitConcept = false, fightConcept = false, fitT
   const fit = fitTabs ? withFitTabs(steps) : steps;
   const hub = fightHub ? withFightHub(fit) : fit;
   const rounds = fightHub && fightRounds ? withFightRounds(hub) : hub;
-  return cardio ? withCardio(rounds) : rounds;
+  const cardioed = cardio ? withCardio(rounds) : rounds;
+  return practiceTabs ? withPracticeTabs(cardioed) : cardioed;
 };
 
 // The simplified Fit hub (switch simplify.fitHub, FitHubTabs): a top card that
