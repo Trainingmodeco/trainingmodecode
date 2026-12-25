@@ -63,6 +63,9 @@ What the packager does (each patch is asserted; it stops if the source no longer
   downloader over V17's `offline.mjs`;
 - turns the 15 game PNGs into lossless WebP, checking that every pixel decodes the same (25 MB of art to 18 MB);
 - keeps Night Shift to its own site with a `connect-src` content policy (Pad Work already had one);
+- replaces V17's camera wording with the app's (`scripts/motion-arcade/camera-words.mjs`): no "open the game in your
+  browser" or "copy the game link", and camera help opens by itself only when the view cannot use the camera at all;
+- keeps each game's start buttons on screen while its menu is open (they sat below the fold on phones);
 - removes the links to the comparison page from Pad Work;
 - adds the app bridge to Night Shift (`scripts/motion-arcade/night-host.mjs`, two one-line hooks in `night.js`);
 - writes `PACKAGE.json` (sha256 of every file).

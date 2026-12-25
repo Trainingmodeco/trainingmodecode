@@ -64,6 +64,12 @@ const check = async (name, fn) => {
 const S = (ms) => new Promise((r) => setTimeout(r, ms));
 const shot = async (p, name) => { if (SHOTS) await p.screenshot({ path: path.join(SHOTS, `${name}.png`) }); };
 
+// Is the control inside the game's frame without scrolling?
+async function onScreen(p, testid, selector) {
+  const frame = await (await p.locator(`[data-testid="${testid}"]`).elementHandle()).contentFrame();
+  return frame.evaluate((sel) => { const r = document.querySelector(sel).getBoundingClientRect(); return r.height > 0 && r.top >= 0 && r.bottom <= innerHeight; }, selector);
+}
+
 async function openApp({ owner, female = false, size = [390, 844] }) {
   const c = await browser.newContext({ viewport: { width: size[0], height: size[1] }, deviceScaleFactor: 2, isMobile: true, hasTouch: true });
   await c.addInitScript(seed);
@@ -130,6 +136,8 @@ await check('owner preview, Pad Work: a touch round is played, the app logs it w
     if (!/^\/pad-work\/padwork\/index\.html\?discipline=boxing&bottom=16(&combo=0)?$/.test(src)) throw new Error(`frame src ${src}`);
     const f = p.frameLocator('[data-testid="pad-work-frame"]');
     await f.locator('#touch').waitFor({ timeout: 15000 });
+    await S(1500);
+    if (!(await onScreen(p, 'pad-work-frame', '#camera'))) throw new Error('START CAMERA ROUND is off screen when the menu opens');
     await S(1500);
     await shot(p, 'pad-1-menu');
     if (await f.locator('#trainerSelect').isVisible()) throw new Error('the trainer picker shows in the app');
@@ -200,6 +208,8 @@ await check('owner preview, Night Shift: the chip opens the game with the profil
     if (src !== '/pad-work/night/index.html?embed=app&coach=f&bottom=16') throw new Error(`frame src ${src}`);
     const f = p.frameLocator('[data-testid="night-shift-frame"]');
     await f.locator('#start').waitFor({ timeout: 15000 });
+    await S(1500);
+    if (!(await onScreen(p, 'night-shift-frame', '#start'))) throw new Error('Start camera is off screen when the game opens');
     await S(1500);
     await shot(p, 'night-1-menu');
     if (await f.locator('#coach').isVisible()) throw new Error('the coach picker shows in the app');

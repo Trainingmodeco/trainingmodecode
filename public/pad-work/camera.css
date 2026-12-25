@@ -9,7 +9,7 @@
 #cameraHelp .camActions{display:flex;gap:7px;flex-wrap:wrap}
 #cameraHelp .camActions>*{box-sizing:border-box;flex:auto;font:650 14px/1.25 system-ui,sans-serif;text-transform:none;letter-spacing:normal;text-decoration:none;color:white;border:1px solid #785c92;background:#2c1d41;min-height:42px;height:auto;border-radius:8px;padding:9px 10px;text-align:center;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:auto;min-width:0}
 #cameraHelp .camActions>*:hover{border-color:#ffc552}
-#cameraHelp .camActions>:first-child{background:#ffd268;color:#201325;border-color:#ffd268}
+
 #cameraHelp .camResult{color:#98f5ec;margin:10px 0 0}
 #cameraHelp .camResult:empty{display:none}
 #cameraHelp input{width:100%;margin-top:8px;font:14px system-ui;padding:7px}

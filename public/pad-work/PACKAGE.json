@@ -57,12 +57,12 @@
    "size": 3277
   },
   "/camera.css": {
-   "sha256": "bb1fe984aa4dd183b1e85bb274fd2320b7a05a1f048524e86587fbfed5be3eb5",
-   "size": 1717
+   "sha256": "6402f5b2cb5cfef1029597874c685442bbaf862e0b472c772ad5af77135497f2",
+   "size": 1626
   },
   "/camera.mjs": {
-   "sha256": "eedba449166db5c9df573d43dd9cfce78d76f2b0510f803c93076d0d31c70ea4",
-   "size": 15869
+   "sha256": "cb48cc372b0a149f8e857b2bf020d7df8eebfcf780379dbd40dbcc9080af61f2",
+   "size": 14161
   },
   "/models/pose_landmarker_full.task": {
    "sha256": "5134a3aad27a58b93da0088d431f366da362b44e3ccfbe3462b3827a839011b1",
@@ -225,8 +225,8 @@
    "size": 5924
   },
   "/night/index.html": {
-   "sha256": "f31e9297a47e6ddce300b5803923dcd7f795a7569732d2870f6f036f46f3afae",
-   "size": 15975
+   "sha256": "6927d552c1d5c8bec54a056619d718133ceb891ed54e8409fce51d3dfb9634cc",
+   "size": 16163
   },
   "/night/m-poses.webp": {
    "sha256": "2c2b17a2143ae0470bbe0f95040b72f74e2b94749176879d0d015433bfb7728c",
@@ -261,7 +261,7 @@
    "size": 1037
   },
   "/offline.assets.mjs": {
-   "sha256": "ed3400574c5e332162fa3341f2c2e1361900f4d8abeb794328f7e09e49b8e213",
+   "sha256": "9ff821bde5467efa027ccffacf49ee2ecbb3b391a62e0468b34bfc02a8c06aea",
    "size": 5039
   },
   "/offline.css": {
@@ -293,8 +293,8 @@
    "size": 3184
   },
   "/padwork/index.html": {
-   "sha256": "8e92d8a43544ed277d1f38ef521da9f9406facbc9516d87feec6084f7daa8ccd",
-   "size": 213630
+   "sha256": "560efe09b968504b37e66cbf0edf1731c7cc9ebe90418cdf12ce7e06db1cb253",
+   "size": 213942
   },
   "/padwork/merged.webp": {
    "sha256": "a251ee15a0f96bea8d5eb96ce0c2ab62a3303c67fe9b46bf26aa8c75b36ca71a",

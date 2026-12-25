@@ -208,6 +208,12 @@ console.log('offline download: only what this phone needs');
       run('/pad-work/night/', '', 'POST'), run('/pad-work/camera.mjs?tm_download=15')].every((r) => r === undefined));
 }
 
+console.log('camera wording and the start buttons');
+const packed = ['camera.mjs', 'camera.css', 'night/index.html', 'night/night.js', 'padwork/index.html', 'padwork/vault.mjs'].map((f) => read(`public/pad-work/${f}`)).join('\n');
+check('nothing sends the athlete out of the app to use the camera', !/device browser|in your browser|Open in new tab|Open in browser|Copy game link|Paste the game link|intent:\/\//i.test(packed));
+check('start buttons stay on screen in both games', read('public/pad-work/night/index.html').includes('body:not(.training) nav:has(#start){position:sticky')
+  && read('public/pad-work/padwork/index.html').includes('html #setup .tmCta.tmCta{position:sticky'));
+
 const src = process.env.MOTION_ARCADE_SRC;
 if (src) {
   const r = spawnSync(process.execPath, ['scripts/package-motion-arcade.mjs', '--src', src, '--check'], { cwd: root('.').pathname, encoding: 'utf8' });

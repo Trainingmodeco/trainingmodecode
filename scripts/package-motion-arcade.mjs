@@ -57,6 +57,24 @@ function must(text, find, put, file) {
   return text.replace(find, put);
 }
 
+// Swaps the block from `from` up to `to` (end of file when `to` is null). The hash stops a newer arcade that changed it.
+function swap(text, from, to, sha, put, file) {
+  const a = text.indexOf(from);
+  const b = to === null ? text.length : text.indexOf(to, a);
+  if (a < 0 || b < 0) throw new Error(`${file}: block "${from}" not found`);
+  const got = crypto.createHash('sha256').update(text.slice(a, b)).digest('hex').slice(0, 16);
+  if (got !== sha) throw new Error(`${file}: the block "${from}" changed (${got}): re-read it before replacing it`);
+  return text.slice(0, a) + put + text.slice(b);
+}
+// The app's camera wording (scripts/motion-arcade/camera-words.mjs): V17 was its own website and sends people to
+// "open the game in your browser", which would take them out of the app.
+const words = fs.readFileSync(path.join(here, 'motion-arcade', 'camera-words.mjs'), 'utf8');
+const block = (name) => {
+  const m = words.match(new RegExp(`// <${name}>\\n([\\s\\S]*?)// </${name}>\\n`));
+  if (!m) throw new Error('camera-words.mjs: no block ' + name);
+  return m[1];
+};
+
 const { files } = await import(pathToFileURL(path.join(SRC, 'offline.assets.mjs')).href);
 const DROP = new Set(['/', '/manifest.json']);
 const keys = [...Object.keys(files).filter((k) => !DROP.has(k)), '/sw.js']; // the worker is not in its own list
@@ -105,6 +123,13 @@ for (const k of keys) {
       s = must(s, "let pose=await loadDetector(signal,phase,open,'full')", "let pose=await loadDetector(signal,phase,open,phoneTier())", rel);
       s = must(s, 'const old=pose;pose=next;dispose(old)', "const old=pose;pose=next;dispose(old);try{localStorage.setItem('tm-pose-tier','lite:'+Date.now())}catch{}", rel);
       s = must(s, "sample.src='/pad-work/padwork/holders.png'", "sample.src='/pad-work/padwork/holders.webp'", rel);
+      s = swap(s, 'export function explain(code){', 'function classify(e){', '5a3aaa9812deb570', block('explain'), rel);
+      s = swap(s, 'export const startup={', 'async function firstFrame(', '867dd8517627cedf', block('startup'), rel);
+      s = swap(s, 'export function cameraHelp(panel,getPath){', null, '7592642625141487', block('help'), rel);
+    }
+    if (rel === '/camera.css') {
+      // The only button left in the help panel is a test: it must not look like the way to start.
+      s = must(s, '#cameraHelp .camActions>:first-child{background:#ffd268;color:#201325;border-color:#ffd268}', '', rel);
     }
     if (rel === '/padwork/stage.mjs') {
       s = must(s, "'/pad-work/padwork/holders.png':'/pad-work/padwork/poses/'+sheet+'.png'", "'/pad-work/padwork/holders.webp':'/pad-work/padwork/poses/'+sheet+'.webp'", rel);
@@ -116,6 +141,8 @@ for (const k of keys) {
     if (rel === '/night/coach.mjs') s = must(s, './reactions.png', './reactions.webp', rel);
     if (rel === '/night/index.html') {
       s = must(s, 'url(gym.png)', 'url(gym.webp)', rel);
+      // Start camera sat below the fold on a phone: keep the start row on screen until a round begins.
+      s = must(s, '<main><header>', '<style>body:not(.training) nav:has(#start){position:sticky;bottom:0;z-index:30;justify-content:center;background:#0e0818f7;border-top:1px solid #4b365e;margin:8px 0;padding:10px 0}</style><main><header>', rel);
       s = must(s, '<img id=person src=m.png ', '<img id=person src=m.webp ', rel);
       // Pad Work ships with a content policy that keeps it to its own site; Night Shift had none. Camera pictures are
       // processed on the phone, and this makes the page unable to send anything anywhere else.
@@ -132,6 +159,9 @@ for (const k of keys) {
     }
     if (rel === '/padwork/index.html') {
       // The side-by-side comparison page is a developer preview and is not part of the app's copy.
+      // Same for Pad Work's two start buttons: side by side, on screen while the menu is open.
+      s = must(s, '<body><div id="tmLoad"', '<style>html #setup .tmCta.tmCta{position:sticky;bottom:0;z-index:30;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;padding:10px 0;background:#0e0818f7;border-top:1px solid #4b365e}html #setup .tmCta.tmCta button{height:auto;min-height:52px;padding:6px 8px;font-size:12px;letter-spacing:.08em;line-height:1.3}</style><body><div id="tmLoad"', rel);
+      s = must(s, "||'Reopen the game in your device browser.')", "||'Camera unavailable. Try again.')", rel);
       s = must(s, 'url(/pad-work/padwork/vault.png)', 'url(/pad-work/padwork/vault.webp)', rel);
       s = must(s, 'url(/pad-work/padwork/merged.png)', 'url(/pad-work/padwork/merged.webp)', rel);
       s = must(s, '<a class="compare-link" href="/compare/">COMPARE TECHNIQUE DEMOS</a>', '', rel);

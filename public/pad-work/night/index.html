@@ -103,7 +103,7 @@ body.tracking #end{flex:1}
 .liveCamera::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
 #feed .liveCamera[hidden]{display:none}
 @media(max-width:570px){.tracking figure{aspect-ratio:1.4}.tracking #feed{width:54%;height:94%;top:3%}.tracking #idle,.tracking #pose,.tracking #person{max-width:47%;object-fit:contain;object-position:bottom}}
-</style><link rel="stylesheet" href="/pad-work/camera.css?v=15"><main><header><a href="/">‹ Motion Arcade</a><b>NIGHT SHIFT</b><button id=fx>Storm on</button><button id=sound>Audio off</button></header>
+</style><link rel="stylesheet" href="/pad-work/camera.css?v=15"><style>body:not(.training) nav:has(#start){position:sticky;bottom:0;z-index:30;justify-content:center;background:#0e0818f7;border-top:1px solid #4b365e;margin:8px 0;padding:10px 0}</style><main><header><a href="/">‹ Motion Arcade</a><b>NIGHT SHIFT</b><button id=fx>Storm on</button><button id=sound>Audio off</button></header>
 <div id=chooser><div id=games role=group aria-label="Game mode"></div><div id=rules></div></div>
 <div id=match hidden><b id=gameName></b><span id=objective></span><div id=track><i id=meter></i></div></div>
 <figure><canvas width=1671 height=941></canvas><img id=person src=m.webp alt="Coach"><canvas id=idle width=1182 height=1330 hidden aria-hidden=true></canvas><canvas id=pose width=512 height=512 hidden></canvas><div id=feed hidden><video muted autoplay playsinline></video><canvas id=bones aria-hidden=true></canvas><span id=liveCamera class=liveCamera hidden>Live</span></div><div id=callout hidden><canvas id=face width=444 height=444 aria-hidden=true></canvas><div><b id=callTitle></b><span id=callLine></span></div></div></figure>

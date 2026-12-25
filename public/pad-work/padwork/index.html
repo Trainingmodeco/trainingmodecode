@@ -385,7 +385,7 @@ html:not([data-embed]) #setup .tmLabel{color:#cfafff}
 #arena[data-view=framing] #guideTip{font:500 14px/1.25 system-ui}
 #arena[data-view=framing] #guidePrompt{font-size:clamp(16px,4.7vw,23px)}
 </style><link rel="stylesheet" href="/pad-work/camera.css?v=15"><script type="module" src="/pad-work/padwork/vault.mjs?v=17"></script></head>
-<body><div id="tmLoad" role="status" aria-live="polite"><i aria-hidden="true"></i><span>LOADING</span></div><main><header><a class="tmHubBack" href="/" aria-label="Return to Motion Arcade"><img src="/pad-work/brand/emblem.png" alt=""> <span>ARCADE</span></a><strong>TRAINING MODE</strong><button id="sound" type="button" aria-pressed="false">SOUND OFF</button></header>
+<style>html #setup .tmCta.tmCta{position:sticky;bottom:0;z-index:30;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;padding:10px 0;background:#0e0818f7;border-top:1px solid #4b365e}html #setup .tmCta.tmCta button{height:auto;min-height:52px;padding:6px 8px;font-size:12px;letter-spacing:.08em;line-height:1.3}</style><body><div id="tmLoad" role="status" aria-live="polite"><i aria-hidden="true"></i><span>LOADING</span></div><main><header><a class="tmHubBack" href="/" aria-label="Return to Motion Arcade"><img src="/pad-work/brand/emblem.png" alt=""> <span>ARCADE</span></a><strong>TRAINING MODE</strong><button id="sound" type="button" aria-pressed="false">SOUND OFF</button></header>
 <div class="stats"><div><span id="roundPhase">TIME</span><strong id="time">60</strong></div><div><span id="hitsLabel">HITS</span><strong id="hits">00</strong></div><div>STREAK<strong id="streak">00</strong></div><div>SCORE<strong id="score">000</strong></div></div>
 <div class="arena" id="arena"><canvas id="venueStage" hidden aria-hidden="true"></canvas><video id="video" muted playsinline autoplay hidden></video><canvas id="canvas" aria-hidden="true"></canvas><aside id="cornerCoach" hidden><canvas width="444" height="444"></canvas><b></b></aside><div class="cue" id="cue" aria-live="polite"></div>
 <div id="comboPhase" hidden></div><div id="cueHand" hidden></div><div id="frameGuide" data-level="red" hidden><div class="guideCard"><div id="guidePhase">Camera setup</div><div id="guidePrompt" role="status"></div><div id="guideTip"></div></div></div><div id="defenseFlash" hidden role="status"></div><div id="defenseMeter" hidden aria-hidden="true"><i id="defenseFill"></i></div><div class="arenaButtons"><div id="defenseKeys" hidden aria-label="Defense touch controls"><button data-move="left">SLIP LEFT</button><button data-move="right">SLIP RIGHT</button><button data-move="duck">DUCK</button><button data-move="block">BLOCK</button><button data-move="check-left" hidden>CHECK LEFT</button><button data-move="check-right" hidden>CHECK RIGHT</button><button data-move="cover-left" hidden>COVER LEFT</button><button data-move="cover-right" hidden>COVER RIGHT</button></div><button id="recenter" hidden>RECENTER</button><button id="target" aria-label="Hit the active pad" hidden>Hit pad</button><button id="stop" hidden>END ROUND</button></div>
@@ -1168,7 +1168,7 @@ $('accept').onclick=async()=>{
  window.scrollTo(0,0)
  const failed=code=>{
    if(my!==token)return
-   showSetup(window.cameraKit?.explain(code)[0]||'Reopen the game in your device browser.')
+   showSetup(window.cameraKit?.explain(code)[0]||'Camera unavailable. Try again.')
    window.padHelp?.show(code)
  }
  try{
