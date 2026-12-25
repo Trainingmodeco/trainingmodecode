@@ -18,8 +18,11 @@
 # which paused every build). CI runs on GitHub Actions, never on a preview, so nothing
 # is lost. Exit 0 from `ignore` means "skip this build". The production branch (app)
 # is untouched and still builds on every push.
+# One exception (owner, 2026-12-25: "Yes"): the Motion Arcade review branch is built, so the camera games can be tried
+# on a real phone before it ships. HEAD is the pull request's branch; exit 0 (true) skips every other one.
+# REMOVE before merging that branch: put `ignore = "exit 0"` back.
 [context.deploy-preview]
-  ignore = "exit 0"
+  ignore = 'test "$HEAD" != "claude/motion-arcade-v17"'
 
 # Bundle files must 404 when missing — NEVER fall through to the SPA rewrite.
 # Serving index.html (200) for a chunk that a newer deploy replaced feeds HTML
