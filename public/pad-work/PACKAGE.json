@@ -725,8 +725,8 @@
    "size": 3884
   },
   "/offline.assets.mjs": {
-   "sha256": "af868b31b536cc835ca902c7f63eaa1933a8faaf684a9d0479d9a276e9767f7e",
-   "size": 10084
+   "sha256": "cca8335329e8937b09192c78434d7d0b02c93391940a11fad6ca64a5de64e4d1",
+   "size": 16302
   },
   "/offline.css": {
    "sha256": "adfb02a28735aeda7ee2883df30ddea7616483abaeb138df643bb12bc38e0934",
@@ -760,6 +760,10 @@
    "sha256": "df36243fceb2ec226f62e6ba7df1ff2abd80589c6f5e3153a686f2dd2c251e58",
    "size": 213995
   },
+  "/padwork/lines.mjs": {
+   "sha256": "6804ad8f73ce38acb5f74122929ad77dc2883e4778d626edb3f4447e89c2317a",
+   "size": 1931
+  },
   "/padwork/merged.webp": {
    "sha256": "a251ee15a0f96bea8d5eb96ce0c2ab62a3303c67fe9b46bf26aa8c75b36ca71a",
    "size": 2269908
@@ -788,6 +792,10 @@
    "sha256": "60d8abc1924976c45e1e87cbe9a7e0fec3ddac03ee1fae077c8cb01e315a7f9c",
    "size": 845458
   },
+  "/padwork/raise.mjs": {
+   "sha256": "9c5fc8ca856d6162d918135ddb8247c86d889cfafff754219e41878673d80e5e",
+   "size": 1482
+  },
   "/padwork/scoring.mjs": {
    "sha256": "74dbd2a001e68bfd9c941cac13694ebee9efec553c1cba4c78c76af1eaa405be",
    "size": 4776
@@ -797,8 +805,8 @@
    "size": 10561
   },
   "/padwork/tailor.mjs": {
-   "sha256": "e292c3f2adb9280ad1ef2872cd8f3a442b8186d37fb269932d65c8bd08a96468",
-   "size": 2949
+   "sha256": "09990b55aa788afb9873a2febcd63e6a59f528109e382a5864db6d449755c12f",
+   "size": 10273
   },
   "/padwork/vault.mjs": {
    "sha256": "71c278c315aa29c74ec8b94c2c42310b2d82b59d1520ba92c0656811e0a02a89",
@@ -807,6 +815,470 @@
   "/padwork/vault.webp": {
    "sha256": "4368436b0ae8b359243274c99bdc82600d627519d6adbe37da91bb2841286131",
    "size": 2140374
+  },
+  "/padwork/voice/f/1.mp3": {
+   "sha256": "164e724c54407d0527d64d794406602f1146d8c48dfdec9d2190243b09abe04b",
+   "size": 3885
+  },
+  "/padwork/voice/f/2.mp3": {
+   "sha256": "2d3d15d185b2eb27fe07ea371d06fc494a6cbc62a4bbfff1340b15e7de93791f",
+   "size": 4652
+  },
+  "/padwork/voice/f/3.mp3": {
+   "sha256": "9086ac72f5c3b3afae27065a369980b40c50bc7f034097e26590d12afa3f854e",
+   "size": 5229
+  },
+  "/padwork/voice/f/almost-there.mp3": {
+   "sha256": "afe2fe5e9ee4f1a78efd5257327ccdcfeb791a7bc6b9af40cc6af4a5ba518a06",
+   "size": 8109
+  },
+  "/padwork/voice/f/back-up-a-little.mp3": {
+   "sha256": "95f70242576d3b502d21f9901cb1a1fdc4782ba002224ff5ca9d9fce4dc49e05",
+   "size": 7533
+  },
+  "/padwork/voice/f/block-the-cross.mp3": {
+   "sha256": "e0d3f28803f124067f5a8f9f5022fbc33ba31fdb071bcf7299db833d805342b6",
+   "size": 9261
+  },
+  "/padwork/voice/f/block-the-jab.mp3": {
+   "sha256": "291b1c23381c0353a2cf028da245f5c26b736a026e765d1e9092c9037aee412d",
+   "size": 8301
+  },
+  "/padwork/voice/f/bring-both-hands-into-view.mp3": {
+   "sha256": "ce126f91a72a72fb88536e7880f4d2c6afefdec9103e81f06a2640cb1fb6bd86",
+   "size": 12141
+  },
+  "/padwork/voice/f/check-lead-kick.mp3": {
+   "sha256": "44b26cc7270ab99960c1833e0ee5b6fc092dfeab056f102775ac69c167b6755b",
+   "size": 10605
+  },
+  "/padwork/voice/f/check-rear-kick.mp3": {
+   "sha256": "0442e286970bd7cb25496563e63132ea8d15283aa470007463e1706dde82b000",
+   "size": 10413
+  },
+  "/padwork/voice/f/counter.mp3": {
+   "sha256": "b940a9aa122134b7185f90462645746b615560177d3e6fad500a31a7e103bd9a",
+   "size": 8877
+  },
+  "/padwork/voice/f/cover-left.mp3": {
+   "sha256": "b83bc7872f9d713c135b3073bc9fecba5baec66cc87849705428cddee8a7fbf3",
+   "size": 6573
+  },
+  "/padwork/voice/f/cover-right.mp3": {
+   "sha256": "ddd7f66cd1b5c49bc172e13fdcb847977bbd6a7187efa032456a9eb7ef9fe3ae",
+   "size": 6381
+  },
+  "/padwork/voice/f/cross.mp3": {
+   "sha256": "625c5740deecd93605ffffae0a08c123f5a7b7bbdb54690cfef6f29f3422d890",
+   "size": 5037
+  },
+  "/padwork/voice/f/duck-the-hook.mp3": {
+   "sha256": "2a41924d90dd5191fe4e6f7e680fd758db825fbf73c1fac3932d7d877e8cdd22",
+   "size": 6573
+  },
+  "/padwork/voice/f/flying-knee.mp3": {
+   "sha256": "c0facc0c3b2b824df4b39ed0a90921764b43f9ebc9ea015fcfc8ab461c00e201",
+   "size": 8684
+  },
+  "/padwork/voice/f/get-ready.mp3": {
+   "sha256": "cff0abb807a18656cfaf6e54661ffbe48c70c00aa21e7fb843724ebd43ef7927",
+   "size": 4845
+  },
+  "/padwork/voice/f/go.mp3": {
+   "sha256": "aedcff7f9c3395c0e8755aba397a4b2118aeaccf09e39b7c3fd92e7c47cd6a70",
+   "size": 5229
+  },
+  "/padwork/voice/f/good.mp3": {
+   "sha256": "8122a425a45ecce6ea358c5260289d0cacb533c2151e85a7108c60f1dbdef3eb",
+   "size": 2925
+  },
+  "/padwork/voice/f/great-work.mp3": {
+   "sha256": "56cd7986390647a559ac96ff5ff28bf7f8442e4ebe17a93652595104a88c7bb9",
+   "size": 6765
+  },
+  "/padwork/voice/f/hit.mp3": {
+   "sha256": "b036012f03a44fe8357ca93a0e6a359e83b50f1bdb18fce2d2ac9ff2571aad7c",
+   "size": 4653
+  },
+  "/padwork/voice/f/hold-your-guard.mp3": {
+   "sha256": "ab49fa67b6d6b2c5aadfd606bbc9743c85836737aefe7ff003b1fd51c189196d",
+   "size": 8109
+  },
+  "/padwork/voice/f/hook-kick.mp3": {
+   "sha256": "12bd360e093a2d69fbfaa6810f0fe74c22b5fe820d6a64014e5e09d2d1c49750",
+   "size": 6573
+  },
+  "/padwork/voice/f/jab.mp3": {
+   "sha256": "9f0f684e60aa0fafcdd7603566b3ad5b12c68c078af27a2803a4c56e24e269b7",
+   "size": 4461
+  },
+  "/padwork/voice/f/lead-body-hook.mp3": {
+   "sha256": "d39f5e67f45ec1b6ae334082fd5781442ed6caef9e9f38bc56d8a529fe4780d5",
+   "size": 11949
+  },
+  "/padwork/voice/f/lead-body-kick.mp3": {
+   "sha256": "44bb8f6f0e43b378903627884ccb8c736ebda44872b640204fe6b94cf212fc4d",
+   "size": 10029
+  },
+  "/padwork/voice/f/lead-elbow.mp3": {
+   "sha256": "8c007819ac7651310069114810370a163f8ec953d2c27034c0fd0c6ff1dee41b",
+   "size": 10605
+  },
+  "/padwork/voice/f/lead-high-kick.mp3": {
+   "sha256": "a1fa68e6ccc069931de32fa2ada8186c5b1ea896ccaeae53162bf6b364deddf5",
+   "size": 8877
+  },
+  "/padwork/voice/f/lead-hook.mp3": {
+   "sha256": "d17eeffe9961d774c16e725d51b32a2acde361afc5e6eb75e68f0f1e36ede8e5",
+   "size": 9453
+  },
+  "/padwork/voice/f/lead-knee.mp3": {
+   "sha256": "a7335ded780a46e6d83fbe5fcfac23528143b83cd6f1e7d2ba5a6a429f4ed672",
+   "size": 7533
+  },
+  "/padwork/voice/f/lead-low-kick.mp3": {
+   "sha256": "25458a5f7b147658975b3a5b837831c900763a4d92435a52029c94ca9cb2cbe5",
+   "size": 7917
+  },
+  "/padwork/voice/f/lead-teep.mp3": {
+   "sha256": "65e3ac08d2fd47a3fa413b8e391ab02aa7633f53dbcc9e727fd7b14f4310c15a",
+   "size": 5229
+  },
+  "/padwork/voice/f/lead-uppercut.mp3": {
+   "sha256": "4182969868b1aee3ea83246eeb47696a84fed3149d48e73854d9a31cdd1baf81",
+   "size": 10605
+  },
+  "/padwork/voice/f/move-a-little-to-your-left.mp3": {
+   "sha256": "ef80d9a1fab83be238db9ca2de20267b8378cfca4c2d422305045ff43bd86e39",
+   "size": 10413
+  },
+  "/padwork/voice/f/move-a-little-to-your-right.mp3": {
+   "sha256": "f219f44bba77bdc44be660fc0a1714a109bab3a8492e4953a6d7f35c7febeae2",
+   "size": 12525
+  },
+  "/padwork/voice/f/next.mp3": {
+   "sha256": "d883c7322193de1735713e5efb8787596fe34ced4b7d0d705a8b75891822dbf2",
+   "size": 5229
+  },
+  "/padwork/voice/f/overhand.mp3": {
+   "sha256": "e600d7e5b7db3391160e92b3def242e7389660c1dc1460858a0aaf96ab1c85c8",
+   "size": 5996
+  },
+  "/padwork/voice/f/question-mark-kick.mp3": {
+   "sha256": "162b72c0dff04c413806f7b33bc85b4293aebbb5c4a4ef6fdca8dd24b2651a14",
+   "size": 9453
+  },
+  "/padwork/voice/f/raise-your-hand-to-go-again.mp3": {
+   "sha256": "82abc6616aa4febd4cc46410b0a03c65a6d5a6da7802745949d114358b89afd5",
+   "size": 14637
+  },
+  "/padwork/voice/f/rear-body-kick.mp3": {
+   "sha256": "6ed223f7c4e6384f08398d434a52deace3fabfb16fdfad2a9e3e9bd27b6f25a2",
+   "size": 9261
+  },
+  "/padwork/voice/f/rear-body-shot.mp3": {
+   "sha256": "9e0c01347009002891ff93b2445bd29fb778145fa14ae5efae47ee7080eb2444",
+   "size": 10989
+  },
+  "/padwork/voice/f/rear-elbow.mp3": {
+   "sha256": "cff96a42af5f1ce7449109bf3d300aa0274d7aa3475d096b1574cfbdba965603",
+   "size": 6765
+  },
+  "/padwork/voice/f/rear-high-kick.mp3": {
+   "sha256": "c73fd3776d206273172b6b70199b0cb39da413ede44dacae49c269380834a587",
+   "size": 8301
+  },
+  "/padwork/voice/f/rear-hook.mp3": {
+   "sha256": "0668950e7056994e76899716cedbbea3b1578861193c10c701fccdde6d551ec4",
+   "size": 9069
+  },
+  "/padwork/voice/f/rear-knee.mp3": {
+   "sha256": "bb73566218f23d5e628c479f77f6c80e6b89a0406673d5e199c9c04b7f1670cf",
+   "size": 5228
+  },
+  "/padwork/voice/f/rear-low-kick.mp3": {
+   "sha256": "274fa06e242046dee43eea15d55cf74b81d7816f16dbf575f67ea8aa3834b19c",
+   "size": 11949
+  },
+  "/padwork/voice/f/rear-teep.mp3": {
+   "sha256": "6e3e877f3503d06ebb8c45dfb822bf7540c367f4efc0cc079ca0175f2dfc4ed0",
+   "size": 6572
+  },
+  "/padwork/voice/f/rear-uppercut.mp3": {
+   "sha256": "16af6577723f6fe7668617878aeb19fe2f9b495231196b09a9c9062fccbac442",
+   "size": 8493
+  },
+  "/padwork/voice/f/show-both-knees.mp3": {
+   "sha256": "5dcf2a1b0d672debb36c3dbcb9137a8c2fa30b24908745367535ddc0c9b6b34a",
+   "size": 10413
+  },
+  "/padwork/voice/f/show-your-face.mp3": {
+   "sha256": "d34932e18558452a99fbf778d561f75c1614d5fa28a0996fc1c2fd93b184a5e0",
+   "size": 7533
+  },
+  "/padwork/voice/f/slip-left.mp3": {
+   "sha256": "9ad54c61f5269e968a839e9d504b7ec7c9479dd2d922c413655341c67de134d9",
+   "size": 9837
+  },
+  "/padwork/voice/f/slip-right.mp3": {
+   "sha256": "1ef980ca34668b25a446a4b0ca0bfc5901d20c7e2f00b80e96f6d95eb4ee3359",
+   "size": 7341
+  },
+  "/padwork/voice/f/spinning-back-elbow.mp3": {
+   "sha256": "f15aaf2ed25b7e33f12b9bc61f2fe38fc0483044b5725e6b1978bbcfe59acdcb",
+   "size": 14445
+  },
+  "/padwork/voice/f/spinning-backfist.mp3": {
+   "sha256": "f3489c0c7fcd594662e8fa45886eb8976b1c8074acc418fa35fa4a4f8d60faf8",
+   "size": 13293
+  },
+  "/padwork/voice/f/step-into-view.mp3": {
+   "sha256": "17fec17a85f3d9d1bf3769893b1466127bdfc73f35457d7ce7cdae05f7992b6d",
+   "size": 9069
+  },
+  "/padwork/voice/f/superman-punch.mp3": {
+   "sha256": "344333dbca35074a20863dceec9b37ff7699b93069912fcfdeb3d19e343624ef",
+   "size": 11757
+  },
+  "/padwork/voice/f/switch-kick.mp3": {
+   "sha256": "384967a86ead3f5c8ab6def887ed1c716709918803220e487cdd9a1a5112a79e",
+   "size": 10989
+  },
+  "/padwork/voice/f/warm-up.mp3": {
+   "sha256": "7ec90acffeba9532c8c7aa37192410b1eaec04516fe69c74dbfc698374a77af1",
+   "size": 5421
+  },
+  "/padwork/voice/m/1.mp3": {
+   "sha256": "e01094de68890a97d6374a9e491918cb5f9810a46cc8e965fb8add622947be7d",
+   "size": 3885
+  },
+  "/padwork/voice/m/2.mp3": {
+   "sha256": "29af427d6fb823c7a1bd9d504cd7d08a84a08c8acec06029519b0f9dd9d74240",
+   "size": 4653
+  },
+  "/padwork/voice/m/3.mp3": {
+   "sha256": "f140de0e5065fd64bb94f51cfd7e3a23dce7f6a375db7a044f5917beddd9ed49",
+   "size": 4461
+  },
+  "/padwork/voice/m/almost-there.mp3": {
+   "sha256": "65fb4cd44ead41f583b355332240b3fe2f212c115787e5220fc950c28603c953",
+   "size": 8301
+  },
+  "/padwork/voice/m/back-up-a-little.mp3": {
+   "sha256": "624039d9042067907b837ac7e3b3a39a2c2459b30787dd8c5fcf0eec53203fc0",
+   "size": 5997
+  },
+  "/padwork/voice/m/block-the-cross.mp3": {
+   "sha256": "b4fae732a8cd4cc61584b5fc6e92f4bad346c6db8be2308433d46712debcedb5",
+   "size": 8301
+  },
+  "/padwork/voice/m/block-the-jab.mp3": {
+   "sha256": "b277cf3473ef7053a7f25c781d81d8b1b3378862b2344799d9604b0229b9f833",
+   "size": 7725
+  },
+  "/padwork/voice/m/bring-both-hands-into-view.mp3": {
+   "sha256": "4089137a8481e8e899d0473124191441ae654cdf682f4eadd2613be248edc18e",
+   "size": 14445
+  },
+  "/padwork/voice/m/check-lead-kick.mp3": {
+   "sha256": "3a81e603711a84536e648947075528d5cd03cb02cbce535df757ee33d08af564",
+   "size": 9261
+  },
+  "/padwork/voice/m/check-rear-kick.mp3": {
+   "sha256": "0d53632a85bb34c0647de46b8bcddd2d4a7fe0474eef071e9d755dab2f982e6d",
+   "size": 8301
+  },
+  "/padwork/voice/m/counter.mp3": {
+   "sha256": "6725e17b466f39b5f70096b2ff453322b0cc75402e456f0560d98c5b647ec0ac",
+   "size": 5037
+  },
+  "/padwork/voice/m/cover-left.mp3": {
+   "sha256": "df8591b2e682b9fe8d931ef96c077db18a8f9d04371bbe6788ce7e4791a2d567",
+   "size": 8877
+  },
+  "/padwork/voice/m/cover-right.mp3": {
+   "sha256": "abc555d9a3fd310db76265d1aa43bbb716ef6e89901933ba48403c8f85a37cd0",
+   "size": 5421
+  },
+  "/padwork/voice/m/cross.mp3": {
+   "sha256": "37a58f823ede7cc08ed7c1b7859184fd09b5d1c68cf725e905283179fbb9a8d1",
+   "size": 5804
+  },
+  "/padwork/voice/m/duck-the-hook.mp3": {
+   "sha256": "88b336716700728874b1f7baef5541b89d411d5e68d9736cc0161331f2c56a8e",
+   "size": 5805
+  },
+  "/padwork/voice/m/flying-knee.mp3": {
+   "sha256": "2337fbf7a9bb0c79579612070e13653b93f656dade39864f2d507ffe8e737764",
+   "size": 11757
+  },
+  "/padwork/voice/m/get-ready.mp3": {
+   "sha256": "5c28fad9986cdb74cc55a6b9cdbfd1f602c2386836824d1107de1c96849ce989",
+   "size": 6381
+  },
+  "/padwork/voice/m/go.mp3": {
+   "sha256": "ec0b30b3fcacb43c650f85cd62848280fdac759aaaaeab550e531752e89a1a6c",
+   "size": 5037
+  },
+  "/padwork/voice/m/good.mp3": {
+   "sha256": "735c10988d1066fb449a47814e482750bbb1bbdac36b90179f5cf59af7378a07",
+   "size": 4653
+  },
+  "/padwork/voice/m/great-work.mp3": {
+   "sha256": "6e8665935281c07fcd4b9882f418a13d0ce6753302fe8378badb5c201ce6eb36",
+   "size": 8108
+  },
+  "/padwork/voice/m/hit.mp3": {
+   "sha256": "5d1111d9a5448c1a85170059aa123c9ac6dec35a56e7546a0f42021dcc61cedc",
+   "size": 4844
+  },
+  "/padwork/voice/m/hold-your-guard.mp3": {
+   "sha256": "8996f26c2640db3501c285dd91bf390dfbe4c9ed71afeee3d13cdba0de1ea353",
+   "size": 9453
+  },
+  "/padwork/voice/m/hook-kick.mp3": {
+   "sha256": "1d765e199cdb9e13668d7e3504be6be9a817899cb1f919b461fac68bbb8be742",
+   "size": 6189
+  },
+  "/padwork/voice/m/jab.mp3": {
+   "sha256": "b9f18cd190cbe25905d8b19967ebef173a28bc8f250e1d4757e5f3c2e30c103e",
+   "size": 4845
+  },
+  "/padwork/voice/m/lead-body-hook.mp3": {
+   "sha256": "c5fc1ef92090d679cec018e8dc5a88644ba47e41e172c08091e6f2211aa75ceb",
+   "size": 10412
+  },
+  "/padwork/voice/m/lead-body-kick.mp3": {
+   "sha256": "6bf70c9626757386e4a3ffec7e6d478fde30643bd3c0aba75cc90594d37edc2f",
+   "size": 9837
+  },
+  "/padwork/voice/m/lead-elbow.mp3": {
+   "sha256": "f82819656bf86b958c67b8db1e7738a71eb5b9c9ac3060ef4ee40ee493b87633",
+   "size": 8684
+  },
+  "/padwork/voice/m/lead-high-kick.mp3": {
+   "sha256": "66688060e43a3fed48f1814098f21651cbb816715194cbe7fb393e98b0dbf595",
+   "size": 8685
+  },
+  "/padwork/voice/m/lead-hook.mp3": {
+   "sha256": "60bdc3e6e0b17f37977b00b1cffcff3dd5706a6fb12431ff9eea1e275c96df71",
+   "size": 7916
+  },
+  "/padwork/voice/m/lead-knee.mp3": {
+   "sha256": "019c4674fd94b1ebc8c5bee1f2f61d8088e0f648889ae00f7353cb7f4bc342ea",
+   "size": 6764
+  },
+  "/padwork/voice/m/lead-low-kick.mp3": {
+   "sha256": "e400534ddcd1e9d5e7a931975d76d4ded39343e71dfe5fd75e9790ecaf57515e",
+   "size": 8685
+  },
+  "/padwork/voice/m/lead-teep.mp3": {
+   "sha256": "27aa17c2a5bcd1bb7132260003614abefe12d1c2a87ec5696c5a3243dd45a59d",
+   "size": 9837
+  },
+  "/padwork/voice/m/lead-uppercut.mp3": {
+   "sha256": "7fe60881245468af37e3c9d827c49de7863f15b9cf556f690afbd3190a605472",
+   "size": 10989
+  },
+  "/padwork/voice/m/move-a-little-to-your-left.mp3": {
+   "sha256": "e8cf812a7499c32c66a6d849fa4b9528a4e4954316950bc77e47dee08ed238bb",
+   "size": 12909
+  },
+  "/padwork/voice/m/move-a-little-to-your-right.mp3": {
+   "sha256": "83235bd36b0389ee0df02b522c583039786e221bec05d889e2c21b402bd280b0",
+   "size": 11373
+  },
+  "/padwork/voice/m/next.mp3": {
+   "sha256": "bf79e362c1869e8fd20632fe10de02f9dadb88cd1c7272387609a34c8752758f",
+   "size": 5612
+  },
+  "/padwork/voice/m/overhand.mp3": {
+   "sha256": "f10174dc7c93aed4654edd34dc246d8e256251e44692b75c97e308fdbc4da6e2",
+   "size": 7532
+  },
+  "/padwork/voice/m/question-mark-kick.mp3": {
+   "sha256": "1c7d5da730d8d429ee8b8ffcfb5e46a83325594c214d2f93a9e227a9d3ef8465",
+   "size": 12525
+  },
+  "/padwork/voice/m/raise-your-hand-to-go-again.mp3": {
+   "sha256": "7bc8db6947cb9d44faa77f7478130450d3207dc43f80957e8828bf6e61a19ec5",
+   "size": 14061
+  },
+  "/padwork/voice/m/rear-body-kick.mp3": {
+   "sha256": "1b34ab04365fba07fe52d8ea5a52b9e302a3db42dda8e8f48f33e7aa53a9fc2a",
+   "size": 10221
+  },
+  "/padwork/voice/m/rear-body-shot.mp3": {
+   "sha256": "2e3551c2cb8d9eb462a9a74dda15009fec342ff6e42e7494b25a1f365dc193c8",
+   "size": 9645
+  },
+  "/padwork/voice/m/rear-elbow.mp3": {
+   "sha256": "c85805ad6233fdbf9f08d393fecea82b872a1e0f30b935e0a60e75ac7283bb5c",
+   "size": 9452
+  },
+  "/padwork/voice/m/rear-high-kick.mp3": {
+   "sha256": "1eb67a30f860f4ad13e5dfa46728997dfb2c1098729a43d84352653a14cd0094",
+   "size": 9453
+  },
+  "/padwork/voice/m/rear-hook.mp3": {
+   "sha256": "5528c415501c1be19079dc45f595547a15b89dcaf5fda7778c809db8ac8d7eb7",
+   "size": 6765
+  },
+  "/padwork/voice/m/rear-knee.mp3": {
+   "sha256": "55f4769fbd8928965a1f0cddb9720ab0fa695170b352afa8702895244b55da63",
+   "size": 5421
+  },
+  "/padwork/voice/m/rear-low-kick.mp3": {
+   "sha256": "4fbe010dc9c64c9caf537b25f066e0b9e70087ea00904e49cb18eb85e609d116",
+   "size": 10029
+  },
+  "/padwork/voice/m/rear-teep.mp3": {
+   "sha256": "9b2863449ab5aed4e21b91bd2938bc91671f0687ebebe68f8d941afcdef2f4eb",
+   "size": 7725
+  },
+  "/padwork/voice/m/rear-uppercut.mp3": {
+   "sha256": "7556438d74299809899add5b1cb1011d41b8b1300cba4f5c228b9469a48fccda",
+   "size": 8876
+  },
+  "/padwork/voice/m/show-both-knees.mp3": {
+   "sha256": "b1db8591a0e93d3e149ed4a96becd90bc24c7e68027a9d2d17d0c6931137066c",
+   "size": 11757
+  },
+  "/padwork/voice/m/show-your-face.mp3": {
+   "sha256": "54611c212b5ff5a8ba3d14f58a37e499fca9c2257d5c6ef8b69b876da29d58b5",
+   "size": 9453
+  },
+  "/padwork/voice/m/slip-left.mp3": {
+   "sha256": "6d77467138258feaa225e4aa8bbb1f7d2ab2321a5f8bfb666920427bb54e9a83",
+   "size": 7341
+  },
+  "/padwork/voice/m/slip-right.mp3": {
+   "sha256": "65b2027098a238e69bb4c6de9f78efc9bdb2d1378eefabf7f7c0bc1c1b0fb4a1",
+   "size": 8109
+  },
+  "/padwork/voice/m/spinning-back-elbow.mp3": {
+   "sha256": "1b69c94ce1116fbe60f903d382b0af008c422e2219d99a57055b10739cfc51fa",
+   "size": 11949
+  },
+  "/padwork/voice/m/spinning-backfist.mp3": {
+   "sha256": "87c6a2e6748105d258cc0526e370d84cd620aea6e1d8218f96ee0a2856c9c60f",
+   "size": 13485
+  },
+  "/padwork/voice/m/step-into-view.mp3": {
+   "sha256": "737823f55d13fd101eb4c7fd4cdd55aa3217fea0e5cd16ca862ead072c76aae7",
+   "size": 8493
+  },
+  "/padwork/voice/m/superman-punch.mp3": {
+   "sha256": "eea9f152e10723a2fc5b070bb19ceb687678724612eff9e43e6f91a4f87895f2",
+   "size": 10989
+  },
+  "/padwork/voice/m/switch-kick.mp3": {
+   "sha256": "2e4f24817bf4c49108d3edce29954e3821c53f05b72cdd42203f15b3e41d8852",
+   "size": 8301
+  },
+  "/padwork/voice/m/warm-up.mp3": {
+   "sha256": "5dfc6928bf3ac7b0b0fcc5f85caa7b8203d926ec6664c81fb2428b6fffeffe24",
+   "size": 6381
   },
   "/sw.js": {
    "sha256": "9cb6eeedb758dd32c3db098fcfdecc24e4a5c261ee1fd675373ab1d74a1ac4dc",

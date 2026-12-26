@@ -53,9 +53,10 @@ export default function PracticePadWork({ discipline, tier = 0, onBack, onLeave,
   // The trainer is read once: the frame must not reload (and lose a round) if the profile is saved again while it is
   // open. Only a discipline tab (locked mid-round) changes the address.
   const [sex] = useState(() => loadProfile()?.sex);
+  const [voice] = useState(() => loadProfile()?.voiceCoach);
   // Read once, like the trainer: a level earned mid-visit applies the next time the screen opens.
   const [level] = useState(() => gameLevel(loadStats(), 'fight'));
-  const src = padWorkSrc(discipline, sex, { combo: !!onComboCoach, level });
+  const src = padWorkSrc(discipline, sex, { combo: !!onComboCoach, level, voice });
   const frameRef = useRef(null);
   const seen = useRef(new Set());
   const [last, setLast] = useState(null);

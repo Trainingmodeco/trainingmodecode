@@ -48,7 +48,12 @@ remembered for 30 days), and then it is the light one only. V17 already picked o
   sound and storm switches, and camera help unless something is wrong with the camera.
 - **Kept:** Pad Work's stance and its camera options under MORE OPTIONS, and the start buttons in both games. Night
   Shift's menu is only the two start buttons.
-- **Sound** starts with the round. Pad Work's spoken cues still use the phone's voice, as V17 shipped them.
+- **Sound** starts with the round. Pad Work speaks from the app's recorded bank in the app's Coach Voice (`?voice=`);
+  the lines are listed in `scripts/motion-arcade/pad-lines.mjs` and copied by the packager (a missing one stops the
+  build). The phone's speech engine only speaks if no clip can load at all. Night Shift still follows the trainer's sex.
+- **Raise a hand to go again** (Pad Work, camera rounds): after a round that ran to the bell the camera stays on for
+  45 s (`raise.mjs`: a wrist above the head, held 1 s, after the hands have been down). CAMERA OFF, leaving the screen
+  or hiding the tab ends it. The privacy page and the camera consent box say so. A stopped round switches off as before.
 - Pad Work's cut is `scripts/motion-arcade/pad-tailor.mjs`.
 
 ## Night Shift is the app's own game (owner, 2026-12-26)

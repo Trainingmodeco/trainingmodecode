@@ -116,7 +116,7 @@ const mode = read('components/training-mode/PracticeMode.jsx');
 check('PAD WORK is held: off for everyone but the owner preview', /export const PAD_WORK = false;/.test(mode) && mode.includes('PAD_WORK || isOwnerPreview()'));
 const screen = read('components/training-mode/PracticePadWork.jsx');
 check('the frame may use the camera and keep the screen on, nothing else', /allow="camera; screen-wake-lock"/.test(screen) && !/allow="[^"]*(microphone|geolocation)/.test(screen));
-check('the screen reads the trainer from the profile, once', /const \[sex\] = useState\(\(\) => loadProfile\(\)\?\.sex\)/.test(screen) && /padWorkSrc\(discipline, sex, \{ combo: !!onComboCoach, level \}\)/.test(screen));
+check('the screen reads the trainer from the profile, once', /const \[sex\] = useState\(\(\) => loadProfile\(\)\?\.sex\)/.test(screen) && /padWorkSrc\(discipline, sex, \{ combo: !!onComboCoach, level, voice \}\)/.test(screen));
 check('the discipline tabs are Practice Mode\'s own, on the profile\'s pick', /import DisciplineTabs from '\.\/shared\/DisciplineTabs'/.test(screen)
   && /<DisciplineTabs value=\{discipline\} onChange=\{pick\}/.test(screen) && /onDiscipline=\{pickDiscipline\}/.test(mode) && /<DisciplineTabs value=\{discipline\} onChange=\{pickDiscipline\}[ />]/.test(mode));
 check('a tab is ignored mid-round, and the tabs are locked while the page is in a round', /if \(running \|\| d === discipline \|\| !onDiscipline\) return;/.test(screen)

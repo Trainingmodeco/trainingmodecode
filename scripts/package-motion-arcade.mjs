@@ -22,6 +22,7 @@
 // instead of shipping half-patched. --check rebuilds into memory and compares with what is on disk.
 import fs from 'node:fs';
 import path from 'node:path';
+import { PAD_LINES, clipKey } from './motion-arcade/pad-lines.mjs';
 import crypto from 'node:crypto';
 import { Buffer } from 'node:buffer';
 import { fileURLToPath, pathToFileURL } from 'node:url';
@@ -189,8 +190,18 @@ for (const [short, voice] of [['f', 'female'], ['m', 'male']]) {
     own(`/night/voice/${short}/${key}.mp3`, fs.readFileSync(path.join(dir, clips[phrase].file)));
   }
 }
-// Pad Work's app cut (which controls show, sound, gym, level).
+// Pad Work's app cut (which controls show, sound, gym, level), its recorded coach and its raise-a-hand restart.
 own('/padwork/tailor.mjs', fs.readFileSync(path.join(here, 'motion-arcade', 'pad-tailor.mjs')));
+own('/padwork/lines.mjs', fs.readFileSync(path.join(here, 'motion-arcade', 'pad-lines.mjs')));
+own('/padwork/raise.mjs', fs.readFileSync(path.join(here, 'motion-arcade', 'pad-raise.mjs')));
+for (const [short, voice] of [['f', 'female'], ['m', 'male']]) {
+  const dir = path.join(here, '..', 'public', 'voice', voice);
+  const { clips } = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  for (const phrase of PAD_LINES) {
+    if (!clips[phrase]) throw new Error(`no recorded ${voice} clip for "${phrase}"`);
+    own(`/padwork/voice/${short}/${clipKey(phrase)}.mp3`, fs.readFileSync(path.join(dir, clips[phrase].file)));
+  }
+}
 
 // The offline pack must list what was packaged, with the sizes it now has (the worker checks .wasm and .task sizes
 // only, the panel shows the total).

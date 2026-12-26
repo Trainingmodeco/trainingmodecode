@@ -280,6 +280,39 @@ check('the screens ask for it', read('components/training-mode/FitNightShift.jsx
 check('the game pages apply it', read('public/pad-work/padwork/index.html').includes('src="tailor.mjs?v=17"') && read('public/pad-work/padwork/tailor.mjs').includes('window.setComboTier?.(difficulty)')
   && read('public/pad-work/night/host.mjs').includes('Your level: ${name[index]}') && night.includes("q.get('level')"));
 
+console.log('Pad Work: the recorded coach');
+const L = await import('./motion-arcade/pad-lines.mjs');
+const page = read('public/pad-work/padwork/index.html');
+const banks = ['female', 'male'].map((v) => JSON.parse(read(`public/voice/${v}/manifest.json`)).clips);
+check('every line is recorded in both voices and copied beside the page', L.PAD_LINES.every((p) => banks.every((c) => c[p])
+  && ['f', 'm'].every((v) => fs.existsSync(root(`public/pad-work/padwork/voice/${v}/${L.clipKey(p)}.mp3`)))));
+const strikes = [...page.matchAll(/'[A-Z ]+':\{label:'([^']+)'/g)].map((m) => m[1]);
+const framing = [...page.matchAll(/advise\('([^']+)'/g)].map((m) => m[1]);
+const unsaid = [...strikes, ...framing, 'Jab', 'Cross', 'Lead hook', 'Rear hook', 'Lead uppercut', 'Rear uppercut', 'Rear body shot', 'Overhand', 'Lead body hook']
+  .filter((t) => L.phrases(t).length !== 1);
+check('every strike name and framing prompt the page holds has a clip', strikes.length >= 19 && framing.length >= 8 && !unsaid.length, unsaid.join('; '));
+const calls = ['SLIP LEFT', 'SLIP RIGHT', 'DUCK THE HOOK', 'COVER LEFT', 'COVER RIGHT', 'BLOCK THE JAB', 'BLOCK THE CROSS', 'CHECK LEAD KICK', 'CHECK REAR KICK', 'HIT!', 'NEXT CUE', 'GO!', 'WARM-UP!'];
+check('the defense calls and the round cues have clips', calls.every((t) => L.phrases(t).length === 1));
+check('a two-part line plays both parts, in order', L.phrases('Counter. Lead hook').join('|') === 'counter|lead hook'
+  && L.phrases('Great work. Raise your hand to go again.').join('|') === 'great work|raise your hand to go again');
+check('the app sends its Coach Voice', P.padWorkSrc('Boxing', 'female', { voice: 'MALE' }).endsWith('&voice=male') && P.padWorkSrc('Boxing', 'male', { voice: 'FEMALE' }).endsWith('&voice=female')
+  && !P.padWorkSrc('Boxing', 'male').includes('voice=') && read('components/training-mode/PracticePadWork.jsx').includes('loadProfile()?.voiceCoach'));
+
+console.log('Pad Work: raise a hand to go again');
+const R = await import('./motion-arcade/pad-raise.mjs');
+const body = (wristY, over = {}) => { const l = Array.from({ length: 33 }, () => ({ x: 0.5, y: 0.5, visibility: 1 }));
+  l[0].y = 0.2; l[11].y = l[12].y = 0.3; l[15].y = l[16].y = 0.55; if (wristY !== null) l[15].y = wristY; return Object.assign(l, over); };
+check('a wrist above the head is up; guard and hands at the sides are not', R.handUp(body(0.08)) === true && R.handUp(body(0.23)) === false && R.handUp(body(null)) === false && R.handUp([]) === null);
+const run = (frames) => { const feed = R.createRaise(); let t = 0, max = 0; for (const [ms, lm] of frames) for (let i = 0; i < ms; i += 100) max = Math.max(max, feed(lm, (t += 100))); return max; };
+check('down for a moment, then a held raise, starts the next round', run([[1500, body(0.55)], [1200, body(0.08)]]) >= 1);
+check('a hand still up from the last punch does nothing', run([[5000, body(0.08)]]) === 0);
+check('a short wave is not enough', run([[1500, body(0.55)], [600, body(0.08)], [800, body(0.55)]]) < 1);
+check('one lost frame keeps the hold; losing sight of the athlete ends it', run([[1500, body(0.55)], [600, body(0.08)], [200, []], [600, body(0.08)]]) >= 1
+  && run([[1500, body(0.55)], [600, body(0.08)], [900, []], [600, body(0.08)]]) < 1);
+const tailor = read('public/pad-work/padwork/tailor.mjs');
+check('the camera has a limit, a switch and a note before it is allowed', tailor.includes('KEEP_MS = 45000') && tailor.includes('CAMERA OFF') && tailor.includes("closest('label')?.before(note)")
+  && read('public/privacy.html').includes('45 seconds'));
+
 console.log('camera wording and the start buttons');
 const packed = ['camera.mjs', 'camera.css', 'night/index.html', 'night/night.js', 'padwork/index.html', 'padwork/vault.mjs'].map((f) => read(`public/pad-work/${f}`)).join('\n');
 check('nothing sends the athlete out of the app to use the camera', !/device browser|in your browser|Open in new tab|Open in browser|Copy game link|Paste the game link|intent:\/\//i.test(packed));

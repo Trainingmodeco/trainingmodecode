@@ -1,6 +1,6 @@
 {
  "voice": "female",
- "version": 95,
+ "version": 97,
  "clips": {
   "0": {
    "file": "0.4aa4d511.mp3",
@@ -29701,8 +29701,108 @@
   "strong finish": {
    "file": "strong_finish.7406032e.mp3",
    "ms": 984
+  },
+  "rear body shot": {
+   "file": "rear_body_shot.18707aaf.mp3",
+   "ms": 1344
+  },
+  "lead low kick": {
+   "file": "lead_low_kick.04092c7e.mp3",
+   "ms": 960
+  },
+  "lead body kick": {
+   "file": "lead_body_kick.23adec2f.mp3",
+   "ms": 1224
+  },
+  "lead high kick": {
+   "file": "lead_high_kick.8c6aa99e.mp3",
+   "ms": 1080
+  },
+  "rear high kick": {
+   "file": "rear_high_kick.ef7ed2c2.mp3",
+   "ms": 1008
+  },
+  "check lead kick": {
+   "file": "check_lead_kick.c289323e.mp3",
+   "ms": 1296
+  },
+  "check rear kick": {
+   "file": "check_rear_kick.6a5db6d0.mp3",
+   "ms": 1272
+  },
+  "slip left": {
+   "file": "slip_left.74c6d59f.mp3",
+   "ms": 1200
+  },
+  "slip right": {
+   "file": "slip_right.28f8e327.mp3",
+   "ms": 888
+  },
+  "cover left": {
+   "file": "cover_left.b11b287e.mp3",
+   "ms": 792
+  },
+  "cover right": {
+   "file": "cover_right.98aab04a.mp3",
+   "ms": 768
+  },
+  "duck the hook": {
+   "file": "duck_the_hook.7a21c30a.mp3",
+   "ms": 792
+  },
+  "block the jab": {
+   "file": "block_the_jab.52fd8286.mp3",
+   "ms": 1008
+  },
+  "block the cross": {
+   "file": "block_the_cross.19cce91f.mp3",
+   "ms": 1128
+  },
+  "step into view": {
+   "file": "step_into_view.85effcc2.mp3",
+   "ms": 1104
+  },
+  "back up a little": {
+   "file": "back_up_a_little.11aa4e0d.mp3",
+   "ms": 912
+  },
+  "move a little to your right": {
+   "file": "move_a_little_to_your_right.7758c2fc.mp3",
+   "ms": 1536
+  },
+  "move a little to your left": {
+   "file": "move_a_little_to_your_left.b704a690.mp3",
+   "ms": 1272
+  },
+  "show your face": {
+   "file": "show_your_face.d4f02040.mp3",
+   "ms": 912
+  },
+  "bring both hands into view": {
+   "file": "bring_both_hands_into_view.dbeaef32.mp3",
+   "ms": 1488
+  },
+  "show both knees": {
+   "file": "show_both_knees.d19fd186.mp3",
+   "ms": 1272
+  },
+  "hold your guard": {
+   "file": "hold_your_guard.539effda.mp3",
+   "ms": 984
+  },
+  "almost there": {
+   "file": "almost_there.d58a2c35.mp3",
+   "ms": 984
+  },
+  "raise your hand to go again": {
+   "file": "raise_your_hand_to_go_again.170b601d.mp3",
+   "ms": 1800
+  },
+  "good": {
+   "file": "good.fd13c646.mp3",
+   "ms": 336
   }
  },
- "count": 7425,
+ "count": 7450,
  "builtAt": "2026-12-06T21:20:33.058Z"
 }

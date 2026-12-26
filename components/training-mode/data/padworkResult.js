@@ -86,10 +86,12 @@ export const padWorkTrainer = (sex) => (String(sex || 'male').toLowerCase() === 
 // `combo: false` (the Combo Coach timer on hold in the tabbed Practice Mode) adds combo=0: the page's result card then
 // has no TAKE IT TO COMBO COACH.
 // `level` is data/gameLevel's answer for the Fight side: the difficulty, and the athlete level that opens the next one.
-export function padWorkSrc(discipline, sex, { combo = true, level = null } = {}) {
+export function padWorkSrc(discipline, sex, { combo = true, level = null, voice = null } = {}) {
   const trainer = padWorkTrainer(sex) === 'female' ? 'trainer=female&' : '';
   return `${PAD_WORK_BASE}/index.html?discipline=${padWorkDiscipline(discipline)}&${trainer}bottom=${PAD_WORK_BOTTOM}${combo ? '' : '&combo=0'}`
-    + (level ? `&difficulty=${level.difficulty}${level.nextAt ? `&next=${level.nextAt}` : ''}` : '');
+    + (level ? `&difficulty=${level.difficulty}${level.nextAt ? `&next=${level.nextAt}` : ''}` : '')
+    // The app's Coach Voice; without it the page speaks in the trainer's.
+    + (voice ? `&voice=${String(voice).toLowerCase() === 'male' ? 'male' : 'female'}` : '');
 }
 
 // The line under the screen's title before a round has been played: what the discipline's round asks for.
