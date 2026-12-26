@@ -425,15 +425,18 @@ function place(el, x, y, w, h) {
 function layout() {
   const w = main.clientWidth, h = main.clientHeight
   if (!w || !h) return
-  const menu = state === 'menu', touch = mode === 'touch', full = w - 16, ratio = W / H
+  const menu = state === 'menu', touch = mode === 'touch', full = w - 8, ratio = W / H
   const big = !touch && (state === 'opening' || state === 'find' || (state === 'wait' && waitWhy !== 'short')), r = (video.videoWidth || 3) / (video.videoHeight || 4)
-  const ribbon = Math.min(110, h * .18), track = h - ribbon - 62, helpH = $('help').offsetHeight
-  // The whole gym is always in view: the picture is never cropped, only made smaller where the rest needs the room.
-  let top = 68, ph = full / ratio
+  const helpH = $('help').offsetHeight
+  // The whole gym is always in view, as wide as the screen: never cropped. On a short screen the track under it gets
+  // thinner and the word and number go side by side before the picture gives up any width.
+  let top = 64, ph = full / ratio
+  const spare = h - 62 - top - ph - (touch ? 20 : 0), ribbon = Math.max(56, Math.min(110, h * .18, spare - 112)), track = h - ribbon - 62
   if (menu) { const free = h - $('setup').offsetHeight - 70; ph = Math.min(ph, Math.max(90, free)); top = 62 + Math.max(0, (free - ph) / 2) }
-  else if (big) ph = Math.max(90, Math.min(ph, h - 62 - helpH - 20 - top - 180))
-  else ph = Math.max(90, Math.min(ph, track - top - 118))
+  else if (big && h - 62 - helpH - 22 - top - ph < 140) ph = 0 // no room for both: the camera picture matters more while it is being set up
+  else ph = Math.max(90, Math.min(ph, track - top - (touch ? 76 : 104))) // a camera round keeps room for the athlete's picture
   const pw = ph * ratio, under = top + ph
+  $('panel').hidden = !ph; document.body.classList.toggle('nopanel', !ph)
   Object.assign($('panel').style, { left: `${(w - pw) / 2}px`, top: `${top}px`, width: `${pw}px`, height: `${ph}px` })
   $('hud').style.top = menu ? `${top - 62}px` : '0'
   // The dancer on the floor ring, where the athlete stands; the coach at the far right, at the arcade's size.
@@ -459,7 +462,9 @@ function layout() {
   }
   const room2 = track - under - (touch ? 20 : 0)
   Object.assign($('cue').style, { left: `${side}px`, top: `${under}px`, height: `${room2}px` })
-  $('cue').style.setProperty('--n', `${Math.min(128, room2 - 46)}px`)
+  const row = room2 < 112
+  $('cue').classList.toggle('row', row)
+  $('cue').style.setProperty('--n', `${row ? Math.min(64, room2 - 6) : Math.min(128, room2 - 46)}px`)
   coachKey = '' // a resized canvas is an empty one
   Object.assign(box, { w, h, ribbon, pw })
 }

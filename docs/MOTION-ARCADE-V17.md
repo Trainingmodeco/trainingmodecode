@@ -69,7 +69,8 @@ arcade it keeps the camera tracker, the rep counter (`range.mjs`), the coach art
   beat. Lost tracking or a short rep holds the track instead of letting it run away.
 - `stage.mjs`: the moving background (rain, airship, neon, beams, floor ring). It never stops: a slow phone gets fewer
   frames, reduced motion loses only the lightning. The gym picture itself stays still so the coach stays planted.
-- On screen: the whole gym picture, never cropped, with the coach still at its far right (no bobbing) in the arcade's
+- On screen: the whole gym picture, never cropped and always as wide as the screen (a short screen thins the track and
+  puts the word and number side by side instead), with the coach still at its far right (no bobbing) in the arcade's
   poses with its blink, Pad Work's portrait gestures, and the see-through dancer on the floor ring where the athlete
   is. The set card is inside the picture, behind the coach. Under it: the athlete's camera picture, the word (LOWER,
   LIFT) and **one** big number at a time. A tempo with a phase of 3 s or more is also counted aloud, with a click.
