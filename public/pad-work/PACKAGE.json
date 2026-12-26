@@ -232,6 +232,10 @@
    "sha256": "606f3fb299bbc2ea61fa442e2eeab40cc4f4d24199dfdc7304fa027ba062c061",
    "size": 546502
   },
+  "/night/framing.mjs": {
+   "sha256": "808ed7ab3cad44502619a86af6b24ea16d6949cd2fa12a9c519fab36482b2507",
+   "size": 3929
+  },
   "/night/gym.webp": {
    "sha256": "4e640df964132672a8af85fdaf06147dbd29bec375a36cc95da1f17314bd26a7",
    "size": 1959858
@@ -241,8 +245,8 @@
    "size": 5748
   },
   "/night/index.html": {
-   "sha256": "955f0065f4621aa25182a1b3305e5b563402ea14044e04354108823e59765493",
-   "size": 12839
+   "sha256": "79dc94662e18be013fd86368da78b4417f4de54521a0ae6bdee3b83bce38250e",
+   "size": 13503
   },
   "/night/m-poses.webp": {
    "sha256": "aab8b3f469a4e47523d90fc8395a529bfea111a8b44dc5d46df96d0447e26c5e",
@@ -253,8 +257,8 @@
    "size": 542228
   },
   "/night/night.js": {
-   "sha256": "44030866557f9c50aba89b364deca140c72290a3a6bd20d7cac64d8759fb96ab",
-   "size": 36700
+   "sha256": "368fcbb206dd5bcc6c532aef2a2c090bd86129502469f89608a852a46691b0f8",
+   "size": 38037
   },
   "/night/range.mjs": {
    "sha256": "8e85588e1338f3142274a7739aea8dbb181c2422352bc008a22a983c898e4722",
@@ -267,6 +271,10 @@
   "/night/stage.mjs": {
    "sha256": "8f9deeea2c1e7babe45afa9dc16005c7f10e81d7d9fd8fd3f524ca35f8bf3721",
    "size": 5609
+  },
+  "/night/voice/f/back_up.mp3": {
+   "sha256": "95f70242576d3b502d21f9901cb1a1fdc4782ba002224ff5ca9d9fce4dc49e05",
+   "size": 7533
   },
   "/night/voice/f/control.mp3": {
    "sha256": "8f0d0aab1be3ad044d766325b55648db5a31b407796526a3ccb63b16cea0b9d8",
@@ -292,6 +300,10 @@
    "sha256": "d0394080dde8ac87e386ab34ac0436883a2bab3e6baa6e9eb69a641a755ff9a4",
    "size": 7340
   },
+  "/night/voice/f/face.mp3": {
+   "sha256": "d34932e18558452a99fbf778d561f75c1614d5fa28a0996fc1c2fd93b184a5e0",
+   "size": 7533
+  },
   "/night/voice/f/get_ready.mp3": {
    "sha256": "cff0abb807a18656cfaf6e54661ffbe48c70c00aa21e7fb843724ebd43ef7927",
    "size": 4845
@@ -312,6 +324,10 @@
    "sha256": "8eaf3063b4e0e99afac41ad319955ff93baf8cc0721214d454ddad91d68fa8c7",
    "size": 7725
   },
+  "/night/voice/f/hands.mp3": {
+   "sha256": "ce126f91a72a72fb88536e7880f4d2c6afefdec9103e81f06a2640cb1fb6bd86",
+   "size": 12141
+  },
   "/night/voice/f/hold.mp3": {
    "sha256": "9824b2ecb7e2b5016638fed88fee42c6c544badca931ec5503bd4786fd957953",
    "size": 5037
@@ -319,6 +335,10 @@
   "/night/voice/f/keep.mp3": {
    "sha256": "bab9100de4e771454951dfd8b0c3780f3b7d6ccfca9fe8554559c0a3e3ea1641",
    "size": 6765
+  },
+  "/night/voice/f/knees.mp3": {
+   "sha256": "5dcf2a1b0d672debb36c3dbcb9137a8c2fa30b24908745367535ddc0c9b6b34a",
+   "size": 10413
   },
   "/night/voice/f/last.mp3": {
    "sha256": "8cfc30c87b7c739e888a7e0cd67f9491ad1d35f61aad9b4c70e4d0e01c06c591",
@@ -335,6 +355,14 @@
   "/night/voice/f/many.mp3": {
    "sha256": "26d1437b91592ec1cceb9963d19723f34f9159a78ae8e54b07e416064e0441c8",
    "size": 11756
+  },
+  "/night/voice/f/move_left.mp3": {
+   "sha256": "ef80d9a1fab83be238db9ca2de20267b8378cfca4c2d422305045ff43bd86e39",
+   "size": 10413
+  },
+  "/night/voice/f/move_right.mp3": {
+   "sha256": "f219f44bba77bdc44be660fc0a1714a109bab3a8492e4953a6d7f35c7febeae2",
+   "size": 12525
   },
   "/night/voice/f/n1.mp3": {
    "sha256": "164e724c54407d0527d64d794406602f1146d8c48dfdec9d2190243b09abe04b",
@@ -488,6 +516,10 @@
    "sha256": "162746e3861e11fcd00e967edb3c54eb67f08c26bd82fa502f2a033be46de366",
    "size": 6957
   },
+  "/night/voice/f/step_in.mp3": {
+   "sha256": "17fec17a85f3d9d1bf3769893b1466127bdfc73f35457d7ce7cdae05f7992b6d",
+   "size": 9069
+  },
   "/night/voice/f/tension.mp3": {
    "sha256": "d057e0ca7c189f44213cbf018f3a36405e5d2e5fb0916b4e33163d6f2640a37d",
    "size": 16749
@@ -495,6 +527,10 @@
   "/night/voice/f/up.mp3": {
    "sha256": "0beac2ad7821d966d6031028fee283ca89beb258911c60831474467c044a0f52",
    "size": 2732
+  },
+  "/night/voice/m/back_up.mp3": {
+   "sha256": "624039d9042067907b837ac7e3b3a39a2c2459b30787dd8c5fcf0eec53203fc0",
+   "size": 5997
   },
   "/night/voice/m/control.mp3": {
    "sha256": "fdbe16baa14f82bcd2ec8052922d0e7c382e9b50b8263eca7d9ba823d53b214c",
@@ -520,6 +556,10 @@
    "sha256": "c87cee70dd2df5884114a41c3a83a3808eac6ea2bf21b23e716d25efc8c2ba9c",
    "size": 7916
   },
+  "/night/voice/m/face.mp3": {
+   "sha256": "54611c212b5ff5a8ba3d14f58a37e499fca9c2257d5c6ef8b69b876da29d58b5",
+   "size": 9453
+  },
   "/night/voice/m/get_ready.mp3": {
    "sha256": "5c28fad9986cdb74cc55a6b9cdbfd1f602c2386836824d1107de1c96849ce989",
    "size": 6381
@@ -540,6 +580,10 @@
    "sha256": "2ff699f8ee8f8d869ac8b89fb418f450c988331f8ea5d647fb7eaeea34267f5d",
    "size": 6765
   },
+  "/night/voice/m/hands.mp3": {
+   "sha256": "4089137a8481e8e899d0473124191441ae654cdf682f4eadd2613be248edc18e",
+   "size": 14445
+  },
   "/night/voice/m/hold.mp3": {
    "sha256": "a22db47debe95e0bb367a2e4cdcab8da1c4fc3b2fbf7dee9066b34ec2d4c7524",
    "size": 7149
@@ -547,6 +591,10 @@
   "/night/voice/m/keep.mp3": {
    "sha256": "e6a6e2e43f627b24cab6e7ccdfbd3e047e2c446f3a3977cb5a68d0bd46fe9e36",
    "size": 7533
+  },
+  "/night/voice/m/knees.mp3": {
+   "sha256": "b1db8591a0e93d3e149ed4a96becd90bc24c7e68027a9d2d17d0c6931137066c",
+   "size": 11757
   },
   "/night/voice/m/last.mp3": {
    "sha256": "a0a770f4e956ed7e054ac9c16a0d6458e4620cec64035fd46d9cbe0c0e246892",
@@ -563,6 +611,14 @@
   "/night/voice/m/many.mp3": {
    "sha256": "adc9c01134eb8d03f575eb56ef2ebc5ae2086cc9c89c41d98f6a9ffdad2dc186",
    "size": 9452
+  },
+  "/night/voice/m/move_left.mp3": {
+   "sha256": "e8cf812a7499c32c66a6d849fa4b9528a4e4954316950bc77e47dee08ed238bb",
+   "size": 12909
+  },
+  "/night/voice/m/move_right.mp3": {
+   "sha256": "83235bd36b0389ee0df02b522c583039786e221bec05d889e2c21b402bd280b0",
+   "size": 11373
   },
   "/night/voice/m/n1.mp3": {
    "sha256": "e01094de68890a97d6374a9e491918cb5f9810a46cc8e965fb8add622947be7d",
@@ -716,6 +772,10 @@
    "sha256": "ffad14540a39ae01e5c545b4088af6a14e7ef34a4e0ad9891a169a8e25d17c25",
    "size": 5997
   },
+  "/night/voice/m/step_in.mp3": {
+   "sha256": "737823f55d13fd101eb4c7fd4cdd55aa3217fea0e5cd16ca862ead072c76aae7",
+   "size": 8493
+  },
   "/night/voice/m/tension.mp3": {
    "sha256": "05f10e268c4a347f435515ece63391889de458c99fc206e45f8768f1c0154709",
    "size": 15789
@@ -725,8 +785,8 @@
    "size": 3884
   },
   "/offline.assets.mjs": {
-   "sha256": "400a7b154f223616a8a18f77bf2742613107ac36612533a71aa08b5e6ac486db",
-   "size": 16302
+   "sha256": "e8b758029ba68e994de6f93429f2d2af1e3d690101a8f744ade850a747316788",
+   "size": 16988
   },
   "/offline.css": {
    "sha256": "adfb02a28735aeda7ee2883df30ddea7616483abaeb138df643bb12bc38e0934",

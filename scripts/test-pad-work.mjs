@@ -1,6 +1,7 @@
 // Pad Work in Practice Mode: the app's half of the result contract (data/padworkResult.js), the files the frame needs
 // under public/pad-work, and the two things that keep the app's service worker and the page apart.
 // Run: npm run test:padwork
+import crypto from 'node:crypto';
 import process from 'node:process';
 import fs from 'node:fs';
 import * as P from '../components/training-mode/data/padworkResult.js';
@@ -218,6 +219,38 @@ console.log('\npublic site gate (netlify/edge-functions/pad-work-gate.mjs)');
   check('owner cookie: kept private (no shared cache can hand it to someone else), varies on Cookie, noindex',
     owner.headers.get('cache-control') === 'private, max-age=31536000, immutable' && /cookie/i.test(owner.headers.get('vary') || '') && /noindex/.test(owner.headers.get('x-robots-tag') || ''));
   check('a file with no cache rule is private too', G.privateCacheControl('') === 'private, no-cache' && G.privateCacheControl('public, s-maxage=60, max-age=60') === 'private, max-age=60');
+
+  // The tester link (owner, 2026-12-26): a deploy preview only, never the live site; the key is not in the repository.
+  {
+    const PRE = 'https://deploy-preview-161--lovely-hummingbird-5282da.netlify.app', key = 'k'.repeat(22);
+    const sha = crypto.createHash('sha256').update(key).digest('hex');
+    const at = (base, pathAndQuery, cookie) => G.default(new Request(base + pathAndQuery, cookie ? { headers: { cookie } } : {}), ctx());
+    check('the tester key is stored as a SHA-256 only, and no key is written anywhere in the gate',
+      /^[0-9a-f]{64}$/.test(G.TESTER_KEY_SHA256) && !(await G.isTesterKey(G.TESTER_KEY_SHA256)) && !(await G.isTesterKey('')) && !(await G.isTesterKey(key)));
+    check('only a pull request preview of this site counts as a preview host',
+      G.isPreviewHost('deploy-preview-161--lovely-hummingbird-5282da.netlify.app') && ['apptrainingmode.com', 'lovely-hummingbird-5282da.netlify.app', 'main--lovely-hummingbird-5282da.netlify.app',
+        'deploy-preview-1--other-site.netlify.app', 'deploy-preview-161--lovely-hummingbird-5282da.netlify.app.evil.com', 'xdeploy-preview-1--lovely-hummingbird-5282da.netlify.app'].every((h) => !G.isPreviewHost(h)));
+    const before = nexts;
+    const wrong = await at(PRE, '/pad-work/testers?key=' + key), none = await at(PRE, '/pad-work/testers'), badCookie = await at(PRE, '/pad-work/night/index.html', 'tm_tester=' + key);
+    check('preview: a wrong key, no key and a wrong cookie are all 404', wrong.status === 404 && none.status === 404 && badCookie.status === 404 && nexts === before);
+    // With a key whose hash the gate holds (a copy of the gate with this test's hash), the link works on a preview only.
+    const src = read('netlify/edge-functions/pad-work-gate.mjs').replace(G.TESTER_KEY_SHA256, sha);
+    const T = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
+    const tAt = (base, pathAndQuery, cookie) => T.default(new Request(base + pathAndQuery, cookie ? { headers: { cookie } } : {}), ctx());
+    const link = await tAt(PRE, '/pad-work/testers?key=' + key), set = link.headers.get('set-cookie') || '';
+    check('preview: the right key becomes a cookie for /pad-work only and the key leaves the address',
+      link.status === 302 && link.headers.get('location') === '/pad-work/testers' && set.startsWith('tm_tester=' + key + ';') && /Path=\/pad-work;/.test(set) && /HttpOnly/.test(set) && /Secure/.test(set) && /SameSite=Lax/.test(set) && link.headers.get('cache-control') === 'private, no-store');
+    const page = await tAt(PRE, '/pad-work/testers', 'tm_tester=' + key), html = await page.text();
+    check('preview: the tester page offers the two games in a frame with the camera allowed, private and noindex',
+      page.status === 200 && /NIGHT SHIFT/.test(html) && /PAD WORK/.test(html) && html.includes("frame.allow='camera; screen-wake-lock'") && html.includes('/pad-work/night/index.html?embed=app&coach=') && html.includes('/pad-work/padwork/index.html?discipline=')
+      && page.headers.get('cache-control') === 'private, no-store' && /noindex/.test(page.headers.get('x-robots-tag') || '') && !/supabase|owner=1|tm_owner_preview/i.test(html));
+    const n0 = nexts, file = await tAt(PRE, '/pad-work/night/night.js', 'tm_tester=' + key);
+    check('preview: a tester gets the game files, kept private', file.status === 200 && nexts === n0 + 1 && /^private/.test(file.headers.get('cache-control') || ''));
+    const n1 = nexts;
+    const live = [await tAt('https://apptrainingmode.com', '/pad-work/testers?key=' + key), await tAt('https://apptrainingmode.com', '/pad-work/testers', 'tm_tester=' + key),
+      await tAt('https://apptrainingmode.com', '/pad-work/night/index.html', 'tm_tester=' + key), await tAt('https://lovely-hummingbird-5282da.netlify.app', '/pad-work/padwork/index.html?key=' + key, 'tm_tester=' + key)];
+    check('the live site: the same key and cookie are refused everywhere', live.every((r) => r.status === 404 && !r.headers.get('set-cookie')) && nexts === n1);
+  }
 
   const toml = read('netlify.toml');
   check('netlify.toml keeps the default edge functions folder and does not route /pad-work/ around the gate',

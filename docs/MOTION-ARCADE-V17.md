@@ -76,8 +76,12 @@ arcade it keeps the camera tracker, the rep counter (`range.mjs`), the coach art
   LIFT) and **one** big number at a time. A tempo with a phase of 3 s or more is also counted aloud, with a click.
   A hold shows and speaks no number. In a round the purple figure is the athlete, moved by the camera's depth reading
   (the finger in a touch test); a pale guide figure behind it keeps the tempo, so in time means the two overlap.
+  Camera setup guides the athlete as Pad Work does (`framing.mjs`): step into view, back up, move to the middle of the
+  circle, then every body point in the picture (face, neck, shoulders, torso, elbows, hands, pelvis, knees, toes; nine
+  chips) before the top position is read. Facing the camera both sides must show; side on, the near side is enough.
+  The prompts are spoken from the recorded clips. A set no longer starts with the feet out of the picture.
 - `audio.mjs`: a synth track made on the phone (nothing to license) and the app's recorded coach clips in the profile's
-  voice, copied by the packager (57 lines per voice; a missing one stops the build). No speech engine.
+  voice, copied by the packager (64 lines per voice; a missing one stops the build). No speech engine.
 - `dancer-*.webp`: the neon dancer, cut from the app's own exercise loops by `build-dancer.py`.
 - **To add a movement:** a loop in `build-dancer.py`, an entry in `MOVES`, its place in `makeRound`, and a validated
   motion profile in the counter. Without the last one it must stay unscored.

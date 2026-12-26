@@ -33,6 +33,13 @@ gets the 404. The cookie is a switch, not a password: someone who knows its name
 Local dev (`npm run web`), the CI static servers and `scripts/pad-work-live-check.mjs` have no Netlify edge, so the
 gate does nothing there.
 
+**Tester link (owner, 2026-12-26).** On a pull request's deploy preview only (`deploy-preview-<n>--…netlify.app`),
+`/pad-work/testers?key=<key>` opens a small page with Pad Work and Night Shift in a frame, as the app shows them: no
+account, no XP, none of the app's other held features. The gate holds only the key's SHA-256 (`TESTER_KEY_SHA256`;
+the repository is public, the key is not in it), swaps the key for a cookie scoped to `/pad-work` and redirects. The
+live site's host name never matches, so the key and its cookie are refused there. To end testing set
+`TESTER_KEY_SHA256` to `''`; to issue a new link, put a new key's hash there. The link dies with its pull request.
+
 **Ship day:** delete `netlify/edge-functions/pad-work-gate.mjs` and the "public site gate" block of
 `scripts/test-pad-work.mjs`, set the two `/pad-work/` cache headers in `netlify.toml` back to `public`, flip `PAD_WORK`
 to `true`, all in one PR. The cookie helper can stay (it is harmless) or go with the gate.

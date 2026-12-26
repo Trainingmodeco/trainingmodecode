@@ -325,5 +325,34 @@ if (src) {
   check('the copy matches what the packager makes from the V17 source', r.status === 0, (r.stdout + r.stderr).trim().split('\n').slice(-3).join(' | '));
 } else console.log('  note the source comparison is skipped (set MOTION_ARCADE_SRC=<V17 folder>/dist to run it)');
 
+console.log('\nNight Shift: camera setup guides the athlete to the middle with every body point in view');
+{
+  const { framing, PARTS } = await import('./motion-arcade/night/framing.mjs');
+  // A made-up standing body: centre x (not mirrored), top, height; `turn` 1 faces the camera, 0 is side on.
+  const body = (cx, top = .08, h = .84, turn = 1) => {
+    const lm = Array.from({ length: 33 }, () => [cx, top, 0, 0]);
+    lm[0] = [cx, top + h * .05, 0, .9];
+    for (const [i, fy, dx] of [[11, .2, .13], [13, .36, .16], [15, .5, .16], [23, .52, .08], [25, .74, .08], [27, .93, .08], [29, .96, .08], [31, .98, .09]]) {
+      lm[i] = [cx + dx * turn, top + h * fy, 0, .9]; lm[i + 1] = [cx - dx * turn, top + h * fy, 0, turn ? .9 : .1];
+    }
+    return lm;
+  };
+  const hide = (lm, ...ids) => { for (const i of ids) lm[i][3] = .1; return lm; };
+  const ok = framing(body(.5), 'SQUAT');
+  check('nine body points are checked: face, neck, shoulders, torso, elbows, hands, pelvis, knees, toes',
+    PARTS.join() === 'Face,Neck,Shoulders,Torso,Elbows,Hands,Pelvis,Knees,Toes' && ok.parts.length === 9 && ok.parts.every((p) => p.seen) && ok.ok && Math.abs(ok.offset) < .01);
+  const prompts = [framing(null, 'SQUAT'), framing(body(.8), 'SQUAT'), framing(body(.2), 'SQUAT'), framing(body(.5, 0, 1.02), 'SQUAT')].map((r) => (r.ok ? 'OK' : r.prompt));
+  check('nobody, off to either side (mirrored, as the athlete sees it) and too close each get their own prompt',
+    prompts.join('|') === 'STEP INTO VIEW|MOVE A LITTLE TO YOUR RIGHT|MOVE A LITTLE TO YOUR LEFT|BACK UP A LITTLE', prompts.join('|'));
+  const lost = [[0], [15], [13], [25], [31, 32], [23]].map((ids) => framing(hide(body(.5), ...ids), 'SQUAT'));
+  check('facing the camera, one hidden point holds the start: face, a hand, an elbow, a knee, the toes, a hip',
+    lost.every((r) => !r.ok) && lost.map((r) => r.prompt).join('|') === 'SHOW YOUR FACE|BRING BOTH HANDS INTO VIEW|BRING BOTH HANDS INTO VIEW|SHOW BOTH KNEES|SHOW YOUR FEET|BACK UP A LITTLE', lost.map((r) => r.prompt).join('|'));
+  check('side on, the near side of each pair is enough (squat seen from the side, and the push-up view)', framing(body(.5, .08, .84, 0), 'SQUAT').ok && framing(body(.5, .08, .84, 0), 'PUSHUP').ok);
+  const night = read('scripts/motion-arcade/night/night.js');
+  check('the top position is not read until the athlete is whole and centred, and each prompt has a recorded clip',
+    night.includes("if (state === 'find' && read.stage === 'setup' && !fit.ok) check.sample = null")
+    && ['step_in', 'back_up', 'move_right', 'move_left', 'face', 'hands', 'knees'].every((k) => ['f', 'm'].every((v) => fs.existsSync(new URL(`../public/pad-work/night/voice/${v}/${k}.mp3`, import.meta.url)))));
+}
+
 console.log(`\n${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

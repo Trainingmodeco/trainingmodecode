@@ -88,6 +88,8 @@ const NIGHT_LINES = {
   get_ready: 'get ready', go: 'go', down: 'down', hold: 'hold', up: 'up', last: 'last one', next: 'next up is', squats: 'squats', lunges: 'lunges',
   pushups: 'push ups', slow: 'slow', descent: 'control the descent', everyrep: 'control every rep', low: 'stay low', control: 'controlled',
   tension: 'maximum time under tension', explode: 'explode', many: 'as many as you can', rhythm: 'keep the rhythm', keep: 'keep moving',
+  step_in: 'step into view', back_up: 'back up a little', move_right: 'move a little to your right', move_left: 'move a little to your left',
+  face: 'show your face', hands: 'bring both hands into view', knees: 'show both knees',
   great: 'great work', good: 'good work', perfect: 'perfect rhythm', halfway: 'halfway there', one: 'slow and controlled', paused: 'paused', done: 'session complete',
   ...Object.fromEntries(Array.from({ length: 30 }, (_, i) => ['n' + (i + 1), String(i + 1)])),
 };

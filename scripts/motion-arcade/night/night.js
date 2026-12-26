@@ -7,6 +7,7 @@ import { createStage, W, H, RING } from './stage.mjs?v=17'
 /* eslint-disable import/no-unresolved -- resolved in the package: these files are the arcade's own, next to this one there */
 import { createRange, inspectFrame } from './range.mjs?v=15'
 import { fitnessCamera } from './capture.mjs?v=17'
+import { framing } from './framing.mjs?v=17'
 import { portrait, palette, cues } from './coach.mjs?v=15'
 import { cameraHelp, explain, startup } from '../camera.mjs?v=15'
 /* eslint-enable import/no-unresolved */
@@ -37,6 +38,7 @@ const text = (el, s) => { if (el.textContent !== s) el.textContent = s }
 let state = 'menu' // menu | opening | find | card | play | wait
 let mode = '', cam = null, token = 0, round = [], score = null, at = 0, read = null, signal = null, kneeView = false
 let t0 = 0, goAt = 0, slots = [], beat0 = performance.now(), count = -1, saidPhase = '', resumeRep = 0, waitWhy = '', setEnd = 0, misses = 0
+let fit = null, fitKey = '', fitSince = 0, fitSaid = '', fitSaidAt = 0
 let hint = '', hintUntil = 0, seenJoints = '', depth = 0, trail = [], foundAt = 0, mood = '', moodAt = 0, moodUntil = 0, beatNow = null
 const align = (t) => beat0 + Math.ceil((t - beat0) / (BEAT * 1000)) * BEAT * 1000
 const set = () => round[at]
@@ -94,7 +96,7 @@ async function start(kind) {
 function find() {
   const m = MOVES[set().move]
   read = createRange(set().move); signal = { stage: 'setup', event: 'position', fraction: 0 }
-  kneeView = false; hint = ''; hintUntil = 0; foundAt = performance.now(); trail = []; depth = 0
+  kneeView = false; hint = ''; hintUntil = 0; fit = null; fitSaid = ''; foundAt = performance.now(); trail = []; depth = 0
   audio.intensity(0)
   audio.say(at ? ['next', m.say] : [m.say, 'get_ready'], { now: true, wait: 2500 })
   if (mode === 'touch') { rehearse(); card(); return }
@@ -186,19 +188,22 @@ function best(points) {
 function frame(f) {
   const move = set().move
   const check = inspectFrame(f, move, kneeView)
-  if (check.sample?.kneeView && !kneeView) {
+  fit = framing(f.lm, move, f.aspect || .75)
+  // Every body point in view, in the middle of the circle, before the top position is learned (as Pad Work asks).
+  if (state === 'find' && read.stage === 'setup' && !fit.ok) check.sample = null
+  else if (check.sample?.kneeView && !kneeView) {
     // Feet out of view: a knee view has its own scale, so it may only begin while a range is being learned.
     if (state === 'find' && read.stage === 'setup') { kneeView = true; read = createRange(move) } else check.sample = null
   }
-  if (state !== 'play') joints(check)
+  if (state !== 'play') joints(check, fit)
   feedRange(f.t, check.sample)
 }
-function joints(check) {
+function joints(check, fit) {
   if (check.hint && performance.now() > hintUntil) hint = check.hint; else if (!check.hint && performance.now() > hintUntil) hint = ''
-  const key = check.joints.map((j) => j.name + j.seen).join()
+  const key = fit.parts.map((j) => j.name + j.seen).join()
   if (key === seenJoints) return
   seenJoints = key
-  $('joints').replaceChildren(...check.joints.map((j) => { const s = document.createElement('span'); s.className = j.seen ? 'seen' : ''; s.textContent = (j.seen ? '✓ ' : '') + j.name; return s }))
+  $('joints').replaceChildren(...fit.parts.map((j) => { const s = document.createElement('span'); s.className = j.seen ? 'seen' : ''; s.textContent = (j.seen ? '✓ ' : '') + j.name; return s }))
 }
 function feedRange(t, sample) {
   const r = read.step(t, sample)
@@ -381,8 +386,15 @@ function cueText(word, number = '', note = '') {
 function guide(now) {
   const m = MOVES[set().move], r = signal, lost = r.event === 'lost' || (state === 'find' && r.stage === 'setup' && r.fraction === 0)
   const step = r.stage === 'practice', seen = $('joints').childElementCount > 0 && !$('joints').querySelector('span:not(.seen)')
-  text($('helpTitle'), state === 'wait' ? 'PAUSED' : step ? 'NOW DO ONE FULL REP' : `${m.name}: HOLD THE TOP`)
-  text($('helpText'), hint && (lost || now < hintUntil) ? hint : state === 'wait' ? 'Hold the top for a moment. Your score is saved.' : step ? 'Down and up at your own speed. This one is not scored.' : seen ? (set().move === 'PUSHUP' ? 'Arms straight. Hold still for a second.' : 'Stand tall. Hold still for a second.') : m.place)
+  // Camera setup, as in Pad Work: red or yellow until the athlete is whole and centred, green while the top is read.
+  const setting = mode !== 'touch' && state === 'find' && r.stage === 'setup', adjust = setting && !!fit && !fit.ok
+  const level = adjust ? fit.level : setting && fit ? 'green' : ''
+  if ($('help').dataset.level !== level) { $('help').dataset.level = level; feed.dataset.level = level }
+  const key = adjust ? fit.say : ''
+  if (key !== fitKey) { fitKey = key; fitSince = now; if (!key) fitSaid = '' }
+  if (key && key !== fitSaid && now - fitSince > 400 && now - fitSaidAt > 2600 && now - foundAt > 2800) { fitSaid = key; fitSaidAt = now; audio.say(key, { now: true }) }
+  text($('helpTitle'), adjust ? fit.prompt : state === 'wait' ? 'PAUSED' : step ? 'NOW DO ONE FULL REP' : `${m.name}: HOLD THE TOP`)
+  text($('helpText'), adjust ? fit.tip : hint && (lost || now < hintUntil) ? hint : state === 'wait' ? 'Hold the top for a moment. Your score is saved.' : step ? 'Down and up at your own speed. This one is not scored.' : seen ? (set().move === 'PUSHUP' ? 'Arms straight. Hold still for a second.' : 'Stand tall. Hold still for a second.') : m.place)
   text($('moodLine'), lost && !seen ? 'Step back into view.' : 'Hold the top for a moment.')
   $('steady').firstElementChild.style.width = `${Math.round(100 * (step ? Math.min(1, depth) : r.fraction || 0))}%`
   if (video.videoWidth && feed.dataset.ratio !== `${video.videoWidth}x${video.videoHeight}`) { feed.dataset.ratio = `${video.videoWidth}x${video.videoHeight}`; layout() }
@@ -493,6 +505,8 @@ function drawDancer(move, goal, flip, beat, color, alpha) {
   const own = state === 'play' || state === 'wait', el = $('dancer'), guide = $('ghost')
   mine = own ? mine + (Math.min(1, depth) - mine) * .45 : 0
   figure(el, move, own ? mine : goal, flip, alpha)
+  // While the camera is set up the figure stands where the athlete stands: walk it onto the floor ring.
+  el.style.translate = mode !== 'touch' && state === 'find' && fit ? `${Math.round(fit.offset * 34)}%` : ''
   guide.hidden = state !== 'play'
   if (state === 'play') figure(guide, move, goal, flip, 1)
   const timed = state === 'play' && set().reps.length > 0, close = !timed || Math.abs(mine - goal) < .2
