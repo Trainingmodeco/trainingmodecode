@@ -241,8 +241,8 @@
    "size": 5748
   },
   "/night/index.html": {
-   "sha256": "01d33988f9d0fa60662e3e6d7db80b8946d4343924c7c7cd472ea6a0f7e7b32a",
-   "size": 11219
+   "sha256": "7b941b49c398cad614a5daf35a0580e5f1351f1d7cf6fc926fdaf41841476a4d",
+   "size": 12403
   },
   "/night/m-poses.webp": {
    "sha256": "aab8b3f469a4e47523d90fc8395a529bfea111a8b44dc5d46df96d0447e26c5e",
@@ -253,8 +253,8 @@
    "size": 542228
   },
   "/night/night.js": {
-   "sha256": "2d709a15a6eb338de2d20211a9464943340fd1a0b4b456a2e919548cbc964aea",
-   "size": 35195
+   "sha256": "68d421c6a046bedb44afded1c826b6caff26d670e41a5c28e7b369ec77f13a30",
+   "size": 35270
   },
   "/night/range.mjs": {
    "sha256": "8e85588e1338f3142274a7739aea8dbb181c2422352bc008a22a983c898e4722",
@@ -265,8 +265,8 @@
    "size": 1444630
   },
   "/night/stage.mjs": {
-   "sha256": "fed1f8043fc3fee80090b5fd7c8bae61dd68ab849f3e762c45a51e30949867ac",
-   "size": 5580
+   "sha256": "8f9deeea2c1e7babe45afa9dc16005c7f10e81d7d9fd8fd3f524ca35f8bf3721",
+   "size": 5609
   },
   "/night/voice/f/control.mp3": {
    "sha256": "8f0d0aab1be3ad044d766325b55648db5a31b407796526a3ccb63b16cea0b9d8",
@@ -725,7 +725,7 @@
    "size": 3884
   },
   "/offline.assets.mjs": {
-   "sha256": "f55c65a509060c0696121e157955398bf2cadf633032f5db36de3cfdc25ac047",
+   "sha256": "b79f435b19b19e81ffff6150c8798e32b3d24bc91fde17af58da3bbf2c46730a",
    "size": 16302
   },
   "/offline.css": {

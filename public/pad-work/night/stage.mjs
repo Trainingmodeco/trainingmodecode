@@ -8,7 +8,7 @@ export function createStage(canvas, { onThunder = () => {} } = {}) {
   const dust = Array.from({ length: 34 }, (_, i) => ({ x: (i * 397) % W, y: (i * 211) % H, s: 1 + i % 3, v: 6 + i % 9 }))
   let last = -1, bolt = -10, next = 5, lite = false, dip = 0
   function size() {
-    const w = Math.round(Math.min(1250, Math.max(420, canvas.clientWidth * (lite ? .7 : 1.05))))
+    const w = Math.round(Math.min(1250, Math.max(420, canvas.clientWidth * (lite ? 1 : Math.min(2, devicePixelRatio || 1)))))
     if (canvas.width !== w) { canvas.width = w; canvas.height = Math.round(w * H / W) }
     return w / W
   }
@@ -48,7 +48,7 @@ export function createStage(canvas, { onThunder = () => {} } = {}) {
         const flash = Math.exp(-(t - bolt) * 4)
         if (flash > .02) { c.fillStyle = `rgba(200,202,255,${.34 * flash})`; c.fillRect(0, 0, 630, 540) }
       }
-      c.strokeStyle = '#cbc6ff66'; c.lineWidth = 1.4; c.beginPath()
+      c.strokeStyle = '#cbc6ff8c'; c.lineWidth = 2.6; c.beginPath()
       for (let j = 0, n = lite ? 90 : 210; j < n; j++) {
         const y = (j * 83 + t * (330 + j % 7 * 49)) % 560, x = (j * 137) % 650 - y * .06
         c.moveTo(x, y); c.lineTo(x - 2, y + 14 + j % 18)

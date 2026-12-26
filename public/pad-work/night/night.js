@@ -51,7 +51,7 @@ function show(next) {
   feed.hidden = mode !== 'camera' || !on
   if (next !== 'play' && next !== 'wait' && next !== 'find') moodUntil = 0
   beatNow = null
-  $('ribbon').hidden = !['card', 'play', 'wait'].includes(next)
+  $('ribbon').hidden = !(next === 'card' || next === 'play' || (next === 'wait' && waitWhy === 'short'))
   $('help').hidden = !(next === 'opening' || next === 'find' || (next === 'wait' && waitWhy !== 'short'))
   $('card').hidden = next !== 'card'
   $('cue').hidden = !(next === 'card' || next === 'play' || (next === 'wait' && waitWhy === 'short'))
@@ -129,8 +129,8 @@ function card() {
 function wait(why, rep) {
   if (state !== 'play') return
   waitWhy = why; resumeRep = Math.max(0, rep); goAt = performance.now()
-  if (why !== 'short') audio.say('paused', { now: true }); else cueText('TOP', 'HOLD THE TOP FOR A MOMENT')
-  show('wait'); gesture(why === 'short' ? 'short' : 'lost', 2600)
+  if (why !== 'short') audio.say('paused', { now: true }); else cueText('TOP', '', 'HOLD THE TOP FOR A MOMENT')
+  show('wait'); gesture(why === 'short' ? 'short' : 'lost', why === 'short' ? 2600 : Infinity)
 }
 function resume() {
   const s = set(), now = performance.now()
@@ -230,7 +230,7 @@ const current = () => (set().reps.length ? Math.max(0, trackAt(set(), (performan
 function rep(timing, t) {
   const s = set(), x = (t - t0) / 1000
   if (!s.reps.length) {
-    score.rep(at, 'BLITZ', false); const n = ++count2; rate('BLITZ', '', String(n)); audio.hit('GREAT')
+    score.rep(at, 'BLITZ', false); const n = ++count2; rate('BLITZ', '', 'GREAT!'); audio.hit('GREAT')
     if (n % 5 === 0) gesture(n % 10 ? 'nice' : 'streak')
     if (n <= 30) audio.say('n' + n, { now: true, wait: 400 })
     return
@@ -271,7 +271,7 @@ function drawMood(now) {
   el.hidden = !on
   if (!on) return
   const [key, words, color] = GESTURES[mood]
-  text($('moodText'), words); el.style.setProperty('--mood', color)
+  text($('moodText'), words); el.style.setProperty('--mood', color); el.classList.toggle('wide', mood === 'lost')
   bust(who, key, now - moodAt, calm)
 }
 function hud() {
@@ -322,6 +322,7 @@ const practice = Object.fromEntries(Object.keys(MOVES).map((m) => [m, makeSet(m,
 
 function play(now) {
   const s = set(), x = (now - t0) / 1000, lead = (goAt - now) / 1000, cue = $('cue')
+  cue.classList.toggle('blitz', state === 'play' && !s.reps.length)
   if (state === 'card' && lead <= 0) {
     count2 = 0
     if (signal && signal.stage !== 'ready') { state = 'play'; goAt = now; wait('lost', 0); return { depth: 0, color: PHASES[3][1], rep: 0 } }
@@ -329,14 +330,14 @@ function play(now) {
   }
   if (lead > 0) {
     const n = Math.ceil(lead)
-    if (n !== count && n <= 3) { audio.tick(false); cueText(String(n), '') } else if (n > 3) cueText('', '')
+    if (n !== count && n <= 3) { audio.tick(false); cueText('GET READY', String(n)) } else if (n > 3) cueText('GET READY')
     count = n
     return { depth: 0, color: PHASES[3][1], rep: 0 }
   }
   if (!s.reps.length) {
     const left = Math.max(0, s.length - x)
     if (Math.ceil(left) !== count) { count = Math.ceil(left); if (count <= 3 && count > 0) audio.tick(false); if (count === Math.floor(s.length / 2)) audio.say('halfway', { wait: 400 }) }
-    cueText(String(Math.ceil(left)), 'AS MANY AS YOU CAN')
+    cueText('REPS', String(count2)); cue.style.setProperty('--left', `${100 * left / s.length}%`) // the number is the reps, the bar is the time
     if (left <= 0) { audio.tick(true); next() }
     return { depth: trackAt(practice[s.move], (x * 2.1) % practice[s.move].reps[0].end).depth, color: BLITZ, rep: Math.floor(x / 2.2) }
   }
@@ -348,16 +349,15 @@ function play(now) {
   })
   if (x >= s.length) {
     if (!setEnd) setEnd = now
-    cueText('', '')
+    cueText('')
     if (slots.at(-1) !== 0 && now - setEnd > 700) { next(); return { depth: 0, color: PHASES[3][1], rep: 0 } }
     return { depth: 0, color: PHASES[3][1], rep: s.reps.length - 1 }
   }
   const g = trackAt(s, x), [name, color, say] = PHASES[g.phase]
   const len = s.reps[g.rep].plan[g.phase]
   beatNow = { phase: g.phase, done: len ? 1 - g.left / len : 1 }
-  const count3 = g.phase < 3 && counted(s.reps[g.rep]) ? Math.max(1, Math.min(len, Math.floor(len - g.left + 1e-6) + 1)) : 0
-  cue.classList.toggle('count', !!count3)
-  cueText(name, g.phase === 3 ? `REP ${g.rep + 1} OF ${s.reps.length}` : count3 ? Array.from({ length: count3 }, (_, i) => i + 1).join('  ') : `${Math.ceil(g.left)}`)
+  const second = Math.max(1, Math.min(len, Math.floor(len - g.left + 1e-6) + 1)), count3 = g.phase < 3 && counted(s.reps[g.rep]) ? second : 0
+  if (g.phase === 3) cueText(name, '', `REP ${g.rep + 1} OF ${s.reps.length}`); else cueText(name, String(second))
   const key = g.rep + ':' + g.phase + ':' + count3
   if (key !== saidPhase) {
     saidPhase = key
@@ -370,17 +370,19 @@ function play(now) {
   cue.style.opacity = 1
   return { ...g, color }
 }
-function cueText(big, small) {
-  const c = $('cue'), key = big + '|' + small
-  if (state !== 'play') c.classList.remove('count')
+// A word, one number, a short note: never two numbers.
+function cueText(word, number = '', note = '') {
+  const c = $('cue'), key = [word, number, note].join('|')
   if (c.dataset.key === key) return
-  c.dataset.key = key; c.replaceChildren(big, Object.assign(document.createElement('small'), { textContent: small }))
+  c.dataset.key = key
+  c.replaceChildren(...[['b', word], ['span', number], ['small', note]].filter(([, t]) => t !== '').map(([tag, t]) => Object.assign(document.createElement(tag), { textContent: t })))
 }
 function guide(now) {
   const m = MOVES[set().move], r = signal, lost = r.event === 'lost' || (state === 'find' && r.stage === 'setup' && r.fraction === 0)
   const step = r.stage === 'practice', seen = $('joints').childElementCount > 0 && !$('joints').querySelector('span:not(.seen)')
   text($('helpTitle'), state === 'wait' ? 'PAUSED' : step ? 'NOW DO ONE FULL REP' : `${m.name}: HOLD THE TOP`)
   text($('helpText'), hint && (lost || now < hintUntil) ? hint : state === 'wait' ? 'Hold the top for a moment. Your score is saved.' : step ? 'Down and up at your own speed. This one is not scored.' : seen ? (set().move === 'PUSHUP' ? 'Arms straight. Hold still for a second.' : 'Stand tall. Hold still for a second.') : m.place)
+  text($('moodLine'), lost && !seen ? 'Step back into view.' : 'Hold the top for a moment.')
   $('steady').firstElementChild.style.width = `${Math.round(100 * (step ? Math.min(1, depth) : r.fraction || 0))}%`
   if (video.videoWidth && feed.dataset.ratio !== `${video.videoWidth}x${video.videoHeight}`) { feed.dataset.ratio = `${video.videoWidth}x${video.videoHeight}`; layout() }
 }
@@ -423,46 +425,45 @@ function place(el, x, y, w, h) {
 function layout() {
   const w = main.clientWidth, h = main.clientHeight
   if (!w || !h) return
-  const menu = state === 'menu', setupH = menu ? $('setup').offsetHeight : 0
-  const ribbon = Math.min(110, h * .18), floor = menu ? h - setupH - 4 : h - ribbon - 78
-  const ringY = floor - Math.min(34, h * .05)
-  const k = Math.max(ringY / RING[1], w * .5 / RING[0], w * .47 / 457)
-  Object.assign($('scene').style, { width: `${W * k}px`, height: `${H * k}px`, left: `${w / 2 - RING[0] * k}px`, top: `${ringY - RING[1] * k}px` })
-  const size = Math.min(w * .56, floor * .42)
-  place($('dancer'), w * .48 - size / 2, floor - size, size, size)
-  // Full size, as before the redesign: the box holds the tallest pose, every pose stands on the same floor line.
-  const tall = Math.min(w * .92, floor * .74), room = tall * TALLEST
-  place($('coach'), w * .78 - room / 2, floor - room - 4, room, room)
-  coachTall = tall
-  place($('ribbon'), 0, h - ribbon - 62, w, ribbon)
-  $('drag').style.top = `${h - ribbon - 84}px`
-  const cardTop = Math.max(78, h * .13)
-  $('card').style.top = `${cardTop}px`
-  $('cue').style.top = `${state === 'card' ? cardTop + $('card').offsetHeight + 8 : Math.max(84, h * .15)}px`; $('rate').style.top = `${Math.max(180, h * .27)}px`
-  $('mood').style.top = `${Math.max(248, h * .36)}px`
-  const big = state === 'opening' || state === 'find' || (state === 'wait' && waitWhy !== 'short'), r = (video.videoWidth || 3) / (video.videoHeight || 4)
+  const menu = state === 'menu', touch = mode === 'touch', full = w - 16, ratio = W / H
+  const big = !touch && (state === 'opening' || state === 'find' || (state === 'wait' && waitWhy !== 'short')), r = (video.videoWidth || 3) / (video.videoHeight || 4)
+  const ribbon = Math.min(110, h * .18), track = h - ribbon - 62, helpH = $('help').offsetHeight
+  // The whole gym is always in view: the picture is never cropped, only made smaller where the rest needs the room.
+  let top = 68, ph = full / ratio
+  if (menu) { const free = h - $('setup').offsetHeight - 70; ph = Math.min(ph, Math.max(90, free)); top = 62 + Math.max(0, (free - ph) / 2) }
+  else if (big) ph = Math.max(90, Math.min(ph, h - 62 - helpH - 20 - top - 180))
+  else ph = Math.max(90, Math.min(ph, track - top - 118))
+  const pw = ph * ratio, under = top + ph
+  Object.assign($('panel').style, { left: `${(w - pw) / 2}px`, top: `${top}px`, width: `${pw}px`, height: `${ph}px` })
+  $('hud').style.top = menu ? `${top - 62}px` : '0'
+  // The dancer on the floor ring, where the athlete stands; the coach at the far right, at the arcade's size.
+  const size = ph * .66
+  place($('dancer'), pw * RING[0] / W - size / 2, ph * .885 - size, size, size)
+  coachTall = ph * .89
+  const room = coachTall * TALLEST
+  place($('coach'), pw * .87 - room / 2, ph * .965 - room, room, room)
+  $('dancer').style.opacity = state === 'card' ? '0' : '.78'
+  place($('ribbon'), 0, track, w, ribbon)
+  $('drag').style.top = `${track - 22}px`
+  let side = 0
   if (big) {
-    // The help card and the bottom buttons keep their room, the picture takes the rest.
-    const fh = Math.max(110, Math.min(h * .5, (w - 24) / r, h - 62 - 10 - $('help').offsetHeight - 66)), fw = fh * r
-    Object.assign(feed.style, { left: `${(w - fw) / 2}px`, top: '62px', width: `${fw}px`, height: `${fh}px` })
-    $('help').style.top = `${62 + fh + 10}px`
+    // The help card and the bottom buttons keep their room, the camera picture takes the rest.
+    const fh = Math.max(110, Math.min((w - 24) / r, h - 62 - helpH - 20 - under)), fw = fh * r
+    Object.assign(feed.style, { left: `${(w - fw) / 2}px`, top: `${under + 8}px`, width: `${fw}px`, height: `${fh}px` })
+    $('help').style.top = `${under + fh + 14}px`
   } else {
-    // The athlete's own picture: bottom left, under the coach's reaction and clear of the ribbon.
-    const top = Math.max(h * .55, 372), room = h - ribbon - 66 - top, fh = Math.max(96, Math.min(Math.min(104, w * .25) / r, h * .24, room))
-    Object.assign(feed.style, { left: '10px', top: `${Math.min(top, h - ribbon - 66 - fh)}px`, width: `${fh * r}px`, height: `${fh}px` })
-    $('help').style.top = `${h * .3}px`
+    const fh = Math.min(track - under - 14, w * .42 / r), fw = fh * r
+    Object.assign(feed.style, { left: '8px', top: `${under + 7}px`, width: `${fw}px`, height: `${fh}px` })
+    $('help').style.top = `${under + 8}px`
+    if (!touch) side = fw + 8
   }
-  if (mode === 'touch' && !menu) $('help').style.top = `${h * .3}px`
-  $('coach').style.visibility = big && mode === 'camera' ? 'hidden' : ''
-  $('dancer').style.visibility = big && mode === 'camera' && state !== 'find' ? 'hidden' : ''
-  // See-through where the athlete stands; solid as the small demonstration beside the camera picture.
-  $('dancer').style.opacity = big && mode === 'camera' ? '1' : '.6'
-  // While the camera learns a movement, the dancer shows it in the corner of the picture.
-  if (big && mode === 'camera' && state === 'find') { const s = Math.min(150, h * .24); place($('dancer'), w - s - 16, 66, s, s) }
+  const room2 = track - under - (touch ? 20 : 0)
+  Object.assign($('cue').style, { left: `${side}px`, top: `${under}px`, height: `${room2}px` })
+  $('cue').style.setProperty('--n', `${Math.min(128, room2 - 46)}px`)
   coachKey = '' // a resized canvas is an empty one
-  Object.assign(box, { w, h, ribbon })
+  Object.assign(box, { w, h, ribbon, pw })
 }
-new ResizeObserver(layout).observe(main); new ResizeObserver(() => { if (state === 'menu') layout() }).observe($('setup'))
+new ResizeObserver(layout).observe(main); new ResizeObserver(() => { if (!$('help').hidden) layout() }).observe($('help')); new ResizeObserver(() => { if (state === 'menu') layout() }).observe($('setup'))
 video.addEventListener('resize', layout)
 
 function drawDancer(move, d, flip, beat, color, alpha) {
@@ -478,7 +479,7 @@ function drawDancer(move, d, flip, beat, color, alpha) {
   if (f > .01) { c.globalAlpha = f * alpha; c.drawImage(img, (i + 1) * cell, 0, cell, cell, 0, 0, s, s) }
   c.restore()
   const glow = calm ? 8 : 6 + 10 * Math.exp(-beat * 4)
-  el.style.filter = `drop-shadow(0 0 ${glow.toFixed(1)}px ${color})`
+  el.style.filter = `brightness(1.5) drop-shadow(0 0 ${glow.toFixed(1)}px ${color})`
 }
 let coachKey = '', coachTall = 0
 // The arcade's pose sheet: 0 kneeling and pointing, 1 kneeling and shouting, 2 squat, 3 lunge, 4 arm up, 5 thumbs up.
@@ -533,7 +534,7 @@ function drawCoach(move, now) {
   }
   const side = coachTall * POSE_SIZE[n]
   // A wide pose (the lunge reaches out) is moved in so the screen edge never cuts it.
-  const reach = n === 3 ? (who === 'f' ? .43 : .38) : .31, mid = Math.min(s / 2, box.w - side * reach - 2 - parseFloat(el.style.left))
+  const reach = n === 3 ? (who === 'f' ? .43 : .38) : .31, mid = Math.min(s / 2, box.pw - side * reach - 2 - parseFloat(el.style.left))
   c.save(); c.translate(mid, s - side)
   if (n === 3 && who === 'f') c.scale(-1, 1) // she points towards the middle, as he does
   c.drawImage(img, n % 3 * 384, Math.floor(n / 3) * 384, 384, 384, -side / 2, 0, side, side)
