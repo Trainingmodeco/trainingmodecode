@@ -15,7 +15,9 @@
 //      one runtime, one pose model, asking first on mobile data;
 //   3b. turns the games' PNG art into lossless WebP (every pixel checked), and has the camera start on the light model
 //      on a phone that already proved too slow for the full one;
-//   4. adds the app's bridge to Night Shift (scripts/motion-arcade/night-host.mjs): result out, award back.
+//   4. replaces Night Shift's page and game with the app's own (scripts/motion-arcade/night/): the arcade's tracker,
+//      rep counter and coach art stay, and the app's bridge (night-host.mjs) carries the result out and the award back.
+//      The recorded coach clips it speaks are copied from public/voice, because its frame stays inside BASE/.
 // Every patch asserts that the text it changes is there, so a newer arcade that moved something fails here, loudly,
 // instead of shipping half-patched. --check rebuilds into memory and compares with what is on disk.
 import fs from 'node:fs';
@@ -76,7 +78,18 @@ const block = (name) => {
 };
 
 const { files } = await import(pathToFileURL(path.join(SRC, 'offline.assets.mjs')).href);
-const DROP = new Set(['/', '/manifest.json']);
+// Night Shift is the app's own game since 2026-12-26: these arcade files are not shipped. A key here must exist.
+const NIGHT_OUT = ['/night/', '/night/night.js', '/night/games.mjs', '/night/phase.mjs', '/night/rank.mjs', '/night/tempo.mjs'];
+for (const k of NIGHT_OUT) if (!(k in files)) throw new Error('the arcade no longer has ' + k);
+const DROP = new Set(['/', '/manifest.json', ...NIGHT_OUT]);
+// What the coach says, from the app's recorded bank. Every line must exist in both voices.
+const NIGHT_LINES = {
+  get_ready: 'get ready', go: 'go', down: 'down', hold: 'hold', up: 'up', last: 'last one', next: 'next up is', squats: 'squats', lunges: 'lunges',
+  pushups: 'push ups', slow: 'slow', descent: 'control the descent', everyrep: 'control every rep', low: 'stay low', control: 'controlled',
+  tension: 'maximum time under tension', explode: 'explode', many: 'as many as you can', rhythm: 'keep the rhythm', keep: 'keep moving',
+  great: 'great work', good: 'good work', perfect: 'perfect rhythm', halfway: 'halfway there', one: 'slow and controlled', paused: 'paused', done: 'session complete',
+  ...Object.fromEntries(Array.from({ length: 30 }, (_, i) => ['n' + (i + 1), String(i + 1)])),
+};
 const keys = [...Object.keys(files).filter((k) => !DROP.has(k)), '/sw.js']; // the worker is not in its own list
 const disk = (k) => (k.endsWith('/') ? k + 'index.html' : k);
 
@@ -90,6 +103,12 @@ for (const k of keys) {
     if (got !== REPLACED[rel]) throw new Error(`${rel} changed in the arcade: compare it with scripts/motion-arcade/offline-app.mjs, then update REPLACED`);
     out.set(rel, fs.readFileSync(path.join(here, 'motion-arcade', 'offline-app.mjs')));
     continue;
+  }
+  if (rel === '/night/m-poses.png') {
+    // The male coach's pose sheet was exported with a half-see-through white backdrop: clear it, keep the figure.
+    const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
+    for (let i = 3; i < data.length; i += 4) data[i] = Math.max(0, Math.min(255, Math.round((data[i] - 230) * 10.2)));
+    buf = await sharp(data, { raw: info }).png().toBuffer();
   }
   if (toWebp(rel)) {
     const webp = await sharp(buf).webp({ lossless: true, exact: true, effort: 6 }).toBuffer();
@@ -107,13 +126,10 @@ for (const k of keys) {
         'if(nav?!routes.has(p):!/^\\/pad-work\\/(?:vendor\\/|models\\/|brand\\/|night\\/|moves\\/|padwork\\/|(?:camera|tracking|motion|offline)\\.)/.test(p))return', rel);
     }
     if (rel === '/offline.assets.mjs') {
-      // The hub and the manifest are not part of the app's copy, the bridge is.
+      // The hub, the manifest and the arcade's own Night Shift are not part of the app's copy.
       s = must(s, ' "/": ' + files['/'] + ',\n', '', rel);
       s = must(s, ' "/manifest.json": ' + files['/manifest.json'] + ',\n', '', rel);
-    }
-    if (rel === '/night/index.html') {
-      // The app's bridge runs before the game (module scripts run in document order).
-      s = must(s, '<script type=module src="night.js?v=17">', `<script type="module" src="host.mjs?v=${VERSION}"></script><script type=module src="night.js?v=17">`, rel);
+      for (const k of NIGHT_OUT) s = must(s, ` "${BASE}${k}": ${files[k]},\n`, '', rel);
     }
     if (rel === '/camera.mjs') {
       // One pose model per phone: V17 starts on the full model and drops to the light one when the phone cannot keep
@@ -139,25 +155,6 @@ for (const k of keys) {
       s = must(s, '/padwork/merged.png', '/padwork/merged.webp', rel);
     }
     if (rel === '/night/coach.mjs') s = must(s, './reactions.png', './reactions.webp', rel);
-    if (rel === '/night/index.html') {
-      s = must(s, 'url(gym.png)', 'url(gym.webp)', rel);
-      s = must(s, ' Preview plays cues without scoring.', '', rel);
-      // Start camera sat below the fold on a phone: keep the start row on screen until a round begins.
-      s = must(s, '<main><header>', '<style>body:not(.training) nav:has(#start){position:sticky;bottom:0;z-index:30;justify-content:center;background:#0e0818f7;border-top:1px solid #4b365e;margin:8px 0;padding:10px 0}</style><main><header>', rel);
-      s = must(s, '<img id=person src=m.png ', '<img id=person src=m.webp ', rel);
-      // Pad Work ships with a content policy that keeps it to its own site; Night Shift had none. Camera pictures are
-      // processed on the phone, and this makes the page unable to send anything anywhere else.
-      s = must(s, '<meta name="theme-color"', `<meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob:; form-action 'none'; base-uri 'none'"><meta name="theme-color"`, rel);
-    }
-    if (rel === '/night/night.js') {
-      s = must(s, "coach.value+'.png'", "coach.value+'.webp'", rel);
-      s = must(s, "id+'-poses.png'", "id+'-poses.webp'", rel);
-    }
-    if (rel === '/night/night.js') {
-      s = must(s, "if(msg==='COMPLETE')showResult(round,false);",
-        "if(msg==='COMPLETE'){showResult(round,false);try{window.TMNightHost&&window.TMNightHost.result({game,move:firstMove||move.value,level:level.selectedIndex,mode,reps:round.slice(),partials,ending})}catch{}}", rel);
-      s = must(s, 'firstMove=move.value;remainingMs=30000;', "firstMove=move.value;try{window.TMNightHost&&window.TMNightHost.started(m)}catch{};remainingMs=30000;", rel);
-    }
     if (rel === '/padwork/index.html') {
       // The side-by-side comparison page is a developer preview and is not part of the app's copy.
       // Same for Pad Work's two start buttons: side by side, on screen while the menu is open.
@@ -178,12 +175,22 @@ for (const k of keys) {
   }
   out.set(rel, buf);
 }
-// The Night Shift bridge.
-const host = fs.readFileSync(path.join(here, 'motion-arcade', 'night-host.mjs'));
-out.set('/night/host.mjs', host);
+// Night Shift: the app's page, game, dancer art, bridge and recorded lines.
+const added = new Map();
+const own = (rel, buf) => { if (out.has(rel)) throw new Error('already packaged: ' + rel); out.set(rel, buf); added.set(rel, buf.length); };
+const nightDir = path.join(here, 'motion-arcade', 'night');
+for (const f of fs.readdirSync(nightDir).sort()) own('/night/' + f, fs.readFileSync(path.join(nightDir, f)));
+own('/night/host.mjs', fs.readFileSync(path.join(here, 'motion-arcade', 'night-host.mjs')));
+for (const [short, voice] of [['f', 'female'], ['m', 'male']]) {
+  const dir = path.join(here, '..', 'public', 'voice', voice);
+  const { clips } = JSON.parse(fs.readFileSync(path.join(dir, 'manifest.json'), 'utf8'));
+  for (const [key, phrase] of Object.entries(NIGHT_LINES)) {
+    if (!clips[phrase]) throw new Error(`no recorded ${voice} clip for "${phrase}"`);
+    own(`/night/voice/${short}/${key}.mp3`, fs.readFileSync(path.join(dir, clips[phrase].file)));
+  }
+}
 // Pad Work's app cut (which controls show, sound, gym, level).
-const tailor = fs.readFileSync(path.join(here, 'motion-arcade', 'pad-tailor.mjs'));
-out.set('/padwork/tailor.mjs', tailor);
+own('/padwork/tailor.mjs', fs.readFileSync(path.join(here, 'motion-arcade', 'pad-tailor.mjs')));
 
 // The offline pack must list what was packaged, with the sizes it now has (the worker checks .wasm and .task sizes
 // only, the panel shows the total).
@@ -195,8 +202,9 @@ out.set('/padwork/tailor.mjs', tailor);
     if (!key.startsWith(BASE + '/') || !out.has(rel)) throw new Error('offline list names a file that was not packaged: ' + key);
     return ` "${name}": ${out.get(rel).length}${comma}`;
   });
-  s = must(s, `\n "${BASE}/night/games.mjs":`, `\n "${BASE}/night/host.mjs": ${host.length},\n "${BASE}/night/games.mjs":`, '/offline.assets.mjs');
-  s = must(s, `\n "${BASE}/padwork/stage.mjs":`, `\n "${BASE}/padwork/tailor.mjs": ${tailor.length},\n "${BASE}/padwork/stage.mjs":`, '/offline.assets.mjs');
+  // The game's page is listed by its folder, as the arcade lists its own.
+  const rows = [...added].map(([rel, size]) => ` "${BASE}${rel.replace(/\/index\.html$/, '/')}": ${size},\n`).join('');
+  s = must(s, `\n "${BASE}/night/coach.mjs":`, `\n${rows} "${BASE}/night/coach.mjs":`, '/offline.assets.mjs');
   out.set('/offline.assets.mjs', Buffer.from(s, 'utf8'));
 }
 

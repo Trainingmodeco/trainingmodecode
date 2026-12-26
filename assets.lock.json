@@ -427,6 +427,18 @@
     "size": 181344,
     "sha1": "bfc281e8d059398bb8ffb6a8c4b95b939b60ff91"
   },
+  "pad-work/night/dancer-lunge.webp": {
+    "size": 171608,
+    "sha1": "f2ea8028a711cbf5afc8213f94e55a325f4bc68d"
+  },
+  "pad-work/night/dancer-pushup.webp": {
+    "size": 142668,
+    "sha1": "e83aa4c3a999f33362bac02cb8f131b248cfa19a"
+  },
+  "pad-work/night/dancer-squat.webp": {
+    "size": 131712,
+    "sha1": "e8e975972307b32f747eca3900b3d4ddc96fe199"
+  },
   "pad-work/night/f-poses.webp": {
     "size": 1447952,
     "sha1": "e74ee3f46c725b82d595a9a323e4082bc3bf6be9"
@@ -440,8 +452,8 @@
     "sha1": "534a9a3a912346d0b5dc791fc6d38fb496edd9e0"
   },
   "pad-work/night/m-poses.webp": {
-    "size": 1707928,
-    "sha1": "58ec80fadead898c91e4277d0b667ce97884395a"
+    "size": 1413364,
+    "sha1": "d23728cd0d31b0c9a57d241dcdaed5f5a195bc18"
   },
   "pad-work/night/m.webp": {
     "size": 542228,

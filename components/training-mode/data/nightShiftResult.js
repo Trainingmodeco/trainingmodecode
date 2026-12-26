@@ -7,13 +7,14 @@
 import { XP_PER_FIT_EXERCISE } from './userStats';
 
 export const NIGHT_BASE = '/pad-work/night';
-// game -> the most reps a round can hold (0: no limit of its own; the checks below still bound it).
-export const NIGHT_GAMES = { tempo: 6, practice: 0, rush: 0, survival: 12, circuit: 9, boss: 8 };
-export const NIGHT_MOVES = new Set(['SQUAT', 'LUNGE', 'PUSHUP']);
+// One game since 2026-12-26: 'chamber', six sets of squats, lunges and push-ups with random tempo styles
+// (scripts/motion-arcade/night/chamber.mjs). A round mixes the movements, so its move is 'MIX'.
+export const NIGHT_GAMES = new Set(['chamber']);
+export const NIGHT_MOVES = new Set(['MIX']);
 export const NIGHT_LEVELS = new Set(['foundation', 'intermediate', 'advanced']);
 export const NIGHT_MAX_SECONDS = 20 * 60;       // no round runs longer; a longer claim is refused
 export const NIGHT_MAX_AGE_MS = 10 * 60 * 1000; // a result older than this, or from the future, is refused
-export const NIGHT_MAX_FREE_REPS = 200;         // Practice has no rep limit of its own
+export const NIGHT_MAX_REPS = 200;              // six sets, all-out ones included, stay well under this
 export const NIGHT_MIN_REPS = 5;                // a round with fewer counted reps earns no XP
 export const NIGHT_DAILY_CAP = 3;               // Night Shift rounds that earn XP in a day; later rounds are still logged
 const int = (n) => Number.isInteger(n) && n >= 0;
@@ -28,15 +29,14 @@ export function validateNightResult(event, { expectedOrigin, expectedSource, see
   if (reasons.length) return { ok: false, reasons };
   if (typeof d.id !== 'string' || d.id.length < 8 || d.id.length > 80) reasons.push('id');
   else if (seenIds.has(d.id)) reasons.push('duplicate');
-  if (!Object.hasOwn(NIGHT_GAMES, d.game)) reasons.push('game');
+  if (!NIGHT_GAMES.has(d.game)) reasons.push('game');
   if (!NIGHT_MOVES.has(d.move)) reasons.push('move');
   if (!NIGHT_LEVELS.has(d.level)) reasons.push('level');
-  if (d.input !== 'camera') reasons.push('input'); // a preview is never a result
+  if (d.input !== 'camera') reasons.push('input'); // a touch test is never a result
   for (const k of ['reps', 'onTempo', 'activeSeconds', 'excluded']) if (!int(d[k])) reasons.push(k);
   if (!reasons.length) {
-    const limit = NIGHT_GAMES[d.game];
     if (d.onTempo > d.reps) reasons.push('onTempo>reps');
-    if (limit ? d.reps > limit : d.reps > NIGHT_MAX_FREE_REPS) reasons.push('reps>limit');
+    if (d.reps > NIGHT_MAX_REPS) reasons.push('reps>limit');
     if (d.activeSeconds > NIGHT_MAX_SECONDS) reasons.push('activeSeconds');
     if (d.reps > d.activeSeconds + 2) reasons.push('implausible-rate'); // nobody does more than a counted rep a second
     const end = Date.parse(d.endedAt);

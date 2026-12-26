@@ -17,7 +17,7 @@ const { XP_PER_FIT_EXERCISE, addNightShiftSession, loadStats } = await import('.
 
 const ORIGIN = 'https://app.example', FRAME = {}, NOW = Date.parse('2026-12-25T12:00:00Z');
 const good = (over = {}) => ({ origin: ORIGIN, source: FRAME, data: {
-  v: 1, type: 'nightshift_result', id: 'ns-12345678', feature: 'fit_mode', mode: 'night_shift', game: 'tempo', move: 'SQUAT', level: 'foundation', input: 'camera',
+  v: 1, type: 'nightshift_result', id: 'ns-12345678', feature: 'fit_mode', mode: 'night_shift', game: 'chamber', move: 'MIX', level: 'foundation', input: 'camera',
   reps: 6, onTempo: 4, bestStreak: 3, points: 99999, grade: 'SSS', excluded: 1, outcome: 'ROUND CLEAR', failed: false, endedEarly: false, activeSeconds: 40,
   cameraVerified: true, xp: 9999, startedAt: new Date(NOW - 41000).toISOString(), endedAt: new Date(NOW - 1000).toISOString(), ...over } });
 const opts = (over = {}) => ({ expectedOrigin: ORIGIN, expectedSource: FRAME, now: NOW, ...over });
@@ -33,14 +33,11 @@ check('another type or version is refused', why(good({ type: 'padwork_result' })
 check('the same round twice is refused', why(good(), { seenIds: new Set(['ns-12345678']) }) === 'duplicate');
 check('a short or missing id is refused', why(good({ id: 'x' })) === 'id' && why(good({ id: undefined })) === 'id');
 check('an unknown game, move or level is refused', why(good({ game: 'toString' })) === 'game' && why(good({ move: 'BURPEE' })) === 'move' && why(good({ level: 'pro' })) === 'level');
-check('a preview (no camera) is never a result', why(good({ input: 'demo' })) === 'input' && why(good({ input: 'touch' })) === 'input');
+check('a touch test (no camera) is never a result', why(good({ input: 'touch' })) === 'input');
 check('counts must be whole and not negative', why(good({ reps: 2.5 })) === 'reps' && why(good({ onTempo: -1 })) === 'onTempo' && why(good({ activeSeconds: '40' })) === 'activeSeconds');
 check('more on tempo than reps is refused', why(good({ onTempo: 7 })) === 'onTempo>reps');
-check('more reps than the game holds is refused', why(good({ reps: 7, onTempo: 4 })) === 'reps>limit' && why(good({ game: 'boss', reps: 9 })) === 'reps>limit'
-  && why(good({ game: 'practice', reps: 201, activeSeconds: 600 })) === 'reps>limit');
-check('Rep Rush and Practice have no limit of their own', N.validateNightResult(good({ game: 'rush', reps: 18, onTempo: 0, activeSeconds: 31 }), opts()).ok
-  && N.validateNightResult(good({ game: 'practice', reps: 40, onTempo: 0, activeSeconds: 200 }), opts()).ok);
-check('more than a rep a second is refused', why(good({ game: 'rush', reps: 40, onTempo: 0, activeSeconds: 30 })) === 'implausible-rate');
+check('more reps than six sets can hold is refused', why(good({ reps: 201, activeSeconds: 600 })) === 'reps>limit' && N.validateNightResult(good({ reps: 90, onTempo: 20, activeSeconds: 240 }), opts()).ok);
+check('more than a rep a second is refused', why(good({ reps: 40, onTempo: 0, activeSeconds: 30 })) === 'implausible-rate');
 check('a round longer than 20 minutes is refused', why(good({ activeSeconds: 1201 })) === 'activeSeconds');
 check('an old result, or one from the future, is refused', why(good({ endedAt: new Date(NOW - 11 * 60000).toISOString() })) === 'timestamp' && why(good({ endedAt: new Date(NOW + 60000).toISOString() })) === 'timestamp'
   && why(good({ endedAt: 'soon' })) === 'timestamp');
@@ -60,10 +57,53 @@ check('the round is one Fit Mode row with the app\'s XP', (() => {
   store.clear(); const before = loadStats().xp;
   addNightShiftSession(15, res);
   const st = loadStats(), row = st.sessions[st.sessions.length - 1];
-  return st.xp === before + 15 && row.type === 'Fit Mode' && row.from === 'nightShift' && row.xpEarned === 15 && row.nightShift.game === 'tempo' && row.nightShift.reps === 6;
+  return st.xp === before + 15 && row.type === 'Fit Mode' && row.from === 'nightShift' && row.xpEarned === 15 && row.nightShift.game === 'chamber' && row.nightShift.reps === 6;
 })());
 const { favoriteFor } = await import('../components/training-mode/data/favorites.js');
 check('a Night Shift row counts for no shortcut (it is not an unknown old row)', favoriteFor({ type: 'Fit Mode', from: 'nightShift' }) === null);
+
+console.log('Night Shift: the rounds');
+{
+  const C = await import('./motion-arcade/night/chamber.mjs');
+  const seeded = (n) => () => { n = (n * 1103515245 + 12345) % 2147483648; return n / 2147483648; };
+  const rounds = Array.from({ length: 400 }, (_, i) => C.makeRound(i % 3, seeded(i + 1)));
+  check('there are ten tempo styles, each with its own timing', C.STYLES.length === 10 && new Set(C.STYLES.map((s) => String(s.plan))).size === 10 && new Set(C.STYLES.map((s) => s.name)).size === 10);
+  check('a round is six sets: squats, lunges and push-ups, two each, six different styles', rounds.every((r) => r.length === 6 && new Set(r.map((s) => s.style.id)).size === 6 && ['SQUAT', 'LUNGE', 'PUSHUP'].every((m) => r.filter((s) => s.move === m).length === 2)));
+  check('the order and the styles are random, and every style comes up', new Set(rounds.map((r) => r.map((s) => s.move + s.style.id).join())).size > 350 && new Set(rounds.flatMap((r) => r.map((s) => s.style.id))).size === 10);
+  check('push-ups come first or last (the phone moves once), and the all-out set is never first', rounds.every((r) => r[2].move !== 'PUSHUP' && r[3].move !== 'PUSHUP' && r[0].style.id !== 'blitz'));
+  check('a higher level means longer sets and closer timing', C.LEVELS[0].tolerance > C.LEVELS[1].tolerance && C.LEVELS[1].tolerance > C.LEVELS[2].tolerance
+    && C.STYLES.every((s) => C.makeSet('SQUAT', s, 2).length > C.makeSet('SQUAT', s, 0).length));
+  check('the track starts and ends every rep at the top and reaches the bottom', C.STYLES.filter((s) => s.plan).every((s) => { const x = C.makeSet('SQUAT', s, 1); return x.reps.every((r) => C.trackAt(x, r.start + .001).depth < .01 && C.trackAt(x, r.start + r.plan[0] + r.plan[1] / 2).depth > .99 && C.trackAt(x, r.end - .01).depth === 0); }));
+  const j = (t, plan, off = 0, tol = .6) => C.judge(t, plan, tol, off);
+  check('on tempo and on the beat is PERFECT, late is GREAT, off tempo says how to fix it', j([4.1, .1, 1], [4, 0, 1]).rating === 'PERFECT' && j([4.1, .1, 1], [4, 0, 1], 1.5).rating === 'GREAT'
+    && j([1.5, 0, 1], [4, 0, 1]).tip === 'SLOWER DOWN' && j([2, .2, 2], [2, 3, 2]).tip === 'HOLD LONGER' && j([2, 0, 5], [2, 0, 2]).tip === 'FASTER UP' && j([.5, 2, 5], [4, 0, 1]).rating === 'GOOD');
+  check('a fast phase can be faster than asked', j([.4, 0, 4], [1, 0, 4], 0, .42).onTempo && j([4, 0, .3], [4, 0, 1], 0, .42).onTempo);
+  // The counter itself (the arcade's range.mjs) on a player who follows the dancer exactly, at a phone's 24 frames a second.
+  const { createRange } = await import('../public/pad-work/night/range.mjs');
+  const off = [];
+  for (const [li, lv] of C.LEVELS.entries()) for (const style of C.STYLES.filter((s) => s.plan)) for (const move of Object.keys(C.MOVES)) {
+    const set = C.makeSet(move, style, li), read = createRange(move), dt = 1000 / 24;
+    const at = (d) => ({ y: .3 + .2 * d, size: .5, angle: 170 - 90 * d, split: .3 * d, top: d < .1 });
+    let t = 0, n = 0;
+    for (; t < 4000; t += dt) { const x = t / 1000 - 1.5; read.step(t, at(x < 0 ? 0 : x < 1 ? x : x < 2 ? 2 - x : 0)); }
+    const t0 = t;
+    for (; t < t0 + set.length * 1000 + 400; t += dt) {
+      const e = read.step(t, at(C.trackAt(set, (t - t0) / 1000).depth));
+      if (e.event === 'partial' || e.event === 'timeout') off.push(`${style.id} ${move} ${lv.name} ${e.event}`);
+      if (e.event !== 'rep') continue;
+      const due = set.reps[n].start + style.plan[0] + style.plan[1] + style.plan[2] * .78;
+      const v = C.judge(e.timing, style.plan, lv.tolerance, (t - t0) / 1000 - due); n++;
+      if (v.rating !== 'PERFECT') off.push(`${style.id} ${move} ${lv.name} ${v.rating} ${v.tip} ${e.timing.map((x) => x.toFixed(2))}`);
+    }
+    if (n !== set.reps.length) off.push(`${style.id} ${move} ${lv.name} counted ${n} of ${set.reps.length}`);
+  }
+  check('a player who follows the dancer exactly gets PERFECT on every rep, in every style, movement and level', off.length === 0, `${off.length}: ${off.slice(0, 6).join(' | ')}`);
+  const r = rounds[0], all = C.scorer(r);
+  r.forEach((s, i) => { for (let k = 0; k < s.goal; k++) all.rep(i, s.style.plan ? 'PERFECT' : 'BLITZ', !!s.style.plan); });
+  const lazy = C.scorer(r); lazy.rep(0, 'GOOD', false); for (let k = 0; k < 60; k++) lazy.extra();
+  check('a full round on tempo is five stars, a missed rep breaks the streak, extra reps buy nothing', all.stars() === 5 && lazy.stars() === 0 && lazy.state.points === 100
+    && (all.miss(), all.state.streak === 0) && [0, 4, 8, 14].map(C.multiplier).join() === '1,2,3,4');
+}
 
 console.log('Night Shift: the address');
 check('the coach follows the profile', N.nightSrc('female') === '/pad-work/night/index.html?embed=app&coach=f&bottom=16' && [undefined, null, '', 'male', 'other'].every((x) => N.nightSrc(x) === '/pad-work/night/index.html?embed=app&coach=m&bottom=16'));
@@ -98,7 +138,23 @@ const outside = texts.filter((f) => /(?:src|href)=["']https?:|fetch\(["'`]https?
 check('no packaged page or script loads anything from another site', outside.length === 0, outside.join(' '));
 const night = read('public/pad-work/night/night.js'), host = read('public/pad-work/night/host.mjs'), nightPage = read('public/pad-work/night/index.html');
 check('Night Shift carries the app\'s bridge, loaded before the game', nightPage.indexOf('src="host.mjs') > 0 && nightPage.indexOf('src="host.mjs') < nightPage.indexOf('src="night.js'));
-check('the game calls the bridge when a round starts and when it ends', night.includes('window.TMNightHost.started(m)') && night.includes('window.TMNightHost.result({game,move:firstMove||move.value'));
+check('the game calls the bridge when a round starts and when it ends', night.includes('window.TMNightHost?.started(kind)') && night.includes('window.TMNightHost?.result({ mode: kind'));
+check('the menu is two buttons at the bottom of the screen: no pickers, previews or switches', (() => {
+  const ids = [...nightPage.matchAll(/<(?:button|select|input)[^>]*id="([a-z]+)"/gi)].map((m) => m[1]).sort().join(' ');
+  return ids === 'again back end skip start touch' && !/<select|<input/.test(nightPage) && /#cta\{position:sticky;bottom:0/.test(nightPage);
+})());
+check('the background never stops: a slow phone and reduced motion both keep drawing', (() => {
+  const st = read('public/pad-work/night/stage.mjs');
+  return /stage\.draw\(now/.test(night) && !/stage\.stop/.test(night) && /lite \? 1 \/ 15 : 1 \/ 30/.test(st) && !/if \(calm\) return/.test(st);
+})());
+check('sound starts with the start tap, from recorded clips; the phone\'s speech engine is never used', /mode = kind;[^]{0,200}audio\.unlock\(\)/.test(night) && !/speechSynthesis/.test(night + read('public/pad-work/night/audio.mjs')));
+check('every line the game says is packaged in both voices, as recorded in the app', (() => {
+  const said = [...(night + read('public/pad-work/night/chamber.mjs')).matchAll(/say: '([a-z_]+)'|audio\.say\(([^;]*?)\)/g)].flatMap((m) => (m[1] ? [m[1]] : [...m[2].replace(/\{[^}]*\}/g, '').matchAll(/'([a-z_]{2,})'/g)].map((x) => x[1])));
+  const bank = Object.fromEntries(['female', 'male'].map((v) => [v[0], new Set(Object.values(JSON.parse(read(`public/voice/${v}/manifest.json`)).clips).map((c) => c.file))]));
+  const hash = (f) => crypto.createHash('sha256').update(fs.readFileSync(root(f))).digest('hex');
+  const known = Object.fromEntries(['female', 'male'].map((v) => [v[0], hash(`public/voice/${v}/${JSON.parse(read(`public/voice/${v}/manifest.json`)).clips['get ready'].file}`)]));
+  return said.length > 25 && bank.f.size > 1000 && ['f', 'm'].every((v) => said.every((k) => pkg.files[`/night/voice/${v}/${k}.mp3`]) && [1, 15, 30].every((n) => pkg.files[`/night/voice/${v}/n${n}.mp3`]) && hash(`public/pad-work/night/voice/${v}/get_ready.mp3`) === known[v]);
+})());
 check('the bridge sends counts to its own origin only, and only for a camera round', host.includes("window.parent.postMessage(p, location.origin)") && !/postMessage\([^)]*['"]\*['"]/.test(host)
   && host.includes("r.mode !== 'camera'"));
 check('the bridge takes the award only from the app that framed it', host.includes("e.source !== window.parent || e.origin !== location.origin") && host.includes("m.type !== 'nightshift_award'"));
@@ -165,7 +221,7 @@ console.log('offline download: only what this phone needs');
   check('it asks first on mobile data, data saver and phones that cannot tell (iPhone); Wi-Fi and desktop download by themselves',
     O.metered({ connection: { type: 'cellular' } }, true) && O.metered({ connection: { saveData: true, type: 'wifi' } }, false) && O.metered({ connection: { effectiveType: '3g' } }, false) && O.metered({}, true)
     && !O.metered({ connection: { type: 'wifi' } }, true) && !O.metered({ connection: { effectiveType: '4g' } }, false) && !O.metered({}, false));
-  check('the art is WebP, not PNG', !all.some((k) => /\/(padwork|night)\/.*\.png$/.test(k)) && all.filter((k) => /\/(padwork|night)\/.*\.webp$/.test(k)).length === 15);
+  check('the art is WebP, not PNG', !all.some((k) => /\/(padwork|night)\/.*\.png$/.test(k)) && all.filter((k) => /\/(padwork|night)\/.*\.webp$/.test(k)).length === 18);
 
   const site = 'https://app.example';
   const maps = new Map();
@@ -222,12 +278,12 @@ check('both games get it in their address', N.nightSrc('male', gameLevel(at(3, '
   && P.padWorkSrc('MMA', 'male', { level: gameLevel(at(8, 'Practice'), 'fight') }).endsWith('&difficulty=hard'));
 check('the screens ask for it', read('components/training-mode/FitNightShift.jsx').includes("gameLevel(loadStats(), 'fit')") && read('components/training-mode/PracticePadWork.jsx').includes("gameLevel(loadStats(), 'fight')"));
 check('the game pages apply it', read('public/pad-work/padwork/index.html').includes('src="tailor.mjs?v=17"') && read('public/pad-work/padwork/tailor.mjs').includes('window.setComboTier?.(difficulty)')
-  && read('public/pad-work/night/host.mjs').includes('pick.selectedIndex = index'));
+  && read('public/pad-work/night/host.mjs').includes('Your level: ${name[index]}') && night.includes("q.get('level')"));
 
 console.log('camera wording and the start buttons');
 const packed = ['camera.mjs', 'camera.css', 'night/index.html', 'night/night.js', 'padwork/index.html', 'padwork/vault.mjs'].map((f) => read(`public/pad-work/${f}`)).join('\n');
 check('nothing sends the athlete out of the app to use the camera', !/device browser|in your browser|Open in new tab|Open in browser|Copy game link|Paste the game link|intent:\/\//i.test(packed));
-check('start buttons stay on screen in both games', read('public/pad-work/night/index.html').includes('body:not(.training) nav:has(#start){position:sticky')
+check('start buttons stay on screen in both games', read('public/pad-work/night/index.html').includes('#cta{position:sticky;bottom:0')
   && read('public/pad-work/padwork/index.html').includes('html #setup .tmCta.tmCta{position:sticky'));
 
 const src = process.env.MOTION_ARCADE_SRC;

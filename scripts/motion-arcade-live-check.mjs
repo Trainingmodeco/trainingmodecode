@@ -3,7 +3,7 @@
 //   - held for everyone: no PAD WORK tab in Practice and no NIGHT SHIFT chip on the Fit hub without the owner preview;
 //   - owner preview, Pad Work (V17 page): a TOUCH round is played, the app logs a Practice row with its own XP and the
 //     page's result card shows that XP; every discipline opens the one page with its ?discipline=;
-//   - owner preview, Night Shift: the chip opens the game in a frame with the profile's coach; a tempo PREVIEW logs
+//   - owner preview, Night Shift: the chip opens the game in a frame with the profile's coach; a TOUCH TEST logs
 //     nothing; a camera round's result (sent through the page's bridge) is logged as one Fit Mode row with the app's
 //     XP, and the page shows it; a forged or repeated message changes nothing;
 //   - mid-round, the app's back arrow asks "End this round?" in both games;
@@ -199,7 +199,7 @@ await check('owner preview, Pad Work: every discipline opens the one page with i
   } finally { await a.c.close(); }
 });
 
-await check('owner preview, Night Shift: the chip opens the game with the profile\'s coach; a preview logs nothing; a camera round is logged with the app\'s XP', async () => {
+await check('owner preview, Night Shift: the chip opens the game with the profile\'s coach; a touch test logs nothing; a camera round is logged with the app\'s XP', async () => {
   const a = await openApp({ owner: true, female: true });
   const { p } = a;
   try {
@@ -216,20 +216,23 @@ await check('owner preview, Night Shift: the chip opens the game with the profil
     if (!(await onScreen(p, 'night-shift-frame', '#start'))) throw new Error('Start camera is off screen when the game opens');
     await S(1500);
     await shot(p, 'night-1-menu');
-    if (await f.locator('#coach').isVisible()) throw new Error('the coach picker shows in the app');
-    if ((await f.locator('#coach').inputValue()) !== 'f') throw new Error('the coach does not follow the profile');
     const before = await stats(p);
-    // A preview plays by itself: nothing is sent and nothing is logged.
-    // The owner's cut: no preview, sample or switches on screen, and the level comes from the athlete's XP.
     const night = await (await p.locator('[data-testid="night-shift-frame"]').elementHandle()).contentFrame();
-    const cut = await night.evaluate((list) => list.filter((s) => document.querySelector(s)?.getClientRects().length), ['#demo', '#studio', '#sample', '#sound', '#fx', '#voice', '#level', '#autoOption']);
-    if (cut.length) throw new Error('Night Shift still shows ' + cut.join(' '));
+    const shown = await night.evaluate(() => [...document.querySelectorAll('button,select,input')].filter((e) => e.checkVisibility({ contentVisibilityAuto: true, visibilityProperty: true }) && !e.closest('details:not([open])')).map((e) => e.id || e.className));
+    if (shown.join() !== 'start,touch') throw new Error('the menu shows more than its two buttons: ' + shown.join());
     if (!/Your level: Foundation\. Intermediate unlocks at athlete level 3\./.test(await f.locator('#tmLevel').innerText())) throw new Error('Night Shift does not say the level');
-    // The preview button is hidden, not removed: it still proves a preview logs nothing.
-    await f.locator('#demo').evaluate((el) => el.click());
+    // The background is alive: two looks at the same canvas a moment apart differ.
+    const sky = () => night.evaluate(() => document.getElementById('sky').toDataURL().slice(-4000));
+    const one = await sky(); await S(400);
+    if (one === await sky()) throw new Error('the background stands still');
+    // The touch test plays the whole game without a camera, and logs nothing.
+    await f.locator('#touch').click();
     await S(2500);
     if ((await f.locator('html').getAttribute('data-phase')) !== 'round') throw new Error('the page does not report a running round');
-    await shot(p, 'night-2-preview');
+    if (!/^SET 1 OF 6/.test(await f.locator('#cardTop').innerText())) throw new Error('no first set');
+    await shot(p, 'night-2-touch');
+    await S(3500);
+    await shot(p, 'night-2-set');
     // Mid-round the app's back arrow asks first; KEEP GOING stays, END ROUND presses the game's own End round.
     await p.getByRole('button', { name: 'Back to Fit Mode' }).click({ timeout: 4000 });
     await p.locator('[data-testid="night-shift-confirm"]').waitFor({ timeout: 3000 });
@@ -240,24 +243,24 @@ await check('owner preview, Night Shift: the chip opens the game with the profil
     await S(900);
     if ((await f.locator('html').getAttribute('data-phase')) === 'round') throw new Error('END ROUND did not end the round');
     if (!(await p.locator('[data-testid="night-shift-frame"]').count())) throw new Error('END ROUND left the screen');
-    if ((await stats(p)).rows.length !== before.rows.length) throw new Error('a preview was logged');
+    if ((await stats(p)).rows.length !== before.rows.length) throw new Error('a touch test was logged');
     // A camera round, as the game reports it at its end (recognition itself needs a person and a camera).
     const frameHandle = await (await frame.elementHandle()).contentFrame();
     // An instant "round" first: six reps in no time is not a workout, and the app must refuse it.
     await frameHandle.evaluate(() => {
       window.TMNightHost.started('camera');
-      window.TMNightHost.result({ game: 'tempo', move: 'SQUAT', level: 0, mode: 'camera', reps: [true, true, true, true, true, true], partials: 0, ending: 'ROUND CLEAR' });
+      window.TMNightHost.result({ mode: 'camera', level: 0, reps: 6, onTempo: 6, best: 6, points: 900, missed: 0, stars: 1, ending: 'ROUND CLEAR' });
     });
     await S(700);
     if ((await stats(p)).rows.length !== before.rows.length) throw new Error('six reps in zero seconds were logged');
     await frameHandle.evaluate(() => window.TMNightHost.started('camera'));
     await S(8000);
     await frameHandle.evaluate(() => {
-      window.TMNightHost.result({ game: 'tempo', move: 'SQUAT', level: 0, mode: 'camera', reps: [true, true, false, true, true, true], partials: 1, ending: 'ROUND CLEAR' });
+      window.TMNightHost.result({ mode: 'camera', level: 0, reps: 6, onTempo: 5, best: 3, points: 900, missed: 1, stars: 1, ending: 'ROUND CLEAR' });
     });
     await S(900);
     const line = await p.locator('[data-testid="night-shift-line"]').innerText();
-    if (line !== '+15 XP · Tempo Challenge · 6 reps') throw new Error(`award line: "${line}"`);
+    if (line !== '+15 XP · 6 reps') throw new Error(`award line: "${line}"`);
     const mid = await stats(p);
     const row = mid.rows.at(-1);
     if (mid.rows.length !== before.rows.length + 1 || row.type !== 'Fit Mode' || row.from !== 'nightShift' || row.xpEarned !== 15 || mid.xp - before.xp !== 15) throw new Error(`row ${JSON.stringify(row)} xp ${before.xp} -> ${mid.xp}`);
@@ -265,7 +268,7 @@ await check('owner preview, Night Shift: the chip opens the game with the profil
     if (note !== '+15 XP added to Fit Mode.') throw new Error(`page note: "${note}"`);
     await shot(p, 'night-3-logged');
     // Forged: the app's own window claims a result, and the frame's last result is sent again.
-    await p.evaluate(() => window.postMessage({ v: 1, type: 'nightshift_result', id: 'forged-12345', game: 'rush', move: 'SQUAT', level: 'foundation', input: 'camera', reps: 30, onTempo: 0, excluded: 0, activeSeconds: 30, endedAt: new Date().toISOString() }, location.origin));
+    await p.evaluate(() => window.postMessage({ v: 1, type: 'nightshift_result', id: 'forged-12345', game: 'chamber', move: 'MIX', level: 'foundation', input: 'camera', reps: 30, onTempo: 0, excluded: 0, activeSeconds: 30, endedAt: new Date().toISOString() }, location.origin));
     await frameHandle.evaluate(() => window.parent.postMessage(window.TMLastNightResult, location.origin));
     await S(600);
     const end = await stats(p);
@@ -317,9 +320,11 @@ await check('offline: asks on mobile data, saves one game at a time, and both ga
     await c.setOffline(true);
     await p.reload({ waitUntil: 'load' });
     await S(2500);
-    await p.locator('#demo').evaluate((el) => el.click());
+    await p.locator('#touch').evaluate((el) => el.click());
     await S(3000);
-    if ((await phase()) !== 'round' || !(await p.evaluate(() => document.getElementById('person').naturalWidth))) throw new Error('offline Night Shift preview did not run with its coach');
+    // The coach is drawn from its picture: an empty canvas means the art was not saved.
+    const drawn = await p.evaluate(() => ['coach', 'dancer'].every((id) => { const e = document.getElementById(id); return e.getContext('2d').getImageData(0, 0, e.width, e.height).data.some((v) => v > 0); }));
+    if ((await phase()) !== 'round' || !drawn) throw new Error('the offline Night Shift touch test did not run with its coach and dancer');
     if (errors.length) throw new Error(errors.join(' | '));
     return asked;
   } finally { await c.close(); }

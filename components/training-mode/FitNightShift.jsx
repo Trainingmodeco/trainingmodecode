@@ -10,11 +10,11 @@ import useBackGuard from './hooks/useBackGuard';
 import { loadProfile } from './data/userProfile';
 
 // Fit Mode > NIGHT SHIFT (held: NIGHT_SHIFT below, owner preview only until the camera has been tested on real
-// phones). The camera rep game from the Motion Arcade: squats, lunges and push-ups in six game modes, counted on the
-// phone. It is its own page under public/pad-work/night, shown in a frame of the same origin: it asks for the camera
+// phones). The camera rep game from the Motion Arcade: six sets of squats, lunges and push-ups, each with a
+// random tempo to follow, counted on the phone. It is its own page under public/pad-work/night, shown in a frame of the same origin: it asks for the camera
 // in the page, tracks the athlete's joints on the phone, and nothing is recorded or uploaded. When a camera round ends
 // the page posts its counts; the app checks them (data/nightShiftResult.js) and logs a Fit Mode session with XP it
-// works out itself. A preview (no camera) is never logged.
+// works out itself. The touch test (no camera) is never logged.
 // While a round runs (the page's <html data-phase="round">), the back arrow and the phone's Back button ask
 // "End this round?" first, as the app's other players do. END ROUND presses the page's own End round.
 export const NIGHT_SHIFT = false;
@@ -24,7 +24,6 @@ const SOFT = '#A9B4D6';
 const FAINT = '#9a90b8';
 // The hub's bottom lane: clears the tab bar and the BETA chip that floats just above it.
 const BOTTOM_LANE = 'calc(max(108px, var(--tm-resume-top, 0px)) + env(safe-area-inset-bottom, 0px))';
-const GAME_NAMES = { tempo: 'Tempo Challenge', practice: 'Practice', rush: 'Rep Rush', survival: 'Survival', circuit: 'Circuit', boss: 'Boss Battle' };
 
 export default function FitNightShift({ onBack }) {
   // Nobody touches the screen during a camera round: keep the phone awake while this screen is open.
@@ -91,7 +90,7 @@ export default function FitNightShift({ onBack }) {
     return () => window.removeEventListener('message', onMessage);
   }, []);
 
-  const what = last ? `${GAME_NAMES[last.game] || 'Round'} · ${last.reps} reps` : '';
+  const what = last ? `${last.reps} reps` : '';
   const line = !last ? 'Squats, lunges and push-ups, counted by the camera on this phone.'
     : last.xp > 0 ? `+${last.xp} XP · ${what}`
       : last.capped ? `Logged · ${what} · today's Night Shift XP is used up`

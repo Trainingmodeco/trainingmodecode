@@ -1,0 +1,508 @@
+// Night Shift, the app's own game (owner, 2026-12-26), on the Motion Arcade's camera tracker. A neon dancer shows the
+// tempo, the athlete's coach stands beside it, and the ribbon at the bottom is the same track with the player's own
+// depth on it. The rules are in chamber.mjs, the sound in audio.mjs, the moving gym in stage.mjs.
+import { MOVES, STYLES, LEVELS, SETS, makeRound, makeSet, trackAt, judge, scorer, multiplier } from './chamber.mjs?v=17'
+import { createAudio, BEAT } from './audio.mjs?v=17'
+import { createStage, W, H, RING } from './stage.mjs?v=17'
+/* eslint-disable import/no-unresolved -- resolved in the package: these files are the arcade's own, next to this one there */
+import { createRange, inspectFrame } from './range.mjs?v=15'
+import { fitnessCamera } from './capture.mjs?v=17'
+import { portrait, palette } from './coach.mjs?v=15'
+import { cameraHelp, explain, startup } from '../camera.mjs?v=15'
+/* eslint-enable import/no-unresolved */
+
+const $ = (id) => document.getElementById(id)
+const q = new URLSearchParams(location.search)
+const level = ['0', '1', '2'].includes(q.get('level')) ? Number(q.get('level')) : 0
+const who = q.get('coach') === 'f' ? 'f' : 'm'
+const TOL = LEVELS[level].tolerance
+const PHASES = [['LOWER', '#56d8ff', 'down'], ['HOLD', '#ffd268', 'hold'], ['LIFT', '#ff6fc1', 'up'], ['TOP', '#7ff5d0', '']]
+const BLITZ = '#ff9d4d'
+const main = $('game'), feed = $('feed'), video = feed.querySelector('video')
+const audio = createAudio(who), help = cameraHelp($('cameraHelp')), face = portrait($('champ'))
+const stage = createStage($('sky'), { onThunder: () => audio.thunder() })
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const text = (el, s) => { if (el.textContent !== s) el.textContent = s }
+
+// ---- the round
+let state = 'menu' // menu | opening | find | card | play | wait
+let mode = '', cam = null, token = 0, round = [], score = null, at = 0, read = null, signal = null, kneeView = false
+let t0 = 0, goAt = 0, slots = [], beat0 = performance.now(), count = -1, saidPhase = '', resumeRep = 0, waitWhy = '', setEnd = 0, misses = 0
+let hint = '', hintUntil = 0, seenJoints = '', depth = 0, trail = [], coachPose = -1, poseUntil = 0, foundAt = 0
+const align = (t) => beat0 + Math.ceil((t - beat0) / (BEAT * 1000)) * BEAT * 1000
+const set = () => round[at]
+
+function show(next) {
+  state = next
+  const on = next !== 'menu'
+  document.body.classList.toggle('training', on)
+  $('setup').hidden = on; $('end').hidden = !on
+  $('hud').hidden = next === 'opening'
+  $('sets').hidden = $('score').hidden = $('combo').hidden = !on || next === 'opening'
+  feed.hidden = mode !== 'camera' || !on
+  $('ribbon').hidden = !['card', 'play', 'wait'].includes(next)
+  $('help').hidden = !(next === 'opening' || next === 'find' || (next === 'wait' && waitWhy !== 'short'))
+  $('card').hidden = next !== 'card'
+  $('cue').hidden = !(next === 'card' || next === 'play' || (next === 'wait' && waitWhy === 'short'))
+  $('drag').hidden = mode !== 'touch' || !['card', 'play'].includes(next) || at > 0
+  $('joints').hidden = $('steady').hidden = mode !== 'camera' || next === 'opening'
+  $('skip').hidden = next !== 'find'
+  document.body.classList.toggle('lost', next === 'wait' && waitWhy !== 'short')
+  layout()
+}
+
+async function start(kind) {
+  const id = ++token
+  mode = kind; round = makeRound(level); score = scorer(round); at = 0
+  help.hide(); $('rate').style.opacity = 0
+  audio.unlock()
+  audio.preload(['get_ready', 'go', 'down', 'hold', 'up', 'last', 'next', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'squats', 'lunges', 'pushups', 'perfect', 'great'])
+  beat0 = performance.now() + 250
+  audio.intensity(0); audio.start(beat0)
+  $('sets').replaceChildren(...round.map(() => { const i = document.createElement('i'); i.append(document.createElement('b')); return i }))
+  hud()
+  try { window.TMNightHost?.started(kind) } catch { /* outside the app */ }
+  if (kind === 'touch') { find(); return }
+  show('opening')
+  text($('title'), ''); text($('helpTitle'), 'OPENING CAMERA'); text($('helpText'), 'Choose Allow when your phone asks. The video stays on this phone.')
+  const failed = (code) => { if (id !== token) return; stop(); help.show(code); text($('demoHint'), explain(code)[0]) }
+  try {
+    const session = cam = fitnessCamera({
+      video, canvas: $('bones'),
+      onPhase: (p) => { if (id === token && state === 'opening' && startup[p]) { text($('helpTitle'), startup[p][0].toUpperCase()); text($('helpText'), startup[p][1]); layout() } },
+      onFailure: failed,
+      onFrame: (f) => { if (id === token && state !== 'opening') frame(f) },
+    })
+    await session.start()
+    if (id !== token) { session.stop(); return }
+    find()
+  } catch (e) { failed(e.kind || 'camera') }
+}
+
+// A new movement: the camera learns this athlete's top and one full rep first. Not timed and not scored.
+function find() {
+  const m = MOVES[set().move]
+  read = createRange(set().move); signal = { stage: 'setup', event: 'position', fraction: 0 }
+  kneeView = false; hint = ''; hintUntil = 0; foundAt = performance.now(); trail = []; depth = 0
+  audio.intensity(0)
+  audio.say(at ? ['next', m.say] : [m.say, 'get_ready'], { now: true, wait: 2500 })
+  if (mode === 'touch') { rehearse(); card(); return }
+  cam.engine.selectExercise(set().move); cam.resetLevel(set().move !== 'PUSHUP')
+  show('find')
+}
+// The touch test has no camera: teach the same counter a made-up top and one made-up full rep.
+const finger = (d) => ({ y: .3 + .2 * d, size: .5, angle: 170 - 90 * d, split: .3 * d, top: d < .1 })
+function rehearse() {
+  const now = performance.now()
+  for (let t = -4200; t <= -20; t += 30) {
+    const x = (t + 3200) / 1000
+    read.step(now + t, finger(x < 0 ? 0 : x < 1 ? x : x < 1.4 ? 1 : x < 2.4 ? 2.4 - x : 0))
+  }
+}
+
+function card() {
+  const { style, move } = set()
+  goAt = align(performance.now() + 4700); t0 = goAt; count = -1; saidPhase = ''; misses = 0
+  slots = set().reps.map(() => 0); trail = []; setEnd = 0; hint = ''
+  text($('cardTop'), `SET ${at + 1} OF ${SETS} · ${MOVES[move].name}`)
+  text($('cardName'), style.name); text($('cardHint'), style.hint)
+  $('tempo').replaceChildren(...(style.plan ? style.plan.map((s, k) => [s, k]).filter(([s]) => s).map(([s, k]) => {
+    const i = document.createElement('i'); i.style.setProperty('--c', PHASES[k][1]); i.textContent = `${['DOWN', 'HOLD', 'UP'][k]} ${s}s`; return i
+  }) : [Object.assign(document.createElement('i'), { textContent: `${set().length} SECONDS`, style: `--c:${BLITZ}` })]))
+  text($('title'), ''); $('title').append(MOVES[move].name, Object.assign(document.createElement('small'), { textContent: style.name }))
+  audio.intensity(1); audio.say(style.say, { wait: 2600 })
+  show('card')
+}
+
+// Tracking stopped, or a rep came up short: the track waits at the top instead of running away.
+function wait(why, rep) {
+  if (state !== 'play') return
+  waitWhy = why; resumeRep = Math.max(0, rep); goAt = performance.now()
+  if (why !== 'short') audio.say('paused', { now: true }); else cueText('TOP', 'HOLD THE TOP FOR A MOMENT')
+  show('wait')
+}
+function resume() {
+  const s = set(), now = performance.now()
+  if (s.reps.length && resumeRep >= s.reps.length) { next(); return }
+  const held = goAt - t0
+  goAt = align(now + (waitWhy === 'short' ? 900 : 1900))
+  t0 = s.reps.length ? goAt - s.reps[resumeRep].start * 1000 : goAt - held
+  count = -1; saidPhase = ''; trail = []
+  if (waitWhy !== 'short') audio.say('get_ready', { now: true })
+  show('play')
+}
+
+function next() {
+  if (at + 1 >= round.length) { finish('ROUND CLEAR'); return }
+  const good = score.state.share[at]
+  at++
+  if (good >= .75) { pose(4, 2200); audio.say(good >= .95 ? 'perfect' : 'great', { wait: 900 }) }
+  if (round[at].move === round[at - 1].move) card(); else find()
+}
+function stop() {
+  token++; cam?.stop(); cam = null; audio.stop(); video.srcObject = null
+  $('bones').getContext('2d').clearRect(0, 0, 9999, 9999); $('rate').style.opacity = 0
+  text($('demoHint'), menuHint); show('menu')
+}
+function finish(why) {
+  if (state === 'menu') return
+  const s = score.state, kind = mode, stars = score.stars()
+  stop()
+  if (!s.reps && why !== 'ROUND CLEAR') return
+  const clear = why === 'ROUND CLEAR'
+  text($('clearTitle'), clear ? ['SHIFT DONE', 'SHIFT DONE', 'GOOD SHIFT', 'STRONG SHIFT', 'NIGHT BOSS', 'PERFECT NIGHT'][stars] : 'SHIFT ENDED')
+  $('stars').setAttribute('aria-label', `${stars} of 5 stars`)
+  $('stars').replaceChildren(...[0, 1, 2, 3, 4].map((i) => { const e = document.createElement('i'); if (i < stars) { e.className = 'on'; e.style.animationDelay = `${.25 + i * .22}s` } return e }))
+  text($('big'), s.points.toLocaleString('en-US'))
+  text($('bestLine'), kind === 'camera' ? best(s.points) : 'Touch test: not saved')
+  $('tiles').replaceChildren(...[['REPS', s.reps], ['ON TEMPO', s.onTempo], ['BEST STREAK', s.best]].map(([k, v]) => {
+    const e = document.createElement('div'), b = document.createElement('b'); b.textContent = v; e.append(b, k); return e
+  }))
+  $('result').showModal()
+  try { window.TMNightHost?.result({ mode: kind, level, reps: s.reps, onTempo: s.onTempo, best: s.best, points: s.points, missed: s.missed, stars, ending: why }) } catch { /* outside the app */ }
+  if (stars >= 3) audio.cheer()
+  audio.say(clear ? 'good' : 'done', { now: true, wait: 3000 })
+}
+function best(points) {
+  const key = `tm-night-best-${level}`
+  let old = 0
+  try { old = Number(localStorage.getItem(key)) || 0; if (points > old) localStorage.setItem(key, String(points)) } catch { /* private mode */ }
+  return points > old ? (old ? `New best! It was ${old.toLocaleString('en-US')}` : 'Your first score to beat') : `Best at this level: ${old.toLocaleString('en-US')}`
+}
+
+// ---- counting
+function frame(f) {
+  const move = set().move
+  const check = inspectFrame(f, move, kneeView)
+  if (check.sample?.kneeView && !kneeView) {
+    // Feet out of view: a knee view has its own scale, so it may only begin while a range is being learned.
+    if (state === 'find' && read.stage === 'setup') { kneeView = true; read = createRange(move) } else check.sample = null
+  }
+  if (state !== 'play') joints(check)
+  feedRange(f.t, check.sample)
+}
+function joints(check) {
+  if (check.hint && performance.now() > hintUntil) hint = check.hint; else if (!check.hint && performance.now() > hintUntil) hint = ''
+  const key = check.joints.map((j) => j.name + j.seen).join()
+  if (key === seenJoints) return
+  seenJoints = key
+  $('joints').replaceChildren(...check.joints.map((j) => { const s = document.createElement('span'); s.className = j.seen ? 'seen' : ''; s.textContent = (j.seen ? '✓ ' : '') + j.name; return s }))
+}
+function feedRange(t, sample) {
+  const r = read.step(t, sample)
+  if (r.event === 'gap') return
+  react(r, t)
+}
+function react(r, t) {
+  signal = r; depth = r.calibrated ? Math.min(1.12, r.depth) : Math.min(1, r.practiceDrop * 2.2)
+  const now = performance.now()
+  if (r.event === 'baseline') { cam?.lockLevel(); if (state === 'find') audio.say('one', { now: true }) }
+  if (r.event === 'moved') { cam?.resetLevel(set().move !== 'PUSHUP'); if (state === 'play' || state === 'wait' || state === 'card') find(); hint = 'The picture moved. Hold still to set your range again.'; hintUntil = now + 2500; return }
+  if (r.event === 'calibrated' && state === 'find') { audio.hit('GREAT'); card(); return }
+  if (r.event === 'restored' && state === 'wait') { resume(); return }
+  if (r.event === 'lost' && state === 'play') { wait('lost', current()); return }
+  if (state === 'find' && (r.event === 'partial' || r.event === 'timeout')) {
+    hint = r.reason === 'joints' ? 'Keep your knees or elbows in view the whole way.' : r.reason === 'speed' ? 'A little slower, so the camera can follow.' : 'One full rep, all the way down and up.'
+    hintUntil = now + 2600
+  }
+  if (state !== 'play' || now < goAt - 300) return
+  if (r.event === 'partial' || r.event === 'timeout') {
+    const k = current()
+    if (slots[k] === 0) slots[k] = -1
+    score.miss(); rate('MISS', r.reason === 'depth' ? 'GO DEEPER' : 'BACK TO THE TOP')
+    if (set().reps.length) wait('short', k + 1)
+  }
+  if (r.event === 'rep') rep(r.timing, t)
+}
+const current = () => (set().reps.length ? Math.max(0, trackAt(set(), (performance.now() - t0) / 1000).rep) : 0)
+function rep(timing, t) {
+  const s = set(), x = (t - t0) / 1000
+  if (!s.reps.length) {
+    score.rep(at, 'BLITZ', false); const n = ++count2; rate('BLITZ', '', String(n)); audio.hit('GREAT')
+    if (n <= 30) audio.say('n' + n, { now: true, wait: 400 })
+    return
+  }
+  // The rep belongs to the beat it finished closest to. The counter reports it a little before the very top.
+  const due = (r) => r.start + r.plan[0] + r.plan[1] + r.plan[2] * .78
+  let k = 0
+  s.reps.forEach((r, i) => { if (Math.abs(x - due(r)) < Math.abs(x - due(s.reps[k]))) k = i })
+  if (slots[k] === 1) { score.extra(); rate('GOOD', 'FOLLOW THE DANCER'); audio.hit('GOOD'); hud(); return }
+  slots[k] = 1; misses = 0
+  const r = judge(timing, s.reps[k].plan, TOL, x - due(s.reps[k]))
+  const won = score.rep(at, r.rating, r.onTempo)
+  rate(r.rating, r.tip || `+${won}`); audio.hit(r.rating)
+  if (r.rating === 'PERFECT') pose(score.state.streak % 4 === 0 ? 4 : 5, 1100)
+  const st = score.state.streak
+  audio.intensity(st >= 4 ? 2 : 1)
+  if (st && st % 6 === 0) audio.say(st % 12 ? 'perfect' : 'great', { wait: 500 })
+  else if (k === s.reps.length - 2) audio.say('last', { wait: 500 })
+  else if (r.tip.startsWith('SLOWER')) audio.say('slow', { wait: 400 })
+  else audio.say('n' + (k + 1), { wait: 300 })
+  hud()
+}
+let count2 = 0, rated = 0
+const COLORS = { PERFECT: '#ffd268', GREAT: '#7ff5d0', GOOD: '#9db8ff', MISS: '#ff8f8f', BLITZ: BLITZ }
+function rate(kind, small, big) {
+  const e = $('rate')
+  e.replaceChildren(big || (kind === 'MISS' ? 'TOO SHORT' : kind + (kind === 'PERFECT' ? '!' : '')))
+  if (small) e.append(Object.assign(document.createElement('small'), { textContent: small }))
+  e.style.color = COLORS[kind]; rated = performance.now(); hud()
+}
+function pose(n, ms) { coachPose = n; poseUntil = performance.now() + ms }
+function hud() {
+  if (!score) return
+  const s = score.state, m = multiplier(s.streak)
+  text($('score'), s.points.toLocaleString('en-US'))
+  $('sets').querySelectorAll('b').forEach((b, i) => { b.style.width = `${Math.round(s.share[i] * 100)}%` })
+  $('combo').replaceChildren(s.streak > 1 ? `×${m}` : '', Object.assign(document.createElement('small'), { textContent: s.streak > 1 ? `${s.streak} STREAK` : '' }))
+}
+
+// ---- the clock: one step per screen refresh
+let demo = null, demoAt = 0, last = performance.now(), slowFor = 0
+const menuHint = 'Six sets of squats, lunges and push-ups. Every set gets a surprise tempo. Follow the dancer.'
+function pickDemo(now) {
+  const ids = Object.keys(MOVES), n = demo ? demo.n + 1 : 0, styles = STYLES.filter((s) => s.plan)
+  demo = { n, set: makeSet(ids[n % 3], styles[(n * 4) % styles.length], 0) }; demoAt = now
+  text($('title'), ''); $('title').append(demo.set.style.name, Object.assign(document.createElement('small'), { textContent: `${MOVES[demo.set.move].name} · ${demo.set.style.hint}` }))
+}
+function tick(now) {
+  requestAnimationFrame(tick)
+  const dt = now - last; last = now
+  // Slow phone: fewer frames in the background, never a still one.
+  slowFor = dt > 42 && dt < 400 ? slowFor + dt : Math.max(0, slowFor - dt * 2)
+  if (slowFor > 2500) stage.slow()
+  const beat = (((now - beat0) / 1000 / BEAT) % 1 + 1) % 1
+  let goal = { depth: 0, phase: -1, left: 0, rep: 0 }, move = 'SQUAT', color = '#c65cff', power = 0, flip = false
+  if (state === 'menu') {
+    if (!demo || now - demoAt > demo.set.reps[1].end * 1000 + 300) pickDemo(now)
+    move = demo.set.move; goal = trackAt(demo.set, (now - demoAt) / 1000)
+    if (goal.phase >= 0 && goal.phase < 3) color = PHASES[goal.phase][1]
+  } else if (state !== 'opening') {
+    move = set().move
+    if (mode === 'touch') touchStep(now)
+    else if (read && now - Math.max(read.last, foundAt) > 700 && signal?.event !== 'lost') react(read.lost(), now)
+    if (state === 'card' || state === 'play') { goal = play(now); color = goal.color; power = 1 } else if (state === 'find') goal = trackAt(practice[move], ((now - foundAt) / 1000) % practice[move].reps[0].end)
+    if (state === 'find' || state === 'wait') guide(now)
+  }
+  if (goal.rep % 2 && move === 'LUNGE') flip = true
+  document.documentElement.style.setProperty('--phase', color)
+  stage.draw(now / 1000, beat, color, power)
+  drawDancer(move, goal.depth, flip, beat, color, state === 'wait' && waitWhy !== 'short' ? .45 : 1)
+  drawCoach(move, now, beat)
+  if (!$('ribbon').hidden) drawRibbon(now)
+  const age = now - rated
+  $('rate').style.opacity = state !== 'menu' && age < 1000 ? Math.min(1, (1000 - age) / 300) : 0
+  if (age < 1000 && !calm) $('rate').style.transform = `translateY(${-age * .02}px) scale(${1 + .35 * Math.exp(-age / 70)})`
+}
+const practice = Object.fromEntries(Object.keys(MOVES).map((m) => [m, makeSet(m, STYLES[0], 0)]))
+
+function play(now) {
+  const s = set(), x = (now - t0) / 1000, lead = (goAt - now) / 1000, cue = $('cue')
+  if (state === 'card' && lead <= 0) {
+    count2 = 0
+    if (signal && signal.stage !== 'ready') { state = 'play'; goAt = now; wait('lost', 0); return { depth: 0, color: PHASES[3][1], rep: 0 } }
+    show('play'); audio.say('go', { now: true })
+  }
+  if (lead > 0) {
+    const n = Math.ceil(lead)
+    if (n !== count && n <= 3) { audio.tick(false); cueText(String(n), '') } else if (n > 3) cueText('', '')
+    count = n
+    return { depth: 0, color: PHASES[3][1], rep: 0 }
+  }
+  if (!s.reps.length) {
+    const left = Math.max(0, s.length - x)
+    if (Math.ceil(left) !== count) { count = Math.ceil(left); if (count <= 3 && count > 0) audio.tick(false); if (count === Math.floor(s.length / 2)) audio.say('halfway', { wait: 400 }) }
+    cueText(String(Math.ceil(left)), 'AS MANY AS YOU CAN')
+    if (left <= 0) { audio.tick(true); next() }
+    return { depth: trackAt(practice[s.move], (x * 2.1) % practice[s.move].reps[0].end).depth, color: BLITZ, rep: Math.floor(x / 2.2) }
+  }
+  s.reps.forEach((r, i) => {
+    if (slots[i] === 0 && x > r.end + .7) {
+      slots[i] = -1; score.miss(); hud()
+      if (++misses >= 2) { audio.say('keep', { wait: 400 }); misses = 0; rate('GOOD', 'MATCH THE DANCER', 'KEEP MOVING') }
+    }
+  })
+  if (x >= s.length) {
+    if (!setEnd) setEnd = now
+    cueText('', '')
+    if (slots.at(-1) !== 0 && now - setEnd > 700) { next(); return { depth: 0, color: PHASES[3][1], rep: 0 } }
+    return { depth: 0, color: PHASES[3][1], rep: s.reps.length - 1 }
+  }
+  const g = trackAt(s, x), [name, color, say] = PHASES[g.phase]
+  cueText(name, g.phase === 3 ? `REP ${g.rep + 1} OF ${s.reps.length}` : `${Math.ceil(g.left)}`)
+  // The first two reps are called out, so nobody has to look at the screen.
+  const key = g.rep + ':' + g.phase
+  if (key !== saidPhase) { saidPhase = key; if (say && g.rep < resumeRep + 2) audio.say(say, { now: true, wait: 250 }) }
+  cue.style.opacity = 1
+  return { ...g, color }
+}
+function cueText(big, small) {
+  const c = $('cue'), key = big + '|' + small
+  if (c.dataset.key === key) return
+  c.dataset.key = key; c.replaceChildren(big, Object.assign(document.createElement('small'), { textContent: small }))
+}
+function guide(now) {
+  const m = MOVES[set().move], r = signal, lost = r.event === 'lost' || (state === 'find' && r.stage === 'setup' && r.fraction === 0)
+  const step = r.stage === 'practice', seen = $('joints').childElementCount > 0 && !$('joints').querySelector('span:not(.seen)')
+  text($('helpTitle'), state === 'wait' ? 'PAUSED' : step ? 'NOW DO ONE FULL REP' : `${m.name}: HOLD THE TOP`)
+  text($('helpText'), hint && (lost || now < hintUntil) ? hint : state === 'wait' ? 'Hold the top for a moment. Your score is saved.' : step ? 'Down and up at your own speed. This one is not scored.' : seen ? (set().move === 'PUSHUP' ? 'Arms straight. Hold still for a second.' : 'Stand tall. Hold still for a second.') : m.place)
+  $('steady').firstElementChild.style.width = `${Math.round(100 * (step ? Math.min(1, depth) : r.fraction || 0))}%`
+  if (video.videoWidth && feed.dataset.ratio !== `${video.videoWidth}x${video.videoHeight}`) { feed.dataset.ratio = `${video.videoWidth}x${video.videoHeight}`; layout() }
+}
+
+// ---- touch test
+let press = null, slide = 0
+main.addEventListener('pointerdown', (e) => { if (mode === 'touch' && ['card', 'play', 'wait'].includes(state) && !e.target.closest('button')) press = { y: e.clientY - slide * reach(), id: e.pointerId, now: e.clientY } })
+addEventListener('pointermove', (e) => { if (press?.id === e.pointerId) press.now = e.clientY })
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, (e) => { if (press?.id === e.pointerId) press = null })
+const reach = () => main.clientHeight * .26
+let stepped = 0
+function touchStep(now) {
+  const want = press ? Math.max(0, Math.min(1.05, (press.now - press.y) / reach())) : 0
+  slide += (want - slide) * (press ? .5 : .16)
+  if (slide < .004) slide = 0
+  if (read && now - stepped > 15) { stepped = now; feedRange(now, finger(slide)) }
+}
+
+// ---- pictures
+const picture = (src) => { const i = new Image(); i.src = new URL(src, import.meta.url).href; return i }
+const dancers = Object.fromEntries(Object.entries(MOVES).map(([k, m]) => [k, picture(`./dancer-${m.art}.webp`)]))
+const CELLS = 14
+// The coach's art keeps its own drawing; only the skin tone correction of the original game is applied, once.
+function toned(img, w, h) {
+  let out = null
+  return () => {
+    if (out || !img.complete || !img.naturalWidth) return out
+    out = document.createElement('canvas'); out.width = w; out.height = h
+    const c = out.getContext('2d', { willReadFrequently: true }); c.drawImage(img, 0, 0, w, h)
+    try { const d = c.getImageData(0, 0, w, h); palette(d.data, who); c.putImageData(d, 0, 0) } catch { /* keep it as drawn */ }
+    return out
+  }
+}
+const idle = toned(picture(`./${who}.webp`), 591, 665), poses = toned(picture(`./${who}-poses.webp`), 1152, 768)
+const box = {}
+function place(el, x, y, w, h) {
+  Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` })
+  if (el instanceof HTMLCanvasElement) { const k = Math.min(2, devicePixelRatio || 1); el.width = Math.round(w * k); el.height = Math.round(h * k); el.getContext('2d').setTransform(k, 0, 0, k, 0, 0) }
+}
+function layout() {
+  const w = main.clientWidth, h = main.clientHeight
+  if (!w || !h) return
+  const menu = state === 'menu', setupH = menu ? $('setup').offsetHeight : 0
+  const ribbon = Math.min(110, h * .18), floor = menu ? h - setupH - 4 : h - ribbon - 78
+  const ringY = floor - Math.min(34, h * .05)
+  const k = Math.max(ringY / RING[1], w * .5 / RING[0], w * .47 / 457)
+  Object.assign($('scene').style, { width: `${W * k}px`, height: `${H * k}px`, left: `${w / 2 - RING[0] * k}px`, top: `${ringY - RING[1] * k}px` })
+  const size = Math.min(w * .7, floor * .56)
+  place($('dancer'), w * .6 - size / 2, floor - size, size, size)
+  const tall = Math.min(w * .62, floor * .5)
+  place($('coach'), w * .2 - tall * .5, floor - tall - 6, tall, tall)
+  place($('ribbon'), 0, h - ribbon - 62, w, ribbon)
+  $('drag').style.top = `${h - ribbon - 84}px`
+  const cardTop = Math.max(78, h * .13)
+  $('card').style.top = `${cardTop}px`
+  $('cue').style.top = `${state === 'card' ? cardTop + $('card').offsetHeight + 8 : Math.max(84, h * .15)}px`; $('rate').style.top = `${Math.max(150, h * .27)}px`
+  const big = state === 'opening' || state === 'find' || (state === 'wait' && waitWhy !== 'short'), r = (video.videoWidth || 3) / (video.videoHeight || 4)
+  if (big) {
+    // The help card and the bottom buttons keep their room, the picture takes the rest.
+    const fh = Math.max(110, Math.min(h * .5, (w - 24) / r, h - 62 - 10 - $('help').offsetHeight - 66)), fw = fh * r
+    Object.assign(feed.style, { left: `${(w - fw) / 2}px`, top: '62px', width: `${fw}px`, height: `${fh}px` })
+    $('help').style.top = `${62 + fh + 10}px`
+  } else {
+    const fw = Math.min(104, w * .25), fh = Math.min(fw / r, h * .24)
+    Object.assign(feed.style, { left: `${w - fh * r - 12}px`, top: `${h * .3}px`, width: `${fh * r}px`, height: `${fh}px` })
+    $('help').style.top = `${h * .3}px`
+  }
+  if (mode === 'touch' && !menu) $('help').style.top = `${h * .3}px`
+  $('coach').style.visibility = big && mode === 'camera' ? 'hidden' : ''
+  $('dancer').style.visibility = big && mode === 'camera' && state !== 'find' ? 'hidden' : ''
+  // While the camera learns a movement, the dancer shows it in the corner of the picture.
+  if (big && mode === 'camera' && state === 'find') { const s = Math.min(150, h * .24); place($('dancer'), w - s - 16, 66, s, s) }
+  coachKey = '' // a resized canvas is an empty one
+  Object.assign(box, { w, h, ribbon })
+}
+new ResizeObserver(layout).observe(main); new ResizeObserver(() => { if (state === 'menu') layout() }).observe($('setup'))
+video.addEventListener('resize', layout)
+
+function drawDancer(move, d, flip, beat, color, alpha) {
+  const el = $('dancer'), c = el.getContext('2d'), s = parseFloat(el.style.width) || 0, img = dancers[move]
+  c.clearRect(0, 0, s, s)
+  if (!img.naturalWidth || !s) return
+  const cell = img.naturalHeight, x = Math.max(0, Math.min(1, d)) * (CELLS - 1), i = Math.min(CELLS - 2, Math.floor(x)), f = x - i
+  c.save()
+  if (flip) { c.translate(s, 0); c.scale(-1, 1) }
+  // Two neighbouring frames add up to one full picture, so slow reps move smoothly.
+  c.globalCompositeOperation = 'lighter'
+  c.globalAlpha = (1 - f) * alpha; c.drawImage(img, i * cell, 0, cell, cell, 0, 0, s, s)
+  if (f > .01) { c.globalAlpha = f * alpha; c.drawImage(img, (i + 1) * cell, 0, cell, cell, 0, 0, s, s) }
+  c.restore()
+  const glow = calm ? 8 : 6 + 10 * Math.exp(-beat * 4)
+  el.style.filter = `drop-shadow(0 0 ${glow.toFixed(1)}px ${color})`
+}
+let coachKey = ''
+function drawCoach(move, now, beat) {
+  const el = $('coach'), s = parseFloat(el.style.width) || 0
+  if (!calm) el.style.transform = `translateY(${(-3 * Math.sin(beat * Math.PI) * (state === 'play' ? 1 : .4)).toFixed(2)}px)`
+  // On the floor with you for push-ups, on their feet for the rest.
+  const n = now < poseUntil ? coachPose : state === 'wait' && waitWhy !== 'short' ? 2 : state !== 'menu' && move === 'PUSHUP' ? 1 : -1
+  const img = n < 0 ? idle() : poses(), key = `${n}:${s}:${!!img}`
+  if (!img || !s || key === coachKey) return
+  coachKey = key
+  const c = el.getContext('2d'); c.clearRect(0, 0, s, s)
+  if (n < 0) { const h = s, w = h * 591 / 665; c.drawImage(img, (s - w) / 2, 0, w, h) } else c.drawImage(img, n % 3 * 384, Math.floor(n / 3) * 384, 384, 384, 0, 0, s, s)
+}
+function drawRibbon(now) {
+  const c = $('ribbon').getContext('2d'), { w, ribbon: h } = box, s = set(), x = (now - t0) / 1000, px = Math.min(82, w / 5), mid = w * .3
+  const y = (d) => 12 + d * (h - 24)
+  c.clearRect(0, 0, w, h)
+  c.fillStyle = '#0a0414c4'; c.fillRect(0, 0, w, h)
+  c.strokeStyle = '#ffffff1c'; c.lineWidth = 1
+  for (const d of [0, 1]) { c.beginPath(); c.moveTo(0, y(d)); c.lineTo(w, y(d)); c.stroke() }
+  const from = state === 'wait' ? resumeRep : 0, clock = state === 'wait' && s.reps.length ? s.reps[Math.min(from, s.reps.length - 1)].start - .5 : x
+  c.lineCap = 'round'; c.lineJoin = 'round'
+  if (s.reps.length) {
+    for (const [i, r] of s.reps.entries()) {
+      if ((r.end - clock) * px < -mid || (r.start - clock) * px > w - mid) continue
+      let t = r.start
+      r.plan.forEach((len, k) => {
+        if (!len) return
+        c.beginPath()
+        for (let j = 0, n = k === 1 ? 1 : 14; j <= n; j++) { const at2 = t + len * j / n; c.lineTo(mid + (at2 - clock) * px, y(trackAt(s, Math.min(at2, t + len - .001)).depth)) }
+        const done = slots[i], past = t + len < clock
+        c.globalAlpha = past ? .35 : 1
+        c.strokeStyle = PHASES[k][1] + '44'; c.lineWidth = 17; c.stroke()
+        c.strokeStyle = done === -1 ? '#ff8f8f' : PHASES[k][1]; c.lineWidth = 5; c.stroke()
+        t += len
+      })
+      c.globalAlpha = 1
+    }
+  }
+  if (state === 'play') { trail.push([now, depth]); while (trail.length && now - trail[0][0] > 1500) trail.shift() }
+  c.beginPath(); for (const [t, d] of trail) c.lineTo(mid - (now - t) / 1000 * px, y(d))
+  c.strokeStyle = '#ffffffb0'; c.lineWidth = 2.5; c.stroke()
+  c.strokeStyle = '#ffffff66'; c.lineWidth = 2; c.beginPath(); c.moveTo(mid, 4); c.lineTo(mid, h - 4); c.stroke()
+  c.fillStyle = '#fff'; c.shadowColor = '#fff'; c.shadowBlur = 12; c.beginPath(); c.arc(mid, y(Math.min(1.05, depth)), 9, 0, 7); c.fill(); c.shadowBlur = 0
+  c.font = "700 12px 'Chakra Petch',sans-serif"; c.fillStyle = '#ffffffb8'; c.textAlign = 'left'
+  c.fillText('YOU', mid + 14, y(Math.min(1, depth)) + (depth > .5 ? -8 : 18))
+}
+
+// ---- controls
+const again = () => { $('result').close(); start(mode || 'touch') }
+$('start').onclick = () => start('camera')
+$('touch').onclick = () => start('touch')
+$('end').onclick = () => finish('SESSION ENDED')
+$('skip').onclick = () => {
+  const move = set().move
+  while (at < round.length && round[at].move === move) at++
+  if (at >= round.length) { at = round.length - 1; finish('ROUND CLEAR') } else find()
+}
+$('again').onclick = again
+$('back').onclick = () => $('result').close()
+$('result').addEventListener('close', () => audio.stop())
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (state === 'play') wait('lost', current()); audio.suspend() } else if (state !== 'menu') { beat0 = performance.now(); audio.resume(); audio.start(beat0) }
+})
+addEventListener('pagehide', () => { if (state !== 'menu') stop() })
+text($('demoHint'), menuHint)
+face(who, 'win', 9999, calm); setInterval(() => { if ($('result').open) face(who, 'win', performance.now() % 1600, calm) }, 150)
+show('menu'); requestAnimationFrame(tick)

@@ -1,494 +1,508 @@
-import {adaptiveWindow,signalLabel} from '../motion.mjs?v=17'
-import {coverage,sampleRate} from '../tracking.mjs?v=15'
-import {cues,verdict,portrait,palette} from './coach.mjs?v=2'
-import {fitnessCamera} from './capture.mjs?v=17'
-import {cameraHelp,explain,startup} from '../camera.mjs?v=15'
-import {inspectFrame,createRange} from './range.mjs?v=15'
-import {PHASES,COLORS,LEVELS,tempoFor,phaseAt,compareTempo} from './tempo.mjs?v=17'
-const $=s=>document.querySelector(s),ui=Object.fromEntries([...document.querySelectorAll('[id]')].map(e=>[e.id,e])),{person,coach,move,level,target,cue,clock,stats,start,demo,end,voice,note,review,fx,sound}=ui,c=$('canvas').getContext('2d'),video=$('video')
-let storm=!matchMedia('(prefers-reduced-motion: reduce)').matches,audio,talk=false,mode='',cam,epoch=0,i=0,hits=0,elapsed=0,phase=-1,read,token=0,bolt=-10,next=4,color='#ffc552',valid=false
-import {games,status,rotate,free} from './games.mjs'
-let game='tempo',firstMove,remainingMs=30000,timerMark=0,ending='',preview=[]
-let director=null,interrupted=false
-const tolerance=()=>Number((LEVELS[level.selectedIndex].tolerance*(director?.factor??1)).toFixed(2))
-const goal=()=>games[game][1]
-const tempo=()=>tempoFor(free(game)?0:level.selectedIndex,i)
-const tiles=[...document.querySelectorAll('.phaseTile')]
-function updatePhaseUI(k=-1,progress=0,done=false){
- tiles.forEach((tile,j)=>{
-  tile.classList.toggle('active',j===k&&!done)
-  tile.querySelector('.phaseFill').style.width=(done||j<k?100:j===k?100*progress:0)+'%'
- })
-}
-function plan(){
- const p=tempo(),l=LEVELS[level.selectedIndex]
- ui.tempoType.textContent=l.description+' · ±'+tolerance()+'s each phase'+(director?' · '+director.label:'')
- target.textContent='Rep '+Math.min(i+1,goal())+' / '+goal()+' · '+p.reduce((a,b)=>a+b,0)+'s total · Lower / Hold / Lift'
- tiles.forEach((tile,j)=>{
-  tile.querySelector('strong').textContent=p[j]+'s'
-  tile.classList.toggle('skipped',p[j]===0)
-  tile.querySelector('small').textContent=['Eccentric',p[1]?'Isometric':'No pause','Concentric'][j]
- })
- ui.roundPattern.innerHTML=Array.from({length:goal()},(_,j)=>'<div class="'+(j<i?'past':j===i?'current':'')+'" title="Rep '+(j+1)+'">'+tempoFor(level.selectedIndex,j).join('–')+'</div>').join('')
- updatePhaseUI()
-}
-level.onchange=()=>{director=null;i=0;plan();ui.phaseFeedback.hidden=true};plan()
-coach.onchange=()=>{
- lastPose='';blinkState='';ui.idle.hidden=true
- person.hidden=!coach.value
- if(coach.value)person.src=coach.value+'.webp'
- else closeStudio()
- ui.studio.hidden=!coach.value
- if(studio)previewScene()
-}
-function weather(){fx.textContent=storm?'Storm on':'Storm off'}weather();fx.onclick=()=>{storm=!storm;lastPaint=-1;lastColor='';weather()}
-voice.onclick=()=>{talk=!talk;voice.textContent=talk?'Voice on':'Voice off';if(!talk)window.speechSynthesis?.cancel()}
-function say(s){if(talk&&window.speechSynthesis){speechSynthesis.cancel();speechSynthesis.speak(new SpeechSynthesisUtterance(s))}}
-function rumble(){if(!audio)return;let a=audio,b=a.createBuffer(1,a.sampleRate*3,a.sampleRate),d=b.getChannelData(0);for(let j=0;j<d.length;j++)d[j]=(Math.random()-.5)*Math.sin(Math.min(1,j/3000)*1.57)*Math.exp(-j/a.sampleRate*1.6);let n=a.createBufferSource(),f=a.createBiquadFilter();n.buffer=b;f.frequency.value=145;n.connect(f).connect(a.destination);n.start(a.currentTime+.55)}
-sound.onclick=()=>{if(audio){audio.close();audio=null}else{audio=new AudioContext();audio.resume();rumble()}sound.textContent=audio?'Audio on':'Audio off'}
-let lastPaint=-1,lastColor='',previousTick=0,slowFrames=0,lowRate=false
-function draw(t){
- if(lastColor===color&&(!storm||t-lastPaint<1/24))return
- lastPaint=t;lastColor=color
- const canvas=c.canvas
- const width=Math.min(1100,Math.max(360,Math.round(canvas.clientWidth*1.1)))
- if(canvas.width!==width){canvas.width=width;canvas.height=Math.round(width*941/1671)}
- c.setTransform(width/1671,0,0,canvas.height/941,0,0)
- c.clearRect(0,0,1671,941);c.save();c.beginPath()
- for(let [x,w] of [[0,183],[200,147],[366,89],[475,30],[570,55]]){c.rect(x,Math.max(0,x*.31-28),w,307-Math.max(0,x*.31-28));if(x>=200)c.rect(x,382,w,141)}
- c.clip();let glow=c.createRadialGradient(340,165,6,340,165,175);glow.addColorStop(0,'rgba(255,63,91,'+(.29+(storm?.13*Math.sin(t*1.4):0))+')');glow.addColorStop(1,'transparent');c.fillStyle=glow;c.fillRect(0,0,600,400)
- c.save();c.translate(storm?(t*18)%850-105:115,190+12*Math.sin(storm?t*.45:0));let g=c.createLinearGradient(0,-19,0,20);['#a08ecb','#392a66','#090923','#66437f'].forEach((s,k)=>g.addColorStop(k/3,s));c.fillStyle=g;c.beginPath();c.ellipse(0,0,68,18,0,0,7);c.fill();c.fillRect(-22,14,36,10);c.fillRect(-62,-23,10,44);c.fillStyle='#e198ff';for(let j=-42;j<40;j+=9)c.fillRect(j,5,5,2);c.fillStyle='#ff5668';c.fillRect(62,0,5,4);c.restore()
- if(storm){if(t>=next){bolt=t;next=t+13+Math.random()*10;rumble()}c.fillStyle='rgba(200,202,255,'+.34*Math.exp(-(t-bolt)*4)+')';c.fillRect(0,0,630,540);c.strokeStyle='#c3bdff55';c.beginPath();for(let j=0;j<240;j++){let y=(j*83+t*(210+j%7*49))%560,x=(j*137)%650-y*.06;c.moveTo(x,y);c.lineTo(x-1,y+8+j%16)}c.stroke()}c.restore()
- c.save();c.shadowColor=c.strokeStyle=color;c.shadowBlur=(storm?22+9*Math.sin(t*3):12)*width/1671;c.lineWidth=11;for(let w of [457,380]){c.beginPath();c.ellipse(665,769,w,w*.159,0,0,7);c.stroke()}c.restore()
-}
-const help=cameraHelp(ui.cameraHelp,()=>'/pad-work/night/?'+new URLSearchParams({game,move:move.value,coach:coach.value,level:String(level.selectedIndex)}))
-function finish(msg){
- if(director){director=null;plan()}
- end.textContent='End round';ui.liveCamera.hidden=true
- if(msg==='COMPLETE'||msg==='PREVIEW COMPLETE')react(ending==='TRY AGAIN'||ending==='SESSION ENDED'||free(game)?'breathe':'win',3200)
- else silence()
- document.body.classList.remove('tracking')
- ui.feed.hidden=ui.sensor.hidden=true
-document.body.classList.remove('training');updatePhaseUI(-1,0,msg==='COMPLETE'||msg==='PREVIEW COMPLETE');ui.sample.hidden=false;if(msg==='COMPLETE'){showResult(round,false);try{window.TMNightHost&&window.TMNightHost.result({game,move:firstMove||move.value,level:level.selectedIndex,mode,reps:round.slice(),partials,ending})}catch{}}ui.match.hidden=true;if(game==='circuit'&&firstMove){move.value=firstMove;positionHelp()}timerMark=0;token++;mode='';cam?.stop();cam=null;video.hidden=true;start.disabled=demo.disabled=level.disabled=move.disabled=false;end.hidden=true;cue.textContent=msg;clock.textContent='';color='#ffc552';$('progress').value=0;window.speechSynthesis?.cancel();note.textContent=''}
-end.onclick=()=>{
- if(cam?.waiting){finish('CAMERA SETUP');help.show('permission');return}
- if(mode==='camera'&&round.length){ending='SESSION ENDED';finish('COMPLETE')}else finish('STOPPED')
-}
-function score(v){let p=tempo(),feedback=compareTempo(v,p,level.selectedIndex,tolerance()),ok=feedback.every(f=>f.ok);
-ui.phaseFeedback.hidden=false
-ui.phaseFeedback.innerHTML=feedback.map((f,k)=>'<div class="'+(f.ok?'match':'miss')+'"><b>'+PHASES[k]+' · '+(f.ok?'ON TEMPO':f.delta<0?'FAST':'SLOW')+'</b>'+f.value.toFixed(1)+'s / '+f.target+'s</div>').join('')
-const timed=!free(game)
- if(!timed)ui.phaseFeedback.hidden=true
- director?.record(interrupted?null:ok)
- interrupted=false
- round.push(timed&&ok)
- i++;const r=status(game,round);hud()
- if(ok&&timed)hits++
- if(timed){
-  const action=verdict(feedback,r.streak,i===goal()-1?5:0)
-  const error=feedback.map((v,j)=>({...v,j})).filter(v=>!v.ok).sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta))[0]
-  react(action,1350,error?PHASES[error.j]+' · '+error.value.toFixed(1)+'s vs '+error.target+'s':action==='streak'?r.streak+' in a row!':null)
- }else react('perfect',950,i+' complete · '+v.reduce((a,b)=>a+b,0).toFixed(1)+'s')
- if(ok||!timed)reward=performance.now()+500
- review.textContent=move.selectedOptions[0].text+' '+i+' · '+v.map(x=>x.toFixed(1)).join(' / ')+' s'+(timed?(ok?' · On tempo':' · Target '+p.join(' / ')+' s'):' · Lower / hold / lift')+'\n'+review.textContent
- stats.textContent=i+(goal()?' / '+goal():'')+' reps'+(timed?' · '+hits+' on tempo':'')
- if(r.done){ending=r.failed?'TRY AGAIN':game==='boss'?'BOSS DOWN':'ROUND CLEAR';finish('COMPLETE');return}
- if(game==='circuit'&&i%3===0)switchMovement()
- else {epoch=performance.now();elapsed=0;phase=-1}
- plan();matchUI()
-}
-function switchMovement(){
- move.value=rotate(firstMove,i);positionHelp()
- if(mode==='camera'){
-  cam.engine.selectExercise(move.value);resetRange();react('practice',3200,'Next up · '+move.selectedOptions[0].text)
- }else {epoch=performance.now()+2400;react('ready',2300,'Next up · '+move.selectedOptions[0].text)}
-}
-async function begin(m){
- if(start.disabled)return
- help.hide()
- director=m==='camera'&&!free(game)&&ui.autoPace.checked?adaptiveWindow():null
- interrupted=false
- firstMove=move.value;try{window.TMNightHost&&window.TMNightHost.started(m)}catch{};remainingMs=30000;timerMark=0;ending='';preview=[];ui.match.hidden=false;closeStudio();silence();document.body.classList.add('training');window.scrollTo(0,0);ui.phaseFeedback.hidden=true;round=[];hud();ui.sample.hidden=true;let id=++token;reward=0;start.disabled=demo.disabled=level.disabled=move.disabled=true;end.hidden=false;review.textContent='';i=hits=elapsed=0;phase=-1;valid=false;partials=0;plan();matchUI();stats.textContent=m==='demo'?'Preview · 1 / '+(goal()||6):'0 reps';note.textContent='';cue.textContent='GET READY'
-if(m==='camera'){
- document.body.classList.add('tracking')
- ui.feed.hidden=ui.sensor.hidden=video.hidden=false
- ui.resetRange.disabled=true
- showJoints([])
- ui.depthBar.classList.remove('goal')
- ui.depthFill.style.width='0%'
- ui.depthLabel.textContent=''
- ui.trackState.textContent='CAMERA SETUP'
- ui.guide.textContent='Opening camera…';clock.textContent=''
- cue.textContent='CAMERA SETUP'
- end.textContent='Cancel'
- ui.liveCamera.hidden=true
- slowFrames=0;previousTick=performance.now()
- ui.bones.getContext('2d').clearRect(0,0,ui.bones.width,ui.bones.height)
- const failed=code=>{
-   if(id!==token)return
-   finish(explain(code)[0].toUpperCase())
-   help.show(code)
- }
- try{
-   const session=cam=fitnessCamera({video,canvas:ui.bones,
-     onPhase:phase=>{
-       if(id!==token)return
-       const [label,text]=startup[phase]
-       end.textContent=phase==='waiting'?'Camera help':'Cancel'
-       ui.trackState.textContent=label
-       ui.guide.textContent=text
-       ui.liveCamera.hidden=phase!=='tracker'&&phase!=='fallback'
-     },
-     onFailure:failed,onFrame:(f,label)=>{if(id===token&&mode==='camera')trackFrame(f,label)}
-   })
-   await session.start()
-   if(id!==token){session.stop();return}
-   alignOverlay()
-   session.engine.selectExercise(move.value)
-   mode=m;end.textContent='End round'
-   ui.resetRange.disabled=false
-   resetRange()
-   return
- }catch(e){failed(e.kind||'camera');return}
-}
-mode=m;matchUI();epoch=performance.now()+1800;react('ready',1750)}
+// Night Shift, the app's own game (owner, 2026-12-26), on the Motion Arcade's camera tracker. A neon dancer shows the
+// tempo, the athlete's coach stands beside it, and the ribbon at the bottom is the same track with the player's own
+// depth on it. The rules are in chamber.mjs, the sound in audio.mjs, the moving gym in stage.mjs.
+import { MOVES, STYLES, LEVELS, SETS, makeRound, makeSet, trackAt, judge, scorer, multiplier } from './chamber.mjs?v=17'
+import { createAudio, BEAT } from './audio.mjs?v=17'
+import { createStage, W, H, RING } from './stage.mjs?v=17'
+/* eslint-disable import/no-unresolved -- resolved in the package: these files are the arcade's own, next to this one there */
+import { createRange, inspectFrame } from './range.mjs?v=15'
+import { fitnessCamera } from './capture.mjs?v=17'
+import { portrait, palette } from './coach.mjs?v=15'
+import { cameraHelp, explain, startup } from '../camera.mjs?v=15'
+/* eslint-enable import/no-unresolved */
 
-const placements={
- SQUAT:'Stand at an angle with shoulders, hips and both knees in view. Include feet if possible.',
- LUNGE:'Use an angled view with both knees visible. Leave room to step forward or back.',
- PUSHUP:'Use a low side view with shoulders, elbows, wrists and hips in frame.'
+const $ = (id) => document.getElementById(id)
+const q = new URLSearchParams(location.search)
+const level = ['0', '1', '2'].includes(q.get('level')) ? Number(q.get('level')) : 0
+const who = q.get('coach') === 'f' ? 'f' : 'm'
+const TOL = LEVELS[level].tolerance
+const PHASES = [['LOWER', '#56d8ff', 'down'], ['HOLD', '#ffd268', 'hold'], ['LIFT', '#ff6fc1', 'up'], ['TOP', '#7ff5d0', '']]
+const BLITZ = '#ff9d4d'
+const main = $('game'), feed = $('feed'), video = feed.querySelector('video')
+const audio = createAudio(who), help = cameraHelp($('cameraHelp')), face = portrait($('champ'))
+const stage = createStage($('sky'), { onThunder: () => audio.thunder() })
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const text = (el, s) => { if (el.textContent !== s) el.textContent = s }
+
+// ---- the round
+let state = 'menu' // menu | opening | find | card | play | wait
+let mode = '', cam = null, token = 0, round = [], score = null, at = 0, read = null, signal = null, kneeView = false
+let t0 = 0, goAt = 0, slots = [], beat0 = performance.now(), count = -1, saidPhase = '', resumeRep = 0, waitWhy = '', setEnd = 0, misses = 0
+let hint = '', hintUntil = 0, seenJoints = '', depth = 0, trail = [], coachPose = -1, poseUntil = 0, foundAt = 0
+const align = (t) => beat0 + Math.ceil((t - beat0) / (BEAT * 1000)) * BEAT * 1000
+const set = () => round[at]
+
+function show(next) {
+  state = next
+  const on = next !== 'menu'
+  document.body.classList.toggle('training', on)
+  $('setup').hidden = on; $('end').hidden = !on
+  $('hud').hidden = next === 'opening'
+  $('sets').hidden = $('score').hidden = $('combo').hidden = !on || next === 'opening'
+  feed.hidden = mode !== 'camera' || !on
+  $('ribbon').hidden = !['card', 'play', 'wait'].includes(next)
+  $('help').hidden = !(next === 'opening' || next === 'find' || (next === 'wait' && waitWhy !== 'short'))
+  $('card').hidden = next !== 'card'
+  $('cue').hidden = !(next === 'card' || next === 'play' || (next === 'wait' && waitWhy === 'short'))
+  $('drag').hidden = mode !== 'touch' || !['card', 'play'].includes(next) || at > 0
+  $('joints').hidden = $('steady').hidden = mode !== 'camera' || next === 'opening'
+  $('skip').hidden = next !== 'find'
+  document.body.classList.toggle('lost', next === 'wait' && waitWhy !== 'short')
+  layout()
 }
-let rate=sampleRate(),kneeView=false,framing='',jointKey='',frameAt=0
-function showJoints(joints){
- if(!joints.length)ui.coverage.textContent=''
- const key=joints.map(j=>j.name+j.seen).join()
- if(key===jointKey)return
- jointKey=key
- ui.joints.replaceChildren(...joints.map(({name,seen})=>{
-  const item=document.createElement('span')
-  item.className=seen?'seen':''
-  item.textContent=(seen?'✓ ':'– ')+name
-  return item
- }))
+
+async function start(kind) {
+  const id = ++token
+  mode = kind; round = makeRound(level); score = scorer(round); at = 0
+  help.hide(); $('rate').style.opacity = 0
+  audio.unlock()
+  audio.preload(['get_ready', 'go', 'down', 'hold', 'up', 'last', 'next', 'n1', 'n2', 'n3', 'n4', 'n5', 'n6', 'squats', 'lunges', 'pushups', 'perfect', 'great'])
+  beat0 = performance.now() + 250
+  audio.intensity(0); audio.start(beat0)
+  $('sets').replaceChildren(...round.map(() => { const i = document.createElement('i'); i.append(document.createElement('b')); return i }))
+  hud()
+  try { window.TMNightHost?.started(kind) } catch { /* outside the app */ }
+  if (kind === 'touch') { find(); return }
+  show('opening')
+  text($('title'), ''); text($('helpTitle'), 'OPENING CAMERA'); text($('helpText'), 'Choose Allow when your phone asks. The video stays on this phone.')
+  const failed = (code) => { if (id !== token) return; stop(); help.show(code); text($('demoHint'), explain(code)[0]) }
+  try {
+    const session = cam = fitnessCamera({
+      video, canvas: $('bones'),
+      onPhase: (p) => { if (id === token && state === 'opening' && startup[p]) { text($('helpTitle'), startup[p][0].toUpperCase()); text($('helpText'), startup[p][1]); layout() } },
+      onFailure: failed,
+      onFrame: (f) => { if (id === token && state !== 'opening') frame(f) },
+    })
+    await session.start()
+    if (id !== token) { session.stop(); return }
+    find()
+  } catch (e) { failed(e.kind || 'camera') }
 }
-let partials=0,signal,notice='',noticeUntil=0,started=0
-function positionHelp(){ui.placement.textContent=placements[move.value]}
-positionHelp()
-function resetRange(){
- cam?.resetLevel(move.value!=='PUSHUP')
- interrupted=false;director?.record(null)
- timerMark=0;kneeView=false;rate=sampleRate();
- framing='';frameAt=0;showJoints([])
- signalLost=false;read=createRange(move.value);valid=false;phase=-1;epoch=Infinity
- signal={stage:'setup',event:'position',fraction:0}
- started=performance.now();notice='';noticeUntil=0
- ui.phaseFeedback.hidden=true
- ui.bones.getContext('2d').clearRect(0,0,ui.bones.width,ui.bones.height)
- updatePhaseUI()
+
+// A new movement: the camera learns this athlete's top and one full rep first. Not timed and not scored.
+function find() {
+  const m = MOVES[set().move]
+  read = createRange(set().move); signal = { stage: 'setup', event: 'position', fraction: 0 }
+  kneeView = false; hint = ''; hintUntil = 0; foundAt = performance.now(); trail = []; depth = 0
+  audio.intensity(0)
+  audio.say(at ? ['next', m.say] : [m.say, 'get_ready'], { now: true, wait: 2500 })
+  if (mode === 'touch') { rehearse(); card(); return }
+  cam.engine.selectExercise(set().move); cam.resetLevel(set().move !== 'PUSHUP')
+  show('find')
 }
-ui.resetRange.onclick=resetRange
-function alignOverlay(){
- const w=video.clientWidth,h=video.clientHeight,ratio=video.videoWidth/video.videoHeight
- if(!w||!h||!ratio)return
- const width=Math.min(w,h*ratio),height=width/ratio
- Object.assign(ui.bones.style,{width:width+'px',height:height+'px',left:(w-width)/2+'px',top:(h-height)/2+'px'})
-}
-new ResizeObserver(alignOverlay).observe(video)
-video.addEventListener('resize',alignOverlay)
-function trackFrame(f,label){
- if(game==='rush'&&advanceClock(f.t))return
- if(valid&&f.t>=epoch)read.hold(false)
- let check=inspectFrame(f,move.value,kneeView)
- if(check.sample?.kneeView&&!kneeView){
-  // A temporary loss of ankles during a rep must not change the reference.
-  if(read.stage==='setup'||read.stage==='recover'){
-   kneeView=true;read=createRange(move.value);valid=false
-  }else{check.sample=null;check.hint='Hold at the top to switch to knee view.'}
- }
- const points=f.raw??f.lm
- const health=signalLabel(points,move.value==='PUSHUP'?'PUSHUP':kneeView?'knees':'standing')
- const summary=health+' · '+(label?label+' · ':'')+coverage(points?.map(([x,y,z,v])=>v>=.45&&x>=0&&x<=1&&y>=0&&y<=1)||[])+(kneeView?' · Knee view':'')+rate(f.t)
- if(ui.coverage.textContent!==summary)ui.coverage.textContent=summary
- frameAt=f.t;framing=check.hint;showJoints(check.joints)
- const r=read.step(f.t,check.sample)
- if(r.event==='baseline')cam.lockLevel()
- if(r.event==='moved')cam.resetLevel(move.value!=='PUSHUP')
- if(r.event==='gap'&&valid)interrupted=true
- if(['moved','lost','timeout','partial'].includes(r.event)){interrupted=false;director?.record(null)}
- if(r.event==='moved'){
-  notice='Framing changed. Hold still to reset your range. Score saved.'
-  noticeUntil=f.t+2000;timerMark=0;ui.phaseFeedback.hidden=true
- }
- if(r.event==='gap')return
- if(r.event==='lost')noticeUntil=0
- signal=r
- valid=r.stage==='ready'
- if(r.event==='baseline'){noticeUntil=0;react('practice',2700);say('One practice rep')}
- if(r.event==='lost'&&signalLost===false){signalLost=true;react('lost',2000)}
- if(r.event==='calibrated'||r.event==='restored'){
-  signalLost=false;react(r.event==='restored'?'recover':'ready',1900);read.hold(true);epoch=f.t+2000;phase=-1;notice=''
-  say('Get ready')
- }
- if(r.event==='partial'||r.event==='timeout'){
-  react('partial',2000);if(r.calibrated)partials++
-  notice=r.event==='timeout'?'Rep timed out. Return to the top.':
-   r.reason==='depth'?(r.calibrated?'Short of the depth mark. Recalibrate if needed.':'Use a comfortable full range for your practice rep.'):
-   r.reason==='joints'?(move.value==='PUSHUP'?'Keep your elbow and wrist visible throughout.':'Keep both knees in view throughout.'):
-   r.reason==='speed'?'Move slower so the camera can follow.':'Return to the top before starting another rep.'
-  noticeUntil=f.t+2200
-  if(valid&&!free(game)){read.hold(true);epoch=f.t+1600;phase=-1}
- }
- if(r.event==='rep'){noticeUntil=0;score(r.timing)}
-}
-function cameraUI(now){
- if(now-Math.max(read.last,started)>360&&signal.event!=='lost'){
-  signal=read.lost();valid=false;noticeUntil=0;signalLost=true;react("lost",2100)
- }
- if(frameAt&&now-frameAt>500){framing='Waiting for camera frames…';showJoints([])}
- const r=signal,missing=r.event==='lost',practice=r.stage==='practice',recover=r.stage==='recover'
- const label=missing?'FIND POSITION':practice?'PRACTICE REP':recover?'RESET AT TOP':'HOLD AT TOP'
- const top=move.value==='PUSHUP'?'Hold the top of your push-up.':'Stand tall and hold still.'
- const text=missing&&slowFrames>=3?'Camera too slow. Close other apps or try a faster device.':missing?(framing||placements[move.value]):practice?(r.practiceDrop>.14?'Movement detected. Finish the rep and return to the top.':'Do one comfortable full rep to set your range.'):recover?top+' Your score is saved.':top+' Keep the camera still.'
- const status=valid?(now<epoch?'RANGE SET':'TRACKING'):missing?'PAUSED':practice?'2 / 2 · RANGE':recover?'RESUME':'1 / 2 · POSITION'
- ui.trackState.textContent=status
- const pct=Math.round(100*(valid?r.depth:practice?r.practiceDrop:r.fraction||0))
- ui.depthBar.classList.toggle('hit',valid&&r.depth>=.76)
- ui.depthBar.classList.toggle('goal',valid)
- ui.depthLabel.textContent=valid?Math.min(150,pct)+'% depth':practice?'Unscored':missing?'':pct+'% steady'
- ui.depthFill.style.width=Math.min(100,practice?pct*2:pct)+'%'
- const guide=missing?text:now<noticeUntil?notice:valid?(now<epoch?'Wait for the countdown.':free(game)?'Reach the white mark and return to the top.':'Match the cue. The white mark shows minimum depth.'):text
- if(ui.guide.textContent!==guide)ui.guide.textContent=guide
- if(!valid){
-  phase=-1;cue.textContent=label;clock.textContent='';note.textContent=''
-  color=missing?'#ad9bc0':practice?'#ffc552':'#47ecff'
-  $('progress').value=0;updatePhaseUI()
- }
-}
-start.onclick=()=>begin('camera');demo.onclick=()=>begin('demo')
-function tick(now){
- if(mode==='camera'){
-  now=performance.now()
-  slowFrames=now-previousTick>150?slowFrames+1:Math.max(0,slowFrames-1)
-  if(slowFrames>=3&&!lowRate){
-   lowRate=true;storm=false;lastColor='';weather()
+// The touch test has no camera: teach the same counter a made-up top and one made-up full rep.
+const finger = (d) => ({ y: .3 + .2 * d, size: .5, angle: 170 - 90 * d, split: .3 * d, top: d < .1 })
+function rehearse() {
+  const now = performance.now()
+  for (let t = -4200; t <= -20; t += 30) {
+    const x = (t + 3200) / 1000
+    read.step(now + t, finger(x < 0 ? 0 : x < 1 ? x : x < 1.4 ? 1 : x < 2.4 ? 2.4 - x : 0))
   }
- }
- previousTick=now
-if(mode==='demo'&&game==='rush'&&now>=epoch){remainingMs=Math.max(0,30000-i*4000-(now-epoch));matchUI()}
-if(mode==='camera'){cameraUI(now);if(game==='rush')advanceClock(now)}
-if(mode==='camera'&&!valid){ /* Camera instructions take priority. */ }
-else if(mode&&now<epoch){cue.textContent='GET READY';note.textContent=mode==='demo'?'Start at the top':'';clock.textContent=Math.ceil((epoch-now)/1000)}
-else if(mode==='camera'&&free(game)){
- cue.textContent=signal.depth>=.76?'RETURN TO TOP':game==='rush'?'REP RUSH':'YOUR PACE'
- color=signal.depth>=.76?'#62efff':'#ffd561'
- clock.textContent='';$('progress').value=Math.min(1,signal.depth)
 }
-else if(mode){note.textContent=mode==='demo'?'Preview only · follow the ring':'';elapsed=Math.max(0,(now-epoch)/1000);let p=tempo(),{k,remaining,progress,done}=phaseAt(p,elapsed)
-if(k!==phase){phase=k;cue.textContent=PHASES[k];color=COLORS[k];say(cue.textContent);if(mode==='demo'||now>=until)react(['lower','hold','lift'][k],Math.min(1500,remaining*1000))}
-clock.textContent=remaining.toFixed(1)+'s';$('progress').value=progress;updatePhaseUI(k,progress,done)
-if(done){if(mode==='demo'){reward=now+460;preview.push(i%4!==2);i++;if(i===(goal()||6)||status(game,preview).done)finish('PREVIEW COMPLETE');else{stats.textContent='Preview · '+(i+1)+' / '+(goal()||6);plan();epoch=performance.now();elapsed=0;phase=-1;if(game==='circuit'&&i%3===0)switchMovement();matchUI()}}else{cue.textContent='RETURN TO TOP';clock.textContent='';color='#ffcc54'}}}
-updateReaction(now);animateCoach(now);cue.style.color=color;draw(now/1000);requestAnimationFrame(tick)}
-requestAnimationFrame(tick);document.addEventListener('visibilitychange',()=>{if(document.hidden){if(mode||cam?.streaming)finish('STOPPED');audio?.suspend()}else audio?.resume()})
 
-const atlas={},sprite=ui.pose,pen=sprite.getContext('2d',{willReadFrequently:true})
-let lastPose='',reward=0
-for(const id of ['m','f']){
- const img=new Image()
- img.onload=()=>{atlas[id]=img}
- img.src=id+'-poses.webp'
+function card() {
+  const { style, move } = set()
+  goAt = align(performance.now() + 4700); t0 = goAt; count = -1; saidPhase = ''; misses = 0
+  slots = set().reps.map(() => 0); trail = []; setEnd = 0; hint = ''
+  text($('cardTop'), `SET ${at + 1} OF ${SETS} · ${MOVES[move].name}`)
+  text($('cardName'), style.name); text($('cardHint'), style.hint)
+  $('tempo').replaceChildren(...(style.plan ? style.plan.map((s, k) => [s, k]).filter(([s]) => s).map(([s, k]) => {
+    const i = document.createElement('i'); i.style.setProperty('--c', PHASES[k][1]); i.textContent = `${['DOWN', 'HOLD', 'UP'][k]} ${s}s`; return i
+  }) : [Object.assign(document.createElement('i'), { textContent: `${set().length} SECONDS`, style: `--c:${BLITZ}` })]))
+  text($('title'), ''); $('title').append(MOVES[move].name, Object.assign(document.createElement('small'), { textContent: style.name }))
+  audio.intensity(1); audio.say(style.say, { wait: 2600 })
+  show('card')
 }
-function animateCoach(now){
- const id=coach.value,exercise=move.value,push=exercise==='PUSHUP',low=push?0:exercise==='LUNGE'?3:2
- const label=cue.textContent
- let frame=-1
- if(studio&&current)frame=bodyPose(current,push,low)
- else if(now<until&&current&&['partial','recover','practice','lost','win','perfect','streak','last','breathe'].includes(current))frame=bodyPose(current,push,low)
- else if(label==='COMPLETE'||label==='PREVIEW COMPLETE')frame=5
- else if(mode&&label!=='FIND POSITION'){
- if(now<reward)frame=push?1:5
- else if(label==='LIFT'||label==='RETURN TO TOP')frame=push?1:4
- else if(label==='GET READY')frame=push?2:-1
- else if(label==='LOWER'&&$('progress').value<.16)frame=push?2:-1
- else frame=low
- }
- if(!atlas[id])frame=-1
- const key=id+frame
- if(frame===-1&&id)blink(now,id)
- else ui.idle.hidden=true
- if(lastPose===key)return
- lastPose=key
- person.hidden=!id||frame!==-1||!ui.idle.hidden;sprite.hidden=frame===-1
- if(frame===-1)return
- pen.clearRect(0,0,512,512)
- pen.drawImage(atlas[id],frame%3*512,frame>=3?512:0,512,512,0,0,512,512)
- const data=pen.getImageData(0,0,512,512)
- for(let n=3;n<data.data.length;n+=4)data.data[n]=(data.data[n]-185)*5
- palette(data.data,id);pen.putImageData(data,0,0)
- sprite.style.height=[62,64,79,73,95,91][frame]+'%'
- sprite.style.left=frame===3?'76%':'79%'
- sprite.style.bottom=frame<3?'2%':'4%'
- const mirror=frame===3&&id==='f'?-1:1
- sprite.style.transform='translateX(-50%) scaleX('+mirror+')'
- if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
- sprite.getAnimations().forEach(a=>a.cancel())
- sprite.animate([{translate:'0 '+([0,2,3].includes(frame)?'-5%':'3%'),filter:'drop-shadow(0 0 14px #ce73ff)'},{translate:'0 0',filter:'drop-shadow(0 0 6px #b541ff)'}],{duration:210,easing:'ease-out'})
- }
-}
-move.onchange=()=>{positionHelp();if(studio)previewScene();if(!mode){cue.textContent='READY';i=0;plan();ui.phaseFeedback.hidden=true}}
 
-import {rank} from './rank.mjs'
-let round=[]
-function hud(){
- const r=status(game,round)
- if(free(game)){ui.live.textContent=game==='practice'?'UNRANKED · YOUR PACE':r.points+' PTS';return}
- ui.live.textContent=r.points+' PTS · '+r.streak+' STREAK'
+// Tracking stopped, or a rep came up short: the track waits at the top instead of running away.
+function wait(why, rep) {
+  if (state !== 'play') return
+  waitWhy = why; resumeRep = Math.max(0, rep); goAt = performance.now()
+  if (why !== 'short') audio.say('paused', { now: true }); else cueText('TOP', 'HOLD THE TOP FOR A MOMENT')
+  show('wait')
 }
-function showResult(reps,sample){
- const {points,hits,best,grade,hp,failed,lives}=status(game,reps)
- const n=reps.length,untimed=free(game)
- const outcome=sample?(failed?'TRY AGAIN':game==='boss'?'BOSS DOWN':'ROUND CLEAR'):ending
- ui.clearTitle.textContent=outcome
- ui.legend.hidden=ui.dots.hidden=ui.explainer.hidden=untimed
- document.getElementById('rankTitle').textContent=untimed?'✦ REP COUNT ✦':'✦ TEMPO RANK ✦'
- ui.grade.style.fontSize=untimed?'30px':''
+function resume() {
+  const s = set(), now = performance.now()
+  if (s.reps.length && resumeRep >= s.reps.length) { next(); return }
+  const held = goAt - t0
+  goAt = align(now + (waitWhy === 'short' ? 900 : 1900))
+  t0 = s.reps.length ? goAt - s.reps[resumeRep].start * 1000 : goAt - held
+  count = -1; saidPhase = ''; trail = []
+  if (waitWhy !== 'short') audio.say('get_ready', { now: true })
+  show('play')
+}
 
- champStart=performance.now();ui.champ.hidden=!coach.value
- const title=games[game][0]+' · '+(game==='circuit'?'All movements':move.selectedOptions[0].text)+(untimed?'':' · '+level.value)
- ui.banner.textContent=sample?'SAMPLE • NIGHT SHIFT':'FIT MODE • NIGHT SHIFT'
- ui.grade.textContent=untimed?n+' reps':grade
- ui.roundInfo.textContent=(sample?'Sample round':partials+' attempts excluded')+(game==='boss'?' · '+hp+' HP left':game==='survival'?' · '+lives+' lives left':'')
- ui.details.textContent=title
- ui.tiles.innerHTML=(untimed?[[n,'REPS'],game==='rush'?[points,'SCORE']:[sample?1:partials,'EXCLUDED']]:[[points,'SCORE'],[n+'/'+goal(),'REPS'],[hits+'/'+n,'ON TEMPO'],[best,'BEST STREAK']]).map(([n,t])=>'<div><b>'+n+'</b>'+t+'</div>').join('')
- ui.dots.innerHTML=reps.map(hit=>hit?'<i class=good></i>':'<i></i>').join('')
- const msg=(sample?'Sample • ':'')+'Fit Mode | Night Shift • '+title+' • '+outcome+' • '+n+' reps'+(game==='practice'?'':' • '+points+' pts')+(untimed?'':' • Rank '+grade+' • '+hits+'/'+n+' on tempo')
- ui.copyWin.textContent='Copy result'
- ui.copyWin.onclick=async()=>{try{await navigator.clipboard.writeText(msg);ui.copyWin.textContent='Copied!'}catch{window.prompt('Copy result',msg)}}
- ui.result.showModal()
+function next() {
+  if (at + 1 >= round.length) { finish('ROUND CLEAR'); return }
+  const good = score.state.share[at]
+  at++
+  if (good >= .75) { pose(4, 2200); audio.say(good >= .95 ? 'perfect' : 'great', { wait: 900 }) }
+  if (round[at].move === round[at - 1].move) card(); else find()
 }
-ui.sample.onclick=()=>showResult(Array.from({length:game==='boss'?7:goal()||6},(_,j)=>j!==2),true)
-ui.back.onclick=()=>ui.result.close()
-ui.result.onclose=()=>{if(!studio&&cue.textContent==='COMPLETE')react('breathe',3000)}
+function stop() {
+  token++; cam?.stop(); cam = null; audio.stop(); video.srcObject = null
+  $('bones').getContext('2d').clearRect(0, 0, 9999, 9999); $('rate').style.opacity = 0
+  text($('demoHint'), menuHint); show('menu')
+}
+function finish(why) {
+  if (state === 'menu') return
+  const s = score.state, kind = mode, stars = score.stars()
+  stop()
+  if (!s.reps && why !== 'ROUND CLEAR') return
+  const clear = why === 'ROUND CLEAR'
+  text($('clearTitle'), clear ? ['SHIFT DONE', 'SHIFT DONE', 'GOOD SHIFT', 'STRONG SHIFT', 'NIGHT BOSS', 'PERFECT NIGHT'][stars] : 'SHIFT ENDED')
+  $('stars').setAttribute('aria-label', `${stars} of 5 stars`)
+  $('stars').replaceChildren(...[0, 1, 2, 3, 4].map((i) => { const e = document.createElement('i'); if (i < stars) { e.className = 'on'; e.style.animationDelay = `${.25 + i * .22}s` } return e }))
+  text($('big'), s.points.toLocaleString('en-US'))
+  text($('bestLine'), kind === 'camera' ? best(s.points) : 'Touch test: not saved')
+  $('tiles').replaceChildren(...[['REPS', s.reps], ['ON TEMPO', s.onTempo], ['BEST STREAK', s.best]].map(([k, v]) => {
+    const e = document.createElement('div'), b = document.createElement('b'); b.textContent = v; e.append(b, k); return e
+  }))
+  $('result').showModal()
+  try { window.TMNightHost?.result({ mode: kind, level, reps: s.reps, onTempo: s.onTempo, best: s.best, points: s.points, missed: s.missed, stars, ending: why }) } catch { /* outside the app */ }
+  if (stars >= 3) audio.cheer()
+  audio.say(clear ? 'good' : 'done', { now: true, wait: 3000 })
+}
+function best(points) {
+  const key = `tm-night-best-${level}`
+  let old = 0
+  try { old = Number(localStorage.getItem(key)) || 0; if (points > old) localStorage.setItem(key, String(points)) } catch { /* private mode */ }
+  return points > old ? (old ? `New best! It was ${old.toLocaleString('en-US')}` : 'Your first score to beat') : `Best at this level: ${old.toLocaleString('en-US')}`
+}
 
-const reduced=matchMedia('(prefers-reduced-motion: reduce)')
-const faceDraw=portrait(ui.face),champDraw=portrait(ui.champ)
-let studio=false,playing=false,current='',since=0,until=0,blinkState='',champStart=0,signalLost=false
-const actions=Object.keys(cues)
-for(const key of actions)ui.scene.add(new Option(cues[key][0],key))
-function bodyPose(key,push,low){
- if(['lower','hold','practice','partial'].includes(key))return low
- if(push&&['ready','perfect','lift','last','streak'].includes(key))return key==='ready'?2:1
- return cues[key][3]
-}
-function blink(now,id){
- if(!person.complete||!person.naturalWidth)return
- const shut=!reduced.matches&&now%3750<135
- const key=id+shut
- if(key===blinkState&&!ui.idle.hidden)return
- blinkState=key
- const ctx=ui.idle.getContext('2d')
- ctx.clearRect(0,0,1182,1330);ctx.drawImage(person,0,0)
- const pixels=ctx.getImageData(0,0,1182,1330);palette(pixels.data,id);ctx.putImageData(pixels,0,0)
- if(shut){
-  for(const [x,y,tilt] of (id==='m'?[[601,133,.31],[644,141,-.22]]:[[575,164,.29],[619,170,-.26]])){
-   ctx.save();ctx.translate(x,y);ctx.rotate(tilt)
-   ctx.fillStyle=id==='m'?'#a95030':'#bd6d49';ctx.beginPath();ctx.ellipse(0,0,11,4.8,0,0,Math.PI*2);ctx.fill()
-   ctx.strokeStyle='#240f1a';ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(-10,0);ctx.quadraticCurveTo(0,5,10,0);ctx.stroke();ctx.restore()
+// ---- counting
+function frame(f) {
+  const move = set().move
+  const check = inspectFrame(f, move, kneeView)
+  if (check.sample?.kneeView && !kneeView) {
+    // Feet out of view: a knee view has its own scale, so it may only begin while a range is being learned.
+    if (state === 'find' && read.stage === 'setup') { kneeView = true; read = createRange(move) } else check.sample = null
   }
- }
- ui.idle.hidden=false;person.hidden=true
+  if (state !== 'play') joints(check)
+  feedRange(f.t, check.sample)
 }
-function silence(){
- current='';until=0;ui.callout.hidden=true
+function joints(check) {
+  if (check.hint && performance.now() > hintUntil) hint = check.hint; else if (!check.hint && performance.now() > hintUntil) hint = ''
+  const key = check.joints.map((j) => j.name + j.seen).join()
+  if (key === seenJoints) return
+  seenJoints = key
+  $('joints').replaceChildren(...check.joints.map((j) => { const s = document.createElement('span'); s.className = j.seen ? 'seen' : ''; s.textContent = (j.seen ? '✓ ' : '') + j.name; return s }))
 }
-function react(key,ms,line){
- if(!coach.value)return
- current=key;since=performance.now();until=since+ms
- ui.callTitle.textContent=cues[key][0]
- ui.callLine.textContent=line||cues[key][1]
- ui.callout.style.setProperty('--accent',({lower:COLORS[0],hold:COLORS[1],lift:COLORS[2],partial:'#ff9d8a',fast:'#ff9d8a',slow:'#ff9d8a',perfect:'#76ffce',recover:'#9aefff'})[key]||'#ffda59')
- ui.callout.hidden=false
- faceDraw(coach.value,key,0,reduced.matches)
- if(!reduced.matches){
-  ui.callout.getAnimations().forEach(a=>a.cancel())
-  ui.callout.animate([{opacity:0,translate:'-12px 0'},{opacity:1,translate:'3px 0'},{translate:'0 0'}],{duration:190,easing:'ease-out'})
-  if(['lift','streak','win','perfect'].includes(key)){
-   ui.face.getAnimations().forEach(a=>a.cancel())
-   ui.face.animate([{translate:'0 5%'},{translate:'0 -5%',offset:.36},{translate:'0 0'}],{duration:330,iterations:2})
+function feedRange(t, sample) {
+  const r = read.step(t, sample)
+  if (r.event === 'gap') return
+  react(r, t)
+}
+function react(r, t) {
+  signal = r; depth = r.calibrated ? Math.min(1.12, r.depth) : Math.min(1, r.practiceDrop * 2.2)
+  const now = performance.now()
+  if (r.event === 'baseline') { cam?.lockLevel(); if (state === 'find') audio.say('one', { now: true }) }
+  if (r.event === 'moved') { cam?.resetLevel(set().move !== 'PUSHUP'); if (state === 'play' || state === 'wait' || state === 'card') find(); hint = 'The picture moved. Hold still to set your range again.'; hintUntil = now + 2500; return }
+  if (r.event === 'calibrated' && state === 'find') { audio.hit('GREAT'); card(); return }
+  if (r.event === 'restored' && state === 'wait') { resume(); return }
+  if (r.event === 'lost' && state === 'play') { wait('lost', current()); return }
+  if (state === 'find' && (r.event === 'partial' || r.event === 'timeout')) {
+    hint = r.reason === 'joints' ? 'Keep your knees or elbows in view the whole way.' : r.reason === 'speed' ? 'A little slower, so the camera can follow.' : 'One full rep, all the way down and up.'
+    hintUntil = now + 2600
   }
- }
+  if (state !== 'play' || now < goAt - 300) return
+  if (r.event === 'partial' || r.event === 'timeout') {
+    const k = current()
+    if (slots[k] === 0) slots[k] = -1
+    score.miss(); rate('MISS', r.reason === 'depth' ? 'GO DEEPER' : 'BACK TO THE TOP')
+    if (set().reps.length) wait('short', k + 1)
+  }
+  if (r.event === 'rep') rep(r.timing, t)
 }
-function previewScene(){
- const key=ui.scene.value
- react(key,playing?2000:Infinity)
- if(!reduced.matches&&['lift','streak','win','perfect'].includes(key))lastPose=''
+const current = () => (set().reps.length ? Math.max(0, trackAt(set(), (performance.now() - t0) / 1000).rep) : 0)
+function rep(timing, t) {
+  const s = set(), x = (t - t0) / 1000
+  if (!s.reps.length) {
+    score.rep(at, 'BLITZ', false); const n = ++count2; rate('BLITZ', '', String(n)); audio.hit('GREAT')
+    if (n <= 30) audio.say('n' + n, { now: true, wait: 400 })
+    return
+  }
+  // The rep belongs to the beat it finished closest to. The counter reports it a little before the very top.
+  const due = (r) => r.start + r.plan[0] + r.plan[1] + r.plan[2] * .78
+  let k = 0
+  s.reps.forEach((r, i) => { if (Math.abs(x - due(r)) < Math.abs(x - due(s.reps[k]))) k = i })
+  if (slots[k] === 1) { score.extra(); rate('GOOD', 'FOLLOW THE DANCER'); audio.hit('GOOD'); hud(); return }
+  slots[k] = 1; misses = 0
+  const r = judge(timing, s.reps[k].plan, TOL, x - due(s.reps[k]))
+  const won = score.rep(at, r.rating, r.onTempo)
+  rate(r.rating, r.tip || `+${won}`); audio.hit(r.rating)
+  if (r.rating === 'PERFECT') pose(score.state.streak % 4 === 0 ? 4 : 5, 1100)
+  const st = score.state.streak
+  audio.intensity(st >= 4 ? 2 : 1)
+  if (st && st % 6 === 0) audio.say(st % 12 ? 'perfect' : 'great', { wait: 500 })
+  else if (k === s.reps.length - 2) audio.say('last', { wait: 500 })
+  else if (r.tip.startsWith('SLOWER')) audio.say('slow', { wait: 400 })
+  else audio.say('n' + (k + 1), { wait: 300 })
+  hud()
 }
-function closeStudio(){
- studio=playing=false
- ui.scene.hidden=ui.cycle.hidden=ui.closeCoach.hidden=true
- ui.showCoach.hidden=false;ui.cycle.textContent='Play all';silence()
+let count2 = 0, rated = 0
+const COLORS = { PERFECT: '#ffd268', GREAT: '#7ff5d0', GOOD: '#9db8ff', MISS: '#ff8f8f', BLITZ: BLITZ }
+function rate(kind, small, big) {
+  const e = $('rate')
+  e.replaceChildren(big || (kind === 'MISS' ? 'TOO SHORT' : kind + (kind === 'PERFECT' ? '!' : '')))
+  if (small) e.append(Object.assign(document.createElement('small'), { textContent: small }))
+  e.style.color = COLORS[kind]; rated = performance.now(); hud()
 }
-ui.showCoach.onclick=()=>{
- studio=true;playing=true;ui.scene.selectedIndex=0
- ui.showCoach.hidden=true;ui.scene.hidden=ui.cycle.hidden=ui.closeCoach.hidden=false
- ui.cycle.textContent='Pause';previewScene()
- $('figure').scrollIntoView({block:'start'})
-}
-ui.closeCoach.onclick=closeStudio
-ui.scene.onchange=()=>{playing=false;ui.cycle.textContent='Play all';previewScene()}
-ui.cycle.onclick=()=>{playing=!playing;ui.cycle.textContent=playing?'Pause':'Play all';previewScene()}
-function updateReaction(now){
- if(ui.result.open&&coach.value)champDraw(coach.value,'win',now-champStart,reduced.matches)
- if(!current)return
- if(now>=until){
-  if(studio&&playing){
-   ui.scene.selectedIndex=(ui.scene.selectedIndex+1)%actions.length
-   previewScene()
-  }else {silence();return}
- }
- faceDraw(coach.value,current,studio&&!reduced.matches?(now-since)%2200:now-since,reduced.matches)
+function pose(n, ms) { coachPose = n; poseUntil = performance.now() + ms }
+function hud() {
+  if (!score) return
+  const s = score.state, m = multiplier(s.streak)
+  text($('score'), s.points.toLocaleString('en-US'))
+  $('sets').querySelectorAll('b').forEach((b, i) => { b.style.width = `${Math.round(s.share[i] * 100)}%` })
+  $('combo').replaceChildren(s.streak > 1 ? `×${m}` : '', Object.assign(document.createElement('small'), { textContent: s.streak > 1 ? `${s.streak} STREAK` : '' }))
 }
 
-function matchUI(){
- const sim=mode==='demo',r=status(game,sim?preview:round)
- const name=move.selectedOptions[0].text
- ui.match.dataset.game=game
- ui.gameName.textContent=(sim?'Preview · ':'')+games[game][0]
- let value=r.n/(goal()||6),desc=r.n+' / '+goal()+' reps'
- if(game==='boss'){value=r.hp/600;desc=r.hp+' HP · '+(8-r.n)+' reps left'}
- if(game==='survival'){value=r.lives/3;desc='♥ '+r.lives+' / 3 · '+r.n+' / 12 reps'}
- if(game==='circuit')desc=name+' · Station '+(1+Math.floor(i/3))+' / 3'
- if(game==='rush'){value=remainingMs/30000;desc=Math.ceil(remainingMs/1000)+'s · '+r.n+' reps'}
- if(game==='practice')desc=name+' · Your pace'
- ui.objective.textContent=desc
- ui.track.hidden=game==='practice'
- ui.meter.style.width=Math.min(100,value*100)+'%'
+// ---- the clock: one step per screen refresh
+let demo = null, demoAt = 0, last = performance.now(), slowFor = 0
+const menuHint = 'Six sets of squats, lunges and push-ups. Every set gets a surprise tempo. Follow the dancer.'
+function pickDemo(now) {
+  const ids = Object.keys(MOVES), n = demo ? demo.n + 1 : 0, styles = STYLES.filter((s) => s.plan)
+  demo = { n, set: makeSet(ids[n % 3], styles[(n * 4) % styles.length], 0) }; demoAt = now
+  text($('title'), ''); $('title').append(demo.set.style.name, Object.assign(document.createElement('small'), { textContent: `${MOVES[demo.set.move].name} · ${demo.set.style.hint}` }))
 }
-function advanceClock(now){
- if(mode!=='camera'||!valid||now<epoch||now-read.last>360){timerMark=0;return false}
- if(timerMark&&now>timerMark)remainingMs=Math.max(0,remainingMs-(now-timerMark))
- timerMark=Math.max(timerMark,now)
- matchUI()
- if(remainingMs>0)return false
- ending="TIME'S UP";finish('COMPLETE');return true
+function tick(now) {
+  requestAnimationFrame(tick)
+  const dt = now - last; last = now
+  // Slow phone: fewer frames in the background, never a still one.
+  slowFor = dt > 42 && dt < 400 ? slowFor + dt : Math.max(0, slowFor - dt * 2)
+  if (slowFor > 2500) stage.slow()
+  const beat = (((now - beat0) / 1000 / BEAT) % 1 + 1) % 1
+  let goal = { depth: 0, phase: -1, left: 0, rep: 0 }, move = 'SQUAT', color = '#c65cff', power = 0, flip = false
+  if (state === 'menu') {
+    if (!demo || now - demoAt > demo.set.reps[1].end * 1000 + 300) pickDemo(now)
+    move = demo.set.move; goal = trackAt(demo.set, (now - demoAt) / 1000)
+    if (goal.phase >= 0 && goal.phase < 3) color = PHASES[goal.phase][1]
+  } else if (state !== 'opening') {
+    move = set().move
+    if (mode === 'touch') touchStep(now)
+    else if (read && now - Math.max(read.last, foundAt) > 700 && signal?.event !== 'lost') react(read.lost(), now)
+    if (state === 'card' || state === 'play') { goal = play(now); color = goal.color; power = 1 } else if (state === 'find') goal = trackAt(practice[move], ((now - foundAt) / 1000) % practice[move].reps[0].end)
+    if (state === 'find' || state === 'wait') guide(now)
+  }
+  if (goal.rep % 2 && move === 'LUNGE') flip = true
+  document.documentElement.style.setProperty('--phase', color)
+  stage.draw(now / 1000, beat, color, power)
+  drawDancer(move, goal.depth, flip, beat, color, state === 'wait' && waitWhy !== 'short' ? .45 : 1)
+  drawCoach(move, now, beat)
+  if (!$('ribbon').hidden) drawRibbon(now)
+  const age = now - rated
+  $('rate').style.opacity = state !== 'menu' && age < 1000 ? Math.min(1, (1000 - age) / 300) : 0
+  if (age < 1000 && !calm) $('rate').style.transform = `translateY(${-age * .02}px) scale(${1 + .35 * Math.exp(-age / 70)})`
 }
-function selectGame(id){
- game=id;director=null;ui.autoOption.style.display=free(game)?'none':'flex';round=[];i=hits=partials=0;ending=''
- closeStudio();cue.textContent='READY';stats.textContent=goal()?'0 / '+goal()+' reps':'0 reps'
- document.body.classList.toggle('untimed',free(game))
- level.parentElement.hidden=free(game)
- ui.rules.textContent=games[id][2]
- demo.textContent=free(game)?'Preview movement':'Preview tempo'
- ui.phaseFeedback.hidden=true;review.textContent=note.textContent=''
- for(const b of ui.games.children)b.setAttribute('aria-pressed',String(b.dataset.id===id))
- hud();plan()
+const practice = Object.fromEntries(Object.keys(MOVES).map((m) => [m, makeSet(m, STYLES[0], 0)]))
+
+function play(now) {
+  const s = set(), x = (now - t0) / 1000, lead = (goAt - now) / 1000, cue = $('cue')
+  if (state === 'card' && lead <= 0) {
+    count2 = 0
+    if (signal && signal.stage !== 'ready') { state = 'play'; goAt = now; wait('lost', 0); return { depth: 0, color: PHASES[3][1], rep: 0 } }
+    show('play'); audio.say('go', { now: true })
+  }
+  if (lead > 0) {
+    const n = Math.ceil(lead)
+    if (n !== count && n <= 3) { audio.tick(false); cueText(String(n), '') } else if (n > 3) cueText('', '')
+    count = n
+    return { depth: 0, color: PHASES[3][1], rep: 0 }
+  }
+  if (!s.reps.length) {
+    const left = Math.max(0, s.length - x)
+    if (Math.ceil(left) !== count) { count = Math.ceil(left); if (count <= 3 && count > 0) audio.tick(false); if (count === Math.floor(s.length / 2)) audio.say('halfway', { wait: 400 }) }
+    cueText(String(Math.ceil(left)), 'AS MANY AS YOU CAN')
+    if (left <= 0) { audio.tick(true); next() }
+    return { depth: trackAt(practice[s.move], (x * 2.1) % practice[s.move].reps[0].end).depth, color: BLITZ, rep: Math.floor(x / 2.2) }
+  }
+  s.reps.forEach((r, i) => {
+    if (slots[i] === 0 && x > r.end + .7) {
+      slots[i] = -1; score.miss(); hud()
+      if (++misses >= 2) { audio.say('keep', { wait: 400 }); misses = 0; rate('GOOD', 'MATCH THE DANCER', 'KEEP MOVING') }
+    }
+  })
+  if (x >= s.length) {
+    if (!setEnd) setEnd = now
+    cueText('', '')
+    if (slots.at(-1) !== 0 && now - setEnd > 700) { next(); return { depth: 0, color: PHASES[3][1], rep: 0 } }
+    return { depth: 0, color: PHASES[3][1], rep: s.reps.length - 1 }
+  }
+  const g = trackAt(s, x), [name, color, say] = PHASES[g.phase]
+  cueText(name, g.phase === 3 ? `REP ${g.rep + 1} OF ${s.reps.length}` : `${Math.ceil(g.left)}`)
+  // The first two reps are called out, so nobody has to look at the screen.
+  const key = g.rep + ':' + g.phase
+  if (key !== saidPhase) { saidPhase = key; if (say && g.rep < resumeRep + 2) audio.say(say, { now: true, wait: 250 }) }
+  cue.style.opacity = 1
+  return { ...g, color }
 }
-for(const [id,[name]] of Object.entries(games)){
- const btn=document.createElement('button')
- btn.textContent=name;btn.dataset.id=id;btn.onclick=()=>selectGame(id);ui.games.append(btn)
+function cueText(big, small) {
+  const c = $('cue'), key = big + '|' + small
+  if (c.dataset.key === key) return
+  c.dataset.key = key; c.replaceChildren(big, Object.assign(document.createElement('small'), { textContent: small }))
 }
-const direct=new URLSearchParams(location.search)
-if(['SQUAT','PUSHUP','LUNGE'].includes(direct.get('move'))){move.value=direct.get('move');positionHelp()}
-if(['m','f',''].includes(direct.get('coach'))){coach.value=direct.get('coach');coach.onchange()}
-if(['0','1','2'].includes(direct.get('level')))level.selectedIndex=Number(direct.get('level'))
-selectGame(Object.hasOwn(games,direct.get('game'))?direct.get('game'):'tempo')
-addEventListener('pagehide',()=>{if(cam)finish('STOPPED')})
+function guide(now) {
+  const m = MOVES[set().move], r = signal, lost = r.event === 'lost' || (state === 'find' && r.stage === 'setup' && r.fraction === 0)
+  const step = r.stage === 'practice', seen = $('joints').childElementCount > 0 && !$('joints').querySelector('span:not(.seen)')
+  text($('helpTitle'), state === 'wait' ? 'PAUSED' : step ? 'NOW DO ONE FULL REP' : `${m.name}: HOLD THE TOP`)
+  text($('helpText'), hint && (lost || now < hintUntil) ? hint : state === 'wait' ? 'Hold the top for a moment. Your score is saved.' : step ? 'Down and up at your own speed. This one is not scored.' : seen ? (set().move === 'PUSHUP' ? 'Arms straight. Hold still for a second.' : 'Stand tall. Hold still for a second.') : m.place)
+  $('steady').firstElementChild.style.width = `${Math.round(100 * (step ? Math.min(1, depth) : r.fraction || 0))}%`
+  if (video.videoWidth && feed.dataset.ratio !== `${video.videoWidth}x${video.videoHeight}`) { feed.dataset.ratio = `${video.videoWidth}x${video.videoHeight}`; layout() }
+}
+
+// ---- touch test
+let press = null, slide = 0
+main.addEventListener('pointerdown', (e) => { if (mode === 'touch' && ['card', 'play', 'wait'].includes(state) && !e.target.closest('button')) press = { y: e.clientY - slide * reach(), id: e.pointerId, now: e.clientY } })
+addEventListener('pointermove', (e) => { if (press?.id === e.pointerId) press.now = e.clientY })
+for (const ev of ['pointerup', 'pointercancel']) addEventListener(ev, (e) => { if (press?.id === e.pointerId) press = null })
+const reach = () => main.clientHeight * .26
+let stepped = 0
+function touchStep(now) {
+  const want = press ? Math.max(0, Math.min(1.05, (press.now - press.y) / reach())) : 0
+  slide += (want - slide) * (press ? .5 : .16)
+  if (slide < .004) slide = 0
+  if (read && now - stepped > 15) { stepped = now; feedRange(now, finger(slide)) }
+}
+
+// ---- pictures
+const picture = (src) => { const i = new Image(); i.src = new URL(src, import.meta.url).href; return i }
+const dancers = Object.fromEntries(Object.entries(MOVES).map(([k, m]) => [k, picture(`./dancer-${m.art}.webp`)]))
+const CELLS = 14
+// The coach's art keeps its own drawing; only the skin tone correction of the original game is applied, once.
+function toned(img, w, h) {
+  let out = null
+  return () => {
+    if (out || !img.complete || !img.naturalWidth) return out
+    out = document.createElement('canvas'); out.width = w; out.height = h
+    const c = out.getContext('2d', { willReadFrequently: true }); c.drawImage(img, 0, 0, w, h)
+    try { const d = c.getImageData(0, 0, w, h); palette(d.data, who); c.putImageData(d, 0, 0) } catch { /* keep it as drawn */ }
+    return out
+  }
+}
+const idle = toned(picture(`./${who}.webp`), 591, 665), poses = toned(picture(`./${who}-poses.webp`), 1152, 768)
+const box = {}
+function place(el, x, y, w, h) {
+  Object.assign(el.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` })
+  if (el instanceof HTMLCanvasElement) { const k = Math.min(2, devicePixelRatio || 1); el.width = Math.round(w * k); el.height = Math.round(h * k); el.getContext('2d').setTransform(k, 0, 0, k, 0, 0) }
+}
+function layout() {
+  const w = main.clientWidth, h = main.clientHeight
+  if (!w || !h) return
+  const menu = state === 'menu', setupH = menu ? $('setup').offsetHeight : 0
+  const ribbon = Math.min(110, h * .18), floor = menu ? h - setupH - 4 : h - ribbon - 78
+  const ringY = floor - Math.min(34, h * .05)
+  const k = Math.max(ringY / RING[1], w * .5 / RING[0], w * .47 / 457)
+  Object.assign($('scene').style, { width: `${W * k}px`, height: `${H * k}px`, left: `${w / 2 - RING[0] * k}px`, top: `${ringY - RING[1] * k}px` })
+  const size = Math.min(w * .7, floor * .56)
+  place($('dancer'), w * .6 - size / 2, floor - size, size, size)
+  const tall = Math.min(w * .62, floor * .5)
+  place($('coach'), w * .2 - tall * .5, floor - tall - 6, tall, tall)
+  place($('ribbon'), 0, h - ribbon - 62, w, ribbon)
+  $('drag').style.top = `${h - ribbon - 84}px`
+  const cardTop = Math.max(78, h * .13)
+  $('card').style.top = `${cardTop}px`
+  $('cue').style.top = `${state === 'card' ? cardTop + $('card').offsetHeight + 8 : Math.max(84, h * .15)}px`; $('rate').style.top = `${Math.max(150, h * .27)}px`
+  const big = state === 'opening' || state === 'find' || (state === 'wait' && waitWhy !== 'short'), r = (video.videoWidth || 3) / (video.videoHeight || 4)
+  if (big) {
+    // The help card and the bottom buttons keep their room, the picture takes the rest.
+    const fh = Math.max(110, Math.min(h * .5, (w - 24) / r, h - 62 - 10 - $('help').offsetHeight - 66)), fw = fh * r
+    Object.assign(feed.style, { left: `${(w - fw) / 2}px`, top: '62px', width: `${fw}px`, height: `${fh}px` })
+    $('help').style.top = `${62 + fh + 10}px`
+  } else {
+    const fw = Math.min(104, w * .25), fh = Math.min(fw / r, h * .24)
+    Object.assign(feed.style, { left: `${w - fh * r - 12}px`, top: `${h * .3}px`, width: `${fh * r}px`, height: `${fh}px` })
+    $('help').style.top = `${h * .3}px`
+  }
+  if (mode === 'touch' && !menu) $('help').style.top = `${h * .3}px`
+  $('coach').style.visibility = big && mode === 'camera' ? 'hidden' : ''
+  $('dancer').style.visibility = big && mode === 'camera' && state !== 'find' ? 'hidden' : ''
+  // While the camera learns a movement, the dancer shows it in the corner of the picture.
+  if (big && mode === 'camera' && state === 'find') { const s = Math.min(150, h * .24); place($('dancer'), w - s - 16, 66, s, s) }
+  coachKey = '' // a resized canvas is an empty one
+  Object.assign(box, { w, h, ribbon })
+}
+new ResizeObserver(layout).observe(main); new ResizeObserver(() => { if (state === 'menu') layout() }).observe($('setup'))
+video.addEventListener('resize', layout)
+
+function drawDancer(move, d, flip, beat, color, alpha) {
+  const el = $('dancer'), c = el.getContext('2d'), s = parseFloat(el.style.width) || 0, img = dancers[move]
+  c.clearRect(0, 0, s, s)
+  if (!img.naturalWidth || !s) return
+  const cell = img.naturalHeight, x = Math.max(0, Math.min(1, d)) * (CELLS - 1), i = Math.min(CELLS - 2, Math.floor(x)), f = x - i
+  c.save()
+  if (flip) { c.translate(s, 0); c.scale(-1, 1) }
+  // Two neighbouring frames add up to one full picture, so slow reps move smoothly.
+  c.globalCompositeOperation = 'lighter'
+  c.globalAlpha = (1 - f) * alpha; c.drawImage(img, i * cell, 0, cell, cell, 0, 0, s, s)
+  if (f > .01) { c.globalAlpha = f * alpha; c.drawImage(img, (i + 1) * cell, 0, cell, cell, 0, 0, s, s) }
+  c.restore()
+  const glow = calm ? 8 : 6 + 10 * Math.exp(-beat * 4)
+  el.style.filter = `drop-shadow(0 0 ${glow.toFixed(1)}px ${color})`
+}
+let coachKey = ''
+function drawCoach(move, now, beat) {
+  const el = $('coach'), s = parseFloat(el.style.width) || 0
+  if (!calm) el.style.transform = `translateY(${(-3 * Math.sin(beat * Math.PI) * (state === 'play' ? 1 : .4)).toFixed(2)}px)`
+  // On the floor with you for push-ups, on their feet for the rest.
+  const n = now < poseUntil ? coachPose : state === 'wait' && waitWhy !== 'short' ? 2 : state !== 'menu' && move === 'PUSHUP' ? 1 : -1
+  const img = n < 0 ? idle() : poses(), key = `${n}:${s}:${!!img}`
+  if (!img || !s || key === coachKey) return
+  coachKey = key
+  const c = el.getContext('2d'); c.clearRect(0, 0, s, s)
+  if (n < 0) { const h = s, w = h * 591 / 665; c.drawImage(img, (s - w) / 2, 0, w, h) } else c.drawImage(img, n % 3 * 384, Math.floor(n / 3) * 384, 384, 384, 0, 0, s, s)
+}
+function drawRibbon(now) {
+  const c = $('ribbon').getContext('2d'), { w, ribbon: h } = box, s = set(), x = (now - t0) / 1000, px = Math.min(82, w / 5), mid = w * .3
+  const y = (d) => 12 + d * (h - 24)
+  c.clearRect(0, 0, w, h)
+  c.fillStyle = '#0a0414c4'; c.fillRect(0, 0, w, h)
+  c.strokeStyle = '#ffffff1c'; c.lineWidth = 1
+  for (const d of [0, 1]) { c.beginPath(); c.moveTo(0, y(d)); c.lineTo(w, y(d)); c.stroke() }
+  const from = state === 'wait' ? resumeRep : 0, clock = state === 'wait' && s.reps.length ? s.reps[Math.min(from, s.reps.length - 1)].start - .5 : x
+  c.lineCap = 'round'; c.lineJoin = 'round'
+  if (s.reps.length) {
+    for (const [i, r] of s.reps.entries()) {
+      if ((r.end - clock) * px < -mid || (r.start - clock) * px > w - mid) continue
+      let t = r.start
+      r.plan.forEach((len, k) => {
+        if (!len) return
+        c.beginPath()
+        for (let j = 0, n = k === 1 ? 1 : 14; j <= n; j++) { const at2 = t + len * j / n; c.lineTo(mid + (at2 - clock) * px, y(trackAt(s, Math.min(at2, t + len - .001)).depth)) }
+        const done = slots[i], past = t + len < clock
+        c.globalAlpha = past ? .35 : 1
+        c.strokeStyle = PHASES[k][1] + '44'; c.lineWidth = 17; c.stroke()
+        c.strokeStyle = done === -1 ? '#ff8f8f' : PHASES[k][1]; c.lineWidth = 5; c.stroke()
+        t += len
+      })
+      c.globalAlpha = 1
+    }
+  }
+  if (state === 'play') { trail.push([now, depth]); while (trail.length && now - trail[0][0] > 1500) trail.shift() }
+  c.beginPath(); for (const [t, d] of trail) c.lineTo(mid - (now - t) / 1000 * px, y(d))
+  c.strokeStyle = '#ffffffb0'; c.lineWidth = 2.5; c.stroke()
+  c.strokeStyle = '#ffffff66'; c.lineWidth = 2; c.beginPath(); c.moveTo(mid, 4); c.lineTo(mid, h - 4); c.stroke()
+  c.fillStyle = '#fff'; c.shadowColor = '#fff'; c.shadowBlur = 12; c.beginPath(); c.arc(mid, y(Math.min(1.05, depth)), 9, 0, 7); c.fill(); c.shadowBlur = 0
+  c.font = "700 12px 'Chakra Petch',sans-serif"; c.fillStyle = '#ffffffb8'; c.textAlign = 'left'
+  c.fillText('YOU', mid + 14, y(Math.min(1, depth)) + (depth > .5 ? -8 : 18))
+}
+
+// ---- controls
+const again = () => { $('result').close(); start(mode || 'touch') }
+$('start').onclick = () => start('camera')
+$('touch').onclick = () => start('touch')
+$('end').onclick = () => finish('SESSION ENDED')
+$('skip').onclick = () => {
+  const move = set().move
+  while (at < round.length && round[at].move === move) at++
+  if (at >= round.length) { at = round.length - 1; finish('ROUND CLEAR') } else find()
+}
+$('again').onclick = again
+$('back').onclick = () => $('result').close()
+$('result').addEventListener('close', () => audio.stop())
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) { if (state === 'play') wait('lost', current()); audio.suspend() } else if (state !== 'menu') { beat0 = performance.now(); audio.resume(); audio.start(beat0) }
+})
+addEventListener('pagehide', () => { if (state !== 'menu') stop() })
+text($('demoHint'), menuHint)
+face(who, 'win', 9999, calm); setInterval(() => { if ($('result').open) face(who, 'win', performance.now() % 1600, calm) }, 150)
+show('menu'); requestAnimationFrame(tick)

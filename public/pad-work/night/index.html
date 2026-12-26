@@ -1,134 +1,72 @@
-<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><link rel="apple-touch-icon" href="/pad-work/brand/app192.png"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob:; form-action 'none'; base-uri 'none'"><meta name="theme-color" content="#130e22"><link rel="stylesheet" href="/pad-work/offline.css?v=16"><script type="module" src="/pad-work/offline.mjs?v=17"></script><title>Night Shift • Fit Mode</title>
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob:; form-action 'none'; base-uri 'none'"><meta name="theme-color" content="#130e22"><title>Night Shift</title>
+<link rel="stylesheet" href="/pad-work/offline.css?v=16"><link rel="stylesheet" href="/pad-work/camera.css?v=15"><script type="module" src="/pad-work/offline.mjs?v=17"></script>
 <style>
-*{box-sizing:border-box}body{background:radial-gradient(ellipse at top,#251137,#090710 70%);color:#faf5ff;margin:0;font:16px system-ui}main{max-width:1120px;margin:auto;padding:14px}header,section,nav{display:flex;align-items:center;gap:12px;flex-wrap:wrap}header{margin-bottom:14px}a,b{color:#ffcc54;text-decoration:none}header b{font:italic 900 clamp(18px,3vw,30px) system-ui;margin-right:auto}button,select{font:600 15px system-ui;color:white;background:#211a31;border:1px solid #514063;border-radius:10px;padding:11px;cursor:pointer}button:hover,select:hover{border-color:#fc5}#start{background:#fc5;color:#160e1f}figure{margin:0;position:relative;overflow:hidden;aspect-ratio:1671/941;background:url(gym.webp) center/cover;border-radius:16px;box-shadow:0 0 0 1px #603678}canvas,#person,video{position:absolute}canvas{width:100%;height:100%}#person{height:89%;bottom:4%;left:79%;transform:translateX(-50%);filter:drop-shadow(0 0 6px #b541ff)}video{bottom:3%;left:2%;width:21%;transform:scaleX(-1);border-radius:8px}section{padding:15px 0}strong{font-size:clamp(23px,4vw,42px);font-style:italic}#stats{margin-left:auto;font-variant-numeric:tabular-nums}progress{width:100%;height:9px;accent-color:#cd79ff}nav{margin:15px 0}label{display:grid;gap:5px;font-size:14px;color:#c1b5ce;flex:auto}small,p{color:#cfc5df;line-height:1.5}button:disabled{opacity:.5}#note{min-height:24px}#review{white-space:pre-line} @media(max-width:600px){main{padding:8px}header{gap:6px}button,select{padding:9px;font-size:14px}#stats{font-size:14px}nav{gap:7px}}
-#pose{position:absolute;bottom:4%;left:79%;transform:translateX(-50%);width:auto;filter:drop-shadow(0 0 6px #b541ff)}[hidden]{display:none!important}#board{display:flex;justify-content:space-between;align-items:center;gap:6px;font:bold clamp(11px,2vw,15px) system-ui;color:#ffdc68;background:#150927;border:1px solid #59317d;padding:8px;border-radius:10px}
-#board button{font-size:12px;padding:7px}
-#result{width:min(420px,95vw);padding:22px 16px;text-align:center;background:radial-gradient(ellipse at 50% 20%,#482077,transparent 48%),#0e041b;color:white;border:1px solid #8043a9;border-radius:18px;box-shadow:0 12px 60px #0009}
-#result::backdrop{background:#060110d9}
-#result h2{font:italic 1000 28px system-ui;margin:4px}
-#grade{margin:16px auto 10px;display:grid;place-items:center;width:116px;height:116px;border:4px double gold;box-shadow:0 0 30px #b069ff80,inset 0 0 26px #7334c7;border-radius:50%;font:italic 1000 46px system-ui;color:#ffe575;text-shadow:0 3px #9c5811;background:#180633}
-#result label{display:block;color:#ffdf64;letter-spacing:2px;font:bold 11px system-ui}
-#tiles{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:14px 0}
-#tiles div{border:1px solid #58347d;border-radius:9px;background:#0c021b99;padding:10px;color:#dbc2fa;font:bold 11px system-ui}
-#tiles b{display:block;font:900 22px system-ui}
-#result button{width:100%;margin-top:9px}
-#result #back{background:linear-gradient(115deg,#ffeb59,#ffa702);color:#1a0726;font-weight:900}
-#dots{display:flex;gap:5px;margin:10px 0}
-#dots i{flex:1;background:#604478;height:8px;border-radius:5px}
-#dots i.good{background:#ffdb50;box-shadow:0 0 8px #ffb30877}
-
-#tempoPanel{border:1px solid #623986;border-radius:12px;background:linear-gradient(145deg,#1a0d2a,#0f0919);padding:12px;margin:8px 0 10px}
-#tempoHeader{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-#tempoHeader b{font-size:14px;letter-spacing:.07em}
-#tempoType{color:#c7b4e1;font-size:13px}
-#tempoTiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:10px 0}
-.phaseTile{border:1px solid #4b365e;border-radius:8px;background:#0b0715;padding:10px;position:relative;overflow:hidden}
-.phaseTile .phaseName{font-size:12px;color:var(--phase);font-weight:800;letter-spacing:.06em}
-.phaseTile small{display:block;font-size:12px}
-.phaseTile strong{font-size:clamp(23px,4vw,33px);font-style:normal;font-variant-numeric:tabular-nums;display:block;margin:3px 0;color:#fff}
-.phaseTile.active{border-color:var(--phase);box-shadow:inset 0 0 16px color-mix(in srgb,var(--phase) 23%,transparent);background:#241437}
-.phaseTile .phaseTrack{height:4px;background:#3a2b4c;border-radius:3px;overflow:hidden;margin-top:7px}
-.phaseTile .phaseFill{height:100%;background:var(--phase);width:0%}
-.phaseTile.skipped{opacity:.55}
-#roundPattern{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px;margin-top:6px}
-#roundPattern div{font-size:12px;text-align:center;white-space:nowrap;color:#cebadf;border:1px solid #483456;border-radius:5px;padding:5px 2px}
-#roundPattern .current{border-color:#ffcc54;color:#ffdf76;background:#33233c;font-weight:700}
-#roundPattern .past{opacity:.55}
-#phaseFeedback{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:8px 0}
-#phaseFeedback div{padding:8px;border-radius:7px;border:1px solid #4b365e;line-height:1.35;font-size:13px}
-#phaseFeedback b{display:block}
-#phaseFeedback .match b{color:#80f5b7}
-#phaseFeedback .miss b{color:#ffb570}
-#clock{font-size:clamp(20px,4vw,32px);font-variant-numeric:tabular-nums;font-weight:700}
-@media(max-width:450px){.phaseTile{padding:8px 5px}.phaseTile small{font-size:11px}#tempoPanel{padding:8px}#phaseFeedback div{padding:5px;font-size:12px}}
-@media(min-width:700px){.training figure{max-width:min(100%,calc(46vh * 1.77577));margin:auto}.training section{padding:7px 0}.training #tempoPanel{padding:8px}.training nav{margin:8px 0}.training #tempoTiles{margin:5px 0}.training .phaseTile{padding:6px 9px}}
-#prep{font-size:14px;color:#ded1ee;line-height:1.55}#prep b{margin-right:7px}
-#feed{position:absolute;width:49%;height:91%;left:2%;top:4.5%;border-radius:10px;overflow:hidden;background:#090414df;border:1px solid #ad87ee}
-#feed video,#bones{display:block;width:100%;height:100%;inset:0;position:absolute;object-fit:contain}
-#bones{pointer-events:none}
-#sensor{background:#170c26;border:1px solid #694496;padding:10px 12px;border-radius:10px;margin-bottom:8px}
-.sensorTop{display:flex;align-items:center;gap:9px;flex-wrap:wrap;font-size:14px}
-#trackState{color:#77ecff;letter-spacing:.04em}
-#resetRange{margin-left:auto;padding:6px 10px;font-size:14px}
-#depthBar{height:6px;border-radius:6px;background:#49375b;margin:9px 0;position:relative}
-#depthBar.goal:after{content:'';position:absolute;left:76%;top:-3px;width:2px;height:12px;background:white}
-#depthFill{display:block;width:0;height:100%;border-radius:6px;background:linear-gradient(90deg,#a66aff,#54dbfd)}
-#joints{display:flex;gap:6px;margin:8px 0;font-size:clamp(11px,3vw,13px);font-weight:700}
-#joints span{flex:1;text-align:center;padding:5px 0;border-radius:5px;color:#ffc177;background:#392238}
-#joints .seen{background:#103443;color:#8df4ff}
-#depthBar.hit #depthFill{background:#5fffc7;box-shadow:0 0 9px #36edab77}
-#guide{line-height:1.35;color:#f8edff}
-#roundInfo{font-size:14px;color:#efccff}
-body.training #prep{display:none}
-body.tracking #tempoHeader,body.tracking #target,body.tracking #roundPattern,body.tracking nav:has(#coach),body.tracking #start,body.tracking #demo{display:none}
-body.tracking #tempoTiles{margin:0}
-body.tracking #board{justify-content:center}
-body.tracking section{padding:8px 0}
-body.tracking nav{margin:8px 0}
-body.tracking #end{flex:1}
-@media(max-width:500px){.sensorTop{gap:5px;font-size:13px}#resetRange{padding:6px}#sensor{padding:8px}#guide{font-size:15px}body.tracking #cue{font-size:20px}}
-#idle{left:79%;bottom:4%;transform:translateX(-50%);width:auto;height:89%;filter:drop-shadow(0 0 6px #b541ff)}
-#idle,#person{transform-origin:center bottom;animation:inhale 3.7s ease-in-out infinite}
-@keyframes inhale{50%{scale:1.005 1.014}}
-#studio{display:flex;align-items:center;gap:7px;margin-top:10px;flex-wrap:wrap}
-#studio button,#studio select{padding:8px 12px;font-size:14px}
-#scene{flex:1;min-width:120px}
-#showCoach,#cycle{background:#351950;color:#f7deff;border-color:#9750c0}
-.training #studio{display:none}
-#callout{position:absolute;left:3%;bottom:7%;display:flex;align-items:center;width:53%;background:linear-gradient(110deg,#230d3af7,#100920f5);border-bottom:3px solid var(--accent,#ffd954);border-radius:10px;box-shadow:0 6px 25px #06020d99;isolation:isolate}
-#callout>div{flex:1;padding:6px 8px 6px 0}
-#callTitle{display:block;font:italic 950 clamp(13px,2.2vw,29px) system-ui;color:var(--accent,#ffdd58);line-height:1.1}
-#callLine{display:block;font-size:clamp(12px,1.45vw,19px);line-height:1.25;margin-top:4px}
-#face{position:relative;height:auto;width:36%;align-self:flex-end;margin:-7% 2% 0 0}
-.tracking #callout{left:auto;right:2%;width:45%;bottom:2%}
-.tracking #callLine{font-size:clamp(12px,1.1vw,16px)}
-.tracking #callTitle{font-size:clamp(13px,1.5vw,20px)}
-#champ{position:relative;width:105px;height:auto;float:left;margin:6px 0 0}
-#result:has(#champ:not([hidden])) #grade{margin-right:13%}
-#clearTitle{clear:both}
-@media(max-width:600px){#studio button,#studio select{padding:7px;font-size:13px}#callout{width:57%}.tracking #callLine{display:none}.tracking #face{width:30%}#callLine{font-size:12px}#studio{gap:5px}}
-@media(prefers-reduced-motion:reduce){#idle,#person{animation:none}}
-#games{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
-#games button{padding:10px 4px;background:#191126;font-size:14px;border-color:#4c345d;color:#e5daff}
-#games button[aria-pressed=true]{background:linear-gradient(120deg,#fff18b,#ffb323);color:#211023;border-color:#ffd361;box-shadow:0 0 14px #ffab1f26}
-#rules{font-size:14px;line-height:1.45;padding:10px 2px 12px;color:#ddd1e8}
-.training #chooser,.untimed #tempoPanel{display:none}
-#match{display:flex;flex-wrap:wrap;justify-content:space-between;gap:6px;align-items:center;padding:9px 0;font-size:14px;font-weight:bold;font-variant-numeric:tabular-nums}
-#track{width:100%;height:6px;border-radius:8px;background:#372448;overflow:hidden}
-#meter{display:block;height:100%;background:linear-gradient(90deg,#9b49fb,#ffcd59);transition:width .18s}
-#match[data-game=boss] #meter{background:linear-gradient(90deg,#ff2965,#ff9741)}
-@media(max-width:760px){#games{grid-template-columns:repeat(3,1fr)}#games button{font-size:13px}#match{font-size:13px}}
-
-#feed .liveCamera{position:absolute;bottom:6px;left:6px;display:flex;align-items:center;gap:5px;background:#0c071dee;border-radius:6px;font:bold 12px system-ui;padding:4px 7px;pointer-events:none;color:#a1fcd9}
-.liveCamera::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
-#feed .liveCamera[hidden]{display:none}
-@media(max-width:570px){.tracking figure{aspect-ratio:1.4}.tracking #feed{width:54%;height:94%;top:3%}.tracking #idle,.tracking #pose,.tracking #person{max-width:47%;object-fit:contain;object-position:bottom}}
-</style><link rel="stylesheet" href="/pad-work/camera.css?v=15"><style>body:not(.training) nav:has(#start){position:sticky;bottom:0;z-index:30;justify-content:center;background:#0e0818f7;border-top:1px solid #4b365e;margin:8px 0;padding:10px 0}</style><main><header><a href="/">‹ Motion Arcade</a><b>NIGHT SHIFT</b><button id=fx>Storm on</button><button id=sound>Audio off</button></header>
-<div id=chooser><div id=games role=group aria-label="Game mode"></div><div id=rules></div></div>
-<div id=match hidden><b id=gameName></b><span id=objective></span><div id=track><i id=meter></i></div></div>
-<figure><canvas width=1671 height=941></canvas><img id=person src=m.webp alt="Coach"><canvas id=idle width=1182 height=1330 hidden aria-hidden=true></canvas><canvas id=pose width=512 height=512 hidden></canvas><div id=feed hidden><video muted autoplay playsinline></video><canvas id=bones aria-hidden=true></canvas><span id=liveCamera class=liveCamera hidden>Live</span></div><div id=callout hidden><canvas id=face width=444 height=444 aria-hidden=true></canvas><div><b id=callTitle></b><span id=callLine></span></div></div></figure>
-<div id=studio><button id=showCoach>Preview coach</button><select id=scene aria-label="Coach reaction" hidden></select><button id=cycle hidden>Play all</button><button id=closeCoach hidden>Done</button></div>
-<section><strong id=cue>READY</strong><span id=clock></span><span id=stats>0 / 6 reps</span><progress max=1 value=0></progress></section>
-<div id=sensor hidden>
-<div class=sensorTop><b id=trackState>CAMERA SETUP</b><span id=depthLabel></span><button id=resetRange>Recalibrate</button></div>
-<div id=joints aria-label="Joint visibility"></div><div id=coverage style="font-size:14px;color:#9af2ff;text-align:center;margin:6px 0"></div><div id=depthBar><i id=depthFill></i></div>
-<div id=guide role=status></div>
-</div>
-<div id=tempoPanel>
-<div id=tempoHeader><b>TEMPO CONTROL</b><span id=tempoType></span></div>
-<div id=tempoTiles>
-<div class=phaseTile style="--phase:#b274ff"><span class=phaseName>LOWER</span><strong>2s</strong><small>Eccentric</small><div class=phaseTrack><div class=phaseFill></div></div></div>
-<div class=phaseTile style="--phase:#ffb330"><span class=phaseName>HOLD</span><strong>0s</strong><small>Isometric</small><div class=phaseTrack><div class=phaseFill></div></div></div>
-<div class=phaseTile style="--phase:#47ecff"><span class=phaseName>LIFT</span><strong>2s</strong><small>Concentric</small><div class=phaseTrack><div class=phaseFill></div></div></div>
-</div>
-<small id=target></small><div id=roundPattern aria-label="Target tempo for six reps"></div>
-<div id=phaseFeedback hidden aria-label="Last rep timing feedback"></div>
-</div><div id=board><span id=live>0 PTS · 0 STREAK</span><button id=sample>Sample results</button></div><nav><label>Coach<select id=coach><option value=m>Male</option><option value=f>Female</option><option value="">Gym only</option></select></label><label>Movement<select id=move><option value=SQUAT>Squat</option><option value=LUNGE>Lunge</option><option value=PUSHUP>Push-up</option></select></label><label>Tempo<select id=level><option>Foundation</option><option>Intermediate</option><option>Advanced</option></select></label></nav>
-<div id=prep><b>Camera setup</b><span id=placement></span> Hold still until the joint checks turn blue. Do one comfortable practice rep to set your range. It won’t count toward your score.<label id="autoOption" style="display:flex;align-items:center;gap:8px;min-height:38px;color:#faf6ff"><input id="autoPace" type="checkbox" checked style="accent-color:#ffc34d;width:18px;height:18px">Adaptive timing · adjusts between scored reps</label></div><nav><button id=start>Start camera</button><button id=demo>Preview tempo</button><button id=end hidden>End round</button><button id=voice>Voice off</button></nav><details id="cameraHelp"></details><details class="offlinePack"></details><div id=note></div><p id=review></p><small>Camera processing stays on your device. Timing and range estimates depend on visibility.</small></main>
-<dialog id=result aria-labelledby=clearTitle>
-<canvas id=champ width=444 height=444 hidden></canvas><label id=banner></label><div id=grade></div>
-<label id=rankTitle>✦ TEMPO RANK ✦</label><h2 id=clearTitle>ROUND CLEAR</h2><small id=details></small>
-<div id=tiles></div><div id=dots></div><div id=roundInfo></div><small id=legend>Gold marks each rep on tempo.</small>
-<details id=explainer><summary>How scoring works</summary><small>100 points per rep, 50 extra for matching all three phases, plus 10 for each prior rep in the current streak. Tempo ranks progress from D to SSS based on the percentage of reps on tempo. Only a perfect round earns SSS.</small></details>
-<button id=copyWin>Copy result</button><button id=back>BACK TO FIT MODE</button></dialog>
-<script type="module" src="host.mjs?v=17"></script><script type=module src="night.js?v=17"></script>
+@font-face{font-family:'Chakra Petch';font-weight:700;font-display:swap;src:url(/pad-work/moves/fonts/chakra-petch-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(/pad-work/moves/fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(/pad-work/moves/fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Orbitron';font-weight:900;font-display:swap;src:url(/pad-work/moves/fonts/orbitron-latin-900-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--gold:#F2BE45;--phase:#F2BE45;--soft:#c9bfe0;--bottom:0px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#090412;color:#fff;font:500 15px/1.4 Barlow,system-ui,sans-serif}
+button{font:700 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.1em;color:#fff;cursor:pointer;touch-action:manipulation}
+main{position:fixed;inset:0 0 var(--bottom);max-width:620px;margin:auto;overflow:hidden;background:linear-gradient(#12071f,#0a0414);touch-action:none;user-select:none;-webkit-user-select:none}
+#scene{position:absolute;transform-origin:40% 82%}#scene img,#scene canvas{position:absolute;inset:0;width:100%;height:100%}
+#shade{position:absolute;inset:0;background:linear-gradient(#0a0414ee,#0a041400 24%,#0a041400 62%,#0a0414f2 84%);pointer-events:none}
+@media(prefers-reduced-motion:no-preference){#scene{animation:drift 17s ease-in-out infinite alternate}}
+@keyframes drift{from{transform:scale(1.02) translateX(-1.2%)}to{transform:scale(1.1) translateX(1.2%)}}
+#coach,#dancer{position:absolute;pointer-events:none}#coach{filter:drop-shadow(0 0 8px #b541ff)}
+#hud{position:absolute;inset:0 0 auto;padding:10px 14px;pointer-events:none;z-index:2}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#sets{display:flex;gap:5px;flex:1}#sets i{flex:1;height:5px;border-radius:3px;background:#ffffff2b;overflow:hidden}#sets i b{display:block;height:100%;width:0;background:var(--gold)}
+#score{font:900 20px Orbitron,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+#title{font:700 21px/1.1 'Chakra Petch',sans-serif;margin-top:8px;text-shadow:0 2px 8px #000}#title small{display:block;font:700 13px/1.4 'Chakra Petch',sans-serif;letter-spacing:.08em;color:var(--phase)}
+#combo{font:900 15px Orbitron,sans-serif;color:#7ff5d0;text-align:right;text-shadow:0 2px 6px #000}#combo small{display:block;font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.08em;color:var(--soft)}
+#cue{position:absolute;left:0;right:0;text-align:center;font:900 clamp(30px,11vw,52px)/1 Orbitron,sans-serif;color:var(--phase);text-shadow:0 0 22px var(--phase),0 3px 0 #000a;pointer-events:none}
+#cue small{display:block;margin-top:6px;font:700 15px 'Chakra Petch',sans-serif;letter-spacing:.08em;color:#fff;text-shadow:0 2px 6px #000}
+#rate{position:absolute;left:0;right:0;text-align:center;font:900 clamp(24px,8.5vw,40px)/1.05 Orbitron,sans-serif;pointer-events:none;text-shadow:0 0 18px currentColor,0 3px 0 #000b;opacity:0}#rate small{display:block;font:700 14px 'Chakra Petch',sans-serif;letter-spacing:.08em;color:#fff}
+#card{position:absolute;left:0;right:0;padding:16px 14px;text-align:center;background:linear-gradient(90deg,#0a0414d0,#2a0f49e8,#0a0414d0);border:solid var(--gold);border-width:2px 0}
+#card b{display:block;font:900 clamp(20px,6.6vw,30px)/1.15 Orbitron,sans-serif}#card span{color:var(--gold);font:700 14px 'Chakra Petch',sans-serif;letter-spacing:.1em}
+#tempo{display:flex;gap:6px;justify-content:center;margin-top:10px}#tempo i{font:700 14px 'Chakra Petch',sans-serif;padding:5px 11px;border-radius:7px;color:#0c0418;background:var(--c)}
+#feed{position:absolute;overflow:hidden;border-radius:12px;background:#07030f;border:2px solid #9d6bff;transition:left .35s,top .35s,width .35s,height .35s}#feed video,#bones{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#feed video{transform:scaleX(-1)}
+body.lost #feed{border-color:#ff9d6b}
+#ribbon{position:absolute;left:0;width:100%;height:92px;pointer-events:none}
+#help{position:absolute;left:12px;right:12px;padding:12px 14px;background:#0f0720f2;border:1px solid #6d44a3;border-radius:12px;text-align:center}
+#help b{display:block;font:700 17px 'Chakra Petch',sans-serif;color:#7ff0ff}#help p{margin:4px 0 0;font-size:15px}
+#joints{display:flex;gap:6px;justify-content:center;margin-top:8px}#joints span{flex:1;padding:4px 0;border-radius:6px;font-weight:700;font-size:13px;background:#3b2233;color:#ffc48a}#joints .seen{background:#0e3946;color:#93f5ff}
+#steady{height:6px;margin-top:8px;border-radius:4px;background:#ffffff24;overflow:hidden}#steady i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a66aff,#54dbfd)}
+#skip{position:absolute;left:12px;bottom:10px;z-index:5;height:44px;padding:0 16px;border-radius:10px;background:transparent;border:1px solid #6d44a3;color:var(--soft)}
+#drag{position:absolute;left:0;right:0;text-align:center;font:700 14px 'Chakra Petch',sans-serif;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none}
+#end{position:absolute;right:12px;bottom:10px;height:44px;padding:0 18px;border-radius:10px;background:#1a0d2ae0;border:1px solid #a06a7c;color:#ffb3bd;z-index:5}
+#setup{position:absolute;inset:auto 0 0;max-height:100%;overflow-y:auto;touch-action:pan-y;padding:10px 14px 0;background:linear-gradient(#0a041400,#0a0414f0 34%)}
+#setup h1{margin:0;font:900 22px/1.15 Orbitron,sans-serif}#setup p{margin:4px 0 0;color:var(--soft)}#tmLevel{color:#fff!important;font-weight:700}
+.offlinePack{margin:8px 0 0;font-size:14px}.offlinePack:not([open]) summary{color:var(--soft)}
+#cta{position:sticky;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px -14px 0;padding:10px 14px;background:#0e0818f7;border-top:1px solid #4b365e}
+#cta button{min-height:52px;padding:6px 8px;border-radius:12px;font-size:12px;letter-spacing:.08em;line-height:1.3}
+#start{border:0;border-radius:0!important;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:linear-gradient(180deg,#FFE9A8,#F2BE45 50%,#C98A1C);color:#1A1204}#touch{background:transparent;border:1px solid #8b5cf6}
+#result{width:min(420px,94vw);max-height:96vh;overflow-y:auto;padding:16px;text-align:center;color:#fff;border:1px solid #8043a9;border-radius:18px;background:radial-gradient(ellipse at 50% 12%,#4a2183,#0e041b 62%)}#result::backdrop{background:#060110d9}
+#champ{display:block;width:120px;margin:-4px auto -8px}#result h2{margin:6px 0 2px;font:900 24px Orbitron,sans-serif}
+#stars{display:flex;justify-content:center;gap:6px;margin:8px 0}#stars i{width:38px;height:38px;background:#ffffff26;clip-path:polygon(50% 0,62% 35%,98% 35%,69% 57%,79% 92%,50% 71%,21% 92%,31% 57%,2% 35%,38% 35%)}#stars .on{background:linear-gradient(#ffe98a,#f5a91d);animation:star .5s backwards}
+@keyframes star{from{scale:0;rotate:-90deg}60%{scale:1.3}}
+#big{font:900 34px Orbitron,sans-serif;color:var(--gold)}#bestLine{color:#7ff5d0;font-weight:700;min-height:1.4em}
+#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}#tiles div{padding:9px 4px;border:1px solid #58347d;border-radius:10px;background:#0c021b99;font-size:13px;color:var(--soft)}#tiles b{display:block;font:900 20px Orbitron,sans-serif;color:#fff}
+#tmAward{margin:6px 0 10px;font-weight:700;color:var(--gold);min-height:1.4em}
+#result .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}#result button{min-height:50px;border-radius:12px;background:transparent;border:1px solid #8b5cf6}#result #again{border:0;background:linear-gradient(180deg,#FFE9A8,#F2BE45 50%,#C98A1C);color:#1A1204}
+@media(max-height:470px){#title{margin-top:4px;font-size:18px}#setup h1{font-size:18px}#setup .extra{display:none}#champ{width:80px}#stars i{width:30px;height:30px}#result{padding:10px 14px}#hud{padding-top:7px}}
+</style></head><body>
+<main id="game">
+<div id="scene"><img src="gym.webp" alt=""><canvas id="sky" aria-hidden="true"></canvas></div><div id="shade"></div>
+<canvas id="coach" role="img" aria-label="Your coach"></canvas>
+<div id="feed" hidden><video muted autoplay playsinline></video><canvas id="bones" aria-hidden="true"></canvas></div>
+<canvas id="dancer" role="img" aria-label="Follow this movement"></canvas>
+<canvas id="ribbon" aria-hidden="true" hidden></canvas>
+<div id="hud" hidden><div class="row"><div id="sets" aria-label="Sets"></div><div id="score">0</div></div><div class="row" style="align-items:flex-start"><div id="title"></div><div id="combo"></div></div></div>
+<div id="cue" hidden></div><div id="rate"></div><div id="card" role="status" hidden><span id="cardTop"></span><b id="cardName"></b><span id="cardHint"></span><div id="tempo"></div></div>
+<div id="help" role="status" hidden><b id="helpTitle"></b><p id="helpText"></p><div id="joints"></div><div id="steady"><i></i></div></div>
+<div id="drag" hidden>SLIDE YOUR FINGER DOWN TO LOWER, UP TO LIFT</div>
+<button id="skip" type="button" hidden>SKIP THIS MOVE</button>
+<button id="end" type="button" hidden>END ROUND</button>
+<div id="setup"><h1 id="demoName">NIGHT SHIFT</h1><p id="demoHint" class="extra"></p><p id="tmLevel"></p><details id="cameraHelp"></details><details class="offlinePack"></details>
+<div id="cta"><button id="start" type="button">START CAMERA ROUND</button><button id="touch" type="button">TOUCH TEST · NO CAMERA</button></div></div>
+</main>
+<dialog id="result" aria-labelledby="clearTitle"><canvas id="champ" width="444" height="444" aria-hidden="true"></canvas><h2 id="clearTitle"></h2><div id="stars" role="img"></div><div id="big"></div><div id="bestLine"></div><div id="tiles"></div><p id="tmAward" role="status"></p><div class="acts"><button id="again" type="button">GO AGAIN</button><button id="back" type="button">DONE</button></div></dialog>
+<script type="module" src="host.mjs?v=17"></script><script type="module" src="night.js?v=17"></script></body></html>
