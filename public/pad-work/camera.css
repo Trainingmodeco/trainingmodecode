@@ -1,0 +1,16 @@
+#cameraHelp{font:500 14px/1.45 system-ui,sans-serif;letter-spacing:normal;text-align:left;text-transform:none;color:#efe9ff;width:100%;box-sizing:border-box;margin:6px 0;align-self:stretch}
+#cameraHelp>summary{font:600 14px/1.25 system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;color:#dbc2ff;padding:10px 1px;min-height:0;background:none;border:0;text-align:left}
+#cameraHelp[open]>summary{color:#ffd268}
+#cameraHelp .camBody{padding:13px 14px;border-radius:12px;background:#170f25;border:1px solid #584071}
+#cameraHelp[data-issue] .camBody{border-color:#da975b}
+#cameraHelp strong{display:block;color:#ffd268;font:750 16px/1.25 system-ui,sans-serif}
+#cameraHelp p,#cameraHelp .camResult{font:500 14px/1.45 system-ui,sans-serif;color:inherit;margin:6px 0 9px;letter-spacing:normal;text-align:left;text-transform:none}
+#cameraHelp .camTip{color:#d0c4dc}
+#cameraHelp .camActions{display:flex;gap:7px;flex-wrap:wrap}
+#cameraHelp .camActions>*{box-sizing:border-box;flex:auto;font:650 14px/1.25 system-ui,sans-serif;text-transform:none;letter-spacing:normal;text-decoration:none;color:white;border:1px solid #785c92;background:#2c1d41;min-height:42px;height:auto;border-radius:8px;padding:9px 10px;text-align:center;display:inline-flex;align-items:center;justify-content:center;cursor:pointer;width:auto;min-width:0}
+#cameraHelp .camActions>*:hover{border-color:#ffc552}
+
+#cameraHelp .camResult{color:#98f5ec;margin:10px 0 0}
+#cameraHelp .camResult:empty{display:none}
+#cameraHelp input{width:100%;margin-top:8px;font:14px system-ui;padding:7px}
+#cameraHelp input[hidden],body.training #cameraHelp{display:none!important}

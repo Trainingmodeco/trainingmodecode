@@ -295,6 +295,210 @@
     "size": 28416,
     "sha1": "17be16bb371d2f4f204f8fe7daa9cbc773358612"
   },
+  "pad-work/brand/app192.png": {
+    "size": 50888,
+    "sha1": "4ed347c9cdc13b950c1d851e56149e6c0c4af36e"
+  },
+  "pad-work/brand/arcade.webp": {
+    "size": 42322,
+    "sha1": "93a310ed2f40c26661b268e321de4e1de107ae79"
+  },
+  "pad-work/brand/boxing.webp": {
+    "size": 7430,
+    "sha1": "ad11dea44ab229f3e613ae0a221003e2a8ad73ab"
+  },
+  "pad-work/brand/combat.webp": {
+    "size": 7294,
+    "sha1": "b8c53f6b3c9af1e8adeab6236d41a8efd83bf51d"
+  },
+  "pad-work/brand/emblem.png": {
+    "size": 12487,
+    "sha1": "722b8541a868ca627e405ca70dc9972d92577b12"
+  },
+  "pad-work/brand/fight.webp": {
+    "size": 89112,
+    "sha1": "81ab33c524a842b15c8626aeb599c2ca4d404cfd"
+  },
+  "pad-work/brand/fit.webp": {
+    "size": 138754,
+    "sha1": "ba837976c05b0c038b3680ea771c9bb7443df129"
+  },
+  "pad-work/brand/icon.png": {
+    "size": 123539,
+    "sha1": "419860b6cba1ade4115a0f085ca0e1dc0995ea62"
+  },
+  "pad-work/brand/kickboxing.webp": {
+    "size": 8220,
+    "sha1": "80c9ebad5c0a4e64f17e57579b24c5ce022bf07e"
+  },
+  "pad-work/brand/logo.png": {
+    "size": 110558,
+    "sha1": "71f173ea4c729f856f0d550a8aa175990b9d4d55"
+  },
+  "pad-work/brand/muay-thai.webp": {
+    "size": 6970,
+    "sha1": "56f2e263fc613baae76bafe3dd8ecca022588360"
+  },
+  "pad-work/brand/practice.webp": {
+    "size": 13952,
+    "sha1": "f0d5abb31fac6748355a0321daec7079e055f66f"
+  },
+  "pad-work/moves/base.webp": {
+    "size": 190176,
+    "sha1": "e2efbb5cc8215c68f7c7edc4158e6b5649e5f8fd"
+  },
+  "pad-work/moves/extra.webp": {
+    "size": 275452,
+    "sha1": "602d4621f94fb698af41bfdd37cdd5013af87af2"
+  },
+  "pad-work/moves/female-blocks.webp": {
+    "size": 261480,
+    "sha1": "e9af13c792e61c94d10f1653dc22070f4055facb"
+  },
+  "pad-work/moves/female-box-burgundy.webp": {
+    "size": 847308,
+    "sha1": "ce11e0b0c57de26bb6b3950c96fb3cca8a2f32e8"
+  },
+  "pad-work/moves/female-kick-burgundy.webp": {
+    "size": 733568,
+    "sha1": "f2dbe24802f564888f3fa6118630b927c6887bab"
+  },
+  "pad-work/moves/kick-inbetweens.webp": {
+    "size": 87552,
+    "sha1": "0d0466ce66fc5eb26f7d153e392b465dcbcb4389"
+  },
+  "pad-work/moves/kick.webp": {
+    "size": 166942,
+    "sha1": "06f8ba74f9d648a8a0177ae15066bfa82d21b2fb"
+  },
+  "pad-work/moves/male-blocks.webp": {
+    "size": 278344,
+    "sha1": "801237e8a5d4300a0acac8ac1d743a207e030228"
+  },
+  "pad-work/moves/male-checks.webp": {
+    "size": 61548,
+    "sha1": "82858e648048d5d07e645d1a6dd6125295941a99"
+  },
+  "pad-work/moves/poses/female-left.webp": {
+    "size": 29260,
+    "sha1": "4fe7b77be6787912c58d3931f07d258920bf0319"
+  },
+  "pad-work/moves/poses/female-low.webp": {
+    "size": 29518,
+    "sha1": "d7725f9a9bc0d7a38c237aa3e588347421797259"
+  },
+  "pad-work/moves/poses/female-right.webp": {
+    "size": 29890,
+    "sha1": "bd13b786d61b072c49fbcf68ff83e261eebc7cab"
+  },
+  "pad-work/moves/poses/female.webp": {
+    "size": 24420,
+    "sha1": "aab155f52b04532bf5b63a86044adafc4efb7b7e"
+  },
+  "pad-work/moves/poses/male-left.webp": {
+    "size": 33858,
+    "sha1": "70a5d40d505de40345cce57f64405322e4ca46a1"
+  },
+  "pad-work/moves/poses/male-low.webp": {
+    "size": 33358,
+    "sha1": "2e99d5b8d5bd0bb6ca41df18acac63a56a747f6d"
+  },
+  "pad-work/moves/poses/male-right.webp": {
+    "size": 34176,
+    "sha1": "23e17f9414217e087ab5bf62fa4812e8bcde9a05"
+  },
+  "pad-work/moves/poses/male.webp": {
+    "size": 28970,
+    "sha1": "c1334a4e59f43aec1dcfd5eee2feb3799d0687c9"
+  },
+  "pad-work/moves/ring/tm-ring-bg.webp": {
+    "size": 51468,
+    "sha1": "1e12efcb50ab4f842e9e7ad7acab8a052860cd20"
+  },
+  "pad-work/moves/strike-g-inbetweens.webp": {
+    "size": 358706,
+    "sha1": "2fe2df598016c3e2e95e16cc966e149a328f65cd"
+  },
+  "pad-work/moves/strike-p-inbetweens.webp": {
+    "size": 525936,
+    "sha1": "470948f35bc71a37d0a3c22751fa246209cb6cb0"
+  },
+  "pad-work/moves/striking.webp": {
+    "size": 181344,
+    "sha1": "bfc281e8d059398bb8ffb6a8c4b95b939b60ff91"
+  },
+  "pad-work/night/dancer-lunge.webp": {
+    "size": 171608,
+    "sha1": "f2ea8028a711cbf5afc8213f94e55a325f4bc68d"
+  },
+  "pad-work/night/dancer-pushup.webp": {
+    "size": 142668,
+    "sha1": "e83aa4c3a999f33362bac02cb8f131b248cfa19a"
+  },
+  "pad-work/night/dancer-squat.webp": {
+    "size": 131712,
+    "sha1": "e8e975972307b32f747eca3900b3d4ddc96fe199"
+  },
+  "pad-work/night/f-poses.webp": {
+    "size": 1447952,
+    "sha1": "e74ee3f46c725b82d595a9a323e4082bc3bf6be9"
+  },
+  "pad-work/night/f.webp": {
+    "size": 546502,
+    "sha1": "b404bdf2090806f8efd9f8411fd062835e841cf8"
+  },
+  "pad-work/night/gym.webp": {
+    "size": 1959858,
+    "sha1": "534a9a3a912346d0b5dc791fc6d38fb496edd9e0"
+  },
+  "pad-work/night/m-poses.webp": {
+    "size": 1381160,
+    "sha1": "210a98d9994424565f25433828ae4b6cfdf52085"
+  },
+  "pad-work/night/m.webp": {
+    "size": 542228,
+    "sha1": "e65adb53d335f1e99228699ab8a1abcce2783c5e"
+  },
+  "pad-work/night/reactions.webp": {
+    "size": 1444630,
+    "sha1": "706af7b0a6ab692d217263d0069eb3499e310164"
+  },
+  "pad-work/padwork/holders.webp": {
+    "size": 813232,
+    "sha1": "a2a70840c3a1c9f3bef7c9a6a84dcfdf113117c5"
+  },
+  "pad-work/padwork/merged.webp": {
+    "size": 2269908,
+    "sha1": "f58e5c28af622afd4f0407a6a9670e2b3aa0ea31"
+  },
+  "pad-work/padwork/poses/boxing.webp": {
+    "size": 845336,
+    "sha1": "17a605f48758ba7d3a454f64a998163785fd0052"
+  },
+  "pad-work/padwork/poses/check.webp": {
+    "size": 795558,
+    "sha1": "1d1e2b263d5feed3b8d94b24f35d4834ef9372b8"
+  },
+  "pad-work/padwork/poses/endings.webp": {
+    "size": 1490468,
+    "sha1": "22e26d92b468c745f91487d052fe53120737090c"
+  },
+  "pad-work/padwork/poses/punch.webp": {
+    "size": 848316,
+    "sha1": "3042c670ec9b140fdd1c6461ab448d20b4fc37f2"
+  },
+  "pad-work/padwork/poses/spar.webp": {
+    "size": 894124,
+    "sha1": "16f0e0d316ad4fdf10144d1b8843714639a0bb80"
+  },
+  "pad-work/padwork/poses/thai.webp": {
+    "size": 845458,
+    "sha1": "7869fbcbab74f1cf7d1cd3720c61e41a6260f606"
+  },
+  "pad-work/padwork/vault.webp": {
+    "size": 2140374,
+    "sha1": "72e3b31fb764e61986eb3a86d1e1c4155f2690b1"
+  },
   "rewards/trophy-fight-mode.png": {
     "size": 181891,
     "sha1": "82b68667eedd35dd4eec792f168eab1aa1ec18a8"

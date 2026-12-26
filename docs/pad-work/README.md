@@ -1,6 +1,10 @@
 # Pad Work (camera pad round) — held, owner preview only
 
-> Not in the app: removed on 2026-12-21 (`../PAD-WORK-RETURN.md`). The files named below are the code before removal.
+> **Since the Motion Arcade V17 staging branch** the folder `public/pad-work/` is generated from the V17 hand-off and
+> holds two games: Pad Work at `/pad-work/padwork/index.html` and Fit Mode's Night Shift at `/pad-work/night/`.
+> Packaging, Night Shift's result contract and the open decisions are in `docs/MOTION-ARCADE-V17.md`. The gate, the
+> cookie and the Pad Work result contract below are unchanged. Where this file says `scripts/pad-work-live-check.mjs`
+> or `tools/package_for_app.py`, read `scripts/motion-arcade-live-check.mjs` and `scripts/package-motion-arcade.mjs`.
 
 Pad Work is the pad-holder round from the game prototype, embedded in Practice Mode.
 It is **held**: `PAD_WORK = false` in `components/training-mode/PracticeMode.jsx`.
@@ -28,6 +32,13 @@ gets the 404. The cookie is a switch, not a password: someone who knows its name
 
 Local dev (`npm run web`), the CI static servers and `scripts/pad-work-live-check.mjs` have no Netlify edge, so the
 gate does nothing there.
+
+**Tester link (owner, 2026-12-26).** On a pull request's deploy preview only (`deploy-preview-<n>--…netlify.app`),
+`/pad-work/testers?key=<key>` opens a small page with Pad Work and Night Shift in a frame, as the app shows them: no
+account, no XP, none of the app's other held features. The gate holds only the key's SHA-256 (`TESTER_KEY_SHA256`;
+the repository is public, the key is not in it), swaps the key for a cookie scoped to `/pad-work` and redirects. The
+live site's host name never matches, so the key and its cookie are refused there. To end testing set
+`TESTER_KEY_SHA256` to `''`; to issue a new link, put a new key's hash there. The link dies with its pull request.
 
 **Ship day:** delete `netlify/edge-functions/pad-work-gate.mjs` and the "public site gate" block of
 `scripts/test-pad-work.mjs`, set the two `/pad-work/` cache headers in `netlify.toml` back to `public`, flip `PAD_WORK`

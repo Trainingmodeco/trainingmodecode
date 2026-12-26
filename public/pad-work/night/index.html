@@ -1,0 +1,91 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta http-equiv="Content-Security-Policy" content="connect-src 'self' blob:; form-action 'none'; base-uri 'none'"><meta name="theme-color" content="#130e22"><title>Night Shift</title>
+<link rel="stylesheet" href="/pad-work/offline.css?v=16"><link rel="stylesheet" href="/pad-work/camera.css?v=15"><script type="module" src="/pad-work/offline.mjs?v=17"></script>
+<style>
+@font-face{font-family:'Chakra Petch';font-weight:700;font-display:swap;src:url(/pad-work/moves/fonts/chakra-petch-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:500;font-display:swap;src:url(/pad-work/moves/fonts/barlow-latin-500-normal.woff2) format('woff2')}
+@font-face{font-family:'Barlow';font-weight:700;font-display:swap;src:url(/pad-work/moves/fonts/barlow-latin-700-normal.woff2) format('woff2')}
+@font-face{font-family:'Orbitron';font-weight:900;font-display:swap;src:url(/pad-work/moves/fonts/orbitron-latin-900-normal.woff2) format('woff2')}
+:root{color-scheme:dark;--gold:#F2BE45;--phase:#F2BE45;--soft:#c9bfe0;--bottom:0px}
+*{box-sizing:border-box}[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#090412;color:#fff;font:500 15px/1.4 Barlow,system-ui,sans-serif}
+button{font:700 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.1em;color:#fff;cursor:pointer;touch-action:manipulation}
+main{position:fixed;inset:0 0 var(--bottom);max-width:620px;margin:auto;overflow:hidden;background:linear-gradient(#12071f,#0a0414);touch-action:none;user-select:none;-webkit-user-select:none}
+#back{position:absolute;inset:-30px;background:url(gym.webp) 40% 50%/cover;filter:blur(16px) brightness(.32)}
+/* The whole gym picture, uncropped, with everything that belongs in it. */
+#panel{position:absolute;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1px #7a45a8,0 8px 30px #000a}
+#scene,#scene img,#scene canvas{position:absolute;inset:0;width:100%;height:100%}
+/* The set card sits behind the two figures; the words, the camera picture and the controls sit in front of them. */
+#coach,#dancer,#ghost{position:absolute;pointer-events:none}#dancer,#ghost{z-index:1}#ghost{opacity:.5;filter:grayscale(1) brightness(1.9) drop-shadow(0 0 5px var(--phase))}#coach{z-index:2;filter:drop-shadow(0 0 8px #b541ff)}
+#cue,#rate,#drag,#mood,#feed,#ribbon{z-index:3}#help,#setup{z-index:4}
+#mood{position:absolute;left:2%;bottom:3%;width:25%;text-align:center;pointer-events:none}#mood canvas{display:block;width:100%;height:auto}
+#mood b{display:block;padding:3px 1px;border-radius:6px;background:#170d2cf2;border-bottom:3px solid var(--mood,#ffd954);font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.03em}#mood p{display:none}
+/* The arcade's banner: the coach's portrait and what to do, while the round is paused. */
+#mood.wide{display:grid;grid-template:auto auto/38% 1fr;width:60%;text-align:left;background:linear-gradient(110deg,#230d3af2,#100920ee);border-bottom:3px solid var(--mood);border-radius:10px}
+#mood.wide canvas{grid-row:1/3;margin-top:-22%;width:100%}#mood.wide b{align-self:end;padding:0 6px;background:none;border:0;color:#ffda59;font:italic 900 17px system-ui}#mood.wide p{display:block;margin:0;padding:2px 6px;font-size:13px;line-height:1.25}
+body.lost:not(.nopanel) #helpTitle{display:none}
+#hud{position:absolute;inset:0 0 auto;padding:10px 14px;pointer-events:none;z-index:3}
+.row{display:flex;align-items:center;gap:10px;justify-content:space-between}
+#sets{display:flex;gap:5px;flex:1}#sets i{flex:1;height:5px;border-radius:3px;background:#ffffff2b;overflow:hidden}#sets i b{display:block;height:100%;width:0;background:var(--gold)}
+#score{font:900 20px Orbitron,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
+#title{font:700 21px/1.1 'Chakra Petch',sans-serif;margin-top:8px;text-shadow:0 2px 8px #000}#title small{display:block;font:700 13px/1.4 'Chakra Petch',sans-serif;letter-spacing:.06em;color:var(--phase)}.training #title{font-size:18px}.training #title small{display:inline;margin-left:8px}
+#combo{font:900 15px Orbitron,sans-serif;color:#7ff5d0;text-align:right;text-shadow:0 2px 6px #000}#combo small{display:block;font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.08em;color:var(--soft)}
+#cue{position:absolute;left:0;right:0;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:Orbitron,sans-serif;font-weight:900;color:var(--phase);text-shadow:0 0 22px var(--phase),0 3px 0 #000a;pointer-events:none}
+#cue b{font-size:clamp(22px,7.4vw,32px);line-height:1.1}#cue span{font-size:var(--n,90px);line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+#cue small{margin-top:6px;font:700 16px 'Chakra Petch',sans-serif;letter-spacing:.08em;color:#fff;text-shadow:0 2px 6px #000;text-align:center}
+#cue.row{flex-flow:row wrap;align-content:center;gap:0 16px}#cue.row b{font-size:clamp(24px,8vw,36px)}#cue.row small{flex-basis:100%;margin-top:2px}#cue.row.blitz::after{position:absolute;bottom:0}
+#cue.blitz::after{content:'';width:min(180px,80%);height:7px;margin-top:4px;border-radius:4px;background:linear-gradient(90deg,var(--phase) var(--left,100%),#ffffff2b 0)}
+#rate{position:absolute;left:0;top:0;width:50%;padding:7px 4px 9px;background:linear-gradient(90deg,#0a0414e0 60%,#0a041400);text-align:center;font:900 clamp(18px,5.6vw,32px)/1.05 Orbitron,sans-serif;pointer-events:none;text-shadow:0 0 18px currentColor,0 3px 0 #000b;opacity:0}#rate small{display:block;font:700 14px 'Chakra Petch',sans-serif;letter-spacing:.08em;color:#fff}
+#card{position:absolute;left:0;right:0;top:50%;transform:translateY(-50%);padding:10px 34% 10px 8px;text-align:center;background:linear-gradient(90deg,#0a0414d0,#2a0f49e8,#0a0414d0);border:solid var(--gold);border-width:2px 0}
+#card b{display:block;font:900 clamp(17px,5.4vw,28px)/1.15 Orbitron,sans-serif}#card span{color:var(--gold);font:700 14px 'Chakra Petch',sans-serif;letter-spacing:.1em}
+#tempo{display:flex;gap:6px;justify-content:center;margin-top:10px}#tempo i{font:700 14px 'Chakra Petch',sans-serif;padding:5px 11px;border-radius:7px;color:#0c0418;background:var(--c)}
+#feed{position:absolute;overflow:hidden;border-radius:12px;background:#07030f;border:2px solid #9d6bff;transition:left .35s,top .35s,width .35s,height .35s}#feed video,#bones{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#feed video{transform:scaleX(-1)}
+body.lost #feed{border-color:#ff9d6b}
+#help[data-level=red],#feed[data-level=red]{border-color:#ff6b6b}#help[data-level=yellow],#feed[data-level=yellow]{border-color:#ffd166}#help[data-level=green],#feed[data-level=green]{border-color:#5dffa0}
+#help[data-level=red] b{color:#ff9a9a}#help[data-level=yellow] b{color:#ffd166}#help[data-level=green] b{color:#8dffbd}
+#feed[data-level]:not([data-level=""])::after{content:'';position:absolute;left:27%;right:27%;bottom:2.5%;height:8%;border:3px solid currentColor;border-radius:50%;pointer-events:none}#feed[data-level=red]{color:#ff6b6b}#feed[data-level=yellow]{color:#ffd166}#feed[data-level=green]{color:#5dffa0}
+#ribbon{position:absolute;left:0;width:100%;height:92px;pointer-events:none}
+#help{position:absolute;left:12px;right:12px;padding:12px 14px;background:#0f0720f2;border:1px solid #6d44a3;border-radius:12px;text-align:center}
+#help b{display:block;font:700 17px 'Chakra Petch',sans-serif;color:#7ff0ff}#help p{margin:4px 0 0;font-size:15px}
+#joints{display:flex;flex-wrap:wrap;gap:5px;justify-content:center;margin-top:8px}#joints span{flex:1 1 17%;padding:4px 0;border-radius:6px;font-weight:700;font-size:12px;white-space:nowrap;background:#3b2233;color:#ffc48a}#joints .seen{background:#0e3946;color:#93f5ff}
+#steady{height:6px;margin-top:8px;border-radius:4px;background:#ffffff24;overflow:hidden}#steady i{display:block;height:100%;width:0;background:linear-gradient(90deg,#a66aff,#54dbfd)}
+#skip{position:absolute;left:12px;bottom:10px;z-index:5;height:44px;padding:0 16px;border-radius:10px;background:transparent;border:1px solid #6d44a3;color:var(--soft)}
+#drag{position:absolute;left:0;right:0;text-align:center;font:700 14px 'Chakra Petch',sans-serif;color:#fff;text-shadow:0 2px 6px #000;pointer-events:none}
+#end{position:absolute;right:12px;bottom:10px;height:44px;padding:0 18px;border-radius:10px;background:#1a0d2ae0;border:1px solid #a06a7c;color:#ffb3bd;z-index:5}
+#setup{position:absolute;inset:auto 0 0;max-height:100%;overflow-y:auto;touch-action:pan-y;padding:10px 14px 0;background:linear-gradient(#0a041400,#0a0414f0 34%)}
+#setup h1{margin:0;font:900 22px/1.15 Orbitron,sans-serif}#setup p{margin:4px 0 0;color:var(--soft)}#tmLevel{color:#fff!important;font-weight:700}
+.offlinePack{margin:8px 0 0;font-size:14px}.offlinePack:not([open]) summary{color:var(--soft)}
+#cta{position:sticky;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px -14px 0;padding:10px 14px;background:#0e0818f7;border-top:1px solid #4b365e}
+#cta button{min-height:52px;padding:6px 8px;border-radius:12px;font-size:12px;letter-spacing:.08em;line-height:1.3}
+#start{border:0;border-radius:0!important;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:linear-gradient(180deg,#FFE9A8,#F2BE45 50%,#C98A1C);color:#1A1204}#touch{background:transparent;border:1px solid #8b5cf6}
+#result{width:min(420px,94vw);max-height:96vh;overflow-y:auto;padding:16px;text-align:center;color:#fff;border:1px solid #8043a9;border-radius:18px;background:radial-gradient(ellipse at 50% 12%,#4a2183,#0e041b 62%)}#result::backdrop{background:#060110d9}
+#champ{display:block;width:120px;margin:-4px auto -8px}#result h2{margin:6px 0 2px;font:900 24px Orbitron,sans-serif}
+#stars{display:flex;justify-content:center;gap:6px;margin:8px 0}#stars i{width:38px;height:38px;background:#ffffff26;clip-path:polygon(50% 0,62% 35%,98% 35%,69% 57%,79% 92%,50% 71%,21% 92%,31% 57%,2% 35%,38% 35%)}#stars .on{background:linear-gradient(#ffe98a,#f5a91d);animation:star .5s backwards}
+@keyframes star{from{scale:0;rotate:-90deg}60%{scale:1.3}}
+#big{font:900 34px Orbitron,sans-serif;color:var(--gold)}#bestLine{color:#7ff5d0;font-weight:700;min-height:1.4em}
+#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}#tiles div{padding:9px 4px;border:1px solid #58347d;border-radius:10px;background:#0c021b99;font-size:13px;color:var(--soft)}#tiles b{display:block;font:900 20px Orbitron,sans-serif;color:#fff}
+#tmAward{margin:6px 0 10px;font-weight:700;color:var(--gold);min-height:1.4em}
+#result .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}#result button{min-height:50px;border-radius:12px;background:transparent;border:1px solid #8b5cf6}#result #again{border:0;background:linear-gradient(180deg,#FFE9A8,#F2BE45 50%,#C98A1C);color:#1A1204}
+@media(max-height:620px){#setup .extra{display:none}}
+@media(max-height:470px){#title{margin-top:4px;font-size:18px}#setup h1{font-size:18px}#setup .extra{display:none}#champ{width:80px}#stars i{width:30px;height:30px}#result{padding:10px 14px}#hud{padding-top:7px}}
+</style></head><body>
+<main id="game">
+<div id="back"></div>
+<div id="panel"><div id="scene"><img src="gym.webp" alt=""><canvas id="sky" aria-hidden="true"></canvas></div>
+<div id="card" role="status" hidden><span id="cardTop"></span><b id="cardName"></b><span id="cardHint"></span><div id="tempo"></div></div>
+<canvas id="ghost" aria-hidden="true"></canvas>
+<canvas id="dancer" role="img" aria-label="The movement. In a round it follows you."></canvas>
+<canvas id="coach" role="img" aria-label="Your coach"></canvas>
+<div id="mood" hidden><canvas id="moodFace" width="444" height="444" aria-hidden="true"></canvas><b id="moodText"></b><p id="moodLine">Step back into view.</p></div><div id="rate"></div></div>
+<div id="feed" hidden><video muted autoplay playsinline></video><canvas id="bones" aria-hidden="true"></canvas></div>
+<canvas id="ribbon" aria-hidden="true" hidden></canvas>
+<div id="hud" hidden><div class="row"><div id="sets" aria-label="Sets"></div><div id="score">0</div></div><div class="row" style="align-items:flex-start"><div id="title"></div><div id="combo"></div></div></div>
+<div id="cue" hidden></div>
+<div id="help" role="status" hidden><b id="helpTitle"></b><p id="helpText"></p><div id="joints"></div><div id="steady"><i></i></div></div>
+<div id="drag" hidden>SLIDE YOUR FINGER DOWN TO LOWER, UP TO LIFT</div>
+<button id="skip" type="button" hidden>SKIP THIS MOVE</button>
+<button id="end" type="button" hidden>END ROUND</button>
+<div id="setup"><h1 id="demoName">NIGHT SHIFT</h1><p id="demoHint" class="extra"></p><p id="tmLevel"></p><details id="cameraHelp"></details><details class="offlinePack"></details>
+<div id="cta"><button id="start" type="button">START CAMERA ROUND</button><button id="touch" type="button">TOUCH TEST · NO CAMERA</button></div></div>
+</main>
+<dialog id="result" aria-labelledby="clearTitle"><canvas id="champ" width="444" height="444" aria-hidden="true"></canvas><h2 id="clearTitle"></h2><div id="stars" role="img"></div><div id="big"></div><div id="bestLine"></div><div id="tiles"></div><p id="tmAward" role="status"></p><div class="acts"><button id="again" type="button">GO AGAIN</button><button id="back" type="button">DONE</button></div></dialog>
+<script type="module" src="host.mjs?v=17"></script><script type="module" src="night.js?v=17"></script></body></html>
