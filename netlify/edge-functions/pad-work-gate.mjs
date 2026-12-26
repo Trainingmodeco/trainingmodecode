@@ -9,7 +9,7 @@
 // page at /pad-work/testers with Pad Work and Night Shift in a frame, exactly as the app shows them: no account, no XP,
 // none of the app's other held features. The key itself is not in this repository (it is public): only its SHA-256 is,
 // and a 128-bit random key cannot be worked back from that. The link is /pad-work/testers?key=<key>; the gate swaps the
-// key for a cookie scoped to /pad-work and redirects, so the key does not stay in the address bar. To end testing,
+// key for a cookie scoped to /pad-work, and the page takes the key out of the address bar. To end testing,
 // change TESTER_KEY_SHA256 to '' (every tester link stops working at the next deploy).
 //
 // SHIP DAY: delete this file (and its test in scripts/test-pad-work.mjs) in the update that flips PAD_WORK to true.
@@ -63,7 +63,7 @@ button[aria-pressed=true]{background:#7a3cff;border-color:#b79bff}.play button{f
 #stage{position:fixed;inset:0;display:none;flex-direction:column;background:#0b0614}#stage.on{display:flex}
 #bar{display:flex;align-items:center;gap:10px;padding:6px 10px;padding-top:max(6px,env(safe-area-inset-top))}#bar button{flex:0 0 auto;min-height:36px;padding:4px 12px;font-size:13px}
 #bar b{font-size:13px;color:#c9bbe6}iframe{flex:1;width:100%;border:0}</style></head><body>
-<main><h1>Training Mode · tester build</h1><p>Two motion games, played with your phone's camera or by touch. No account is needed.</p>
+<main><h1>Training Mode · tester build</h1><p id="warn" hidden style="padding:10px 12px;border:1px solid #ff6b6b;border-radius:10px;color:#ffd0d0">This browser is not keeping this page's cookie, so the games cannot load here. Open the link in Chrome or Safari itself (not inside another app), with cookies allowed.</p><p>Two motion games, played with your phone's camera or by touch. No account is needed.</p>
 <p>The camera picture stays on your phone: it is read on the device to count your movement, and it is never recorded or sent anywhere.</p>
 <h2>COACH</h2><div class="row" id="coach"><button data-v="female" aria-pressed="true">Female coach</button><button data-v="male" aria-pressed="false">Male coach</button></div>
 <h2>LEVEL</h2><div class="row" id="level"><button data-v="0" aria-pressed="true">Foundation</button><button data-v="1" aria-pressed="false">Intermediate</button><button data-v="2" aria-pressed="false">Advanced</button></div>
@@ -71,6 +71,8 @@ button[aria-pressed=true]{background:#7a3cff;border-color:#b79bff}.play button{f
 <p style="margin-top:22px">Stand the phone up about two metres away so your whole body is in the picture. Please send what felt wrong, slow or confusing to the person who gave you this link.</p></main>
 <div id="stage"><div id="bar"><button id="back" type="button">‹ BACK</button><b id="name"></b></div></div>
 <script>
+if(location.search)history.replaceState(null,'',location.pathname);
+fetch('/pad-work/PACKAGE.json',{method:'HEAD',cache:'no-store'}).then(r=>{if(!r.ok)document.getElementById('warn').hidden=false}).catch(()=>{});
 const pick={coach:'female',level:'0'};
 for(const id of ['coach','level'])document.getElementById(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;pick[id]=b.dataset.v;for(const x of b.parentNode.children)x.setAttribute('aria-pressed',x===b)};
 const stage=document.getElementById('stage');let frame=null;
@@ -108,10 +110,14 @@ export default async function padWorkGate(request, context) {
   const url = new URL(request.url);
   const preview = isPreviewHost(url.hostname);
   if (preview && url.searchParams.has('key')) {
-    // A tester link: the right key becomes a cookie for this folder, and the key leaves the address bar.
+    // A tester link: the right key becomes a cookie for this folder.
     const key = url.searchParams.get('key');
     if (!(await isTesterKey(key))) return notFound();
-    return new Response(null, { status: 302, headers: { location: TESTER_PATH, 'set-cookie': `${TESTER_COOKIE}=${key}; Path=/pad-work; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`, ...PRIVATE } });
+    // The page comes back at once with the cookie (no redirect: some in-app browsers drop a cookie set on one), and
+    // the page takes the key out of the address bar itself.
+    const page = testerPage();
+    page.headers.set('set-cookie', `${TESTER_COOKIE}=${key}; Path=/pad-work; Max-Age=2592000; HttpOnly; Secure; SameSite=Lax`);
+    return page;
   }
   const tester = !owner && preview && (await isTesterKey(cookieValue(cookie, TESTER_COOKIE)));
   if (!owner && !tester) return notFound();

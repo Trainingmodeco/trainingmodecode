@@ -349,6 +349,9 @@ console.log('\nNight Shift: camera setup guides the athlete to the middle with e
     lost.every((r) => !r.ok) && lost.map((r) => r.prompt).join('|') === 'SHOW YOUR FACE|BRING BOTH HANDS INTO VIEW|BRING BOTH HANDS INTO VIEW|SHOW BOTH KNEES|SHOW YOUR FEET|BACK UP A LITTLE', lost.map((r) => r.prompt).join('|'));
   check('side on, the near side of each pair is enough (squat seen from the side, and the push-up view)', framing(body(.5, .08, .84, 0), 'SQUAT').ok && framing(body(.5, .08, .84, 0), 'PUSHUP').ok);
   const night = read('scripts/motion-arcade/night/night.js');
+  const ids = [...read('scripts/motion-arcade/night/index.html').matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+  const twice = ids.filter((id, i) => ids.indexOf(id) !== i);
+  check('no two elements on the Night Shift page share a name (a shared one broke the result card\'s buttons)', ids.length > 20 && twice.length === 0, twice.join(' '));
   check('the top position is not read until the athlete is whole and centred, and each prompt has a recorded clip',
     night.includes("if (state === 'find' && read.stage === 'setup' && !fit.ok) check.sample = null")
     && ['step_in', 'back_up', 'move_right', 'move_left', 'face', 'hands', 'knees'].every((k) => ['f', 'm'].every((v) => fs.existsSync(new URL(`../public/pad-work/night/voice/${v}/${k}.mp3`, import.meta.url)))));

@@ -238,8 +238,8 @@ console.log('\npublic site gate (netlify/edge-functions/pad-work-gate.mjs)');
     const T = await import('data:text/javascript;base64,' + Buffer.from(src).toString('base64'));
     const tAt = (base, pathAndQuery, cookie) => T.default(new Request(base + pathAndQuery, cookie ? { headers: { cookie } } : {}), ctx());
     const link = await tAt(PRE, '/pad-work/testers?key=' + key), set = link.headers.get('set-cookie') || '';
-    check('preview: the right key becomes a cookie for /pad-work only and the key leaves the address',
-      link.status === 302 && link.headers.get('location') === '/pad-work/testers' && set.startsWith('tm_tester=' + key + ';') && /Path=\/pad-work;/.test(set) && /HttpOnly/.test(set) && /Secure/.test(set) && /SameSite=Lax/.test(set) && link.headers.get('cache-control') === 'private, no-store');
+    check('preview: the right key opens the page at once, becomes a cookie for /pad-work only, and the page clears the key from the address',
+      link.status === 200 && (await link.text()).includes("history.replaceState(null,'',location.pathname)") && set.startsWith('tm_tester=' + key + ';') && /Path=\/pad-work;/.test(set) && /HttpOnly/.test(set) && /Secure/.test(set) && /SameSite=Lax/.test(set) && link.headers.get('cache-control') === 'private, no-store');
     const page = await tAt(PRE, '/pad-work/testers', 'tm_tester=' + key), html = await page.text();
     check('preview: the tester page offers the two games in a frame with the camera allowed, private and noindex',
       page.status === 200 && /NIGHT SHIFT/.test(html) && /PAD WORK/.test(html) && html.includes("frame.allow='camera; screen-wake-lock'") && html.includes('/pad-work/night/index.html?embed=app&coach=') && html.includes('/pad-work/padwork/index.html?discipline=')

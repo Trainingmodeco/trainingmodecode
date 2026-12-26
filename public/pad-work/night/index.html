@@ -10,7 +10,7 @@
 html,body{margin:0;height:100%;overflow:hidden;background:#090412;color:#fff;font:500 15px/1.4 Barlow,system-ui,sans-serif}
 button{font:700 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.1em;color:#fff;cursor:pointer;touch-action:manipulation}
 main{position:fixed;inset:0 0 var(--bottom);max-width:620px;margin:auto;overflow:hidden;background:linear-gradient(#12071f,#0a0414);touch-action:none;user-select:none;-webkit-user-select:none}
-#back{position:absolute;inset:-30px;background:url(gym.webp) 40% 50%/cover;filter:blur(16px) brightness(.32)}
+#blur{position:absolute;inset:-30px;background:url(gym.webp) 40% 50%/cover;filter:blur(16px) brightness(.32)}
 /* The whole gym picture, uncropped, with everything that belongs in it. */
 #panel{position:absolute;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1px #7a45a8,0 8px 30px #000a}
 #scene,#scene img,#scene canvas{position:absolute;inset:0;width:100%;height:100%}
@@ -57,19 +57,19 @@ body.lost #feed{border-color:#ff9d6b}
 #cta{position:sticky;bottom:0;z-index:30;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px -14px 0;padding:10px 14px;background:#0e0818f7;border-top:1px solid #4b365e}
 #cta button{min-height:52px;padding:6px 8px;border-radius:12px;font-size:12px;letter-spacing:.08em;line-height:1.3}
 #start{border:0;border-radius:0!important;clip-path:polygon(12px 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%,0 12px);background:linear-gradient(180deg,#FFE9A8,#F2BE45 50%,#C98A1C);color:#1A1204}#touch{background:transparent;border:1px solid #8b5cf6}
-#result{width:min(420px,94vw);max-height:96vh;overflow-y:auto;padding:16px;text-align:center;color:#fff;border:1px solid #8043a9;border-radius:18px;background:radial-gradient(ellipse at 50% 12%,#4a2183,#0e041b 62%)}#result::backdrop{background:#060110d9}
-#champ{display:block;width:120px;margin:-4px auto -8px}#result h2{margin:6px 0 2px;font:900 24px Orbitron,sans-serif}
-#stars{display:flex;justify-content:center;gap:6px;margin:8px 0}#stars i{width:38px;height:38px;background:#ffffff26;clip-path:polygon(50% 0,62% 35%,98% 35%,69% 57%,79% 92%,50% 71%,21% 92%,31% 57%,2% 35%,38% 35%)}#stars .on{background:linear-gradient(#ffe98a,#f5a91d);animation:star .5s backwards}
+#result{width:min(340px,86vw);max-height:92vh;overflow-y:auto;padding:12px 14px 14px;text-align:center;color:#fff;border:1px solid #8043a9;border-radius:18px;background:radial-gradient(ellipse at 50% 12%,#4a2183,#0e041b 62%)}#result::backdrop{background:#060110d9}
+#champ{display:block;width:88px;margin:-4px auto -6px}#result h2{margin:4px 0 0;font:900 19px Orbitron,sans-serif}
+#stars{display:flex;justify-content:center;gap:5px;margin:6px 0}#stars i{width:28px;height:28px;background:#ffffff26;clip-path:polygon(50% 0,62% 35%,98% 35%,69% 57%,79% 92%,50% 71%,21% 92%,31% 57%,2% 35%,38% 35%)}#stars .on{background:linear-gradient(#ffe98a,#f5a91d);animation:star .5s backwards}
 @keyframes star{from{scale:0;rotate:-90deg}60%{scale:1.3}}
-#big{font:900 34px Orbitron,sans-serif;color:var(--gold)}#bestLine{color:#7ff5d0;font-weight:700;min-height:1.4em}
-#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}#tiles div{padding:9px 4px;border:1px solid #58347d;border-radius:10px;background:#0c021b99;font-size:13px;color:var(--soft)}#tiles b{display:block;font:900 20px Orbitron,sans-serif;color:#fff}
+#big{font:900 28px Orbitron,sans-serif;color:var(--gold)}#bestLine{color:#7ff5d0;font-weight:700;min-height:1.4em}
+#tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}#tiles div{padding:6px 4px;border:1px solid #58347d;border-radius:10px;background:#0c021b99;font-size:12px;color:var(--soft)}#tiles b{display:block;font:900 17px Orbitron,sans-serif;color:#fff}
 #tmAward{margin:6px 0 10px;font-weight:700;color:var(--gold);min-height:1.4em}
-#result .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}#result button{min-height:50px;border-radius:12px;background:transparent;border:1px solid #8b5cf6}#result #again{border:0;background:linear-gradient(180deg,#FFE9A8,#F2BE45 50%,#C98A1C);color:#1A1204}
+#result .acts{display:grid;grid-template-columns:1fr 1fr;gap:8px}#result button{min-height:44px;border-radius:12px;background:transparent;border:1px solid #8b5cf6}#result #again{border:0;background:linear-gradient(180deg,#FFE9A8,#F2BE45 50%,#C98A1C);color:#1A1204}
 @media(max-height:620px){#setup .extra{display:none}}
 @media(max-height:470px){#title{margin-top:4px;font-size:18px}#setup h1{font-size:18px}#setup .extra{display:none}#champ{width:80px}#stars i{width:30px;height:30px}#result{padding:10px 14px}#hud{padding-top:7px}}
 </style></head><body>
 <main id="game">
-<div id="back"></div>
+<div id="blur"></div>
 <div id="panel"><div id="scene"><img src="gym.webp" alt=""><canvas id="sky" aria-hidden="true"></canvas></div>
 <div id="card" role="status" hidden><span id="cardTop"></span><b id="cardName"></b><span id="cardHint"></span><div id="tempo"></div></div>
 <canvas id="ghost" aria-hidden="true"></canvas>

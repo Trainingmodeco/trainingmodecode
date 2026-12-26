@@ -245,8 +245,8 @@
    "size": 5748
   },
   "/night/index.html": {
-   "sha256": "79dc94662e18be013fd86368da78b4417f4de54521a0ae6bdee3b83bce38250e",
-   "size": 13503
+   "sha256": "cad4458f15c7168b284e6abd13076787dc47e7daf8ebfa1fee642278144a339e",
+   "size": 13509
   },
   "/night/m-poses.webp": {
    "sha256": "aab8b3f469a4e47523d90fc8395a529bfea111a8b44dc5d46df96d0447e26c5e",
@@ -785,7 +785,7 @@
    "size": 3884
   },
   "/offline.assets.mjs": {
-   "sha256": "e8b758029ba68e994de6f93429f2d2af1e3d690101a8f744ade850a747316788",
+   "sha256": "cd01fe90b18e47d6a0868ef2800d98d83cafae1ff24277c74778ef119a5ec303",
    "size": 16988
   },
   "/offline.css": {
