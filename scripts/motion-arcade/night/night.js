@@ -357,14 +357,15 @@ function play(now) {
   const len = s.reps[g.rep].plan[g.phase]
   beatNow = { phase: g.phase, done: len ? 1 - g.left / len : 1 }
   const second = Math.max(1, Math.min(len, Math.floor(len - g.left + 1e-6) + 1)), count3 = g.phase < 3 && counted(s.reps[g.rep]) ? second : 0
-  if (g.phase === 3) cueText(name, '', `REP ${g.rep + 1} OF ${s.reps.length}`); else cueText(name, String(second))
+  if (g.phase === 3) cueText(name, '', `REP ${g.rep + 1} OF ${s.reps.length}`); else cueText(name, g.phase === 1 ? '' : String(second)) // a hold is not counted
   const key = g.rep + ':' + g.phase + ':' + count3
   if (key !== saidPhase) {
     saidPhase = key
     if (count3) {
       // 'Down, 1 ... 2 ... 3', then 'Up, 1 ... 5': a click on every second, higher on the way up.
       audio.click(g.phase === 2)
-      audio.say(count3 === 1 ? [say, 'n1'] : 'n' + count3, { now: true, wait: count3 === 1 ? 700 : 500 })
+      if (g.phase !== 1) audio.say(count3 === 1 ? [say, 'n1'] : 'n' + count3, { now: true, wait: count3 === 1 ? 700 : 500 })
+      else if (count3 === 1) audio.say(say, { now: true, wait: 500 })
     } else if (say && g.rep < resumeRep + 2) audio.say(say, { now: true, wait: 250 }) // the first two reps are called out
   }
   cue.style.opacity = 1
@@ -445,7 +446,8 @@ function layout() {
   coachTall = ph * .89
   const room = coachTall * TALLEST
   place($('coach'), pw * .87 - room / 2, ph * .965 - room, room, room)
-  $('dancer').style.opacity = state === 'card' ? '0' : '.78'
+  place($('ghost'), pw * RING[0] / W - size / 2, ph * .885 - size, size, size)
+  $('dancer').style.opacity = state === 'card' ? '0' : state === 'play' ? '.92' : '.78'
   place($('ribbon'), 0, track, w, ribbon)
   $('drag').style.top = `${track - 22}px`
   let side = 0
@@ -471,8 +473,8 @@ function layout() {
 new ResizeObserver(layout).observe(main); new ResizeObserver(() => { if (!$('help').hidden) layout() }).observe($('help')); new ResizeObserver(() => { if (state === 'menu') layout() }).observe($('setup'))
 video.addEventListener('resize', layout)
 
-function drawDancer(move, d, flip, beat, color, alpha) {
-  const el = $('dancer'), c = el.getContext('2d'), s = parseFloat(el.style.width) || 0, img = dancers[move]
+function figure(el, move, d, flip, alpha) {
+  const c = el.getContext('2d'), s = parseFloat(el.style.width) || 0, img = dancers[move]
   c.clearRect(0, 0, s, s)
   if (!img.naturalWidth || !s) return
   const cell = img.naturalHeight, x = Math.max(0, Math.min(1, d)) * (CELLS - 1), i = Math.min(CELLS - 2, Math.floor(x)), f = x - i
@@ -483,8 +485,19 @@ function drawDancer(move, d, flip, beat, color, alpha) {
   c.globalAlpha = (1 - f) * alpha; c.drawImage(img, i * cell, 0, cell, cell, 0, 0, s, s)
   if (f > .01) { c.globalAlpha = f * alpha; c.drawImage(img, (i + 1) * cell, 0, cell, cell, 0, 0, s, s) }
   c.restore()
-  const glow = calm ? 8 : 6 + 10 * Math.exp(-beat * 4)
-  el.style.filter = `brightness(1.5) drop-shadow(0 0 ${glow.toFixed(1)}px ${color})`
+}
+// In a round the purple figure is the athlete: the camera (or the finger) moves it. The pale guide behind it keeps the
+// tempo, so being in time looks like the two becoming one. Outside a round the purple figure shows the movement.
+let mine = 0
+function drawDancer(move, goal, flip, beat, color, alpha) {
+  const own = state === 'play' || state === 'wait', el = $('dancer'), guide = $('ghost')
+  mine = own ? mine + (Math.min(1, depth) - mine) * .45 : 0
+  figure(el, move, own ? mine : goal, flip, alpha)
+  guide.hidden = state !== 'play'
+  if (state === 'play') figure(guide, move, goal, flip, 1)
+  const timed = state === 'play' && set().reps.length > 0, close = !timed || Math.abs(mine - goal) < .2
+  const glow = (calm ? 8 : 6 + 10 * Math.exp(-beat * 4)) * (close ? 1 : .4)
+  el.style.filter = `brightness(${close ? 1.55 : 1.15}) drop-shadow(0 0 ${glow.toFixed(1)}px ${color})`
 }
 let coachKey = '', coachTall = 0
 // The arcade's pose sheet: 0 kneeling and pointing, 1 kneeling and shouting, 2 squat, 3 lunge, 4 arm up, 5 thumbs up.

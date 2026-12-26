@@ -74,6 +74,8 @@ arcade it keeps the camera tracker, the rep counter (`range.mjs`), the coach art
   poses with its blink, Pad Work's portrait gestures, and the see-through dancer on the floor ring where the athlete
   is. The set card is inside the picture, behind the coach. Under it: the athlete's camera picture, the word (LOWER,
   LIFT) and **one** big number at a time. A tempo with a phase of 3 s or more is also counted aloud, with a click.
+  A hold shows and speaks no number. In a round the purple figure is the athlete, moved by the camera's depth reading
+  (the finger in a touch test); a pale guide figure behind it keeps the tempo, so in time means the two overlap.
 - `audio.mjs`: a synth track made on the phone (nothing to license) and the app's recorded coach clips in the profile's
   voice, copied by the packager (57 lines per voice; a missing one stops the build). No speech engine.
 - `dancer-*.webp`: the neon dancer, cut from the app's own exercise loops by `build-dancer.py`.

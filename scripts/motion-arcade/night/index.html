@@ -15,7 +15,7 @@ main{position:fixed;inset:0 0 var(--bottom);max-width:620px;margin:auto;overflow
 #panel{position:absolute;overflow:hidden;border-radius:12px;box-shadow:0 0 0 1px #7a45a8,0 8px 30px #000a}
 #scene,#scene img,#scene canvas{position:absolute;inset:0;width:100%;height:100%}
 /* The set card sits behind the two figures; the words, the camera picture and the controls sit in front of them. */
-#coach,#dancer{position:absolute;pointer-events:none}#dancer{z-index:1}#coach{z-index:2;filter:drop-shadow(0 0 8px #b541ff)}
+#coach,#dancer,#ghost{position:absolute;pointer-events:none}#dancer,#ghost{z-index:1}#ghost{opacity:.5;filter:grayscale(1) brightness(1.9) drop-shadow(0 0 5px var(--phase))}#coach{z-index:2;filter:drop-shadow(0 0 8px #b541ff)}
 #cue,#rate,#drag,#mood,#feed,#ribbon{z-index:3}#help,#setup{z-index:4}
 #mood{position:absolute;left:2%;bottom:3%;width:25%;text-align:center;pointer-events:none}#mood canvas{display:block;width:100%;height:auto}
 #mood b{display:block;padding:3px 1px;border-radius:6px;background:#170d2cf2;border-bottom:3px solid var(--mood,#ffd954);font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.03em}#mood p{display:none}
@@ -69,7 +69,8 @@ body.lost #feed{border-color:#ff9d6b}
 <div id="back"></div>
 <div id="panel"><div id="scene"><img src="gym.webp" alt=""><canvas id="sky" aria-hidden="true"></canvas></div>
 <div id="card" role="status" hidden><span id="cardTop"></span><b id="cardName"></b><span id="cardHint"></span><div id="tempo"></div></div>
-<canvas id="dancer" role="img" aria-label="Follow this movement"></canvas>
+<canvas id="ghost" aria-hidden="true"></canvas>
+<canvas id="dancer" role="img" aria-label="The movement. In a round it follows you."></canvas>
 <canvas id="coach" role="img" aria-label="Your coach"></canvas>
 <div id="mood" hidden><canvas id="moodFace" width="444" height="444" aria-hidden="true"></canvas><b id="moodText"></b><p id="moodLine">Step back into view.</p></div><div id="rate"></div></div>
 <div id="feed" hidden><video muted autoplay playsinline></video><canvas id="bones" aria-hidden="true"></canvas></div>
