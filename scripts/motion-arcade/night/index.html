@@ -12,19 +12,24 @@ button{font:700 13px 'Chakra Petch',system-ui,sans-serif;letter-spacing:.1em;col
 main{position:fixed;inset:0 0 var(--bottom);max-width:620px;margin:auto;overflow:hidden;background:linear-gradient(#12071f,#0a0414);touch-action:none;user-select:none;-webkit-user-select:none}
 #scene{position:absolute;transform-origin:40% 82%}#scene img,#scene canvas{position:absolute;inset:0;width:100%;height:100%}
 #shade{position:absolute;inset:0;background:linear-gradient(#0a0414ee,#0a041400 24%,#0a041400 62%,#0a0414f2 84%);pointer-events:none}
-@media(prefers-reduced-motion:no-preference){#scene{animation:drift 17s ease-in-out infinite alternate}}
-@keyframes drift{from{transform:scale(1.02) translateX(-1.2%)}to{transform:scale(1.1) translateX(1.2%)}}
-#coach,#dancer{position:absolute;pointer-events:none}#coach{filter:drop-shadow(0 0 8px #b541ff)}
-#hud{position:absolute;inset:0 0 auto;padding:10px 14px;pointer-events:none;z-index:2}
+/* The set card sits behind the two figures; the words, the camera picture and the controls sit in front of them. */
+#coach,#dancer{position:absolute;pointer-events:none}#dancer{z-index:1}#coach{z-index:2;filter:drop-shadow(0 0 8px #b541ff)}
+#cue,#rate,#drag,#mood,#feed,#ribbon{z-index:3}
+/* The words stand left of the coach, clear of their face. */
+#cue,#rate{right:34%!important}#help,#setup{z-index:4}
+#mood{position:absolute;left:10px;width:96px;text-align:center;pointer-events:none}#mood canvas{display:block;width:100%;height:auto}
+#mood b{display:block;padding:5px 2px;border-radius:6px;background:#170d2cf2;border-bottom:3px solid var(--mood,#ffd954);font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.06em}
+#hud{position:absolute;inset:0 0 auto;padding:10px 14px;pointer-events:none;z-index:3}
 .row{display:flex;align-items:center;gap:10px;justify-content:space-between}
 #sets{display:flex;gap:5px;flex:1}#sets i{flex:1;height:5px;border-radius:3px;background:#ffffff2b;overflow:hidden}#sets i b{display:block;height:100%;width:0;background:var(--gold)}
 #score{font:900 20px Orbitron,sans-serif;color:var(--gold);font-variant-numeric:tabular-nums;min-width:86px;text-align:right}
 #title{font:700 21px/1.1 'Chakra Petch',sans-serif;margin-top:8px;text-shadow:0 2px 8px #000}#title small{display:block;font:700 13px/1.4 'Chakra Petch',sans-serif;letter-spacing:.08em;color:var(--phase)}
 #combo{font:900 15px Orbitron,sans-serif;color:#7ff5d0;text-align:right;text-shadow:0 2px 6px #000}#combo small{display:block;font:700 11px 'Chakra Petch',sans-serif;letter-spacing:.08em;color:var(--soft)}
-#cue{position:absolute;left:0;right:0;text-align:center;font:900 clamp(30px,11vw,52px)/1 Orbitron,sans-serif;color:var(--phase);text-shadow:0 0 22px var(--phase),0 3px 0 #000a;pointer-events:none}
+#cue{position:absolute;left:0;right:0;text-align:center;font:900 clamp(28px,10vw,48px)/1 Orbitron,sans-serif;color:var(--phase);text-shadow:0 0 22px var(--phase),0 3px 0 #000a;pointer-events:none}
+#cue.count small{font:900 24px Orbitron,sans-serif;letter-spacing:.04em;white-space:pre}
 #cue small{display:block;margin-top:6px;font:700 15px 'Chakra Petch',sans-serif;letter-spacing:.08em;color:#fff;text-shadow:0 2px 6px #000}
 #rate{position:absolute;left:0;right:0;text-align:center;font:900 clamp(24px,8.5vw,40px)/1.05 Orbitron,sans-serif;pointer-events:none;text-shadow:0 0 18px currentColor,0 3px 0 #000b;opacity:0}#rate small{display:block;font:700 14px 'Chakra Petch',sans-serif;letter-spacing:.08em;color:#fff}
-#card{position:absolute;left:0;right:0;padding:16px 14px;text-align:center;background:linear-gradient(90deg,#0a0414d0,#2a0f49e8,#0a0414d0);border:solid var(--gold);border-width:2px 0}
+#card{position:absolute;left:0;right:0;padding:16px 34% 16px 12px;text-align:center;background:linear-gradient(90deg,#0a0414d0,#2a0f49e8,#0a0414d0);border:solid var(--gold);border-width:2px 0}
 #card b{display:block;font:900 clamp(20px,6.6vw,30px)/1.15 Orbitron,sans-serif}#card span{color:var(--gold);font:700 14px 'Chakra Petch',sans-serif;letter-spacing:.1em}
 #tempo{display:flex;gap:6px;justify-content:center;margin-top:10px}#tempo i{font:700 14px 'Chakra Petch',sans-serif;padding:5px 11px;border-radius:7px;color:#0c0418;background:var(--c)}
 #feed{position:absolute;overflow:hidden;border-radius:12px;background:#07030f;border:2px solid #9d6bff;transition:left .35s,top .35s,width .35s,height .35s}#feed video,#bones{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}#feed video{transform:scaleX(-1)}
@@ -60,6 +65,7 @@ body.lost #feed{border-color:#ff9d6b}
 <canvas id="dancer" role="img" aria-label="Follow this movement"></canvas>
 <canvas id="ribbon" aria-hidden="true" hidden></canvas>
 <div id="hud" hidden><div class="row"><div id="sets" aria-label="Sets"></div><div id="score">0</div></div><div class="row" style="align-items:flex-start"><div id="title"></div><div id="combo"></div></div></div>
+<div id="mood" hidden><canvas id="moodFace" width="444" height="444" aria-hidden="true"></canvas><b id="moodText"></b></div>
 <div id="cue" hidden></div><div id="rate"></div><div id="card" role="status" hidden><span id="cardTop"></span><b id="cardName"></b><span id="cardHint"></span><div id="tempo"></div></div>
 <div id="help" role="status" hidden><b id="helpTitle"></b><p id="helpText"></p><div id="joints"></div><div id="steady"><i></i></div></div>
 <div id="drag" hidden>SLIDE YOUR FINGER DOWN TO LOWER, UP TO LIFT</div>

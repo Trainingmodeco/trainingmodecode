@@ -197,8 +197,8 @@
    "size": 34644
   },
   "/night/audio.mjs": {
-   "sha256": "bbfd293b8f3ab7c78df8d08a589dcffa39a1cf4568943159c6217f757f915bee",
-   "size": 5788
+   "sha256": "894e2f5c33ccd89c165f43ca619bda6ba525fd42ddfce832b6b91ac1f223d4cd",
+   "size": 5940
   },
   "/night/capture.mjs": {
    "sha256": "1d0a0221549e5aeace83cf2e585758bbd18fd8701ed855f319b2a5a08c175e95",
@@ -241,20 +241,20 @@
    "size": 5748
   },
   "/night/index.html": {
-   "sha256": "13af74dba05019adfc8e7c3dad64bb86a59cfcdc617de9de61739f58cee5e14c",
-   "size": 10579
+   "sha256": "01d33988f9d0fa60662e3e6d7db80b8946d4343924c7c7cd472ea6a0f7e7b32a",
+   "size": 11219
   },
   "/night/m-poses.webp": {
-   "sha256": "7e94c334a82267dd2555df91decfde50caa3a298de9fab666191eeffd3696c82",
-   "size": 1413364
+   "sha256": "aab8b3f469a4e47523d90fc8395a529bfea111a8b44dc5d46df96d0447e26c5e",
+   "size": 1381160
   },
   "/night/m.webp": {
    "sha256": "a8a8e62737be78d466592d7e6b535beb00db99faa24dffd80021ecad296b6be5",
    "size": 542228
   },
   "/night/night.js": {
-   "sha256": "973496e53fd5c3a4c80bf7f1164ccd245929003890a201f4bd6aa916ca328927",
-   "size": 29823
+   "sha256": "2d709a15a6eb338de2d20211a9464943340fd1a0b4b456a2e919548cbc964aea",
+   "size": 35195
   },
   "/night/range.mjs": {
    "sha256": "8e85588e1338f3142274a7739aea8dbb181c2422352bc008a22a983c898e4722",
@@ -265,8 +265,8 @@
    "size": 1444630
   },
   "/night/stage.mjs": {
-   "sha256": "90065cb45e001cc88668a35423602b13193b17864418128ca5756ad882adf43d",
-   "size": 5521
+   "sha256": "fed1f8043fc3fee80090b5fd7c8bae61dd68ab849f3e762c45a51e30949867ac",
+   "size": 5580
   },
   "/night/voice/f/control.mp3": {
    "sha256": "8f0d0aab1be3ad044d766325b55648db5a31b407796526a3ccb63b16cea0b9d8",
@@ -725,7 +725,7 @@
    "size": 3884
   },
   "/offline.assets.mjs": {
-   "sha256": "cca8335329e8937b09192c78434d7d0b02c93391940a11fad6ca64a5de64e4d1",
+   "sha256": "f55c65a509060c0696121e157955398bf2cadf633032f5db36de3cfdc25ac047",
    "size": 16302
   },
   "/offline.css": {

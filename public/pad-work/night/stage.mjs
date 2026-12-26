@@ -1,7 +1,7 @@
 // Night Shift's gym, always moving (owner, 2026-12-26): rain, lightning, the airship, neon that flickers, dust in the
 // light, beams and a floor ring that pulse with the beat. Painted over gym.webp in the picture's own 1671x941 space.
 // It never stops: a slow phone gets fewer frames and less rain, and a phone set to reduce motion keeps the soft
-// movement without lightning flashes or the camera drift.
+// movement without lightning flashes. The picture itself stays still, so the coach's feet stay planted on its floor.
 export const W = 1671, H = 941, RING = [665, 769]
 export function createStage(canvas, { onThunder = () => {} } = {}) {
   const c = canvas.getContext('2d'), calm = matchMedia('(prefers-reduced-motion: reduce)').matches

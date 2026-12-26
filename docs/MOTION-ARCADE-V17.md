@@ -67,8 +67,11 @@ arcade it keeps the camera tracker, the rep counter (`range.mjs`), the coach art
   sets how long a set is and how close the timing must be.
 - `night.js`: the camera learns the athlete's top and one full rep at each new movement, then the set runs on the music's
   beat. Lost tracking or a short rep holds the track instead of letting it run away.
-- `stage.mjs`: the moving background. It never stops: a slow phone gets fewer frames, reduced motion loses only the
-  lightning and the camera drift.
+- `stage.mjs`: the moving background (rain, airship, neon, beams, floor ring). It never stops: a slow phone gets fewer
+  frames, reduced motion loses only the lightning. The gym picture itself stays still so the coach stays planted.
+- On screen: the coach stands full size on the right, still (no bobbing), in the arcade's poses with its blink, and
+  reacts with Pad Work's portrait gestures. The see-through dancer in the middle marks where the athlete is. The set
+  card sits behind both. A tempo with a phase of 3 s or more is counted aloud, second by second, with a click.
 - `audio.mjs`: a synth track made on the phone (nothing to license) and the app's recorded coach clips in the profile's
   voice, copied by the packager (57 lines per voice; a missing one stops the build). No speech engine.
 - `dancer-*.webp`: the neon dancer, cut from the app's own exercise loops by `build-dancer.py`.

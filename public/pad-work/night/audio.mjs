@@ -95,6 +95,8 @@ export function createAudio(voice = 'f', base = './voice/') {
     },
     get talking() { return !!speaking },
     tick(last) { if (ctx) tone(ctx.currentTime, last ? 1320 : 880, last ? .28 : .1, 'triangle', .5, fx) },
+    // The click of a counted second, higher on the way up.
+    click(up) { if (ctx) tone(ctx.currentTime, up ? 1900 : 1250, .045, 'square', .3, fx) },
     hit(rating) {
       if (!ctx) return
       const t = ctx.currentTime

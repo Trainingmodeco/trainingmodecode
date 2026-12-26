@@ -108,7 +108,7 @@ for (const k of keys) {
   if (rel === '/night/m-poses.png') {
     // The male coach's pose sheet was exported with a half-see-through white backdrop: clear it, keep the figure.
     const { data, info } = await sharp(buf).ensureAlpha().raw().toBuffer({ resolveWithObject: true });
-    for (let i = 3; i < data.length; i += 4) data[i] = Math.max(0, Math.min(255, Math.round((data[i] - 230) * 10.2)));
+    for (let i = 3; i < data.length; i += 4) data[i] = Math.max(0, Math.min(255, Math.round((data[i] - 215) * 8.6))); // the figure itself is 245 and up
     buf = await sharp(data, { raw: info }).png().toBuffer();
   }
   if (toWebp(rel)) {
