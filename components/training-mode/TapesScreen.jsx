@@ -354,7 +354,7 @@ export default function TapesScreen({ initialKind = 'all', onBack }) {
         <div style={{ position: 'fixed', left: 0, right: 0, bottom: SHEET_BOTTOM, maxWidth: 440, margin: '0 auto', padding: '0 10px', zIndex: 35 }}>
           <div style={{ borderRadius: 16, background: '#140d26', border: '1.5px solid rgba(232,121,249,0.6)', boxShadow: '0 -6px 24px rgba(0,0,0,0.6)', padding: 12 }}>
             <div style={{ font: `900 10px ${OR}`, letterSpacing: '0.2em', color: '#f0abfc' }}>VIDEO LINK · {TAPES.find(t => t.id === editing)?.title}</div>
-            <input value={draft} onChange={e => { setDraft(e.target.value); setLinkError(''); }} placeholder="Paste the YouTube link" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false}
+            <input aria-label="Tape link" value={draft} onChange={e => { setDraft(e.target.value); setLinkError(''); }} placeholder="Paste the YouTube link" inputMode="url" autoCapitalize="none" autoCorrect="off" spellCheck={false}
               style={{ width: '100%', boxSizing: 'border-box', marginTop: 8, height: 42, borderRadius: 10, border: '1px solid rgba(255,255,255,0.18)', background: '#0b0716', color: '#fff', padding: '0 12px', font: `600 14px ${CP}` }}/>
             <div style={{ display: 'flex', gap: 8, marginTop: 8 }}>
               <button type="button" onClick={saveLink} style={{ flex: 1.4, height: 40, borderRadius: 10, border: 0, cursor: 'pointer', background: 'linear-gradient(180deg,#FFE9A8 0%,#F2BE45 50%,#C98A1C 100%)', color: '#1A1204', font: `800 12px ${CP}`, letterSpacing: '0.12em' }}>{draft.trim() ? 'SAVE LINK' : 'CLEAR LINK'}</button>

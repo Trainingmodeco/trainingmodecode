@@ -75,7 +75,8 @@ Training Mode gives general fitness ideas and is not medical advice. Talk to a d
   names are reviewed), an optional country, a level and a score. There is no chat, no messages, no
   photos or free text beyond that name, and no direct contact between players. An athlete may also send a friend a "haunt" link
   or code to a recorded session (strike counts and the athlete's board name); that is a link the athlete chooses to send, not a
-  messaging feature. Ghost recordings offered to other players are anonymous ("A Warrior", level only).
+  messaging feature. Ghost recordings are offered to other players only if the athlete turns on "Let others race my
+  ghosts" (off by default), and are anonymous ("A Warrior", level only).
 - **Shares user location: No.** Location is read on the device during a GPS run only; the route is saved on the device and never uploaded.
 - Digital purchases: none. Health information: general fitness guidance with a health disclaimer, not medical advice.
 

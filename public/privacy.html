@@ -95,13 +95,13 @@
   <header id="top">
     <p class="eyebrow">Training Mode</p>
     <h1>Privacy Policy</h1>
-    <p class="meta">Last updated: December 21, 2026</p>
+    <p class="meta">Last updated: December 27, 2026</p>
   </header>
 
   <p>
     Training Mode (&ldquo;we,&rdquo; &ldquo;us,&rdquo; the &ldquo;app&rdquo;) is a combat-fitness training
     web app available at <strong>apptrainingmode.com</strong>. This policy explains what
-    information the app handles, why, and the choices you have. We keep this deliberately short
+    information the app, and our website <a href="#website"><strong>trainingmode.co</strong></a>, handle, why, and the choices you have. We keep this deliberately short
     because the app is built to keep your data on your own device wherever possible.
   </p>
 
@@ -131,7 +131,7 @@
       clearing your browser. Only your account can read or change this copy.
     </li>
     <li>
-      <strong>Ghosts you share (only if you sign in, or send a link).</strong> Ghost challenges let
+      <strong>Ghosts you share (only if you turn sharing on, or send a link).</strong> Ghost challenges let
       you race a recorded session. Some of these recordings can be shared with other players, as
       explained in <a href="#ghosts">Ghost challenges and sharing</a> below.
     </li>
@@ -236,14 +236,16 @@
   </p>
   <ul>
     <li>
-      <strong>Anonymous ghosts for other players.</strong> If you are signed in, up to
+      <strong>Anonymous ghosts for other players (off unless you turn it on).</strong> If you are signed in and turn this on, up to
       <strong>2</strong> of your Fight Focus ghosts each week are added to a pool that other players
       can be challenged by. Your name is removed on our servers before the ghost is stored. Other
       players see only &ldquo;A Warrior,&rdquo; your fighter level, and the session numbers above
-      &mdash; never your name, email, photo, or account. This is <strong>on by default</strong>. Turn
-      it off any time in <strong>Profile &rarr; Edit profile &rarr; Let others race my ghosts</strong>;
+      &mdash; never your name, email, photo, or account. This is <strong>off by default</strong>. Turn
+      it on or off any time in <strong>Profile &rarr; Edit profile &rarr; Let others race my ghosts</strong>;
       turning it off deletes every ghost you have shared. Shared ghosts are offered to other players
-      for up to 60 days and are kept until you turn sharing off or delete your account.
+      for up to 60 days and are kept until you turn sharing off or delete your account. This used to be on
+      unless switched off; ghosts shared that way are removed the next time you open the app signed in, unless you turn
+      sharing on.
     </li>
     <li>
       <strong>Haunt a Friend (only when you choose to send one).</strong> After a session you can
@@ -261,13 +263,42 @@
     </li>
   </ul>
 
-  <h2>Service providers</h2>
-  <p>We rely on a small number of trusted providers to run the app:</p>
+  <h2 id="website">Our website, trainingmode.co</h2>
   <ul>
-    <li><strong>Google</strong> &mdash; sign-in.</li>
+    <li>
+      <strong>Visit statistics (only if you accept).</strong> The site asks before loading Metricool, an analytics
+      service. If you press <strong>ACCEPT</strong>, a script from tracker.metricool.com loads and reports your visit to
+      Metricool, which may use cookies or similar storage. If you press <strong>NO THANKS</strong>, or your browser sends
+      Global Privacy Control, it does not load. Change your answer any time with <strong>COOKIE CHOICES</strong> at the
+      bottom of any page.
+    </li>
+    <li>
+      <strong>Your choice is remembered</strong> in your browser&rsquo;s local storage (<code>tm_cookie_choice</code>), on
+      your device only.
+    </li>
+    <li>
+      <strong>Email updates (only if you sign up).</strong> The form on the home page sends your email address to Netlify
+      Forms, where it is stored so we can email you launch news and Training Mode updates. To unsubscribe and be removed,
+      use the link in any email we send or write to
+      <a href="mailto:trainingmode.co@gmail.com">trainingmode.co@gmail.com</a>. We keep your address until you unsubscribe
+      or ask us to delete it. Deleting an app account does not remove it from this list, so ask us for that too.
+    </li>
+    <li>
+      <strong>Feedback form (only if you open it).</strong> The feedback page uses a Google Form, which loads only when you
+      press <strong>SHOW THE FORM</strong> (or open it in a new tab). Google then receives your connection details and may
+      set cookies, and what you submit is stored by Google for us to read. We keep answers until you ask us to delete them.
+    </li>
+    <li><strong>Hosting.</strong> Netlify delivers the site.</li>
+  </ul>
+
+  <h2>Service providers</h2>
+  <p>We rely on a small number of trusted providers to run the app and the website:</p>
+  <ul>
+    <li><strong>Google</strong> &mdash; sign-in, and the website&rsquo;s feedback form.</li>
     <li><strong>Supabase</strong> &mdash; stores your account record and, if you sign in, your progress backup, the ghosts you share and, if you join, your score board profile and scores, and reports of board names.</li>
     <li><strong>Stripe</strong> &mdash; only if paid options are ever added; none are sold in the app today.</li>
-    <li><strong>Netlify</strong> &mdash; hosts and delivers the app.</li>
+    <li><strong>Netlify</strong> &mdash; hosts and delivers the app and the website, and stores the website&rsquo;s email sign-ups.</li>
+    <li><strong>Metricool</strong> &mdash; website visit statistics, only if you accept.</li>
     <li><strong>Plausible</strong> &mdash; cookieless usage and crash counts.</li>
     <li><strong>Sentry</strong> &mdash; detailed crash reports, only if switched on for a release. They carry the error and the page, not your account.</li>
   </ul>
@@ -285,7 +316,7 @@
       apptrainingmode.com.
     </li>
     <li>
-      <strong>Stop sharing ghosts</strong> in Profile &rarr; Edit profile &rarr; Let others race my
+      <strong>Stop sharing ghosts</strong> (if you turned it on) in Profile &rarr; Edit profile &rarr; Let others race my
       ghosts. Turning it off removes the ghosts you have already shared.
     </li>
     <li>
@@ -341,7 +372,7 @@
       <a href="/support.html">SUPPORT</a>
       <a href="mailto:trainingmode.co@gmail.com">CONTACT</a>
     </nav>
-    &copy; 2026 Training Mode &middot; apptrainingmode.com
+    &copy; 2026 Training Mode &middot; apptrainingmode.com &middot; trainingmode.co
   </footer>
 </div>
 </body>

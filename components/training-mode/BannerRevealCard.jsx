@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import SafeImage from './SafeImage';
 import { C } from './Styles';
+import { pressable } from './shared/press';
 
 const GOLD = C.yellow;
 
@@ -98,7 +99,8 @@ export default function BannerRevealCard({
       <style dangerouslySetInnerHTML={{ __html: baseStyles }}/>
       <div
         className={`banner-reveal-card${isCompact ? ' compact' : ''}`}
-        onClick={handleToggle}
+        {...pressable(handleToggle)}
+        aria-expanded={open}
         onMouseEnter={handleMouseEnter}
         onMouseLeave={handleMouseLeave}
         style={{

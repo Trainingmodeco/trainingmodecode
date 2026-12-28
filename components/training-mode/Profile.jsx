@@ -22,7 +22,7 @@ import { loadGamePlan, saveGamePlan } from './data/gamePlan';
 import { PRIVACY_URL, TERMS_URL, SUPPORT_URL, INSTAGRAM_URL, MARKETING_SITE_URL, openExternalUrl } from './data/links';
 import { GOALS, LEVELS, DISCIPLINE_CHOICES } from './data/profileOptions';
 import { loadProfile } from './data/userProfile';
-import { sharesGhosts, removeMyPoolGhosts } from './data/ghostCloud';
+import { sharesGhosts, setGhostOptIn } from './data/ghostCloud';
 import LevelView from './LevelView';
 import VoiceCheck from './shared/VoiceCheck';
 import { retentionOn, simplifyOn } from './data/retentionFlags';
@@ -176,7 +176,7 @@ const segCSS = `
 .ep-sl-head > span { font: 600 8.5px 'Orbitron',sans-serif; letter-spacing: .14em; color: ${C.muted}; line-height: 1.3; }
 .ep-sl-head > b { font: 600 11px 'Rajdhani',sans-serif; color: #E2D8F6; white-space: nowrap; line-height: 1.1; }
 .ep-sl-head > b > i { font: 900 18px 'Orbitron',sans-serif; font-style: normal; color: #fde047; letter-spacing: .02em; }
-.ep-slider { position: relative; height: var(--ep-sl); cursor: pointer; touch-action: pan-y; outline: none; border-radius: 10px;
+.ep-slider { position: relative; height: var(--ep-sl); cursor: pointer; touch-action: pan-y pinch-zoom; outline: none; border-radius: 10px;
   -webkit-tap-highlight-color: transparent; user-select: none; -webkit-user-select: none; }
 .ep-slider:focus-visible { box-shadow: 0 0 0 2px #5FE3FF; }
 .ep-sl-in { position: absolute; left: 12px; right: 12px; top: 0; bottom: 0; }
@@ -492,8 +492,9 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
   const [goal,        setGoal       ] = useState(p.goal ?? '');
   // From storage: the tabs change it without going through App's copy.
   const [discipline,  setDiscipline ] = useState(() => loadProfile()?.discipline ?? p.discipline ?? '');
-  // Strangers' ghosts: on unless switched off (data/ghostCloud).
-  const [shareGhosts, setShareGhosts] = useState(() => sharesGhosts(p));
+  // Strangers' ghosts: off unless switched on (data/ghostCloud). Saved only if the player touched it.
+  const [shareGhosts, setShareGhosts] = useState(() => sharesGhosts(loadProfile()));
+  const ghostsPicked = useRef(false);
   const [voiceCoach,  setVoiceCoach ] = useState(p.voiceCoach  ?? 'FEMALE');
   const [encouragement, setEncouragement] = useState(p.encouragement ?? 'normal');
   const [callStyle, setCallStyle] = useState(p.callStyle ?? 'names');
@@ -549,13 +550,12 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
       experience,
       goal,
       ...(discipline ? { discipline, specialty: discipline.toUpperCase() } : {}),
-      shareGhosts,
       voiceCoach,
       encouragement,
       callStyle,
     });
-    // Switching sharing off takes this player's ghosts back out of the pool.
-    if (!shareGhosts && sharesGhosts(p)) removeMyPoolGhosts();
+    // Turning sharing off also takes this player's ghosts back out of the pool.
+    if (ghostsPicked.current) { ghostsPicked.current = false; setGhostOptIn(shareGhosts); }
     editorFrom.current = 'overview';
     onSave();
   };
@@ -838,7 +838,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
             </div>
             <div style={{ flex: 1 }}>
               <SectionLabel text="AGE"/>
-              <input type="number" inputMode="numeric" placeholder="25" value={age} onChange={e => setAge(e.target.value)}
+              <input aria-label="Age" type="number" inputMode="numeric" placeholder="25" value={age} onChange={e => setAge(e.target.value)}
                 style={{ ...inputStyle, fontSize: 12 }}/>
             </div>
           </div>
@@ -848,7 +848,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
             <div style={{ flex: 1 }}>
               <SectionLabel text="HEIGHT"/>
               <div style={{ display: 'flex', gap: 4 }}>
-                <input type="text" inputMode="decimal" placeholder={heightUnit === 'FT/IN' ? '5\'10"' : '178'} value={heightVal}
+                <input aria-label="Height" type="text" inputMode="decimal" placeholder={heightUnit === 'FT/IN' ? '5\'10"' : '178'} value={heightVal}
                   onChange={e => setHeightVal(e.target.value)} style={{ ...inputStyle, flex: 1, fontSize: 12, padding: '8px 10px' }}/>
                 <div style={{ display: 'flex', gap: 3 }}>
                   {['FT/IN', 'CM'].map(u => (
@@ -868,7 +868,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
             <div style={{ flex: 1 }}>
               <SectionLabel text="WEIGHT"/>
               <div style={{ display: 'flex', gap: 4 }}>
-                <input type="number" inputMode="numeric" placeholder={weightUnit === 'LBS' ? '175' : '80'} value={weightVal}
+                <input aria-label="Weight" type="number" inputMode="numeric" placeholder={weightUnit === 'LBS' ? '175' : '80'} value={weightVal}
                   onChange={e => setWeightVal(e.target.value)} style={{ ...inputStyle, flex: 1, fontSize: 12, padding: '8px 10px' }}/>
                 <div style={{ display: 'flex', gap: 3 }}>
                   {['LBS', 'KG'].map(u => (
@@ -975,9 +975,9 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
               level, never a name. At most 2 of your sessions a week. */}
           <div>
             <SectionLabel text="LET OTHERS RACE MY GHOSTS"/>
-            <PillRow opts={['ON', 'OFF']} val={shareGhosts ? 'ON' : 'OFF'} onPick={v => setShareGhosts(v === 'ON')}/>
+            <PillRow opts={['ON', 'OFF']} val={shareGhosts ? 'ON' : 'OFF'} onPick={v => { ghostsPicked.current = true; setShareGhosts(v === 'ON'); }}/>
             <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 11, color: '#9a90b8', lineHeight: 1.4 }}>
-              When you&apos;re signed in, up to 2 of your Fight Focus sessions a week can come back as a ghost for other fighters — anonymous, just your level. Off removes any already shared.
+              When you&apos;re signed in, up to 2 of your Fight Focus sessions a week can come back as a ghost for other fighters — anonymous, just your level. It is off until you turn it on. Off removes any already shared.
             </div>
           </div>
 
@@ -1049,7 +1049,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
               border: '1px solid rgba(255,255,255,0.06)',
             }}>
               <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 12, color: C.text }}>Workout Reminders</span>
-              <button onClick={async () => {
+              <button role="switch" aria-checked={!!reminderSettings.enabled} aria-label="Workout reminders" onClick={async () => {
                 if (!reminderSettings.enabled) {
                   await requestNotificationPermission();
                   updateReminder('enabled', true);
@@ -1104,10 +1104,10 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
                   </div>
                   <div style={{ display: 'flex', alignItems: 'center', gap: 8, marginBottom: 8 }}>
                     <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 10, color: C.muted }}>Cue time</span>
-                    <input type="time" value={reminderSettings.time || '09:00'} onChange={(e) => updateReminder('time', e.target.value || '09:00')}
+                    <input aria-label="Reminder time" type="time" value={reminderSettings.time || '09:00'} onChange={(e) => updateReminder('time', e.target.value || '09:00')}
                       style={{ background: 'rgba(255,255,255,0.06)', border: '1px solid rgba(255,255,255,0.1)', borderRadius: 6, color: '#fff', fontFamily: "'Rajdhani',sans-serif", fontSize: 11, padding: '3px 6px' }} />
                   </div>
-                  <input type="text" placeholder="Backup plan (optional): If I'm exhausted, then I do 1 round." value={reminderSettings.copingPlan || ''}
+                  <input aria-label="Backup plan" type="text" placeholder="Backup plan (optional): If I'm exhausted, then I do 1 round." value={reminderSettings.copingPlan || ''}
                     onChange={(e) => updateReminder('copingPlan', e.target.value)}
                     style={{ width: '100%', boxSizing: 'border-box', background: 'rgba(255,255,255,0.05)', border: '1px solid rgba(255,255,255,0.08)', borderRadius: 6, color: '#e7ddf7', fontFamily: "'Rajdhani',sans-serif", fontSize: 10.5, padding: '6px 8px', marginBottom: 8 }} />
                   {planText() && (
@@ -1153,7 +1153,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
                 <div style={{ display: 'flex', gap: 8 }}>
                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(10,0,20,0.6)', borderRadius: 8, padding: '8px 12px', border: '1px solid rgba(255,255,255,0.06)' }}>
                     <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 10, color: C.muted }}>Streak</span>
-                    <button onClick={() => updateReminder('streakReminders', !reminderSettings.streakReminders)} style={{
+                    <button role="switch" aria-checked={!!reminderSettings.streakReminders} aria-label="Streak reminders" onClick={() => updateReminder('streakReminders', !reminderSettings.streakReminders)} style={{
                       width: 30, height: 16, borderRadius: 8, border: 'none', cursor: 'pointer', position: 'relative',
                       background: reminderSettings.streakReminders ? C.neon : 'rgba(255,255,255,0.12)',
                     }}>
@@ -1162,7 +1162,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
                   </div>
                   <div style={{ flex: 1, display: 'flex', alignItems: 'center', justifyContent: 'space-between', background: 'rgba(10,0,20,0.6)', borderRadius: 8, padding: '8px 12px', border: '1px solid rgba(255,255,255,0.06)' }}>
                     <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 10, color: C.muted }}>Program</span>
-                    <button onClick={() => updateReminder('programReminders', !reminderSettings.programReminders)} style={{
+                    <button role="switch" aria-checked={!!reminderSettings.programReminders} aria-label="Program reminders" onClick={() => updateReminder('programReminders', !reminderSettings.programReminders)} style={{
                       width: 30, height: 16, borderRadius: 8, border: 'none', cursor: 'pointer', position: 'relative',
                       background: reminderSettings.programReminders ? C.neon : 'rgba(255,255,255,0.12)',
                     }}>
@@ -1175,7 +1175,7 @@ export default function Profile({ onHome, onBack, onSave, profile, updateProfile
                 <div style={{ background: 'rgba(10,0,20,0.6)', borderRadius: 8, padding: '10px 14px', border: '1px solid rgba(255,255,255,0.06)' }}>
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
                     <span style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: C.muted }}>Quiet Hours</span>
-                    <button onClick={() => updateReminder('quietHoursEnabled', !reminderSettings.quietHoursEnabled)} style={{
+                    <button role="switch" aria-checked={!!reminderSettings.quietHoursEnabled} aria-label="Quiet hours" onClick={() => updateReminder('quietHoursEnabled', !reminderSettings.quietHoursEnabled)} style={{
                       width: 30, height: 16, borderRadius: 8, border: 'none', cursor: 'pointer', position: 'relative',
                       background: reminderSettings.quietHoursEnabled ? C.neon : 'rgba(255,255,255,0.12)',
                     }}>

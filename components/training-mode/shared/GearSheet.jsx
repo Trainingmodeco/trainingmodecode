@@ -37,7 +37,7 @@ export default function GearSheet({ substitutions, onContinue, onClose }) {
             <div style={{ font: "900 13px 'Orbitron',sans-serif", color: TEAL, letterSpacing: '0.05em' }}>GEAR CHECK</div>
             <div style={{ font: "600 8px 'Rajdhani',sans-serif", color: '#8b7fb0' }}>What have you got today? Phone-only is fine.</div>
           </div>
-          <button onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', padding: 3 }}><X size={15} color="#9a90b8" /></button>
+          <button aria-label="Close" onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', padding: 3 }}><X size={15} color="#9a90b8" /></button>
         </div>
 
         <div style={{ display: 'flex', gap: 6, margin: '9px 0 8px' }}>

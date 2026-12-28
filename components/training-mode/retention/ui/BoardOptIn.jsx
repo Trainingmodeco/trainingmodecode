@@ -33,7 +33,7 @@ export default function BoardOptIn({ name: name0 = '', country = 'US', onJoin, o
       </div>
       <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
         <span style={label}>DISPLAY NAME</span>
-        <input
+        <input aria-label="Board name"
           type="text" value={name} maxLength={12} onChange={(e) => setName(e.target.value.replace(/[^A-Za-z0-9 ._-]/g, ''))}
           placeholder="Up to 12 letters" aria-describedby="sb-name-note"
           style={{

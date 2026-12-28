@@ -42,9 +42,9 @@
 <link rel="preload" href="/fonts/orbitron-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/rajdhani-600.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
-<link rel="stylesheet" href="/css/site.css">
-<link rel="stylesheet" href="/css/concept-shared.css">
-<link rel="stylesheet" href="/css/concept-home.css?v=2027-01-10">
+<link rel="stylesheet" href="/css/site.css?v=2027-01-12">
+<link rel="stylesheet" href="/css/concept-shared.css?v=2027-01-12">
+<link rel="stylesheet" href="/css/concept-home.css?v=2027-01-12">
 <link rel="preload" as="image" href="/assets/hero-avatar.webp" fetchpriority="high">
 <link rel="preload" as="image" href="/assets/hero-bg.webp" fetchpriority="high">
 <link rel="prefetch" href="/features">
@@ -52,6 +52,7 @@
 <script type="speculationrules">
 { "prerender": [{ "urls": ["/features", "/faq"], "eagerness": "moderate" }] }
 </script>
+<link rel="stylesheet" href="/css/consent.css?v=1">
 </head>
 <body class="page-home">
 
@@ -388,6 +389,7 @@
             <input type="email" name="email" required placeholder="you@email.com" aria-label="Email address">
             <button type="submit">NOTIFY ME ›</button>
           </form>
+          <p class="email-note">We'll email you launch news and Training Mode updates. Unsubscribe any time: use the link in any email or write to <a href="mailto:trainingmode.co@gmail.com">trainingmode.co@gmail.com</a>. <a href="https://apptrainingmode.com/privacy#website">Privacy</a>.</p>
           <p class="email-err" id="emailErr" hidden>Hmm, that didn't go through — please try again in a moment.</p>
           <div class="email-done">✓ You're on the list. Want to skip the wait? <a href="https://apptrainingmode.com/" data-install>START FREE ›</a></div>
         </div>
@@ -413,7 +415,7 @@
   <!-- footer -->
   <footer class="footer">
     <span>© 2026 TRAINING MODE</span>
-    <span><a href="https://www.instagram.com/trainingmode.co/" target="_blank" rel="noopener">INSTAGRAM</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@trainingmode.co" target="_blank" rel="noopener">TIKTOK</a> &nbsp;·&nbsp; <a href="https://www.youtube.com/@trainingmodeapp" target="_blank" rel="noopener">YOUTUBE</a> &nbsp;·&nbsp; <a href="https://www.facebook.com/trainingmode.co" target="_blank" rel="noopener">FACEBOOK</a> &nbsp;·&nbsp; <a href="/beta" data-px>GIVE FEEDBACK</a> &nbsp;·&nbsp; <a href="/features" data-px>FEATURES</a> &nbsp;·&nbsp; <a href="/faq" data-px>FAQ</a> &nbsp;·&nbsp; <a href="https://apptrainingmode.com/privacy">PRIVACY</a> &nbsp;·&nbsp; <a href="mailto:trainingmode.co@gmail.com">CONTACT</a></span>
+    <span><a href="https://www.instagram.com/trainingmode.co/" target="_blank" rel="noopener">INSTAGRAM</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@trainingmode.co" target="_blank" rel="noopener">TIKTOK</a> &nbsp;·&nbsp; <a href="https://www.youtube.com/@trainingmodeapp" target="_blank" rel="noopener">YOUTUBE</a> &nbsp;·&nbsp; <a href="https://www.facebook.com/trainingmode.co" target="_blank" rel="noopener">FACEBOOK</a> &nbsp;·&nbsp; <a href="/beta" data-px>GIVE FEEDBACK</a> &nbsp;·&nbsp; <a href="/features" data-px>FEATURES</a> &nbsp;·&nbsp; <a href="/faq" data-px>FAQ</a> &nbsp;·&nbsp; <a href="https://apptrainingmode.com/privacy">PRIVACY</a> &nbsp;·&nbsp; <a href="https://apptrainingmode.com/terms">TERMS</a> &nbsp;·&nbsp; <button type="button" class="linklike" data-cookie-choices>COOKIE CHOICES</button> &nbsp;·&nbsp; <a href="mailto:trainingmode.co@gmail.com">CONTACT</a></span>
   </footer>
 
 </div>
@@ -422,6 +424,6 @@
 <script src="/js/main.js"></script>
 <script src="/js/home.js?v=2027-01-11"></script>
 <script src="/js/install-modal.js"></script>
-<script src="/js/metricool.js" defer></script>
+<script src="/js/consent.js?v=1" defer></script>
 </body>
 </html>

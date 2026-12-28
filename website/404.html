@@ -15,9 +15,13 @@ body{font-family:'Chakra Petch',sans-serif;color:#ECEAF4;display:flex;align-item
 .code{font-family:'Orbitron',sans-serif;font-weight:900;font-size:96px;color:#7C3AED;text-shadow:0 0 40px rgba(124,58,237,.6);line-height:1}
 h1{font-size:28px;font-weight:700;margin:14px 0 10px}
 p{color:#9A93B3;font-size:14px;line-height:1.7;max-width:420px;margin:0 auto 28px;font-family:'Space Mono',monospace}
-a{display:inline-block;background:#7C3AED;color:#fff;font-weight:700;letter-spacing:2px;font-size:14px;padding:15px 30px;border-radius:5px;box-shadow:0 0 24px rgba(124,58,237,.5);text-decoration:none}
-a:hover{background:#9D5CFF}
+body>div>a{display:inline-block;background:#7C3AED;color:#fff;font-weight:700;letter-spacing:2px;font-size:14px;padding:15px 30px;border-radius:5px;box-shadow:0 0 24px rgba(124,58,237,.5);text-decoration:none}
+body>div>a:hover{background:#9D5CFF}
+.footer404{margin-top:36px;display:flex;gap:18px;justify-content:center;flex-wrap:wrap}
+.footer404 a,.footer404 button{display:inline;background:none;border:0;padding:0;box-shadow:none;font:600 11px 'Chakra Petch',sans-serif;letter-spacing:2px;color:#9A93B3;cursor:pointer;text-decoration:none}
+.footer404 a:hover{background:none;color:#fff}
 </style>
+<link rel="stylesheet" href="/css/consent.css?v=1">
 </head>
 <body>
 <div>
@@ -25,7 +29,8 @@ a:hover{background:#9D5CFF}
   <h1>STAGE NOT FOUND</h1>
   <p>This stage hasn't been unlocked — or it never existed. Head back to base and pick a real mission.</p>
   <a href="/">← BACK TO HOME</a>
+  <footer class="footer404"><a href="https://apptrainingmode.com/privacy">PRIVACY</a> <a href="https://apptrainingmode.com/terms">TERMS</a> <button type="button" data-cookie-choices>COOKIE CHOICES</button></footer>
 </div>
-<script src="/js/metricool.js" defer></script>
+<script src="/js/consent.js?v=1" defer></script>
 </body>
 </html>

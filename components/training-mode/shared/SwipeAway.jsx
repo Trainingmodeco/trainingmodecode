@@ -88,7 +88,7 @@ export default function SwipeAway({ onDismiss, children, style, className }) {
       }}
       style={{
         ...style,
-        touchAction: 'pan-y',
+        touchAction: 'pan-y pinch-zoom',
         transform: dx ? `translateX(${dx}px)` : 'none',
         opacity,
         transition: dragging ? 'none' : `transform ${FLY_MS}ms ease, opacity ${FLY_MS}ms ease`,

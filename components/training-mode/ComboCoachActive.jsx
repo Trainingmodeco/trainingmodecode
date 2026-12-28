@@ -1005,7 +1005,7 @@ export default function ComboCoachActive({ discipline, cfg, onEnd, initialPaused
 
         {/* Top bar */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: 6 }}>
-          <button onClick={openConfirmEnd} style={{ background: 'none', border: 'none', color: '#fff', padding: 4 }}>
+          <button aria-label="End session" onClick={openConfirmEnd} style={{ background: 'none', border: 'none', color: '#fff', padding: 4 }}>
             <ChevronLeft size={22} />
           </button>
           <div style={{

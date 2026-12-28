@@ -126,7 +126,7 @@ export default function Notifications({ onBack }) {
           <div style={label}>NUDGE ME ABOUT</div>
           <div style={{ background: 'rgba(8,2,18,0.7)', border: '1px solid rgba(168,85,247,0.2)', borderRadius: 11, padding: '4px 13px', marginBottom: 10 }}>
             {ALERTS.map((a, i) => (
-              <button key={a.key} onClick={() => toggle(a.key)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: i === ALERTS.length - 1 ? 'none' : '1px solid rgba(255,255,255,0.06)', background: 'none', border: 'none', cursor: 'pointer' }}>
+              <button key={a.key} role="switch" aria-checked={settings[a.key] !== false} onClick={() => toggle(a.key)} style={{ width: '100%', display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 0', borderBottom: i === ALERTS.length - 1 ? 'none' : '1px solid rgba(255,255,255,0.06)', background: 'none', border: 'none', cursor: 'pointer' }}>
                 <span style={{ font: "600 10px 'Rajdhani',sans-serif", color: '#f5e9ff' }}>{a.label}</span>
                 <Toggle on={settings[a.key] !== false}/>
               </button>

@@ -310,10 +310,10 @@ export default function CardioSummary({
         <div style={{ marginBottom: 14 }}>
           <span style={fieldLabel}>TIME COMPLETED</span>
           <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-            <input type="number" inputMode="numeric" min="0" placeholder="0" value={minutes}
+            <input aria-label="Minutes" type="number" inputMode="numeric" min="0" placeholder="0" value={minutes}
               onChange={(e) => setMinutes(e.target.value)} style={{ ...inputStyle, textAlign: 'center' }} />
             <span style={{ fontFamily: ARCADE.fontBody, fontSize: 11, color: C.muted }}>min</span>
-            <input type="number" inputMode="numeric" min="0" max="59" placeholder="0" value={seconds}
+            <input aria-label="Seconds" type="number" inputMode="numeric" min="0" max="59" placeholder="0" value={seconds}
               onChange={(e) => setSeconds(e.target.value)} style={{ ...inputStyle, textAlign: 'center' }} />
             <span style={{ fontFamily: ARCADE.fontBody, fontSize: 11, color: C.muted }}>sec</span>
           </div>
@@ -323,7 +323,7 @@ export default function CardioSummary({
           <div style={{ marginBottom: 14 }}>
             <span style={fieldLabel}>METRES <span style={{ color: C.muted, letterSpacing: 0 }}>(from the console)</span></span>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-              <input
+              <input aria-label="Metres"
                 type="text" inputMode="numeric" placeholder="e.g. 2000" value={metres}
                 onChange={(e) => {
                   setMetres(e.target.value);
@@ -342,7 +342,7 @@ export default function CardioSummary({
           <div style={{ marginBottom: 14 }}>
             <span style={fieldLabel}>DISTANCE <span style={{ color: C.muted, letterSpacing: 0 }}>(optional)</span></span>
             <div style={{ display: 'flex', gap: 8 }}>
-              <input type="text" inputMode="decimal" placeholder="e.g. 5" value={distance}
+              <input aria-label="Distance" type="text" inputMode="decimal" placeholder="e.g. 5" value={distance}
                 onChange={(e) => setDistance(e.target.value)} style={{ ...inputStyle, flex: 1 }} />
               <div style={{ display: 'flex', gap: 4 }}>
                 {['mi', 'km'].map(u => (
@@ -361,13 +361,13 @@ export default function CardioSummary({
 
         <div style={{ marginBottom: 14 }}>
           <span style={fieldLabel}>CALORIES <span style={{ color: C.muted, letterSpacing: 0 }}>(optional)</span></span>
-          <input type="number" inputMode="numeric" min="0" placeholder="e.g. 250" value={calories}
+          <input aria-label="Calories" type="number" inputMode="numeric" min="0" placeholder="e.g. 250" value={calories}
             onChange={(e) => setCalories(e.target.value)} style={inputStyle} />
         </div>
 
         <div>
           <span style={fieldLabel}>NOTES <span style={{ color: C.muted, letterSpacing: 0 }}>(optional)</span></span>
-          <textarea rows={2} placeholder="How did it feel?" value={notes}
+          <textarea aria-label="Notes" rows={2} placeholder="How did it feel?" value={notes}
             onChange={(e) => setNotes(e.target.value)} style={{ ...inputStyle, resize: 'none', lineHeight: 1.4 }} />
         </div>
       </ArcadeHudPanel>

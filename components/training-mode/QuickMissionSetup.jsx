@@ -434,7 +434,7 @@ export function TimeSlider({ value, onLive, onCommit, dim }) {
   return (
     <div {...band} className="qm-time-band" style={{
       position: 'relative', paddingTop: 18, opacity: dim ? 0.55 : 1, transition: 'opacity .2s ease',
-      touchAction: 'pan-y', cursor: 'pointer', userSelect: 'none', WebkitUserSelect: 'none', WebkitTapHighlightColor: 'transparent',
+      touchAction: 'pan-y pinch-zoom', cursor: 'pointer', userSelect: 'none', WebkitUserSelect: 'none', WebkitTapHighlightColor: 'transparent',
     }}>
       <span aria-hidden="true" data-qm-bubble="" style={{
         // Rides the knob, but never past the ends of the band (the knob can sit at 5 or 60).

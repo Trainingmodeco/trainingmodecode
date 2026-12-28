@@ -17,7 +17,7 @@ function getWebpPath(src) {
 export default function SafeImage({
   src,
   fallbackSrc,
-  alt,
+  alt = '',
   style,
   className,
   loading = 'lazy',

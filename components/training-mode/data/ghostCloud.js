@@ -1,5 +1,5 @@
-import { SUPABASE_URL, SUPABASE_ANON_KEY, getAccessToken } from './authClient';
-import { loadProfile } from './userProfile';
+import { SUPABASE_URL, SUPABASE_ANON_KEY, getAccessToken, getCurrentUser } from './authClient';
+import { loadProfile, saveProfile } from './userProfile';
 import { loadStats, getLevel } from './userStats';
 
 // The server side of ghost sharing (supabase/migrations/…_create_ghost_sharing):
@@ -9,8 +9,8 @@ import { loadStats, getLevel } from './userStats';
 //   Friend falls back to the long link that carries the whole ghost.
 // - The strangers' pool. After a verified Fight Focus session, a signed-in
 //   player's ghost is offered to the pool — anonymised on the server, at most
-//   2 a week (the server says no to the rest). Players are in unless they
-//   switch "Let others race my ghosts" off in Profile, which also takes theirs
+//   2 a week (the server says no to the rest). OFF until the player turns on
+//   "Let others race my ghosts" (owner, 2026-12-27); off also takes theirs
 //   back out. Anyone can be challenged by a stranger's ghost.
 //
 // Every call here is best-effort: offline, signed out or server trouble just
@@ -45,7 +45,9 @@ export async function fetchHaunt(code) {
   return g && typeof g === 'object' ? g : null;
 }
 
-export const sharesGhosts = (profile = loadProfile()) => profile?.shareGhosts !== false;
+// Consent is `ghostOptIn: true`, written only when the player answers. The older `shareGhosts` field is
+// ignored: every profile save wrote its default "on", so a stored `true` there was never a choice.
+export const sharesGhosts = (profile = loadProfile()) => profile?.ghostOptIn === true;
 
 // Offer a just-recorded verified Fight Focus ghost to the strangers' pool.
 export function shareToPool(ghost, discipline) {
@@ -54,9 +56,38 @@ export function shareToPool(ghost, discipline) {
   rpc('add_pool_ghost', { p_ghost: ghost, p_discipline: discipline, p_level: level }, { needAuth: true });
 }
 
-// Switching sharing off takes this player's ghosts back out.
-export function removeMyPoolGhosts() {
-  return rpc('remove_my_pool_ghosts', {}, { needAuth: true });
+// The user id whose pooled ghosts are known to be out (this device only).
+const CLEARED_KEY = 'tm_ghost_pool_cleared';
+const store = () => (typeof localStorage === 'undefined' ? null : localStorage);
+function forgetCleared() { try { store()?.removeItem(CLEARED_KEY); } catch { /* blocked */ } }
+
+// Takes this player's ghosts back out of the pool; remembered only once the server has answered.
+export async function removeMyPoolGhosts() {
+  forgetCleared();
+  const user = await getCurrentUser();
+  if (!user?.id) return null;
+  const n = await rpc('remove_my_pool_ghosts', {}, { needAuth: true });
+  if (n !== null) { try { store()?.setItem(CLEARED_KEY, user.id); } catch { /* quota */ } }
+  return n;
+}
+
+// Saves the player's answer.
+export function setGhostOptIn(on) {
+  saveProfile({ ...loadProfile(), ghostOptIn: !!on });
+  if (on) forgetCleared(); else removeMyPoolGhosts();
+}
+
+// On app open, signed in and not opted in: take out whatever the old default shared. Once per account;
+// tried again next time if it failed. Reads storage directly, as a cloud restore bypasses the profile cache.
+export async function clearUnconsentedPoolGhosts() {
+  const user = await getCurrentUser();
+  if (!user?.id) return;
+  let saved = null;
+  try { saved = JSON.parse(store()?.getItem('tm_user_profile') || 'null'); } catch { /* unreadable: not opted in */ }
+  let cleared = null;
+  try { cleared = store()?.getItem(CLEARED_KEY); } catch { /* blocked */ }
+  if (sharesGhosts(saved || {}) || cleared === user.id) return;
+  await removeMyPoolGhosts();
 }
 
 // A stranger's ghost for a discipline, shaped like a local ghost and named

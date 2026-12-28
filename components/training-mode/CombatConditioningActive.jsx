@@ -687,7 +687,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
 
         {/* Top bar */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: 'var(--cca-gap, 12px)' }}>
-          <button data-guide="cca-back" onClick={() => setConfirmEnd(true)} style={{ background: 'none', border: 'none', color: C.text, padding: 4 }}>
+          <button aria-label="End workout" data-guide="cca-back" onClick={() => setConfirmEnd(true)} style={{ background: 'none', border: 'none', color: C.text, padding: 4 }}>
             <ChevronLeft size={24}/>
           </button>
           <div data-guide="cca-title" style={{
@@ -887,7 +887,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
               <Rewind size={22} fill="currentColor" strokeWidth={0}/>
             </button>
 
-            <button data-guide="cca-pause" onClick={handlePauseToggle} style={{
+            <button aria-label={paused ? 'Resume' : 'Pause'} data-guide="cca-pause" onClick={handlePauseToggle} style={{
               width: 'var(--cca-ctl-main, 70px)', height: 'var(--cca-ctl-main, 70px)', borderRadius: 18,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               background: paused ? 'linear-gradient(180deg,#ffe574,#eaa62a)' : 'linear-gradient(180deg,#d8bcff,#a855f7)',
@@ -898,7 +898,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
               {paused ? <Play size={28} fill="#2a1400"/> : <Pause size={28} fill="#2a0a45"/>}
             </button>
 
-            <button data-guide="cca-skip" onClick={handleSkip} style={{
+            <button aria-label="Skip" data-guide="cca-skip" onClick={handleSkip} style={{
               width: 'var(--cca-ctl, 56px)', height: 'var(--cca-ctl, 56px)', borderRadius: 14,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               background: 'rgba(20,5,40,0.8)', border: '1px solid rgba(168,85,247,0.3)',
@@ -907,7 +907,7 @@ export default function CombatConditioningActive({ mission, profile, onEnd, init
               <FastForward size={22} fill="currentColor" strokeWidth={0}/>
             </button>
 
-            <button data-guide="cca-stop" onClick={() => setConfirmEnd(true)} style={{
+            <button aria-label="Stop" data-guide="cca-stop" onClick={() => setConfirmEnd(true)} style={{
               width: 'var(--cca-ctl, 56px)', height: 'var(--cca-ctl, 56px)', borderRadius: 14,
               display: 'flex', alignItems: 'center', justifyContent: 'center',
               background: 'rgba(239,68,68,0.1)', border: '1px solid rgba(239,68,68,0.35)',
