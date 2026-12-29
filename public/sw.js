@@ -19,8 +19,9 @@ const SHELL = ['/', '/index.html', '/manifest.json'];
 // stale-while-revalidate) is deleted at activate.
 const VOICE_CACHE = 'tm-voice-v2';
 // The ghost challenge's sounds (/audio/ghost/*, about 450 KB) keep in that
-// same cache, so a deploy does not cost the next ghost pop-up its sounds.
-const KEEP = (path) => path.startsWith('/voice/') || path.startsWith('/audio/ghost/');
+// same cache, so a deploy does not cost the next ghost pop-up its sounds. So
+// do the button and pop-up sounds (/sounds/app/*, about 1 MB, hashed names).
+const KEEP = (path) => path.startsWith('/voice/') || path.startsWith('/audio/ghost/') || path.startsWith('/sounds/app/');
 
 // A worker's scope is the whole ORIGIN, so one registered from a local
 // production preview goes on intercepting the Metro dev server afterwards —

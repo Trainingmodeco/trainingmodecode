@@ -77,6 +77,7 @@ import { dueRustyPopup } from './data/powerStore';
 import { settleTodaysBout, releaseBoutArm, holdBoutArm, resumeBoutArm } from './data/dailyMission';
 import { fightBoardStart, fightBoardFinish, missionBoardStart, missionBoardFinish } from './data/scoreBoardRules';
 import { startBoardRun, flushBoardQueue } from './data/scoreBoardCloud';
+import { startAppSounds } from './sound/appSounds';
 
 // 2.10 — v2 campaign stars: completion-quality is the gate (you only earn stars
 // by fully + validly clearing), difficulty sets the count. FULL ARC gets +1 for
@@ -367,6 +368,8 @@ export default function App() {
     return () => { clearTimeout(t); window.removeEventListener('tm-coach-caption', onCaption); window.removeEventListener('tm-coach-loading', onLoading); };
   }, []);
   useEffect(() => { initPersistentStorage(); }, []);
+  // Button and pop-up sounds for the whole app (sound/appSounds.js).
+  useEffect(() => startAppSounds(), []);
   // Which app-level guide is running: 'full_intro' (first-run + replay),
   // 'arcade_saga_select' (the ? on
   // the arcade), or null. Lives up here rather than inside a screen because
