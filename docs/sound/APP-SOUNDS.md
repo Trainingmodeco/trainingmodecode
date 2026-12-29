@@ -21,6 +21,8 @@ covers the whole app, so no screen has to call anything.
   (`data/ghostSounds.js`), so nothing is added there. Its picks are in the set, unused.
 - Rush Mode's pop-up opens silently: the owner turned that one off.
 - Sounds follow the app's volume, mix with the athlete's own music, and drop under the coach.
+- Settings, BUTTON SOUNDS: OFF quiets taps and pop-ups (the ghost's too), never the coach, bells or
+  beeps. On unless switched off; saved with the audio settings (`buttonSounds`).
 - Nothing plays before the first touch (browsers block it).
 
 ## Changing things

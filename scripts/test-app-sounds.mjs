@@ -23,7 +23,7 @@ const TAPS = [
   ['CALLS THE COMBOS', 'tab-coachoff'], ['PAUSE', 'tm-pause'], ['RESUME', 'tm-play'], ['RESTART ROUND', 'tm-rewind'], ['SKIP ROUND', 'tm-forward'],
   ['END SESSION', null], ['MORE OPTIONS NAMES · COMBO · 4.0S', null], ['BACK', 'box-back'], ['START', 'box-startmenu'], ['START TIMER', 'box-startgo'],
   ['START COMBOS · 23 MIN', 'box-startgo'], ['SKIP START WORKOUT', 'box-startgo'], ['INCREASE ROUNDS', 'tick'],
-  ['BUILD WORKOUT', 'box-startgo'], ['DRILL IT · 1:00', 'box-startgo'], ['NUMBERS', 'tick'], ['Q3 YES', 'tick'], ['SLEEP 4', 'tick'],
+  ['ON', 'tick', { pressed: true }], ['OFF', 'tick', { pressed: true }], ['BUILD WORKOUT', 'box-startgo'], ['DRILL IT · 1:00', 'box-startgo'], ['NUMBERS', 'tick'], ['Q3 YES', 'tick'], ['SLEEP 4', 'tick'],
   ['CHEST', 'tick', { guide: 'wb-muscles', pressed: true }], ['MACHINE', 'tick', { guide: 'cm-method-machine' }], ['ANYTHING', 'tick', { role: 'switch' }],
   ['GAS TANK BAG WORK', 'select', { guide: 'ccs-style', pressed: true }], ['TRAINING ARCADE', 'select'], ['QUICK MISSION', 'select'], ['QR CODE', 'select'],
 ];

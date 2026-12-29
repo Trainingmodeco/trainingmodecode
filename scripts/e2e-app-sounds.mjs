@@ -37,7 +37,7 @@ async function open(seed = {}) {
   };
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
   await ctx.route((u) => u.origin !== new URL(BASE).origin, (r) => r.abort());
-  await ctx.addInitScript((b) => { window.__tmSoundLog = []; for (const k in b) localStorage.setItem(k, b[k]); }, base);
+  await ctx.addInitScript((b) => { window.__tmSoundLog = []; if (sessionStorage.getItem('__seeded')) return; sessionStorage.setItem('__seeded', '1'); for (const k in b) localStorage.setItem(k, b[k]); }, base);
   const page = await ctx.newPage();
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message.slice(0, 160)));
@@ -100,6 +100,21 @@ const WALKS = {
     await a.click('[data-guide="fh-camp"]:visible'); await a.wait(1500);
     await a.tap('Camp level opens', a.button(/BASICS/), ['select', 'level.open']);
     await a.tap('Camp START SESSION, then the readiness check', a.button(/START SESSION/), ['level.go', 'readiness.open'], 1500);
+  },
+  async settings(a) {
+    const row = (t) => a.page.locator('[aria-label="Button sounds"] button', { hasText: t });
+    const home = () => a.page.locator('[data-guide="nav-tabs"] button', { hasText: /HOME/i });
+    const openSettings = async () => { await a.click('[data-guide="nav-tabs"] button', /PROFILE/i); await a.wait(900); await a.click('[data-guide="pr-settings"]'); await a.wait(900); };
+    await openSettings();
+    await a.tap('Button sounds OFF', row(/^OFF$/), ['tick']);
+    await a.tap('With it off, a tap is silent', a.page.locator('button:visible', { hasText: /^KG$/ }), []);
+    await a.tap('Saving keeps it off', a.button(/SAVE AUDIO SETTINGS/), []);
+    await a.page.reload(); await a.page.locator('.mc.fight').waitFor({ timeout: 20000 }); await a.wait(2500);
+    await a.tap('Still off after a restart', a.page.locator('.mc.fight'), []);
+    await a.click(home()).catch(() => {}); await a.wait(900);
+    await openSettings();
+    await a.tap('Back ON plays a sample', row(/^ON$/), ['box-startmenu']);
+    await a.tap('And taps sound again', a.page.locator('button:visible', { hasText: /^LBS$/ }), ['tick']);
   },
   async guide(a) {
     await a.tap('Guide opens', a.named('How this screen works'), ['guide.open']);

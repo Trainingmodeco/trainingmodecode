@@ -220,6 +220,10 @@ export function setSfxVolume(v) { saveAudioSettings({ sfxVolume: Math.max(0, Mat
 // own Web Audio cues and takes full effect (incl. TTS + external ducking) in
 // the native wrapper. Stored raw; consumers cap where the platform requires.
 export function setVoiceVolume(v) { saveAudioSettings({ voiceVolume: Math.max(0, Math.min(VOICE_MAX, v)) }); }
+// Settings: BUTTON SOUNDS. Taps and pop-ups (sound/appSounds.js, data/ghostSounds.js); never the
+// coach, the bells or the beeps. On unless switched off.
+export function buttonSoundsOn() { return getSettings().buttonSounds !== false; }
+export function setButtonSounds(on) { saveAudioSettings({ buttonSounds: !!on }); }
 export function setMusicVolume(v) { saveAudioSettings({ musicVolume: Math.max(0, Math.min(1, v)) }); }
 
 // Raw voice setting (0..2.0) for the mixer UI and native gain.

@@ -3,7 +3,7 @@
 // (0.45 s at most) instead of talking over it; any other new sound fades the old one out.
 // Plays through the shared audio engine, so it mixes with the athlete's own music, follows the
 // app's volume, and drops under the coach's voice.
-import { getAudioContext, getCueOut, getAudioSettings, isCoachSpeaking } from '../data/audioEngine';
+import { buttonSoundsOn, getAudioContext, getCueOut, getAudioSettings, isCoachSpeaking } from '../data/audioEngine';
 import FILES from './appSoundFiles.json';
 import { clean, dialogKind, pageKind, soundFor } from './appSoundRules';
 
@@ -39,6 +39,7 @@ function buffer(ctx, file) {
 const prefetch = (names) => Promise.allSettled([...new Set(names.map((n) => FILES[n]).filter(Boolean))].filter((f) => !buffers.has(f)).map(fetchBytes));
 
 function level() {
+  if (!buttonSoundsOn()) return 0;
   const s = getAudioSettings();
   const v = Number(s.masterVolume) * Number(s.sfxVolume);
   return (Number.isFinite(v) ? v : 1) * (isCoachSpeaking() ? UNDER_COACH : 1);
@@ -79,6 +80,9 @@ async function play(name, { opening = false, chosen = false } = {}) {
   current = { source, gain, name, at, length: b.duration, chosen };
   trace({ play: name, at: Math.round(at * 1000), ms: Math.round(b.duration * 1000) });
 }
+
+// The sample Settings plays when BUTTON SOUNDS is switched back on.
+export const playSample = () => { play('box-startmenu', { chosen: true }); };
 
 // ---- reading the screen ----
 const seen = (e) => {
@@ -157,8 +161,9 @@ export function startAppSounds() {
   document.addEventListener('click', onClick, true);
   watcher.observe(document.body, { childList: true, subtree: true });
   // Tap sounds first, so the first tap has its sound; the pop-ups' after the screen has settled.
-  const early = setTimeout(() => prefetch(TAPS), 600);
-  const later = setTimeout(() => prefetch(Object.keys(FILES)), 5000);
+  // Switched off, nothing is downloaded.
+  const early = setTimeout(() => { if (buttonSoundsOn()) prefetch(TAPS); }, 600);
+  const later = setTimeout(() => { if (buttonSoundsOn()) prefetch(Object.keys(FILES)); }, 5000);
 
   return () => {
     document.removeEventListener('click', onClick, true);
