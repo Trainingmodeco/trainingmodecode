@@ -18,7 +18,7 @@ const NO = /^(CLOSE( NOTICE| GUIDE)?|CANCEL|NOT NOW|LATER|SKIP( ›)?|REMIND ME 
 const OPENS = /^(MORE OPTIONS|CUSTOMIZE|ENTER A CHALLENGE CODE|CODE$|HOW THIS SCREEN WORKS|HOW IT WORKS|COMING SOON|NEW CAMPAIGN|START THE CLIMB|SWAP EXERCISE|YOUR GHOST CHALLENGE|STAGE \d|BOSS STAGE)/;
 // Small choices with no pick of their own: the bottom-bar tick.
 const SMALL = /^(NAMES|NUMBERS|TECHNICAL|COMBO|MALE|FEMALE|FT\/IN|CM|KG|LBS|MI|KM|ON|OFF|NONE|BAG|WEIGHTS|WEIGHTED|BODYWEIGHT|HYBRID|\d+ MIN|MOBILITY|SHADOWBOX|JUMPING JACKS|LIGHT RUN|YES|NO|Q\d+ (YES|NO)|(SLEEP|ENERGY|SORENESS|STRESS|MOOD) \d|STORY 9:16.*|POST 4:5.*|ADD CARDIO.*|SHOW THE VOICE CHIP.*|STREAK ABOUT TO BREAK|TIME TO TRAIN AGAIN|(YOU|TRAINING|SETTINGS), STEP \d.*)$/;
-const SMALLG = /^(cm-goal|cm-style|cm-ghost|fc-gear|fc-how|fr-callstyle|fr-mode|fw-warmup|pg-equipment|tc-archetype|tc-readiness|wb-muscles|wb-tabs.*|ccs-modal)$/;
+const SMALLG = /^(cm-goal|cm-style|cm-ghost|fc-gear|fc-how|fr-callstyle|fr-mode|fw-warmup|pg-equipment|tc-archetype|tc-readiness|wb-muscles|ccs-modal)$/;
 const CARDS = /^(ccs-style|pg-library|ar-carousel|tc-ladder)$/;
 
 export const dialogKind = (text) => { for (const [re, kind] of DLG) if (re.test(text)) return kind; return null; };
@@ -42,7 +42,7 @@ export function soundFor(b, p) {
   if (guide === 'nav-tabs') return 'tick';
   if (/^(FIT|FIGHT) MODE$/.test(t)) return card ? 'box-hub' : /^FIT/.test(t) ? 'tab-fit' : 'tab-fight';
   if (/^(BOXING|KICKBOXING|MUAY THAI|MMA)$/.test(t)) return 'tab-sport';
-  if (/^cm-method/.test(guide) || /^(QUICK|BUILD|PROGRAMS)$/.test(t) || /^(EASY|NORMAL|HARD|ADVANCED|LOW|MED|HIGH|SAVAGE)\b/.test(t)) return 'tab-fitsub';
+  if (/^(cm-method|wb-tabs)/.test(guide) || /^(FIT|FIGHT) · \d+$/.test(t) || /^(QUICK|BUILD|PROGRAMS)$/.test(t) || /^(EASY|NORMAL|HARD|ADVANCED|LOW|MED|HIGH|SAVAGE)\b/.test(t)) return 'tab-fitsub';
   if (/^COACH ON/.test(t)) return 'tab-coachon';
   if (/^(COACH OFF|CALLS THE COMBOS|SETS A FOCUS)/.test(t)) return 'tab-coachoff';
   if (/^PAUSE$/.test(t)) return 'tm-pause';

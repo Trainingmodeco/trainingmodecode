@@ -83,6 +83,8 @@ const WALKS = {
     await a.tap('Fit picture', a.page.locator('.mc.fit'), ['box-hub'], 1400);
     await a.tap('Build tab', a.button(/^BUILD$/), ['tab-fitsub']);
     await a.tap('New workout', a.button(/NEW WORKOUT/), ['select']);
+    await a.tap('Builder CUSTOM folder', a.page.locator('[data-guide="wb-tabs-custom"]'), ['tab-fitsub']);
+    await a.tap('Builder QUICK folder', a.page.locator('[data-guide="wb-tabs-quick"]'), ['tab-fitsub']);
     await a.tap('Chest', a.page.locator('[data-guide="wb-muscles"] button', { hasText: /CHEST/i }), ['tick']);
     await a.tap('Build workout', a.button(/^\W*BUILD WORKOUT/), ['box-startgo'], 1800);
     await a.click(a.button(/OPEN WORKOUT/)).catch(() => {});
@@ -106,6 +108,14 @@ const WALKS = {
     await a.click('[data-guide="fit-cardio"]'); await a.wait(1300);
     for (const m of ['rounds', 'run', 'machine']) await a.tap(`Cardio ${m} folder`, a.page.locator(`[data-guide="cm-method-${m}"]`), ['tab-fitsub']);
     await a.tap('START MACHINE', a.button(/START MACHINE/), ['box-startgo']);
+  },
+  async programs(a) {
+    await a.click('.mc.fit'); await a.wait(1300);
+    await a.click('[data-guide="fit-tabs-prog"]'); await a.wait(900);
+    await a.click(a.button(/(SEE ALL|MORE) PROGRAMS/)); await a.wait(1200);
+    await a.click(a.button(/MORE PROGRAMS/)).catch(() => {}); await a.wait(1200);
+    await a.tap('Programs FIGHT folder', a.button(/^FIGHT · \d+$/), ['tab-fitsub']);
+    await a.tap('Programs FIT folder', a.button(/^FIT · \d+$/), ['tab-fitsub']);
   },
   async settings(a) {
     const row = (t) => a.page.locator('[aria-label="Button sounds"] button', { hasText: t });

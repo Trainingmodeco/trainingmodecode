@@ -25,6 +25,7 @@ const TAPS = [
   ['START COMBOS · 23 MIN', 'box-startgo'], ['SKIP START WORKOUT', 'box-startgo'], ['INCREASE ROUNDS', 'tick'],
   ['ON', 'tick', { pressed: true }], ['OFF', 'tick', { pressed: true }], ['BUILD WORKOUT', 'box-startgo'], ['DRILL IT · 1:00', 'box-startgo'], ['NUMBERS', 'tick'], ['Q3 YES', 'tick'], ['SLEEP 4', 'tick'],
   ['CHEST', 'tick', { guide: 'wb-muscles', pressed: true }], ['MACHINE', 'tab-fitsub', { guide: 'cm-method-machine' }], ['ROUNDS', 'tab-fitsub', { guide: 'cm-method-rounds' }],
+  ['CUSTOM', 'tab-fitsub', { guide: 'wb-tabs-custom' }], ['CUSTOM YOUR NUMBERS', 'tick', { role: 'radio' }], ['FIT · 12', 'tab-fitsub'], ['FIGHT · 8', 'tab-fitsub'],
   ['START RUN', 'box-startgo'], ['START MACHINE', 'box-startgo'], ['START ROUNDS', 'box-startgo'], ['QUICK START: 3 MILE OUTDOOR RUN', 'box-startgo'], ['ANYTHING', 'tick', { role: 'switch' }],
   ['GAS TANK BAG WORK', 'select', { guide: 'ccs-style', pressed: true }], ['TRAINING ARCADE', 'select'], ['QUICK MISSION', 'select'], ['QR CODE', 'select'],
 ];
