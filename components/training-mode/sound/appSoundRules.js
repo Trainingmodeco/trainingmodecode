@@ -18,7 +18,7 @@ const NO = /^(CLOSE( NOTICE| GUIDE)?|CANCEL|NOT NOW|LATER|SKIP( ›)?|REMIND ME 
 const OPENS = /^(MORE OPTIONS|CUSTOMIZE|ENTER A CHALLENGE CODE|CODE$|HOW THIS SCREEN WORKS|HOW IT WORKS|COMING SOON|NEW CAMPAIGN|START THE CLIMB|SWAP EXERCISE|YOUR GHOST CHALLENGE|STAGE \d|BOSS STAGE)/;
 // Small choices with no pick of their own: the bottom-bar tick.
 const SMALL = /^(NAMES|NUMBERS|TECHNICAL|COMBO|MALE|FEMALE|FT\/IN|CM|KG|LBS|MI|KM|ON|OFF|NONE|BAG|WEIGHTS|WEIGHTED|BODYWEIGHT|HYBRID|\d+ MIN|MOBILITY|SHADOWBOX|JUMPING JACKS|LIGHT RUN|YES|NO|Q\d+ (YES|NO)|(SLEEP|ENERGY|SORENESS|STRESS|MOOD) \d|STORY 9:16.*|POST 4:5.*|ADD CARDIO.*|SHOW THE VOICE CHIP.*|STREAK ABOUT TO BREAK|TIME TO TRAIN AGAIN|(YOU|TRAINING|SETTINGS), STEP \d.*)$/;
-const SMALLG = /^(cm-goal|cm-style|cm-method.*|cm-ghost|fc-gear|fc-how|fr-callstyle|fr-mode|fw-warmup|pg-equipment|tc-archetype|tc-readiness|wb-muscles|wb-tabs.*|ccs-modal)$/;
+const SMALLG = /^(cm-goal|cm-style|cm-ghost|fc-gear|fc-how|fr-callstyle|fr-mode|fw-warmup|pg-equipment|tc-archetype|tc-readiness|wb-muscles|wb-tabs.*|ccs-modal)$/;
 const CARDS = /^(ccs-style|pg-library|ar-carousel|tc-ladder)$/;
 
 export const dialogKind = (text) => { for (const [re, kind] of DLG) if (re.test(text)) return kind; return null; };
@@ -42,7 +42,7 @@ export function soundFor(b, p) {
   if (guide === 'nav-tabs') return 'tick';
   if (/^(FIT|FIGHT) MODE$/.test(t)) return card ? 'box-hub' : /^FIT/.test(t) ? 'tab-fit' : 'tab-fight';
   if (/^(BOXING|KICKBOXING|MUAY THAI|MMA)$/.test(t)) return 'tab-sport';
-  if (/^(QUICK|BUILD|PROGRAMS)$/.test(t) || /^(EASY|NORMAL|HARD|ADVANCED|LOW|MED|HIGH|SAVAGE)\b/.test(t)) return 'tab-fitsub';
+  if (/^cm-method/.test(guide) || /^(QUICK|BUILD|PROGRAMS)$/.test(t) || /^(EASY|NORMAL|HARD|ADVANCED|LOW|MED|HIGH|SAVAGE)\b/.test(t)) return 'tab-fitsub';
   if (/^COACH ON/.test(t)) return 'tab-coachon';
   if (/^(COACH OFF|CALLS THE COMBOS|SETS A FOCUS)/.test(t)) return 'tab-coachoff';
   if (/^PAUSE$/.test(t)) return 'tm-pause';
@@ -53,9 +53,9 @@ export function soundFor(b, p) {
   if (/RUSH MODE|ALL-OUT SURGES/.test(t)) return 'tm-rush';
   if (/^BACK\b/.test(t)) return 'box-back';
   if (OPENS.test(t) || guide === 'ccs-customize' || guide === 'fr-more') return null;
-  if (/^(SKIP START WORKOUT|BUILD WORKOUT|DRILL IT)/.test(t)) return 'box-startgo';
+  if (/^(SKIP START WORKOUT|BUILD WORKOUT|DRILL IT|QUICK START:)/.test(t)) return 'box-startgo';
   if (/^START/.test(t) || /\bSTART( ›)?$/.test(text)) {
-    return /^START( · \d| TIMER| SESSION| COMBOS| CIRCUIT| RUN| WORKOUT| ROUND| WALK| TODAY)/.test(t) || guide === 'fc-start' ? 'box-startgo' : 'box-startmenu';
+    return /^START( · \d| TIMER| SESSION| COMBOS| CIRCUIT| RUN| MACHINE| WORKOUT| ROUND| WALK| TODAY)/.test(t) || guide === 'fc-start' ? 'box-startgo' : 'box-startmenu';
   }
   if (/^(DECREASE|INCREASE|VOLUME|COUNT STRIKES|HOME$|OVERVIEW$|RUNS$|TROPHIES$|PREVIOUS SAGA|NEXT SAGA)/.test(t)) return 'tick';
   if (SMALL.test(t) || SMALLG.test(guide) || /^(radio|switch)$/.test(role) || (pressed && !CARDS.test(guide))) return 'tick';

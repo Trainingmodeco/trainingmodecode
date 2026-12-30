@@ -24,7 +24,8 @@ const TAPS = [
   ['END SESSION', null], ['MORE OPTIONS NAMES · COMBO · 4.0S', null], ['BACK', 'box-back'], ['START', 'box-startmenu'], ['START TIMER', 'box-startgo'],
   ['START COMBOS · 23 MIN', 'box-startgo'], ['SKIP START WORKOUT', 'box-startgo'], ['INCREASE ROUNDS', 'tick'],
   ['ON', 'tick', { pressed: true }], ['OFF', 'tick', { pressed: true }], ['BUILD WORKOUT', 'box-startgo'], ['DRILL IT · 1:00', 'box-startgo'], ['NUMBERS', 'tick'], ['Q3 YES', 'tick'], ['SLEEP 4', 'tick'],
-  ['CHEST', 'tick', { guide: 'wb-muscles', pressed: true }], ['MACHINE', 'tick', { guide: 'cm-method-machine' }], ['ANYTHING', 'tick', { role: 'switch' }],
+  ['CHEST', 'tick', { guide: 'wb-muscles', pressed: true }], ['MACHINE', 'tab-fitsub', { guide: 'cm-method-machine' }], ['ROUNDS', 'tab-fitsub', { guide: 'cm-method-rounds' }],
+  ['START RUN', 'box-startgo'], ['START MACHINE', 'box-startgo'], ['START ROUNDS', 'box-startgo'], ['QUICK START: 3 MILE OUTDOOR RUN', 'box-startgo'], ['ANYTHING', 'tick', { role: 'switch' }],
   ['GAS TANK BAG WORK', 'select', { guide: 'ccs-style', pressed: true }], ['TRAINING ARCADE', 'select'], ['QUICK MISSION', 'select'], ['QR CODE', 'select'],
 ];
 for (const [t, want, more] of TAPS) assert.equal(soundFor({ t, text: t, ...more }, null), want, t);

@@ -101,6 +101,12 @@ const WALKS = {
     await a.tap('Camp level opens', a.button(/BASICS/), ['select', 'level.open']);
     await a.tap('Camp START SESSION, then the readiness check', a.button(/START SESSION/), ['level.go', 'readiness.open'], 1500);
   },
+  async cardio(a) {
+    await a.click('.mc.fit'); await a.wait(1300);
+    await a.click('[data-guide="fit-cardio"]'); await a.wait(1300);
+    for (const m of ['rounds', 'run', 'machine']) await a.tap(`Cardio ${m} folder`, a.page.locator(`[data-guide="cm-method-${m}"]`), ['tab-fitsub']);
+    await a.tap('START MACHINE', a.button(/START MACHINE/), ['box-startgo']);
+  },
   async settings(a) {
     const row = (t) => a.page.locator('[aria-label="Button sounds"] button', { hasText: t });
     const home = () => a.page.locator('[data-guide="nav-tabs"] button', { hasText: /HOME/i });
