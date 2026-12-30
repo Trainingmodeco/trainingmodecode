@@ -158,6 +158,10 @@ jobs:
       - name: Tap effect tests
         run: npm run -s test:tap-fx
 
+      # Button and pop-up sounds: every sound has its file, and the labels still map to the owner's picks.
+      - name: App sounds tests
+        run: npm run -s test:app-sounds
+
       # Surprise Rush (switch simplify.surpriseRush): one burst call per coach-on Fight Rounds session, never
       # in a round's first 10 s nor its last 25% / 20 s, the discipline's own pool, clear of Rush surges and
       # other lines, the same plan for a seed, the Settings switch and the owner's demo hook.
@@ -267,6 +271,9 @@ jobs:
         run: npm run -s smoke:web
       - name: Cardio run end leaves no paused copy (production build)
         run: npm run -s e2e:cardio-reload
+
+      - name: App sounds in the browser (production build)
+        run: npm run -s e2e:app-sounds
 
       # The round recap's "+N more" line on the session summary opens every round in a centered
       # card: present only when rounds are hidden, zooms from the button (a fade under reduced

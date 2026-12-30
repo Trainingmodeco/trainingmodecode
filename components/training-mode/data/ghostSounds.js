@@ -45,6 +45,7 @@ export function ghostSexFromProfile(profile) {
 // level (data/audioEngine settings), 0..1. Nothing set means full.
 export function effectsLevel(settings) {
   const s = settings || {};
+  if (s.buttonSounds === false) return 0; // Settings: BUTTON SOUNDS off quiets the pop-ups too
   const num = (v) => {
     const n = typeof v === 'string' ? Number(v) : v;
     return typeof n === 'number' && Number.isFinite(n) ? Math.max(0, Math.min(1, n)) : 1;

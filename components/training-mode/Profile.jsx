@@ -15,7 +15,8 @@ import { hasProEntitlement, paywallActive, proShown } from './data/entitlements'
 import { withoutGameLink } from './data/holdBacks';
 import { loadStats, getLevel, getStreak, getLevelProgress } from './data/userStats';
 import { getCurrentTier, tierImage, tierIndexForLevel, trainingSessionCount } from './data/tiers';
-import { getAudioSettings, saveAudioSettings } from './data/audioEngine';
+import { buttonSoundsOn, getAudioSettings, saveAudioSettings, setButtonSounds } from './data/audioEngine';
+import { playSample } from './sound/appSounds';
 import { loadReminderSettings, saveReminderSettings, requestNotificationPermission, getNotificationPermissionStatus } from './data/reminderEngine';
 import { planText } from './data/comboStreak';
 import { loadGamePlan, saveGamePlan } from './data/gamePlan';
@@ -298,6 +299,15 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encourag
   const [saved, setSaved] = useState(false);
   // SURPRISE RUSH (switch simplify.surpriseRush): its row shows only with the switch on.
   const [burstsRow] = useState(() => surpriseRushOn());
+  const [tapSounds, setTapSounds] = useState(buttonSoundsOn);
+  // Saved at the tap. Switching back on plays a sample, so it is heard at once.
+  const pickTapSounds = (v) => {
+    const on = v === 'ON';
+    if (on === tapSounds) return;
+    setTapSounds(on);
+    setButtonSounds(on);
+    if (on) playSample();
+  };
 
   // Voice coach, call style and encouragement live on the PROFILE, but this
   // screen once only called saveAudioSettings(), so every pick here was thrown
@@ -309,7 +319,7 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encourag
   };
 
   const handleSaveAudio = () => {
-    saveAudioSettings(audioSettings);
+    saveAudioSettings({ ...audioSettings, buttonSounds: tapSounds });
     persistProfile?.({ voiceCoach, encouragement, callStyle });
     setSaved(true);
     setTimeout(() => setSaved(false), 2000);
@@ -339,7 +349,7 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encourag
           padding: '8px 16px calc(132px + env(safe-area-inset-bottom, 0px))',
         }}>
           <style>{segCSS}</style>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: 13 }}>
 
             {/* Units and the coach's voice, side by side. Units is the one
                 setting that changes numbers rather than sound. */}
@@ -409,6 +419,16 @@ function AudioSettingsView({ onBack, onHome, voiceCoach, setVoiceCoach, encourag
               <div style={helpLine}>
                 {describeEncouragement(encouragement, 180)}
               </div>
+            </div>
+
+            {/* Taps and pop-ups only: the coach, bells and beeps stay on. One
+                slim row, so the page still fits one screen. */}
+            <div role="group" aria-label="Button sounds" style={{ display: 'grid', gridTemplateColumns: 'minmax(0,1fr) minmax(0,1fr)', columnGap: 10, alignItems: 'center' }}>
+              <div>
+                <SectionLabel text="BUTTON SOUNDS"/>
+                <div style={{ ...helpLine, marginTop: 0 }}>Taps and pop-ups only.</div>
+              </div>
+              <PillRow fill opts={['ON', 'OFF']} val={tapSounds ? 'ON' : 'OFF'} onPick={pickTapSounds}/>
             </div>
 
             {/* Volume lives only inside the timer overlay (speaker icon,
