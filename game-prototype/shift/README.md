@@ -20,5 +20,5 @@ block, step, dash-forward, dash-back). Every cell is 620 x 390 with the point be
 Walking back plays `step` in reverse.
 
 Stand-ins today: the opponent is a recoloured hero, the coordinator is a dark shape, and hit,
-knockdown and getting up tilt the guard drawing. Known art fault: he strikes with his right hand while his
-right foot is the back foot, so his feet are orthodox although he is meant to be southpaw. The camera is not connected; only the event mapping is tested.
+knockdown and getting up tilt the guard drawing. Both fighters stand orthodox: left hand and left foot lead.
+The camera is not connected; only the event mapping is tested.
