@@ -24,8 +24,9 @@ const pose = (m, move, t) => { // t may be a fraction in slow motion
   const by = w.by && !out ? w.by : [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2], q = i => (1 - k) ** 2 * a[i] + 2 * k * (1 - k) * by[i] + k * k * b[i];
   return { x: q(0) * w.side, y: q(1), r: mix(a[2], b[2], k) * w.side, z: mix(a[3], b[3], k), k, lift: (w.lift || 0) * Math.sin(Math.PI * clip(t / (m.len + 2))), turn: w.turn ? clip((t - 2) / (m.at - 6)) : 0 };
 };
+const DROP = { far: 235, down: 6, up: 7 }; // the hands during a kick: how far they fall, and the ticks to fall and to snap back up
 export function createPov(g, art, text) {
-  let still = matchMedia('(prefers-reduced-motion: reduce)').matches, back = null, pops = [], jolt = 0, burst = 99, wipe = 0;
+  let still = matchMedia('(prefers-reduced-motion: reduce)').matches, back = null, pops = [], jolt = 0, burst = 99, wipe = 0, low = 0, seen = 0;
   const noise = n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); };
   const stars = Array.from({ length: 90 }, (_, i) => ({ x: noise(i + 1), y: noise(i + 200), s: .6 + noise(i + 400) * 1.9, v: .4 + noise(i + 600) }));
   function room() { if (back) return back; const c = document.createElement('canvas'); c.width = 960; c.height = 540; const q = c.getContext('2d'), im = art.gym; q.filter = 'blur(3px) brightness(.62) saturate(1.1)'; q.drawImage(im, im.width * .12, im.height * .06, im.width * .76, im.height * .76, -8, -8, 976, 556); return back = c; }
@@ -54,7 +55,7 @@ export function createPov(g, art, text) {
   }
   const word = (t, x, y, size, col, pop) => { g.save(); g.translate(x, y); g.rotate(-.06); g.scale(pop, pop); text(t, 0, size * .34, size, col, 'center', 900); g.restore(); };
   return {
-    reset() { pops = []; jolt = 0; burst = 99; wipe = 0; back = null; },
+    reset() { pops = []; jolt = 0; burst = 99; wipe = 0; low = 0; back = null; },
     event(e) {
       if (e.type === 'pov-hit') { const w = SWING[e.move]; pops.push({ x: w.hit[0] * w.side, y: w.hit[1] + 12, t: 0, big: e.heavy, finish: e.finish }); jolt = e.finish ? 26 : e.heavy ? 11 : 5; if (e.finish) burst = 0; }
       if (e.type === 'pov-end') wipe = 14;
@@ -78,9 +79,12 @@ export function createPov(g, art, text) {
       let size = 1.27 * (1 + lunge) * (1 - kick * .05) / far, fx = mid + side * kick * 34 + (hurt || end ? 0 : sway * 12) + (turn > 0 && turn < 1 ? turn * (VW + 300) : 0), fy = H + 14 + lift * .75 + (hurt ? 0 : Math.abs(sway) * 4) + (after ? (after / SUPER.hold) ** 2 * 190 - 30 * Math.sin(clip(after / 30) * 3.14) : 0);
       for (const o of turn > 0 && turn < 1 ? [0, -VW - 300] : [0]) { g.save(); g.translate(fx + o, fy); if (after) { g.translate(0, -FOE.h * size / 2); g.rotate(after * .012); g.translate(0, FOE.h * size / 2); } g.scale(size, size); if (hurt && S.reactT < 3) g.filter = 'brightness(1.4)'; const u = foe.width / 6; g.drawImage(foe, cell * u, 0, u, foe.height, -FOE.w / 2, -FOE.h, FOE.w, FOE.h); g.restore(); }
       // own hands: the resting one stays up, the striking limb comes over it
-      const bob = still ? 0 : Math.sin(tick * .11) * 6, w = h && SWING[h.move], leg = w?.cell === 2, wide = Math.min(262, VW * .33);
-      for (const sd of [-1, 1]) if (!h || leg || w.side !== sd) { const drop = leg ? p.k * 46 : 0; limb(me.pov, 1, sd, { x: sd * (wide + drop * .6), y: 334 + bob * sd + drop + lift * .15, r: sd * .16, z: .84 }, VW); }
-      if (h) {
+      const bob = still ? 0 : Math.sin(tick * .11) * 6, w = h && SWING[h.move], leg = w?.cell === 2, done = leg && h.t >= m.len, wide = Math.min(262, VW * .33);
+      // a kick takes both hands down out of sight. They stay down until the leg is back, then come straight up
+      const gone = tick - seen; seen = tick; if (gone < 0 || gone > 30) low = 0; else low = clip(low + (leg && !done ? gone / DROP.down : -gone / DROP.up)); const drop = low * low * (3 - 2 * low) * DROP.far;
+      for (const sd of [-1, 1]) if (!h || leg || w.side !== sd) { limb(me.pov, 1, sd, { x: sd * (wide + drop * .12), y: 334 + bob * sd + drop + lift * .15, r: sd * .16, z: .84 }, VW); }
+      if (h && !done) {
+        if (!leg) p.y += drop * (1 - p.k); // a punch straight after a kick starts from where the hand is
         if (!still && !h.landed && !end) for (const b of [3, 1.6]) if (h.t > b) limb(me.pov, w.cell, w.side, pose(m, h.move, h.t - b), VW, .2);
         const hot = end, tipY = p.y + (leg ? 34 : 40) * p.z; if (hot) fire(mid + p.x, tipY, (leg ? 62 : 74) * p.z, tick, false); limb(me.pov, w.cell, w.side, p, VW); if (hot) fire(mid + p.x, tipY, (leg ? 62 : 74) * p.z, tick + 40, true);
       }
