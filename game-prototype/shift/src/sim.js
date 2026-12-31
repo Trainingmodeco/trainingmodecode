@@ -22,11 +22,13 @@ export function statsFrom(profile) {
   };
 }
 const fighter = (x, face, stats) => ({ x, y: 0, vy: 0, jx: 0, lag: 0, spinT: 0, face, stats, hp: RULES.hp, stam: stats.stam, meter: 0, wins: 0,
-  state: 'idle', t: 0, move: null, landed: 0, vx: 0, stun: 0, buf: null, bufT: 0, combo: 0, gassed: false });
+  state: 'idle', t: 0, move: null, landed: 0, vx: 0, stun: 0, buf: null, bufT: 0, combo: 0, gassed: false, calm: 0 });
 
-export function createMatch({ seed = 1, profiles = [], wins = RULES.wins, ticks = RULES.round } = {}) {
-  return { tick: 0, rng: seed >>> 0 || 1, phase: 'intro', phaseT: 0, round: 1, wins, ticks, clock: ticks, freeze: 0, winner: null, last: null,
+export function createMatch({ seed = 1, profiles = [], wins = RULES.wins, ticks = RULES.round, practice = false } = {}) {
+  const s = { tick: 0, practice, rng: seed >>> 0 || 1, phase: 'intro', phaseT: 0, round: 1, wins, ticks, clock: ticks, freeze: 0, winner: null, last: null,
     f: [fighter(WORLD.w / 2 - 170, 1, statsFrom(profiles[0])), fighter(WORLD.w / 2 + 170, -1, statsFrom(profiles[1]))] };
+  if (practice) s.f[0].meter = 100;
+  return s;
 }
 export function random(s) { s.rng = (Math.imul(s.rng, 1664525) + 1013904223) >>> 0; return s.rng / 4294967296; }
 
@@ -111,8 +113,8 @@ function strike(s, a, i, out) {
     const dmg = h.dmg * a.stats.dmg * (a.gassed ? .6 : 1) * (counter ? 1.25 : 1) * (a.combo > 1 ? a.stats.comboDmg * Math.max(.5, 1 - .1 * (a.combo - 1)) : 1);
     b.hp = Math.max(0, b.hp - dmg); b.move = null; b.vx = a.face * h.push; b.stun = h.stun + (counter ? 6 : 0);
     a.meter = Math.min(100, a.meter + (m.spend ? 0 : m.meter * a.stats.meter)); b.meter = Math.min(100, b.meter + dmg * .7);
-    if (b.hp <= 0) { set(b, 'ko'); b.vx = a.face * 9; s.freeze = 22; } else { if (b.y > 0) b.vy = Math.max(b.vy, 4); set(b, h.down || b.y > 0 ? 'down' : 'hurt'); s.freeze = h.heavy ? 9 : 5; }
-    out.push({ type: 'hit', i, x, y, move: a.move, heavy: !!h.heavy, counter, combo: a.combo, dmg, ko: b.hp <= 0 });
+    if (b.hp <= 0 && !s.practice) { set(b, 'ko'); b.vx = a.face * 9; s.freeze = 22; } else { if (b.y > 0) b.vy = Math.max(b.vy, 4); set(b, h.down || b.y > 0 || b.hp <= 0 ? 'down' : 'hurt'); s.freeze = h.heavy ? 9 : 5; }
+    out.push({ type: 'hit', i, x, y, move: a.move, heavy: !!h.heavy, counter, combo: a.combo, dmg, ko: b.hp <= 0 && !s.practice });
   }
 }
 function spacing(s) {
@@ -136,6 +138,13 @@ function nextRound(s, out) {
   s.f = s.f.map((f, i) => ({ ...fighter(WORLD.w / 2 + (i ? 170 : -170), f.face, f.stats), wins: f.wins, meter: f.meter }));
 }
 
+// Practice: no clock, no knockout. The player's super is always ready, and health comes back once a fighter is left alone.
+const CALM = 70, busy = f => ['hurt', 'down', 'blockstun', 'broken'].includes(f.state);
+function keepPractising(s) {
+  s.f[0].meter = 100;
+  for (const f of s.f) { f.calm = busy(f) ? 0 : f.calm + 1; if (f.state === 'rise' && f.hp <= 0) f.hp = RULES.hp; else if (f.calm > CALM) f.hp = Math.min(RULES.hp, f.hp + 4); }
+}
+
 // One tick. Changes s and returns what happened, for sound and effects.
 export function step(s, inputs) {
   const out = []; s.tick++;
@@ -149,7 +158,8 @@ export function step(s, inputs) {
   s.f.forEach(advance); if (live) { strike(s, s.f[0], 0, out); strike(s, s.f[1], 1, out); }
   spacing(s);
   s.f.forEach((f, i) => { if (canAct(s.f[1 - i]) && f.state !== 'attack') f.combo = 0; });
-  if (live) {
+  if (live && s.practice) keepPractising(s);
+  else if (live) {
     s.clock--; if (s.f.some(f => f.hp <= 0)) endRound(s, out, 'KO'); else if (s.clock <= 0) endRound(s, out, 'TIME');
   } else if (s.phaseT >= RULES.over) nextRound(s, out);
   return out;

@@ -1,6 +1,6 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
 import { createMatch, step, NO_INPUT, RULES, statsFrom } from '../src/sim.js';
-import { createCpu } from '../src/cpu.js'; import { createMotionInput, readPad, createDoubleTap } from '../src/input.js';
+import { createCpu, createDummy } from '../src/cpu.js'; import { createMotionInput, readPad, createDoubleTap } from '../src/input.js';
 import { MOVES, STRIPS, lengthOf } from '../src/moves.js';
 import { computeFighterProfile } from '../../../game-sync/fighterProfile.js';
 const P = press => ({ x: 0, guard: false, press }), G = { x: 0, guard: true, press: null };
@@ -54,4 +54,14 @@ test('a DualShock 4 reads the right buttons', () => {
   const g = (down, axes = [0, 0]) => ({ buttons: Array.from({ length: 17 }, (_, i) => ({ pressed: down.includes(i), value: +down.includes(i) })), axes });
   assert.deepEqual((({ x, y, guard }) => ({ x, y, guard }))(readPad(g([15, 13]))), { x: 1, y: -1, guard: false }); assert.equal(readPad(g([5])).guard, true); assert.equal(readPad(g([], [-.9, 0])).x, -1); assert.equal(readPad(g([], [0, -.9])).y, 1);
   const tap = createDoubleTap(); assert.deepEqual([0, 1, 1, 0, 1].map(tap), [null, null, null, null, 'dash']); assert.deepEqual([0, -1, 0, -1].map(tap), [null, null, null, 'back']);
+});
+test('practice: the dummy takes damage, never ends the round, and health comes back', () => {
+  const s = createMatch({ practice: true }), still = createDummy(); while (s.phase !== 'fight') step(s, []); const clock = s.clock; s.f[1].hp = 20; let low = 100, downs = 0;
+  for (let i = 0; i < 3000; i++) { s.f[0].x = s.f[1].x - 200; for (const e of step(s, [i % 14 ? NO_INPUT : P('o'), still(s)])) if (e.type === 'round-end' || e.ko) assert.fail('practice ended'); low = Math.min(low, s.f[1].hp); downs += s.f[1].state === 'down'; }
+  assert.equal(low, 0); assert.ok(downs); assert.equal(s.clock, clock); assert.equal(s.phase, 'fight'); assert.equal(s.f[0].hp, 100); run(s, 200); assert.equal(s.f[1].hp, 100);
+});
+test('practice: supers never run out, and a dummy that strikes back cannot knock you out', () => {
+  const s = createMatch({ practice: true, seed: 5 }), cpu = createCpu(1, 'Champion'); while (s.phase !== 'fight') step(s, []); let supers = 0, hurt = 0;
+  for (let i = 0; i < 4000; i++) for (const e of step(s, [i % 220 ? NO_INPUT : P('tri'), cpu(s)])) { supers += e.type === 'super' && e.i === 0; hurt += e.type === 'hit' && e.i === 1; }
+  assert.ok(supers >= 8, String(supers)); assert.ok(hurt > 5); assert.equal(s.phase, 'fight');
 });

@@ -6,6 +6,7 @@ export const LEVELS = {
   Fighter: { see: 14, block: .5, press: .045, heavy: .4, rush: .04 },
   Champion: { see: 9, block: .78, press: .08, heavy: .5, rush: .12 },
 };
+export const createDummy = () => () => NO_INPUT; // practice: stands there and takes it
 export function createCpu(i, level = 'Fighter') {
   const L = LEVELS[level] || LEVELS.Fighter; let plan = 'in', planT = 0, guard = 0, judged = -1;
   const say = (press, x = 0, y = 0) => ({ x, y, guard: false, press }), pick = (s, list) => list[Math.floor(random(s) * list.length)];

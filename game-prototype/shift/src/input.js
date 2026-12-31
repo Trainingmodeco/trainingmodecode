@@ -51,7 +51,7 @@ export function createHands(root) { // controller + touch + keyboard
   const pads = () => [...(navigator.getGamepads?.() || [])].find(Boolean);
   return {
     clear() { held.clear(); stick.clear(); press = null; was = all(); menuWas = all(); doubled = createDoubleTap(); paint(); },
-    menu() { const g = pads(); if (!g) { menuWas = all(); return null; } const { b } = readPad(g), hit = n => b[n] && !menuWas[n], r = { ok: hit(0), pause: hit(9) }; menuWas = b; return r; },
+    menu() { const g = pads(); if (!g) { menuWas = all(); return null; } const { b } = readPad(g), hit = n => b[n] && !menuWas[n], r = { ok: hit(0), pause: hit(9), move: hit(15) || hit(13) ? 1 : hit(14) || hit(12) ? -1 : 0 }; menuWas = b; return r; },
     read() {
       let [x, y] = aim(), guard = on('guard'), p = press; press = null;
       const g = pads(); if (g) { const q = readPad(g); x ||= q.x; y ||= q.y; guard ||= q.guard; p ||= PAD.find(([, n]) => q.b[n] && !was[n])?.[0] ?? null; was = q.b; }

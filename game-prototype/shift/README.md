@@ -20,6 +20,15 @@ One 45 second side-view round. Plain JavaScript modules, no build step, isolated
 | L1, R1, L2 or R2 | guard | Space |
 | options | pause | P |
 
+On menus the pad moves between buttons and ✕ presses.
+
+## Practice and outfits
+
+Practice: a silhouette that either does nothing or strikes back at the chosen level. No clock, no knockout, the
+player's super is always full, and health refills once a fighter is left alone. Rules: `practice` in `src/sim.js`.
+
+Outfits: `OUTFITS` in `src/main.js`. Each is a full set of strips, loaded when picked. The choice is kept on the device.
+
 The whole list is one table, `COMMANDS` in `src/moves.js`.
 
 | File | Job |
@@ -32,7 +41,7 @@ The whole list is one table, `COMMANDS` in `src/moves.js`.
 
 **Art is not in this repository** because the repository is public and the new character art is not
 approved for release. `assets/` needs `tm-male_front.webp`, `gym_proving-ground.webp` and, for each of
-`tm-male` and `regular`, every strip listed in `STRIPS` in `src/moves.js`. Every cell is 620 x 390 with the point between the feet at x 250, y 382.
+`tm-male`, `tm-ring`, `tm-boxing`, `tm-shirt` and `regular`, every strip listed in `STRIPS` in `src/moves.js`. Every cell is 620 x 390 with the point between the feet at x 250, y 382.
 Walking back plays `step` in reverse.
 
 Stand-ins today: the opponent is a recoloured hero, the coordinator is a dark shape, and hit,

@@ -1,9 +1,14 @@
 // Side view. Reads the fight state, never changes it. A first-person view would be a second file like this one.
-import { MOVES, CELL, cellAt } from './moves.js'; import { WORLD, RULES } from './sim.js';
+import { MOVES, CELL, LABELS, cellAt } from './moves.js'; import { WORLD, RULES } from './sim.js';
 const H = 540, FLOOR = 484, SIZE = .8;
 const HUD = '"Saira Extra Condensed","Arial Narrow",sans-serif';
+// A fighter as one flat shape with a bright edge. Same strips, so a silhouette can do every move.
+export function silhouette(set, fill = '#4b2f86', edge = '#d8c0ff') {
+  const flat = (img, col) => { const c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const q = c.getContext('2d'); q.drawImage(img, 0, 0); q.globalCompositeOperation = 'source-in'; q.fillStyle = col; q.fillRect(0, 0, c.width, c.height); return c; };
+  return Object.fromEntries(Object.entries(set).map(([k, img]) => { const inner = flat(img, fill), rim = flat(img, edge), c = document.createElement('canvas'); c.width = img.width; c.height = img.height; const q = c.getContext('2d'); for (let a = 0; a < 8; a++) q.drawImage(rim, Math.cos(a * .785) * 4, Math.sin(a * .785) * 4); q.drawImage(inner, 0, 0); return [k, c]; }));
+}
 export function createView(canvas, art) {
-  const g = canvas.getContext('2d'); let VW = 960, scale = 1, cam = WORLD.w / 2, shake = 0, fx = [], trail = [], ghost = [100, 100], callout = null, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const g = canvas.getContext('2d'); let VW = 960, scale = 1, cam = WORLD.w / 2, shake = 0, fx = [], trail = [], ghost = [100, 100], callout = null, move = null, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const rain = Array.from({ length: 60 }, (_, i) => ({ x: (i * 97) % 340, y: (i * 61) % 330, v: 7 + i % 5 }));
   function resize() { const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); canvas.width = r.width * d; canvas.height = r.height * d; VW = Math.min(1080, H * r.width / Math.max(1, r.height)); VW = Math.max(690, VW); scale = canvas.width / VW; }
   addEventListener('resize', resize); new ResizeObserver(resize).observe(canvas); resize();
@@ -76,15 +81,18 @@ export function createView(canvas, art) {
       const mw = VW * .27, mx = i ? VW - 20 - mw : 20, full = f.meter >= 100; bar(mx, H - 22, mw, 9, f.meter, 100, full && s.tick % 16 < 8 ? '#fff' : '#a855f7', !!i); if (full) text('SUPER READY', ex, H - 30, 18, '#d9b3ff', a);
       if (f.combo > 1) text(`${f.combo} HITS`, i ? VW - 24 : 24, 132, 40, '#fdc52f', a);
     });
-    text(String(Math.max(0, Math.ceil(s.clock / 60))), VW / 2, 56, 50, s.clock < 600 && s.phase === 'fight' ? '#ff5a4a' : '#fff', 'center');
+    if (s.practice) text('PRACTICE', VW / 2, 46, 22, '#fff', 'center');
+    else text(String(Math.max(0, Math.ceil(s.clock / 60))), VW / 2, 56, 50, s.clock < 600 && s.phase === 'fight' ? '#ff5a4a' : '#fff', 'center');
   }
+  // practice only: the last strike that landed, and what the whole string has done
+  function readout() { if (!move) return; text(LABELS[move.name], 24, 176, 30, '#fff'); text(`${Math.round(move.sum)} damage`, 24, 204, 24, '#fdc52f'); }
   const canStill = f => f.state !== 'hurt' && f.state !== 'attack';
   return {
     event(e, s) {
-      if (e.type === 'hit') { shake = e.heavy ? 11 : 4; fx.push({ x: e.x, y: FLOOR - e.y, t: 0, big: e.heavy, col: '#ffd84a' }); if (e.counter) callout = { t: 0, text: 'COUNTER', i: e.i }; }
+      if (e.type === 'hit') { shake = e.heavy ? 11 : 4; fx.push({ x: e.x, y: FLOOR - e.y, t: 0, big: e.heavy, col: '#ffd84a' }); if (s.practice && e.i === 0) move = { name: e.move, sum: e.dmg + (e.combo > 1 && move ? move.sum : 0) }; if (e.counter) callout = { t: 0, text: 'COUNTER', i: e.i }; }
       if (e.type === 'block') fx.push({ x: e.x, y: FLOOR - e.y, t: 0, col: '#9ec9ff', guard: true }); if (e.type === 'break') { shake = 9; fx.push({ x: e.x, y: FLOOR - e.y, t: 0, big: true, col: '#9ec9ff' }); callout = { t: 0, text: 'GUARD BREAK', i: e.i }; }
     },
-    reset() { fx = []; trail = []; ghost = [100, 100]; callout = null; cam = WORLD.w / 2; },
+    reset() { fx = []; trail = []; ghost = [100, 100]; callout = move = null; cam = WORLD.w / 2; },
     draw(s, names) {
       const mid = (s.f[0].x + s.f[1].x) / 2, half = VW / 2; cam += (Math.max(half, Math.min(WORLD.w - half, mid)) - cam) * .1; if (VW >= WORLD.w) cam = WORLD.w / 2;
       const q = still ? 0 : shake; shake = Math.max(0, shake - .8);
@@ -97,8 +105,8 @@ export function createView(canvas, art) {
       trail = trail.filter(t => (t.a -= .035) > 0); for (const t of trail) body(art.fighters[t.i], t.f, t.p, t.a);
       for (const i of order) { const f = s.f[i], p = pose(f, s.tick); if (s.freeze && f.state === 'hurt') p.x += s.freeze % 2 ? 4 : -4; body(art.fighters[i], f, p, 1, s.freeze > 3 && (f.state === 'hurt' || f.state === 'ko')); streaks(f, p); }
       fx = fx.filter(e => ++e.t < 16); for (const e of fx) { const k = e.t / 16, r = (e.big ? 96 : 54) * (.35 + k); g.save(); g.translate(e.x, e.y); g.globalAlpha = 1 - k; g.strokeStyle = e.col; g.lineWidth = e.big ? 9 : 6; g.beginPath(); if (e.guard) g.arc(0, 0, r * .8, 0, 7); else for (let n = 0; n < 8; n++) { const a = n * .785 + .3; g.moveTo(Math.cos(a) * r * .45, Math.sin(a) * r * .45); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); if (!e.guard && e.t < 6) { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, r * .3, 0, 7); g.fill(); } g.restore(); }
-      g.restore(); if (!names) return; hud(s, names);
-      if (callout) { if (++callout.t > 46) callout = null; else text(callout.text, callout.i ? VW - 24 : 24, 172, 30, '#fff', callout.i ? 'right' : 'left'); }
+      g.restore(); if (!names) return; hud(s, names); if (s.practice) readout();
+      if (callout) { if (++callout.t > 46) callout = null; else text(callout.text, callout.i ? VW - 24 : 24, s.practice && !callout.i ? 236 : 172, 30, '#fff', callout.i ? 'right' : 'left'); }
       const big = (t, c) => text(t, VW / 2, 214, 96, c, 'center', 900);
       if (s.phase === 'intro') big('READY', '#fff'); else if (s.phase === 'fight' && s.phaseT < 34) big('FIGHT', '#fdc52f');
       else if (s.phase === 'over') big(s.last.how === 'KO' ? 'KNOCKOUT' : 'TIME', s.last.how === 'KO' ? '#ff4438' : '#fff');

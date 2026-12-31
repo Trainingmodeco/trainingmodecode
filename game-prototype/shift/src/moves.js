@@ -92,6 +92,8 @@ export const cellAt = (m, t) => { for (const [cell, n, strip = m.strip] of m.cel
 
 // Buttons -> strikes. Directions are relative to the way the fighter faces. One table for controller, touch and keys.
 export const BUTTONS = { sq: '□', x: '✕', o: '○', tri: '△' };
+export const LABELS = { jab: 'JAB', cross: 'CROSS', hook: 'LEAD HOOK', uppercut: 'REAR UPPERCUT', kick: 'ROUNDHOUSE', teep: 'FRONT TEEP', spin: 'SPINNING BACK KICK', superman: 'SUPERMAN PUNCH', dive: 'DIVE KICK',
+  airDive: 'DIVE KICK', airJab: 'AIR JAB', airCross: 'AIR CROSS', airKick: 'FLYING KICK', airKnee: 'FLYING KNEE', rush: 'SUPER' };
 export const COMMANDS = {
   stand: { sq: 'jab', x: 'cross', o: 'kick', tri: 'rush' },
   forward: { sq: 'hook', x: 'uppercut', o: 'teep' },
