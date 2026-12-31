@@ -1,5 +1,5 @@
 import test from 'node:test'; import assert from 'node:assert/strict';
-import { createMatch, step, NO_INPUT, RULES, statsFrom } from '../src/sim.js';
+import { povCommand, createMatch, step, NO_INPUT, RULES, statsFrom } from '../src/sim.js';
 import { createCpu, createDummy } from '../src/cpu.js'; import { createMotionInput, readPad, createDoubleTap } from '../src/input.js';
 import { MOVES, STRIPS, lengthOf } from '../src/moves.js';
 import { computeFighterProfile } from '../../../game-sync/fighterProfile.js';
@@ -64,4 +64,37 @@ test('practice: supers never run out, and a dummy that strikes back cannot knock
   const s = createMatch({ practice: true, seed: 5 }), cpu = createCpu(1, 'Champion'); while (s.phase !== 'fight') step(s, []); let supers = 0, hurt = 0;
   for (let i = 0; i < 4000; i++) for (const e of step(s, [i % 220 ? NO_INPUT : P('tri'), cpu(s)])) { supers += e.type === 'super' && e.i === 0; hurt += e.type === 'hit' && e.i === 1; }
   assert.ok(supers >= 8, String(supers)); assert.ok(hurt > 5); assert.equal(s.phase, 'fight');
+});
+const fighting = o => { const s = createMatch(o); while (s.phase !== 'fight') step(s, []); s.f[0].x = 440; s.f[1].x = 600; return s; };
+const parry = (move, wait, press = 'sq') => { const s = fighting({}), seen = []; s.f[1].x = 610; let states = new Set(), kick; for (let i = 0; i < 70; i++) { for (const e of step(s, [{ ...G, press: i === wait ? press : null }, i ? NO_INPUT : P(move)])) { seen.push(e.type); if (e.type === 'parry') kick = e.kick; } states.add(s.f[1].state); } return { s, seen, states, kick }; };
+test('guard plus any attack as the strike comes: parry, no damage, the attacker stumbles back', () => {
+  for (const press of ['sq', 'x', 'o', 'tri']) { const r = parry('cross', 4, press); assert.ok(r.seen.includes('parry'), press); assert.equal(r.s.f[0].hp, 100); assert.ok(r.states.has('stumble')); assert.ok(r.s.f[1].x > 625, 'moved back'); assert.equal(r.kick, false); }
+});
+test('a kick is parried with the knee, and a press just after the block still counts', () => {
+  assert.equal(parry('kick', 5, 'x').kick, true); const late = parry('kick', 17, 'x'); assert.ok(late.seen.includes('block') && late.seen.includes('parry'));
+  const held = parry('kick', -1); assert.ok(held.seen.includes('block') && !held.seen.includes('parry')); assert.equal(held.s.f[0].checked, true); assert.equal(parry('cross', -1).s.f[0].checked, false);
+});
+test('guard plus an attack with nothing coming is just an attack, and too early does not catch', () => {
+  const s = fighting({}); step(s, [{ ...G, press: 'sq' }, NO_INPUT]); assert.equal(s.f[0].move, 'jab');
+  const b = fighting({}); b.f[0].state = 'parry'; b.f[0].t = 17; b.f[1].state = 'attack'; b.f[1].move = 'cross'; b.f[1].t = 7; step(b, [NO_INPUT, NO_INPUT]); assert.ok(b.f[0].hp < 100);
+});
+test('superman punch forgives a thumb that slides off the diagonal', () => {
+  for (const [first, then] of [[1, 1], [1, 0], [0, 1]].map(([a, b]) => [{ x: a, y: -1 }, { x: b, y: 0 }])) { const s = fighting({}); for (let i = 0; i < 4; i++) step(s, [{ ...NO_INPUT, ...first }]); for (let i = 0; i < 5; i++) step(s, [{ ...NO_INPUT, ...then }]); step(s, [{ ...NO_INPUT, ...then, press: 'x' }]); assert.equal(s.f[0].move, 'superman'); }
+  const s = fighting({}); for (let i = 0; i < 25; i++) step(s, [i < 4 ? { ...NO_INPUT, x: 1, y: -1 } : NO_INPUT]); step(s, [P('x')]); assert.equal(s.f[0].move, 'cross');
+});
+const superRun = (list, o = {}) => { const s = fighting({ cinematic: true, ...o }), log = []; s.f[0].meter = 100; let t = 0; const clock = s.clock; log.push(...step(s, [P('tri')])); while (s.super && t++ < 900) { const p = s.super.phase === 'charge' ? null : list(t, s); log.push(...step(s, [p || NO_INPUT, G]).map(e => ({ ...e, at: t }))); } return { s, log, t, clock }; };
+test('super: charge, about four seconds of strikes, then one slow burning strike that ends it', () => {
+  const r = superRun(t => t % 9 ? null : P(['sq', 'x', 'o'][t / 9 % 3])), hits = r.log.filter(e => e.type === 'pov-hit'), swings = r.log.filter(e => e.type === 'pov-swing');
+  assert.ok(hits.length > 10, String(hits.length)); assert.equal(hits.filter(e => e.finish).length, 1); assert.equal(hits.at(-1).finish, true); assert.ok(r.t > 330 && r.t < 440, String(r.t));
+  assert.ok(hits.at(-1).at - swings.at(-1).at > 25, 'slow motion'); assert.equal(r.s.super, null); assert.equal(r.s.f[1].state, 'down'); assert.equal(r.s.f[0].meter, 0); assert.ok(r.clock - r.s.clock < 3, 'clock waits');
+  const lost = 100 - r.s.f[1].hp; assert.ok(lost > 24 && lost < 42, String(lost));
+});
+test('super: every strike is there, directions work, and doing nothing still throws the burning cross', () => {
+  const S = { spin: 0 }, f = { face: 1, diag: 0 }, c = (press, x = 0, y = 0) => povCommand(S, f, { press, x, y });
+  assert.deepEqual([c('sq'), c('x'), c('o'), c('sq', 1), c('x', 1), c('o', 1), c('x', 1, -1), c('o', 1, -1), c('sq', 0, 1), c('x', 0, 1), c('o', 0, 1), c('tri'), povCommand({ spin: 9 }, f, { press: 'o' })], ['jab', 'cross', 'kick', 'hook', 'uppercut', 'teep', 'superman', 'dive', 'airJab', 'airCross', 'airKick', 'superman', 'spin']);
+  const idle = superRun(() => null), h = idle.log.filter(e => e.type === 'pov-hit'); assert.equal(h.length, 1); assert.equal(h[0].move, 'cross'); assert.equal(h[0].finish, true);
+});
+test('super: only the burning strike can knock out, and the opponent keeps a blockable super', () => {
+  const s = fighting({ cinematic: true }); s.f[0].meter = 100; s.f[1].hp = 4; step(s, [P('tri')]); let early = 0; for (let i = 0; i < 900 && s.phase === 'fight'; i++) { const e = step(s, [i % 8 ? NO_INPUT : P('o')]); if (s.super && s.super.phase === 'pov' && s.f[1].hp <= 0) early++; } assert.equal(early, 0); assert.equal(s.last.how, 'KO');
+  const b = fighting({ cinematic: true }); b.f[1].meter = 100; step(b, [NO_INPUT, P('rush')]); assert.equal(b.super.i, 1); let blocked = 0; for (let i = 0; i < 160; i++) for (const e of step(b, [G, NO_INPUT])) blocked += e.type === 'block'; assert.ok(blocked >= 3); assert.equal(b.f[0].hp, 100);
 });

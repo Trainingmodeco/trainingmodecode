@@ -81,12 +81,21 @@ export const MOVES = {
     hits: [{ t: 4, len: 22, dmg: 11, reach: 150, tall: 95, y: 175, stun: 26, guard: 16, push: 8, heavy: true }],
     cells: [[1, 4, 'jump'], [3, 24], [2, 40, 'jump']], chain: [],
   },
-  rush: { // super: costs the whole meter. STAND-IN until the owner decides the real one. Jab, jab, hook, jab, roundhouse
+  rush: { // the opponent's super, side view: jab, jab, hook, jab, roundhouse. The player's super is POV below
     strip: 'jab', cost: 0, meter: 0, spend: 100, flash: 26, step: { from: 6, to: 40, v: 4.2 }, armor: 12,
     hits: [12, 19, 26, 33, 42].map((t, i) => ({ t, len: 3, dmg: i === 4 ? 12 : 5, reach: i === 4 ? 228 : 200, stun: 26, guard: 8, push: i === 4 ? 16 : 1.5, heavy: i === 4, down: i === 4 })),
     cells: [[0, 8], [1, 4], [2, 4], [1, 3], [2, 4], [1, 3, 'lead-hook'], [2, 4, 'lead-hook'], [1, 3], [2, 4], [2, 5, 'roundhouse'], [3, 13, 'roundhouse'], [4, 7, 'roundhouse'], [5, 5, 'roundhouse']], chain: [],
   },
 };
+export const KICKS = new Set(['kick', 'teep', 'spin', 'dive', 'airDive', 'airKick', 'airKnee']); // blocked and parried with the knee up
+// The super in first person. at: tick the strike lands, len: ticks it lasts. A new press can take over 4 ticks after it lands.
+// react: how the opponent takes it (cells of the front view: 1 head to the left of the screen, 2 to the right, 3 chin up, 4 body, 5 dazed).
+export const POV = {
+  jab: { at: 5, len: 13, react: 2 }, cross: { at: 7, len: 17, react: 1 }, hook: { at: 8, len: 19, react: 2 }, uppercut: { at: 9, len: 21, react: 3 },
+  kick: { at: 11, len: 25, react: 1 }, teep: { at: 9, len: 22, react: 4 }, spin: { at: 20, len: 36, react: 4 }, superman: { at: 15, len: 31, react: 5 }, dive: { at: 15, len: 30, react: 4 },
+  airJab: { at: 13, len: 27, react: 2 }, airCross: { at: 14, len: 28, react: 1 }, airKick: { at: 15, len: 30, react: 5 },
+};
+export const SUPER = { charge: 62, time: 240, call: 34, slow: .25, hold: 58, rate: .1, finish: 14 }; // time: about four seconds of free strikes. call: when the next strike becomes the burning one
 export const lengthOf = m => m.cells.reduce((n, c) => n + c[1], 0);
 export const cellAt = (m, t) => { for (const [cell, n, strip = m.strip] of m.cells) { if (t < n) return { strip, cell }; t -= n; } return { strip: m.strip, cell: 0 }; };
 

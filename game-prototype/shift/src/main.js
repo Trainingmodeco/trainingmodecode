@@ -1,7 +1,9 @@
 import { createMatch, step, NO_INPUT } from './sim.js'; import { createCpu, createDummy } from './cpu.js'; import { createHands, createMotionInput, merge } from './input.js'; import { createView, silhouette } from './render2d.js'; import { STRIPS } from './moves.js'; import { play, wake } from './sound.js';
 const $ = id => document.getElementById(id), all = q => [...document.querySelectorAll(q)], load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const screen = n => { document.body.dataset.screen = n; };
-const loaded = {}, fighter = who => loaded[who] ||= Promise.all(Object.entries(STRIPS).map(async ([k, n]) => [k, await load(`assets/${who}_${k}_${n}f.webp`)])).then(Object.fromEntries).catch(e => { delete loaded[who]; throw e; });
+// for the super: the face that slides in, his own arms and legs (heroes), and the front view (opponents)
+const extras = async who => Object.fromEntries(await Promise.all(['face', who === 'regular' ? 'front' : 'pov'].map(async k => [k, await load(`assets/${who}_${k}.webp`)])));
+const loaded = {}, fighter = who => loaded[who] ||= Promise.all(Object.entries(STRIPS).map(async ([k, n]) => [k, await load(`assets/${who}_${k}_${n}f.webp`)])).then(Object.fromEntries).then(async set => ({ ...set, ...await extras(who) })).catch(e => { delete loaded[who]; throw e; });
 const OUTFITS = ['tm-male', 'tm-ring', 'tm-boxing', 'tm-shirt']; // same strips, different clothes
 const kept = { get: () => { try { return localStorage.getItem('shift-outfit'); } catch { return null; } }, set: v => { try { localStorage.setItem('shift-outfit', v); } catch { /* private browsing: just not remembered */ } } };
 const art = Promise.all([load('assets/gym_proving-ground.webp'), fighter('tm-male'), fighter('regular')]);
@@ -12,8 +14,8 @@ art.then(([gym, hero, regular]) => {
   const names = () => ['YOU', practice ? 'SILHOUETTE' : 'GYM REGULAR'], press = (q, on) => all(q).forEach(b => b.setAttribute('aria-pressed', on(b)));
   const rival = () => practice && dummy === 'still' ? createDummy() : createCpu(1, level);
   function begin(mode) {
-    practice = mode; document.body.dataset.mode = mode ? 'practice' : 'fight'; wake(); shown0.fighters[1] = mode ? shadow ||= silhouette(hero) : regular;
-    s = createMatch({ seed: Date.now() % 1e9, practice }); cpu = rival(); paused = shown = false; hands.clear(); view.reset(); screen('fight');
+    practice = mode; document.body.dataset.mode = mode ? 'practice' : 'fight'; wake(); shown0.fighters[1] = mode ? shadow ||= silhouette({ ...hero, pov: regular.face, front: regular.front }) : regular;
+    s = createMatch({ seed: Date.now() % 1e9, practice, cinematic: true }); cpu = rival(); paused = shown = false; hands.clear(); view.reset(); screen('fight');
   }
   const start = () => begin(false), again = () => begin(practice);
   const pause = v => { if (document.body.dataset.screen !== 'fight' && document.body.dataset.screen !== 'paused') return; paused = v; hands.clear(); screen(v ? 'paused' : 'fight'); };

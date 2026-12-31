@@ -14,5 +14,9 @@ export function play(e) {
   if (e.type === 'hit') { hiss(e.heavy ? 900 : 1800, e.heavy ? .16 : .08, .8); tone(e.heavy ? 170 : 230, 50, e.heavy ? .26 : .13, e.heavy ? .9 : .6); }
   if (e.type === 'block') { hiss(520, .08, .45); tone(130, 80, .09, .4); }
   if (e.type === 'break') { hiss(2600, .3, .5, 3); tone(400, 60, .35, .5, 'square'); }
+  if (e.type === 'parry') { hiss(4200, .16, .5, 4); tone(1500, 700, .2, .3, 'triangle'); tone(150, 70, .1, .4); }
+  if (e.type === 'pov') { tone(90, 520, .3, .3, 'sawtooth'); hiss(1800, .3, .3); }
+  if (e.type === 'pov-swing') { hiss(e.finish ? 420 : 1400, e.finish ? 1 : .1, e.finish ? .7 : .18); if (e.finish) tone(60, 210, 1, .3, 'sawtooth'); }
+  if (e.type === 'pov-hit') { hiss(e.heavy ? 900 : 1800, e.finish ? .5 : .13, .8); tone(e.finish ? 130 : e.heavy ? 175 : 235, 38, e.finish ? .9 : .2, .9); }
   if (e.type === 'super') { tone(110, 880, .42, .28, 'sawtooth'); hiss(3000, .4, .2); }
 }
