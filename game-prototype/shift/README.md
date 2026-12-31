@@ -1,64 +1,64 @@
 # Training Mode Shift: Stage 01, Proving Ground
 
-One 45 second side-view round. Plain JavaScript modules, no build step, isolated from the live app.
+One 45 second fight, side-on or in first person, with four fighting styles and three opponents.
+Plain JavaScript modules, no build step, isolated from the live app.
 
-    npm test                       # rules, opponent, app stats, motion mapping
+    npm test                       # rules, opponents, app stats, motion mapping
     python3 -m http.server 8731    # then open http://127.0.0.1:8731
 
-## Controls
+## Buttons
 
-| Buttons | Move | Keyboard |
-|---|---|---|
-| □ / ✕ / ○ | jab / cross / roundhouse | J / K / L |
-| △ | super, needs a full meter. Then about four seconds of any strikes, in first person | I |
-| forward + □ / ✕ / ○ | lead hook / rear uppercut / front teep | D + J / K / L |
-| down-forward + ✕ / ○ | superman punch / dive kick. Rolling down to forward works too | S D + K / L |
-| back, back, ○ | spinning back kick | A A L |
-| up, then □ / ✕ / ○ / △ | air jab / air cross / flying kick / flying knee | W, then J / K / L / I |
-| up, then down + ○ | dive kick from a jump | |
-| forward, forward / back, back | dash / back step | D D / A A |
-| L1, R1, L2 or R2 | guard. The knee comes up against kicks | Space |
-| guard held + any strike, as theirs arrives | parry, or a check with the knee against a kick. No damage, and they stumble back | Space + J |
-| options | pause | P |
+□ ✕ ○ (J K L) strike, △ (I) is the super, L1/R1 (Space) guards, the touch pad button or right stick click (T) changes
+style, options (P) pauses. On a phone the style button is at the top of the screen. Held directions and double taps
+change the strike, the captions on the buttons follow live, and the pause screen lists every move of the current style.
+The lists come from one table, `STYLES` in `src/moves.js`.
 
-On menus the pad moves between buttons and ✕ presses.
+| Style | Only here |
+|---|---|
+| Boxing | Bob and weave (down, alone) under punches, body jab, body hook, overhand. No kicks |
+| Kickboxing | Low, high and side kick, double kick (○ ○), spinning back kick, scissor kick, dive kick |
+| Muay Thai | Elbow, rising elbow, clinch knee, flying knee, teep, low kick |
+| MMA | Takedown and ground punches, spinning back fist, superman punch, overhand, low kick |
 
-## Parry and super
+- Weave: `WEAVE` in `src/sim.js`. Beats punches to the head, not kicks or body shots. The next strike back hits harder
+- Takedown: `GROUND`. Goes through a guard. Stopped by a jump, a back step, punching first or a parry. The fighter below mashes to escape
+- Parry: `PARRY`. Guard held + any strike as theirs arrives. Against a kick the knee comes up
+- Body shots drain stamina, low kicks slow the walk
+- Super: `SUPER` and `POV`. The clock waits, only the burning last strike can knock out
 
-Parry: `PARRY` in `src/sim.js`. A press catches a strike for 16 ticks, or up to 7 ticks after a block. A parry that catches
-nothing leaves you open for about a third of a second. Guard alone is still a normal block.
+## First person
 
-Super: `SUPER` and `POV` in `src/moves.js`. The face slides in (`charge`), then the player strikes in first person (`pov`),
-and the last strike burns in slow motion (`finish`). The clock waits. Only the burning strike can knock out. All
-directions work during it. If the player does nothing, a burning cross is thrown. The opponent's super has the same
-entrance but stays in side view, so it can still be blocked or parried.
+`createMatch({ fp: true })`. The same rules with a camera behind your own fists. Every opponent strike is announced
+(`tell`, with a word and a shape: LEAN, LEAN LEFT, LEAN RIGHT, CHECK, BLOCK) and has an answer. Strikes from too far away
+step in by themselves, so the player never has to walk. Stick or pad: left and right lean, up steps in, down steps back.
+Orthodox or southpaw. The super is a flurry thrown for you, then a burning strike. No takedowns here: MMA gets a knee.
+
+Camera play: `src/camera.js` uses Pad Work's camera and motion engine unchanged. It needs `camera.mjs`, `motion.mjs`,
+`tracking.mjs`, `vendor/` and `models/` from `../motion-arcade-v17/dist/` copied next to `index.html`, and localhost or
+https. Without them the menu says so and buttons still work. Nothing is recorded or sent. If the body leaves the picture
+the fight waits. A knee lifted into a kick counts as a check.
 
 ## Practice and outfits
 
-Practice: a silhouette that either does nothing or strikes back at the chosen level. No clock, no knockout, the
-player's super is always full, and health refills once a fighter is left alone. Rules: `practice` in `src/sim.js`.
-
-Outfits: `OUTFITS` in `src/main.js`. Each is a full set of strips, loaded when picked. The choice is kept on the device.
-
-The whole list is one table, `COMMANDS` in `src/moves.js`.
+Practice: a silhouette that either does nothing or strikes back at the chosen level. No clock, no knockout, super always full.
+Outfits: four for the hero, `OUTFITS` in `src/main.js`. Opponents: `FOES`, same file. Choices are kept on the device.
 
 | File | Job |
 |---|---|
-| `src/sim.js` | The fight rules. No drawing, sound or clock. State is plain JSON and can be saved mid-fight. |
-| `src/moves.js` | Every strike as data: damage, reach, active ticks, frames. |
-| `src/cpu.js` | The opponent. Reacts late on purpose. |
-| `src/input.js` | Touch, keyboard, controller and Motion Engine V3 events, all turned into the same commands. |
-| `src/render2d.js` | The side view. |
-| `src/renderFp.js` | The super: face, starfield, first-person strikes and fire. Reads the same state. |
+| `src/sim.js` | The fight rules. No drawing, sound or clock. State is plain JSON and can be saved mid-fight |
+| `src/moves.js` | Every strike and style as data |
+| `src/cpu.js` | The opponents, one kit per style. React late on purpose |
+| `src/input.js` | Touch, keyboard, controller and Motion Engine V3 events, all turned into the same commands |
+| `src/camera.js` | Camera to Motion Engine events, and leaning |
+| `src/render2d.js` | The side view |
+| `src/renderFp.js` | First person and the super |
 
-**Art is not in this repository** because the repository is public and the new character art is not
-approved for release. `assets/` needs `tm-male_front.webp`, `gym_proving-ground.webp` and, for each of
-`tm-male`, `tm-ring`, `tm-boxing`, `tm-shirt` and `regular`, every strip listed in `STRIPS` in `src/moves.js`. Every cell is 620 x 390 with the point between the feet at x 250, y 382.
-Walking back plays `step` in reverse.
-The super needs `<who>_face.webp` for everyone, `<outfit>_pov.webp` for the hero (three cells, 595 x 616: straight arm, raised arm, leg)
-and `regular_front.webp` for the opponent (six cells, 735 x 626: guard, hit left, hit right, chin up, body, dazed).
+**Art is not in this repository** because the repository is public and the character art is not approved for release.
+`assets/` needs `gym_proving-ground.webp`, `tm-male_front.webp`, and `<who>_<strip>_<frames>f.webp` for every strip in
+`STRIPS`: heroes `tm-male`, `tm-ring`, `tm-boxing`, `tm-shirt`; opponents `regular`, `fem`, `reel` (what those two lack is
+listed in `FOES`). Cells are 620 x 390, the point between the feet at x 250, y 382. Close up: `_face` for everyone,
+`_pov` for heroes (straight arm, raised arm, leg, elbow, knee), `_front` (guard, hit left, hit right, chin up, body, dazed)
+and `_atk` (jab, cross, hook, teep, roundhouse, high guard) for opponents.
 
-Stand-ins today: the opponent is a recoloured hero, the coordinator is a dark shape, and hit,
-knockdown and getting up tilt the guard drawing. Both fighters stand orthodox: left hand and left foot lead.
-The controller is tested with simulated DualShock 4 presses, not yet with a real one.
-The camera is not connected; only the event mapping is tested.
+Not proven yet: a real controller (tested with simulated presses), a real phone, and a real person in front of a real
+camera (tested by feeding recorded practice clips in as the camera).

@@ -2,25 +2,28 @@
 // press is a PlayStation-style button (sq, x, o, tri) or, from the camera, the name of the strike itself.
 // Motion Engine V3 event -> game command. Kept as data so new strikes only need a new line.
 export const MOTION = [
-  [/^STRIKE_JAB$/, 'jab'], [/^STRIKE_(CROSS|REAR_(HOOK|OVERHAND|ELBOW|DIAGONAL_ELBOW))$/, 'cross'], [/^STRIKE_(REAR|LEAD)_(UPPERCUT|UP_ELBOW)$/, 'uppercut'],
-  [/^STRIKE_LEAD_(HOOK|OVERHAND|ELBOW|DIAGONAL_ELBOW)$/, 'hook'], [/^STRIKE_(LEAD|REAR)_TEEP$/, 'teep'], [/^STRIKE_(LEAD|REAR)_(ROUNDHOUSE|KNEE|SIDE_KICK)$/, 'kick'],
-  [/^DEFENSE_DOUBLE_SHIELD$/, 'rush'], [/^DEFENSE_(LEAD|REAR)_(TEMPLE_BLOCK|PARRY|SHIN_CHECK)$/, 'guard'],
-  [/^DEFENSE_(SLIP_LEFT|SLIP_RIGHT|DUCK|PULL_BACK)$/, 'back'], [/^FOOTWORK_ADVANCE$/, 'forward'], [/^FOOTWORK_RETREAT$/, 'away'],
+  [/^STRIKE_JAB$/, 'jab'], [/^STRIKE_CROSS$/, 'cross'], [/^STRIKE_REAR_(HOOK|OVERHAND)$/, 'overhand'], [/^STRIKE_(REAR|LEAD)_UPPERCUT$/, 'uppercut'], [/^STRIKE_(REAR|LEAD)_UP_ELBOW$/, 'upElbow'],
+  [/^STRIKE_(REAR|LEAD)_(ELBOW|DIAGONAL_ELBOW)$/, 'elbow'], [/^STRIKE_LEAD_(HOOK|OVERHAND)$/, 'hook'], [/^STRIKE_(LEAD|REAR)_TEEP$/, 'teep'], [/^STRIKE_(LEAD|REAR)_KNEE$/, 'knee'], [/^STRIKE_(LEAD|REAR)_SIDE_KICK$/, 'sideKick'], [/^STRIKE_(LEAD|REAR)_ROUNDHOUSE$/, 'kick'],
+  [/^DEFENSE_DOUBLE_SHIELD$/, 'rush'], [/^DEFENSE_(LEAD|REAR)_(TEMPLE_BLOCK|PARRY)$/, 'guard'], [/^DEFENSE_(LEAD|REAR)_SHIN_CHECK$/, 'check'],
+  [/^DEFENSE_SLIP_LEFT$/, 'left'], [/^DEFENSE_SLIP_RIGHT$/, 'right'], [/^DEFENSE_(DUCK|PULL_BACK)$/, 'duck'], [/^FOOTWORK_ADVANCE$/, 'forward'], [/^FOOTWORK_RETREAT$/, 'away'],
 ];
-export function createMotionInput({ guardTicks = 34, stepTicks = 16, minConfidence = .5 } = {}) {
-  let press = null, guard = 0, walk = 0, dir = 0;
+export function createMotionInput({ guardTicks = 34, stepTicks = 16, leanTicks = 5, minConfidence = .5 } = {}) {
+  let press = null, guard = 0, walk = 0, dir = 0, lean = 0, leanT = 0; const LEAN = { left: -1, right: 1, duck: 2 }, HEIGHT = { LOW: 'lowKick', HEAD: 'highKick' };
   return {
     feed(e) {
-      if (e.type === 'TRACKING_LOST') { press = null; guard = walk = 0; return 'lost'; }
+      if (e.type === 'TRACKING_LOST') { press = null; guard = walk = leanT = 0; return 'lost'; }
       if ((e.confidence ?? 1) < minConfidence) return null;
-      const cmd = MOTION.find(([re]) => re.test(e.type))?.[1]; if (!cmd) return null;
-      if (cmd === 'guard') guard = guardTicks; else if (cmd === 'forward' || cmd === 'away') { walk = stepTicks; dir = cmd === 'forward' ? 1 : -1; } else press = cmd;
+      let cmd = MOTION.find(([re]) => re.test(e.type))?.[1]; if (!cmd) return null; if (cmd === 'kick') cmd = HEIGHT[e.height] || cmd;
+      if (cmd === 'guard') guard = guardTicks; else if (LEAN[cmd]) { lean = LEAN[cmd]; leanT = leanTicks; } else if (cmd === 'forward' || cmd === 'away') { walk = stepTicks; dir = cmd === 'forward' ? 1 : -1; } else press = cmd;
       return cmd;
     },
-    read(face = 1) { const r = { x: walk > 0 ? dir * face : 0, guard: guard > 0 && !press, press }; press = null; guard--; walk--; return r; },
+    lean(n) { if (n) { lean = n; leanT = leanTicks; } }, // straight from the body, frame by frame
+    read(face = 1) { const r = { x: walk > 0 ? dir * face : 0, guard: guard > 0 && !press, press, lean: leanT > 0 ? lean : 0 }; press = null; guard--; walk--; leanT--; return r; },
   };
 }
-export const merge = (...all) => all.reduce((a, b) => ({ x: a.x || b.x, y: a.y || b.y || 0, guard: a.guard || b.guard, press: a.press || b.press }), { x: 0, y: 0, guard: false, press: null });
+export const merge = (...all) => all.reduce((a, b) => ({ x: a.x || b.x, y: a.y || b.y || 0, guard: a.guard || b.guard, press: a.press || b.press, lean: a.lean || b.lean || 0 }), { x: 0, y: 0, guard: false, press: null, lean: 0 });
+// Through your own eyes the stick means something else: up is a step in, down a step back, left and right lean.
+export const throughEyes = (h, face = 1) => ({ ...h, x: h.y * face, y: 0, lean: h.x });
 
 // Double tap: the stick leaves the middle twice the same way within 16 ticks.
 export function createDoubleTap(window = 16) {
@@ -32,8 +35,8 @@ export function readPad(g) {
   const b = g.buttons.map(v => v.pressed || v.value > .5), ax = g.axes[0] || 0, ay = g.axes[1] || 0;
   return { x: b[15] || ax > .45 ? 1 : b[14] || ax < -.45 ? -1 : 0, y: b[12] || ay < -.55 ? 1 : b[13] || ay > .45 ? -1 : 0, guard: !!(b[4] || b[5] || b[6] || b[7]), b };
 }
-const PAD = [['sq', 2], ['x', 0], ['o', 1], ['tri', 3]];
-const KEYS = { KeyJ: 'sq', KeyK: 'x', KeyL: 'o', KeyI: 'tri', Space: 'guard' }, STRIKES = new Set(['sq', 'x', 'o', 'tri']);
+const PAD = [['sq', 2], ['x', 0], ['o', 1], ['tri', 3], ['style', 8], ['style', 17]]; // share or the touchpad changes the style
+const KEYS = { KeyJ: 'sq', KeyK: 'x', KeyL: 'o', KeyI: 'tri', KeyT: 'style', Space: 'guard' }, STRIKES = new Set(['sq', 'x', 'o', 'tri', 'style']);
 const ARROWS = { KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0], KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1] };
 export function createHands(root) { // controller + touch + keyboard
   const held = new Map(), stick = new Map(), pad = root.querySelector('[data-pad]'), all = () => Array(20).fill(true); let press = null, was = all(), menuWas = all(), doubled = createDoubleTap();
@@ -52,10 +55,10 @@ export function createHands(root) { // controller + touch + keyboard
   return {
     clear() { held.clear(); stick.clear(); press = null; was = all(); menuWas = all(); doubled = createDoubleTap(); paint(); },
     menu() { const g = pads(); if (!g) { menuWas = all(); return null; } const { b } = readPad(g), hit = n => b[n] && !menuWas[n], r = { ok: hit(0), pause: hit(9), move: hit(15) || hit(13) ? 1 : hit(14) || hit(12) ? -1 : 0 }; menuWas = b; return r; },
-    read() {
+    read(eyes = false) {
       let [x, y] = aim(), guard = on('guard'), p = press; press = null;
       const g = pads(); if (g) { const q = readPad(g); x ||= q.x; y ||= q.y; guard ||= q.guard; p ||= PAD.find(([, n]) => q.b[n] && !was[n])?.[0] ?? null; was = q.b; }
-      const twice = doubled(x); return { x, y, guard, press: p || twice };
+      const twice = doubled(eyes ? y : x); return { x, y, guard, press: p || twice, lean: 0 };
     },
   };
 }
