@@ -1,11 +1,13 @@
 // The fight itself. No drawing, no sound, no clock: same state + same inputs = same result.
 // State is plain JSON, so any view (side-on, first person) can draw it and it can be saved mid-fight.
-import { MOVES, lengthOf } from './moves.js';
+import { MOVES, COMMANDS, lengthOf } from './moves.js';
 
 export const WORLD = { w: 1080, near: 104, far: 470, edge: 90 };
 export const RULES = { round: 45 * 60, wins: 1, intro: 66, over: 170, hp: 100 }; // the opening bout: one short round
 export const WALK = { forward: 3.1, back: 2.5 };
-export const NO_INPUT = { x: 0, guard: false, press: null };
+export const JUMP = { crouch: 4, vy: 15.2, v: 4.6, gravity: .8 };
+// x and y are the stick (y up is 1). press is a button (sq, x, o, tri), dash, back, or the name of a strike.
+export const NO_INPUT = { x: 0, y: 0, guard: false, press: null };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
@@ -19,7 +21,7 @@ export function statsFrom(profile) {
     reach: clamp(d.strikeRangeBonus, 0, .15), combo: clamp(d.maxComboLength, 3, 12), comboDmg: clamp(d.comboDamageMultiplier, 1, 1.6),
   };
 }
-const fighter = (x, face, stats) => ({ x, face, stats, hp: RULES.hp, stam: stats.stam, meter: 0, wins: 0,
+const fighter = (x, face, stats) => ({ x, y: 0, vy: 0, jx: 0, lag: 0, spinT: 0, face, stats, hp: RULES.hp, stam: stats.stam, meter: 0, wins: 0,
   state: 'idle', t: 0, move: null, landed: 0, vx: 0, stun: 0, buf: null, bufT: 0, combo: 0, gassed: false });
 
 export function createMatch({ seed = 1, profiles = [], wins = RULES.wins, ticks = RULES.round } = {}) {
@@ -35,29 +37,52 @@ export const canAct = f => FREE.has(f.state);
 function begin(f, name, out, i) {
   const m = MOVES[name]; if (!m) return false;
   if (m.spend && f.meter < m.spend) return false;
-  if (f.gassed && name === 'kick') return false;
+  if (f.gassed && m.needsWind) return false;
   f.meter -= m.spend || 0; f.stam = Math.max(0, f.stam - m.cost); if (!f.stam) f.gassed = true;
   f.move = name; f.landed = 0; set(f, 'attack'); out.push({ type: m.spend ? 'super' : 'swing', i, move: name }); return m;
 }
+// A press is remembered for 9 ticks with the direction held at that moment.
+function remember(f, input) { f.buf = { press: input.press, forward: Math.sign(input.x || 0) === f.face, down: input.y < 0 }; f.bufT = 9; }
+export function commandFor(f, { press, forward, down }) {
+  const C = COMMANDS; if (!(press in C.stand)) return press;
+  if (f.state === 'jump') return (down && C.airDown[press]) || C.air[press];
+  if (f.spinT && C.afterBackStep[press]) return C.afterBackStep[press];
+  const fwd = forward || f.state === 'dash';
+  return (fwd && down && C.downForward[press]) || (fwd && C.forward[press]) || C.stand[press];
+}
+function allowed(f, cmd) {
+  const m = MOVES[cmd]; if (!m) return canAct(f);
+  if (f.state === 'jump') return !!m.air; if (m.air) return false;
+  if (canAct(f) || (f.state === 'dash' && f.t > 3) || (f.state === 'back' && cmd === 'spin' && f.t > 4)) return true;
+  const now = f.state === 'attack' && MOVES[f.move]; return !!now && f.landed > 0 && now.chain.includes(cmd) && f.combo < f.stats.combo && f.t > now.hits[0].t + 2;
+}
 function act(s, f, i, input, out) {
-  if (input.press) { f.buf = input.press; f.bufT = 9; } else if (f.bufT && !--f.bufT) f.buf = null;
-  const m = f.move && MOVES[f.move], chain = f.state === 'attack' && f.landed > 0 && m.chain.includes(f.buf) && f.combo < f.stats.combo && f.t > m.hits[0].t + 2;
-  if (f.buf && (canAct(f) || chain)) {
-    const cmd = f.buf; f.buf = null; f.bufT = 0;
-    if (cmd === 'dash' || cmd === 'back') { if (!f.gassed) { f.stam = Math.max(0, f.stam - 9); set(f, cmd); out.push({ type: 'dash', i }); return; } }
+  if (input.press) remember(f, input); else if (f.bufT && !--f.bufT) f.buf = null;
+  const cmd = f.buf && commandFor(f, f.buf);
+  if (cmd && allowed(f, cmd)) {
+    f.buf = null; f.bufT = 0;
+    if (cmd === 'dash' || cmd === 'back') { if (!f.gassed) { f.stam = Math.max(0, f.stam - 9); set(f, cmd); if (cmd === 'back') f.spinT = 30; out.push({ type: 'dash', i }); return; } }
     else { const got = begin(f, cmd, out, i); if (got) { if (got.flash) s.freeze = got.flash; return; } }
   }
+  if (canAct(f) && input.y > 0) { set(f, 'crouch'); f.jx = Math.sign(input.x || 0); f.vx = 0; return; }
   if (canAct(f)) {
     const want = input.guard ? 'guard' : input.x ? 'walk' : 'idle'; if (f.state !== want) set(f, want);
     f.vx = want === 'walk' ? (Math.sign(input.x) === f.face ? WALK.forward : -WALK.back) * f.face * (f.gassed ? .65 : 1) : 0;
   }
 }
 function advance(f) {
-  f.t++;
+  f.t++; if (f.spinT) f.spinT--;
+  let touched = false; if (f.y > 0 || f.vy > 0) { f.y += f.vy; f.vy -= JUMP.gravity; if (f.y <= 0) { f.y = f.vy = 0; touched = true; } }
+  const land = lag => { f.move = null; f.vx = 0; f.lag = lag; set(f, 'land'); };
   if (f.state === 'attack') {
-    const m = MOVES[f.move]; f.vx = m.step && f.t >= m.step.from && f.t < m.step.to ? m.step.v * f.face : 0;
-    if (f.t >= lengthOf(m)) { f.move = null; set(f, 'idle'); }
-  } else if (f.state === 'dash') { f.vx = f.face * (f.t < 11 ? 10 : 0); if (f.t > 13) set(f, 'idle'); }
+    const m = MOVES[f.move], up = m.leap || m.air;
+    if (!up) f.vx = m.step && f.t >= m.step.from && f.t < m.step.to ? m.step.v * f.face : 0;
+    if (f.t === m.leap?.t) { f.vy = m.leap.vy; f.vx = m.leap.v * f.face; } else if (m.leap && f.t < m.leap.t) f.vx = 0;
+    if (f.t === m.dive?.t && !touched) { f.vy = m.dive.vy; f.vx = m.dive.v * f.face; }
+    if (touched) land(m.lag || 6); else if (f.t >= lengthOf(m)) { f.move = null; set(f, f.y > 0 ? 'jump' : 'idle'); }
+  } else if (f.state === 'crouch') { if (f.t >= JUMP.crouch) { f.vy = JUMP.vy; f.vx = f.jx * JUMP.v; set(f, 'jump'); } }
+  else if (f.state === 'jump') { if (touched) land(4); }
+  else if (f.state === 'land') { if (f.t >= f.lag) set(f, 'idle'); } else if (f.state === 'dash') { f.vx = f.face * (f.t < 11 ? 10 : 0); if (f.t > 13) set(f, 'idle'); }
   else if (f.state === 'back') { f.vx = -f.face * (f.t < 12 ? 9 : 0); if (f.t > 17) set(f, 'idle'); }
   else if (f.state === 'hurt' || f.state === 'blockstun' || f.state === 'broken') { f.vx *= .82; if (--f.stun <= 0) set(f, 'idle'); }
   else if (f.state === 'down') { f.vx *= .9; if (f.t > 62) set(f, 'rise'); }
@@ -72,22 +97,22 @@ function strike(s, a, i, out) {
   if (a.state !== 'attack') return; const b = s.f[1 - i], m = MOVES[a.move];
   for (let n = 0; n < m.hits.length; n++) {
     const h = m.hits[n]; if (a.t < h.t || a.t >= h.t + h.len || a.landed & (1 << n)) continue;
-    if (Math.abs(b.x - a.x) > h.reach * (1 + a.stats.reach) || safe(b)) continue;
-    a.landed |= 1 << n; const x = b.x - a.face * 18;
+    if (Math.abs(b.x - a.x) > h.reach * (1 + a.stats.reach) || Math.abs(b.y - a.y) > (h.tall ?? 100) || safe(b)) continue;
+    a.landed |= 1 << n; const x = b.x - a.face * 18, y = a.y + (h.y ?? 200);
     if (b.state === 'guard' || b.state === 'blockstun') {
       b.stam = Math.max(0, b.stam - h.guard); b.meter = Math.min(100, b.meter + 4); a.meter = Math.min(100, a.meter + 3 * a.stats.meter); b.vx = a.face * h.push * 1.1; a.combo = 0;
-      if (!b.stam) { b.gassed = true; b.stun = 52; set(b, 'broken'); s.freeze = 9; out.push({ type: 'break', i, x }); }
-      else { b.stun = 11; set(b, 'blockstun'); s.freeze = 3; out.push({ type: 'block', i, x, heavy: h.heavy }); }
+      if (!b.stam) { b.gassed = true; b.stun = 52; set(b, 'broken'); s.freeze = 9; out.push({ type: 'break', i, x, y }); }
+      else { b.stun = 11; set(b, 'blockstun'); s.freeze = 3; out.push({ type: 'block', i, x, y, heavy: h.heavy }); }
       continue;
     }
-    if (b.state === 'attack' && MOVES[b.move].armor > b.t) { out.push({ type: 'block', i, x }); continue; }
+    if (b.state === 'attack' && MOVES[b.move].armor > b.t) { out.push({ type: 'block', i, x, y }); continue; }
     const counter = b.state === 'attack' && !b.landed, stringing = b.state === 'hurt' || b.state === 'broken';
     a.combo = stringing ? a.combo + 1 : 1;
     const dmg = h.dmg * a.stats.dmg * (a.gassed ? .6 : 1) * (counter ? 1.25 : 1) * (a.combo > 1 ? a.stats.comboDmg * Math.max(.5, 1 - .1 * (a.combo - 1)) : 1);
     b.hp = Math.max(0, b.hp - dmg); b.move = null; b.vx = a.face * h.push; b.stun = h.stun + (counter ? 6 : 0);
     a.meter = Math.min(100, a.meter + (m.spend ? 0 : m.meter * a.stats.meter)); b.meter = Math.min(100, b.meter + dmg * .7);
-    if (b.hp <= 0) { set(b, 'ko'); b.vx = a.face * 9; s.freeze = 22; } else { set(b, h.down ? 'down' : 'hurt'); s.freeze = h.heavy ? 9 : 5; }
-    out.push({ type: 'hit', i, x, heavy: !!h.heavy, counter, combo: a.combo, dmg, ko: b.hp <= 0 });
+    if (b.hp <= 0) { set(b, 'ko'); b.vx = a.face * 9; s.freeze = 22; } else { if (b.y > 0) b.vy = Math.max(b.vy, 4); set(b, h.down || b.y > 0 ? 'down' : 'hurt'); s.freeze = h.heavy ? 9 : 5; }
+    out.push({ type: 'hit', i, x, y, move: a.move, heavy: !!h.heavy, counter, combo: a.combo, dmg, ko: b.hp <= 0 });
   }
 }
 function spacing(s) {
@@ -114,7 +139,7 @@ function nextRound(s, out) {
 // One tick. Changes s and returns what happened, for sound and effects.
 export function step(s, inputs) {
   const out = []; s.tick++;
-  if (s.freeze > 0) { s.freeze--; s.f.forEach((f, i) => { const p = inputs[i]?.press; if (p) { f.buf = p; f.bufT = 9; } }); return out; }
+  if (s.freeze > 0) { s.freeze--; s.f.forEach((f, i) => { if (inputs[i]?.press) remember(f, inputs[i]); }); return out; }
   s.phaseT++;
   if (s.phase === 'match') return out;
   if (s.phase === 'intro') { if (s.phaseT === 1) out.push({ type: 'round', round: s.round }); if (s.phaseT >= RULES.intro) { s.phase = 'fight'; s.phaseT = 0; out.push({ type: 'fight' }); } return out; }

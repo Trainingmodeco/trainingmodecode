@@ -15,6 +15,8 @@ export function createView(canvas, art) {
   function pose(f, tick) {
     const p = { strip: 'jab', cell: 0, x: 0, rot: 0, sx: 1, sy: 1 }, show = (strip, cell) => { p.strip = strip; p.cell = cell; };
     if (f.state === 'attack') Object.assign(p, cellAt(MOVES[f.move], f.t));
+    else if (f.state === 'crouch' || f.state === 'land') show('jump', 0);
+    else if (f.state === 'jump') show('jump', f.vy > 1 ? 1 : 2);
     else if (f.state === 'walk') show('step', walkCell(f));
     else if (f.state === 'guard') show('block', 0);
     else if (f.state === 'blockstun') { show('block', f.stun > 4 ? 1 : 0); p.x = -Math.min(6, f.stun); }
@@ -28,18 +30,21 @@ export function createView(canvas, art) {
     return p;
   }
   function body(set, f, p, alpha, white) {
-    g.save(); g.globalAlpha = alpha; g.translate(f.x + p.x * f.face + (p.in || 0), FLOOR); g.scale(f.face, 1); g.rotate(p.rot); g.scale(SIZE * p.sx, SIZE * p.sy);
+    g.save(); g.globalAlpha = alpha; g.translate(f.x + p.x * f.face + (p.in || 0), FLOOR - (f.y || 0)); g.scale(f.face, 1); g.rotate(p.rot); g.scale(SIZE * p.sx, SIZE * p.sy);
     if (white) g.filter = 'brightness(2.4) saturate(.4)';
     g.drawImage(set[p.strip], p.cell * CELL.w, 0, CELL.w, CELL.h, -CELL.x, -CELL.y, CELL.w, CELL.h); g.restore();
   }
   // speed streaks behind the fist or foot while a strike is out. Points are cell pixels from between the feet.
-  const REACH = { jab: { cell: 2, x: 176, y: -248 }, 'lead-hook': { cell: 2, x: 128, y: -256, arc: 78 }, roundhouse: { cell: 3, x: 290, y: -236 } };
+  const REACH = { jab: { cell: 2, x: 176, y: -248 }, 'lead-hook': { cell: 2, x: 128, y: -256, arc: 78 }, roundhouse: { cell: 3, x: 290, y: -236 },
+    cross: { cell: 2, x: 200, y: -246 }, uppercut: { cell: 2, x: 74, y: -300, up: true }, teep: { cell: 1, x: 200, y: -226 }, 'spinning-back-kick': { cell: 2, x: 220, y: -226 },
+    superman: { cell: 1, x: 190, y: -240 } };
   function streaks(f, p) {
     const r = REACH[p.strip], live = f.state === 'attack' && r?.cell === p.cell && MOVES[f.move].hits.some(h => f.t >= h.t && f.t < h.t + 7); if (!live) return;
-    g.save(); g.translate(f.x, FLOOR); g.scale(f.face * SIZE, SIZE); g.lineCap = 'round';
+    g.save(); g.translate(f.x, FLOOR - f.y); g.scale(f.face * SIZE, SIZE); g.lineCap = 'round';
     for (let n = 0; n < 9; n++) {
       g.strokeStyle = ['#ffd84a', '#ff9a2e', '#ff5a2a'][n % 3]; g.lineWidth = 2 + (n * 5) % 4; g.globalAlpha = .9 - n * .05; g.beginPath();
       if (r.arc) g.arc(r.x - 34, r.y, r.arc - n * 5, -1.35 + (n % 4) * .16, .55 - (n % 3) * .2); // the hook comes round
+      else if (r.up) { const x = r.x + (n % 2 ? 1 : -1) * (24 + n * 3), len = 120 - (n * 37) % 70; g.moveTo(x, r.y + len); g.lineTo(x, r.y - 10 + n * 3); }
       else { const side = n % 2 ? 1 : -1, y = r.y + side * (27 + n * 3.2), len = 120 - (n * 37) % 70; g.moveTo(r.x - len, y); g.lineTo(r.x + 14 - n * 3, y); }
       g.stroke();
     }
@@ -76,8 +81,8 @@ export function createView(canvas, art) {
   const canStill = f => f.state !== 'hurt' && f.state !== 'attack';
   return {
     event(e, s) {
-      if (e.type === 'hit') { shake = e.heavy ? 11 : 4; fx.push({ x: e.x, y: FLOOR - 200, t: 0, big: e.heavy, col: '#ffd84a' }); if (e.counter) callout = { t: 0, text: 'COUNTER', i: e.i }; }
-      if (e.type === 'block') fx.push({ x: e.x, y: FLOOR - 200, t: 0, col: '#9ec9ff', guard: true }); if (e.type === 'break') { shake = 9; fx.push({ x: e.x, y: FLOOR - 200, t: 0, big: true, col: '#9ec9ff' }); callout = { t: 0, text: 'GUARD BREAK', i: e.i }; }
+      if (e.type === 'hit') { shake = e.heavy ? 11 : 4; fx.push({ x: e.x, y: FLOOR - e.y, t: 0, big: e.heavy, col: '#ffd84a' }); if (e.counter) callout = { t: 0, text: 'COUNTER', i: e.i }; }
+      if (e.type === 'block') fx.push({ x: e.x, y: FLOOR - e.y, t: 0, col: '#9ec9ff', guard: true }); if (e.type === 'break') { shake = 9; fx.push({ x: e.x, y: FLOOR - e.y, t: 0, big: true, col: '#9ec9ff' }); callout = { t: 0, text: 'GUARD BREAK', i: e.i }; }
     },
     reset() { fx = []; trail = []; ghost = [100, 100]; callout = null; cam = WORLD.w / 2; },
     draw(s, names) {
@@ -85,10 +90,10 @@ export function createView(canvas, art) {
       const q = still ? 0 : shake; shake = Math.max(0, shake - .8);
       g.setTransform(scale, 0, 0, canvas.height / H, 0, 0); g.fillStyle = '#080012'; g.fillRect(0, 0, VW, H);
       g.save(); g.translate(half - cam + Math.sin(s.tick * 2.1 + shake) * q, Math.cos(s.tick * 2.7 + shake) * q * .5); room(s);
-      for (const f of s.f) { g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); const flat = f.state === 'down' || f.state === 'ko'; g.ellipse(flat ? f.x + inside(f) - f.face * 150 : f.x, FLOOR + 2, flat ? 160 : 104, 13, 0, 0, 7); g.fill(); }
+      for (const f of s.f) { g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); const flat = f.state === 'down' || f.state === 'ko'; g.ellipse(flat ? f.x + inside(f) - f.face * 150 : f.x, FLOOR + 2, (flat ? 160 : 104) * (1 - Math.min(.5, f.y / 320)), 13, 0, 0, 7); g.fill(); }
       const zoom = s.f.find(f => f.state === 'attack' && f.move === 'rush' && s.freeze > 9); if (zoom) { g.fillStyle = 'rgba(8,0,18,.66)'; g.fillRect(-200, -100, 1600, 800); }
       const order = s.f[0].state === 'attack' ? [1, 0] : [0, 1];
-      for (const i of order) { const f = s.f[i], p = pose(f, s.tick); if (!still && (f.state === 'dash' || f.state === 'back' || f.move === 'rush')) { if (s.tick % 3 === 0) trail.push({ i, f: { x: f.x, face: f.face }, p, a: .4 }); } }
+      for (const i of order) { const f = s.f[i], p = pose(f, s.tick); if (!still && (f.state === 'dash' || f.state === 'back' || f.move === 'rush' || f.move === 'superman' || f.move === 'dive' || f.move === 'airDive')) { if (s.tick % 3 === 0) trail.push({ i, f: { x: f.x, y: f.y, face: f.face }, p, a: .4 }); } }
       trail = trail.filter(t => (t.a -= .035) > 0); for (const t of trail) body(art.fighters[t.i], t.f, t.p, t.a);
       for (const i of order) { const f = s.f[i], p = pose(f, s.tick); if (s.freeze && f.state === 'hurt') p.x += s.freeze % 2 ? 4 : -4; body(art.fighters[i], f, p, 1, s.freeze > 3 && (f.state === 'hurt' || f.state === 'ko')); streaks(f, p); }
       fx = fx.filter(e => ++e.t < 16); for (const e of fx) { const k = e.t / 16, r = (e.big ? 96 : 54) * (.35 + k); g.save(); g.translate(e.x, e.y); g.globalAlpha = 1 - k; g.strokeStyle = e.col; g.lineWidth = e.big ? 9 : 6; g.beginPath(); if (e.guard) g.arc(0, 0, r * .8, 0, 7); else for (let n = 0; n < 8; n++) { const a = n * .785 + .3; g.moveTo(Math.cos(a) * r * .45, Math.sin(a) * r * .45); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); if (!e.guard && e.t < 6) { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, r * .3, 0, 7); g.fill(); } g.restore(); }

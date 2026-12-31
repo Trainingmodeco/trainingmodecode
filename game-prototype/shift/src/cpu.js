@@ -8,7 +8,8 @@ export const LEVELS = {
 };
 export function createCpu(i, level = 'Fighter') {
   const L = LEVELS[level] || LEVELS.Fighter; let plan = 'in', planT = 0, guard = 0, judged = -1;
-  const next = (s, me) => me.move === 'hook' ? 'kick' : random(s) < L.heavy ? 'hook' : 'jab';
+  const say = (press, x = 0, y = 0) => ({ x, y, guard: false, press }), pick = (s, list) => list[Math.floor(random(s) * list.length)];
+  const next = (s, me) => { const c = MOVES[me.move].chain.filter(n => n !== 'rush' && n !== 'jab'); return c.length && random(s) < L.heavy * 1.5 ? pick(s, c) : 'jab'; };
   return s => {
     const me = s.f[i], foe = s.f[1 - i], gap = Math.abs(foe.x - me.x);
     if (s.phase !== 'fight') return NO_INPUT;
@@ -17,12 +18,15 @@ export function createCpu(i, level = 'Fighter') {
     }
     if (guard > 0) { guard--; return { x: 0, guard: true, press: null }; }
     if (--planT <= 0) { const r = random(s), tired = me.stam < me.stats.stam * .3; plan = tired ? 'out' : r < .62 ? 'in' : r < .82 ? 'hold' : 'out'; planT = 18 + random(s) * 34; }
+    if (me.state === 'jump') return me.vy < 2 && gap < 205 && random(s) < L.press * 5 ? say(pick(s, ['airKick', 'airCross', 'airJab'])) : NO_INPUT;
     if (!canAct(me) && !(me.state === 'attack' && me.landed)) return NO_INPUT;
-    if (me.state === 'attack') return random(s) < L.press * 3 ? { x: 0, guard: false, press: next(s, me) } : NO_INPUT; // carry the string on
-    if (gap < 190 && me.meter >= 100 && random(s) < L.rush) return { x: 0, guard: false, press: 'rush' };
+    if (me.state === 'attack') return random(s) < L.press * 3 ? say(next(s, me)) : NO_INPUT; // carry the string on
+    if (gap < 190 && me.meter >= 100 && random(s) < L.rush) return say('rush');
+    if (foe.y > 30 && gap < 170 && random(s) < L.block * .12) return say('uppercut');
     const open = foe.state === 'broken' || (foe.state === 'attack' && foe.t > 20);
-    if (gap < 215 && !me.gassed && random(s) < L.press * (open ? 4 : 1)) return { x: 0, guard: false, press: gap > 182 ? 'kick' : random(s) >= L.heavy ? 'jab' : random(s) < .6 ? 'hook' : 'kick' };
-    if (gap > 300 && random(s) < .012) return { x: 0, guard: false, press: 'dash' };
+    if (gap < 215 && !me.gassed && random(s) < L.press * (open ? 4 : 1)) return say(gap > 182 ? pick(s, ['kick', 'teep', 'cross']) : random(s) >= L.heavy ? 'jab' : pick(s, ['cross', 'hook', 'hook', 'uppercut', 'kick', 'spin']));
+    if (gap > 300 && random(s) < .012) return say('dash');
+    if (gap > 210 && gap < 340 && !me.gassed && random(s) < L.press * .22) return random(s) < .6 ? say(null, me.face, 1) : say(pick(s, ['superman', 'dive']));
     return { x: plan === 'in' && gap > 150 ? me.face : plan === 'out' && gap < 300 ? -me.face : 0, guard: false, press: null };
   };
 }

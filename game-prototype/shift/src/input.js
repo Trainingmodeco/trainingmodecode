@@ -1,7 +1,9 @@
-// Touch, keyboard, controller and body all end up as the same thing: { x, guard, press }.
+// Controller, touch, keyboard and body all end up as the same thing: { x, y, guard, press }.
+// press is a PlayStation-style button (sq, x, o, tri) or, from the camera, the name of the strike itself.
 // Motion Engine V3 event -> game command. Kept as data so new strikes only need a new line.
 export const MOTION = [
-  [/^STRIKE_JAB$/, 'jab'], [/^STRIKE_(CROSS|(LEAD|REAR)_(HOOK|UPPERCUT|OVERHAND|ELBOW|DIAGONAL_ELBOW|UP_ELBOW))$/, 'hook'], [/^STRIKE_(LEAD|REAR)_(ROUNDHOUSE|TEEP|KNEE|SIDE_KICK)$/, 'kick'],
+  [/^STRIKE_JAB$/, 'jab'], [/^STRIKE_(CROSS|REAR_(HOOK|OVERHAND|ELBOW|DIAGONAL_ELBOW))$/, 'cross'], [/^STRIKE_(REAR|LEAD)_(UPPERCUT|UP_ELBOW)$/, 'uppercut'],
+  [/^STRIKE_LEAD_(HOOK|OVERHAND|ELBOW|DIAGONAL_ELBOW)$/, 'hook'], [/^STRIKE_(LEAD|REAR)_TEEP$/, 'teep'], [/^STRIKE_(LEAD|REAR)_(ROUNDHOUSE|KNEE|SIDE_KICK)$/, 'kick'],
   [/^DEFENSE_DOUBLE_SHIELD$/, 'rush'], [/^DEFENSE_(LEAD|REAR)_(TEMPLE_BLOCK|PARRY|SHIN_CHECK)$/, 'guard'],
   [/^DEFENSE_(SLIP_LEFT|SLIP_RIGHT|DUCK|PULL_BACK)$/, 'back'], [/^FOOTWORK_ADVANCE$/, 'forward'], [/^FOOTWORK_RETREAT$/, 'away'],
 ];
@@ -18,32 +20,42 @@ export function createMotionInput({ guardTicks = 34, stepTicks = 16, minConfiden
     read(face = 1) { const r = { x: walk > 0 ? dir * face : 0, guard: guard > 0 && !press, press }; press = null; guard--; walk--; return r; },
   };
 }
-export const merge = (...all) => all.reduce((a, b) => ({ x: a.x || b.x, guard: a.guard || b.guard, press: a.press || b.press }), { x: 0, guard: false, press: null });
+export const merge = (...all) => all.reduce((a, b) => ({ x: a.x || b.x, y: a.y || b.y || 0, guard: a.guard || b.guard, press: a.press || b.press }), { x: 0, y: 0, guard: false, press: null });
 
-const KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyS: 'guard', ArrowDown: 'guard', KeyJ: 'jab', KeyZ: 'jab', KeyK: 'hook', KeyX: 'hook', KeyL: 'kick', KeyC: 'kick', KeyI: 'rush', KeyV: 'rush' }, STRIKES = new Set(['jab', 'hook', 'kick', 'rush']);
-export function createHands(root) { // touch + keyboard + controller
-  const held = new Map(); let press = null, tap = { k: '', at: 0 }, was = [];
-  const down = (id, k) => {
-    held.set(id, k); if (STRIKES.has(k)) press = k;
-    if (k === 'left' || k === 'right') { const now = performance.now(); if (tap.k === k && now - tap.at < 260) { press = k === 'right' ? 'dash' : 'back'; tap = { k: '', at: 0 }; } else tap = { k, at: now }; }
-  };
-  const on = k => [...held.values()].includes(k);
-  const paint = () => root.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', on(b.dataset.k)));
-  const at = e => document.elementFromPoint(e.clientX, e.clientY)?.closest?.('[data-k]')?.dataset.k;
-  root.addEventListener('pointerdown', e => { const k = at(e); if (!k) return; e.preventDefault(); down(e.pointerId, k); paint(); });
-  root.addEventListener('pointermove', e => { const cur = held.get(e.pointerId); if (cur !== 'left' && cur !== 'right') return; const k = at(e); if (k !== cur && (k === 'left' || k === 'right')) { held.set(e.pointerId, k); paint(); } });
-  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { if (held.delete(e.pointerId)) paint(); });
-  addEventListener('keydown', e => { const k = KEYS[e.code]; if (!k || e.repeat || e.ctrlKey || e.metaKey) return; if (document.body.dataset.screen === 'fight') e.preventDefault(); down(e.code, k); paint(); });
-  addEventListener('keyup', e => { if (held.delete(e.code)) paint(); });
-  addEventListener('blur', () => { held.clear(); paint(); });
+// Double tap: the stick leaves the middle twice the same way within 16 ticks.
+export function createDoubleTap(window = 16) {
+  let n = 0, was = 0, tap = { x: 0, n: -99 };
+  return x => { n++; const edge = x && x !== was; was = x; if (!edge) return null; if (tap.x === x && n - tap.n <= window) { tap = { x: 0, n: -99 }; return x > 0 ? 'dash' : 'back'; } tap = { x, n }; return null; };
+}
+// Standard layout, so a DualShock 4 reads as: 0 cross, 1 circle, 2 square, 3 triangle, 4-7 L1 R1 L2 R2, 9 options, 12-15 pad.
+export function readPad(g) {
+  const b = g.buttons.map(v => v.pressed || v.value > .5), ax = g.axes[0] || 0, ay = g.axes[1] || 0;
+  return { x: b[15] || ax > .45 ? 1 : b[14] || ax < -.45 ? -1 : 0, y: b[12] || ay < -.55 ? 1 : b[13] || ay > .45 ? -1 : 0, guard: !!(b[4] || b[5] || b[6] || b[7]), b };
+}
+const PAD = [['sq', 2], ['x', 0], ['o', 1], ['tri', 3]];
+const KEYS = { KeyJ: 'sq', KeyK: 'x', KeyL: 'o', KeyI: 'tri', Space: 'guard' }, STRIKES = new Set(['sq', 'x', 'o', 'tri']);
+const ARROWS = { KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0], KeyW: [0, 1], ArrowUp: [0, 1], KeyS: [0, -1], ArrowDown: [0, -1] };
+export function createHands(root) { // controller + touch + keyboard
+  const held = new Map(), stick = new Map(), pad = root.querySelector('[data-pad]'), all = () => Array(20).fill(true); let press = null, was = all(), menuWas = all(), doubled = createDoubleTap();
+  const on = k => [...held.values()].includes(k), aim = () => [...stick.values()].reduce((a, v) => [a[0] || v[0], a[1] || v[1]], [0, 0]);
+  const paint = () => { root.querySelectorAll('[data-k]').forEach(b => b.classList.toggle('on', on(b.dataset.k))); const [x, y] = aim(); if (pad) pad.dataset.dir = `${x},${y}`; };
+  const down = (id, k) => { held.set(id, k); if (STRIKES.has(k)) press = k; };
+  const direction = e => { const r = pad.getBoundingClientRect(), dx = e.clientX - r.x - r.width / 2, dy = r.y + r.height / 2 - e.clientY; if (Math.hypot(dx, dy) < r.width * .11) return [0, 0]; const a = Math.abs(Math.atan2(dy, dx)) * 57.3, up = Math.abs(dy), flat = Math.min(a, 180 - a); return [flat < 66 ? Math.sign(dx) : 0, flat > 28 && up ? Math.sign(dy) : 0]; };
+  root.addEventListener('pointerdown', e => { const t = e.target.closest?.('[data-k],[data-pad]'); if (!t) return; e.preventDefault(); if (t.dataset.k) { down(e.pointerId, t.dataset.k); } else { pad.setPointerCapture?.(e.pointerId); stick.set(e.pointerId, direction(e)); } paint(); });
+  root.addEventListener('pointermove', e => { if (stick.has(e.pointerId)) { stick.set(e.pointerId, direction(e)); paint(); } });
+  for (const t of ['pointerup', 'pointercancel']) addEventListener(t, e => { const a = held.delete(e.pointerId), b = stick.delete(e.pointerId); if (a || b) paint(); });
+  addEventListener('keydown', e => { const k = KEYS[e.code], d = ARROWS[e.code]; if (!(k || d) || e.ctrlKey || e.metaKey) return; if (document.body.dataset.screen === 'fight') e.preventDefault(); else return; if (e.repeat) return; if (d) stick.set(e.code, d); else down(e.code, k); paint(); });
+  addEventListener('keyup', e => { const a = held.delete(e.code), b = stick.delete(e.code); if (a || b) paint(); });
+  addEventListener('blur', () => { held.clear(); stick.clear(); paint(); });
   root.addEventListener('contextmenu', e => e.preventDefault());
+  const pads = () => [...(navigator.getGamepads?.() || [])].find(Boolean);
   return {
-    clear() { held.clear(); press = null; paint(); },
+    clear() { held.clear(); stick.clear(); press = null; was = all(); menuWas = all(); doubled = createDoubleTap(); paint(); },
+    menu() { const g = pads(); if (!g) { menuWas = all(); return null; } const { b } = readPad(g), hit = n => b[n] && !menuWas[n], r = { ok: hit(0), pause: hit(9) }; menuWas = b; return r; },
     read() {
-      let x = (on('right') ? 1 : 0) - (on('left') ? 1 : 0), guard = on('guard'), p = press; press = null;
-      const g = [...(navigator.getGamepads?.() || [])].find(Boolean);
-      if (g) { const b = g.buttons.map(v => v.pressed), hit = n => b[n] && !was[n]; if (b[15] || g.axes[0] > .4) x = 1; if (b[14] || g.axes[0] < -.4) x = -1; guard ||= b[4] || b[5]; p ||= hit(2) ? 'jab' : hit(3) ? 'hook' : hit(1) ? 'kick' : hit(7) ? 'rush' : hit(0) ? 'dash' : null; was = b; }
-      return { x, guard, press: p };
+      let [x, y] = aim(), guard = on('guard'), p = press; press = null;
+      const g = pads(); if (g) { const q = readPad(g); x ||= q.x; y ||= q.y; guard ||= q.guard; p ||= PAD.find(([, n]) => q.b[n] && !was[n])?.[0] ?? null; was = q.b; }
+      const twice = doubled(x); return { x, y, guard, press: p || twice };
     },
   };
 }

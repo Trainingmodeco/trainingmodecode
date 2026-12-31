@@ -23,6 +23,9 @@ art.then(([gym, hero, regular]) => {
     for (const e of step(s, [mine, foe])) { view.event(e, s); if (live) play(e); }
     if (s.phase === 'match' || (s.phase === 'intro' && s.round > 1)) { if (cpu) { if (!shown) finish(); } else { s = createMatch({ seed: s.tick + 1 }); view.reset(); } }
   }
-  function frame(now) { requestAnimationFrame(frame); acc = Math.min(acc + now - (last || now), 100); last = now; while (acc >= 1000 / 60) { acc -= 1000 / 60; if (!paused && !(shown && document.body.dataset.screen !== 'fight')) tick(); } view.draw(s, cpu && NAMES); }
+  // A controller can work the menus: cross presses the yellow button, options pauses. Short wait so mashing does not skip the result.
+  let seen = '', since = 0;
+  function menus() { const at = document.body.dataset.screen, m = hands.menu(); since = at === seen ? since + 1 : 0; seen = at; if (!m) return; if (m.pause) pause(!paused); else if (m.ok && at !== 'fight' && since > 40) document.querySelector(`#${at} .go`)?.click(); }
+  function frame(now) { requestAnimationFrame(frame); menus(); acc = Math.min(acc + now - (last || now), 100); last = now; while (acc >= 1000 / 60) { acc -= 1000 / 60; if (!paused && !(shown && document.body.dataset.screen !== 'fight')) tick(); } view.draw(s, cpu && NAMES); }
   requestAnimationFrame(frame); $('fight').disabled = false; $('fight').textContent = 'Fight';
 }).catch(() => { $('fight').textContent = 'Art failed to load. Reload the page.'; });
