@@ -56,7 +56,7 @@ export const files={
  "/pad-work/night/dancer-squat.webp": 131712,
  "/pad-work/night/framing.mjs": 3929,
  "/pad-work/night/": 13509,
- "/pad-work/night/night.js": 38037,
+ "/pad-work/night/night.js": 38776,
  "/pad-work/night/stage.mjs": 5609,
  "/pad-work/night/host.mjs": 5748,
  "/pad-work/night/voice/f/get_ready.mp3": 4845,

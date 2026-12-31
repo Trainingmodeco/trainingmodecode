@@ -130,8 +130,8 @@ function card() {
 // Tracking stopped, or a rep came up short: the track waits at the top instead of running away.
 function wait(why, rep) {
   if (state !== 'play') return
-  waitWhy = why; resumeRep = Math.max(0, rep); goAt = performance.now()
-  if (why !== 'short') audio.say('paused', { now: true }); else cueText('TOP', '', 'HOLD THE TOP FOR A MOMENT')
+  waitWhy = why; resumeRep = Math.max(0, rep); goAt = waitAt = performance.now(); topSince = 0
+  if (why !== 'short') audio.say('paused', { now: true }); else cueText('TOP', '', mode === 'touch' ? 'LIFT YOUR FINGER TO GO ON' : 'HOLD THE TOP FOR A MOMENT')
   show('wait'); gesture(why === 'short' ? 'short' : 'lost', why === 'short' ? 2600 : Infinity)
 }
 function resume() {
@@ -217,6 +217,12 @@ function react(r, t) {
   if (r.event === 'moved') { cam?.resetLevel(set().move !== 'PUSHUP'); if (state === 'play' || state === 'wait' || state === 'card') find(); hint = 'The picture moved. Hold still to set your range again.'; hintUntil = now + 2500; return }
   if (r.event === 'calibrated' && state === 'find') { audio.hit('GREAT'); card(); return }
   if (r.event === 'restored' && state === 'wait') { resume(); return }
+  // After a rep that was too shallow or too quick the counter is already 'ready' at the top, so it never says
+  // 'restored'. Being at the top for a moment is enough: without this one short rep froze the round for good.
+  if (state === 'wait' && r.stage === 'ready') {
+    topSince = r.depth < .22 ? topSince || now : 0
+    if (topSince && now - topSince > 380) { resume(); return }
+  }
   if (r.event === 'lost' && state === 'play') { wait('lost', current()); return }
   if (state === 'find' && (r.event === 'partial' || r.event === 'timeout')) {
     hint = r.reason === 'joints' ? 'Keep your knees or elbows in view the whole way.' : r.reason === 'speed' ? 'A little slower, so the camera can follow.' : 'One full rep, all the way down and up.'
@@ -262,7 +268,7 @@ function rep(timing, t) {
   }
   hud()
 }
-let count2 = 0, rated = 0
+let count2 = 0, rated = 0, topSince = 0, waitAt = 0
 const COLORS = { PERFECT: '#ffd268', GREAT: '#7ff5d0', GOOD: '#9db8ff', MISS: '#ff8f8f', BLITZ: BLITZ }
 function rate(kind, small, big) {
   const e = $('rate')
@@ -312,6 +318,8 @@ function tick(now) {
     if (mode === 'touch') touchStep(now)
     else if (read && now - Math.max(read.last, foundAt) > 700 && signal?.event !== 'lost') react(read.lost(), now)
     if (state === 'card' || state === 'play') { goal = play(now); color = goal.color; power = 1 } else if (state === 'find') goal = trackAt(practice[move], ((now - foundAt) / 1000) % practice[move].reps[0].end)
+    // In full view and still not back at the learned top after 7 s: they moved. Learn the range again, never wait for ever.
+    if (state === 'wait' && mode === 'camera' && now - waitAt > 7000 && now - read.last < 300 && fit?.ok && depth < .5) find()
     if (state === 'find' || state === 'wait') guide(now)
   }
   if (goal.rep % 2 && move === 'LUNGE') flip = true
