@@ -1,0 +1,84 @@
+// Side view. Reads the fight state, never changes it. A first-person view would be a second file like this one.
+import { MOVES, cellAt } from './moves.js'; import { WORLD, RULES } from './sim.js';
+const H = 540, FLOOR = 484, CELL_W = 416, CELL_H = 360, SIZE = .8, FOOT = 354;
+const HUD = '"Saira Extra Condensed","Arial Narrow",sans-serif';
+export function createView(canvas, art) {
+  const g = canvas.getContext('2d'); let VW = 960, scale = 1, cam = WORLD.w / 2, shake = 0, fx = [], trail = [], ghost = [100, 100], callout = null, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const rain = Array.from({ length: 60 }, (_, i) => ({ x: (i * 97) % 340, y: (i * 61) % 330, v: 7 + i % 5 }));
+  function resize() { const r = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2); canvas.width = r.width * d; canvas.height = r.height * d; VW = Math.min(1080, H * r.width / Math.max(1, r.height)); VW = Math.max(690, VW); scale = canvas.width / VW; }
+  addEventListener('resize', resize); new ResizeObserver(resize).observe(canvas); resize();
+
+  const inside = f => f.face > 0 ? Math.max(0, 330 - f.x) : Math.min(0, WORLD.w - 330 - f.x); // a fallen fighter stays in the picture
+  // which drawing, and how it leans, for each state. Feet stay planted.
+  function pose(f, tick) {
+    const p = { cell: 0, x: 0, rot: 0, sx: 1, sy: 1 };
+    if (f.state === 'attack') { p.cell = cellAt(MOVES[f.move], f.t); if (f.move !== 'jab' && p.cell === 3) p.sx = 1.05; }
+    else if (f.state === 'guard' || f.state === 'blockstun') { p.cell = 5; p.rot = -.05; p.x = f.state === 'blockstun' ? -5 : 0; p.sy = .975; }
+    else if (f.state === 'hurt') { const k = Math.min(1, f.stun / 14); p.rot = -.2 * k; p.x = -10 * k; }
+    else if (f.state === 'broken') { p.rot = -.1 + (still ? 0 : Math.sin(tick * .16) * .05); }
+    else if (f.state === 'down' || f.state === 'ko') { const k = Math.min(1, f.t / 16); p.rot = -1.5 * k * k; p.x = -36 * k; p.in = inside(f) * k; }
+    else if (f.state === 'rise') { const k = 1 - Math.min(1, f.t / 18); p.rot = -1.5 * k; p.x = -36 * k; p.in = inside(f) * k; }
+    else if (f.state === 'dash') { p.cell = 1; p.rot = .07; } else if (f.state === 'back') p.rot = -.09;
+    else if (!still) p.sy = 1 - .006 * (1 + Math.sin(tick * .07)); // breathing: shoulders only, no bounce
+    return p;
+  }
+  function body(img, f, p, alpha, white) {
+    g.save(); g.globalAlpha = alpha; g.translate(f.x + p.x * f.face + (p.in || 0), FLOOR); g.scale(f.face, 1); g.rotate(p.rot); g.scale(SIZE * p.sx, SIZE * p.sy);
+    if (white) g.filter = 'brightness(2.4) saturate(.4)';
+    g.drawImage(img, p.cell * CELL_W, 0, CELL_W, CELL_H, -CELL_W / 2, -FOOT, CELL_W, CELL_H); g.restore();
+  }
+  function room(s) {
+    const bw = WORLD.w + 40, bh = bw * 941 / 1671, by = -62;
+    g.drawImage(art.gym, -20, by, bw, bh);
+    if (!still) { g.save(); g.beginPath(); g.rect(44, by + 25, 344, 320); g.clip(); g.strokeStyle = 'rgba(190,170,255,.28)'; g.lineWidth = 1.2; g.beginPath(); for (const d of rain) { const y = by + 20 + (d.y + s.tick * d.v) % 330; g.moveTo(44 + d.x, y); g.lineTo(41 + d.x, y + 13); } g.stroke(); g.restore(); }
+    const glow = .1 + (still ? 0 : .05 * Math.sin(s.tick * .03)); g.fillStyle = `rgba(250,190,60,${glow})`; g.beginPath(); g.ellipse(WORLD.w / 2 - 110, by + bh * .816, 300, 52, 0, 0, 7); g.fill();
+    g.fillStyle = 'rgba(8,0,18,.34)'; g.fillRect(-60, by, bw + 120, 460 - by);
+    // ropes, and the red corner pad with the white tape X: the landmark every later view must keep
+    g.lineCap = 'round'; for (const y of [268, 306, 344]) { g.strokeStyle = '#0b0610'; g.lineWidth = 8; g.beginPath(); g.moveTo(-40, y + 22); g.quadraticCurveTo(480, y + 6, 905, y); g.lineTo(1140, y + 26); g.stroke(); g.strokeStyle = '#d9d2e8'; g.lineWidth = 3.6; g.stroke(); }
+    // the coordinator, ringside, already filming. Placeholder shape until there is a design.
+    g.fillStyle = '#12091c'; g.strokeStyle = '#4a2a72'; g.lineWidth = 2; g.beginPath(); g.moveTo(748, 430); g.lineTo(752, 322); g.quadraticCurveTo(778, 298, 804, 322); g.lineTo(808, 430); g.closePath(); g.fill(); g.stroke(); g.beginPath(); g.arc(780, 284, 21, 0, 7); g.fill(); g.stroke();
+    g.fillStyle = '#1d1128'; g.fillRect(736, 298, 34, 20); g.strokeRect(736, 298, 34, 20); if (still || s.tick % 60 < 38) { g.fillStyle = '#ff3b3b'; g.beginPath(); g.arc(743, 304, 3, 0, 7); g.fill(); }
+    g.fillStyle = '#17101f'; g.fillRect(897, 232, 18, 206); g.fillStyle = '#c3202c'; g.strokeStyle = '#0b0610'; g.lineWidth = 5; g.beginPath(); g.roundRect(882, 250, 48, 118, 9); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.16)'; g.fillRect(889, 257, 7, 104); g.strokeStyle = '#f6f2ff'; g.lineWidth = 8; g.lineCap = 'butt'; g.beginPath(); g.moveTo(891, 286); g.lineTo(921, 332); g.moveTo(921, 286); g.lineTo(891, 332); g.stroke();
+  }
+  function bar(x, y, w, h, v, max, col, flip, back) { const k = Math.max(0, v / max) * w, b = Math.max(0, (back ?? v) / max) * w; g.fillStyle = '#0a0412'; g.fillRect(x - 3, y - 3, w + 6, h + 6); g.fillStyle = '#2a1a3e'; g.fillRect(x, y, w, h); g.fillStyle = '#fff'; g.fillRect(flip ? x + w - b : x, y, b, h); g.fillStyle = col; g.fillRect(flip ? x + w - k : x, y, k, h); }
+  function text(t, x, y, size, col, align = 'left', weight = 800) { g.font = `italic ${weight} ${size}px ${HUD}`; g.textAlign = align; g.lineJoin = 'round'; g.lineWidth = Math.max(4, size * .16); g.strokeStyle = '#0a0412'; g.strokeText(t, x, y); g.fillStyle = col; g.fillText(t, x, y); }
+  function hud(s, names) {
+    const sh = g.createLinearGradient(0, 0, 0, 150); sh.addColorStop(0, 'rgba(8,0,18,.94)'); sh.addColorStop(.55, 'rgba(8,0,18,.72)'); sh.addColorStop(1, 'rgba(8,0,18,0)'); g.fillStyle = sh; g.fillRect(0, 0, VW, 150);
+    const w = VW / 2 - 66;
+    s.f.forEach((f, i) => {
+      ghost[i] = f.hp > ghost[i] ? f.hp : canStill(f) ? Math.max(f.hp, ghost[i] - .9) : ghost[i]; const x = i ? VW - 20 - w : 20, flip = !i, a = i ? 'right' : 'left', ex = i ? VW - 20 : 20;
+      bar(x, 22, w, 20, f.hp, RULES.hp, f.hp > 25 ? '#fdc52f' : '#ff4438', flip, ghost[i]); text(names[i], ex, 68, 22, '#fff', a);
+      const sw = w * .46, sx = i ? VW - 20 - w : 20 + w - sw; bar(sx, 54, sw, 7, f.stam, f.stats.stam, f.gassed ? '#ff4438' : '#5fe0a0', flip);
+      const mw = VW * .27, mx = i ? VW - 20 - mw : 20, full = f.meter >= 100; bar(mx, H - 22, mw, 9, f.meter, 100, full && s.tick % 16 < 8 ? '#fff' : '#a855f7', !!i); if (full) text('SUPER READY', ex, H - 30, 18, '#d9b3ff', a);
+      if (f.combo > 1) text(`${f.combo} HITS`, i ? VW - 24 : 24, 132, 40, '#fdc52f', a);
+    });
+    text(String(Math.max(0, Math.ceil(s.clock / 60))), VW / 2, 56, 50, s.clock < 600 && s.phase === 'fight' ? '#ff5a4a' : '#fff', 'center');
+  }
+  const canStill = f => f.state !== 'hurt' && f.state !== 'attack';
+  return {
+    event(e, s) {
+      if (e.type === 'hit') { shake = e.heavy ? 11 : 4; fx.push({ x: e.x, y: FLOOR - 200, t: 0, big: e.heavy, col: '#ffd84a' }); if (e.counter) callout = { t: 0, text: 'COUNTER', i: e.i }; }
+      if (e.type === 'block') fx.push({ x: e.x, y: FLOOR - 200, t: 0, col: '#9ec9ff', guard: true }); if (e.type === 'break') { shake = 9; fx.push({ x: e.x, y: FLOOR - 200, t: 0, big: true, col: '#9ec9ff' }); callout = { t: 0, text: 'GUARD BREAK', i: e.i }; }
+    },
+    reset() { fx = []; trail = []; ghost = [100, 100]; callout = null; cam = WORLD.w / 2; },
+    draw(s, names) {
+      const mid = (s.f[0].x + s.f[1].x) / 2, half = VW / 2; cam += (Math.max(half, Math.min(WORLD.w - half, mid)) - cam) * .1; if (VW >= WORLD.w) cam = WORLD.w / 2;
+      const q = still ? 0 : shake; shake = Math.max(0, shake - .8);
+      g.setTransform(scale, 0, 0, canvas.height / H, 0, 0); g.fillStyle = '#080012'; g.fillRect(0, 0, VW, H);
+      g.save(); g.translate(half - cam + Math.sin(s.tick * 2.1 + shake) * q, Math.cos(s.tick * 2.7 + shake) * q * .5); room(s);
+      for (const f of s.f) { g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); const flat = f.state === 'down' || f.state === 'ko'; g.ellipse(flat ? f.x + inside(f) - f.face * 150 : f.x, FLOOR + 2, flat ? 160 : 104, 13, 0, 0, 7); g.fill(); }
+      const zoom = s.f.find(f => f.state === 'attack' && f.move === 'rush' && s.freeze > 9); if (zoom) { g.fillStyle = 'rgba(8,0,18,.66)'; g.fillRect(-200, -100, 1600, 800); }
+      const order = s.f[0].state === 'attack' ? [1, 0] : [0, 1];
+      for (const i of order) { const f = s.f[i], p = pose(f, s.tick), img = art.fighters[i]; if (!still && (f.state === 'dash' || f.state === 'back' || f.move === 'rush')) { if (s.tick % 3 === 0) trail.push({ i, f: { x: f.x, face: f.face }, p, a: .4 }); } }
+      trail = trail.filter(t => (t.a -= .035) > 0); for (const t of trail) body(art.fighters[t.i], t.f, t.p, t.a);
+      for (const i of order) { const f = s.f[i], p = pose(f, s.tick); if (s.freeze && f.state === 'hurt') p.x += s.freeze % 2 ? 4 : -4; body(art.fighters[i], f, p, 1, s.freeze > 3 && (f.state === 'hurt' || f.state === 'ko')); }
+      fx = fx.filter(e => ++e.t < 16); for (const e of fx) { const k = e.t / 16, r = (e.big ? 96 : 54) * (.35 + k); g.save(); g.translate(e.x, e.y); g.globalAlpha = 1 - k; g.strokeStyle = e.col; g.lineWidth = e.big ? 9 : 6; g.beginPath(); if (e.guard) g.arc(0, 0, r * .8, 0, 7); else for (let n = 0; n < 8; n++) { const a = n * .785 + .3; g.moveTo(Math.cos(a) * r * .45, Math.sin(a) * r * .45); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); if (!e.guard && e.t < 6) { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, r * .3, 0, 7); g.fill(); } g.restore(); }
+      g.restore(); if (!names) return; hud(s, names);
+      if (callout) { if (++callout.t > 46) callout = null; else text(callout.text, callout.i ? VW - 24 : 24, 172, 30, '#fff', callout.i ? 'right' : 'left'); }
+      const big = (t, c) => text(t, VW / 2, 214, 96, c, 'center', 900);
+      if (s.phase === 'intro') big('READY', '#fff'); else if (s.phase === 'fight' && s.phaseT < 34) big('FIGHT', '#fdc52f');
+      else if (s.phase === 'over') big(s.last.how === 'KO' ? 'KNOCKOUT' : 'TIME', s.last.how === 'KO' ? '#ff4438' : '#fff');
+    },
+  };
+}

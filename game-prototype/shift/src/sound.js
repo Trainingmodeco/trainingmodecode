@@ -1,0 +1,18 @@
+// Small built-in sounds, no files. Starts on the first tap because phones require it.
+let ac, out, noise;
+export function wake() {
+  if (ac) { ac.resume?.(); return; } const C = self.AudioContext || self.webkitAudioContext; if (!C) return;
+  ac = new C(); out = ac.createGain(); out.gain.value = .5; out.connect(ac.destination);
+  noise = ac.createBuffer(1, ac.sampleRate * .5, ac.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+}
+function tone(f0, f1, len, vol, type = 'sine', at = 0) { if (!ac) return; const t = ac.currentTime + at, o = ac.createOscillator(), g = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + len); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); o.connect(g).connect(out); o.start(t); o.stop(t + len); }
+function hiss(freq, len, vol, q = 1) { if (!ac) return; const t = ac.currentTime, s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain(); s.buffer = noise; f.type = 'bandpass'; f.frequency.value = freq; f.Q.value = q; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + len); s.connect(f).connect(g).connect(out); s.start(t); s.stop(t + len); }
+const bell = at => { for (const [f, v] of [[830, .4], [1245, .2], [2090, .12]]) tone(f, f * .995, 1.3, v, 'sine', at); };
+export function play(e) {
+  if (e.type === 'fight') bell(0); if (e.type === 'round-end') { bell(0); bell(.28); bell(.56); }
+  if (e.type === 'swing') hiss(1500, .1, .16); if (e.type === 'dash') hiss(700, .14, .16);
+  if (e.type === 'hit') { hiss(e.heavy ? 900 : 1800, e.heavy ? .16 : .08, .8); tone(e.heavy ? 170 : 230, 50, e.heavy ? .26 : .13, e.heavy ? .9 : .6); }
+  if (e.type === 'block') { hiss(520, .08, .45); tone(130, 80, .09, .4); }
+  if (e.type === 'break') { hiss(2600, .3, .5, 3); tone(400, 60, .35, .5, 'square'); }
+  if (e.type === 'super') { tone(110, 880, .42, .28, 'sawtooth'); hiss(3000, .4, .2); }
+}

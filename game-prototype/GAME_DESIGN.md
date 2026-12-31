@@ -1,4 +1,8 @@
 # TRAINING MODE: ARCADE — Game Design (living doc)
+> **2026-12-31: Training Mode Shift is now the direction.** Stage order is Proving Ground, Open Mat,
+> then Prison Fighter on one route only. Where this file or `../docs/game-concept/` disagrees with the
+> Shift brief (first stage, story roles), the Shift brief wins. Playable Stage 01: `shift/`.
+
 Working title adopted 2026-12-16 (was "Training Mode: The Game").
 Full design canon lives in `../docs/game-concept/00–10` — this file is the
 production-facing summary; the canon docs win on lore/story questions.
