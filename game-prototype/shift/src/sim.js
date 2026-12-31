@@ -4,6 +4,7 @@ import { MOVES, lengthOf } from './moves.js';
 
 export const WORLD = { w: 1080, near: 104, far: 470, edge: 90 };
 export const RULES = { round: 45 * 60, wins: 1, intro: 66, over: 170, hp: 100 }; // the opening bout: one short round
+export const WALK = { forward: 3.1, back: 2.5 };
 export const NO_INPUT = { x: 0, guard: false, press: null };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
@@ -34,7 +35,7 @@ export const canAct = f => FREE.has(f.state);
 function begin(f, name, out, i) {
   const m = MOVES[name]; if (!m) return false;
   if (m.spend && f.meter < m.spend) return false;
-  if (f.gassed && name === 'power') return false;
+  if (f.gassed && name === 'kick') return false;
   f.meter -= m.spend || 0; f.stam = Math.max(0, f.stam - m.cost); if (!f.stam) f.gassed = true;
   f.move = name; f.landed = 0; set(f, 'attack'); out.push({ type: m.spend ? 'super' : 'swing', i, move: name }); return m;
 }
@@ -48,7 +49,7 @@ function act(s, f, i, input, out) {
   }
   if (canAct(f)) {
     const want = input.guard ? 'guard' : input.x ? 'walk' : 'idle'; if (f.state !== want) set(f, want);
-    f.vx = want === 'walk' ? (Math.sign(input.x) === f.face ? 3.5 : -2.7) * f.face * (f.gassed ? .65 : 1) : 0;
+    f.vx = want === 'walk' ? (Math.sign(input.x) === f.face ? WALK.forward : -WALK.back) * f.face * (f.gassed ? .65 : 1) : 0;
   }
 }
 function advance(f) {

@@ -1,22 +1,30 @@
 // Every strike in the game, as data. 60 ticks = 1 second. Distances are world pixels.
 // hits: when each hit lands (t = tick in the move, len = how long it stays live).
-// cells: [frame in the strip, ticks shown]. A new strike = a new entry here plus its strip.
+// cells: [frame in the strip, ticks shown, other strip if not the move's own].
+// A new strike = a new entry here plus its strip. Strip files: assets/<fighter>_<strip>_<frames>f.webp
+export const STRIPS = { jab: 6, 'lead-hook': 6, roundhouse: 6, block: 3, step: 6, 'dash-forward': 3, 'dash-back': 3 };
+export const CELL = { w: 620, h: 390, x: 250, y: 382 }; // one cell, and the point between the feet that never moves
 export const MOVES = {
   jab: {
     strip: 'jab', cost: 5, meter: 9,
     hits: [{ t: 6, len: 3, dmg: 5, reach: 188, stun: 16, guard: 7, push: 5 }],
-    cells: [[1, 3], [2, 3], [3, 5], [4, 4], [5, 3]], chain: ['jab', 'power', 'rush'],
+    cells: [[1, 4], [2, 2], [3, 5], [4, 4], [5, 3]], chain: ['jab', 'hook', 'kick', 'rush'],
   },
-  power: { // the same lead hand with a full step behind it
-    strip: 'jab', cost: 17, meter: 15, step: { from: 5, to: 15, v: 6 },
-    hits: [{ t: 15, len: 4, dmg: 13, reach: 192, stun: 24, guard: 26, push: 13, heavy: true }],
-    cells: [[0, 5], [1, 7], [2, 3], [3, 12], [4, 7], [5, 5]], chain: ['rush'],
+  hook: { // short range: it steps in, so it still connects behind a jab
+    strip: 'lead-hook', cost: 10, meter: 12, step: { from: 1, to: 9, v: 6 },
+    hits: [{ t: 9, len: 3, dmg: 9, reach: 160, stun: 25, guard: 15, push: 6, heavy: true }],
+    cells: [[1, 4], [2, 5], [3, 7], [4, 6], [5, 4]], chain: ['kick', 'rush'],
   },
-  rush: { // super: costs the whole meter
+  kick: { // rear-leg roundhouse: longest reach, slowest, and it needs stamina
+    strip: 'roundhouse', cost: 18, meter: 16,
+    hits: [{ t: 12, len: 4, dmg: 15, reach: 228, stun: 26, guard: 27, push: 14, heavy: true }],
+    cells: [[1, 6], [2, 6], [3, 10], [4, 7], [5, 5]], chain: ['rush'],
+  },
+  rush: { // super: costs the whole meter. Jab, jab, hook, jab, roundhouse
     strip: 'jab', cost: 0, meter: 0, spend: 100, flash: 26, step: { from: 6, to: 40, v: 4.2 }, armor: 12,
-    hits: [12, 19, 26, 33, 42].map((t, i) => ({ t, len: 3, dmg: i === 4 ? 12 : 5, reach: 200, stun: 26, guard: 8, push: i === 4 ? 16 : 1.5, heavy: i === 4, down: i === 4 })),
-    cells: [[0, 6], [1, 4], [2, 2], [3, 4], [1, 3], [3, 4], [1, 3], [3, 4], [1, 3], [3, 4], [1, 5], [3, 12], [4, 7], [5, 5]], chain: [],
+    hits: [12, 19, 26, 33, 42].map((t, i) => ({ t, len: 3, dmg: i === 4 ? 12 : 5, reach: i === 4 ? 228 : 200, stun: 26, guard: 8, push: i === 4 ? 16 : 1.5, heavy: i === 4, down: i === 4 })),
+    cells: [[0, 6], [1, 4], [2, 2], [3, 4], [1, 3], [3, 4], [2, 3, 'lead-hook'], [3, 4, 'lead-hook'], [1, 3], [3, 4], [2, 5, 'roundhouse'], [3, 13, 'roundhouse'], [4, 7, 'roundhouse'], [5, 5, 'roundhouse']], chain: [],
   },
 };
 export const lengthOf = m => m.cells.reduce((n, c) => n + c[1], 0);
-export const cellAt = (m, t) => { for (const [cell, n] of m.cells) { if (t < n) return cell; t -= n; } return 0; };
+export const cellAt = (m, t) => { for (const [cell, n, strip = m.strip] of m.cells) { if (t < n) return { strip, cell }; t -= n; } return { strip: m.strip, cell: 0 }; };

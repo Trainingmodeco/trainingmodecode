@@ -14,8 +14,11 @@ One 45 second side-view round. Plain JavaScript modules, no build step, isolated
 | `src/render2d.js` | The side view. A first-person view would be a second file that reads the same state. |
 
 **Art is not in this repository** because the repository is public and the new character art is not
-approved for release. `assets/` needs `tm-male_jab_6f.webp`, `regular_jab_6f.webp` (both 6 cells of
-416 x 360, feet centred at y 354), `tm-male_front.webp` and `gym_proving-ground.webp`.
+approved for release. `assets/` needs `tm-male_front.webp`, `gym_proving-ground.webp` and, for each of
+`tm-male` and `regular`, the seven strips listed in `STRIPS` in `src/moves.js` (jab, lead-hook, roundhouse,
+block, step, dash-forward, dash-back). Every cell is 620 x 390 with the point between the feet at x 250, y 382.
+Walking back plays `step` in reverse.
 
-Stand-ins today: the opponent is a recoloured hero, the coordinator is a dark shape, and POWER, SUPER,
-guard, hit and knockdown reuse the jab frames. The camera is not connected; only the event mapping is tested.
+Stand-ins today: the opponent is a recoloured hero, the coordinator is a dark shape, and hit,
+knockdown and getting up tilt the guard drawing. Known art fault: he strikes with his right hand while his
+right foot is the back foot, so his feet are orthodox although he is meant to be southpaw. The camera is not connected; only the event mapping is tested.

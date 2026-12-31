@@ -1,7 +1,7 @@
 // Touch, keyboard, controller and body all end up as the same thing: { x, guard, press }.
 // Motion Engine V3 event -> game command. Kept as data so new strikes only need a new line.
 export const MOTION = [
-  [/^STRIKE_JAB$/, 'jab'], [/^STRIKE_(CROSS|(LEAD|REAR)_(HOOK|UPPERCUT|OVERHAND|ELBOW|DIAGONAL_ELBOW|UP_ELBOW|ROUNDHOUSE|TEEP|KNEE|SIDE_KICK))$/, 'power'],
+  [/^STRIKE_JAB$/, 'jab'], [/^STRIKE_(CROSS|(LEAD|REAR)_(HOOK|UPPERCUT|OVERHAND|ELBOW|DIAGONAL_ELBOW|UP_ELBOW))$/, 'hook'], [/^STRIKE_(LEAD|REAR)_(ROUNDHOUSE|TEEP|KNEE|SIDE_KICK)$/, 'kick'],
   [/^DEFENSE_DOUBLE_SHIELD$/, 'rush'], [/^DEFENSE_(LEAD|REAR)_(TEMPLE_BLOCK|PARRY|SHIN_CHECK)$/, 'guard'],
   [/^DEFENSE_(SLIP_LEFT|SLIP_RIGHT|DUCK|PULL_BACK)$/, 'back'], [/^FOOTWORK_ADVANCE$/, 'forward'], [/^FOOTWORK_RETREAT$/, 'away'],
 ];
@@ -20,11 +20,11 @@ export function createMotionInput({ guardTicks = 34, stepTicks = 16, minConfiden
 }
 export const merge = (...all) => all.reduce((a, b) => ({ x: a.x || b.x, guard: a.guard || b.guard, press: a.press || b.press }), { x: 0, guard: false, press: null });
 
-const KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyL: 'guard', KeyS: 'guard', ArrowDown: 'guard', KeyJ: 'jab', KeyZ: 'jab', KeyK: 'power', KeyX: 'power', KeyI: 'rush', KeyC: 'rush' };
+const KEYS = { KeyA: 'left', ArrowLeft: 'left', KeyD: 'right', ArrowRight: 'right', KeyS: 'guard', ArrowDown: 'guard', KeyJ: 'jab', KeyZ: 'jab', KeyK: 'hook', KeyX: 'hook', KeyL: 'kick', KeyC: 'kick', KeyI: 'rush', KeyV: 'rush' }, STRIKES = new Set(['jab', 'hook', 'kick', 'rush']);
 export function createHands(root) { // touch + keyboard + controller
   const held = new Map(); let press = null, tap = { k: '', at: 0 }, was = [];
   const down = (id, k) => {
-    held.set(id, k); if (k === 'jab' || k === 'power' || k === 'rush') press = k;
+    held.set(id, k); if (STRIKES.has(k)) press = k;
     if (k === 'left' || k === 'right') { const now = performance.now(); if (tap.k === k && now - tap.at < 260) { press = k === 'right' ? 'dash' : 'back'; tap = { k: '', at: 0 }; } else tap = { k, at: now }; }
   };
   const on = k => [...held.values()].includes(k);
@@ -42,7 +42,7 @@ export function createHands(root) { // touch + keyboard + controller
     read() {
       let x = (on('right') ? 1 : 0) - (on('left') ? 1 : 0), guard = on('guard'), p = press; press = null;
       const g = [...(navigator.getGamepads?.() || [])].find(Boolean);
-      if (g) { const b = g.buttons.map(v => v.pressed), hit = n => b[n] && !was[n]; if (b[15] || g.axes[0] > .4) x = 1; if (b[14] || g.axes[0] < -.4) x = -1; guard ||= b[4] || b[5] || b[1]; p ||= hit(2) ? 'jab' : hit(3) ? 'power' : hit(7) ? 'rush' : hit(0) ? 'dash' : null; was = b; }
+      if (g) { const b = g.buttons.map(v => v.pressed), hit = n => b[n] && !was[n]; if (b[15] || g.axes[0] > .4) x = 1; if (b[14] || g.axes[0] < -.4) x = -1; guard ||= b[4] || b[5]; p ||= hit(2) ? 'jab' : hit(3) ? 'hook' : hit(1) ? 'kick' : hit(7) ? 'rush' : hit(0) ? 'dash' : null; was = b; }
       return { x, guard, press: p };
     },
   };

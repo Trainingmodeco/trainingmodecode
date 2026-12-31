@@ -1,6 +1,6 @@
 // Side view. Reads the fight state, never changes it. A first-person view would be a second file like this one.
-import { MOVES, cellAt } from './moves.js'; import { WORLD, RULES } from './sim.js';
-const H = 540, FLOOR = 484, CELL_W = 416, CELL_H = 360, SIZE = .8, FOOT = 354;
+import { MOVES, CELL, cellAt } from './moves.js'; import { WORLD, RULES } from './sim.js';
+const H = 540, FLOOR = 484, SIZE = .8;
 const HUD = '"Saira Extra Condensed","Arial Narrow",sans-serif';
 export function createView(canvas, art) {
   const g = canvas.getContext('2d'); let VW = 960, scale = 1, cam = WORLD.w / 2, shake = 0, fx = [], trail = [], ghost = [100, 100], callout = null, still = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -10,22 +10,27 @@ export function createView(canvas, art) {
 
   const inside = f => f.face > 0 ? Math.max(0, 330 - f.x) : Math.min(0, WORLD.w - 330 - f.x); // a fallen fighter stays in the picture
   // which drawing, and how it leans, for each state. Feet stay planted.
+  const STRIDE = 52; // how far one drawn step carries him: frames follow distance, so the feet do not skate
+  const walkCell = f => { const ahead = f.vx * f.face >= 0, n = Math.floor((f.t * Math.abs(f.vx) / STRIDE) * 6) % 6; return ahead ? n : 5 - n; };
   function pose(f, tick) {
-    const p = { cell: 0, x: 0, rot: 0, sx: 1, sy: 1 };
-    if (f.state === 'attack') { p.cell = cellAt(MOVES[f.move], f.t); if (f.move !== 'jab' && p.cell === 3) p.sx = 1.05; }
-    else if (f.state === 'guard' || f.state === 'blockstun') { p.cell = 5; p.rot = -.05; p.x = f.state === 'blockstun' ? -5 : 0; p.sy = .975; }
+    const p = { strip: 'jab', cell: 0, x: 0, rot: 0, sx: 1, sy: 1 }, show = (strip, cell) => { p.strip = strip; p.cell = cell; };
+    if (f.state === 'attack') Object.assign(p, cellAt(MOVES[f.move], f.t));
+    else if (f.state === 'walk') show('step', walkCell(f));
+    else if (f.state === 'guard') show('block', f.t < 3 ? 0 : 1);
+    else if (f.state === 'blockstun') { show('block', f.stun > 4 ? 2 : 1); p.x = -Math.min(6, f.stun); }
+    else if (f.state === 'dash') show('dash-forward', f.t < 4 ? 0 : f.t < 10 ? 1 : 2);
+    else if (f.state === 'back') show('dash-back', f.t < 4 ? 0 : f.t < 11 ? 1 : 2);
     else if (f.state === 'hurt') { const k = Math.min(1, f.stun / 14); p.rot = -.2 * k; p.x = -10 * k; }
-    else if (f.state === 'broken') { p.rot = -.1 + (still ? 0 : Math.sin(tick * .16) * .05); }
+    else if (f.state === 'broken') { show('block', 0); p.rot = -.12 + (still ? 0 : Math.sin(tick * .16) * .05); }
     else if (f.state === 'down' || f.state === 'ko') { const k = Math.min(1, f.t / 16); p.rot = -1.5 * k * k; p.x = -36 * k; p.in = inside(f) * k; }
     else if (f.state === 'rise') { const k = 1 - Math.min(1, f.t / 18); p.rot = -1.5 * k; p.x = -36 * k; p.in = inside(f) * k; }
-    else if (f.state === 'dash') { p.cell = 1; p.rot = .07; } else if (f.state === 'back') p.rot = -.09;
     else if (!still) p.sy = 1 - .006 * (1 + Math.sin(tick * .07)); // breathing: shoulders only, no bounce
     return p;
   }
-  function body(img, f, p, alpha, white) {
+  function body(set, f, p, alpha, white) {
     g.save(); g.globalAlpha = alpha; g.translate(f.x + p.x * f.face + (p.in || 0), FLOOR); g.scale(f.face, 1); g.rotate(p.rot); g.scale(SIZE * p.sx, SIZE * p.sy);
     if (white) g.filter = 'brightness(2.4) saturate(.4)';
-    g.drawImage(img, p.cell * CELL_W, 0, CELL_W, CELL_H, -CELL_W / 2, -FOOT, CELL_W, CELL_H); g.restore();
+    g.drawImage(set[p.strip], p.cell * CELL.w, 0, CELL.w, CELL.h, -CELL.x, -CELL.y, CELL.w, CELL.h); g.restore();
   }
   function room(s) {
     const bw = WORLD.w + 40, bh = bw * 941 / 1671, by = -62;
@@ -70,7 +75,7 @@ export function createView(canvas, art) {
       for (const f of s.f) { g.fillStyle = 'rgba(0,0,0,.5)'; g.beginPath(); const flat = f.state === 'down' || f.state === 'ko'; g.ellipse(flat ? f.x + inside(f) - f.face * 150 : f.x, FLOOR + 2, flat ? 160 : 104, 13, 0, 0, 7); g.fill(); }
       const zoom = s.f.find(f => f.state === 'attack' && f.move === 'rush' && s.freeze > 9); if (zoom) { g.fillStyle = 'rgba(8,0,18,.66)'; g.fillRect(-200, -100, 1600, 800); }
       const order = s.f[0].state === 'attack' ? [1, 0] : [0, 1];
-      for (const i of order) { const f = s.f[i], p = pose(f, s.tick), img = art.fighters[i]; if (!still && (f.state === 'dash' || f.state === 'back' || f.move === 'rush')) { if (s.tick % 3 === 0) trail.push({ i, f: { x: f.x, face: f.face }, p, a: .4 }); } }
+      for (const i of order) { const f = s.f[i], p = pose(f, s.tick); if (!still && (f.state === 'dash' || f.state === 'back' || f.move === 'rush')) { if (s.tick % 3 === 0) trail.push({ i, f: { x: f.x, face: f.face }, p, a: .4 }); } }
       trail = trail.filter(t => (t.a -= .035) > 0); for (const t of trail) body(art.fighters[t.i], t.f, t.p, t.a);
       for (const i of order) { const f = s.f[i], p = pose(f, s.tick); if (s.freeze && f.state === 'hurt') p.x += s.freeze % 2 ? 4 : -4; body(art.fighters[i], f, p, 1, s.freeze > 3 && (f.state === 'hurt' || f.state === 'ko')); }
       fx = fx.filter(e => ++e.t < 16); for (const e of fx) { const k = e.t / 16, r = (e.big ? 96 : 54) * (.35 + k); g.save(); g.translate(e.x, e.y); g.globalAlpha = 1 - k; g.strokeStyle = e.col; g.lineWidth = e.big ? 9 : 6; g.beginPath(); if (e.guard) g.arc(0, 0, r * .8, 0, 7); else for (let n = 0; n < 8; n++) { const a = n * .785 + .3; g.moveTo(Math.cos(a) * r * .45, Math.sin(a) * r * .45); g.lineTo(Math.cos(a) * r, Math.sin(a) * r); } g.stroke(); if (!e.guard && e.t < 6) { g.fillStyle = '#fff'; g.beginPath(); g.arc(0, 0, r * .3, 0, 7); g.fill(); } g.restore(); }

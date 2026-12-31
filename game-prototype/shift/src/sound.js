@@ -10,7 +10,7 @@ function hiss(freq, len, vol, q = 1) { if (!ac) return; const t = ac.currentTime
 const bell = at => { for (const [f, v] of [[830, .4], [1245, .2], [2090, .12]]) tone(f, f * .995, 1.3, v, 'sine', at); };
 export function play(e) {
   if (e.type === 'fight') bell(0); if (e.type === 'round-end') { bell(0); bell(.28); bell(.56); }
-  if (e.type === 'swing') hiss(1500, .1, .16); if (e.type === 'dash') hiss(700, .14, .16);
+  if (e.type === 'swing') hiss(e.move === 'kick' ? 760 : 1500, e.move === 'kick' ? .17 : .1, .18); if (e.type === 'dash') hiss(700, .14, .16);
   if (e.type === 'hit') { hiss(e.heavy ? 900 : 1800, e.heavy ? .16 : .08, .8); tone(e.heavy ? 170 : 230, 50, e.heavy ? .26 : .13, e.heavy ? .9 : .6); }
   if (e.type === 'block') { hiss(520, .08, .45); tone(130, 80, .09, .4); }
   if (e.type === 'break') { hiss(2600, .3, .5, 3); tone(400, 60, .35, .5, 'square'); }

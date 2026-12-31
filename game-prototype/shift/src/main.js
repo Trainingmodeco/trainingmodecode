@@ -1,7 +1,8 @@
-import { createMatch, step, NO_INPUT } from './sim.js'; import { createCpu } from './cpu.js'; import { createHands, createMotionInput, merge } from './input.js'; import { createView } from './render2d.js'; import { play, wake } from './sound.js';
+import { createMatch, step, NO_INPUT } from './sim.js'; import { createCpu } from './cpu.js'; import { createHands, createMotionInput, merge } from './input.js'; import { createView } from './render2d.js'; import { STRIPS } from './moves.js'; import { play, wake } from './sound.js';
 const $ = id => document.getElementById(id), load = src => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
 const screen = n => { document.body.dataset.screen = n; }, NAMES = ['YOU', 'GYM REGULAR'];
-const art = Promise.all(['assets/gym_proving-ground.webp', 'assets/tm-male_jab_6f.webp', 'assets/regular_jab_6f.webp'].map(load));
+const fighter = async who => Object.fromEntries(await Promise.all(Object.entries(STRIPS).map(async ([k, n]) => [k, await load(`assets/${who}_${k}_${n}f.webp`)])));
+const art = Promise.all([load('assets/gym_proving-ground.webp'), fighter('tm-male'), fighter('regular')]);
 art.then(([gym, hero, regular]) => {
   const view = createView($('stage'), { gym, fighters: [hero, regular] }), hands = createHands($('game')), motion = createMotionInput();
   let level = 'Rookie', s = createMatch(), cpu = null, paused = false, shown = false, last = 0, acc = 0, demo = [createCpu(0, 'Fighter'), createCpu(1, 'Fighter')];
