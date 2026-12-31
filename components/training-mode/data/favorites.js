@@ -53,6 +53,7 @@ export function favoriteFor(row) {
     case 'Quick Mission': return 'quickMission';
     case 'Fight Focus':
     case 'Fit Mode':
+      if (row.from === 'nightShift') return null; // the camera rep game has no shortcut of its own
       if (TAGGED[row.type].includes(row.from)) return row.from;
       if (row.arcade) return 'arcade';
       if (row.justTrain && row.type === 'Fight Focus') return 'justTrain';

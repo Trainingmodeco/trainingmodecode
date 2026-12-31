@@ -1,0 +1,570 @@
+{
+  "anchor": [
+    128,
+    420
+  ],
+  "frameSize": [
+    256,
+    448
+  ],
+  "frames": {
+    "b00": {
+      "sheet": "base.webp",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "b01": {
+      "sheet": "base.webp",
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "b02": {
+      "sheet": "base.webp",
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "b03": {
+      "sheet": "base.webp",
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "b10": {
+      "sheet": "base.webp",
+      "x": 0,
+      "y": 448,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "b11": {
+      "sheet": "base.webp",
+      "x": 256,
+      "y": 448,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "b12": {
+      "sheet": "base.webp",
+      "x": 512,
+      "y": 448,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "b13": {
+      "sheet": "base.webp",
+      "x": 768,
+      "y": 448,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "b20": {
+      "sheet": "base.webp",
+      "x": 0,
+      "y": 896,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "b21": {
+      "sheet": "base.webp",
+      "x": 256,
+      "y": 896,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "b22": {
+      "sheet": "base.webp",
+      "x": 512,
+      "y": 896,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "b23": {
+      "sheet": "base.webp",
+      "x": 768,
+      "y": 896,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e00": {
+      "sheet": "extra.webp",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e01": {
+      "sheet": "extra.webp",
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e02": {
+      "sheet": "extra.webp",
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e03": {
+      "sheet": "extra.webp",
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e10": {
+      "sheet": "extra.webp",
+      "x": 0,
+      "y": 448,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e11": {
+      "sheet": "extra.webp",
+      "x": 256,
+      "y": 448,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e12": {
+      "sheet": "extra.webp",
+      "x": 512,
+      "y": 448,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e13": {
+      "sheet": "extra.webp",
+      "x": 768,
+      "y": 448,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e20": {
+      "sheet": "extra.webp",
+      "x": 0,
+      "y": 896,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e21": {
+      "sheet": "extra.webp",
+      "x": 256,
+      "y": 896,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e22": {
+      "sheet": "extra.webp",
+      "x": 512,
+      "y": 896,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e23": {
+      "sheet": "extra.webp",
+      "x": 768,
+      "y": 896,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e30": {
+      "sheet": "extra.webp",
+      "x": 0,
+      "y": 1344,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e31": {
+      "sheet": "extra.webp",
+      "x": 256,
+      "y": 1344,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e32": {
+      "sheet": "extra.webp",
+      "x": 512,
+      "y": 1344,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "e33": {
+      "sheet": "extra.webp",
+      "x": 768,
+      "y": 1344,
+      "w": 256,
+      "h": 448,
+      "mirror": false
+    },
+    "m00": {
+      "sheet": "base.webp",
+      "x": 0,
+      "y": 0,
+      "w": 256,
+      "h": 448,
+      "mirror": true
+    },
+    "m01": {
+      "sheet": "base.webp",
+      "x": 256,
+      "y": 0,
+      "w": 256,
+      "h": 448,
+      "mirror": true
+    },
+    "m02": {
+      "sheet": "base.webp",
+      "x": 512,
+      "y": 0,
+      "w": 256,
+      "h": 448,
+      "mirror": true
+    },
+    "m03": {
+      "sheet": "base.webp",
+      "x": 768,
+      "y": 0,
+      "w": 256,
+      "h": 448,
+      "mirror": true
+    },
+    "m10": {
+      "sheet": "base.webp",
+      "x": 0,
+      "y": 448,
+      "w": 256,
+      "h": 448,
+      "mirror": true
+    },
+    "m11": {
+      "sheet": "base.webp",
+      "x": 256,
+      "y": 448,
+      "w": 256,
+      "h": 448,
+      "mirror": true
+    },
+    "m12": {
+      "sheet": "base.webp",
+      "x": 512,
+      "y": 448,
+      "w": 256,
+      "h": 448,
+      "mirror": true
+    },
+    "m13": {
+      "sheet": "base.webp",
+      "x": 768,
+      "y": 448,
+      "w": 256,
+      "h": 448,
+      "mirror": true
+    },
+    "m20": {
+      "sheet": "base.webp",
+      "x": 0,
+      "y": 896,
+      "w": 256,
+      "h": 448,
+      "mirror": true
+    },
+    "m21": {
+      "sheet": "base.webp",
+      "x": 256,
+      "y": 896,
+      "w": 256,
+      "h": 448,
+      "mirror": true
+    },
+    "m22": {
+      "sheet": "base.webp",
+      "x": 512,
+      "y": 896,
+      "w": 256,
+      "h": 448,
+      "mirror": true
+    },
+    "m23": {
+      "sheet": "base.webp",
+      "x": 768,
+      "y": 896,
+      "w": 256,
+      "h": 448,
+      "mirror": true
+    }
+  },
+  "clips": {
+    "jab": {
+      "label": "Jab",
+      "seq": [
+        "b00",
+        "b01",
+        "b02",
+        "b03",
+        "b00"
+      ],
+      "ms": [
+        120,
+        75,
+        70,
+        80,
+        125
+      ],
+      "contact": 2
+    },
+    "cross": {
+      "label": "Cross",
+      "seq": [
+        "b00",
+        "b11",
+        "b12",
+        "b13",
+        "b00"
+      ],
+      "ms": [
+        120,
+        90,
+        75,
+        90,
+        125
+      ],
+      "contact": 2
+    },
+    "hook": {
+      "label": "Lead Hook",
+      "seq": [
+        "b00",
+        "b21",
+        "b22",
+        "b23",
+        "b22",
+        "b21",
+        "b00"
+      ],
+      "ms": [
+        125,
+        80,
+        60,
+        80,
+        65,
+        70,
+        115
+      ],
+      "contact": 3
+    },
+    "rearHook": {
+      "label": "Rear Hook",
+      "seq": [
+        "b00",
+        "e32",
+        "m22",
+        "m23",
+        "m22",
+        "e32",
+        "b00"
+      ],
+      "ms": [
+        115,
+        75,
+        60,
+        85,
+        65,
+        70,
+        115
+      ],
+      "contact": 3
+    },
+    "leadUpper": {
+      "label": "Lead Uppercut",
+      "seq": [
+        "b00",
+        "e01",
+        "e02",
+        "e03",
+        "e02",
+        "e01",
+        "b00"
+      ],
+      "ms": [
+        115,
+        85,
+        60,
+        80,
+        60,
+        80,
+        115
+      ],
+      "contact": 3
+    },
+    "rearUpper": {
+      "label": "Rear Uppercut",
+      "seq": [
+        "b00",
+        "e11",
+        "e12",
+        "e13",
+        "e12",
+        "e11",
+        "b00"
+      ],
+      "ms": [
+        115,
+        90,
+        65,
+        80,
+        65,
+        80,
+        115
+      ],
+      "contact": 3
+    },
+    "shell": {
+      "label": "Shell Block",
+      "seq": [
+        "b00",
+        "e20",
+        "e21",
+        "e20",
+        "b00"
+      ],
+      "ms": [
+        125,
+        90,
+        210,
+        90,
+        125
+      ]
+    },
+    "slipLeft": {
+      "label": "Slip Left",
+      "seq": [
+        "b00",
+        "e22",
+        "e22",
+        "b00"
+      ],
+      "ms": [
+        140,
+        90,
+        120,
+        125
+      ]
+    },
+    "slipRight": {
+      "label": "Slip Right",
+      "seq": [
+        "b00",
+        "e23",
+        "e23",
+        "b00"
+      ],
+      "ms": [
+        140,
+        90,
+        120,
+        125
+      ]
+    },
+    "defLeft": {
+      "label": "Defense Left",
+      "seq": [
+        "b00",
+        "e22",
+        "e30",
+        "e22",
+        "b00"
+      ],
+      "ms": [
+        125,
+        85,
+        115,
+        85,
+        125
+      ]
+    },
+    "defRight": {
+      "label": "Defense Right",
+      "seq": [
+        "b00",
+        "e23",
+        "e31",
+        "e23",
+        "b00"
+      ],
+      "ms": [
+        125,
+        85,
+        115,
+        85,
+        125
+      ]
+    },
+    "flurry": {
+      "label": "Flurry",
+      "seq": [
+        "b00",
+        "b01",
+        "b02",
+        "b03",
+        "b11",
+        "b12",
+        "b13",
+        "b21",
+        "b22",
+        "b23",
+        "b22",
+        "b00"
+      ],
+      "ms": [
+        110,
+        65,
+        55,
+        55,
+        55,
+        55,
+        55,
+        55,
+        50,
+        70,
+        65,
+        155
+      ]
+    }
+  }
+}

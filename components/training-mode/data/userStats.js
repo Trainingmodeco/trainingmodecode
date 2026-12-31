@@ -179,6 +179,26 @@ export function addFitModeSession(exercisesCompleted, totalExercises, difficulty
   return xpEarned;
 }
 
+// Fit Mode > Night Shift (the camera rep game, FitNightShift.jsx): one round is one Fit Mode row. The XP is worked out
+// by the app (data/nightShiftResult.js), never taken from the game page.
+export function addNightShiftSession(xpAward, { level, game, move, reps } = {}) {
+  const stats = loadStats();
+  stats.xp += xpAward;
+  stats.sessions.push({
+    id: makeId(),
+    type: 'Fit Mode',
+    completedAt: new Date().toISOString(),
+    difficulty: level || null,
+    completedCount: 1,
+    totalCount: 1,
+    xpEarned: xpAward,
+    from: 'nightShift',
+    nightShift: { game: game || null, move: move || null, reps: reps | 0 },
+  });
+  saveStats(stats);
+  return xpAward;
+}
+
 // A guided Quick Mission's XP: 15 per exercise done, plus the finish bonus
 // only when nothing was skipped. A run that reached the end by skipping a
 // move still pays its exercises, but not the bonus. The complete screen

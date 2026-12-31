@@ -1,0 +1,13 @@
+details.offlinePack{display:block;box-sizing:border-box;width:100%;margin:8px 0;text-align:left;font:500 14px/1.45 system-ui,sans-serif;letter-spacing:0;text-transform:none;color:#eee8ff}
+body.tracking details.offlinePack{display:none}
+details.offlinePack>summary{cursor:pointer;font:650 14px system-ui,sans-serif;color:#cfb8ff;letter-spacing:.01em;background:transparent;padding:10px 0;min-height:auto}
+details.offlinePack[open]>summary{color:#ffcf65}
+.offlinePack .packBody{border:1px solid #563876;background:#171025;border-radius:12px;padding:16px;max-width:620px;box-sizing:border-box}
+.offlinePack strong{font-size:16px;color:#fff}
+.offlinePack .packBody p{font:500 14px/1.5 system-ui,sans-serif;color:#dcd3ea;text-transform:none;margin:7px 0 11px}
+.offlinePack .packActions{display:flex;gap:8px;flex-wrap:wrap}
+.offlinePack .packActions button{background:#302040;border:1px solid #966ad3;color:#fff;font:700 14px system-ui,sans-serif;letter-spacing:0;border-radius:9px;padding:10px 14px;min-height:42px;text-transform:none;cursor:pointer}
+.offlinePack .packActions button.store{background:#ffd15f;color:#21142a;border-color:#ffd15f}
+.offlinePack progress{width:100%;margin-top:12px;accent-color:#9dffcf}
+.offlinePack [hidden],.offlinePack p:empty{display:none!important}
+.offlinePack .packBody p[role=status]{color:#b7f8ee;margin-bottom:0}
