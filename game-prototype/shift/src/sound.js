@@ -16,6 +16,7 @@ export function play(e) {
   if (e.type === 'block') { hiss(520, .08, .45); tone(130, 80, .09, .4); }
   if (e.type === 'break') { hiss(2600, .3, .5, 3); tone(400, 60, .35, .5, 'square'); }
   if (e.type === 'parry') { hiss(4200, .16, .5, 4); tone(1500, 700, .2, .3, 'triangle'); tone(150, 70, .1, .4); }
+  if (e.type === 'wind') { tone(260, 780, .5, .3, 'triangle'); hiss(900, .5, .3); }
   if (e.type === 'slip') { hiss(1100, .22, .3, 2); tone(420, 840, .12, .16); }
   if (e.type === 'tell') tone(LEG.has(e.move) ? 330 : 520, LEG.has(e.move) ? 330 : 520, .07, .16, 'triangle'); // low note: a kick is coming
   if (e.type === 'takedown') { tone(110, 34, .4, .9); hiss(380, .3, .6); }

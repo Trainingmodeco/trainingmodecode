@@ -109,7 +109,7 @@ export function createView(canvas, art) {
     set stance(v) { pov.stance = v; },
     event(e, s) {
       pov.event(e, s); if (e.type === 'parry') { shake = 6; fx.push({ x: e.x, y: FLOOR - e.y, t: 0, big: true, col: '#fff' }, { x: e.x, y: FLOOR - e.y, t: 0, col: '#5fe0ff', guard: true }); callout = { t: 0, text: e.sprawl ? 'SPRAWL' : e.kick ? 'CHECKED' : 'PARRY', i: e.i }; }
-      const said = e.type === 'slip' ? 'SLIPPED' : e.type === 'takedown' ? 'TAKEDOWN' : e.type === 'up' && e.escaped ? 'ESCAPED' : e.move === 'kick2' && e.type === 'swing' ? 'DOUBLE KICK' : null; if (said) callout = { t: 0, text: said, i: e.type === 'up' ? 1 - e.i : e.i };
+      const said = e.type === 'slip' ? 'SLIPPED' : e.type === 'wind' ? 'SECOND WIND' : e.type === 'takedown' ? 'TAKEDOWN' : e.type === 'up' && e.escaped ? 'ESCAPED' : e.move === 'kick2' && e.type === 'swing' ? 'DOUBLE KICK' : null; if (said) callout = { t: 0, text: said, i: e.type === 'up' ? 1 - e.i : e.i };
       if (e.type === 'takedown') shake = 12; if (e.type === 'style' && !e.i) banner = { t: 0, text: STYLES[e.style].name };
       if (e.type === 'pov-end' && s.practice) move = { name: 'rush', sum: e.sum };
       if (e.type === 'hit') { shake = e.heavy ? 11 : 4; fx.push({ x: e.x, y: FLOOR - e.y, t: 0, big: e.heavy, col: '#ffd84a' }); if (s.practice && e.i === 0) move = { name: e.move, sum: e.dmg + (e.combo > 1 && move ? move.sum : 0) }; if (e.counter) callout = { t: 0, text: 'COUNTER', i: e.i }; }

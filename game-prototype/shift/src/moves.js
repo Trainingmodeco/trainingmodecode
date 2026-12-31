@@ -191,7 +191,7 @@ export const STYLES = {
 };
 // name on the button, and the full name for the move list and call-outs
 export const LABELS = { jab: 'JAB', cross: 'CROSS', hook: 'LEAD HOOK', uppercut: 'REAR UPPERCUT', kick: 'ROUNDHOUSE', teep: 'FRONT TEEP', spin: 'SPINNING BACK KICK', superman: 'SUPERMAN PUNCH', dive: 'DIVE KICK',
-  airDive: 'DIVE KICK', airJab: 'AIR JAB', airCross: 'AIR CROSS', airKick: 'FLYING KICK', airKnee: 'FLYING KNEE', rush: 'SUPER', bodyJab: 'BODY JAB', bodyHook: 'BODY HOOK', overhand: 'OVERHAND RIGHT',
+  airDive: 'DIVE KICK', airJab: 'AIR JAB', airCross: 'AIR CROSS', airKick: 'FLYING KICK', airKnee: 'AIR KNEE', rush: 'SUPER', bodyJab: 'BODY JAB', bodyHook: 'BODY HOOK', overhand: 'OVERHAND RIGHT',
   kick2: 'DOUBLE KICK', lowKick: 'LOW KICK', highKick: 'HIGH KICK', sideKick: 'SIDE KICK', scissor: 'SCISSOR KICK', elbow: 'ELBOW', upElbow: 'RISING ELBOW', knee: 'CLINCH KNEE', flyKnee: 'FLYING KNEE', backfist: 'SPINNING BACK FIST', shoot: 'TAKEDOWN', ground: 'GROUND PUNCH' };
 export const SHORT = { hook: 'HOOK', uppercut: 'UPPER', kick: 'KICK', teep: 'TEEP', spin: 'SPIN', superman: 'SUPERMAN', dive: 'DIVE', airDive: 'DIVE', airKick: 'KICK', airKnee: 'KNEE', airJab: 'JAB', airCross: 'CROSS', bodyJab: 'BODY', bodyHook: 'BODY', overhand: 'OVER', kick2: 'DOUBLE',
   lowKick: 'LOW', highKick: 'HIGH', sideKick: 'SIDE', scissor: 'SCISSOR', upElbow: 'RISING', knee: 'KNEE', flyKnee: 'FLY KNEE', backfist: 'BACKFIST', shoot: 'SHOOT', ground: 'PUNCH' };

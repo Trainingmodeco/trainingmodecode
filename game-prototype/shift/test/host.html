@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>Stand-in for the app</title>
+<!-- What the app will do in step 2, with made-up history. Open http://127.0.0.1:8731/test/host.html -->
+<style>body{margin:0;font:16px system-ui;background:#111;color:#fff}iframe{display:block;border:0;width:100%;height:calc(100vh - 40px)}#log{height:40px;line-height:40px;padding:0 12px}</style>
+<div id="log">Waiting for the game</div><iframe id="game" src="../index.html?embed=app" allow="camera; autoplay; gamepad" title="Shift"></iframe>
+<script type="module">
+import { buildCard } from '../src/card.js'; import { checkResult, awardFor, newDay } from '../src/result.js';
+const frame = document.getElementById('game'), seen = new Set(), history = { sessions: [{ type: 'Fit Mode', xpEarned: 900 }, { type: 'Cardio', xpEarned: 450 }, { type: 'Quick Mission', xpEarned: 120 }], learned: ['shared:jab', 'kickboxing:spinning-back-kick'] }; let today = newDay();
+const send = m => frame.contentWindow.postMessage(m, location.origin), say = t => { document.getElementById('log').textContent = t; };
+addEventListener('message', e => { if (e.source !== frame.contentWindow || e.origin !== location.origin) return;
+  if (e.data?.type === 'shift_ready') { send(buildCard(history)); say('Card sent'); }
+  if (e.data?.type === 'shift_result') { const c = checkResult(e, { origin: location.origin, source: frame.contentWindow, seen }); if (!c.ok) return say('Refused: ' + c.reasons); seen.add(c.result.id); const a = awardFor(c.result, today); today = a.today; send({ type: 'shift_award', v: 1, id: c.result.id, xp: a.xp, capped: a.capped }); say(`${c.result.outcome}, ${c.result.input}: ${a.xp} XP`); } });
+</script>

@@ -26,6 +26,24 @@ The lists come from one table, `STYLES` in `src/moves.js`.
 - Body shots drain stamina, low kicks slow the walk
 - Super: `SUPER` and `POV`. The clock waits, only the burning last strike can knock out
 
+## Link to the app
+
+The app builds a fighter card from its training history, the game fights with it and sends back counts, the app works
+out the XP. No server. The game never reads the app's storage and never names an XP number.
+
+| File | Does |
+|---|---|
+| `src/card.js` | `buildCard` (app side), `readCard` (game side), which training feeds which stat, which moves are earned |
+| `src/result.js` | What a fight sends back, `checkResult` and `awardFor` (app side) |
+| `src/link.js` | The messages. Only on with `?embed=app`, inside a frame on the same site |
+| `test/host.html` | A stand-in for the app with made-up history |
+
+- Stats come from lifetime XP, 15 to 100. A first day card fights with the same numbers as no card. `TOP` in `src/sim.js` is a fully trained fighter
+- Special moves (`SPECIALS`) open with training. A locked one throws the next best strike. No card or practice: all open. `EARN = false` opens them for everyone
+- Strikes learned in the app's Practice hit 10% harder (`LESSONS`)
+- XP (`PAY`): a button fight earns 2, five times a day, and does not raise stats. Camera fights earn Pad Work's 30 a minute, up to three minutes a day
+- Outside the app, Your fighter on the title screen offers made-up athletes
+
 ## First person
 
 `createMatch({ fp: true })`. The same rules with a camera behind your own fists. Every opponent strike is announced

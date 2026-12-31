@@ -1,6 +1,6 @@
 // The fight itself. No drawing, no sound, no clock: same state + same inputs = same result.
 // State is plain JSON, so any view (side-on, first person) can draw it and it can be saved mid-fight.
-import { MOVES, STYLES, ORDER, KICKS, POV, SUPER, lengthOf } from './moves.js';
+import { MOVES, STYLES, ORDER, KICKS, POV, SUPER, lengthOf } from './moves.js'; import { lockedFor, shareOf, INSTEAD, LEARNED } from './card.js';
 
 export const WORLD = { w: 1080, near: 104, far: 470, fpFar: 270, edge: 90 };
 export const RULES = { round: 45 * 60, wins: 1, intro: 66, over: 170, hp: 100 }; // the opening bout: one short round
@@ -16,24 +16,24 @@ export const NO_INPUT = { x: 0, y: 0, guard: false, press: null };
 
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
-// The app's fighterProfile.js output -> this game's numbers. No profile = an even fighter.
-export function statsFrom(profile) {
-  const d = profile?.derived;
-  if (!d) return { dmg: 1, stam: 100, regen: 0.34, meter: 1, reach: 0, combo: 5, comboDmg: 1 };
-  return {
-    dmg: clamp(d.strikeDamageMultiplier, .7, 1.8), stam: clamp(55 + d.staminaPoolSeconds * 1.5, 70, 145),
-    regen: clamp(.2 + d.staminaRegenPerSecond * .09, .2, .5), meter: clamp(d.hitXpMultiplier, 1, 2.5),
-    reach: clamp(d.strikeRangeBonus, 0, .15), combo: clamp(d.maxComboLength, 3, 12), comboDmg: clamp(d.comboDamageMultiplier, 1, 1.6),
-  };
+// A fighter card (card.js) -> this game's numbers. No card = an even fighter with every move open.
+// TOP is a fully trained fighter. Training only adds: the lowest card is the even fighter.
+const EVEN = { dmg: 1, stam: 100, regen: .34, meter: 1, reach: 0, combo: 5, comboDmg: 1, tough: 1, wind: 0 };
+const TOP = { dmg: ['power', 1.26], comboDmg: ['speed', 1.7], combo: ['speed', 10], stam: ['stamina', 140], wind: ['stamina', 21], meter: ['technique', 2.1], reach: ['technique', .12], regen: ['grit', .46], tough: ['grit', .87] };
+export function statsFrom(card) {
+  const o = { ...EVEN, learned: card?.learned || [], locked: lockedFor(card) }; if (!card) return o;
+  for (const [k, [stat, top]] of Object.entries(TOP)) o[k] = EVEN[k] + (top - EVEN[k]) * shareOf(card.stats[stat]);
+  o.combo = Math.round(o.combo); return o;
 }
 const fighter = (x, face, stats) => ({ x, y: 0, vy: 0, jx: 0, lag: 0, spinT: 0, face, stats, hp: RULES.hp, stam: stats.stam, meter: 0, wins: 0,
-  state: 'idle', t: 0, move: null, landed: 0, vx: 0, stun: 0, buf: null, bufT: 0, combo: 0, gassed: false, calm: 0, diag: 0, low: 0, caught: null, checked: false, style: 'kickboxing', lean: 0, slip: 0, leg: 0, body: false, ground: null, close: 0 });
+  state: 'idle', t: 0, move: null, landed: 0, vx: 0, stun: 0, buf: null, bufT: 0, combo: 0, gassed: false, calm: 0, diag: 0, low: 0, caught: null, checked: false, style: 'kickboxing', lean: 0, slip: 0, leg: 0, body: false, ground: null, close: 0, winded: false });
 
-export function createMatch({ seed = 1, profiles = [], wins = RULES.wins, ticks = RULES.round, practice = false, cinematic = false, styles = [], fp = false, tell = 30 } = {}) {
+const SECOND = 30; // second wind: once a fight, below this much health, cardio gives some of it back
+export function createMatch({ seed = 1, cards = [], wins = RULES.wins, ticks = RULES.round, practice = false, cinematic = false, styles = [], fp = false, tell = 30 } = {}) {
   const s = { tick: 0, practice, cinematic, super: null, fp, tell, rng: seed >>> 0 || 1, phase: 'intro', phaseT: 0, round: 1, wins, ticks, clock: ticks, freeze: 0, winner: null, last: null,
-    f: [fighter(WORLD.w / 2 - 170, 1, statsFrom(profiles[0])), fighter(WORLD.w / 2 + 170, -1, statsFrom(profiles[1]))] };
+    f: [fighter(WORLD.w / 2 - 170, 1, statsFrom(cards[0])), fighter(WORLD.w / 2 + 170, -1, statsFrom(cards[1]))] };
   s.f.forEach((f, i) => { if (STYLES[styles[i]]) f.style = styles[i]; });
-  if (practice) s.f[0].meter = 100;
+  if (practice) { s.f[0].meter = 100; s.f[0].stats.locked = []; } // everything can be tried on the silhouette
   return s;
 }
 export function random(s) { s.rng = (Math.imul(s.rng, 1664525) + 1013904223) >>> 0; return s.rng / 4294967296; }
@@ -55,13 +55,15 @@ function begin(f, name, out, i) {
 const pointing = (f, input) => { const fwd = Math.sign(input.x || 0) === f.face; if (fwd && (input.y < 0 || f.low)) f.diag = 13; else if (f.diag) f.diag--; if (input.y < 0) f.low = 10; else if (f.low) f.low--; };
 const styleOf = f => STYLES[f.style];
 function remember(f, input) { const d = f.diag > 0 && !!styleOf(f).downForward?.[input.press]; f.buf = { press: input.press, forward: d || Math.sign(input.x || 0) === f.face, down: d || input.y < 0 || !!input.lean }; f.bufT = 9; }
+// A special move that is not open yet is stepped over, so the button still throws something.
+const shut = (f, m) => !!f.stats?.locked.includes(m), openIn = (f, m) => (m && !shut(f, m) ? m : null), known = (f, m) => (shut(f, m) ? INSTEAD[m] : m);
 export function commandFor(f, { press, forward, down }) {
-  const C = styleOf(f); if (!(press in C.stand)) return press;
-  if (f.state === 'jump') return (down && C.airDown?.[press]) || C.air[press];
-  if (f.state === 'attack' && C.again?.[f.move]?.[press]) return C.again[f.move][press];
-  if (f.spinT && C.back?.[press]) return C.back[press];
+  const C = styleOf(f); if (!(press in C.stand)) return known(f, press);
+  if (f.state === 'jump') return (down && openIn(f, C.airDown?.[press])) || C.air[press];
+  if (f.state === 'attack' && openIn(f, C.again?.[f.move]?.[press])) return C.again[f.move][press];
+  if (f.spinT && openIn(f, C.back?.[press])) return C.back[press];
   const fwd = forward || f.state === 'dash', low = down || f.state === 'weave';
-  return (fwd && low && C.downForward?.[press]) || (low && C.down[press]) || (fwd && C.forward[press]) || C.stand[press];
+  return (fwd && low && openIn(f, C.downForward?.[press])) || (low && openIn(f, C.down[press])) || (fwd && C.forward[press]) || C.stand[press];
 }
 function allowed(f, cmd) {
   const m = MOVES[cmd]; if (!m) return canAct(f);
@@ -135,7 +137,7 @@ function takedown(s, a, b, i) {
 function grapple(s, f, i, input, out) {
   const foe = s.f[1 - i]; f.x += (f.ground.x - f.x) * .22; if (f.state === 'off') return; if (f.state === 'pinned') { if (input.press && f.t > 12 && ++foe.ground.esc >= GROUND.escape) standUp(s, foe, f, out, 1 - i, true); return; }
   const g = f.ground; g.last++; if (input.press && f.t > 14 && g.last >= GROUND.gap && g.n < GROUND.most) {
-    g.n++; g.last = 0; const was = foe.hp, dmg = GROUND.dmg * f.stats.dmg; foe.hp = Math.max(0, was - dmg); f.combo++; f.meter = Math.min(100, f.meter + 4); out.push({ type: 'hit', i, x: foe.x + f.face * 150, y: 40, move: 'ground', heavy: false, combo: f.combo, dmg, ko: foe.hp <= 0 && !s.practice }); s.freeze = 3;
+    g.n++; g.last = 0; const was = foe.hp, dmg = GROUND.dmg * f.stats.dmg * foe.stats.tough; foe.hp = Math.max(0, was - dmg); f.combo++; f.meter = Math.min(100, f.meter + 4); out.push({ type: 'hit', i, x: foe.x + f.face * 150, y: 40, move: 'ground', heavy: false, combo: f.combo, dmg, ko: foe.hp <= 0 && !s.practice }); s.freeze = 3;
     if (foe.hp <= 0 && !s.practice) { foe.ground = null; getOff(f, foe); set(foe, 'ko'); foe.t = 30; s.freeze = 20; return; }
   }
   if (f.t >= GROUND.time || (g.n >= GROUND.most && g.last > 22)) standUp(s, f, foe, out, i, false);
@@ -145,6 +147,7 @@ function standUp(s, a, b, out, i, escaped) { // a was on top
   b.ground = null; getOff(a, b); set(b, 'rise'); out.push({ type: 'up', i, escaped });
 }
 const LOW = new Set(['bodyJab', 'bodyHook', 'shoot']), SWEEP = { hook: 1, backfist: 1, overhand: -1 }; // the side of your screen a swinging punch comes from: leaning into it does not work
+const lesson = a => (a.stats.learned.includes(a.move) ? LEARNED : 1);
 const missed = (a, b) => b.state === 'weave' && b.t >= WEAVE.from && b.t < WEAVE.to && !KICKS.has(a.move) && !LOW.has(a.move) && a.move !== 'rush' && !(Math.abs(b.lean) === 1 && SWEEP[a.move] === b.lean);
 const safe = f => f.ground || f.state === 'down' || f.state === 'rise' || f.state === 'ko' || (f.state === 'back' && f.t < 9);
 
@@ -166,7 +169,7 @@ function strike(s, a, i, out) {
     if (b.state === 'attack' && MOVES[b.move].armor > b.t) { out.push({ type: 'block', i, x, y }); continue; }
     const counter = (b.state === 'attack' && !b.landed) || b.state === 'tell' || a.slip > 0, slipped = a.slip > 0, stringing = b.state === 'hurt' || b.state === 'broken';
     a.combo = stringing ? a.combo + 1 : 1;
-    const dmg = h.dmg * a.stats.dmg * (a.gassed ? .6 : 1) * (slipped ? WEAVE.counter : counter ? 1.25 : 1) * (a.combo > 1 ? a.stats.comboDmg * Math.max(.5, 1 - .1 * (a.combo - 1)) : 1);
+    const dmg = h.dmg * a.stats.dmg * b.stats.tough * lesson(a) * (a.gassed ? .6 : 1) * (slipped ? WEAVE.counter : counter ? 1.25 : 1) * (a.combo > 1 ? a.stats.comboDmg * Math.max(.5, 1 - .1 * (a.combo - 1)) : 1);
     a.slip = 0; b.hp = Math.max(0, b.hp - dmg); b.move = null; b.lean = 0; b.body = (h.y ?? 200) < 170; if (h.wind) { b.stam = Math.max(0, b.stam - h.wind); if (!b.stam) b.gassed = true; } if (h.leg) b.leg = h.leg; b.vx = a.face * h.push; b.stun = h.stun + (counter ? 6 : 0);
     a.meter = Math.min(100, a.meter + (m.spend ? 0 : m.meter * a.stats.meter)); b.meter = Math.min(100, b.meter + dmg * .7);
     if (b.hp <= 0 && !s.practice) { set(b, 'ko'); b.vx = a.face * 9; s.freeze = 22; } else { if (b.y > 0) b.vy = Math.max(b.vy, 4); set(b, h.down || b.y > 0 || b.hp <= 0 ? 'down' : 'hurt'); s.freeze = h.heavy ? 9 : 5; }
@@ -209,13 +212,13 @@ function charge(s, i, out) {
   s.super = { i, phase: 'charge', t: 0, left: SUPER.time, n: 0, sum: 0, last: null, buf: null, spin: 0, stop: 0, hit: null, react: 0, reactT: 99 }; out.push({ type: 'super', i, move: 'rush' });
 }
 export function povCommand(S, f, { press, x = 0, y = 0 }) {
-  const C = styleOf(f), fwd = Math.sign(x) === f.face, low = y < 0; if (POV[press]) return press; if (press === 'tri') return C.air.tri; if (!(press in C.stand)) return null;
-  const cmd = y > 0 ? C.air[press] : S.spin && C.back?.[press] ? C.back[press] : (((fwd && low) || f.diag > 0) && C.downForward?.[press]) || (low && C.down[press]) || (fwd && C.forward[press]) || C.stand[press];
+  const C = styleOf(f), fwd = Math.sign(x) === f.face, low = y < 0; if (POV[press]) return known(f, press); if (press === 'tri') return C.air.tri; if (!(press in C.stand)) return null;
+  const cmd = y > 0 ? C.air[press] : S.spin && openIn(f, C.back?.[press]) ? C.back[press] : (((fwd && low) || f.diag > 0) && openIn(f, C.downForward?.[press])) || (low && openIn(f, C.down[press])) || (fwd && C.forward[press]) || C.stand[press];
   return cmd === 'shoot' ? 'knee' : cmd; // no takedowns through your own eyes
 }
-const flurry = (s, f, last) => { const C = styleOf(f), all = [...new Set([C.stand, C.stand, C.forward, C.down, C.downForward || {}, C.back || {}].flatMap(Object.values))].filter(m => POV[m] && m !== last); return all[Math.floor(random(s) * all.length)]; };
+const flurry = (s, f, last) => { const C = styleOf(f), all = [...new Set([C.stand, C.stand, C.forward, C.down, C.downForward || {}, C.back || {}].flatMap(Object.values))].filter(m => POV[m] && m !== last && !shut(f, m)); return all[Math.floor(random(s) * all.length)]; };
 function land(s, S, me, foe, out) {
-  const m = POV[S.hit.move], end = S.phase === 'finish', dmg = (end ? SUPER.finish : SUPER.rate * (m.at + 4)) * me.stats.dmg;
+  const m = POV[S.hit.move], end = S.phase === 'finish', dmg = (end ? SUPER.finish : SUPER.rate * (m.at + 4)) * me.stats.dmg * foe.stats.tough;
   S.hit.landed = true; S.n++; const was = foe.hp; foe.hp = Math.max(end ? 0 : Math.min(1, was), was - dmg); S.sum += was - foe.hp; S.react = end ? 5 : m.react; S.reactT = 0; S.stop = end ? 0 : m.at > 6 ? 3 : 1;
   out.push({ type: 'pov-hit', i: S.i, move: S.hit.move, n: S.n, heavy: m.at > 6, finish: end, dmg, sum: S.sum });
 }
@@ -264,6 +267,7 @@ export function step(s, inputs) {
   if (s.freeze || s.super) return out;
   s.f.forEach((f, i) => advance(f, s.f[1 - i])); if (live) { strike(s, s.f[0], 0, out); strike(s, s.f[1], 1, out); }
   spacing(s);
+  if (live && !s.practice) s.f.forEach((f, i) => { if (f.stats.wind && !f.winded && f.hp > 0 && f.hp <= SECOND) { f.winded = true; f.hp += f.stats.wind; f.stam = Math.max(f.stam, f.stats.stam * .6); f.gassed = false; out.push({ type: 'wind', i }); } });
   s.f.forEach((f, i) => { if (canAct(s.f[1 - i]) && f.state !== 'attack') f.combo = 0; });
   if (live && s.practice) keepPractising(s);
   else if (live) {
