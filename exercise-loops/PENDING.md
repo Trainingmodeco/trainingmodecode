@@ -1,6 +1,6 @@
 # Waiting on the owner (read this first, and remind them)
 
-Written 2026-11-22, last updated 2026-12-16 (sections 2, 5 and 9). The owner said: do not record now, remind me later, and tell me what is submitted and what is missing.
+Written 2026-11-22, last updated 2026-12-20 (sections 2, 5, 9 and 10). The owner said: do not record now, remind me later, and tell me what is submitted and what is missing.
 
 ## 1. New exercise names: ADDED and RECORDED 2026-11-27 (loops still staged)
 
@@ -159,3 +159,14 @@ rounds, length and gear above are all the app says, so the coach chooses the mov
 
 Also still without a video (short technique tutorials, not tapes): Practice mode techniques; the list is `MISSING-VIDEOS.md` section 2.
 When the owner talks about filming, YouTube or the tapes, remind them of this section in one line.
+
+## 10. New names from the loop board: Teep to Knee, Teep Chamber to Lunge, Jab Cross Switch Kick (owner, 2026-12-20)
+
+The owner approved a new loop on the Exercise Loop Board (filmed 2026-12-13, file 20261213_121523.mp4, folder "Final Training Mode San Pedro Filming")
+and named it **Teep to Knee** (the board's guess was Knee Strikes). It is not in the library yet: when the owner says add the new names, add it
+(Fight/strike move, check where it belongs) and record its five coach lines (name, complete, straight into, skipping to, back to) in both voices
+(about 10 clips, about 2 credits). Until then neither the timer nor the app can say it aloud. When the owner talks about loops or recording,
+remind them of this in one line.
+
+Also named on the board the same day: **Teep Chamber to Lunge** (was Standing Knee Drives, approved) and **Jab Cross Switch Kick** (was Switch Kick; only named,
+not yet ticked or approved). Same job for each: library entry, then the five coach lines in both voices. More names may follow as the owner goes through the board.
