@@ -34,6 +34,7 @@ import { encouragementIntervalSec } from './data/coachEncouragement';
 import FinishWorkoutConfirm from './shared/FinishWorkoutConfirm';
 import { canFinishEarly } from './data/builderFinish';
 import swallowNextClick from './shared/swallowNextClick';
+import { pressable } from './shared/press';
 
 // Design 34 — voice-guided Workout Builder player (Quick Mission style).
 // Cycles through the generated list one set at a time:
@@ -1206,10 +1207,13 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
           // The clean tap's start (see rowPointerUp): only a click that ends
           // a tap the gesture engine saw on this row.
           onClick={() => { if (tapRef.current === i) { tapRef.current = null; startFromRow(i); } }}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === 'Enter' || e.key === ' ')) { e.preventDefault(); startFromRow(i); } }}
           className={isGlow ? 'wm-glow' : undefined}
           style={{
             position: 'relative', display: 'flex', alignItems: 'center', gap: 10, padding: chain ? '7px 10px' : '9px 11px', borderRadius: chain ? 6 : 9,
-            boxSizing: 'border-box', minHeight: chain ? 44 : 52, touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none',
+            boxSizing: 'border-box', minHeight: chain ? 44 : 52, touchAction: 'pan-y pinch-zoom', userSelect: 'none', WebkitUserSelect: 'none',
             background: isGlow ? 'linear-gradient(135deg, rgba(253,224,71,0.12), rgba(168,85,247,0.08))' : st === 'now' ? 'rgba(168,85,247,0.13)' : chain ? 'rgba(26,10,46,0.85)' : '#1a0a2e',
             border: isGlow ? `2px solid ${GOLD}` : st === 'now' ? `1.5px solid ${VIOLET}` : `1px solid rgba(255,255,255,${chain ? 0.04 : 0.06})`,
             opacity: dragging && pinned ? 0.55 : st === 'done' && !isGlow ? 0.78 : 1,
@@ -1412,7 +1416,7 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
               {chainCtx ? `ROUND ${chainCtx.round}/${chainCtx.rounds}` : `SET ${set}/${totalSets}`}
             </span>
           </div>
-          <div role="button" aria-label="Open workout map" onClick={openMap} style={{ flexShrink: 0, display: 'flex', gap: 3, marginBottom: 12, cursor: 'pointer', padding: '2px 46px 2px 0' }}>
+          <div {...pressable(openMap, 'Open workout map')} style={{ flexShrink: 0, display: 'flex', gap: 3, marginBottom: 12, cursor: 'pointer', padding: '2px 46px 2px 0' }}>
             {exercises.map((_, i) => {
               const st = statusOf(i);
               const setFill = Math.max(0.08, (set - 1 + (phase === 'rest' ? 1 : 0)) / totalSets);
@@ -1465,7 +1469,7 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
                   reachable mid-set without leaving the workout. */}
               <div
                 data-guide="fg-name"
-                onClick={() => setInfoOpen(true)}
+                {...pressable(() => setInfoOpen(true))}
                 style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 900, fontSize: 19, color: '#fff', letterSpacing: '0.04em', marginBottom: 4, cursor: 'pointer', textDecoration: 'underline dotted rgba(196,164,216,0.35)', textUnderlineOffset: 5 }}
               >{ex.name} <span style={{ color: VIOLET, fontSize: 13 }}>ⓘ</span></div>
               <div style={{ fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 8.5, color: VIOLET, letterSpacing: '0.14em' }}>{ex.muscle} · {kindLabel}</div>
@@ -1511,14 +1515,14 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
                 {prevWeight && progRef.current?.state === 'nudge' && progRef.current.suggested > prevWeight.weight ? (
                   /* Spec 12 — the story line doubles as the door to this
                      lift's history sheet (dotted underline + ⟩). */
-                  <div onClick={() => setHistoryOpen(true)} style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 9.5, marginTop: 8, cursor: 'pointer', textDecoration: 'underline dotted rgba(196,164,216,0.5)', textUnderlineOffset: 3 }}>
+                  <div {...pressable(() => setHistoryOpen(true))} style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 9.5, marginTop: 8, cursor: 'pointer', textDecoration: 'underline dotted rgba(196,164,216,0.5)', textUnderlineOffset: 3 }}>
                     <span style={{ color: '#c4a4d8' }}>LAST TIME </span>
                     <span style={{ color: '#fff', fontWeight: 700 }}>{prevWeight.weight} {weightUnit}</span>
                     <span style={{ color: GOLD, fontWeight: 800 }}> → SUGGESTED {progRef.current.suggested}</span>
                     <span style={{ color: '#9a90b8' }}> · pre-loaded above ⟩</span>
                   </div>
                 ) : prevWeight ? (
-                  <div onClick={() => setHistoryOpen(true)} style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: '#9a90b8', marginTop: 8, cursor: 'pointer', textDecoration: 'underline dotted rgba(196,164,216,0.5)', textUnderlineOffset: 3 }}>last time: {prevWeight.weight} {weightUnit} ⟩</div>
+                  <div {...pressable(() => setHistoryOpen(true))} style={{ fontFamily: "'Rajdhani',sans-serif", fontWeight: 600, fontSize: 11, color: '#9a90b8', marginTop: 8, cursor: 'pointer', textDecoration: 'underline dotted rgba(196,164,216,0.5)', textUnderlineOffset: 3 }}>last time: {prevWeight.weight} {weightUnit} ⟩</div>
                 ) : null}
                 {progRef.current?.isPR && (
                   <div style={{
@@ -1599,7 +1603,7 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
                 <span style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 7, fontWeight: 700, color: C.faint, letterSpacing: '0.14em' }}>CADENCE</span>
                 <span style={{ fontFamily: "'Orbitron',sans-serif", fontSize: 8.5, fontWeight: 700, color: GOLD }}>{cadenceSec.toFixed(2)}s / rep</span>
               </div>
-              <input type="range" min={1} max={4} step={0.25} value={cadenceSec} onChange={e => setCadenceSec(Number(e.target.value))}
+              <input aria-label="Seconds per rep" type="range" min={1} max={4} step={0.25} value={cadenceSec} onChange={e => setCadenceSec(Number(e.target.value))}
                 style={{ width: '100%', height: 5, borderRadius: 999, outline: 'none', background: `linear-gradient(90deg, ${VIOLET} 0%, ${GOLD} ${((cadenceSec - 1) / 3) * 100}%, rgba(255,255,255,0.08) ${((cadenceSec - 1) / 3) * 100}%)`, cursor: 'pointer' }}/>
             </div>
           )}
@@ -1620,7 +1624,7 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
                 : st === 'skipped' ? 'SKIPPED'
                 : i === upNextIdx ? 'UP NEXT ▶' : `#${i + 1}`;
               return (
-                <div key={e2._uid || i} ref={st === 'now' ? curCardRef : null} onClick={openMap} style={{
+                <div key={e2._uid || i} ref={st === 'now' ? curCardRef : null} {...pressable(openMap)} style={{
                   flexShrink: 0, scrollSnapAlign: 'center', width: 124, boxSizing: 'border-box', padding: '6px 9px', borderRadius: 9, cursor: 'pointer',
                   background: st === 'now' ? 'rgba(168,85,247,0.14)' : 'rgba(10,0,20,0.6)',
                   border: st === 'now' ? `1.5px solid ${VIOLET}` : st === 'done' ? '1px solid rgba(253,224,71,0.4)' : st === 'skipped' ? `1px solid ${SKIP_TONE}59` : '1px solid rgba(255,255,255,0.07)',
@@ -1648,10 +1652,8 @@ export default function FitBuilderGuidedPlayer({ exercises, exerciseIdx, complet
       {/* Spec 2 — binder tab: the map's permanent handle above the tab bar */}
       {!mapOpen && (
         <div
-          role="button"
-          aria-label="Open workout map"
+          {...pressable(openMap, 'Open workout map')}
           data-guide="fg-map"
-          onClick={openMap}
           onPointerDown={tabPointerDown}
           onPointerMove={tabPointerMove}
           onPointerUp={tabPointerUp}

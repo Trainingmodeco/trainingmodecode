@@ -3,6 +3,7 @@ import SafeImage from '../SafeImage';
 import { playBell } from '../data/audioEngine';
 import { getBossRecord } from '../data/arcadeProgress';
 import MobilityBlock from './MobilityBlock';
+import { pressable } from './press';
 
 // Designs 49a / 49b / 49c — the Answer the Bell gate and the mid-session slam.
 // Training Arcade boss stages only; Training Camp is untouched.
@@ -105,7 +106,7 @@ export function AnswerTheBellGate({
 
   return (
     <div
-      onClick={answer}
+      {...pressable(answer, 'Answer the bell')}
       onTouchStart={onTouchStart}
       onTouchEnd={onTouchEnd}
       style={{
@@ -251,7 +252,7 @@ export function BossSlam({ bossName, round, total, skippable, onDone }) {
 
   return (
     <div
-      onClick={() => { if (skippable) finish(); }}
+      {...pressable(skippable ? finish : null, 'Skip')}
       style={{
         position: 'absolute', inset: 0, zIndex: 300, background: 'rgba(0,0,0,0.94)',
         display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center',

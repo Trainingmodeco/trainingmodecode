@@ -107,7 +107,7 @@ function ProgressDetail({ stats, rankName, level, onClose }) {
   return createPortal(
     <div style={{ position: 'fixed', inset: 0, maxWidth: 440, margin: '0 auto', zIndex: 200, background: '#080012', display: 'flex', flexDirection: 'column' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: 8, padding: '12px 14px 6px' }}>
-        <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#c4a4d8', cursor: 'pointer', display: 'flex', padding: 2 }}><ChevronLeft size={22}/></button>
+        <button aria-label="Close" onClick={onClose} style={{ background: 'none', border: 'none', color: '#c4a4d8', cursor: 'pointer', display: 'flex', padding: 2 }}><ChevronLeft size={22}/></button>
         <div><div style={{ font: "900 15px 'Orbitron',sans-serif", color: '#fde047', letterSpacing: '0.06em' }}>PROGRESS DETAIL</div><div style={{ font: "600 9px 'Rajdhani',sans-serif", color: '#c4a4d8' }}>{rankName} · Level {level}</div></div>
       </div>
       <div style={{ display: 'flex', gap: 6, padding: '2px 14px 10px' }}>
@@ -415,7 +415,7 @@ export default function ProgressScreen({ onHome, profile, onOpenCardRun }) {
               </div>
               <div style={{ display: 'flex', gap: 9, justifyContent: 'center' }}>
                 {TROPHIES.map(t => (
-                  <button key={t.src} onClick={() => setTab('trophies')} style={{ width: '19%', aspectRatio: '1/1', borderRadius: '50%', overflow: 'hidden', border: `1.5px solid ${t.ring}`, padding: 0, cursor: 'pointer', background: 'none' }}>
+                  <button aria-label="Open trophies" key={t.src} onClick={() => setTab('trophies')} style={{ width: '19%', aspectRatio: '1/1', borderRadius: '50%', overflow: 'hidden', border: `1.5px solid ${t.ring}`, padding: 0, cursor: 'pointer', background: 'none' }}>
                     <SafeImage src={t.src} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }}/>
                   </button>
                 ))}

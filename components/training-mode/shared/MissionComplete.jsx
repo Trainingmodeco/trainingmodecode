@@ -23,6 +23,7 @@ import { RustyPortraitImage } from '../retention/ui/RustyLook';
 import { takeFinishedSession } from '../data/suggestCard';
 import SuggestSheet from './SuggestSheet';
 import useEndScreenCheer from './useEndScreenCheer';
+import { pressable } from './press';
 
 // Design 24f — shared Mission Complete screen for every mode. A celebratory
 // medal hero with an animated XP count-up, a mode-tinted headline, a stat
@@ -301,7 +302,7 @@ export default function MissionComplete({
             {badge ? (
               // Mode badge art (transparent PNG/WebP) — a ~1.2in emblem sized via
               // .mc-hero-badge; a soft accent glow grounds it and a pop plays it in.
-              <div onClick={onHero} className="mc-hero-badge" style={{ position: 'relative', marginBottom: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'mc-pop 0.5s ease both', cursor: onHero ? 'pointer' : 'default' }}>
+              <div {...pressable(onHero, 'Continue')} className="mc-hero-badge" style={{ position: 'relative', marginBottom: 4, display: 'flex', alignItems: 'center', justifyContent: 'center', animation: 'mc-pop 0.5s ease both', cursor: onHero ? 'pointer' : 'default' }}>
                 {/* maxWidth keeps wide emblems (GOOD EFFORT ribbon) in the same
                     visual footprint as the square badges — every trophy renders
                     at a similar size. */}

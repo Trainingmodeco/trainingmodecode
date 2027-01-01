@@ -1010,7 +1010,7 @@ export default function ArcadeBenchmarkPlayer({ series, stage, arcadeSettings, o
               {cadenceLocked ? 'LOCKED' : `${(cadenceMs / 1000).toFixed(2)}s / rep`}
             </span>
           </div>
-          <input
+          <input aria-label="Rep pace"
             type="range"
             min={MIN_CADENCE_MS}
             max={MAX_CADENCE_MS}

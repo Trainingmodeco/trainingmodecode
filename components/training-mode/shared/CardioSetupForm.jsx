@@ -75,14 +75,14 @@ function NumRow({ label, value, unit, min, max, step, onChange }) {
   return (
     <div style={{ display: 'flex', alignItems: 'center', gap: 7, padding: '7px 0', borderBottom: '1px solid rgba(176,106,255,0.12)' }}>
       <span style={{ flex: 1, fontFamily: ARCADE.fontHead, fontWeight: 700, fontSize: 10, letterSpacing: '0.1em', color: '#c4a4d8' }}>{label}</span>
-      <input
+      <input aria-label={label}
         type="number" inputMode="numeric" value={value}
         onChange={e => set(parseInt(e.target.value, 10))}
         style={{ width: 48, textAlign: 'center', padding: '5px 2px', borderRadius: 7, background: 'rgba(6,0,16,0.85)', border: `1px solid ${ARCADE.violetBorderSoft}`, color: '#fff', fontFamily: ARCADE.fontHead, fontWeight: 800, fontSize: 14, outline: 'none' }}
       />
       <span style={{ width: 20, fontFamily: ARCADE.fontBody, fontSize: 9, color: C.muted, textAlign: 'left' }}>{unit}</span>
-      <button onClick={() => set(value - step)} style={stepBtn}><Minus size={13} /></button>
-      <button onClick={() => set(value + step)} style={stepBtn}><Plus size={13} /></button>
+      <button aria-label="Less" onClick={() => set(value - step)} style={stepBtn}><Minus size={13} /></button>
+      <button aria-label="More" onClick={() => set(value + step)} style={stepBtn}><Plus size={13} /></button>
     </div>
   );
 }
@@ -104,7 +104,7 @@ function ConfigModal({ styleId, cfg, onChange, onClose }) {
       }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 6 }}>
           <div style={{ fontFamily: ARCADE.fontHead, fontWeight: 900, fontSize: 13, color: GOLD, letterSpacing: '0.1em' }}>{titleMap[styleId]} SETUP</div>
-          <button onClick={onClose} style={{ background: 'transparent', border: 'none', color: C.muted, cursor: 'pointer', padding: 4 }}><X size={18} /></button>
+          <button aria-label="Close" onClick={onClose} style={{ background: 'transparent', border: 'none', color: C.muted, cursor: 'pointer', padding: 4 }}><X size={18} /></button>
         </div>
         <NumRow label="WARM-UP" value={cfg.warmupMin} unit="min" min={0} max={15} step={1} onChange={v => onChange({ ...cfg, warmupMin: v })} />
         <NumRow label="ACTIVE WORK" value={cfg.workSec} unit="sec" min={5} max={300} step={5} onChange={v => onChange({ ...cfg, workSec: v })} />
@@ -319,14 +319,14 @@ export default function CardioSetupForm({
                       }}>{u.toUpperCase()}</button>
                     ))}
                   </div>
-                  <input
+                  <input aria-label="Extra distance"
                     type="number" inputMode="decimal" min="0" step="0.1" placeholder={`+${distanceUnit}`}
                     value={customDistance} onChange={e => setCustomDistance(e.target.value)}
                     style={{ width: 60, padding: '4px 8px', borderRadius: 7, background: 'rgba(6,0,16,0.7)', border: `1px solid ${ARCADE.violetBorderSoft}`, color: C.text, fontFamily: ARCADE.fontBody, fontSize: 11, fontWeight: 600, outline: 'none' }}
                   />
                 </div>
               </div>
-              <input
+              <input aria-label="Target distance"
                 type="range" min={distanceUnit === 'km' ? 1 : 0.5} max={sliderMax} step={distanceUnit === 'km' ? 0.5 : 0.25}
                 value={Math.min(goalDistance, sliderMax)}
                 onChange={e => { setGoalDistance(parseFloat(e.target.value)); setCustomDistance(''); }}
@@ -353,13 +353,13 @@ export default function CardioSetupForm({
                 <div style={{ fontFamily: ARCADE.fontHead, fontWeight: 900, fontSize: 19, color: '#fff' }}>
                   {Math.round(effGoalTime / 60)}<span style={{ fontSize: 11, color: GOLD, marginLeft: 3 }}>min</span>
                 </div>
-                <input
+                <input aria-label="Extra minutes"
                   type="number" inputMode="numeric" min="0" step="1" placeholder="+min"
                   value={customTimeMin} onChange={e => setCustomTimeMin(e.target.value)}
                   style={{ width: 64, padding: '4px 8px', borderRadius: 7, background: 'rgba(6,0,16,0.7)', border: `1px solid ${ARCADE.violetBorderSoft}`, color: C.text, fontFamily: ARCADE.fontBody, fontSize: 11, fontWeight: 600, outline: 'none' }}
                 />
               </div>
-              <input
+              <input aria-label="Target time in minutes"
                 type="range" min={5} max={60} step={5}
                 value={Math.min(Math.round(goalTimeSeconds / 60), 60)}
                 onChange={e => { setGoalTimeSeconds(parseInt(e.target.value, 10) * 60); setCustomTimeMin(''); }}

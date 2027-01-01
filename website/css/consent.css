@@ -1,0 +1,21 @@
+/* Cookie choices bar (js/consent.js). Both answers are the same size and weight. */
+.consent{position:fixed;z-index:80;left:12px;right:12px;bottom:12px;max-width:640px;margin:0 auto;box-sizing:border-box;
+  display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;padding:14px 16px;border-radius:12px;background:#0E0B18;
+  border:1px solid rgba(157,92,255,.5);box-shadow:0 12px 40px rgba(0,0,0,.6);text-align:left}
+.consent p{flex:1 1 260px;margin:0;font:600 13px/1.5 'Chakra Petch',sans-serif;color:#C9C2DA}
+.consent p a{color:#cdb8ff}
+.consent__btns{display:flex;gap:10px;flex:1 1 220px}
+.consent button{flex:1;min-height:44px;padding:0 14px;border-radius:6px;border:1px solid rgba(255,255,255,.55);background:#1A1430;
+  color:#fff;font:700 13px 'Chakra Petch',sans-serif;letter-spacing:2px;cursor:pointer}
+.consent button:hover{border-color:#F4B829}
+.consent button:focus-visible,.consent a:focus-visible{outline:2px solid #F4B829;outline-offset:2px}
+.footer button.linklike{background:none;border:0;padding:0;font:inherit;letter-spacing:inherit;color:var(--muted);cursor:pointer;text-transform:uppercase}
+.footer button.linklike:hover{color:var(--gold)}
+.email-note{margin:12px 0 0;font:500 13px/1.5 'Chakra Petch',sans-serif;color:#A9A3C4}
+.email-note a{color:#cdb8ff;text-decoration:underline}
+.email-card.is-done .email-note{display:none}
+.gform-gate{padding:40px 24px;text-align:center}
+.gform-gate p{margin:0 auto 18px;max-width:420px;font:500 14px/1.6 'Chakra Petch',sans-serif;color:#A9A3C4}
+.gform-gate{background:#08060D}
+.beta-frame iframe[hidden]{display:none}
+.gform-gate .btn-outline{background:transparent;font-family:'Chakra Petch',sans-serif;cursor:pointer}

@@ -87,7 +87,7 @@ export default function SharePromptModal({ shareData, delayMs = 2500, placement 
     <div className={isRow ? 'mc-card mc-share-row' : isInline ? 'mc-card' : undefined} style={containerStyle}>
       <style dangerouslySetInnerHTML={{ __html: animKeyframes }}/>
 
-      {!isRow && <button onClick={() => setDismissed(true)} style={{
+      {!isRow && <button aria-label="Dismiss" onClick={() => setDismissed(true)} style={{
         position: 'absolute', top: 10, right: 10,
         background: 'transparent', border: 'none', cursor: 'pointer',
         color: 'rgba(255,255,255,0.6)', padding: 4,

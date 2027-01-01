@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Share2, Download, Link2, SlidersHorizontal, X, ChevronRight } from 'lucide-react';
 import { WorkoutPoster, FitPoster, POSTER, pad6, ArtStrip } from './SharePoster';
 import { FIGHT, FIT, GOLD } from './shareSamples';
+import { pressable } from '../shared/press';
 
 // SHARE LOOKS: the STAGE CLEAR sequence after a finished session (docs/retention/SHARE-CARD-CONCEPT.md).
 //
@@ -213,7 +214,7 @@ export default function StageClearFlow({ card, frame = 'live', initial }) {
   const rowsShown = t < T.rows ? 0 : Math.min(card.rows.length, Math.floor((t - T.rows) / T.rowStep) + 1);
   const onCard = t >= T.card;
   return (
-    <div data-scf-frame={onCard ? 4 : t >= T.tally ? 3 : t >= T.rows ? 2 : 1} onClick={onCard ? undefined : skip} style={{
+    <div data-scf-frame={onCard ? 4 : t >= T.tally ? 3 : t >= T.rows ? 2 : 1} {...pressable(onCard ? null : skip, 'Skip')} style={{
       position: 'relative', width: '100%', maxWidth: 440, height: '100dvh', margin: '0 auto', overflow: 'hidden', boxSizing: 'border-box',
       padding: 'calc(14px + env(safe-area-inset-top, 0px)) 16px calc(14px + env(safe-area-inset-bottom, 0px))',
       display: 'flex', flexDirection: 'column', gap: onCard ? 10 : 12, justifyContent: onCard ? 'flex-start' : 'center',

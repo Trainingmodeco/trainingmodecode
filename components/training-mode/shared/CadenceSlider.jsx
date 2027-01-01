@@ -150,7 +150,7 @@ export default function CadenceSlider({
               sec / rep
             </span>
           </div>
-          <input
+          <input aria-label="Pace"
             className="cadence-slider-input"
             type="range"
             min={CADENCE_MIN_MS}

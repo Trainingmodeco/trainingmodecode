@@ -332,7 +332,7 @@ export default function StrikeLab({ onExit, onOpenConcept, onOpenTapes }) {
         <div style={{ display: 'flex', justifyContent: 'space-between', font: `700 9px ${mono}`, color: '#9a90b8', letterSpacing: '0.12em' }}>
           <span>MIC SENSITIVITY</span><span>{factor.toFixed(1)}× FLOOR · {factor <= 3 ? 'MORE HITS' : factor >= 6 ? 'FEWER HITS' : 'DEFAULT'}</span>
         </div>
-        <input type="range" min={2} max={8} step={0.5} value={factor} disabled={!!running} onChange={e => setFactor(Number(e.target.value))} style={{ width: '100%' }} />
+        <input aria-label="Speed factor" type="range" min={2} max={8} step={0.5} value={factor} disabled={!!running} onChange={e => setFactor(Number(e.target.value))} style={{ width: '100%' }} />
       </div>
 
       {/* 6. results */}

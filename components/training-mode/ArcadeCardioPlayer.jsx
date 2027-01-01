@@ -444,7 +444,7 @@ export default function ArcadeCardioPlayer({
       {/* Controls */}
       <div style={{ display: 'flex', gap: 10, justifyContent: 'center', marginTop: 14, alignItems: 'center' }}>
         {/* Rewind */}
-        <button onClick={handleRewind} style={{
+        <button aria-label="Rewind" onClick={handleRewind} style={{
           width: 48, height: 48, borderRadius: 12,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           background: 'rgba(10,0,20,0.7)', border: '1px solid rgba(168,85,247,0.3)',
@@ -454,7 +454,7 @@ export default function ArcadeCardioPlayer({
         </button>
 
         {/* Pause/Resume */}
-        <button onClick={handlePauseToggle} style={{
+        <button aria-label={paused ? 'Resume' : 'Pause'} onClick={handlePauseToggle} style={{
           width: 62, height: 62, borderRadius: 16,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           background: paused
@@ -468,7 +468,7 @@ export default function ArcadeCardioPlayer({
         </button>
 
         {/* Stop */}
-        <button onClick={() => setConfirmStop(true)} style={{
+        <button aria-label="Stop" onClick={() => setConfirmStop(true)} style={{
           width: 48, height: 48, borderRadius: 12,
           display: 'flex', alignItems: 'center', justifyContent: 'center',
           background: 'rgba(239,68,68,0.08)', border: '1px solid rgba(239,68,68,0.3)',

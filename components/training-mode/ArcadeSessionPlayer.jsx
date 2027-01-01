@@ -830,7 +830,7 @@ export default function ArcadeSessionPlayer({ series, stage, selectedMode, modeO
                   <div style={{ fontFamily: "'Rajdhani',sans-serif", fontSize: 10, color: C.muted, marginBottom: 10 }}>
                     Target: {formatTime(timerTarget)}
                   </div>
-                  <button onClick={() => setTimerActive(!timerActive)} style={{
+                  <button aria-label={timerActive ? 'Pause timer' : 'Start timer'} onClick={() => setTimerActive(!timerActive)} style={{
                     width: 48, height: 48, borderRadius: '50%', border: 'none', cursor: 'pointer',
                     background: timerActive ? 'rgba(239,68,68,0.2)' : `${C.yellow}20`,
                     display: 'flex', alignItems: 'center', justifyContent: 'center', margin: '0 auto',

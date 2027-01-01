@@ -96,7 +96,7 @@ export default function ReadinessSheet({ onGo, onClose }) {
           <div style={{ font: "900 13px 'Orbitron',sans-serif", color: GOLD, letterSpacing: '0.06em' }}>READINESS CHECK</div>
           <div style={{ font: "600 8px 'Rajdhani',sans-serif", color: '#8b7fb0' }}>Quick gut-check before you train</div>
         </div>
-        <button onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', padding: 3 }}><X size={15} color="#9a90b8" /></button>
+        <button aria-label="Close" onClick={onClose} style={{ marginLeft: 'auto', background: 'none', border: 'none', cursor: 'pointer', padding: 3 }}><X size={15} color="#9a90b8" /></button>
       </div>
       <div style={{ marginTop: 8 }}>
         {ROWS.map((r) => <DotRow key={r.id} label={r.label} hint={r.hint} value={vals[r.id]} onSet={(n) => set(r.id, n)} />)}

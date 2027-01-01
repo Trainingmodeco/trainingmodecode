@@ -187,9 +187,9 @@ export default function AddCardioSheet({ context, initialAddon, onAdd, onClose }
               </div>
               <div style={label}>DURATION</div>
               <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 10 }}>
-                <button onClick={() => edit({ durationMin: Math.max(5, durationMin - 5) })} style={{ width: 36, height: 36, borderRadius: 9, cursor: 'pointer', background: 'rgba(16,4,30,0.8)', border: '1px solid rgba(168,85,247,0.35)', color: '#fff', font: "900 15px 'Orbitron',sans-serif" }}>−</button>
+                <button aria-label="Shorten by 5 minutes" onClick={() => edit({ durationMin: Math.max(5, durationMin - 5) })} style={{ width: 36, height: 36, borderRadius: 9, cursor: 'pointer', background: 'rgba(16,4,30,0.8)', border: '1px solid rgba(168,85,247,0.35)', color: '#fff', font: "900 15px 'Orbitron',sans-serif" }}>−</button>
                 <div style={{ flex: 1, textAlign: 'center', font: "900 17px 'Orbitron',sans-serif", color: '#fff' }}>{durationMin}<span style={{ fontSize: 9, color: ORANGE, marginLeft: 3 }}>MIN</span></div>
-                <button onClick={() => edit({ durationMin: Math.min(60, durationMin + 5) })} style={{ width: 36, height: 36, borderRadius: 9, cursor: 'pointer', background: 'rgba(16,4,30,0.8)', border: '1px solid rgba(168,85,247,0.35)', color: '#fff', font: "900 15px 'Orbitron',sans-serif" }}>＋</button>
+                <button aria-label="Lengthen by 5 minutes" onClick={() => edit({ durationMin: Math.min(60, durationMin + 5) })} style={{ width: 36, height: 36, borderRadius: 9, cursor: 'pointer', background: 'rgba(16,4,30,0.8)', border: '1px solid rgba(168,85,247,0.35)', color: '#fff', font: "900 15px 'Orbitron',sans-serif" }}>＋</button>
               </div>
               <div style={label}>INTENSITY</div>
               <div style={{ display: 'flex', gap: 5 }}>

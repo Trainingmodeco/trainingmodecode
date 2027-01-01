@@ -30,6 +30,11 @@ const DYNAMIC_RE = /`(\/[^`$]*?)\$\{/g;
 const EXPLICIT_KEEP = new Set([
   '/static/brand/icon-192.png',
   '/static/brand/icon-512.png',
+  // The manifest's install-dialog screenshots (public/manifest.json).
+  '/static/store/shot-home.jpg',
+  '/static/store/shot-quick-mission.jpg',
+  '/static/store/shot-fight-hub.jpg',
+  '/static/store/shot-fight-rounds.jpg',
 ]);
 
 function walk(dir, filter, files = []) {

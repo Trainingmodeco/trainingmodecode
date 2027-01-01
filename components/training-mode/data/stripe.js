@@ -5,6 +5,8 @@
 //
 // The three links are PUBLIC URLs (safe to ship). Confirmed pricing:
 //   monthly  $5.99/mo · annual $34.99/yr · founder $59 one-time (beta lifetime)
+import { SHOW_PRO } from './proSwitch';
+
 export const PLANS = {
   monthly: { id: 'monthly', label: 'MONTHLY', price: '$5.99', cadence: '/mo', sub: 'Cancel anytime', url: 'https://buy.stripe.com/00w7sLceQdpK4Hpe3z0kE03' },
   annual: { id: 'annual', label: 'ANNUAL', price: '$34.99', cadence: '/yr', sub: '$2.92/mo · billed yearly', badge: 'BEST VALUE · SAVE 51%', url: 'https://buy.stripe.com/5kQ6oHceQ2L62zhcZv0kE04' },
@@ -28,7 +30,8 @@ export function checkoutUrl(planId, user) {
 // payment can be tied to the account. Returns false if no user (caller should
 // prompt sign-in first).
 export function startCheckout(planId, user) {
-  if (!user?.id) return false;
+  // Nothing is sold while Pro is off (data/proSwitch): not even the ?paywall=preview screens reach Stripe.
+  if (!SHOW_PRO || !user?.id) return false;
   const url = checkoutUrl(planId, user);
   if (typeof window !== 'undefined') window.location.assign(url);
   return true;

@@ -46,7 +46,9 @@ import ParQSheet from './shared/ParQSheet';
 import FirstTip from './shared/FirstTip';
 import { tipsSeen, markTipSeen } from './data/firstTips';
 import { loadParq, saveParq } from './data/parq';
-import { startCloudSync } from './data/cloudSync';
+import { startCloudSync, whenSynced } from './data/cloudSync';
+import { clearUnconsentedPoolGhosts } from './data/ghostCloud';
+import { onAuthChange } from './data/authClient';
 import { rememberSession, loadLastSession, programFor } from './data/lastSession';
 import { recordKind } from './data/lastKind';
 import { startProgramDay, completeProgramDay } from './data/workoutPrograms';
@@ -709,6 +711,11 @@ export default function App() {
   // Cloud progress sync. No-ops entirely while signed out; once an account
   // exists it mirrors local progress up and restores it on a fresh device.
   useEffect(() => startCloudSync(), []);
+
+  // Ghost sharing is opt-in: once signed in (after any restore), take out what was shared without it.
+  useEffect(() => onAuthChange((user) => {
+    if (user) setTimeout(() => { whenSynced().catch(() => {}).then(clearUnconsentedPoolGhosts); }, 0);
+  }), []);
 
   // Reset scroll to the top on every screen change so a new page never opens
   // mid-scroll carried over from the previous one.

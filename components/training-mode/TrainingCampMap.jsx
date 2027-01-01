@@ -465,7 +465,7 @@ export default function TrainingCampMap({ discipline: openedWith = 'Boxing', onB
                   {isSplitAvailable(open.level) ? '2 sessions · AM/PM' : open.phase === 'final_boss' ? 'extended mission' : 'single session'} · {replayOn ? 'replay' : `unlocks L${Math.min(12, open.level + 1)}`}
                 </div>
               </div>
-              <button onClick={() => setOpenLevel(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 3 }}><X size={15} color="#9a90b8" /></button>
+              <button aria-label="Close" onClick={() => setOpenLevel(null)} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 3 }}><X size={15} color="#9a90b8" /></button>
             </div>
 
             <div data-guide="tc-difficulty" style={{ display: 'flex', gap: 5, marginBottom: 9 }}>

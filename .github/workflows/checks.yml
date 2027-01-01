@@ -146,6 +146,9 @@ jobs:
       - name: Ghost stakes tests
         run: npm run -s test:ghost
 
+      - name: Ghost sharing is opt-in
+        run: npm run -s test:ghost-consent
+
       # The ghost challenge's sounds (switch ghostSounds): the approved table's files are all shipped and
       # nothing else, each ghost sex gets its own voice, sound off / switch off / before a first tap are
       # silent, the coach is never talked over, and the player's chain and schedule on a fake Web Audio.

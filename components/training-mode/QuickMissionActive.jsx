@@ -1651,7 +1651,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
 
         {/* Top bar */}
         <div className={maxReps ? 'qma-topbar qma-mx-top' : 'qma-topbar'} style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%', marginBottom: 12 }}>
-          <button data-guide="qma-back" onClick={() => { if (!doneRef.current) setConfirmEnd(true); }} aria-disabled={done ? 'true' : undefined} style={{ background: 'none', border: 'none', color: C.text, padding: 4, ...offStyle }}>
+          <button aria-label="End mission" data-guide="qma-back" onClick={() => { if (!doneRef.current) setConfirmEnd(true); }} aria-disabled={done ? 'true' : undefined} style={{ background: 'none', border: 'none', color: C.text, padding: 4, ...offStyle }}>
             <ChevronLeft size={24}/>
           </button>
           <div data-guide="qma-title" style={{
@@ -1937,7 +1937,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
           }}>
             <Rewind size={22} fill="currentColor" strokeWidth={0}/>
           </button>
-          <button data-guide="qma-pause" className="qm-raised" onClick={handlePauseToggle} disabled={done} style={{
+          <button aria-label={paused ? 'Resume' : 'Pause'} data-guide="qma-pause" className="qm-raised" onClick={handlePauseToggle} disabled={done} style={{
             // PAUSE raised violet; RESUME raised gold and glowing (AT YOUR PACE's bar).
             ...qmRaised(paused ? 'gold' : 'violet', { lift: 5, radius: 18, glow: paused ? 'rgba(242,190,69,0.5)' : undefined, ticks: true }),
             width: 72, height: 70,
@@ -1948,7 +1948,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
             <QmTicks skin={paused ? 'gold' : 'violet'}/>
             {paused ? <Play size={28} fill="currentColor" strokeWidth={0}/> : <Pause size={28} fill="currentColor" strokeWidth={0}/>}
           </button>
-          <button data-guide="qma-skip" className="qm-raised" onClick={handleSkip} disabled={done} style={{
+          <button aria-label="Skip" data-guide="qma-skip" className="qm-raised" onClick={handleSkip} disabled={done} style={{
             ...qmRaised('slate', { lift: 4, radius: 14 }),
             width: 56, height: 56,
             display: 'flex', alignItems: 'center', justifyContent: 'center',
@@ -1957,7 +1957,7 @@ export default function QuickMissionActive({ missionCfg, profile, onEnd, onSwitc
           }}>
             <FastForward size={22} fill="currentColor" strokeWidth={0}/>
           </button>
-          <button data-guide="qma-stop" className="qm-raised" onClick={() => { if (!doneRef.current) setConfirmEnd(true); }} disabled={done} style={{
+          <button aria-label="Stop" data-guide="qma-stop" className="qm-raised" onClick={() => { if (!doneRef.current) setConfirmEnd(true); }} disabled={done} style={{
             ...qmRaised('red', { lift: 4, radius: 14, ticks: true }),
             width: 56, height: 56,
             display: 'flex', alignItems: 'center', justifyContent: 'center',

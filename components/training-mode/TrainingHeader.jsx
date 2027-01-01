@@ -29,7 +29,7 @@ export default function TrainingHeader({ title = 'TRAINING MODE', subtitle = 'Fi
             <ChevronLeft size={20}/>
           </button>
         )}
-        <button onClick={onHome} style={{
+        <button aria-label="Home" onClick={onHome} style={{
           background: 'transparent', border: 'none', padding: 0,
           cursor: 'pointer', display: 'flex', alignItems: 'center',
         }}>

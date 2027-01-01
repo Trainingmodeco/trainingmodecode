@@ -23,7 +23,8 @@
 <link rel="preload" href="/fonts/chakra-petch-700.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="/fonts/space-mono-400.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="/css/fonts.css">
-<link rel="stylesheet" href="/css/site.css">
+<link rel="stylesheet" href="/css/site.css?v=2027-01-12">
+<link rel="stylesheet" href="/css/consent.css?v=1">
 </head>
 <body class="page-sub page-beta">
 
@@ -66,10 +67,13 @@
   <!-- embedded form -->
   <div class="beta-wrap" id="betaForm">
     <div class="beta-frame">
-      <iframe id="gform"
-        src="https://docs.google.com/forms/d/e/1FAIpQLSfcnxvfMVlaPoUQZJ3MkRA-Fgo_6QQIzNC40CLPOTckMuZUsQ/viewform?embedded=true"
-        title="Training Mode Beta Signup Form"
-        loading="eager"
+      <div class="gform-gate" id="gformGate">
+        <p>This form is run by Google. Showing it connects your browser to Google, which may set cookies. <a href="https://apptrainingmode.com/privacy#website" style="color:#cdb8ff">Privacy</a></p>
+        <button type="button" class="btn-outline" id="gformShow">SHOW THE FORM</button>
+      </div>
+      <iframe id="gform" hidden
+        data-src="https://docs.google.com/forms/d/e/1FAIpQLSfcnxvfMVlaPoUQZJ3MkRA-Fgo_6QQIzNC40CLPOTckMuZUsQ/viewform?embedded=true"
+        title="Training Mode feedback form"
         width="100%" height="2500" frameborder="0" marginheight="0" marginwidth="0">Loading…</iframe>
     </div>
     <p class="smallprint">Already signed up? <a href="https://apptrainingmode.com" style="color:#5eead4;text-decoration:none">SKIP STRAIGHT TO THE APP ›</a><br>Form not loading? <a href="https://docs.google.com/forms/d/e/1FAIpQLSfcnxvfMVlaPoUQZJ3MkRA-Fgo_6QQIzNC40CLPOTckMuZUsQ/viewform" target="_blank" rel="noopener" style="color:#5eead4;text-decoration:none">OPEN IT IN A NEW TAB ›</a></p>
@@ -78,7 +82,7 @@
   <!-- footer -->
   <footer class="footer">
     <span>© TRAINING MODE — TRAIN · FIGHT · WIN</span>
-    <span><a href="https://www.instagram.com/trainingmode.co/" target="_blank" rel="noopener">INSTAGRAM</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@trainingmode.co" target="_blank" rel="noopener">TIKTOK</a> &nbsp;·&nbsp; <a href="https://www.youtube.com/@trainingmodeapp" target="_blank" rel="noopener">YOUTUBE</a> &nbsp;·&nbsp; <a href="https://www.facebook.com/trainingmode.co" target="_blank" rel="noopener">FACEBOOK</a> &nbsp;·&nbsp; <a href="https://apptrainingmode.com/privacy">PRIVACY</a> &nbsp;·&nbsp; <a href="mailto:trainingmode.co@gmail.com">CONTACT</a></span>
+    <span><a href="https://www.instagram.com/trainingmode.co/" target="_blank" rel="noopener">INSTAGRAM</a> &nbsp;·&nbsp; <a href="https://www.tiktok.com/@trainingmode.co" target="_blank" rel="noopener">TIKTOK</a> &nbsp;·&nbsp; <a href="https://www.youtube.com/@trainingmodeapp" target="_blank" rel="noopener">YOUTUBE</a> &nbsp;·&nbsp; <a href="https://www.facebook.com/trainingmode.co" target="_blank" rel="noopener">FACEBOOK</a> &nbsp;·&nbsp; <a href="https://apptrainingmode.com/privacy">PRIVACY</a> &nbsp;·&nbsp; <a href="https://apptrainingmode.com/terms">TERMS</a> &nbsp;·&nbsp; <button type="button" class="linklike" data-cookie-choices>COOKIE CHOICES</button> &nbsp;·&nbsp; <a href="mailto:trainingmode.co@gmail.com">CONTACT</a></span>
     <a href="/" data-px>← BACK TO HOME</a>
   </footer>
 
@@ -91,6 +95,13 @@
   var frame = document.getElementById('gform');
   var success = document.getElementById('betaSuccess');
   var loads = 0;
+
+  document.getElementById('gformShow').addEventListener('click', function () {
+    document.getElementById('gformGate').hidden = true;
+    frame.hidden = false;
+    frame.src = frame.getAttribute('data-src');
+    frame.focus();
+  });
 
   frame.addEventListener('load', function () {
     loads++;
@@ -107,6 +118,6 @@
 })();
 </script>
 <script src="/js/install-modal.js"></script>
-<script src="/js/metricool.js" defer></script>
+<script src="/js/consent.js?v=1" defer></script>
 </body>
 </html>

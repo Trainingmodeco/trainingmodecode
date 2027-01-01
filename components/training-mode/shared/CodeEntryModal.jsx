@@ -30,7 +30,7 @@ export default function CodeEntryModal({
         <button onClick={onClose} aria-label="Close" style={{ position: 'absolute', top: 10, right: 10, background: 'none', border: 'none', cursor: 'pointer', color: '#8b83a8', padding: 4 }}><X size={16} /></button>
         <div style={{ font: "900 13px 'Orbitron',sans-serif", color: '#fff', letterSpacing: '0.06em', marginBottom: 4 }}>{title}</div>
         <div style={{ font: "600 10px 'Rajdhani',sans-serif", color: '#b9a8d6', marginBottom: 12 }}>{label}</div>
-        <input
+        <input aria-label="Code"
           autoFocus
           value={val}
           onChange={(e) => { setVal(e.target.value); setErr(''); }}

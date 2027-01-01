@@ -3,7 +3,8 @@ import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import SafeImage from './SafeImage';
 import { bonusFor, bonusLine, ghostHunter, hauntURL, stakesOn, stakesFor } from './data/ghostChallenges';
-import { createHauntCode, prettyHauntCode } from './data/ghostCloud';
+import { createHauntCode, prettyHauntCode, setGhostOptIn } from './data/ghostCloud';
+import { loadProfile } from './data/userProfile';
 import { playGhostSound, prefetchGhostSounds } from './data/ghostSoundPlayer';
 
 // The Ghost Challenge screen (Simplify revamp, GhostChallenge.dc.html), full
@@ -107,6 +108,12 @@ const SHARE_ICONS = {
   SHARE: 'M12 3v12M7 8l5-5 5 5M5 14v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5',
 };
 
+// The one time the app asks about ghost sharing has been used.
+const ASKED_KEY = 'tm_ghost_optin_asked';
+const askDue = () => {
+  try { return loadProfile()?.ghostOptIn === undefined && !localStorage.getItem(ASKED_KEY); } catch { return false; }
+};
+
 // Below this window height the stakes modal drops the ghost art.
 const SHORT_SCREEN = 560;
 
@@ -125,6 +132,15 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
     createHauntCode(ghost).then(c => { if (live) setCode(c); });
     return () => { live = false; };
   }, [haunt, ghost]);
+
+  // Asked once, only here and only of a signed-in player (a short code means signed in). Never again after.
+  const [ask, setAsk] = useState(false);
+  useEffect(() => {
+    if (!code || inline || !askDue()) return;
+    setAsk(true);
+    try { localStorage.setItem(ASKED_KEY, '1'); } catch { /* quota */ }
+  }, [code, inline]);
+  const answerAsk = (on) => () => { setGhostOptIn(on); setAsk(false); };
 
   const link = !haunt || code === undefined ? null
     : code ? `${window.location.origin}/?h=${code}` : hauntURL(ghost);
@@ -278,6 +294,19 @@ export default function GhostChallenge({ view = 'challenge', challenge, ghost, x
               </button>
             ))}
           </div>
+          {ask && (
+            <div role="group" aria-label="Let others race my ghosts" style={{ display: 'flex', flexDirection: 'column', gap: 8, padding: '10px 12px', borderRadius: 12, background: '#0E0B18', border: '1px solid rgba(255,255,255,.1)', textAlign: 'center', flexShrink: 0 }}>
+              <span style={{ fontSize: 13, lineHeight: 1.35, color: '#CFC9E4' }}>Let others race your ghosts? Anonymous, just your level. Change it in Profile.</span>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0,1fr))', gap: 6 }}>
+                {[['YES', true], ['NOT NOW', false]].map(([label, on]) => (
+                  <button key={label} type="button" className="gc-share" onClick={answerAsk(on)} style={{
+                    height: 44, borderRadius: 10, background: 'transparent', border: '1px solid rgba(255,255,255,.3)', color: '#fff', cursor: 'pointer',
+                    font: "700 12px 'Chakra Petch',sans-serif", letterSpacing: '0.14em',
+                  }}>{label}</button>
+                ))}
+              </div>
+            </div>
+          )}
         </>
       )}
 

@@ -541,6 +541,9 @@ function settleAccount(userId) {
 let running = false;
 let inflight = null;
 
+// Resolves when a sync that is running now (and any restore in it) has finished.
+export function whenSynced() { return inflight || Promise.resolve(); }
+
 export function syncNow(opts = {}) {
   if (!isBrowser || running) return Promise.resolve(state);
   running = true;

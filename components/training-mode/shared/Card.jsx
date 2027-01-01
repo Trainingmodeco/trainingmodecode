@@ -1,10 +1,11 @@
 import { C } from '../Styles';
+import { pressable } from './press';
 
 export default function Card({ children, style = {}, className = '', onClick }) {
   return (
     <div
       className={`tm-hud-card ${className}`}
-      onClick={onClick}
+      {...pressable(onClick)}
       style={{
         background: C.cardBg,
         border: `1px solid ${C.cardBorder}`,

@@ -6,6 +6,7 @@ import { ChevronRight, ChevronLeft, Check } from 'lucide-react';
 import { GOALS, LEVELS, DISCIPLINE_CHOICES } from './data/profileOptions';
 import { firstPick } from './data/recommendations';
 import { loadStats } from './data/userStats';
+import { TERMS_URL, PRIVACY_URL } from './data/links';
 import { PATHS, QUESTIONS, questionTitle, firstRunProfile } from './data/firstRun';
 import { fitKitCSS, GOLD, GOLD_FILL, VIOLET, VIOLET_TEXT, MUTED, CARD, HEAD, BODY, chf } from './shared/FitSetupKit';
 
@@ -77,6 +78,18 @@ function SkipButton({ onClick }) {
     }}>
       SKIP FOR NOW · EDIT LATER
     </button>
+  );
+}
+
+// The age and terms line, on the first step of set-up.
+function AgeNotice({ style }) {
+  const link = { color: VIOLET_TEXT, textDecoration: 'underline' };
+  return (
+    <p data-age-notice="" style={{ margin: 0, textAlign: 'center', font: `500 12px ${BODY}`, lineHeight: 1.5, color: MUTED, ...style }}>
+      By continuing you confirm you are 13 or older and accept the{' '}
+      <a href={TERMS_URL} target="_blank" rel="noopener noreferrer" style={link}>Terms</a> and{' '}
+      <a href={PRIVACY_URL} target="_blank" rel="noopener noreferrer" style={link}>Privacy Policy</a>.
+    </p>
   );
 }
 
@@ -211,6 +224,7 @@ export default function Onboarding({ onComplete }) {
             <PrimaryButton onClick={() => setStep(STEP.NAME)}>
               START SETUP <ChevronRight size={18}/>
             </PrimaryButton>
+            <AgeNotice style={{ marginTop: 12 }}/>
           </div>
         )}
 
@@ -218,7 +232,7 @@ export default function Onboarding({ onComplete }) {
         {step === STEP.NAME && (
           <div>
             <StepTitle kicker="YOUR PROFILE" title="What should we call you?" subtitle="Your name shows up on your player card."/>
-            <input
+            <input aria-label="Your name"
               className="ob-in"
               type="text"
               placeholder="Trainee"
@@ -414,6 +428,7 @@ export function FirstRun({ onComplete }) {
           <div role="radiogroup" aria-label={step ? questionTitle(q, a2) : 'What do you want to do?'} style={{ display: 'flex', flexDirection: 'column', gap: 'clamp(8px, 1.4dvh, 14px)' }}>
             {choices.map((c) => <Option key={c.label} active={picked === c.label} onClick={() => pick(c)} label={c.label} desc={c.desc} minHeight={optH}/>)}
           </div>
+          {step === 0 && <AgeNotice style={{ marginTop: 'auto', paddingTop: 10 }}/>}
         </div>
       </div>
     </PhoneFrame>

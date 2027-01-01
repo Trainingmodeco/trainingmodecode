@@ -25,7 +25,7 @@
   --tm-blue:#3D7BFF;   --tm-blue-rgb:61,123,255;    --tm-blue-text:#8FB4FF;
   --tm-cyan:#5FE3FF;   --tm-cyan-rgb:95,227,255;
   --tm-red:#ef4444;    --tm-red-rgb:239,68,68;
-  --tm-muted:#A9A3C4; --tm-muted-fight:#A9B4D6; --tm-dim:#6F7699; --tm-num:#8E88A8;
+  --tm-muted:#A9A3C4; --tm-muted-fight:#A9B4D6; --tm-dim:#7A81A6; --tm-num:#8E88A8;
   --tm-head:'Chakra Petch',system-ui,sans-serif;   /* headings, labels, buttons */
   --tm-body:'Rajdhani',sans-serif;                 /* sub-lines (app body font) */
   --tm-disp:'Orbitron',sans-serif;                 /* stage numbers + arcade wordmark ONLY */

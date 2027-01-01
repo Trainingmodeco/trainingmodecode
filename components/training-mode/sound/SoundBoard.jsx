@@ -113,7 +113,7 @@ export default function SoundBoard() {
 
         <section style={card}>
           <div style={head}>KEY TICKS (TYPE BELOW)</div>
-          <input ref={inputRef} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type here: letters, space, delete" autoComplete="off" autoCorrect="off" spellCheck={false}
+          <input aria-label="Line to say" ref={inputRef} value={text} onChange={(e) => setText(e.target.value)} placeholder="Type here: letters, space, delete" autoComplete="off" autoCorrect="off" spellCheck={false}
             style={{ minHeight: 44, borderRadius: 10, border: '1px solid rgba(176,106,255,0.5)', background: '#0d0219', color: '#fff', font: `600 15px ${ARC.body}`, padding: '0 10px', outline: 'none' }} />
           <div style={{ ...row, gap: 6 }}>
             {[['key', 'ABC'], ['space', 'SPACE'], ['del', 'DEL']].map(([k, l]) => (

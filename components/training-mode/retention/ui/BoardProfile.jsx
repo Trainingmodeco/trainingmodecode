@@ -139,7 +139,7 @@ export default function BoardProfile({ onBack }) {
             </div>
             <label style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
               <span style={label}>DISPLAY NAME</span>
-              <input type="text" value={clean} maxLength={12} onChange={(e) => setName(e.target.value.replace(/[^A-Za-z0-9 ._-]/g, ''))} aria-describedby="sbp-name-note" style={{
+              <input aria-label="Board name" type="text" value={clean} maxLength={12} onChange={(e) => setName(e.target.value.replace(/[^A-Za-z0-9 ._-]/g, ''))} aria-describedby="sbp-name-note" style={{
                 height: 44, boxSizing: 'border-box', width: '100%', borderRadius: 10, border: '1px solid rgba(176,106,255,0.5)',
                 background: 'rgba(176,106,255,0.08)', color: '#fff', padding: '0 12px', font: `700 16px ${ARC.body}`, outline: 'none',
               }}/>

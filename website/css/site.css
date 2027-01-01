@@ -28,7 +28,7 @@ html,body{background:#05040A}
   --muted:#9A93B3;
   --muted2:#bdb6d0;
   --muted3:#c9c2da;
-  --dim:#6B6385;
+  --dim:#857DA3;
   --dim2:#8076a6;
   --hairline:rgba(255,255,255,.07);
   --mono:'Space Mono',monospace;
@@ -139,7 +139,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 .store-chip{display:flex;align-items:center;gap:9px;border:1px solid rgba(255,255,255,.14);border-radius:9px;padding:8px 13px;background:var(--card);opacity:.82}
 .store-chip svg{flex-shrink:0}
 .store-chip__txt{line-height:1.2}
-.store-chip__soon{font-family:var(--mono);font-size:7.5px;color:var(--dim2);letter-spacing:1.5px}
+.store-chip__soon{font-family:var(--mono);font-size:7.5px;color:#A39AC8;letter-spacing:1.5px}
 .store-chip__name{font-weight:700;font-size:12px;letter-spacing:.3px}
 
 .hero__avatarCol{position:relative;height:600px;align-self:end}
@@ -323,7 +323,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 .test__dots{display:flex;gap:8px;justify-content:center;margin-top:28px}
 .test__dots .dot{height:8px;width:8px;border-radius:20px;background:rgba(255,255,255,.22);transition:all .35s ease;cursor:pointer}
 .test__dots .dot.is-on{width:28px;background:var(--gold)}
-.smallprint{text-align:center;font-family:var(--mono);font-size:11px;color:#5c556f;margin-top:22px;letter-spacing:.5px}
+.smallprint{text-align:center;font-family:var(--mono);font-size:11px;color:#857DA3;margin-top:22px;letter-spacing:.5px}
 
 /* ---- founders club ---- */
 .sect-founders{position:relative;padding:74px 40px 30px;scroll-margin-top:78px}
@@ -353,7 +353,7 @@ a,button{-webkit-tap-highlight-color:transparent}
 .plan__btn:hover{border-color:var(--gold);color:var(--gold)}
 .plan__btn--gold{background:linear-gradient(90deg,#F4B829,#F59E0B);color:#1a1204;border:none;box-shadow:0 0 26px rgba(244,184,41,.4)}
 .plan__btn--gold:hover{background:linear-gradient(90deg,#FFD56A,#F4B829);color:#1a1204}
-.founders__note{text-align:center;font-family:var(--mono);font-size:11px;color:#5c556f;margin-top:34px;letter-spacing:.5px}
+.founders__note{text-align:center;font-family:var(--mono);font-size:11px;color:#857DA3;margin-top:34px;letter-spacing:.5px}
 
 /* ---- final CTA ---- */
 .sect-invest{position:relative;scroll-margin-top:78px;margin:40px 40px 50px;border-radius:18px;padding:90px 54px;text-align:center;overflow:hidden;border:1px solid rgba(124,58,237,.4);min-height:420px;display:flex;flex-direction:column;align-items:center;justify-content:center}

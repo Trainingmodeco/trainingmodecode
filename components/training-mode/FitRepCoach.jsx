@@ -214,7 +214,7 @@ export default function FitRepCoach({ exercise, onBack, onComplete, profile }) {
 
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', gap: 10, marginBottom: 12 }}>
-          <button onClick={handleBack} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}>
+          <button aria-label="Back" onClick={handleBack} style={{ background: 'none', border: 'none', cursor: 'pointer', padding: 4 }}>
             <ChevronLeft size={22} style={{ color: C.yellow }}/>
           </button>
           <div style={{ flex: 1 }}>

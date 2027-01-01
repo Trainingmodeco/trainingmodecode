@@ -58,7 +58,14 @@ html, body, #root, #__next {
 }
 body {
   overflow-y: auto;
-  touch-action: pan-y;
+  touch-action: pan-y pinch-zoom;
+}
+
+/* One visible focus ring for keyboard users, over the inline "outline: none"s. Panels and headings that
+   are only focused by the app (tabindex -1) stay unmarked. */
+:focus-visible:not(div[tabindex="-1"]):not(section[tabindex="-1"]):not(h1[tabindex="-1"]) {
+  outline: 2px solid #c9a6ff !important;
+  outline-offset: 2px;
 }
 
 *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }

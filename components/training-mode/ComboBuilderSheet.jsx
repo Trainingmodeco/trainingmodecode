@@ -98,7 +98,7 @@ export default function ComboBuilderSheet({ discipline, beginner, onClose, onCha
 
         {/* Name + save */}
         <div style={{ display: 'flex', gap: 7, marginBottom: seq.length ? 6 : 14 }}>
-          <input
+          <input aria-label="Combo name"
             value={name}
             onChange={e => setName(e.target.value)}
             maxLength={22}

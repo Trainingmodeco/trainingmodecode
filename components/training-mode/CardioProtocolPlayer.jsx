@@ -139,16 +139,16 @@ function ManualLog({ methodLabel, initialSeconds = 0, initialUnit = 'mi', onSave
       <div style={{ marginBottom: 12 }}>
         <span style={fieldLabel}>TIME COMPLETED</span>
         <div style={{ display: 'flex', gap: 8, alignItems: 'center' }}>
-          <input type="number" inputMode="numeric" min="0" placeholder="0" value={minutes} onChange={e => setMinutes(e.target.value)} style={{ ...inputStyle, textAlign: 'center' }} />
+          <input aria-label="Minutes" type="number" inputMode="numeric" min="0" placeholder="0" value={minutes} onChange={e => setMinutes(e.target.value)} style={{ ...inputStyle, textAlign: 'center' }} />
           <span style={{ fontFamily: ARCADE.fontBody, fontSize: 11, color: C.muted }}>min</span>
-          <input type="number" inputMode="numeric" min="0" max="59" placeholder="0" value={seconds} onChange={e => setSeconds(e.target.value)} style={{ ...inputStyle, textAlign: 'center' }} />
+          <input aria-label="Seconds" type="number" inputMode="numeric" min="0" max="59" placeholder="0" value={seconds} onChange={e => setSeconds(e.target.value)} style={{ ...inputStyle, textAlign: 'center' }} />
           <span style={{ fontFamily: ARCADE.fontBody, fontSize: 11, color: C.muted }}>sec</span>
         </div>
       </div>
       <div style={{ marginBottom: 12 }}>
         <span style={fieldLabel}>DISTANCE <span style={{ color: C.muted, letterSpacing: 0 }}>(optional)</span></span>
         <div style={{ display: 'flex', gap: 8 }}>
-          <input type="text" inputMode="decimal" placeholder="e.g. 3" value={distance} onChange={e => setDistance(e.target.value)} style={{ ...inputStyle, flex: 1 }} />
+          <input aria-label="Distance" type="text" inputMode="decimal" placeholder="e.g. 3" value={distance} onChange={e => setDistance(e.target.value)} style={{ ...inputStyle, flex: 1 }} />
           <div style={{ display: 'flex', gap: 4 }}>
             {['mi', 'km'].map(u => (
               <button key={u} onClick={() => setDistanceUnit(u)} style={{
@@ -164,11 +164,11 @@ function ManualLog({ methodLabel, initialSeconds = 0, initialUnit = 'mi', onSave
       </div>
       <div style={{ marginBottom: 12 }}>
         <span style={fieldLabel}>CALORIES <span style={{ color: C.muted, letterSpacing: 0 }}>(optional)</span></span>
-        <input type="number" inputMode="numeric" min="0" placeholder="e.g. 250" value={calories} onChange={e => setCalories(e.target.value)} style={inputStyle} />
+        <input aria-label="Calories" type="number" inputMode="numeric" min="0" placeholder="e.g. 250" value={calories} onChange={e => setCalories(e.target.value)} style={inputStyle} />
       </div>
       <div style={{ marginBottom: 16 }}>
         <span style={fieldLabel}>NOTES <span style={{ color: C.muted, letterSpacing: 0 }}>(optional)</span></span>
-        <textarea rows={2} placeholder="How did it feel?" value={notes} onChange={e => setNotes(e.target.value)} style={{ ...inputStyle, resize: 'none', lineHeight: 1.4 }} />
+        <textarea aria-label="Notes" rows={2} placeholder="How did it feel?" value={notes} onChange={e => setNotes(e.target.value)} style={{ ...inputStyle, resize: 'none', lineHeight: 1.4 }} />
       </div>
       <button onClick={save} style={{
         width: '100%', padding: '13px 0', borderRadius: 10, border: 'none', cursor: 'pointer',
@@ -850,7 +850,7 @@ export default function CardioProtocolPlayer({
           <CtrlButton onClick={() => nudge(-15)}>
             <Rewind size={17} color={C.neon} />
           </CtrlButton>
-          <button onClick={() => { if (!starting) toggleRunning(); }} style={{
+          <button aria-label={running ? 'Pause' : 'Start'} onClick={() => { if (!starting) toggleRunning(); }} style={{
             width: 60, height: 60, borderRadius: 16, cursor: 'pointer',
             display: 'flex', alignItems: 'center', justifyContent: 'center',
             background: running ? 'linear-gradient(135deg, rgba(168,85,247,0.28), rgba(168,85,247,0.12))' : 'rgba(253,224,71,0.12)',

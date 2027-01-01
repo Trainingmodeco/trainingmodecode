@@ -6,6 +6,7 @@ import TrainingCTA from './TrainingCTA';
 import { RUSH_PATTERNS, rushPatternLabel } from './rushSchedule';
 import { rushMixLabel, explosivePoolFor } from '../data/rushMoves';
 import { beatSpec } from '../data/paceBeat';
+import { pressable } from './press';
 
 // Rush Mode control (46b): a toggle row that opens a modal with two sections —
 // CALL MIX first (Explosive → Strikes → Both: what the coach calls during a
@@ -187,7 +188,7 @@ export default function RushModeRow({ rush, onChange, discipline, beatLevel }) {
   return (
     <>
       <style dangerouslySetInnerHTML={{ __html: rushCSS }}/>
-      <div onClick={clickRow} style={{
+      <div {...pressable(clickRow)} aria-pressed={on} style={{
         display: 'flex', alignItems: 'center', justifyContent: 'space-between', cursor: 'pointer',
         borderRadius: 10, padding: '8px 13px',
         background: on ? 'linear-gradient(100deg, rgba(239,68,68,0.3) 0%, rgba(249,115,22,0.16) 100%)' : 'rgba(10,0,20,0.5)',

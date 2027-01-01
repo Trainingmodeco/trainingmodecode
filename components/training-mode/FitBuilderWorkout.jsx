@@ -32,6 +32,7 @@ import { HelpButton } from './shared/WorkoutHelpPanel';
 import FinishWorkoutConfirm from './shared/FinishWorkoutConfirm';
 import { canFinishEarly, finishOnResume } from './data/builderFinish';
 import { reportError } from './data/analytics';
+import { pressable } from './shared/press';
 
 const GOLD = C.gold;
 const TEAL = '#2dd4bf';   // the warm-up's colour, same as the ring timer
@@ -207,7 +208,7 @@ function SwapSheet({ exercise, alternates, onSelect, onInfo, onClose }) {
                 {/* Spec 13 — preview before committing: the name opens the
                     info sheet, which carries USE THIS EXERCISE. */}
                 <div
-                  onClick={(e) => { e.stopPropagation(); onInfo?.(alt); }}
+                  {...pressable((e) => { e.stopPropagation(); onInfo?.(alt); })}
                   style={{
                     fontFamily: "'Orbitron',sans-serif", fontWeight: 700, fontSize: 10, color: '#fff', letterSpacing: '0.03em',
                     textDecoration: 'underline dotted rgba(196,164,216,0.45)', textUnderlineOffset: 2, cursor: 'pointer',
@@ -1242,6 +1243,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
                   data-fw-row
                   onPointerDown={(e) => rowPointerDown(e, i)}
                   onClick={() => { if (joinable) addToChain(i); }}
+                  {...(joinable ? pressable(() => addToChain(i), `Add ${ex.name} to the chain`) : null)}
                   // The "?" walkthrough spotlights the FIRST row when it talks
                   // about what you can do to an exercise.
                   data-guide={pos === 0 ? 'fw-row' : undefined}
@@ -1252,7 +1254,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
                   // Chained rows square off into the bracket and carry its
                   // violet left edge; the last member keeps a rounded foot.
                   borderRadius: chain ? (chain.linkIndex === chain.count - 1 ? '0 0 11px 11px' : 0) : 11,
-                  position: 'relative', touchAction: 'pan-y', userSelect: 'none', WebkitUserSelect: 'none',
+                  position: 'relative', touchAction: 'pan-y pinch-zoom', userSelect: 'none', WebkitUserSelect: 'none',
                   transform: swiping ? `translateX(${swipeDx}px)` : 'none',
                   transition: swiping ? 'none' : 'transform 0.18s ease',
                   cursor: joinable ? 'copy' : 'default',
@@ -1291,7 +1293,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
                     is the dose pill on the right now — one number, tappable
                     to change, and the player can change it too. */}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div onClick={() => { if (!done && tapAllowed()) setInfoIdx(i); }} style={{
+                  <div {...(done ? null : pressable(() => { if (tapAllowed()) setInfoIdx(i); }))} style={{
                     font: `600 14px ${BODY}`, color: done ? 'rgba(253,224,71,0.7)' : '#fff',
                     whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis',
                     textDecoration: done ? 'line-through' : 'none', cursor: done ? 'default' : 'pointer',
@@ -1306,7 +1308,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
                         /* Spec 12 — the LAST line is the door to this
                            exercise's history sheet (dotted underline + ⟩). */
                         <span
-                          onClick={(e) => { e.stopPropagation(); if (tapAllowed()) setHistoryIdx(i); }}
+                          {...pressable((e) => { e.stopPropagation(); if (tapAllowed()) setHistoryIdx(i); })}
                           style={{ font: `500 11.5px ${BODY}`, color: '#8E88A8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', cursor: 'pointer', textDecoration: 'underline dotted rgba(196,164,216,0.5)', textUnderlineOffset: 2 }}
                         >Last · {prog.line} ⟩</span>
                       )}
@@ -1605,7 +1607,7 @@ export default function FitBuilderWorkout({ cfg, onDone, onBack, onHome, profile
             </button>
           )}
         >
-          <input
+          <input aria-label="Routine name"
             value={routineName}
             onChange={e => setRoutineName(e.target.value)}
             placeholder={buildTitle(cfg)}
