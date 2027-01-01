@@ -11,7 +11,9 @@
     "ios": {
       "supportsTablet": true
     },
-    "android": {},
+    "android": {
+      "package": "trainingmodeco.app"
+    },
     "web": {
       "bundler": "metro",
       "output": "single",
